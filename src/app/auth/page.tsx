@@ -494,13 +494,14 @@ function AuthInner() {
           )}
         </div>
 
-        {/* Ссылка на регистрацию */}
-        <p className="mt-5 text-center text-sm text-muted-foreground">
-          Нет аккаунта?{' '}
-          <span className="text-primary font-medium cursor-pointer hover:underline">
-            Зарегистрироваться
-          </span>
-        </p>
+        {/* Создать аккаунт */}
+        <Button
+          variant="outline"
+          className="mt-3 w-full rounded-2xl h-12 text-base font-semibold border-2"
+          onClick={() => toast.info('Регистрация скоро откроется')}
+        >
+          Создать Qlee ID
+        </Button>
       </div>
     </div>
   )
