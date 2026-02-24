@@ -1,0 +1,178 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { adminApi } from '@/lib/api'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { Search } from 'lucide-react'
+import type { AdminUser } from '@/types/api'
+import { toast } from 'sonner'
+
+const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
+const STATUSES = ['ACTIVE', 'BLOCKED', 'DELETED'] as const
+
+const ROLE_COLORS: Record<string, string> = {
+  CLIENT: 'bg-gray-100 text-gray-700',
+  MASTER: 'bg-violet-100 text-violet-700',
+  ADMIN: 'bg-red-100 text-red-700',
+  SUPPORT: 'bg-blue-100 text-blue-700',
+}
+const STATUS_COLORS: Record<string, string> = {
+  ACTIVE: 'bg-green-100 text-green-700',
+  BLOCKED: 'bg-orange-100 text-orange-700',
+  DELETED: 'bg-red-100 text-red-700',
+}
+
+export default function AdminUsersPage() {
+  const [query, setQuery] = useState('')
+  const [roleFilter, setRoleFilter] = useState<string>('all')
+  const qc = useQueryClient()
+
+  const { data: users, isLoading } = useQuery({
+    queryKey: ['admin', 'users'],
+    queryFn: () => adminApi.listUsers().then((r) => r.data.data ?? []),
+  })
+
+  const changeStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      adminApi.changeStatus(id, status),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'users'] }); toast.success('Статус обновлён') },
+    onError: () => toast.error('Ошибка'),
+  })
+
+  const filtered = useMemo(() => {
+    if (!users) return []
+    let list = users
+    if (roleFilter !== 'all') list = list.filter((u) => u.role === roleFilter)
+    if (query.trim()) {
+      const q = query.toLowerCase()
+      list = list.filter(
+        (u) =>
+          u.id.includes(q) ||
+          u.identifiers.some((i) => i.value.toLowerCase().includes(q))
+      )
+    }
+    return list
+  }, [users, query, roleFilter])
+
+  function primaryIdentifier(u: AdminUser) {
+    return u.identifiers.find((i) => i.provider !== 'TELEGRAM')?.value ??
+      u.identifiers[0]?.value ?? '—'
+  }
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">Пользователи</h1>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        <div className="relative flex-1 min-w-48">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск по телефону, email..."
+            className="pl-8 rounded-xl h-9"
+          />
+        </div>
+        <div className="flex gap-1">
+          {['all', ...ROLES].map((r) => (
+            <Button
+              key={r}
+              variant={roleFilter === r ? 'default' : 'outline'}
+              size="sm"
+              className="rounded-xl h-9"
+              onClick={() => setRoleFilter(r)}
+            >
+              {r === 'all' ? 'Все' : r}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-2xl border overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              {['Идентификатор', 'Роль', 'Статус', 'Дата регистрации', 'Действия'].map((h) => (
+                <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {isLoading && Array.from({ length: 8 }).map((_, i) => (
+              <tr key={i}>
+                {Array.from({ length: 5 }).map((_, j) => (
+                  <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
+                ))}
+              </tr>
+            ))}
+            {filtered.map((u) => (
+              <tr key={u.id} className="hover:bg-muted/30 transition-colors">
+                <td className="px-4 py-3">
+                  <div>
+                    <p className="font-medium">{primaryIdentifier(u)}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{u.id.slice(0, 8)}…</p>
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role]}`}>
+                    {u.role}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status]}`}>
+                    {u.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {new Date(u.createdAt).toLocaleDateString('ru-RU')}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex gap-1">
+                    <Link href={`/admin/users/${u.id}`}>
+                      <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs">
+                        Открыть
+                      </Button>
+                    </Link>
+                    {u.status === 'ACTIVE' ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-lg h-7 text-xs text-orange-600 border-orange-200"
+                        onClick={() => changeStatus.mutate({ id: u.id, status: 'BLOCKED' })}
+                        disabled={changeStatus.isPending}
+                      >
+                        Заблокировать
+                      </Button>
+                    ) : u.status === 'BLOCKED' ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-lg h-7 text-xs text-green-600 border-green-200"
+                        onClick={() => changeStatus.mutate({ id: u.id, status: 'ACTIVE' })}
+                        disabled={changeStatus.isPending}
+                      >
+                        Разблокировать
+                      </Button>
+                    ) : null}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!isLoading && filtered.length === 0 && (
+          <div className="py-12 text-center text-muted-foreground">Пользователи не найдены</div>
+        )}
+      </div>
+    </div>
+  )
+}

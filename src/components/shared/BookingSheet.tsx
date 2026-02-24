@@ -1,0 +1,306 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useMasterSlots } from '@/hooks/useMasters'
+import { useCreateBooking } from '@/hooks/useBookings'
+import { useAuthStore } from '@/stores/auth'
+import type { MasterProfile, MasterService } from '@/types/api'
+import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+type Step = 'service' | 'date' | 'slot' | 'confirm' | 'done'
+
+function today() {
+  return new Date().toISOString().split('T')[0]
+}
+
+export function BookingSheet({
+  master,
+  open,
+  onOpenChange,
+}: {
+  master: MasterProfile
+  open: boolean
+  onOpenChange: (v: boolean) => void
+}) {
+  const router = useRouter()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [step, setStep] = useState<Step>('service')
+  const [service, setService] = useState<MasterService | null>(null)
+  const [date, setDate] = useState(today())
+  const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
+
+  const { data: slots, isLoading: slotsLoading } = useMasterSlots(
+    master.id,
+    date,
+    service?.id ?? ''
+  )
+  const createBooking = useCreateBooking()
+
+  const activeServices = master.services.filter((s) => s.active)
+
+  function reset() {
+    setStep('service')
+    setService(null)
+    setDate(today())
+    setSlot(null)
+  }
+
+  function handleOpenChange(v: boolean) {
+    if (!v) reset()
+    onOpenChange(v)
+  }
+
+  async function handleConfirm() {
+    if (!service || !slot) return
+    await createBooking.mutateAsync({
+      masterId: master.id,
+      serviceId: service.id,
+      startsAt: slot.startsAt,
+    })
+    setStep('done')
+  }
+
+  function formatTime(iso: string) {
+    return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  }
+
+  const titles: Record<Step, string> = {
+    service: 'Выберите услугу',
+    date: 'Выберите дату',
+    slot: 'Выберите время',
+    confirm: 'Подтверждение',
+    done: '',
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={handleOpenChange}>
+      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90dvh] overflow-y-auto">
+        {step !== 'done' && (
+          <SheetHeader className="pb-2">
+            <div className="flex items-center gap-2">
+              {step !== 'service' && (
+                <button
+                  onClick={() => {
+                    if (step === 'date') setStep('service')
+                    else if (step === 'slot') setStep('date')
+                    else if (step === 'confirm') setStep('slot')
+                  }}
+                  className="p-1 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+              <SheetTitle>{titles[step]}</SheetTitle>
+            </div>
+          </SheetHeader>
+        )}
+
+        <div className="pb-8">
+          {/* Step 1: Service */}
+          {step === 'service' && (
+            <div className="space-y-2">
+              {activeServices.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    setService(s)
+                    if (!isAuthenticated) {
+                      handleOpenChange(false)
+                      router.push('/auth')
+                      return
+                    }
+                    setStep('date')
+                  }}
+                  className={cn(
+                    'w-full text-left rounded-2xl border p-4 transition-all',
+                    service?.id === s.id
+                      ? 'border-primary bg-primary/5'
+                      : 'hover:border-primary/40 hover:bg-muted/50'
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-medium">{s.title}</p>
+                      {s.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>
+                      )}
+                    </div>
+                    <div className="text-right shrink-0">
+                      {(s.priceFrom || s.priceTo) && (
+                        <p className="text-sm font-semibold text-primary">
+                          {s.priceFrom && s.priceTo
+                            ? `${s.priceFrom}–${s.priceTo} ₽`
+                            : s.priceFrom
+                              ? `от ${s.priceFrom} ₽`
+                              : `до ${s.priceTo} ₽`}
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
+                        <Clock size={11} />
+                        {s.durationMinutes} мин
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Step 2: Date */}
+          {step === 'date' && (
+            <div className="space-y-4">
+              <input
+                type="date"
+                value={date}
+                min={today()}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <Button
+                className="w-full rounded-2xl h-12 font-semibold"
+                onClick={() => setStep('slot')}
+                disabled={!date}
+              >
+                Выбрать время
+              </Button>
+            </div>
+          )}
+
+          {/* Step 3: Slot */}
+          {step === 'slot' && (
+            <div className="space-y-3">
+              {slotsLoading ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <Skeleton key={i} className="h-10 rounded-xl" />
+                  ))}
+                </div>
+              ) : !slots || slots.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">Нет свободных слотов на этот день</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => setStep('date')}
+                  >
+                    Выбрать другую дату
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-3 gap-2">
+                    {slots.map((s) => (
+                      <button
+                        key={s.startsAt}
+                        onClick={() => { setSlot(s); setStep('confirm') }}
+                        className={cn(
+                          'rounded-xl border py-2.5 text-sm font-medium transition-all',
+                          slot?.startsAt === s.startsAt
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'hover:border-primary/60 hover:bg-muted/50'
+                        )}
+                      >
+                        {formatTime(s.startsAt)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Step 4: Confirm */}
+          {step === 'confirm' && service && slot && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
+                <Row label="Мастер" value={master.displayName} />
+                <Row label="Услуга" value={service.title} />
+                <Row
+                  label="Дата"
+                  value={new Date(slot.startsAt).toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    weekday: 'long',
+                  })}
+                />
+                <Row
+                  label="Время"
+                  value={`${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`}
+                />
+                {service.priceFrom && (
+                  <Row
+                    label="Стоимость"
+                    value={
+                      service.priceTo
+                        ? `${service.priceFrom}–${service.priceTo} ₽`
+                        : `от ${service.priceFrom} ₽`
+                    }
+                  />
+                )}
+              </div>
+
+              <Button
+                className="w-full rounded-2xl h-12 font-semibold"
+                onClick={handleConfirm}
+                disabled={createBooking.isPending}
+              >
+                {createBooking.isPending ? 'Записываем...' : 'Подтвердить запись'}
+              </Button>
+            </div>
+          )}
+
+          {/* Step 5: Done */}
+          {step === 'done' && (
+            <div className="flex flex-col items-center py-8 gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                <CheckCircle2 size={32} className="text-primary" />
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold">Запись создана!</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Мастер получит уведомление и подтвердит запись
+                </p>
+              </div>
+              <div className="flex gap-2 w-full">
+                <Button
+                  variant="outline"
+                  className="flex-1 rounded-2xl"
+                  onClick={() => handleOpenChange(false)}
+                >
+                  Закрыть
+                </Button>
+                <Button
+                  className="flex-1 rounded-2xl"
+                  onClick={() => { handleOpenChange(false); router.push('/bookings') }}
+                >
+                  Мои записи
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-right max-w-[60%]">{value}</span>
+    </div>
+  )
+}

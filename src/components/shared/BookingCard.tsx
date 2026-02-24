@@ -1,0 +1,108 @@
+'use client'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import type { Booking } from '@/types/api'
+import { useCancelBooking } from '@/hooks/useBookings'
+import { CalendarDays, Clock } from 'lucide-react'
+
+const STATUS_LABELS: Record<Booking['status'], string> = {
+  PENDING: 'Ожидает подтверждения',
+  CONFIRMED: 'Подтверждена',
+  COMPLETED: 'Завершена',
+  CANCELLED: 'Отменена',
+  NO_SHOW: 'Клиент не пришёл',
+}
+
+const STATUS_VARIANTS: Record<
+  Booking['status'],
+  'default' | 'secondary' | 'destructive' | 'outline'
+> = {
+  PENDING: 'secondary',
+  CONFIRMED: 'default',
+  COMPLETED: 'outline',
+  CANCELLED: 'destructive',
+  NO_SHOW: 'destructive',
+}
+
+function formatDateTime(iso: string) {
+  const d = new Date(iso)
+  return {
+    date: d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }),
+    time: d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+  }
+}
+
+export function BookingCard({
+  booking,
+  role = 'CLIENT',
+}: {
+  booking: Booking
+  role?: 'CLIENT' | 'MASTER'
+}) {
+  const cancel = useCancelBooking()
+  const { date, time } = formatDateTime(booking.startsAt)
+  const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const canCancel =
+    role === 'CLIENT' && (booking.status === 'PENDING' || booking.status === 'CONFIRMED')
+
+  return (
+    <div className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold">
+            {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
+          </p>
+          <p className="text-sm text-muted-foreground">{booking.serviceTitle}</p>
+        </div>
+        <Badge variant={STATUS_VARIANTS[booking.status]} className="shrink-0 text-xs">
+          {STATUS_LABELS[booking.status]}
+        </Badge>
+      </div>
+
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <CalendarDays size={14} />
+          {date}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock size={14} />
+          {time}–{endTime}
+        </span>
+      </div>
+
+      {canCancel && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
+          onClick={() => cancel.mutate({ id: booking.id })}
+          disabled={cancel.isPending}
+        >
+          {cancel.isPending ? 'Отменяем...' : 'Отменить запись'}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function BookingCardSkeleton() {
+  return (
+    <div className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="flex justify-between">
+        <div className="space-y-1.5">
+          <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+          <div className="h-3 w-24 bg-muted rounded animate-pulse" />
+        </div>
+        <div className="h-5 w-20 bg-muted rounded-full animate-pulse" />
+      </div>
+      <div className="flex gap-4">
+        <div className="h-3 w-24 bg-muted rounded animate-pulse" />
+        <div className="h-3 w-16 bg-muted rounded animate-pulse" />
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,101 @@
+import Link from 'next/link'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import type { MasterProfileSummary } from '@/types/api'
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+}
+
+function formatPrice(from?: number, to?: number) {
+  if (!from && !to) return null
+  if (from && to) return `${from}–${to} ₽`
+  if (from) return `от ${from} ₽`
+  return `до ${to} ₽`
+}
+
+export function MasterCard({ master }: { master: MasterProfileSummary }) {
+  const activeServices = master.services.filter((s) => s.active).slice(0, 3)
+  const minPrice = master.services
+    .filter((s) => s.active && s.priceFrom)
+    .map((s) => s.priceFrom!)
+    .sort((a, b) => a - b)[0]
+
+  return (
+    <Link href={`/masters/${master.id}`} className="block">
+      <div className="rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md">
+        <div className="flex items-start gap-3">
+          <Avatar className="h-14 w-14 shrink-0">
+            <AvatarImage src={master.avatarUrl} alt={master.displayName} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">
+              {initials(master.displayName)}
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-semibold leading-tight truncate">{master.displayName}</p>
+              {minPrice && (
+                <span className="text-xs font-medium text-primary shrink-0">от {minPrice} ₽</span>
+              )}
+            </div>
+
+            {master.bio && (
+              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{master.bio}</p>
+            )}
+
+            {activeServices.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {activeServices.map((s) => (
+                  <Badge key={s.id} variant="secondary" className="text-xs rounded-lg px-2 py-0.5">
+                    {s.title}
+                  </Badge>
+                ))}
+                {master.services.filter((s) => s.active).length > 3 && (
+                  <Badge variant="outline" className="text-xs rounded-lg px-2 py-0.5">
+                    +{master.services.filter((s) => s.active).length - 3}
+                  </Badge>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <Button
+          size="sm"
+          className="mt-3 w-full rounded-xl font-medium"
+          onClick={(e) => e.preventDefault()}
+          asChild
+        >
+          <Link href={`/masters/${master.id}`}>Записаться</Link>
+        </Button>
+      </div>
+    </Link>
+  )
+}
+
+export function MasterCardSkeleton() {
+  return (
+    <div className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="flex items-start gap-3">
+        <div className="h-14 w-14 rounded-full bg-muted animate-pulse shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="h-4 bg-muted rounded animate-pulse w-3/4" />
+          <div className="h-3 bg-muted rounded animate-pulse w-full" />
+          <div className="h-3 bg-muted rounded animate-pulse w-2/3" />
+          <div className="flex gap-1 mt-1">
+            <div className="h-5 w-16 bg-muted rounded-lg animate-pulse" />
+            <div className="h-5 w-20 bg-muted rounded-lg animate-pulse" />
+          </div>
+        </div>
+      </div>
+      <div className="h-8 bg-muted rounded-xl animate-pulse" />
+    </div>
+  )
+}

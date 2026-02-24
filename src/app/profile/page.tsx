@@ -1,0 +1,87 @@
+'use client'
+
+import { useRequireAuth } from '@/hooks/useRequireAuth'
+import { useAuthStore } from '@/stores/auth'
+import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
+import { LogOut, LayoutDashboard, ChevronRight } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+
+const ROLE_LABEL: Record<string, string> = {
+  CLIENT: 'Клиент',
+  MASTER: 'Мастер',
+  ADMIN: 'Администратор',
+  SUPPORT: 'Поддержка',
+}
+
+export default function ProfilePage() {
+  const auth = useRequireAuth()
+  const { user, logout } = useAuthStore()
+  const router = useRouter()
+
+  if (!auth || !user) return null
+
+  function handleLogout() {
+    logout()
+    router.replace('/')
+  }
+
+  const displayName = user.name ?? user.phone ?? user.email ?? 'Пользователь'
+  const initials = displayName
+    .split(' ')
+    .map((w: string) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || 'Q'
+
+  return (
+    <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+      {/* User card */}
+      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
+        <Avatar className="h-16 w-16">
+          <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1 min-w-0">
+          <p className="font-bold text-lg truncate">{displayName}</p>
+          {user.phone && <p className="text-sm text-muted-foreground">{user.phone}</p>}
+          {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
+          <Badge variant="secondary" className="mt-1.5 text-xs rounded-lg">
+            {ROLE_LABEL[user.role] ?? user.role}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Master dashboard link */}
+      {(user.role === 'MASTER' || user.role === 'ADMIN') && (
+        <Link href="/master/dashboard">
+          <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                <LayoutDashboard size={18} className="text-primary" />
+              </div>
+              <div>
+                <p className="font-medium">Кабинет мастера</p>
+                <p className="text-xs text-muted-foreground">Управление записями и профилем</p>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-muted-foreground" />
+          </div>
+        </Link>
+      )}
+
+      {/* Logout */}
+      <Button
+        variant="outline"
+        className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
+        onClick={handleLogout}
+      >
+        <LogOut size={16} className="mr-2" />
+        Выйти
+      </Button>
+    </div>
+  )
+}

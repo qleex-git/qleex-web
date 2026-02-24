@@ -1,0 +1,147 @@
+'use client'
+
+import { use } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { adminApi } from '@/lib/api'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import Link from 'next/link'
+import { ChevronLeft } from 'lucide-react'
+import { toast } from 'sonner'
+
+const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
+const STATUSES = ['ACTIVE', 'BLOCKED', 'DELETED'] as const
+
+const ROLE_COLORS: Record<string, string> = {
+  CLIENT: 'bg-gray-100 text-gray-700',
+  MASTER: 'bg-violet-100 text-violet-700',
+  ADMIN: 'bg-red-100 text-red-700',
+  SUPPORT: 'bg-blue-100 text-blue-700',
+}
+
+export default function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const qc = useQueryClient()
+
+  const { data: user, isLoading } = useQuery({
+    queryKey: ['admin', 'user', id],
+    queryFn: () => adminApi.getUser(id).then((r) => r.data.data!),
+  })
+
+  const changeRole = useMutation({
+    mutationFn: (role: string) => adminApi.changeRole(id, role),
+    onSuccess: (res) => {
+      qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('Роль обновлена')
+    },
+    onError: () => toast.error('Ошибка'),
+  })
+
+  const changeStatus = useMutation({
+    mutationFn: (status: string) => adminApi.changeStatus(id, status),
+    onSuccess: (res) => {
+      qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('Статус обновлён')
+    },
+    onError: () => toast.error('Ошибка'),
+  })
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <div className="rounded-2xl border p-6 space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) return <p className="text-muted-foreground">Пользователь не найден</p>
+
+  return (
+    <div className="space-y-6 max-w-2xl">
+      <Link href="/admin/users" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground w-fit">
+        <ChevronLeft size={16} /> Пользователи
+      </Link>
+
+      <h1 className="text-2xl font-bold">Пользователь</h1>
+
+      {/* Info */}
+      <div className="rounded-2xl border bg-card divide-y">
+        <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
+        <Row
+          label="Идентификаторы"
+          value={
+            <div className="space-y-1">
+              {user.identifiers.map((i) => (
+                <div key={i.provider} className="flex items-center gap-2">
+                  <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-muted text-muted-foreground'}`}>
+                    {i.provider}
+                  </span>
+                  <span className="text-sm">{i.value}</span>
+                  {i.verified && <span className="text-xs text-green-600">✓</span>}
+                </div>
+              ))}
+              {user.identifiers.length === 0 && <span className="text-muted-foreground text-sm">—</span>}
+            </div>
+          }
+        />
+        <Row label="Telegram Chat ID" value={user.telegramChatId?.toString() ?? '—'} />
+        <Row
+          label="Дата регистрации"
+          value={new Date(user.createdAt).toLocaleString('ru-RU')}
+        />
+      </div>
+
+      {/* Change role */}
+      <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
+        <div className="flex flex-wrap gap-2">
+          {ROLES.map((r) => (
+            <Button
+              key={r}
+              variant={user.role === r ? 'default' : 'outline'}
+              size="sm"
+              className="rounded-xl"
+              disabled={user.role === r || changeRole.isPending}
+              onClick={() => changeRole.mutate(r)}
+            >
+              {r}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Change status */}
+      <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <p className="font-semibold">Статус: <span className="text-primary">{user.status}</span></p>
+        <div className="flex flex-wrap gap-2">
+          {STATUSES.map((s) => (
+            <Button
+              key={s}
+              variant={user.status === s ? 'default' : 'outline'}
+              size="sm"
+              className="rounded-xl"
+              disabled={user.status === s || changeStatus.isPending}
+              onClick={() => changeStatus.mutate(s)}
+            >
+              {s}
+            </Button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 px-5 py-4">
+      <span className="text-sm text-muted-foreground shrink-0 w-40">{label}</span>
+      <div className="text-sm text-right flex-1">{value}</div>
+    </div>
+  )
+}

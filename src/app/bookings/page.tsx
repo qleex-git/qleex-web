@@ -1,0 +1,81 @@
+'use client'
+
+import { useMemo } from 'react'
+import { useRequireAuth } from '@/hooks/useRequireAuth'
+import { useBookings } from '@/hooks/useBookings'
+import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { Booking } from '@/types/api'
+
+const ACTIVE: Booking['status'][] = ['PENDING', 'CONFIRMED']
+const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
+
+export default function BookingsPage() {
+  const auth = useRequireAuth()
+  const { data: bookings, isLoading } = useBookings()
+
+  const upcoming = useMemo(
+    () =>
+      (bookings ?? [])
+        .filter((b) => ACTIVE.includes(b.status))
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
+    [bookings]
+  )
+
+  const history = useMemo(
+    () =>
+      (bookings ?? [])
+        .filter((b) => DONE.includes(b.status))
+        .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime()),
+    [bookings]
+  )
+
+  if (!auth) return null
+
+  return (
+    <div className="mx-auto max-w-lg px-4 pt-4">
+      <h1 className="text-xl font-bold mb-4">Мои записи</h1>
+
+      <Tabs defaultValue="upcoming">
+        <TabsList className="w-full rounded-2xl mb-4">
+          <TabsTrigger value="upcoming" className="flex-1 rounded-xl">
+            Предстоящие
+            {upcoming.length > 0 && (
+              <span className="ml-1.5 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-semibold">
+                {upcoming.length}
+              </span>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="history" className="flex-1 rounded-xl">
+            История
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="upcoming" className="space-y-3 pb-4">
+          {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
+          {!isLoading && upcoming.length === 0 && (
+            <div className="text-center py-12 text-muted-foreground">
+              <p className="font-medium">Нет предстоящих записей</p>
+              <p className="text-sm mt-1">Найдите мастера и запишитесь</p>
+            </div>
+          )}
+          {upcoming.map((b) => (
+            <BookingCard key={b.id} booking={b} role="CLIENT" />
+          ))}
+        </TabsContent>
+
+        <TabsContent value="history" className="space-y-3 pb-4">
+          {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
+          {!isLoading && history.length === 0 && (
+            <div className="text-center py-12 text-muted-foreground">
+              <p className="font-medium">История пуста</p>
+            </div>
+          )}
+          {history.map((b) => (
+            <BookingCard key={b.id} booking={b} role="CLIENT" />
+          ))}
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
