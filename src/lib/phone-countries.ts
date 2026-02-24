@@ -88,21 +88,35 @@ export function buildPhoneMask(
   return { filled, ghost }
 }
 
+// Приоритет при совпадении длины кода: +7 → Россия, +1 → США
+// (Казахстан/Канада/etc. можно выбрать вручную)
+const DIAL_CODE_PRIORITY: Record<string, string> = {
+  '7': 'RU',
+  '1': 'US',
+}
+
 // Попробовать определить страну по введённым цифрам (без +)
 // Возвращает страну с наиболее длинным совпадающим кодом
 export function detectCountryFromDigits(digits: string): PhoneCountry | null {
   if (!digits) return null
   const countries = getAllCountries()
 
-  // Ищем код, с которого начинаются введённые цифры, выбираем самый длинный совпавший
   let best: PhoneCountry | null = null
   let bestLen = 0
 
   for (const c of countries) {
     const code = c.dialCode.slice(1) // убираем '+'
-    if (digits.startsWith(code) && code.length > bestLen) {
+    if (!digits.startsWith(code)) continue
+
+    if (code.length > bestLen) {
       best = c
       bestLen = code.length
+    } else if (code.length === bestLen) {
+      // При ничьей применяем приоритет (напр. RU перед KZ для +7)
+      const priorityIso = DIAL_CODE_PRIORITY[code]
+      if (priorityIso && c.iso === priorityIso) {
+        best = c
+      }
     }
   }
 
