@@ -14,11 +14,18 @@ import { ChevronLeft, ChevronDown } from 'lucide-react'
 
 type Step = 'phone' | 'email' | 'otp'
 
+// Форматирует до 10 цифр в вид (XXX) XXX-XX-XX
+function formatPhone(digits: string): string {
+  const d = digits.slice(0, 10)
+  if (d.length === 0) return ''
+  if (d.length <= 3) return `(${d}`
+  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`
+  if (d.length <= 8) return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 8)}-${d.slice(8)}`
+}
+
 const phoneSchema = z.object({
-  phone: z
-    .string()
-    .min(1, 'Введите номер телефона')
-    .refine((v) => /^\d{10}$/.test(v.replace(/\D/g, '')), 'Введите 10 цифр номера'),
+  phone: z.string().refine((v) => /^\d{10}$/.test(v), 'Введите 10 цифр номера'),
 })
 
 const emailSchema = z.object({
@@ -39,6 +46,7 @@ export default function AuthPage() {
   const [step, setStep] = useState<Step>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
+  const [phoneDisplay, setPhoneDisplay] = useState('')
   const { setTokens, setUser } = useAuthStore()
   const router = useRouter()
 
@@ -46,9 +54,15 @@ export default function AuthPage() {
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
 
+  // Перехватываем ввод: пропускаем только цифры, форматируем налету
+  function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 10)
+    setPhoneDisplay(formatPhone(digits))
+    phoneForm.setValue('phone', digits, { shouldValidate: phoneForm.formState.isSubmitted })
+  }
+
   async function submitPhone({ phone }: PhoneForm) {
-    const digits = phone.replace(/\D/g, '')
-    const fullPhone = `${COUNTRY.code}${digits}`
+    const fullPhone = `${COUNTRY.code}${phone}`
     setLoading(true)
     try {
       await authApi.requestOtp(fullPhone)
@@ -184,8 +198,8 @@ export default function AuthPage() {
       </p>
 
       <form onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
-        {/* Phone input with country prefix button */}
         <div className="flex gap-2">
+          {/* Country code button — задел под будущий выбор страны */}
           <button
             type="button"
             className="flex items-center gap-1.5 h-12 px-3 rounded-xl border border-input bg-background text-sm font-medium hover:bg-muted transition-colors shrink-0"
@@ -195,13 +209,15 @@ export default function AuthPage() {
             <ChevronDown size={14} className="text-muted-foreground" />
           </button>
 
+          {/* Поле телефона: только цифры, с живым форматированием */}
           <Input
             type="tel"
             inputMode="numeric"
-            placeholder="900 000 00 00"
-            className="h-12 rounded-xl flex-1"
+            placeholder="(900) 000-00-00"
+            className="h-12 rounded-xl flex-1 tracking-wide"
             autoFocus
-            {...phoneForm.register('phone')}
+            value={phoneDisplay}
+            onChange={handlePhoneInput}
           />
         </div>
         {phoneForm.formState.errors.phone && (
