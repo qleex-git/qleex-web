@@ -1,18 +1,19 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 
-export function useRequireAuth(redirectTo = '/auth') {
+export function useRequireAuth() {
   const router = useRouter()
+  const pathname = usePathname()
   const { accessToken } = useAuthStore()
 
   useEffect(() => {
     if (!accessToken) {
-      router.replace(redirectTo)
+      router.replace(`/auth?from=${encodeURIComponent(pathname)}`)
     }
-  }, [accessToken, redirectTo, router])
+  }, [accessToken, pathname, router])
 
   return !!accessToken
 }

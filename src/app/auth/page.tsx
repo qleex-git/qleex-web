@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { Suspense, useState, useMemo, useRef, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,7 +23,10 @@ const otpSchema = z.object({ code: z.string().length(4, 'Код из 4 цифр'
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
-export default function AuthPage() {
+function AuthInner() {
+  const searchParams = useSearchParams()
+  const from = searchParams.get('from') ?? '/'
+
   const [step, setStep] = useState<Step>('identifier')
   const [mode, setMode] = useState<Mode>('phone')
   const [identifier, setIdentifier] = useState('')
@@ -142,7 +145,7 @@ export default function AuthPage() {
       setTokens(tokens.accessToken, tokens.refreshToken)
       const meRes = await authApi.whoami()
       setUser(meRes.data.data!)
-      router.push('/')
+      router.replace(from)
       toast.success('Вы вошли!')
     } catch {
       toast.error('Неверный код')
@@ -151,9 +154,18 @@ export default function AuthPage() {
     }
   }
 
-  // ── Обёртка страницы ─────────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-background">
+    <div className="fixed inset-0 flex items-center justify-center px-4 bg-background overflow-hidden">
+
+      {/* Кнопка назад — всегда вверху слева */}
+      <button
+        onClick={() => router.back()}
+        className="absolute top-4 left-4 flex h-9 w-9 items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground"
+        aria-label="Назад"
+      >
+        <ChevronLeft size={20} />
+      </button>
+
       <div className="w-full max-w-sm">
 
         {/* Карточка */}
@@ -234,7 +246,6 @@ export default function AuthPage() {
               {/* Поле телефона */}
               {mode === 'phone' && (
                 <div className="relative" ref={pickerRef}>
-                  {/* Input */}
                   <div
                     className={cn(
                       'flex items-center h-12 rounded-2xl bg-muted/40 border transition-shadow cursor-text',
@@ -297,7 +308,7 @@ export default function AuthPage() {
                     )}
                   </div>
 
-                  {/* Выпадающий список стран (внутри карточки) */}
+                  {/* Выпадающий список стран */}
                   {pickerOpen && (
                     <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 rounded-2xl border bg-card shadow-xl overflow-hidden">
                       {/* Поиск */}
@@ -321,7 +332,7 @@ export default function AuthPage() {
                           filteredCountries.map((c) => (
                             <button
                               key={c.iso}
-                              onMouseDown={(e) => e.preventDefault()} // не теряем фокус
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => {
                                 setCountry(c)
                                 setDigits((prev) => prev.slice(0, c.digits))
@@ -410,5 +421,13 @@ export default function AuthPage() {
         </p>
       </div>
     </div>
+  )
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense>
+      <AuthInner />
+    </Suspense>
   )
 }
