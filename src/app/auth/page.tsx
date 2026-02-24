@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 type Step = 'identifier' | 'otp'
 type Mode = 'phone' | 'email'
 
-const emailSchema = z.object({ email: z.string().email('Введите корректный email') })
+const emailSchema = z.object({ email: z.string().email('Введите корректную почту') })
 const otpSchema = z.object({ code: z.string().length(4, 'Код из 4 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
@@ -45,6 +45,7 @@ function AuthInner() {
 
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
+  const emailValue = emailForm.watch('email') ?? ''
 
   const countries = useMemo(() => getAllCountries(), [])
   const filteredCountries = useMemo(() => {
@@ -433,8 +434,11 @@ function AuthInner() {
                     {...emailForm.register('email')}
                   />
                   {emailForm.formState.errors.email && (
-                    <p className="text-destructive text-xs mt-1.5">
+                    <p className="text-destructive text-xs mt-1.5 leading-relaxed">
                       {emailForm.formState.errors.email.message}
+                      <span className="block text-muted-foreground">
+                        Например: name@example.com
+                      </span>
                     </p>
                   )}
                 </form>
@@ -477,7 +481,8 @@ function AuthInner() {
                 className="w-full rounded-2xl h-12 text-base font-semibold"
                 disabled={
                   loading ||
-                  (mode === 'phone' && !phoneReady)
+                  (mode === 'phone' && !phoneReady) ||
+                  (mode === 'email' && !emailValue.trim())
                 }
                 onClick={mode === 'phone' ? submitPhone : undefined}
                 type={mode === 'email' ? 'submit' : 'button'}
