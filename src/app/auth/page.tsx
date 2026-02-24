@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -10,82 +10,96 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import { ChevronLeft, X } from 'lucide-react'
+import { ChevronLeft, ChevronDown, Globe, X } from 'lucide-react'
+import { CountrySheet } from '@/components/auth/CountrySheet'
+import {
+  getAllCountries,
+  buildPhoneMask,
+  detectCountryFromDigits,
+} from '@/lib/phone-countries'
+import type { PhoneCountry } from '@/lib/phone-countries'
 
 type Step = 'phone' | 'email' | 'otp'
 
-// Строит две части отображения маски: заполненную (чёрная) и пустую (серая)
-// Маска: (000) 000-00-00
-function buildMask(digits: string): { filled: string; ghost: string } {
-  const MASK = '(000) 000-00-00'
-  let di = 0
-  let filled = ''
-  let ghost = ''
-  let switched = false
-
-  for (const ch of MASK) {
-    if (ch === '0') {
-      if (di < digits.length) {
-        filled += digits[di++]
-      } else {
-        switched = true
-        ghost += '0'
-      }
-    } else {
-      if (switched) ghost += ch
-      else filled += ch
-    }
-  }
-  return { filled, ghost }
-}
-
-// Значение input = заполненная часть маски (для правильного положения курсора)
-function maskValue(digits: string): string {
-  return buildMask(digits).filled
-}
-
-const phoneSchema = z.object({
-  phone: z.string().refine((v) => v.length === 10, 'Введите 10 цифр номера'),
-})
 const emailSchema = z.object({
   email: z.string().email('Введите корректный email'),
 })
 const otpSchema = z.object({
   code: z.string().length(4, 'Код из 4 цифр'),
 })
-
-type PhoneForm = z.infer<typeof phoneSchema>
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
-const COUNTRY = { flag: '🇷🇺', code: '+7' }
+// Начальное состояние: страна не выбрана (globe)
+const NO_COUNTRY = null
 
 export default function AuthPage() {
   const [step, setStep] = useState<Step>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Страна: null = не выбрана (globe), иначе — выбранная страна
+  const [country, setCountry] = useState<PhoneCountry | null>(NO_COUNTRY)
+  // Введённые цифры (только цифры, без кода страны)
   const [digits, setDigits] = useState('')
+  const [pickerOpen, setPickerOpen] = useState(false)
+
   const { setTokens, setUser } = useAuthStore()
   const router = useRouter()
 
-  const phoneForm = useForm<PhoneForm>({ resolver: zodResolver(phoneSchema) })
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
 
+  // Маска текущей страны
+  const mask = country?.mask ?? '000000000000000'
+
+  // Отображаемые части: заполненная (чёрная) + ghost (серая)
+  const { filled, ghost } = useMemo(
+    () => buildPhoneMask(digits, mask),
+    [digits, mask]
+  )
+
+  // Максимальное кол-во цифр для страны
+  const maxDigits = country?.digits ?? 15
+
   function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
-    // Извлекаем только цифры из сформированного значения input
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 10)
+    // Только цифры из введённого значения (input содержит filled-часть маски)
+    const raw = e.target.value.replace(/\D/g, '').slice(0, maxDigits)
     setDigits(raw)
-    phoneForm.setValue('phone', raw, { shouldValidate: phoneForm.formState.isSubmitted })
+
+    // Авто-определение страны, если страна ещё не выбрана
+    if (!country && raw.length >= 1) {
+      const detected = detectCountryFromDigits(raw)
+      if (detected) {
+        // При автоопределении убираем код страны из цифр
+        const codeDigits = detected.dialCode.slice(1) // без '+'
+        const localDigits = raw.startsWith(codeDigits)
+          ? raw.slice(codeDigits.length)
+          : raw
+        setCountry(detected)
+        setDigits(localDigits.slice(0, detected.digits))
+      }
+    }
+  }
+
+  function handleSelectCountry(c: PhoneCountry) {
+    setCountry(c)
+    setDigits((prev) => prev.slice(0, c.digits))
   }
 
   function clearPhone() {
     setDigits('')
-    phoneForm.setValue('phone', '')
+    if (country) setCountry(null) // сбрасываем и страну — обратно на globe
   }
 
-  async function submitPhone({ phone }: PhoneForm) {
-    const fullPhone = `${COUNTRY.code}${phone}`
+  async function submitPhone() {
+    if (!country) { toast.error('Выберите страну'); return }
+    const len = country.digits
+    if (digits.length < len) {
+      toast.error(`Введите ${len} цифр номера`)
+      return
+    }
+    const fullPhone = `${country.dialCode}${digits}`
     setLoading(true)
     try {
       await authApi.requestOtp(fullPhone)
@@ -129,8 +143,6 @@ export default function AuthPage() {
       setLoading(false)
     }
   }
-
-  const { filled, ghost } = buildMask(digits)
 
   /* ── OTP step ─────────────────────────────────────────────────────── */
   if (step === 'otp') {
@@ -200,7 +212,7 @@ export default function AuthPage() {
     )
   }
 
-  /* ── Phone step (default) ─────────────────────────────────────────── */
+  /* ── Phone step ───────────────────────────────────────────────────── */
   return (
     <div className="mx-auto max-w-lg px-4 pt-8">
       <h1 className="text-2xl font-bold mb-1">Вход в Qlee</h1>
@@ -208,42 +220,57 @@ export default function AuthPage() {
         Введите номер — пришлём код в Telegram
       </p>
 
-      <form onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
-        {/* Единое поле с маской */}
-        <div
-          className="flex items-center gap-0 h-14 rounded-2xl border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-0 transition-shadow cursor-text"
-        >
-          {/* Флаг + код страны (задел под выбор страны) */}
+      <div className="space-y-4">
+        {/* Поле телефона */}
+        <div className="flex items-center h-14 rounded-2xl border border-input bg-background px-3 gap-0 focus-within:ring-2 focus-within:ring-ring transition-shadow cursor-text">
+
+          {/* Кнопка страны */}
           <button
             type="button"
-            className="flex items-center gap-1.5 pr-3 border-r border-input shrink-0 h-full"
+            onClick={() => setPickerOpen(true)}
+            className="flex items-center gap-1.5 pr-3 border-r border-input shrink-0 h-full hover:opacity-70 transition-opacity"
           >
-            <span className="text-lg leading-none">{COUNTRY.flag}</span>
-            <span className="text-sm font-semibold">{COUNTRY.code}</span>
+            {country ? (
+              <>
+                <span className="text-xl leading-none">{country.flag}</span>
+                <span className="text-sm font-semibold text-foreground">{country.dialCode}</span>
+              </>
+            ) : (
+              <>
+                <Globe size={20} className="text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground">+___</span>
+              </>
+            )}
+            <ChevronDown size={13} className="text-muted-foreground ml-0.5" />
           </button>
 
           {/* Masked input область */}
           <div className="relative flex-1 h-full flex items-center pl-3">
-            {/* Визуальный слой: заполненная часть + серый ghost */}
+            {/* Визуальный слой */}
             <div className="absolute inset-0 flex items-center pointer-events-none select-none pl-3">
-              <span className="text-base font-medium tracking-wide text-foreground">{filled}</span>
-              <span className="text-base font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+              <span className="text-base font-medium tracking-wide text-foreground">
+                {filled}
+              </span>
+              <span className="text-base font-medium tracking-wide text-muted-foreground/40">
+                {ghost}
+              </span>
             </div>
 
-            {/* Прозрачный input — перехватывает ввод, курсор остаётся видимым */}
+            {/* Прозрачный input — ловит ввод и курсор */}
             <input
               type="tel"
               inputMode="numeric"
               autoFocus
-              value={maskValue(digits)}
+              value={filled}
               onChange={handlePhoneInput}
               className="relative w-full h-full bg-transparent outline-none text-base font-medium tracking-wide"
               style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
+              placeholder=""
             />
           </div>
 
           {/* Кнопка очистки */}
-          {digits.length > 0 && (
+          {(digits.length > 0 || country) && (
             <button
               type="button"
               onClick={clearPhone}
@@ -254,21 +281,15 @@ export default function AuthPage() {
           )}
         </div>
 
-        {phoneForm.formState.errors.phone && (
-          <p className="text-destructive text-xs -mt-2">
-            {phoneForm.formState.errors.phone.message}
-          </p>
-        )}
-
         <Button
-          type="submit"
           size="lg"
           className="w-full rounded-2xl h-14 text-base font-semibold"
-          disabled={loading}
+          disabled={loading || !country || digits.length < maxDigits}
+          onClick={submitPhone}
         >
           {loading ? 'Отправляем...' : 'Получить код'}
         </Button>
-      </form>
+      </div>
 
       {/* Email login */}
       <Button
@@ -292,6 +313,14 @@ export default function AuthPage() {
         </div>
         <p className="text-center text-xs text-muted-foreground mt-2">Скоро</p>
       </div>
+
+      {/* Country picker sheet */}
+      <CountrySheet
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        selected={country}
+        onSelect={handleSelectCountry}
+      />
     </div>
   )
 }
