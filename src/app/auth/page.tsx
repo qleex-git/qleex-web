@@ -174,7 +174,12 @@ function AuthInner() {
           {/* Заголовок */}
           {step === 'identifier' ? (
             <div className="text-center space-y-1">
-              <p className="text-2xl font-bold text-foreground">Qlee ID</p>
+              <p className="flex items-center justify-center gap-2 text-2xl font-bold tracking-tight">
+                <span className="text-primary">Qlee</span>
+                <span className="inline-flex items-center rounded-lg bg-primary px-2 py-0.5 text-lg font-bold leading-tight text-primary-foreground">
+                  ID
+                </span>
+              </p>
               <p className="text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
           ) : (
@@ -282,8 +287,16 @@ function AuthInner() {
                     {/* Masked input */}
                     <div className="relative flex-1 h-full flex items-center px-3">
                       <div className="absolute inset-0 flex items-center pointer-events-none select-none px-3">
-                        <span className="text-sm font-medium tracking-wide text-foreground">{filled}</span>
-                        <span className="text-sm font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+                        {!country && !digits ? (
+                          <span className="text-sm font-medium tracking-wide text-muted-foreground/40">
+                            +000 000 000 000
+                          </span>
+                        ) : (
+                          <>
+                            <span className="text-sm font-medium tracking-wide text-foreground">{filled}</span>
+                            <span className="text-sm font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+                          </>
+                        )}
                       </div>
                       <input
                         type="tel"
