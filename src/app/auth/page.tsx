@@ -82,23 +82,36 @@ function AuthInner() {
   }, [pickerOpen])
 
   function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
-    // Закрываем дропдаун при вводе (мобильный onChange)
     setPickerOpen(false)
     const raw = e.target.value.replace(/\D/g, '').slice(0, maxDigits)
-    setDigits(raw)
-    if (!country && raw.length >= 1) {
-      const detected = detectCountryFromDigits(raw)
-      if (detected) {
-        const code = detected.dialCode.slice(1)
-        const local = raw.startsWith(code) ? raw.slice(code.length) : raw
-        setCountry(detected)
-        setDigits(local.slice(0, detected.digits))
+
+    if (!country) {
+      // Российский trunk-prefix: 8xxx → Россия +7, стрипаем 8
+      if (raw.startsWith('8')) {
+        const russia = countries.find((c) => c.iso === 'RU')
+        if (russia) {
+          setCountry(russia)
+          setDigits(raw.slice(1).slice(0, russia.digits))
+          return
+        }
+      }
+      // Обычная автодетекция по коду страны
+      if (raw.length >= 1) {
+        const detected = detectCountryFromDigits(raw)
+        if (detected) {
+          const code = detected.dialCode.slice(1)
+          const local = raw.startsWith(code) ? raw.slice(code.length) : raw
+          setCountry(detected)
+          setDigits(local.slice(0, detected.digits))
+          return
+        }
       }
     }
+
+    setDigits(raw.slice(0, maxDigits))
   }
 
   function handlePhoneKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    // Исправляем backspace: перехватываем нативное удаление из маски
     if (e.key === 'Backspace') {
       e.preventDefault()
       if (digits.length > 0) {
@@ -108,9 +121,17 @@ function AuthInner() {
       }
       return
     }
-    // Закрываем дропдаун при нажатии цифры (десктоп)
     if (/^\d$/.test(e.key)) {
       setPickerOpen(false)
+      // Российский trunk-prefix на десктопе: первая цифра 8 без страны
+      if (!country && e.key === '8') {
+        e.preventDefault()
+        const russia = countries.find((c) => c.iso === 'RU')
+        if (russia) {
+          setCountry(russia)
+          setDigits('')
+        }
+      }
     }
   }
 
@@ -307,15 +328,15 @@ function AuthInner() {
 
                     {/* Masked input */}
                     <div className="relative flex-1 h-full flex items-center px-3">
-                      <div className="absolute inset-0 flex items-center pointer-events-none select-none px-3">
+                      <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none px-3">
                         {!country && !digits ? (
-                          <span className="text-base font-medium tracking-wider text-muted-foreground/35">
+                          <span className="whitespace-nowrap text-base font-medium tracking-wider text-muted-foreground/35">
                             +000 000 000 000
                           </span>
                         ) : (
                           <>
-                            <span className="text-base font-medium tracking-wider text-foreground">{filled}</span>
-                            <span className="text-base font-medium tracking-wider text-muted-foreground/35">{ghost}</span>
+                            <span className="whitespace-nowrap text-base font-medium tracking-wider text-foreground">{filled}</span>
+                            <span className="whitespace-nowrap text-base font-medium tracking-wider text-muted-foreground/35">{ghost}</span>
                           </>
                         )}
                       </div>
