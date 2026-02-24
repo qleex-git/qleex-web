@@ -120,6 +120,16 @@ export function detectCountryFromDigits(digits: string): PhoneCountry | null {
     }
   }
 
+  // Уточнение для +7: по первой цифре национального номера
+  // Россия: 9xx (мобильные), 3xx/4xx/8xx (городские)
+  // Казахстан: 7xx (мобильные 700-799), 6xx (мобильные 600-699)
+  if (best?.dialCode === '+7' && digits.length >= 2) {
+    const national0 = digits[1] // первая цифра после кода страны (+7)
+    if (national0 === '7' || national0 === '6') {
+      return countries.find((c) => c.iso === 'KZ') ?? best
+    }
+  }
+
   return best
 }
 

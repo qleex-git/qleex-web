@@ -108,6 +108,17 @@ function AuthInner() {
       }
     }
 
+    // Уточнение: Россия установлена, но первая цифра нац. номера → 7/6 → Казахстан
+    if (country?.iso === 'RU' && digits === '' && raw.length >= 1 &&
+        (raw[0] === '7' || raw[0] === '6')) {
+      const kz = countries.find((c) => c.iso === 'KZ')
+      if (kz) {
+        setCountry(kz)
+        setDigits(raw.slice(0, kz.digits))
+        return
+      }
+    }
+
     setDigits(raw.slice(0, maxDigits))
   }
 
