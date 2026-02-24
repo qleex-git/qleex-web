@@ -28,7 +28,13 @@ function maskFromExample(iso: CountryCode): { mask: string; digits: number } {
   try {
     const ex = getExampleNumber(iso, examples as unknown as Record<string, string>)
     if (!ex) return { mask: '0000000000000', digits: 13 }
-    const national = ex.formatNational()
+    let national = ex.formatNational()
+    // Убираем trunk-prefix: форматы вроде "8 (xxx) xxx" или "0 xx xxxx" начинаются
+    // с одной цифры и пробела — это не часть национального номера (для нас уже stripped
+    // при вводе: 8 → +7 Россия). Результат: "(000) 000-00-00" вместо "0 (000) 000-00-00"
+    if (/^\d /.test(national)) {
+      national = national.slice(2)
+    }
     const digits = national.replace(/\D/g, '').length
     const mask = national.replace(/\d/g, '0')
     return { mask, digits }
