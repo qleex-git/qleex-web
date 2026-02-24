@@ -108,21 +108,14 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <p className="font-medium">{s.title}</p>
-                    {s.description && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>
-                    )}
                     <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1.5">
                       <Clock size={11} /> {s.durationMinutes} мин
                     </p>
                   </div>
-                  {(s.priceFrom || s.priceTo) && (
+                  {s.price > 0 && (
                     <div className="text-right shrink-0">
                       <Badge variant="secondary" className="rounded-xl text-sm font-semibold px-2.5">
-                        {s.priceFrom && s.priceTo
-                          ? `${s.priceFrom}–${s.priceTo} ₽`
-                          : s.priceFrom
-                            ? `от ${s.priceFrom} ₽`
-                            : `до ${s.priceTo} ₽`}
+                        {s.price} ₽
                       </Badge>
                     </div>
                   )}
@@ -152,10 +145,10 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
 
           {/* Schedule */}
           <TabsContent value="schedule" className="pb-4 space-y-2">
-            {master.schedules.length === 0 ? (
+            {master.schedule.length === 0 ? (
               <p className="text-center text-muted-foreground py-6">Расписание не указано</p>
             ) : (
-              master.schedules.map((s) => (
+              master.schedule.map((s) => (
                 <div
                   key={s.dayOfWeek}
                   className="flex items-center justify-between rounded-xl border px-4 py-3"

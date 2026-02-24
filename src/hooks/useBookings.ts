@@ -57,3 +57,15 @@ export function useCompleteBooking() {
     onError: () => toast.error('Ошибка'),
   })
 }
+
+export function useNoShow() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => bookingsApi.noShow(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['bookings'] })
+      toast.success('Отмечена неявка')
+    },
+    onError: () => toast.error('Ошибка'),
+  })
+}

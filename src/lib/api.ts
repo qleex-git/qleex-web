@@ -6,6 +6,9 @@ import type {
   Booking,
   MasterProfile,
   MasterProfileSummary,
+  MasterSchedule,
+  MasterService,
+  PortfolioPhoto,
   SlotDto,
   Stats,
   TokenResponse,
@@ -48,11 +51,29 @@ export const mastersApi = {
 
   getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
 
-  createProfile: (data: unknown) =>
+  createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: unknown) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
+
+  addService: (data: { title: string; price: number; durationMinutes: number }) =>
+    api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
+
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number }) =>
+    api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
+
+  deleteService: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/services/${id}`),
+
+  replaceSchedule: (slots: Array<{ dayOfWeek: string; startTime: string; endTime: string }>) =>
+    api.put<ApiResponse<MasterSchedule[]>>('/app/masters/me/schedule', { slots }),
+
+  addPortfolioPhoto: (data: { url: string; sortOrder?: number }) =>
+    api.post<ApiResponse<PortfolioPhoto>>('/app/masters/me/portfolio', data),
+
+  deletePortfolioPhoto: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────

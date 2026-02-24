@@ -13,18 +13,11 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-function formatPrice(from?: number, to?: number) {
-  if (!from && !to) return null
-  if (from && to) return `${from}–${to} ₽`
-  if (from) return `от ${from} ₽`
-  return `до ${to} ₽`
-}
-
 export function MasterCard({ master }: { master: MasterProfileSummary }) {
   const activeServices = master.services.filter((s) => s.active).slice(0, 3)
   const minPrice = master.services
-    .filter((s) => s.active && s.priceFrom)
-    .map((s) => s.priceFrom!)
+    .filter((s) => s.active && s.price > 0)
+    .map((s) => s.price)
     .sort((a, b) => a - b)[0]
 
   return (

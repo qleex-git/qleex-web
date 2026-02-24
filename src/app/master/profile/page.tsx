@@ -1,0 +1,126 @@
+'use client'
+
+import { useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { mastersApi } from '@/lib/api'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { toast } from 'sonner'
+
+const schema = z.object({
+  displayName: z.string().min(1, 'Введите имя'),
+  bio: z.string().optional(),
+  city: z.string().min(1, 'Введите город'),
+  avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
+})
+
+type FormData = z.infer<typeof schema>
+
+export default function MasterProfilePage() {
+  const qc = useQueryClient()
+
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    retry: false,
+  })
+
+  const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  })
+
+  useEffect(() => {
+    if (profile) {
+      reset({
+        displayName: profile.displayName,
+        bio: profile.bio ?? '',
+        city: profile.city,
+        avatarUrl: profile.avatarUrl ?? '',
+      })
+    }
+  }, [profile, reset])
+
+  const save = useMutation({
+    mutationFn: (data: FormData) => {
+      const payload = {
+        displayName: data.displayName,
+        bio: data.bio || undefined,
+        city: data.city,
+        avatarUrl: data.avatarUrl || undefined,
+      }
+      return profile
+        ? mastersApi.updateProfile(payload)
+        : mastersApi.createProfile(payload)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      toast.success('Профиль сохранён')
+    },
+    onError: () => toast.error('Ошибка сохранения'),
+  })
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 max-w-lg">
+        <Skeleton className="h-8 w-40" />
+        {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded-xl" />)}
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-lg space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Мой профиль</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          {profile ? 'Редактирование профиля мастера' : 'Создайте профиль мастера'}
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-4">
+        <Field label="Имя / название" error={errors.displayName?.message}>
+          <Input {...register('displayName')} placeholder="Анна Иванова" className="rounded-xl" />
+        </Field>
+
+        <Field label="Город" error={errors.city?.message}>
+          <Input {...register('city')} placeholder="Екатеринбург" className="rounded-xl" />
+        </Field>
+
+        <Field label="О себе" error={errors.bio?.message}>
+          <textarea
+            {...register('bio')}
+            placeholder="Расскажите о своём опыте и специализации..."
+            rows={4}
+            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+          />
+        </Field>
+
+        <Field label="Ссылка на фото профиля" error={errors.avatarUrl?.message}>
+          <Input {...register('avatarUrl')} placeholder="https://..." className="rounded-xl" />
+        </Field>
+
+        <Button
+          type="submit"
+          className="w-full rounded-2xl h-11 font-semibold"
+          disabled={save.isPending || (!isDirty && !!profile)}
+        >
+          {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
+        </Button>
+      </form>
+    </div>
+  )
+}
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium">{label}</label>
+      {children}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}

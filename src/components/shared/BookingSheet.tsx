@@ -137,14 +137,8 @@ export function BookingSheet({
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      {(s.priceFrom || s.priceTo) && (
-                        <p className="text-sm font-semibold text-primary">
-                          {s.priceFrom && s.priceTo
-                            ? `${s.priceFrom}–${s.priceTo} ₽`
-                            : s.priceFrom
-                              ? `от ${s.priceFrom} ₽`
-                              : `до ${s.priceTo} ₽`}
-                        </p>
+                      {s.price > 0 && (
+                        <p className="text-sm font-semibold text-primary">{s.price} ₽</p>
                       )}
                       <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
                         <Clock size={11} />
@@ -239,15 +233,8 @@ export function BookingSheet({
                   label="Время"
                   value={`${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`}
                 />
-                {service.priceFrom && (
-                  <Row
-                    label="Стоимость"
-                    value={
-                      service.priceTo
-                        ? `${service.priceFrom}–${service.priceTo} ₽`
-                        : `от ${service.priceFrom} ₽`
-                    }
-                  />
+                {service.price > 0 && (
+                  <Row label="Стоимость" value={`${service.price} ₽`} />
                 )}
               </div>
 

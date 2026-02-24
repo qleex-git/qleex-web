@@ -71,7 +71,7 @@ export default function MasterDashboardPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/app/masters/me">
+          <Link href="/master/profile">
             <Button variant="outline" size="icon" className="rounded-xl">
               <User size={16} />
             </Button>
@@ -97,12 +97,10 @@ export default function MasterDashboardPage() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-2 gap-2">
-        <QuickAction href="/app/masters/me" icon={<User size={16} />} label="Мой профиль" />
-        <QuickAction
-          href="/app/masters/me/schedule"
-          icon={<CalendarDays size={16} />}
-          label="Расписание"
-        />
+        <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
+        <QuickAction href="/master/schedule" icon={<CalendarDays size={16} />} label="Расписание" />
+        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
+        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
       </div>
 
       {/* Today's bookings */}

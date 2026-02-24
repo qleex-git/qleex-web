@@ -12,9 +12,17 @@ import {
 } from '@/components/ui/sheet'
 import { CITIES } from '@/stores/city'
 import { cn } from '@/lib/utils'
+import { usePathname } from 'next/navigation'
 
 export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
+  const pathname = usePathname()
+
+  if (
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/support') ||
+    pathname.startsWith('/master')
+  ) return null
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">

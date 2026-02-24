@@ -1,0 +1,89 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils'
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Briefcase,
+  Clock,
+  ImageIcon,
+  LogOut,
+  ChevronRight,
+  User,
+} from 'lucide-react'
+import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'next/navigation'
+
+interface NavItem {
+  href: string
+  icon: React.ElementType
+  label: string
+}
+
+const masterNav: NavItem[] = [
+  { href: '/master/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { href: '/master/bookings', icon: CalendarDays, label: 'Записи' },
+  { href: '/master/profile', icon: User, label: 'Профиль' },
+  { href: '/master/services', icon: Briefcase, label: 'Услуги' },
+  { href: '/master/schedule', icon: Clock, label: 'Расписание' },
+  { href: '/master/portfolio', icon: ImageIcon, label: 'Портфолио' },
+]
+
+export function MasterSidebar() {
+  const pathname = usePathname()
+  const { logout } = useAuthStore()
+  const router = useRouter()
+
+  function handleLogout() {
+    logout()
+    router.replace('/')
+  }
+
+  return (
+    <aside className="flex h-full w-56 shrink-0 flex-col border-r bg-card">
+      {/* Logo */}
+      <div className="flex h-14 items-center gap-2 border-b px-4">
+        <span className="text-lg font-bold text-primary">Qlee</span>
+        <span className="text-xs font-semibold rounded-md bg-muted px-1.5 py-0.5 text-violet-600">
+          Мастер
+        </span>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 space-y-0.5 px-2 py-3">
+        {masterNav.map(({ href, icon: Icon, label }) => {
+          const active = pathname === href || (href !== '/master/dashboard' && pathname.startsWith(href))
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                active
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
+            >
+              <Icon size={16} />
+              {label}
+              {active && <ChevronRight size={14} className="ml-auto opacity-60" />}
+            </Link>
+          )
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="border-t px-2 py-3">
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+        >
+          <LogOut size={16} />
+          Выйти
+        </button>
+      </div>
+    </aside>
+  )
+}

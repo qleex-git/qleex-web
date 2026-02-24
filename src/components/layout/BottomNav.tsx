@@ -16,8 +16,13 @@ export function BottomNav() {
   const pathname = usePathname()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
-  // Не показываем на странице авторизации
-  if (pathname.startsWith('/auth')) return null
+  // Не показываем на служебных панелях и авторизации
+  if (
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/support') ||
+    pathname.startsWith('/master')
+  ) return null
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">

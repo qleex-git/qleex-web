@@ -29,23 +29,24 @@ export interface MasterProfileSummary {
   id: string
   displayName: string
   bio?: string
-  city?: string
+  city: string
   avatarUrl?: string
   services: MasterService[]
 }
 
 export interface MasterProfile extends MasterProfileSummary {
-  schedules: MasterSchedule[]
+  userId: string
+  active: boolean
+  schedule: MasterSchedule[]
   portfolio: PortfolioPhoto[]
+  createdAt: string
 }
 
 export interface MasterService {
   id: string
   title: string
-  description?: string
+  price: number
   durationMinutes: number
-  priceFrom?: number
-  priceTo?: number
   active: boolean
 }
 

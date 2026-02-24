@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Qlee Web
 
-## Getting Started
+Next.js 16 фронтенд для платформы записи к бьюти-мастерам.
+Работает как веб-сайт и как Telegram Mini App.
 
-First, run the development server:
+---
+
+## Стек
+
+| Компонент | Версия |
+|---|---|
+| Next.js | 16 (App Router) |
+| TypeScript | 5 |
+| Tailwind CSS | v4 |
+| shadcn/ui | Radix UI-based |
+| TanStack Query | v5 |
+| Zustand | persist |
+| React Hook Form + Zod | валидация форм |
+| Axios | HTTP-клиент с JWT interceptors |
+| @telegram-apps/sdk-react | Telegram Mini App SDK |
+
+---
+
+## Быстрый старт
+
+### 1. Переменные окружения
+
+```bash
+cp .env.example .env.local
+# Отредактируй NEXT_PUBLIC_API_URL если бэкенд не на localhost:8080
+```
+
+### 2. Установка зависимостей
+
+```bash
+npm install
+```
+
+### 3. Запуск dev-сервера
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Генерация TypeScript-типов из OpenAPI
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Требует запущенного бэкенда на localhost:8080
+npm run gen:api
+```
 
-## Learn More
+Генерирует `src/types/api-generated.ts` из `http://localhost:8080/v3/api-docs`.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Структура приложения
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/
+│   ├── page.tsx                  — Главная страница
+│   ├── auth/page.tsx             — OTP-авторизация (телефон/email)
+│   ├── masters/                  — Каталог и профили мастеров
+│   ├── bookings/page.tsx         — Мои записи (клиент)
+│   ├── profile/page.tsx          — Профиль пользователя
+│   ├── master/                   — Панель мастера (sidebar layout)
+│   │   ├── layout.tsx            — Guard: только MASTER/ADMIN
+│   │   ├── dashboard/page.tsx    — Дашборд мастера
+│   │   ├── bookings/page.tsx     — Все записи мастера
+│   │   ├── profile/page.tsx      — Создание/редактирование профиля
+│   │   ├── services/page.tsx     — Управление услугами
+│   │   ├── schedule/page.tsx     — Расписание
+│   │   └── portfolio/page.tsx    — Фотопортфолио
+│   ├── admin/                    — Панель администратора (sidebar layout)
+│   │   ├── layout.tsx            — Guard: только ADMIN
+│   │   ├── page.tsx              — Статистика
+│   │   ├── users/                — Пользователи (список + детальная)
+│   │   ├── bookings/page.tsx     — Все записи
+│   │   └── audit/page.tsx        — Аудит лог
+│   └── support/                  — Панель поддержки (sidebar layout)
+│       ├── layout.tsx            — Guard: SUPPORT или ADMIN
+│       ├── page.tsx              — Дашборд
+│       ├── bookings/page.tsx     — Записи (только чтение)
+│       └── users/page.tsx        — Поиск пользователей
+├── components/
+│   ├── layout/                   — TopBar, BottomNav, Providers
+│   ├── shared/                   — MasterCard, BookingCard, BookingSheet
+│   ├── master/                   — MasterSidebar
+│   └── admin/                    — AdminSidebar (admin + support)
+├── hooks/                        — useMasters, useBookings, useRequireAuth
+├── lib/
+│   ├── axios.ts                  — Axios с Bearer interceptor + refresh логикой
+│   └── api.ts                    — Все API методы
+├── stores/
+│   ├── auth.ts                   — Zustand: user, tokens, logout
+│   └── city.ts                   — Zustand: выбранный город
+└── types/api.ts                  — Временные типы (до gen:api)
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Маршрутизация и доступ
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Путь | Доступ | Описание |
+|---|---|---|
+| `/` | Все | Главная страница |
+| `/auth` | Неавторизованные | OTP-авторизация |
+| `/masters` | Все | Каталог мастеров |
+| `/masters/[id]` | Все | Профиль мастера + запись |
+| `/bookings` | Авторизованные | Мои записи |
+| `/profile` | Авторизованные | Профиль пользователя |
+| `/master/*` | MASTER, ADMIN | Панель управления мастера |
+| `/admin/*` | ADMIN | Панель администратора |
+| `/support/*` | SUPPORT, ADMIN | Панель поддержки |
+
+---
+
+## Авторизация
+
+- **OTP**: ввод телефона/email → одноразовый код (в MVP всегда `0000`) → токены
+- **Telegram Mini App**: `Telegram.WebApp.initData` → `POST /auth/telegram` → токены
+- Токены хранятся в `localStorage` через Zustand persist
+- Access token автоматически прикрепляется к каждому запросу
+- При 401 — автоматический refresh, затем повтор запроса
+
+---
+
+## Переменные окружения
+
+| Переменная | Значение по умолчанию | Описание |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8080` | URL бэкенда |
