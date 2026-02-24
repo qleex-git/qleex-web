@@ -209,15 +209,6 @@ function AuthInner() {
   return (
     <div className="fixed inset-0 flex items-center justify-center px-4 bg-background overflow-hidden">
 
-      {/* Кнопка назад — всегда вверху слева */}
-      <button
-        onClick={() => router.back()}
-        className="absolute top-4 left-4 flex h-9 w-9 items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground"
-        aria-label="Назад"
-      >
-        <ChevronLeft size={20} />
-      </button>
-
       <div className="w-full max-w-sm">
 
         {/* Карточка */}
@@ -225,14 +216,25 @@ function AuthInner() {
 
           {/* Заголовок */}
           {step === 'identifier' ? (
-            <div className="text-center space-y-1">
-              <p className="flex items-center justify-center gap-2 text-2xl font-bold tracking-tight">
-                <span className="text-primary">Qlee</span>
-                <span className="inline-flex items-center rounded-lg bg-primary px-2 py-0.5 text-lg font-bold leading-tight text-primary-foreground">
-                  ID
-                </span>
-              </p>
-              <p className="text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
+            <div className="space-y-1">
+              {/* Кнопка назад слева + заголовок по центру + спейсер справа */}
+              <div className="flex items-center">
+                <button
+                  onClick={() => router.back()}
+                  aria-label="Назад"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/15 hover:text-foreground"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <p className="flex flex-1 items-center justify-center gap-2 text-2xl font-bold tracking-tight">
+                  <span className="text-primary">Qlee</span>
+                  <span className="inline-flex items-center rounded-lg bg-primary px-2 py-0.5 text-lg font-bold leading-tight text-primary-foreground">
+                    ID
+                  </span>
+                </p>
+                <div className="w-9 shrink-0" />
+              </div>
+              <p className="text-center text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
           ) : (
             <div className="flex items-center gap-3">
