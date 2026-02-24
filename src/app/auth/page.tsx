@@ -8,49 +8,51 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, ChevronDown } from 'lucide-react'
 
-type Step = 'identifier' | 'otp'
+type Step = 'phone' | 'email' | 'otp'
 
-const identifierSchema = z.object({
-  identifier: z
+const phoneSchema = z.object({
+  phone: z
     .string()
-    .min(1, 'Введите телефон или email')
-    .refine(
-      (v) => /^\+?[\d\s\-()]{7,}$/.test(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-      'Введите корректный телефон или email'
-    ),
+    .min(1, 'Введите номер телефона')
+    .refine((v) => /^\d{10}$/.test(v.replace(/\D/g, '')), 'Введите 10 цифр номера'),
+})
+
+const emailSchema = z.object({
+  email: z.string().email('Введите корректный email'),
 })
 
 const otpSchema = z.object({
   code: z.string().length(4, 'Код из 4 цифр'),
 })
 
-type IdentifierForm = z.infer<typeof identifierSchema>
+type PhoneForm = z.infer<typeof phoneSchema>
+type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
+const COUNTRY = { flag: '🇷🇺', code: '+7' }
+
 export default function AuthPage() {
-  const [step, setStep] = useState<Step>('identifier')
+  const [step, setStep] = useState<Step>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
   const { setTokens, setUser } = useAuthStore()
   const router = useRouter()
 
-  const identifierForm = useForm<IdentifierForm>({
-    resolver: zodResolver(identifierSchema),
-  })
-  const otpForm = useForm<OtpForm>({
-    resolver: zodResolver(otpSchema),
-  })
+  const phoneForm = useForm<PhoneForm>({ resolver: zodResolver(phoneSchema) })
+  const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
+  const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
 
-  async function onIdentifierSubmit({ identifier: id }: IdentifierForm) {
+  async function submitPhone({ phone }: PhoneForm) {
+    const digits = phone.replace(/\D/g, '')
+    const fullPhone = `${COUNTRY.code}${digits}`
     setLoading(true)
     try {
-      await authApi.requestOtp(id)
-      setIdentifier(id)
+      await authApi.requestOtp(fullPhone)
+      setIdentifier(fullPhone)
       setStep('otp')
       toast.success('Код отправлен в Telegram')
     } catch {
@@ -60,16 +62,28 @@ export default function AuthPage() {
     }
   }
 
-  async function onOtpSubmit({ code }: OtpForm) {
+  async function submitEmail({ email }: EmailForm) {
+    setLoading(true)
+    try {
+      await authApi.requestOtp(email)
+      setIdentifier(email)
+      setStep('otp')
+      toast.success('Код отправлен в Telegram')
+    } catch {
+      toast.error('Не удалось отправить код. Попробуйте позже.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function submitOtp({ code }: OtpForm) {
     setLoading(true)
     try {
       const res = await authApi.verifyOtp(identifier, code)
       const tokens = res.data.data!
       setTokens(tokens.accessToken, tokens.refreshToken)
-
       const meRes = await authApi.whoami()
       setUser(meRes.data.data!)
-
       router.push('/')
       toast.success('Вы вошли!')
     } catch {
@@ -79,101 +93,155 @@ export default function AuthPage() {
     }
   }
 
+  /* ── OTP step ─────────────────────────────────────────────────────── */
+  if (step === 'otp') {
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-8">
+        <button
+          onClick={() => setStep('phone')}
+          className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft size={16} /> Назад
+        </button>
+
+        <h1 className="text-2xl font-bold mb-1">Введите код</h1>
+        <p className="text-muted-foreground text-sm mb-6">
+          Мы отправили 4-значный код в ваш Telegram для{' '}
+          <span className="font-medium text-foreground">{identifier}</span>
+        </p>
+
+        <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-4">
+          <Input
+            placeholder="0000"
+            maxLength={4}
+            inputMode="numeric"
+            className="h-14 rounded-xl text-center text-2xl tracking-[0.5em] font-mono"
+            autoFocus
+            {...otpForm.register('code')}
+          />
+          {otpForm.formState.errors.code && (
+            <p className="text-destructive text-xs">{otpForm.formState.errors.code.message}</p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full rounded-2xl h-14 text-base font-semibold"
+            disabled={loading}
+          >
+            {loading ? 'Проверяем...' : 'Войти'}
+          </Button>
+        </form>
+      </div>
+    )
+  }
+
+  /* ── Email step ───────────────────────────────────────────────────── */
+  if (step === 'email') {
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-8">
+        <button
+          onClick={() => setStep('phone')}
+          className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft size={16} /> Назад
+        </button>
+
+        <h1 className="text-2xl font-bold mb-1">Вход по email</h1>
+        <p className="text-muted-foreground text-sm mb-6">
+          Пришлём одноразовый код в ваш Telegram, привязанный к этому email
+        </p>
+
+        <form onSubmit={emailForm.handleSubmit(submitEmail)} className="space-y-4">
+          <Input
+            type="email"
+            placeholder="you@example.com"
+            className="h-12 rounded-xl"
+            autoFocus
+            {...emailForm.register('email')}
+          />
+          {emailForm.formState.errors.email && (
+            <p className="text-destructive text-xs">{emailForm.formState.errors.email.message}</p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full rounded-2xl h-14 text-base font-semibold"
+            disabled={loading}
+          >
+            {loading ? 'Отправляем...' : 'Получить код'}
+          </Button>
+        </form>
+      </div>
+    )
+  }
+
+  /* ── Phone step (default) ─────────────────────────────────────────── */
   return (
     <div className="mx-auto max-w-lg px-4 pt-8">
-      {step === 'identifier' ? (
-        <>
-          <h1 className="text-2xl font-bold mb-1">Вход в Qlee</h1>
-          <p className="text-muted-foreground text-sm mb-6">
-            Введите телефон или email — пришлём код в Telegram
-          </p>
+      <h1 className="text-2xl font-bold mb-1">Вход в Qlee</h1>
+      <p className="text-muted-foreground text-sm mb-6">
+        Введите номер — пришлём код в Telegram
+      </p>
 
-          <form onSubmit={identifierForm.handleSubmit(onIdentifierSubmit)} className="space-y-4">
-            <div>
-              <Label htmlFor="identifier">Телефон или email</Label>
-              <Input
-                id="identifier"
-                placeholder="+7 900 000 00 00 или you@email.com"
-                className="mt-1 h-12 rounded-xl"
-                autoFocus
-                {...identifierForm.register('identifier')}
-              />
-              {identifierForm.formState.errors.identifier && (
-                <p className="text-destructive text-xs mt-1">
-                  {identifierForm.formState.errors.identifier.message}
-                </p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full rounded-2xl h-14 text-base font-semibold"
-              disabled={loading}
-            >
-              {loading ? 'Отправляем...' : 'Получить код'}
-            </Button>
-          </form>
-
-          {/* Заглушки для будущих провайдеров */}
-          <div className="mt-6">
-            <div className="relative flex items-center">
-              <div className="flex-1 border-t" />
-              <span className="px-3 text-xs text-muted-foreground">или войти через</span>
-              <div className="flex-1 border-t" />
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 opacity-40 pointer-events-none">
-              <Button variant="outline" className="rounded-xl h-11" disabled>Google</Button>
-              <Button variant="outline" className="rounded-xl h-11" disabled>Apple</Button>
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-2">Скоро</p>
-          </div>
-        </>
-      ) : (
-        <>
+      <form onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
+        {/* Phone input with country prefix button */}
+        <div className="flex gap-2">
           <button
-            onClick={() => setStep('identifier')}
-            className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            type="button"
+            className="flex items-center gap-1.5 h-12 px-3 rounded-xl border border-input bg-background text-sm font-medium hover:bg-muted transition-colors shrink-0"
           >
-            <ChevronLeft size={16} /> Назад
+            <span className="text-base">{COUNTRY.flag}</span>
+            <span>{COUNTRY.code}</span>
+            <ChevronDown size={14} className="text-muted-foreground" />
           </button>
 
-          <h1 className="text-2xl font-bold mb-1">Введите код</h1>
-          <p className="text-muted-foreground text-sm mb-6">
-            Мы отправили 4-значный код в ваш Telegram для{' '}
-            <span className="font-medium text-foreground">{identifier}</span>
+          <Input
+            type="tel"
+            inputMode="numeric"
+            placeholder="900 000 00 00"
+            className="h-12 rounded-xl flex-1"
+            autoFocus
+            {...phoneForm.register('phone')}
+          />
+        </div>
+        {phoneForm.formState.errors.phone && (
+          <p className="text-destructive text-xs -mt-2">
+            {phoneForm.formState.errors.phone.message}
           </p>
+        )}
 
-          <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="space-y-4">
-            <div>
-              <Label htmlFor="code">Код из Telegram</Label>
-              <Input
-                id="code"
-                placeholder="0000"
-                maxLength={4}
-                inputMode="numeric"
-                className="mt-1 h-14 rounded-xl text-center text-2xl tracking-[0.5em] font-mono"
-                autoFocus
-                {...otpForm.register('code')}
-              />
-              {otpForm.formState.errors.code && (
-                <p className="text-destructive text-xs mt-1">
-                  {otpForm.formState.errors.code.message}
-                </p>
-              )}
-            </div>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full rounded-2xl h-14 text-base font-semibold"
+          disabled={loading}
+        >
+          {loading ? 'Отправляем...' : 'Получить код'}
+        </Button>
+      </form>
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full rounded-2xl h-14 text-base font-semibold"
-              disabled={loading}
-            >
-              {loading ? 'Проверяем...' : 'Войти'}
-            </Button>
-          </form>
-        </>
-      )}
+      {/* Email login */}
+      <Button
+        variant="ghost"
+        className="mt-3 w-full rounded-2xl h-12 text-sm text-muted-foreground"
+        onClick={() => setStep('email')}
+      >
+        Войти по email
+      </Button>
+
+      {/* Future providers */}
+      <div className="mt-4">
+        <div className="relative flex items-center">
+          <div className="flex-1 border-t" />
+          <span className="px-3 text-xs text-muted-foreground">или войти через</span>
+          <div className="flex-1 border-t" />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 opacity-40 pointer-events-none">
+          <Button variant="outline" className="rounded-xl h-11" disabled>Google</Button>
+          <Button variant="outline" className="rounded-xl h-11" disabled>Apple</Button>
+        </div>
+        <p className="text-center text-xs text-muted-foreground mt-2">Скоро</p>
+      </div>
     </div>
   )
 }
