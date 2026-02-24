@@ -231,7 +231,7 @@ function AuthInner() {
                 <button
                   onClick={() => router.back()}
                   aria-label="Назад"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/15 hover:text-foreground"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -241,7 +241,7 @@ function AuthInner() {
                     ID
                   </span>
                 </p>
-                <div className="w-9 shrink-0" />
+                <div className="w-11 shrink-0" />
               </div>
               <p className="text-center text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
