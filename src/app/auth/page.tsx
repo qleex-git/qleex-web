@@ -10,28 +10,46 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import { ChevronLeft, ChevronDown } from 'lucide-react'
+import { ChevronLeft, X } from 'lucide-react'
 
 type Step = 'phone' | 'email' | 'otp'
 
-// Форматирует до 10 цифр в вид (XXX) XXX-XX-XX
-function formatPhone(digits: string): string {
-  const d = digits.slice(0, 10)
-  if (d.length === 0) return ''
-  if (d.length <= 3) return `(${d}`
-  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`
-  if (d.length <= 8) return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 8)}-${d.slice(8)}`
+// Строит две части отображения маски: заполненную (чёрная) и пустую (серая)
+// Маска: (000) 000-00-00
+function buildMask(digits: string): { filled: string; ghost: string } {
+  const MASK = '(000) 000-00-00'
+  let di = 0
+  let filled = ''
+  let ghost = ''
+  let switched = false
+
+  for (const ch of MASK) {
+    if (ch === '0') {
+      if (di < digits.length) {
+        filled += digits[di++]
+      } else {
+        switched = true
+        ghost += '0'
+      }
+    } else {
+      if (switched) ghost += ch
+      else filled += ch
+    }
+  }
+  return { filled, ghost }
+}
+
+// Значение input = заполненная часть маски (для правильного положения курсора)
+function maskValue(digits: string): string {
+  return buildMask(digits).filled
 }
 
 const phoneSchema = z.object({
-  phone: z.string().refine((v) => /^\d{10}$/.test(v), 'Введите 10 цифр номера'),
+  phone: z.string().refine((v) => v.length === 10, 'Введите 10 цифр номера'),
 })
-
 const emailSchema = z.object({
   email: z.string().email('Введите корректный email'),
 })
-
 const otpSchema = z.object({
   code: z.string().length(4, 'Код из 4 цифр'),
 })
@@ -46,7 +64,7 @@ export default function AuthPage() {
   const [step, setStep] = useState<Step>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
-  const [phoneDisplay, setPhoneDisplay] = useState('')
+  const [digits, setDigits] = useState('')
   const { setTokens, setUser } = useAuthStore()
   const router = useRouter()
 
@@ -54,11 +72,16 @@ export default function AuthPage() {
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
 
-  // Перехватываем ввод: пропускаем только цифры, форматируем налету
   function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, 10)
-    setPhoneDisplay(formatPhone(digits))
-    phoneForm.setValue('phone', digits, { shouldValidate: phoneForm.formState.isSubmitted })
+    // Извлекаем только цифры из сформированного значения input
+    const raw = e.target.value.replace(/\D/g, '').slice(0, 10)
+    setDigits(raw)
+    phoneForm.setValue('phone', raw, { shouldValidate: phoneForm.formState.isSubmitted })
+  }
+
+  function clearPhone() {
+    setDigits('')
+    phoneForm.setValue('phone', '')
   }
 
   async function submitPhone({ phone }: PhoneForm) {
@@ -107,6 +130,8 @@ export default function AuthPage() {
     }
   }
 
+  const { filled, ghost } = buildMask(digits)
+
   /* ── OTP step ─────────────────────────────────────────────────────── */
   if (step === 'otp') {
     return (
@@ -117,13 +142,11 @@ export default function AuthPage() {
         >
           <ChevronLeft size={16} /> Назад
         </button>
-
         <h1 className="text-2xl font-bold mb-1">Введите код</h1>
         <p className="text-muted-foreground text-sm mb-6">
           Мы отправили 4-значный код в ваш Telegram для{' '}
           <span className="font-medium text-foreground">{identifier}</span>
         </p>
-
         <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-4">
           <Input
             placeholder="0000"
@@ -136,12 +159,7 @@ export default function AuthPage() {
           {otpForm.formState.errors.code && (
             <p className="text-destructive text-xs">{otpForm.formState.errors.code.message}</p>
           )}
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full rounded-2xl h-14 text-base font-semibold"
-            disabled={loading}
-          >
+          <Button type="submit" size="lg" className="w-full rounded-2xl h-14 text-base font-semibold" disabled={loading}>
             {loading ? 'Проверяем...' : 'Войти'}
           </Button>
         </form>
@@ -159,12 +177,10 @@ export default function AuthPage() {
         >
           <ChevronLeft size={16} /> Назад
         </button>
-
         <h1 className="text-2xl font-bold mb-1">Вход по email</h1>
         <p className="text-muted-foreground text-sm mb-6">
           Пришлём одноразовый код в ваш Telegram, привязанный к этому email
         </p>
-
         <form onSubmit={emailForm.handleSubmit(submitEmail)} className="space-y-4">
           <Input
             type="email"
@@ -176,12 +192,7 @@ export default function AuthPage() {
           {emailForm.formState.errors.email && (
             <p className="text-destructive text-xs">{emailForm.formState.errors.email.message}</p>
           )}
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full rounded-2xl h-14 text-base font-semibold"
-            disabled={loading}
-          >
+          <Button type="submit" size="lg" className="w-full rounded-2xl h-14 text-base font-semibold" disabled={loading}>
             {loading ? 'Отправляем...' : 'Получить код'}
           </Button>
         </form>
@@ -198,28 +209,51 @@ export default function AuthPage() {
       </p>
 
       <form onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
-        <div className="flex gap-2">
-          {/* Country code button — задел под будущий выбор страны */}
+        {/* Единое поле с маской */}
+        <div
+          className="flex items-center gap-0 h-14 rounded-2xl border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-0 transition-shadow cursor-text"
+        >
+          {/* Флаг + код страны (задел под выбор страны) */}
           <button
             type="button"
-            className="flex items-center gap-1.5 h-12 px-3 rounded-xl border border-input bg-background text-sm font-medium hover:bg-muted transition-colors shrink-0"
+            className="flex items-center gap-1.5 pr-3 border-r border-input shrink-0 h-full"
           >
-            <span className="text-base">{COUNTRY.flag}</span>
-            <span>{COUNTRY.code}</span>
-            <ChevronDown size={14} className="text-muted-foreground" />
+            <span className="text-lg leading-none">{COUNTRY.flag}</span>
+            <span className="text-sm font-semibold">{COUNTRY.code}</span>
           </button>
 
-          {/* Поле телефона: только цифры, с живым форматированием */}
-          <Input
-            type="tel"
-            inputMode="numeric"
-            placeholder="(900) 000-00-00"
-            className="h-12 rounded-xl flex-1 tracking-wide"
-            autoFocus
-            value={phoneDisplay}
-            onChange={handlePhoneInput}
-          />
+          {/* Masked input область */}
+          <div className="relative flex-1 h-full flex items-center pl-3">
+            {/* Визуальный слой: заполненная часть + серый ghost */}
+            <div className="absolute inset-0 flex items-center pointer-events-none select-none pl-3">
+              <span className="text-base font-medium tracking-wide text-foreground">{filled}</span>
+              <span className="text-base font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+            </div>
+
+            {/* Прозрачный input — перехватывает ввод, курсор остаётся видимым */}
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoFocus
+              value={maskValue(digits)}
+              onChange={handlePhoneInput}
+              className="relative w-full h-full bg-transparent outline-none text-base font-medium tracking-wide"
+              style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
+            />
+          </div>
+
+          {/* Кнопка очистки */}
+          {digits.length > 0 && (
+            <button
+              type="button"
+              onClick={clearPhone}
+              className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
+            >
+              <X size={12} />
+            </button>
+          )}
         </div>
+
         {phoneForm.formState.errors.phone && (
           <p className="text-destructive text-xs -mt-2">
             {phoneForm.formState.errors.phone.message}
