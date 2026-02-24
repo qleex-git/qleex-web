@@ -82,6 +82,8 @@ function AuthInner() {
   }, [pickerOpen])
 
   function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
+    // Закрываем дропдаун при вводе (мобильный onChange)
+    setPickerOpen(false)
     const raw = e.target.value.replace(/\D/g, '').slice(0, maxDigits)
     setDigits(raw)
     if (!country && raw.length >= 1) {
@@ -92,6 +94,23 @@ function AuthInner() {
         setCountry(detected)
         setDigits(local.slice(0, detected.digits))
       }
+    }
+  }
+
+  function handlePhoneKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    // Исправляем backspace: перехватываем нативное удаление из маски
+    if (e.key === 'Backspace') {
+      e.preventDefault()
+      if (digits.length > 0) {
+        setDigits((d) => d.slice(0, -1))
+      } else if (country) {
+        setCountry(null)
+      }
+      return
+    }
+    // Закрываем дропдаун при нажатии цифры (десктоп)
+    if (/^\d$/.test(e.key)) {
+      setPickerOpen(false)
     }
   }
 
@@ -253,23 +272,25 @@ function AuthInner() {
                 <div className="relative" ref={pickerRef}>
                   <div
                     className={cn(
-                      'flex items-center h-12 rounded-2xl bg-muted/40 border transition-shadow cursor-text',
-                      pickerOpen ? 'ring-2 ring-ring' : 'focus-within:ring-2 focus-within:ring-ring'
+                      'flex items-center h-14 rounded-2xl bg-muted/40 border-2 border-transparent transition-all cursor-text',
+                      pickerOpen
+                        ? 'border-primary bg-background'
+                        : 'focus-within:border-primary focus-within:bg-background hover:border-border'
                     )}
                   >
                     {/* Кнопка страны */}
                     <button
                       type="button"
                       onClick={() => setPickerOpen((v) => !v)}
-                      className="flex items-center gap-1 pl-3 pr-2.5 h-full border-r border-border shrink-0 hover:opacity-70 transition-opacity"
+                      className="flex items-center gap-1.5 pl-4 pr-3 h-full border-r border-border/60 shrink-0 hover:opacity-70 transition-opacity"
                     >
                       {country ? (
-                        <span className="text-lg leading-none">{country.flag}</span>
+                        <span className="text-xl leading-none">{country.flag}</span>
                       ) : (
-                        <Globe size={18} className="text-muted-foreground" />
+                        <Globe size={20} className="text-muted-foreground" />
                       )}
                       <ChevronDown
-                        size={13}
+                        size={14}
                         className={cn(
                           'text-muted-foreground transition-transform',
                           pickerOpen && 'rotate-180'
@@ -279,7 +300,7 @@ function AuthInner() {
 
                     {/* Код страны */}
                     {country && (
-                      <span className="pl-2.5 text-sm font-semibold text-foreground shrink-0">
+                      <span className="pl-3 text-base font-semibold text-foreground shrink-0">
                         {country.dialCode}
                       </span>
                     )}
@@ -288,13 +309,13 @@ function AuthInner() {
                     <div className="relative flex-1 h-full flex items-center px-3">
                       <div className="absolute inset-0 flex items-center pointer-events-none select-none px-3">
                         {!country && !digits ? (
-                          <span className="text-sm font-medium tracking-wide text-muted-foreground/40">
+                          <span className="text-base font-medium tracking-wider text-muted-foreground/35">
                             +000 000 000 000
                           </span>
                         ) : (
                           <>
-                            <span className="text-sm font-medium tracking-wide text-foreground">{filled}</span>
-                            <span className="text-sm font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+                            <span className="text-base font-medium tracking-wider text-foreground">{filled}</span>
+                            <span className="text-base font-medium tracking-wider text-muted-foreground/35">{ghost}</span>
                           </>
                         )}
                       </div>
@@ -304,7 +325,8 @@ function AuthInner() {
                         autoFocus
                         value={filled}
                         onChange={handlePhoneInput}
-                        className="relative w-full h-full bg-transparent outline-none text-sm font-medium tracking-wide"
+                        onKeyDown={handlePhoneKeyDown}
+                        className="relative w-full h-full bg-transparent outline-none text-base font-medium tracking-wider"
                         style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
                       />
                     </div>
@@ -314,9 +336,9 @@ function AuthInner() {
                       <button
                         type="button"
                         onClick={clearPhone}
-                        className="mr-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors"
+                        className="mr-4 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors"
                       >
-                        <X size={11} />
+                        <X size={12} />
                       </button>
                     )}
                   </div>
