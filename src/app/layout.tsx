@@ -3,7 +3,6 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
-import { BottomNav } from '@/components/layout/BottomNav'
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'] })
 
@@ -28,8 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <TopBar />
-            <main className="flex-1 pb-20">{children}</main>
-            <BottomNav />
+            <main className="flex-1">{children}</main>
           </div>
         </Providers>
       </body>
