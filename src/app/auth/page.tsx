@@ -96,6 +96,15 @@ function AuthInner() {
           return
         }
       }
+      // 9xxx → Россия (мобильные +7 9xx xxx-xx-xx)
+      if (raw.startsWith('9')) {
+        const russia = countries.find((c) => c.iso === 'RU')
+        if (russia) {
+          setCountry(russia)
+          setDigits(raw.slice(0, russia.digits))
+          return
+        }
+      }
       // Обычная автодетекция по коду страны
       if (raw.length >= 1) {
         const detected = detectCountryFromDigits(raw)
@@ -135,13 +144,13 @@ function AuthInner() {
     }
     if (/^\d$/.test(e.key)) {
       setPickerOpen(false)
-      // Российский trunk-prefix на десктопе: первая цифра 8 без страны
-      if (!country && e.key === '8') {
+      if (!country && (e.key === '8' || e.key === '9')) {
         e.preventDefault()
         const russia = countries.find((c) => c.iso === 'RU')
         if (russia) {
           setCountry(russia)
-          setDigits('')
+          // 8 — trunk-prefix, стрипаем; 9 — первая цифра номера, сохраняем
+          setDigits(e.key === '9' ? '9' : '')
         }
       }
     }
