@@ -13,6 +13,7 @@ import {
 import { CITIES } from '@/stores/city'
 import { cn } from '@/lib/utils'
 import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 
 export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
@@ -27,7 +28,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-        <span className="text-xl font-bold tracking-tight text-primary">Qlee</span>
+        <Link href="/" className="text-xl font-bold tracking-tight text-primary">Qlee</Link>
 
         <Sheet>
           <SheetTrigger asChild>
