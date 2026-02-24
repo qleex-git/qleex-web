@@ -21,7 +21,7 @@ export function BottomNav() {
     pathname.startsWith('/auth') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/support') ||
-    pathname.startsWith('/master')
+    pathname.startsWith('/master/')
   ) return null
 
   return (
