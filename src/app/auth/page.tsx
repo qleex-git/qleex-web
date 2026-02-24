@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -10,39 +10,32 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import { ChevronLeft, ChevronDown, Globe, X } from 'lucide-react'
-import { CountrySheet } from '@/components/auth/CountrySheet'
-import {
-  getAllCountries,
-  buildPhoneMask,
-  detectCountryFromDigits,
-} from '@/lib/phone-countries'
+import { ChevronLeft, ChevronDown, Globe, X, Search } from 'lucide-react'
+import { getAllCountries, buildPhoneMask, detectCountryFromDigits } from '@/lib/phone-countries'
 import type { PhoneCountry } from '@/lib/phone-countries'
+import { cn } from '@/lib/utils'
 
-type Step = 'phone' | 'email' | 'otp'
+type Step = 'identifier' | 'otp'
+type Mode = 'phone' | 'email'
 
-const emailSchema = z.object({
-  email: z.string().email('Введите корректный email'),
-})
-const otpSchema = z.object({
-  code: z.string().length(4, 'Код из 4 цифр'),
-})
+const emailSchema = z.object({ email: z.string().email('Введите корректный email') })
+const otpSchema = z.object({ code: z.string().length(4, 'Код из 4 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
-// Начальное состояние: страна не выбрана (globe)
-const NO_COUNTRY = null
-
 export default function AuthPage() {
-  const [step, setStep] = useState<Step>('phone')
+  const [step, setStep] = useState<Step>('identifier')
+  const [mode, setMode] = useState<Mode>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Страна: null = не выбрана (globe), иначе — выбранная страна
-  const [country, setCountry] = useState<PhoneCountry | null>(NO_COUNTRY)
-  // Введённые цифры (только цифры, без кода страны)
+  // Phone state
+  const [country, setCountry] = useState<PhoneCountry | null>(null)
   const [digits, setDigits] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerQuery, setPickerQuery] = useState('')
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const pickerSearchRef = useRef<HTMLInputElement>(null)
 
   const { setTokens, setUser } = useAuthStore()
   const router = useRouter()
@@ -50,64 +43,78 @@ export default function AuthPage() {
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
 
-  // Маска текущей страны
+  const countries = useMemo(() => getAllCountries(), [])
+  const filteredCountries = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase()
+    if (!q) return countries
+    return countries.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.dialCode.includes(q) ||
+        c.iso.toLowerCase().includes(q)
+    )
+  }, [countries, pickerQuery])
+
   const mask = country?.mask ?? '000000000000000'
-
-  // Отображаемые части: заполненная (чёрная) + ghost (серая)
-  const { filled, ghost } = useMemo(
-    () => buildPhoneMask(digits, mask),
-    [digits, mask]
-  )
-
-  // Максимальное кол-во цифр для страны
   const maxDigits = country?.digits ?? 15
+  const { filled, ghost } = useMemo(() => buildPhoneMask(digits, mask), [digits, mask])
+  const phoneReady = !!country && digits.length >= maxDigits
+
+  // Закрытие дропдауна по клику вне
+  useEffect(() => {
+    if (!pickerOpen) return
+    function onDown(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [pickerOpen])
+
+  // Фокус на поиск при открытии
+  useEffect(() => {
+    if (pickerOpen) setTimeout(() => pickerSearchRef.current?.focus(), 50)
+    else setPickerQuery('')
+  }, [pickerOpen])
 
   function handlePhoneInput(e: React.ChangeEvent<HTMLInputElement>) {
-    // Только цифры из введённого значения (input содержит filled-часть маски)
     const raw = e.target.value.replace(/\D/g, '').slice(0, maxDigits)
     setDigits(raw)
-
-    // Авто-определение страны, если страна ещё не выбрана
     if (!country && raw.length >= 1) {
       const detected = detectCountryFromDigits(raw)
       if (detected) {
-        // При автоопределении убираем код страны из цифр
-        const codeDigits = detected.dialCode.slice(1) // без '+'
-        const localDigits = raw.startsWith(codeDigits)
-          ? raw.slice(codeDigits.length)
-          : raw
+        const code = detected.dialCode.slice(1)
+        const local = raw.startsWith(code) ? raw.slice(code.length) : raw
         setCountry(detected)
-        setDigits(localDigits.slice(0, detected.digits))
+        setDigits(local.slice(0, detected.digits))
       }
     }
   }
 
-  function handleSelectCountry(c: PhoneCountry) {
-    setCountry(c)
-    setDigits((prev) => prev.slice(0, c.digits))
-  }
-
   function clearPhone() {
     setDigits('')
-    if (country) setCountry(null) // сбрасываем и страну — обратно на globe
+    setCountry(null)
+  }
+
+  function switchMode(m: Mode) {
+    setMode(m)
+    setDigits('')
+    setCountry(null)
+    emailForm.reset()
   }
 
   async function submitPhone() {
-    if (!country) { toast.error('Выберите страну'); return }
-    const len = country.digits
-    if (digits.length < len) {
-      toast.error(`Введите ${len} цифр номера`)
-      return
-    }
-    const fullPhone = `${country.dialCode}${digits}`
+    if (!country || !phoneReady) return
+    const full = `${country.dialCode}${digits}`
     setLoading(true)
     try {
-      await authApi.requestOtp(fullPhone)
-      setIdentifier(fullPhone)
+      await authApi.requestOtp(full)
+      setIdentifier(full)
       setStep('otp')
       toast.success('Код отправлен в Telegram')
     } catch {
-      toast.error('Не удалось отправить код. Попробуйте позже.')
+      toast.error('Не удалось отправить код')
     } finally {
       setLoading(false)
     }
@@ -121,7 +128,7 @@ export default function AuthPage() {
       setStep('otp')
       toast.success('Код отправлен в Telegram')
     } catch {
-      toast.error('Не удалось отправить код. Попробуйте позже.')
+      toast.error('Не удалось отправить код')
     } finally {
       setLoading(false)
     }
@@ -138,189 +145,270 @@ export default function AuthPage() {
       router.push('/')
       toast.success('Вы вошли!')
     } catch {
-      toast.error('Неверный код. Попробуйте снова.')
+      toast.error('Неверный код')
     } finally {
       setLoading(false)
     }
   }
 
-  /* ── OTP step ─────────────────────────────────────────────────────── */
-  if (step === 'otp') {
-    return (
-      <div className="mx-auto max-w-lg px-4 pt-8">
-        <button
-          onClick={() => setStep('phone')}
-          className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft size={16} /> Назад
-        </button>
-        <h1 className="text-2xl font-bold mb-1">Введите код</h1>
-        <p className="text-muted-foreground text-sm mb-6">
-          Мы отправили 4-значный код в ваш Telegram для{' '}
-          <span className="font-medium text-foreground">{identifier}</span>
-        </p>
-        <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-4">
-          <Input
-            placeholder="0000"
-            maxLength={4}
-            inputMode="numeric"
-            className="h-14 rounded-xl text-center text-2xl tracking-[0.5em] font-mono"
-            autoFocus
-            {...otpForm.register('code')}
-          />
-          {otpForm.formState.errors.code && (
-            <p className="text-destructive text-xs">{otpForm.formState.errors.code.message}</p>
-          )}
-          <Button type="submit" size="lg" className="w-full rounded-2xl h-14 text-base font-semibold" disabled={loading}>
-            {loading ? 'Проверяем...' : 'Войти'}
-          </Button>
-        </form>
-      </div>
-    )
-  }
-
-  /* ── Email step ───────────────────────────────────────────────────── */
-  if (step === 'email') {
-    return (
-      <div className="mx-auto max-w-lg px-4 pt-8">
-        <button
-          onClick={() => setStep('phone')}
-          className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft size={16} /> Назад
-        </button>
-        <h1 className="text-2xl font-bold mb-1">Вход по email</h1>
-        <p className="text-muted-foreground text-sm mb-6">
-          Пришлём одноразовый код в ваш Telegram, привязанный к этому email
-        </p>
-        <form onSubmit={emailForm.handleSubmit(submitEmail)} className="space-y-4">
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            className="h-12 rounded-xl"
-            autoFocus
-            {...emailForm.register('email')}
-          />
-          {emailForm.formState.errors.email && (
-            <p className="text-destructive text-xs">{emailForm.formState.errors.email.message}</p>
-          )}
-          <Button type="submit" size="lg" className="w-full rounded-2xl h-14 text-base font-semibold" disabled={loading}>
-            {loading ? 'Отправляем...' : 'Получить код'}
-          </Button>
-        </form>
-      </div>
-    )
-  }
-
-  /* ── Phone step ───────────────────────────────────────────────────── */
+  // ── Обёртка страницы ─────────────────────────────────────────────────
   return (
-    <div className="mx-auto max-w-lg px-4 pt-8">
-      <h1 className="text-2xl font-bold mb-1">Вход в Qlee</h1>
-      <p className="text-muted-foreground text-sm mb-6">
-        Введите номер — пришлём код в Telegram
-      </p>
+    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-background">
+      <div className="w-full max-w-sm">
 
-      <div className="space-y-4">
-        {/* Поле телефона */}
-        <div className="flex items-center h-14 rounded-2xl border border-input bg-background px-3 gap-0 focus-within:ring-2 focus-within:ring-ring transition-shadow cursor-text">
+        {/* Карточка */}
+        <div className="rounded-3xl bg-card border shadow-xl p-7 space-y-5">
 
-          {/* Кнопка страны */}
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className="flex items-center gap-1.5 pr-3 border-r border-input shrink-0 h-full hover:opacity-70 transition-opacity"
-          >
-            {country ? (
-              <>
-                <span className="text-xl leading-none">{country.flag}</span>
-                <span className="text-sm font-semibold text-foreground">{country.dialCode}</span>
-              </>
-            ) : (
-              <>
-                <Globe size={20} className="text-muted-foreground" />
-                <span className="text-sm font-semibold text-muted-foreground">+___</span>
-              </>
-            )}
-            <ChevronDown size={13} className="text-muted-foreground ml-0.5" />
-          </button>
-
-          {/* Masked input область */}
-          <div className="relative flex-1 h-full flex items-center pl-3">
-            {/* Визуальный слой */}
-            <div className="absolute inset-0 flex items-center pointer-events-none select-none pl-3">
-              <span className="text-base font-medium tracking-wide text-foreground">
-                {filled}
-              </span>
-              <span className="text-base font-medium tracking-wide text-muted-foreground/40">
-                {ghost}
-              </span>
+          {/* Заголовок */}
+          {step === 'identifier' ? (
+            <div className="text-center space-y-1">
+              <p className="text-2xl font-bold text-foreground">Qlee ID</p>
+              <p className="text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => { setStep('identifier'); otpForm.reset() }}
+                className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <p className="font-semibold">Введите код</p>
+            </div>
+          )}
 
-            {/* Прозрачный input — ловит ввод и курсор */}
-            <input
-              type="tel"
-              inputMode="numeric"
-              autoFocus
-              value={filled}
-              onChange={handlePhoneInput}
-              className="relative w-full h-full bg-transparent outline-none text-base font-medium tracking-wide"
-              style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
-              placeholder=""
-            />
-          </div>
+          {/* ── OTP ──────────────────────────────────────────────── */}
+          {step === 'otp' && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Мы отправили 4-значный код в Telegram для{' '}
+                <span className="font-medium text-foreground">{identifier}</span>
+              </p>
+              <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-3">
+                <Input
+                  placeholder="0000"
+                  maxLength={4}
+                  inputMode="numeric"
+                  className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-1"
+                  autoFocus
+                  {...otpForm.register('code')}
+                />
+                {otpForm.formState.errors.code && (
+                  <p className="text-destructive text-xs text-center">
+                    {otpForm.formState.errors.code.message}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full rounded-2xl h-12 text-base font-semibold"
+                  disabled={loading}
+                >
+                  {loading ? 'Проверяем...' : 'Войти'}
+                </Button>
+              </form>
+            </div>
+          )}
 
-          {/* Кнопка очистки */}
-          {(digits.length > 0 || country) && (
-            <button
-              type="button"
-              onClick={clearPhone}
-              className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
-            >
-              <X size={12} />
-            </button>
+          {/* ── Identifier ───────────────────────────────────────── */}
+          {step === 'identifier' && (
+            <div className="space-y-4">
+
+              {/* Табы */}
+              <div className="flex rounded-2xl bg-muted p-1 gap-1">
+                {(['phone', 'email'] as Mode[]).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => switchMode(m)}
+                    className={cn(
+                      'flex-1 rounded-xl py-2 text-sm font-medium transition-all',
+                      mode === m
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {m === 'phone' ? 'Телефон' : 'Email'}
+                  </button>
+                ))}
+              </div>
+
+              {/* Поле телефона */}
+              {mode === 'phone' && (
+                <div className="relative" ref={pickerRef}>
+                  {/* Input */}
+                  <div
+                    className={cn(
+                      'flex items-center h-12 rounded-2xl bg-muted/40 border transition-shadow cursor-text',
+                      pickerOpen ? 'ring-2 ring-ring' : 'focus-within:ring-2 focus-within:ring-ring'
+                    )}
+                  >
+                    {/* Кнопка страны */}
+                    <button
+                      type="button"
+                      onClick={() => setPickerOpen((v) => !v)}
+                      className="flex items-center gap-1 pl-3 pr-2.5 h-full border-r border-border shrink-0 hover:opacity-70 transition-opacity"
+                    >
+                      {country ? (
+                        <span className="text-lg leading-none">{country.flag}</span>
+                      ) : (
+                        <Globe size={18} className="text-muted-foreground" />
+                      )}
+                      <ChevronDown
+                        size={13}
+                        className={cn(
+                          'text-muted-foreground transition-transform',
+                          pickerOpen && 'rotate-180'
+                        )}
+                      />
+                    </button>
+
+                    {/* Код страны */}
+                    {country && (
+                      <span className="pl-2.5 text-sm font-semibold text-foreground shrink-0">
+                        {country.dialCode}
+                      </span>
+                    )}
+
+                    {/* Masked input */}
+                    <div className="relative flex-1 h-full flex items-center px-3">
+                      <div className="absolute inset-0 flex items-center pointer-events-none select-none px-3">
+                        <span className="text-sm font-medium tracking-wide text-foreground">{filled}</span>
+                        <span className="text-sm font-medium tracking-wide text-muted-foreground/40">{ghost}</span>
+                      </div>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        autoFocus
+                        value={filled}
+                        onChange={handlePhoneInput}
+                        className="relative w-full h-full bg-transparent outline-none text-sm font-medium tracking-wide"
+                        style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
+                      />
+                    </div>
+
+                    {/* Очистить */}
+                    {(digits.length > 0 || country) && (
+                      <button
+                        type="button"
+                        onClick={clearPhone}
+                        className="mr-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors"
+                      >
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Выпадающий список стран (внутри карточки) */}
+                  {pickerOpen && (
+                    <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 rounded-2xl border bg-card shadow-xl overflow-hidden">
+                      {/* Поиск */}
+                      <div className="p-2 border-b bg-card">
+                        <div className="relative">
+                          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                          <input
+                            ref={pickerSearchRef}
+                            value={pickerQuery}
+                            onChange={(e) => setPickerQuery(e.target.value)}
+                            placeholder="Поиск страны..."
+                            className="w-full h-9 rounded-xl bg-muted/50 pl-8 pr-3 text-sm outline-none focus:ring-1 focus:ring-ring"
+                          />
+                        </div>
+                      </div>
+                      {/* Список */}
+                      <div className="max-h-56 overflow-y-auto py-1">
+                        {filteredCountries.length === 0 ? (
+                          <p className="py-6 text-center text-xs text-muted-foreground">Не найдено</p>
+                        ) : (
+                          filteredCountries.map((c) => (
+                            <button
+                              key={c.iso}
+                              onMouseDown={(e) => e.preventDefault()} // не теряем фокус
+                              onClick={() => {
+                                setCountry(c)
+                                setDigits((prev) => prev.slice(0, c.digits))
+                                setPickerOpen(false)
+                              }}
+                              className={cn(
+                                'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-muted transition-colors',
+                                country?.iso === c.iso && 'bg-primary/10 text-primary'
+                              )}
+                            >
+                              <span className="text-base leading-none w-6 shrink-0">{c.flag}</span>
+                              <span className="flex-1 truncate">{c.name}</span>
+                              <span className="text-xs text-muted-foreground shrink-0">{c.dialCode}</span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Поле email */}
+              {mode === 'email' && (
+                <form id="email-form" onSubmit={emailForm.handleSubmit(submitEmail)}>
+                  <Input
+                    type="email"
+                    placeholder="you@example.com"
+                    className="h-12 rounded-2xl bg-muted/40 border-0 focus-visible:ring-1 text-sm"
+                    autoFocus
+                    {...emailForm.register('email')}
+                  />
+                  {emailForm.formState.errors.email && (
+                    <p className="text-destructive text-xs mt-1.5">
+                      {emailForm.formState.errors.email.message}
+                    </p>
+                  )}
+                </form>
+              )}
+
+              {/* Социальные провайдеры */}
+              <div className="flex items-center gap-2">
+                <div className="flex-1 border-t" />
+                <span className="text-xs text-muted-foreground px-2">или</span>
+                <div className="flex-1 border-t" />
+              </div>
+              <div className="flex justify-center gap-3">
+                {[
+                  { label: 'Google', icon: 'G', color: 'text-red-500' },
+                  { label: 'Apple', icon: '', color: 'text-foreground' },
+                ].map(({ label, icon, color }) => (
+                  <button
+                    key={label}
+                    disabled
+                    title={`${label} — скоро`}
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl border bg-muted/40 opacity-40 cursor-not-allowed"
+                  >
+                    <span className={cn('text-lg font-bold', color)}>{icon}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Кнопка «Далее» */}
+              <Button
+                className="w-full rounded-2xl h-12 text-base font-semibold"
+                disabled={
+                  loading ||
+                  (mode === 'phone' && !phoneReady)
+                }
+                onClick={mode === 'phone' ? submitPhone : undefined}
+                type={mode === 'email' ? 'submit' : 'button'}
+                form={mode === 'email' ? 'email-form' : undefined}
+              >
+                {loading ? 'Отправляем...' : 'Далее'}
+              </Button>
+            </div>
           )}
         </div>
 
-        <Button
-          size="lg"
-          className="w-full rounded-2xl h-14 text-base font-semibold"
-          disabled={loading || !country || digits.length < maxDigits}
-          onClick={submitPhone}
-        >
-          {loading ? 'Отправляем...' : 'Получить код'}
-        </Button>
+        {/* Ссылка на регистрацию */}
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          Нет аккаунта?{' '}
+          <span className="text-primary font-medium cursor-pointer hover:underline">
+            Зарегистрироваться
+          </span>
+        </p>
       </div>
-
-      {/* Email login */}
-      <Button
-        variant="ghost"
-        className="mt-3 w-full rounded-2xl h-12 text-sm text-muted-foreground"
-        onClick={() => setStep('email')}
-      >
-        Войти по email
-      </Button>
-
-      {/* Future providers */}
-      <div className="mt-4">
-        <div className="relative flex items-center">
-          <div className="flex-1 border-t" />
-          <span className="px-3 text-xs text-muted-foreground">или войти через</span>
-          <div className="flex-1 border-t" />
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 opacity-40 pointer-events-none">
-          <Button variant="outline" className="rounded-xl h-11" disabled>Google</Button>
-          <Button variant="outline" className="rounded-xl h-11" disabled>Apple</Button>
-        </div>
-        <p className="text-center text-xs text-muted-foreground mt-2">Скоро</p>
-      </div>
-
-      {/* Country picker sheet */}
-      <CountrySheet
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        selected={country}
-        onSelect={handleSelectCountry}
-      />
     </div>
   )
 }
