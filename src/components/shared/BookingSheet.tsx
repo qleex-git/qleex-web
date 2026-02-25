@@ -63,12 +63,16 @@ export function BookingSheet({
 
   async function handleConfirm() {
     if (!service || !slot) return
-    await createBooking.mutateAsync({
-      masterId: master.id,
-      serviceId: service.id,
-      startsAt: slot.startsAt,
-    })
-    setStep('done')
+    try {
+      await createBooking.mutateAsync({
+        masterId: master.id,
+        serviceId: service.id,
+        startsAt: slot.startsAt,
+      })
+      setStep('done')
+    } catch {
+      // ошибка уже обработана в onError хука (toast)
+    }
   }
 
   function formatTime(iso: string) {

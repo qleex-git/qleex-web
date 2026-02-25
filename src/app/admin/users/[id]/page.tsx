@@ -10,7 +10,7 @@ import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 
 const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
-const STATUSES = ['ACTIVE', 'BLOCKED', 'DELETED'] as const
+const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
 
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700',

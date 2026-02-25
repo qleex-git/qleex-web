@@ -132,7 +132,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
                   <div key={photo.id} className="aspect-square rounded-xl overflow-hidden bg-muted">
                     <Image
                       src={photo.url}
-                      alt={photo.caption ?? ''}
+                      alt=""
                       width={200}
                       height={200}
                       className="w-full h-full object-cover"

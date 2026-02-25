@@ -15,8 +15,8 @@ import type { MasterService } from '@/types/api'
 
 const schema = z.object({
   title: z.string().min(1, 'Введите название'),
-  price: z.coerce.number().min(0, 'Цена не может быть отрицательной'),
-  durationMinutes: z.coerce.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
+  price: z.number().min(0, 'Цена не может быть отрицательной'),
+  durationMinutes: z.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -103,10 +103,10 @@ export default function MasterServicesPage() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Цена (₽)" error={errors.price?.message}>
-                <Input {...register('price')} type="number" min={0} placeholder="1500" className="rounded-xl" />
+                <Input {...register('price', { valueAsNumber: true })} type="number" min={0} placeholder="1500" className="rounded-xl" />
               </Field>
               <Field label="Длительность (мин)" error={errors.durationMinutes?.message}>
-                <Input {...register('durationMinutes')} type="number" min={5} placeholder="60" className="rounded-xl" />
+                <Input {...register('durationMinutes', { valueAsNumber: true })} type="number" min={5} placeholder="60" className="rounded-xl" />
               </Field>
             </div>
             <div className="flex gap-2 pt-1">

@@ -89,7 +89,7 @@ export default function MasterPortfolioPage() {
             <div key={photo.id} className="relative aspect-square rounded-2xl overflow-hidden bg-muted group">
               <Image
                 src={photo.url}
-                alt={photo.caption ?? ''}
+                alt=""
                 fill
                 className="object-cover"
               />

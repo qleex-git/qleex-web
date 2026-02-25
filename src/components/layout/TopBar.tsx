@@ -1,26 +1,26 @@
 'use client'
 
 import {
-  MapPin, ChevronDown, Menu, Search, CalendarDays,
+  MapPin, ChevronDown, Sparkles, CalendarDays,
   User, LogOut, LayoutDashboard,
 } from 'lucide-react'
 import { useCityStore, CITIES } from '@/stores/city'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useState } from 'react'
 
 const NAV_ITEMS = [
-  { href: '/masters',  icon: Search,       label: 'Мастера',  auth: false },
+  { href: '/masters',  icon: Sparkles,     label: 'Мастера',  auth: false },
   { href: '/bookings', icon: CalendarDays, label: 'Записи',   auth: true  },
   { href: '/profile',  icon: User,         label: 'Профиль',  auth: true  },
 ]
@@ -30,6 +30,8 @@ export function TopBar() {
   const { isAuthenticated, user, logout } = useAuthStore()
   const pathname = usePathname()
   const router = useRouter()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [cityOpen, setCityOpen] = useState(false)
 
   if (
     pathname.startsWith('/admin') ||
@@ -48,85 +50,84 @@ export function TopBar() {
 
   function handleLogout() {
     logout()
+    setMenuOpen(false)
     router.replace('/')
   }
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+      <div className="flex items-center justify-between px-4 py-3">
 
         {/* Логотип */}
-        <Link href="/" className="text-xl font-bold tracking-tight text-primary">Qlee</Link>
+        <Link href="/" className="text-3xl font-extrabold tracking-tight text-primary">Qlee</Link>
 
         {/* Правая сторона */}
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
 
           {/* Город */}
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1 px-2 text-sm font-medium">
-                <MapPin size={14} className="text-primary" />
+          <Popover open={cityOpen} onOpenChange={setCityOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
+                <MapPin size={16} className="text-primary" />
                 {selectedCity.name}
-                <ChevronDown size={13} className="text-muted-foreground" />
+                <ChevronDown size={15} className={cn('text-muted-foreground transition-transform', cityOpen && 'rotate-180')} />
               </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-2xl">
-              <SheetHeader>
-                <SheetTitle>Выберите город</SheetTitle>
-              </SheetHeader>
-              <div className="mt-4 flex flex-col gap-2 pb-6">
-                {CITIES.map((city) => (
-                  <button
-                    key={city.id}
-                    onClick={() => setCity(city)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors',
-                      selectedCity.id === city.id
-                        ? 'bg-primary/10 text-primary font-medium'
-                        : 'hover:bg-muted'
-                    )}
-                  >
-                    <MapPin size={16} />
-                    {city.name}
-                  </button>
-                ))}
-              </div>
-            </SheetContent>
-          </Sheet>
+            </PopoverTrigger>
+            <PopoverContent align="start" side="bottom" sideOffset={8} className="w-52 rounded-2xl p-2 shadow-xl border">
+              {CITIES.map((city) => (
+                <button
+                  key={city.id}
+                  onClick={() => { setCity(city); setCityOpen(false) }}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                    selectedCity.id === city.id
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-muted'
+                  )}
+                >
+                  <MapPin size={15} />
+                  {city.name}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
 
           {/* Войти / Аватарка */}
           {isAuthenticated ? (
             <Link href="/profile" className="ml-1">
-              <Avatar className="h-8 w-8 cursor-pointer hover:opacity-75 transition-opacity">
-                <AvatarFallback className="bg-muted text-muted-foreground text-xs font-semibold">
-                  {initials ?? <User size={14} />}
+              <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
+                <AvatarFallback className="bg-muted text-muted-foreground text-sm font-semibold">
+                  {initials ?? <User size={16} />}
                 </AvatarFallback>
               </Avatar>
             </Link>
           ) : (
             <Link href={`/auth?from=${encodeURIComponent(pathname)}`}>
-              <Button variant="ghost" size="sm" className="px-3 text-sm font-medium">
+              <Button className="px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
                 Войти
               </Button>
             </Link>
           )}
 
-          {/* Гамбургер-меню */}
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Menu size={20} />
+          {/* Выпадающее меню */}
+          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="4" y="10" width="48" height="6" rx="3" fill="currentColor"/>
+                  <rect x="4" y="26" width="48" height="6" rx="3" fill="currentColor"/>
+                  <rect x="4" y="42" width="48" height="6" rx="3" fill="currentColor"/>
+                </svg>
               </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="flex w-72 flex-col p-0">
-              <SheetHeader className="border-b px-5 pb-4 pt-6">
-                <SheetTitle className="text-left text-lg font-bold tracking-tight text-primary">
-                  Qlee
-                </SheetTitle>
-              </SheetHeader>
-
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              side="bottom"
+              sideOffset={8}
+              className="w-64 rounded-2xl p-2 shadow-xl border"
+            >
               {/* Навигация */}
-              <nav className="flex-1 space-y-1 px-3 py-4">
+              <nav className="space-y-1">
                 {NAV_ITEMS.map(({ href, icon: Icon, label, auth }) => {
                   if (auth && !isAuthenticated) return null
                   const active = pathname.startsWith(href)
@@ -134,15 +135,21 @@ export function TopBar() {
                     <Link
                       key={href}
                       href={href}
+                      onClick={() => setMenuOpen(false)}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors',
+                        'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
                         active
-                          ? 'bg-primary/10 text-primary'
+                          ? 'bg-primary text-primary-foreground'
                           : 'text-foreground hover:bg-muted'
                       )}
                     >
-                      <Icon size={18} />
-                      {label}
+                      <span className={cn(
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                        active ? 'bg-white/20' : 'bg-muted'
+                      )}>
+                        <Icon size={18} />
+                      </span>
+                      <span className="text-sm">{label}</span>
                     </Link>
                   )
                 })}
@@ -150,40 +157,50 @@ export function TopBar() {
                 {(user?.role === 'MASTER' || user?.role === 'ADMIN') && (
                   <Link
                     href="/master/dashboard"
+                    onClick={() => setMenuOpen(false)}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors',
+                      'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
                       pathname.startsWith('/master/')
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-primary text-primary-foreground'
                         : 'text-foreground hover:bg-muted'
                     )}
                   >
-                    <LayoutDashboard size={18} />
-                    Кабинет мастера
+                    <span className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                      pathname.startsWith('/master/') ? 'bg-white/20' : 'bg-muted'
+                    )}>
+                      <LayoutDashboard size={18} />
+                    </span>
+                    <span className="text-sm">Кабинет мастера</span>
                   </Link>
                 )}
               </nav>
 
-              {/* Выйти / Войти */}
-              <div className="border-t px-3 pb-6 pt-4">
+              {/* Разделитель + Выйти/Войти */}
+              <div className="mt-1 border-t pt-1">
                 {isAuthenticated ? (
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                   >
-                    <LogOut size={18} />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+                      <LogOut size={18} />
+                    </span>
                     Выйти
                   </button>
                 ) : (
-                  <Link href={`/auth?from=${encodeURIComponent(pathname)}`}>
-                    <button className="flex w-full items-center gap-3 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-                      <User size={18} />
+                  <Link href={`/auth?from=${encodeURIComponent(pathname)}`} onClick={() => setMenuOpen(false)}>
+                    <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                        <User size={18} />
+                      </span>
                       Войти
                     </button>
                   </Link>
                 )}
               </div>
-            </SheetContent>
-          </Sheet>
+            </PopoverContent>
+          </Popover>
 
         </div>
       </div>

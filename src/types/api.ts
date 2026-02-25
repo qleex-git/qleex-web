@@ -21,8 +21,9 @@ export interface User {
   email?: string
   name?: string
   role: 'CLIENT' | 'MASTER' | 'ADMIN' | 'SUPPORT'
-  status: 'ACTIVE' | 'BLOCKED' | 'DELETED'
-  telegramChatId?: string
+  status: 'ACTIVE' | 'SUSPENDED' | 'BANNED'
+  telegramChatId?: number
+  createdAt: string
 }
 
 export interface MasterProfileSummary {
@@ -45,6 +46,7 @@ export interface MasterProfile extends MasterProfileSummary {
 export interface MasterService {
   id: string
   title: string
+  description?: string
   price: number
   durationMinutes: number
   active: boolean
@@ -59,7 +61,7 @@ export interface MasterSchedule {
 export interface PortfolioPhoto {
   id: string
   url: string
-  caption?: string
+  sortOrder?: number
 }
 
 export interface SlotDto {
@@ -78,7 +80,6 @@ export interface Booking {
   endsAt: string
   status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
   cancelledBy?: 'CLIENT' | 'MASTER'
-  cancellationReason?: string
   cancelReason?: string
   note?: string
   createdAt: string
@@ -94,7 +95,7 @@ export interface ApiResponse<T> {
 export interface AdminUser {
   id: string
   role: 'CLIENT' | 'MASTER' | 'ADMIN' | 'SUPPORT'
-  status: 'ACTIVE' | 'BLOCKED' | 'DELETED'
+  status: 'ACTIVE' | 'SUSPENDED' | 'BANNED'
   telegramChatId?: number
   createdAt: string
   identifiers: Array<{ provider: string; value: string; verified: boolean }>

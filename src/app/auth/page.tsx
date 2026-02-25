@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 type Step = 'identifier' | 'otp'
 type Mode = 'phone' | 'email'
 
-const emailSchema = z.object({ email: z.string().email('Введите корректную почту') })
+const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
 const otpSchema = z.object({ code: z.string().length(4, 'Код из 4 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
@@ -31,6 +31,8 @@ function AuthInner() {
   const [mode, setMode] = useState<Mode>('phone')
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
+  const [emailErrorKey, setEmailErrorKey] = useState(0)
+  const emailErrorRef = useRef<HTMLDivElement>(null)
 
   // Phone state
   const [country, setCountry] = useState<PhoneCountry | null>(null)
@@ -63,6 +65,22 @@ function AuthInner() {
   const maxDigits = country?.digits ?? 15
   const { filled, ghost } = useMemo(() => buildPhoneMask(digits, mask), [digits, mask])
   const phoneReady = !!country && digits.length >= maxDigits
+
+  // Shake-анимация ошибки email
+  useEffect(() => {
+    if (!emailErrorRef.current) return
+    emailErrorRef.current.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 350, easing: 'ease-in-out' }
+    )
+  }, [emailErrorKey])
 
   // Закрытие дропдауна по клику вне
   useEffect(() => {
@@ -118,14 +136,14 @@ function AuthInner() {
       }
     }
 
-    // Уточнение: Россия установлена, но первая цифра нац. номера → 7/6 → Казахстан
-    if (country?.iso === 'RU' && digits === '' && raw.length >= 1 &&
-        (raw[0] === '7' || raw[0] === '6')) {
-      const kz = countries.find((c) => c.iso === 'KZ')
-      if (kz) {
-        setCountry(kz)
-        setDigits(raw.slice(0, kz.digits))
-        return
+    // Для всех стран с кодом +7: уточняем по первой цифре нац. номера (в обе стороны)
+    if (country?.dialCode === '+7' && digits === '' && raw.length >= 1) {
+      if (raw[0] === '7' || raw[0] === '6') {
+        const kz = countries.find((c) => c.iso === 'KZ')
+        if (kz) { setCountry(kz); setDigits(raw.slice(0, kz.digits)); return }
+      } else {
+        const ru = countries.find((c) => c.iso === 'RU')
+        if (ru) { setCountry(ru); setDigits(raw.slice(0, ru.digits)); return }
       }
     }
 
@@ -133,6 +151,11 @@ function AuthInner() {
   }
 
   function handlePhoneKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (phoneReady) submitPhone()
+      return
+    }
     if (e.key === 'Backspace') {
       e.preventDefault()
       if (digits.length > 0) {
@@ -229,7 +252,7 @@ function AuthInner() {
               {/* Кнопка назад слева + заголовок по центру + спейсер справа */}
               <div className="flex items-center">
                 <button
-                  onClick={() => router.back()}
+                  onClick={() => router.replace(from)}
                   aria-label="Назад"
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
@@ -436,21 +459,27 @@ function AuthInner() {
 
               {/* Поле email */}
               {mode === 'email' && (
-                <form id="email-form" onSubmit={emailForm.handleSubmit(submitEmail)}>
-                  <Input
+                <form id="email-form" noValidate onSubmit={emailForm.handleSubmit(submitEmail, () => setEmailErrorKey(k => k + 1))}>
+                  <input
                     type="email"
                     placeholder="you@example.com"
-                    className="h-12 rounded-2xl bg-muted/40 border-0 focus-visible:ring-1 text-sm"
                     autoFocus
+                    className={cn(
+                      'h-14 w-full rounded-2xl bg-muted/40 border-2 outline-none transition-all text-xl font-medium px-4 placeholder:text-xl placeholder:font-medium placeholder:text-muted-foreground',
+                      emailForm.formState.errors.email
+                        ? 'border-destructive focus:border-destructive'
+                        : 'border-transparent focus:border-primary hover:border-border'
+                    )}
                     {...emailForm.register('email')}
                   />
                   {emailForm.formState.errors.email && (
-                    <p className="text-destructive text-xs mt-1.5 leading-relaxed">
-                      {emailForm.formState.errors.email.message}
-                      <span className="block text-muted-foreground">
-                        Например: name@example.com
-                      </span>
-                    </p>
+                    <div
+                      ref={emailErrorRef}
+                      className="mt-2 text-destructive text-sm leading-snug"
+                    >
+                      {emailForm.formState.errors.email.message} — проверьте формат,
+                      например <span className="font-medium">name@example.com</span>
+                    </div>
                   )}
                 </form>
               )}
@@ -501,18 +530,18 @@ function AuthInner() {
               >
                 {loading ? 'Отправляем...' : 'Далее'}
               </Button>
+
+              {/* Создать аккаунт */}
+              <Button
+                variant="outline"
+                className="w-full rounded-2xl h-11 text-sm font-semibold border-2"
+                onClick={() => toast.info('Регистрация скоро откроется')}
+              >
+                Создать Qlee ID
+              </Button>
             </div>
           )}
         </div>
-
-        {/* Создать аккаунт */}
-        <Button
-          variant="outline"
-          className="mt-3 w-full rounded-2xl h-12 text-base font-semibold border-2"
-          onClick={() => toast.info('Регистрация скоро откроется')}
-        >
-          Создать Qlee ID
-        </Button>
       </div>
     </div>
   )
@@ -520,7 +549,7 @@ function AuthInner() {
 
 export default function AuthPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<div className="fixed inset-0 bg-background" />}>
       <AuthInner />
     </Suspense>
   )

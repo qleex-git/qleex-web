@@ -14,8 +14,8 @@ const ROLE_COLORS: Record<string, string> = {
   ADMIN: 'bg-red-100 text-red-700', SUPPORT: 'bg-blue-100 text-blue-700',
 }
 const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-green-100 text-green-700', BLOCKED: 'bg-orange-100 text-orange-700',
-  DELETED: 'bg-red-100 text-red-700',
+  ACTIVE: 'bg-green-100 text-green-700', SUSPENDED: 'bg-orange-100 text-orange-700',
+  BANNED: 'bg-red-100 text-red-700',
 }
 
 export default function SupportUsersPage() {

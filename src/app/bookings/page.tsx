@@ -12,7 +12,7 @@ const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 export default function BookingsPage() {
   const auth = useRequireAuth()
-  const { data: bookings, isLoading } = useBookings()
+  const { data: bookings, isLoading } = useBookings(auth)
 
   const upcoming = useMemo(
     () =>

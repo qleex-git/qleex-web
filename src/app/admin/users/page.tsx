@@ -13,7 +13,7 @@ import type { AdminUser } from '@/types/api'
 import { toast } from 'sonner'
 
 const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
-const STATUSES = ['ACTIVE', 'BLOCKED', 'DELETED'] as const
+const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
 
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700',
@@ -23,8 +23,8 @@ const ROLE_COLORS: Record<string, string> = {
 }
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'bg-green-100 text-green-700',
-  BLOCKED: 'bg-orange-100 text-orange-700',
-  DELETED: 'bg-red-100 text-red-700',
+  SUSPENDED: 'bg-orange-100 text-orange-700',
+  BANNED: 'bg-red-100 text-red-700',
 }
 
 export default function AdminUsersPage() {
@@ -147,12 +147,12 @@ export default function AdminUsersPage() {
                         variant="outline"
                         size="sm"
                         className="rounded-lg h-7 text-xs text-orange-600 border-orange-200"
-                        onClick={() => changeStatus.mutate({ id: u.id, status: 'BLOCKED' })}
+                        onClick={() => changeStatus.mutate({ id: u.id, status: 'SUSPENDED' })}
                         disabled={changeStatus.isPending}
                       >
                         Заблокировать
                       </Button>
-                    ) : u.status === 'BLOCKED' ? (
+                    ) : u.status === 'SUSPENDED' ? (
                       <Button
                         variant="outline"
                         size="sm"

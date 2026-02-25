@@ -2,10 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { bookingsApi } from '@/lib/api'
 import { toast } from 'sonner'
 
-export function useBookings() {
+export function useBookings(enabled = true) {
   return useQuery({
     queryKey: ['bookings'],
     queryFn: () => bookingsApi.list().then((r) => r.data.data ?? []),
+    enabled,
   })
 }
 

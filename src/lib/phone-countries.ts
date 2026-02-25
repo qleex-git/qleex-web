@@ -4,7 +4,7 @@ import {
   getExampleNumber,
   AsYouType,
 } from 'libphonenumber-js'
-import type { CountryCode } from 'libphonenumber-js'
+import type { CountryCode, Examples } from 'libphonenumber-js'
 import examples from 'libphonenumber-js/examples.mobile.json'
 
 export interface PhoneCountry {
@@ -26,7 +26,7 @@ export function flagEmoji(iso: string): string {
 // Получить маску из примера номера (digits → 0, остальное без изменений)
 function maskFromExample(iso: CountryCode): { mask: string; digits: number } {
   try {
-    const ex = getExampleNumber(iso, examples as unknown as Record<string, string>)
+    const ex = getExampleNumber(iso, examples as unknown as Examples)
     if (!ex) return { mask: '0000000000000', digits: 13 }
     let national = ex.formatNational()
     // Убираем trunk-prefix: форматы вроде "8 (xxx) xxx" или "0 xx xxxx" начинаются
