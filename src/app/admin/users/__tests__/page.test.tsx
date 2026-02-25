@@ -1,0 +1,114 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+vi.mock('@/lib/admin-api', () => ({
+  adminApi: {
+    listUsers: vi.fn(),
+    changeStatus: vi.fn(),
+  },
+}))
+
+import AdminUsersPage from '../page'
+import { adminApi } from '@/lib/admin-api'
+
+const mockListUsers = vi.mocked(adminApi.listUsers)
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+const activeUser = {
+  id: 'u1-abcdef12-3456',
+  role: 'CLIENT' as const,
+  status: 'ACTIVE' as const,
+  createdAt: '2024-01-10T10:00:00Z',
+  identifiers: [{ provider: 'PHONE', value: '+79001234567', verified: true }],
+}
+
+const suspendedUser = {
+  id: 'u2-12345678-abcd',
+  role: 'MASTER' as const,
+  status: 'SUSPENDED' as const,
+  createdAt: '2024-01-11T10:00:00Z',
+  identifiers: [{ provider: 'EMAIL', value: 'test@example.com', verified: true }],
+}
+
+beforeEach(() => vi.clearAllMocks())
+
+describe('AdminUsersPage', () => {
+  it('renders heading', () => {
+    mockListUsers.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<AdminUsersPage />, { wrapper })
+    expect(screen.getByText('Пользователи')).toBeInTheDocument()
+  })
+
+  it('renders user table', async () => {
+    mockListUsers.mockResolvedValue({ data: { success: true, data: [activeUser] } } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('+79001234567')).toBeInTheDocument()
+      // CLIENT appears as both filter button and role badge
+      expect(screen.getAllByText('CLIENT').length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1)
+    })
+  })
+
+  it('renders role filter buttons', () => {
+    mockListUsers.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<AdminUsersPage />, { wrapper })
+    expect(screen.getByText('Все')).toBeInTheDocument()
+    // Role buttons — they render as button text
+    const buttons = screen.getAllByRole('button')
+    const labels = buttons.map((b) => b.textContent)
+    expect(labels).toContain('CLIENT')
+    expect(labels).toContain('MASTER')
+    expect(labels).toContain('ADMIN')
+    expect(labels).toContain('SUPPORT')
+  })
+
+  it('filters users by role', async () => {
+    mockListUsers.mockResolvedValue({
+      data: { success: true, data: [activeUser, suspendedUser] },
+    } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('+79001234567')).toBeInTheDocument())
+
+    // Click MASTER filter
+    const masterBtn = screen.getAllByRole('button').find((b) => b.textContent === 'MASTER')!
+    fireEvent.click(masterBtn)
+    expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
+    expect(screen.getByText('test@example.com')).toBeInTheDocument()
+  })
+
+  it('searches users by identifier', async () => {
+    mockListUsers.mockResolvedValue({
+      data: { success: true, data: [activeUser, suspendedUser] },
+    } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('+79001234567')).toBeInTheDocument())
+
+    const input = screen.getByPlaceholderText('Поиск по телефону, email...')
+    fireEvent.change(input, { target: { value: 'example.com' } })
+    expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
+    expect(screen.getByText('test@example.com')).toBeInTheDocument()
+  })
+
+  it('shows Заблокировать button for ACTIVE users', async () => {
+    mockListUsers.mockResolvedValue({ data: { success: true, data: [activeUser] } } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('Заблокировать')).toBeInTheDocument()
+    })
+  })
+
+  it('shows Разблокировать button for SUSPENDED users', async () => {
+    mockListUsers.mockResolvedValue({ data: { success: true, data: [suspendedUser] } } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('Разблокировать')).toBeInTheDocument()
+    })
+  })
+})
