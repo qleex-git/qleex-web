@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { supportApi } from '@/lib/api'
+import { supportApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Search } from 'lucide-react'
-import type { AdminUser } from '@/types/api'
+import type { AdminUser } from '@/types/admin'
 
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700', MASTER: 'bg-violet-100 text-violet-700',

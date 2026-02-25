@@ -1,12 +1,12 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { KPICard } from '@/components/analytics/KPICard'
-import { AnalyticsLineChart } from '@/components/analytics/AnalyticsLineChart'
-import { AnalyticsBarChart } from '@/components/analytics/AnalyticsBarChart'
-import { DateRangePicker } from '@/components/analytics/DateRangePicker'
-import { useAnalyticsBookings } from '@/hooks/useAnalytics'
-import { useDateRange } from '@/hooks/useDateRange'
+import { KPICard } from '@/components/admin/analytics/KPICard'
+import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineChart'
+import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
+import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { useAnalyticsBookings } from '@/hooks/admin/useAnalytics'
+import { useDateRange } from '@/hooks/admin/useDateRange'
 
 export default function BookingsAnalyticsPage() {
   const range = useDateRange('30d')

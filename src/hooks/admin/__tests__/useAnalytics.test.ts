@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 
-vi.mock('@/lib/api', () => ({
+vi.mock('@/lib/admin-api', () => ({
   analyticsApi: {
     overview: vi.fn(),
     users: vi.fn(),
@@ -24,7 +24,7 @@ import {
   useAnalyticsServices,
   useAnalyticsRealtime,
 } from '../useAnalytics'
-import { analyticsApi } from '@/lib/api'
+import { analyticsApi } from '@/lib/admin-api'
 
 const mockOverview = vi.mocked(analyticsApi.overview)
 const mockUsers = vi.mocked(analyticsApi.users)

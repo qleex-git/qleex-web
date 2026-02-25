@@ -2,14 +2,14 @@
 
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi } from '@/lib/api'
+import { adminApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
-import type { AdminUser } from '@/types/api'
+import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
 
 const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const

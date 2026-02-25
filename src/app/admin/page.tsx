@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { adminApi } from '@/lib/api'
+import { adminApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Users, Briefcase, CalendarDays, Clock } from 'lucide-react'
 

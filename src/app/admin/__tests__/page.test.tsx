@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-vi.mock('@/lib/api', () => ({
+vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     stats: vi.fn(),
     listBookings: vi.fn(),
@@ -15,7 +15,7 @@ vi.mock('@/hooks/useRequireAuth', () => ({
 }))
 
 import AdminPage from '../page'
-import { adminApi } from '@/lib/api'
+import { adminApi } from '@/lib/admin-api'
 
 const mockStats = vi.mocked(adminApi.stats)
 const mockListBookings = vi.mocked(adminApi.listBookings)

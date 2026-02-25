@@ -1,11 +1,11 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { KPICard } from '@/components/analytics/KPICard'
-import { FunnelChart } from '@/components/analytics/FunnelChart'
-import { DateRangePicker } from '@/components/analytics/DateRangePicker'
-import { useAnalyticsOverview, useAnalyticsRealtime } from '@/hooks/useAnalytics'
-import { useDateRange } from '@/hooks/useDateRange'
+import { KPICard } from '@/components/admin/analytics/KPICard'
+import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
+import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { useAnalyticsOverview, useAnalyticsRealtime } from '@/hooks/admin/useAnalytics'
+import { useDateRange } from '@/hooks/admin/useDateRange'
 import { Users, CalendarDays, CheckCircle2, Sparkles, Activity } from 'lucide-react'
 
 export default function AnalyticsOverviewPage() {

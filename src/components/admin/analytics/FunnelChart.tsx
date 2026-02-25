@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import type { FunnelStep } from '@/types/api'
+import type { FunnelStep } from '@/types/admin'
 
 const STEP_LABELS: Record<string, string> = {
   page_view: 'Просмотр страницы',

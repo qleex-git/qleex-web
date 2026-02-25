@@ -1,10 +1,10 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { KPICard } from '@/components/analytics/KPICard'
-import { DateRangePicker } from '@/components/analytics/DateRangePicker'
-import { useAnalyticsServices } from '@/hooks/useAnalytics'
-import { useDateRange } from '@/hooks/useDateRange'
+import { KPICard } from '@/components/admin/analytics/KPICard'
+import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { useAnalyticsServices } from '@/hooks/admin/useAnalytics'
+import { useDateRange } from '@/hooks/admin/useDateRange'
 
 export default function ServicesAnalyticsPage() {
   const range = useDateRange('30d')

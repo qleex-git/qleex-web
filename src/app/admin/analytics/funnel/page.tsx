@@ -1,10 +1,10 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { FunnelChart } from '@/components/analytics/FunnelChart'
-import { DateRangePicker } from '@/components/analytics/DateRangePicker'
-import { useAnalyticsFunnel } from '@/hooks/useAnalytics'
-import { useDateRange } from '@/hooks/useDateRange'
+import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
+import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { useAnalyticsFunnel } from '@/hooks/admin/useAnalytics'
+import { useDateRange } from '@/hooks/admin/useDateRange'
 
 export default function FunnelAnalyticsPage() {
   const range = useDateRange('30d')

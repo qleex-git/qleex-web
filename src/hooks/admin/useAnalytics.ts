@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { analyticsApi } from '@/lib/api'
+import { analyticsApi } from '@/lib/admin-api'
 
 export function useAnalyticsOverview(from: string, to: string) {
   return useQuery({

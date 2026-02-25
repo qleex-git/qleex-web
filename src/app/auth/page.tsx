@@ -43,8 +43,13 @@ function AuthInner() {
   const pickerRef = useRef<HTMLDivElement>(null)
   const pickerSearchRef = useRef<HTMLInputElement>(null)
 
-  const { setTokens, setUser } = useAuthStore()
+  const { setTokens, setUser, isAuthenticated } = useAuthStore()
   const router = useRouter()
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) router.replace(from)
+  }, [isAuthenticated, from, router])
 
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })

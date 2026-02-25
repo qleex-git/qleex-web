@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { authApi, mastersApi, bookingsApi, adminApi, analyticsApi, supportApi } from '../api'
+import { authApi, mastersApi, bookingsApi } from '../api'
 
 const API_BASE = 'http://localhost:8080/api/v1'
 
@@ -186,71 +186,3 @@ describe('bookingsApi', () => {
   })
 })
 
-describe('adminApi', () => {
-  it('stats calls GET /admin/stats', async () => {
-    server.use(
-      http.get(`${API_BASE}/admin/stats`, () =>
-        ok({ totalUsers: 100, totalMasters: 10, totalBookings: 50, pendingBookings: 5 })
-      )
-    )
-    const res = await adminApi.stats()
-    expect(res.data.data?.totalUsers).toBe(100)
-  })
-
-  it('listUsers calls GET /admin/users', async () => {
-    server.use(http.get(`${API_BASE}/admin/users`, () => ok([])))
-    const res = await adminApi.listUsers()
-    expect(res.data.data).toEqual([])
-  })
-
-  it('changeRole calls PATCH /admin/users/:id/role', async () => {
-    let body: Record<string, unknown> = {}
-    server.use(
-      http.patch(`${API_BASE}/admin/users/u1/role`, async ({ request }) => {
-        body = await request.json() as Record<string, unknown>
-        return ok({ id: 'u1', role: 'MASTER' })
-      })
-    )
-    await adminApi.changeRole('u1', 'MASTER')
-    expect(body.role).toBe('MASTER')
-  })
-})
-
-describe('analyticsApi', () => {
-  it('overview passes from/to params', async () => {
-    let url = ''
-    server.use(
-      http.get(`${API_BASE}/admin/analytics/overview`, ({ request }) => {
-        url = request.url
-        return ok({ totalUsers: 1 })
-      })
-    )
-    await analyticsApi.overview('2024-01-01', '2024-01-31')
-    expect(url).toContain('from=2024-01-01')
-    expect(url).toContain('to=2024-01-31')
-  })
-
-  it('realtime calls GET /admin/analytics/realtime', async () => {
-    server.use(
-      http.get(`${API_BASE}/admin/analytics/realtime`, () =>
-        ok({ activeUsersNow: 5 })
-      )
-    )
-    const res = await analyticsApi.realtime()
-    expect(res.data.data?.activeUsersNow).toBe(5)
-  })
-})
-
-describe('supportApi', () => {
-  it('searchUsers passes q param', async () => {
-    let url = ''
-    server.use(
-      http.get(`${API_BASE}/support/users`, ({ request }) => {
-        url = request.url
-        return ok([])
-      })
-    )
-    await supportApi.searchUsers('test@email.com')
-    expect(url).toContain('q=test')
-  })
-})

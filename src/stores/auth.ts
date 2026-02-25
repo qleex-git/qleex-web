@@ -14,23 +14,21 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       accessToken: null,
       refreshToken: null,
-      get isAuthenticated() {
-        return !!get().accessToken
-      },
+      isAuthenticated: false,
       setTokens: (accessToken, refreshToken) => {
         localStorage.setItem('access_token', accessToken)
         localStorage.setItem('refresh_token', refreshToken)
-        set({ accessToken, refreshToken })
+        set({ accessToken, refreshToken, isAuthenticated: true })
       },
       setUser: (user) => set({ user }),
       logout: () => {
         localStorage.removeItem('access_token')
         localStorage.removeItem('refresh_token')
-        set({ user: null, accessToken: null, refreshToken: null })
+        set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),
     {
@@ -40,6 +38,11 @@ export const useAuthStore = create<AuthState>()(
         refreshToken: state.refreshToken,
         user: state.user,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.isAuthenticated = !!state.accessToken
+        }
+      },
     }
   )
 )
