@@ -1,0 +1,66 @@
+'use client'
+
+import { Skeleton } from '@/components/ui/skeleton'
+import { KPICard } from '@/components/analytics/KPICard'
+import { DateRangePicker } from '@/components/analytics/DateRangePicker'
+import { useAnalyticsMasters } from '@/hooks/useAnalytics'
+import { useDateRange } from '@/hooks/useDateRange'
+
+export default function MastersAnalyticsPage() {
+  const range = useDateRange('30d')
+  const { data, isLoading } = useAnalyticsMasters(range.from, range.to)
+
+  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+
+  return (
+    <div className="space-y-6">
+      <DateRangePicker {...range} />
+
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <KPICard title="Активные мастера" value={data.totalActive} />
+        <KPICard title="Новых за период" value={data.newInPeriod} />
+        <KPICard title="Avg записей/мастер" value={data.avgBookingsPerMaster.toFixed(1)} />
+      </div>
+
+      {/* Top masters table */}
+      <div className="rounded-2xl border bg-card p-5">
+        <h2 className="text-sm font-semibold mb-4">Рейтинг мастеров</h2>
+        {data.topMasters.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Нет данных</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-muted-foreground">
+                  <th className="text-left py-2 pr-3 font-medium">#</th>
+                  <th className="text-left py-2 pr-3 font-medium">Мастер</th>
+                  <th className="text-left py-2 pr-3 font-medium">Город</th>
+                  <th className="text-right py-2 px-2 font-medium">Записи</th>
+                  <th className="text-right py-2 px-2 font-medium">Завершено</th>
+                  <th className="text-right py-2 px-2 font-medium">Completion</th>
+                  <th className="text-right py-2 pl-2 font-medium">Avg ответ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.topMasters.map((m, i) => (
+                  <tr key={i} className="border-b last:border-0">
+                    <td className="py-2.5 pr-3 text-muted-foreground">{i + 1}</td>
+                    <td className="py-2.5 pr-3 font-medium">{m.displayName}</td>
+                    <td className="py-2.5 pr-3 text-muted-foreground">{m.city}</td>
+                    <td className="py-2.5 px-2 text-right">{m.totalBookings}</td>
+                    <td className="py-2.5 px-2 text-right">{m.completedBookings}</td>
+                    <td className="py-2.5 px-2 text-right">{m.completionRate.toFixed(0)}%</td>
+                    <td className="py-2.5 pl-2 text-right text-muted-foreground">
+                      {m.avgResponseMinutes != null ? `${m.avgResponseMinutes.toFixed(0)} мин` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

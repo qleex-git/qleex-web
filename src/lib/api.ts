@@ -4,15 +4,22 @@ import type {
   ApiResponse,
   AuditEvent,
   Booking,
+  BookingAnalytics,
+  FunnelAnalytics,
+  MasterAnalytics,
   MasterProfile,
   MasterProfileSummary,
   MasterSchedule,
   MasterService,
+  OverviewAnalytics,
   PortfolioPhoto,
+  RealtimeAnalytics,
+  ServiceAnalytics,
   SlotDto,
   Stats,
   TokenResponse,
   User,
+  UserAnalytics,
 } from '@/types/api'
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
@@ -119,6 +126,31 @@ export const adminApi = {
 
   listAudit: (page = 0) =>
     api.get<ApiResponse<AuditEvent[]>>('/admin/audit', { params: { page } }),
+}
+
+// ─── Analytics ────────────────────────────────────────────────────────────────
+
+export const analyticsApi = {
+  overview: (from: string, to: string) =>
+    api.get<ApiResponse<OverviewAnalytics>>('/admin/analytics/overview', { params: { from, to } }),
+
+  users: (from: string, to: string) =>
+    api.get<ApiResponse<UserAnalytics>>('/admin/analytics/users', { params: { from, to } }),
+
+  bookings: (from: string, to: string) =>
+    api.get<ApiResponse<BookingAnalytics>>('/admin/analytics/bookings', { params: { from, to } }),
+
+  masters: (from: string, to: string) =>
+    api.get<ApiResponse<MasterAnalytics>>('/admin/analytics/masters', { params: { from, to } }),
+
+  funnel: (from: string, to: string) =>
+    api.get<ApiResponse<FunnelAnalytics>>('/admin/analytics/funnel', { params: { from, to } }),
+
+  services: (from: string, to: string) =>
+    api.get<ApiResponse<ServiceAnalytics>>('/admin/analytics/services', { params: { from, to } }),
+
+  realtime: () =>
+    api.get<ApiResponse<RealtimeAnalytics>>('/admin/analytics/realtime'),
 }
 
 // ─── Support ──────────────────────────────────────────────────────────────────

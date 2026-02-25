@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { track } from './analytics'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
@@ -41,6 +42,13 @@ api.interceptors.response.use(
         localStorage.removeItem('refresh_token')
         window.location.href = '/auth'
       }
+    }
+    if (error.response) {
+      track('api_error', {
+        status: error.response.status,
+        url: error.config?.url,
+        method: error.config?.method,
+      })
     }
     return Promise.reject(error)
   }

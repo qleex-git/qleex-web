@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronDown, Globe, X, Search } from 'lucide-react'
 import { getAllCountries, buildPhoneMask, detectCountryFromDigits } from '@/lib/phone-countries'
 import type { PhoneCountry } from '@/lib/phone-countries'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 
 type Step = 'identifier' | 'otp'
 type Mode = 'phone' | 'email'
@@ -189,6 +190,7 @@ function AuthInner() {
     setDigits('')
     setCountry(null)
     emailForm.reset()
+    track('auth_mode_switch', { mode: m })
   }
 
   async function submitPhone() {
@@ -200,6 +202,7 @@ function AuthInner() {
       setIdentifier(full)
       setStep('otp')
       toast.success('Код отправлен в Telegram')
+      track('otp_requested', { mode: 'phone' })
     } catch {
       toast.error('Не удалось отправить код')
     } finally {
@@ -214,6 +217,7 @@ function AuthInner() {
       setIdentifier(email)
       setStep('otp')
       toast.success('Код отправлен в Telegram')
+      track('otp_requested', { mode: 'email' })
     } catch {
       toast.error('Не удалось отправить код')
     } finally {
@@ -229,10 +233,12 @@ function AuthInner() {
       setTokens(tokens.accessToken, tokens.refreshToken)
       const meRes = await authApi.whoami()
       setUser(meRes.data.data!)
+      track('auth_success', { mode })
       router.replace(from)
       toast.success('Вы вошли!')
     } catch {
       toast.error('Неверный код')
+      track('auth_failed', { mode })
     } finally {
       setLoading(false)
     }

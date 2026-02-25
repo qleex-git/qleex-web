@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { use } from 'react'
 import Image from 'next/image'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -13,6 +13,7 @@ import { useMaster } from '@/hooks/useMasters'
 import { Clock, MapPin, ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 
 function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -22,6 +23,12 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
   const { id } = use(params)
   const { data: master, isLoading, error } = useMaster(id)
   const [bookingOpen, setBookingOpen] = useState(false)
+
+  useEffect(() => {
+    if (master) {
+      track('master_profile_viewed', { masterId: id, masterName: master.displayName, city: master.city })
+    }
+  }, [master, id])
 
   if (isLoading) return <MasterProfileSkeleton />
 

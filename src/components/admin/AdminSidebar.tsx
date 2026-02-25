@@ -8,6 +8,7 @@ import {
   Users,
   CalendarDays,
   ScrollText,
+  BarChart3,
   HeadphonesIcon,
   LogOut,
   ChevronRight,
@@ -23,6 +24,7 @@ interface NavItem {
 
 const adminNav: NavItem[] = [
   { href: '/admin', icon: LayoutDashboard, label: 'Дашборд' },
+  { href: '/admin/analytics', icon: BarChart3, label: 'Аналитика' },
   { href: '/admin/users', icon: Users, label: 'Пользователи' },
   { href: '/admin/bookings', icon: CalendarDays, label: 'Записи' },
   { href: '/admin/audit', icon: ScrollText, label: 'Аудит' },

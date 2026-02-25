@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile, MasterService } from '@/types/api'
 import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 
 type Step = 'service' | 'date' | 'slot' | 'confirm' | 'done'
 
@@ -57,18 +58,23 @@ export function BookingSheet({
   }
 
   function handleOpenChange(v: boolean) {
-    if (!v) reset()
+    if (!v) {
+      if (step !== 'done') track('booking_abandoned', { step, masterId: master.id })
+      reset()
+    }
     onOpenChange(v)
   }
 
   async function handleConfirm() {
     if (!service || !slot) return
+    track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
       await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
       })
+      track('booking_success', { masterId: master.id, serviceId: service.id })
       setStep('done')
     } catch {
       // ошибка уже обработана в onError хука (toast)
@@ -119,11 +125,13 @@ export function BookingSheet({
                   key={s.id}
                   onClick={() => {
                     setService(s)
+                    track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
                     if (!isAuthenticated) {
                       handleOpenChange(false)
                       router.push('/auth')
                       return
                     }
+                    track('booking_started', { masterId: master.id })
                     setStep('date')
                   }}
                   className={cn(
@@ -167,7 +175,7 @@ export function BookingSheet({
               />
               <Button
                 className="w-full rounded-2xl h-12 font-semibold"
-                onClick={() => setStep('slot')}
+                onClick={() => { track('date_selected', { date, masterId: master.id }); setStep('slot') }}
                 disabled={!date}
               >
                 Выбрать время
@@ -202,7 +210,7 @@ export function BookingSheet({
                     {slots.map((s) => (
                       <button
                         key={s.startsAt}
-                        onClick={() => { setSlot(s); setStep('confirm') }}
+                        onClick={() => { setSlot(s); track('slot_selected', { startsAt: s.startsAt, masterId: master.id }); setStep('confirm') }}
                         className={cn(
                           'rounded-xl border py-2.5 text-sm font-medium transition-all',
                           slot?.startsAt === s.startsAt
