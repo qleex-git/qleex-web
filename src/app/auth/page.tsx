@@ -16,7 +16,7 @@ import type { PhoneCountry } from '@/lib/phone-countries'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 
-type Step = 'identifier' | 'otp'
+type Step = 'identifier' | 'otp' | 'name'
 type Mode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
@@ -34,6 +34,7 @@ function AuthInner() {
   const [loading, setLoading] = useState(false)
   const [emailErrorKey, setEmailErrorKey] = useState(0)
   const emailErrorRef = useRef<HTMLDivElement>(null)
+  const [nameValue, setNameValue] = useState('')
 
   // Phone state
   const [country, setCountry] = useState<PhoneCountry | null>(null)
@@ -236,14 +237,34 @@ function AuthInner() {
       const res = await authApi.verifyOtp(identifier, code)
       const tokens = res.data.data!
       setTokens(tokens.accessToken, tokens.refreshToken)
-      const meRes = await authApi.whoami()
-      setUser(meRes.data.data!)
       track('auth_success', { mode })
-      router.replace(from)
-      toast.success('Вы вошли!')
+
+      if (tokens.newUser) {
+        setStep('name')
+      } else {
+        const meRes = await authApi.whoami()
+        setUser(meRes.data.data!)
+        router.replace(from)
+        toast.success('Вы вошли!')
+      }
     } catch {
       toast.error('Неверный код')
       track('auth_failed', { mode })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function submitName() {
+    if (!nameValue.trim()) return
+    setLoading(true)
+    try {
+      const res = await authApi.updateMe({ name: nameValue.trim() })
+      setUser(res.data.data!)
+      router.replace(from)
+      toast.success('Добро пожаловать!')
+    } catch {
+      toast.error('Не удалось сохранить имя')
     } finally {
       setLoading(false)
     }
@@ -279,7 +300,7 @@ function AuthInner() {
               </div>
               <p className="text-center text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
-          ) : (
+          ) : step === 'otp' ? (
             <div className="flex items-center gap-3">
               <button
                 onClick={() => { setStep('identifier'); otpForm.reset() }}
@@ -288,6 +309,11 @@ function AuthInner() {
                 <ChevronLeft size={18} />
               </button>
               <p className="font-semibold">Введите код</p>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-lg font-semibold">Как вас зовут?</p>
+              <p className="text-sm text-muted-foreground">Это имя увидят мастера при записи</p>
             </div>
           )}
 
@@ -320,6 +346,27 @@ function AuthInner() {
                   {loading ? 'Проверяем...' : 'Войти'}
                 </Button>
               </form>
+            </div>
+          )}
+
+          {/* ── Name ────────────────────────────────────────────── */}
+          {step === 'name' && (
+            <div className="space-y-4">
+              <Input
+                placeholder="Ваше имя"
+                value={nameValue}
+                onChange={(e) => setNameValue(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitName() } }}
+                className="h-13 rounded-2xl text-center text-lg bg-muted/40 border-0 focus-visible:ring-1"
+                autoFocus
+              />
+              <Button
+                className="w-full rounded-2xl h-12 text-base font-semibold"
+                disabled={loading || !nameValue.trim()}
+                onClick={submitName}
+              >
+                {loading ? 'Сохраняем...' : 'Продолжить'}
+              </Button>
             </div>
           )}
 
@@ -542,14 +589,6 @@ function AuthInner() {
                 {loading ? 'Отправляем...' : 'Далее'}
               </Button>
 
-              {/* Создать аккаунт */}
-              <Button
-                variant="outline"
-                className="w-full rounded-2xl h-11 text-sm font-semibold border-2"
-                onClick={() => toast.info('Регистрация скоро откроется')}
-              >
-                Создать Qlee ID
-              </Button>
             </div>
           )}
         </div>

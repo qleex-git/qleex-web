@@ -14,6 +14,7 @@ vi.mock('@/lib/api', () => ({
     requestOtp: vi.fn(),
     verifyOtp: vi.fn(),
     whoami: vi.fn(),
+    updateMe: vi.fn(),
   },
 }))
 
@@ -28,10 +29,11 @@ import { useAuthStore } from '@/stores/auth'
 const mockRequestOtp = vi.mocked(authApi.requestOtp)
 const mockVerifyOtp = vi.mocked(authApi.verifyOtp)
 const mockWhoami = vi.mocked(authApi.whoami)
+const mockUpdateMe = vi.mocked(authApi.updateMe)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null })
+  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
 })
 
 describe('AuthPage', () => {
@@ -78,17 +80,17 @@ describe('AuthPage', () => {
     expect(screen.getByPlaceholderText('you@example.com')).toBeInTheDocument()
   })
 
-  it('shows "Создать Qlee ID" button', async () => {
+  it('shows "или" divider', async () => {
     render(<AuthPage />)
     await waitFor(() => {
-      expect(screen.getByText('Создать Qlee ID')).toBeInTheDocument()
+      expect(screen.getByText('или')).toBeInTheDocument()
     })
   })
 
-  it('email mode → OTP flow', async () => {
+  it('email mode → OTP flow for existing user', async () => {
     mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
     mockVerifyOtp.mockResolvedValue({
-      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt' } },
+      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: false } },
     } as never)
     mockWhoami.mockResolvedValue({
       data: { success: true, data: { id: '1', role: 'CLIENT', status: 'ACTIVE', createdAt: '2024-01-01' } },
@@ -122,12 +124,79 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(mockVerifyOtp).toHaveBeenCalledWith('test@example.com', '0000')
     })
+
+    // Should call whoami for existing user (no name step)
+    await waitFor(() => {
+      expect(mockWhoami).toHaveBeenCalled()
+    })
   })
 
-  it('shows "или" divider', async () => {
+  it('new user → shows name step after OTP', async () => {
+    mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
+    mockVerifyOtp.mockResolvedValue({
+      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: true } },
+    } as never)
+
+    const user = userEvent.setup()
     render(<AuthPage />)
+
+    // Switch to email
+    await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
+    await user.click(screen.getByText('Email'))
+
+    // Type email and submit
+    const emailInput = screen.getByPlaceholderText('you@example.com')
+    await user.type(emailInput, 'new@example.com')
+    await user.click(screen.getByText('Далее'))
+
+    await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
+
+    // Enter OTP
+    const otpInput = screen.getByPlaceholderText('0000')
+    await user.type(otpInput, '0000')
+    await user.click(screen.getByText('Войти'))
+
+    // Should show name step
     await waitFor(() => {
-      expect(screen.getByText('или')).toBeInTheDocument()
+      expect(screen.getByText('Как вас зовут?')).toBeInTheDocument()
+      expect(screen.getByText('Это имя увидят мастера при записи')).toBeInTheDocument()
+    })
+
+    // whoami should NOT have been called yet
+    expect(mockWhoami).not.toHaveBeenCalled()
+  })
+
+  it('name step → submitName calls updateMe', async () => {
+    mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
+    mockVerifyOtp.mockResolvedValue({
+      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: true } },
+    } as never)
+    mockUpdateMe.mockResolvedValue({
+      data: { success: true, data: { id: '1', name: 'Алиса', role: 'CLIENT', status: 'ACTIVE', createdAt: '2024-01-01' } },
+    } as never)
+
+    const user = userEvent.setup()
+    render(<AuthPage />)
+
+    // Go through email → OTP → name
+    await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
+    await user.click(screen.getByText('Email'))
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'new@example.com')
+    await user.click(screen.getByText('Далее'))
+    await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
+    await user.type(screen.getByPlaceholderText('0000'), '0000')
+    await user.click(screen.getByText('Войти'))
+
+    // Wait for name step
+    await waitFor(() => expect(screen.getByText('Как вас зовут?')).toBeInTheDocument())
+
+    // Type name and submit
+    const nameInput = screen.getByPlaceholderText('Ваше имя')
+    await user.type(nameInput, 'Алиса')
+    await user.click(screen.getByText('Продолжить'))
+
+    await waitFor(() => {
+      expect(mockUpdateMe).toHaveBeenCalledWith({ name: 'Алиса' })
     })
   })
 })

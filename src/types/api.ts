@@ -13,6 +13,7 @@
 export interface TokenResponse {
   accessToken: string
   refreshToken: string
+  newUser?: boolean
 }
 
 export interface User {

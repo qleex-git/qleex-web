@@ -28,6 +28,9 @@ export const authApi = {
     api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken }),
 
   whoami: () => api.get<ApiResponse<User>>('/app/me'),
+
+  updateMe: (data: { name: string }) =>
+    api.put<ApiResponse<User>>('/app/me', data),
 }
 
 // ─── Masters ─────────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 
 import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
-  User, LogOut, LayoutDashboard,
+  User, LogOut, LayoutDashboard, X,
 } from 'lucide-react'
 import { useCityStore, CITIES } from '@/stores/city'
 import { useAuthStore } from '@/stores/auth'
@@ -22,7 +22,6 @@ import { useState } from 'react'
 const NAV_ITEMS = [
   { href: '/masters',  icon: Sparkles,     label: 'Мастера',  auth: false },
   { href: '/bookings', icon: CalendarDays, label: 'Записи',   auth: true  },
-  { href: '/profile',  icon: User,         label: 'Профиль',  auth: true  },
 ]
 
 export function TopBar() {
@@ -92,93 +91,109 @@ export function TopBar() {
             </PopoverContent>
           </Popover>
 
-          {/* Войти / Аватарка */}
+          {/* Профильный попавер / Войти */}
           {isAuthenticated ? (
-            <Link href="/profile" className="ml-1">
-              <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
-                <AvatarFallback className="bg-muted text-muted-foreground text-sm font-semibold">
-                  {initials ?? <User size={16} />}
-                </AvatarFallback>
-              </Avatar>
-            </Link>
-          ) : (
-            <Link href={`/auth?from=${encodeURIComponent(pathname)}`}>
-              <Button className="px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
-                Войти
-              </Button>
-            </Link>
-          )}
-
-          {/* Выпадающее меню */}
-          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl">
-                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="4" y="10" width="48" height="6" rx="3" fill="currentColor"/>
-                  <rect x="4" y="26" width="48" height="6" rx="3" fill="currentColor"/>
-                  <rect x="4" y="42" width="48" height="6" rx="3" fill="currentColor"/>
-                </svg>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              side="bottom"
-              sideOffset={8}
-              className="w-64 rounded-2xl p-2 shadow-xl border"
-            >
-              {/* Навигация */}
-              <nav className="space-y-1">
-                {NAV_ITEMS.map(({ href, icon: Icon, label, auth }) => {
-                  if (auth && !isAuthenticated) return null
-                  const active = pathname.startsWith(href)
-                  return (
+            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+              <PopoverTrigger asChild>
+                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
+                    <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                      {initials ?? <User size={16} />}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                side="bottom"
+                sideOffset={8}
+                className="w-80 rounded-2xl p-0 shadow-xl border overflow-hidden"
+              >
+                {/* Шапка — карточка пользователя (ведёт в профиль) */}
+                <div className="p-4 pb-3">
+                  <div className="flex items-start gap-3">
                     <Link
-                      key={href}
-                      href={href}
+                      href="/profile"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-muted -m-1 p-1"
+                    >
+                      <Avatar className="h-14 w-14 shrink-0">
+                        <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                          {initials ?? <User size={22} />}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        {user?.name && (
+                          <p className="font-bold text-base truncate">{user.name}</p>
+                        )}
+                        {(user?.phone || user?.email) && (
+                          <p className="text-sm text-muted-foreground truncate">
+                            {user.phone ?? user.email}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                    <button
+                      onClick={() => setMenuOpen(false)}
+                      className="shrink-0 rounded-full p-1.5 text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+                    >
+                      <X size={20} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Навигация */}
+                <nav className="border-t px-2 py-1 space-y-0.5">
+                  {NAV_ITEMS.map(({ href, icon: Icon, label, auth }) => {
+                    if (auth && !isAuthenticated) return null
+                    const active = pathname.startsWith(href)
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
+                          active
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-foreground hover:bg-muted'
+                        )}
+                      >
+                        <span className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                          active ? 'bg-white/20' : 'bg-muted'
+                        )}>
+                          <Icon size={18} />
+                        </span>
+                        <span className="text-sm">{label}</span>
+                      </Link>
+                    )
+                  })}
+
+                  {(user?.role === 'MASTER' || user?.role === 'ADMIN') && (
+                    <Link
+                      href="/master/dashboard"
                       onClick={() => setMenuOpen(false)}
                       className={cn(
                         'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
-                        active
+                        pathname.startsWith('/master/')
                           ? 'bg-primary text-primary-foreground'
                           : 'text-foreground hover:bg-muted'
                       )}
                     >
                       <span className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                        active ? 'bg-white/20' : 'bg-muted'
+                        pathname.startsWith('/master/') ? 'bg-white/20' : 'bg-muted'
                       )}>
-                        <Icon size={18} />
+                        <LayoutDashboard size={18} />
                       </span>
-                      <span className="text-sm">{label}</span>
+                      <span className="text-sm">Кабинет мастера</span>
                     </Link>
-                  )
-                })}
+                  )}
+                </nav>
 
-                {(user?.role === 'MASTER' || user?.role === 'ADMIN') && (
-                  <Link
-                    href="/master/dashboard"
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
-                      pathname.startsWith('/master/')
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-muted'
-                    )}
-                  >
-                    <span className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                      pathname.startsWith('/master/') ? 'bg-white/20' : 'bg-muted'
-                    )}>
-                      <LayoutDashboard size={18} />
-                    </span>
-                    <span className="text-sm">Кабинет мастера</span>
-                  </Link>
-                )}
-              </nav>
-
-              {/* Разделитель + Выйти/Войти */}
-              <div className="mt-1 border-t pt-1">
-                {isAuthenticated ? (
+                {/* Выйти */}
+                <div className="border-t px-2 py-1">
                   <button
                     onClick={handleLogout}
                     className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
@@ -188,19 +203,16 @@ export function TopBar() {
                     </span>
                     Выйти
                   </button>
-                ) : (
-                  <Link href={`/auth?from=${encodeURIComponent(pathname)}`} onClick={() => setMenuOpen(false)}>
-                    <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <User size={18} />
-                      </span>
-                      Войти
-                    </button>
-                  </Link>
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
+                </div>
+              </PopoverContent>
+            </Popover>
+          ) : (
+            <Link href={`/auth?from=${encodeURIComponent(pathname)}`}>
+              <Button className="ml-1 px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
+                Войти
+              </Button>
+            </Link>
+          )}
 
         </div>
       </div>
