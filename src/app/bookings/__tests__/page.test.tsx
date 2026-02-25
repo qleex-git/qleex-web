@@ -1,0 +1,73 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useAuthStore } from '@/stores/auth'
+
+vi.mock('@/hooks/useRequireAuth', () => ({
+  useRequireAuth: () => true,
+}))
+
+vi.mock('@/hooks/useBookings', () => ({
+  useBookings: vi.fn(),
+  useCancelBooking: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+
+import BookingsPage from '../page'
+import { useBookings } from '@/hooks/useBookings'
+
+const mockUseBookings = vi.mocked(useBookings)
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  useAuthStore.setState({ accessToken: 'token', isAuthenticated: true } as never)
+})
+
+describe('BookingsPage', () => {
+  it('renders tabs', () => {
+    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Предстоящие')).toBeInTheDocument()
+    expect(screen.getByText('История')).toBeInTheDocument()
+  })
+
+  it('shows empty state when no upcoming bookings', () => {
+    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Нет предстоящих записей')).toBeInTheDocument()
+  })
+
+  it('renders booking cards', () => {
+    mockUseBookings.mockReturnValue({
+      data: [
+        {
+          id: 'b1',
+          masterId: 'm1',
+          masterName: 'Мария',
+          clientId: 'c1',
+          serviceId: 's1',
+          serviceTitle: 'Маникюр',
+          startsAt: '2099-03-15T10:00:00Z',
+          endsAt: '2099-03-15T11:00:00Z',
+          status: 'PENDING',
+          createdAt: '2024-01-01T00:00:00Z',
+        },
+      ],
+      isLoading: false,
+    } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Мария')).toBeInTheDocument()
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
+  })
+
+  it('renders page title', () => {
+    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Мои записи')).toBeInTheDocument()
+  })
+})

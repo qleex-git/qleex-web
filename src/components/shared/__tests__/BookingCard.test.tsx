@@ -1,0 +1,84 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { Booking } from '@/types/api'
+
+vi.mock('@/hooks/useBookings', () => ({
+  useCancelBooking: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+}))
+
+import { BookingCard } from '../BookingCard'
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient()
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+const baseBooking: Booking = {
+  id: 'b1',
+  masterId: 'm1',
+  masterName: 'Анна Иванова',
+  clientId: 'c1-long-id-here',
+  serviceId: 's1',
+  serviceTitle: 'Маникюр',
+  startsAt: '2099-03-15T10:00:00Z',
+  endsAt: '2099-03-15T11:00:00Z',
+  status: 'PENDING',
+  createdAt: '2024-01-01T00:00:00Z',
+}
+
+describe('BookingCard', () => {
+  it('renders master name for CLIENT role', () => {
+    render(<BookingCard booking={baseBooking} />, { wrapper })
+    expect(screen.getByText('Анна Иванова')).toBeInTheDocument()
+  })
+
+  it('renders client ID prefix for MASTER role', () => {
+    render(<BookingCard booking={baseBooking} role="MASTER" />, { wrapper })
+    expect(screen.getByText('Клиент #c1-lon')).toBeInTheDocument()
+  })
+
+  it('renders service title', () => {
+    render(<BookingCard booking={baseBooking} />, { wrapper })
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
+  })
+
+  it('renders PENDING status badge', () => {
+    render(<BookingCard booking={baseBooking} />, { wrapper })
+    expect(screen.getByText('Ожидает подтверждения')).toBeInTheDocument()
+  })
+
+  it('renders CONFIRMED status badge', () => {
+    const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED' }
+    render(<BookingCard booking={confirmed} />, { wrapper })
+    expect(screen.getByText('Подтверждена')).toBeInTheDocument()
+  })
+
+  it('renders COMPLETED status badge', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    render(<BookingCard booking={completed} />, { wrapper })
+    expect(screen.getByText('Завершена')).toBeInTheDocument()
+  })
+
+  it('renders CANCELLED status badge', () => {
+    const cancelled: Booking = { ...baseBooking, status: 'CANCELLED' }
+    render(<BookingCard booking={cancelled} />, { wrapper })
+    expect(screen.getByText('Отменена')).toBeInTheDocument()
+  })
+
+  it('shows cancel button for CLIENT with PENDING booking', () => {
+    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    expect(screen.getByText('Отменить запись')).toBeInTheDocument()
+  })
+
+  it('hides cancel button for COMPLETED booking', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Отменить запись')).not.toBeInTheDocument()
+  })
+})
