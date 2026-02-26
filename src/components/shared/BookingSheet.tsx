@@ -250,6 +250,12 @@ export function BookingSheet({
                 )}
               </div>
 
+              {service.price > 0 && (
+                <p className="text-sm font-medium text-center">
+                  Оплата: {service.price} ₽
+                </p>
+              )}
+
               <p className="text-xs text-muted-foreground text-center">
                 {master.cancellationWindowHours === 0
                   ? 'Бесплатная отмена в любое время'

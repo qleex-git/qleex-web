@@ -117,4 +117,29 @@ describe('BookingCard', () => {
     render(<BookingCard booking={completed} role="MASTER" />, { wrapper })
     expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
   })
+
+  it('shows payment badge "Оплачено" when paymentStatus is CAPTURED', () => {
+    const booking: Booking = { ...baseBooking, status: 'CONFIRMED', paymentStatus: 'CAPTURED' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Оплачено')).toBeInTheDocument()
+  })
+
+  it('shows payment badge "Ожидает оплаты" when paymentStatus is PENDING', () => {
+    const booking: Booking = { ...baseBooking, paymentStatus: 'PENDING' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Ожидает оплаты')).toBeInTheDocument()
+  })
+
+  it('shows payment badge "Возврат" when paymentStatus is REFUNDED', () => {
+    const booking: Booking = { ...baseBooking, status: 'CANCELLED', paymentStatus: 'REFUNDED' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Возврат')).toBeInTheDocument()
+  })
+
+  it('does not show payment badge when paymentStatus is undefined', () => {
+    render(<BookingCard booking={baseBooking} />, { wrapper })
+    expect(screen.queryByText('Оплачено')).not.toBeInTheDocument()
+    expect(screen.queryByText('Ожидает оплаты')).not.toBeInTheDocument()
+    expect(screen.queryByText('Возврат')).not.toBeInTheDocument()
+  })
 })

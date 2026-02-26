@@ -82,6 +82,8 @@ export interface SlotDto {
   endsAt: string
 }
 
+export type PaymentStatus = 'PENDING' | 'AUTHORIZED' | 'CAPTURED' | 'REFUNDED' | 'FAILED'
+
 export interface Booking {
   id: string
   masterId: string
@@ -95,6 +97,7 @@ export interface Booking {
   cancelledBy?: 'CLIENT' | 'MASTER'
   cancelReason?: string
   lateCancellation?: boolean
+  paymentStatus?: PaymentStatus
   note?: string
   createdAt: string
 }

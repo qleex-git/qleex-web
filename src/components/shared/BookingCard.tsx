@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ReviewForm } from '@/components/shared/ReviewForm'
-import type { Booking } from '@/types/api'
+import type { Booking, PaymentStatus } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { CalendarDays, Clock } from 'lucide-react'
 
@@ -26,6 +26,18 @@ const STATUS_VARIANTS: Record<
   COMPLETED: 'outline',
   CANCELLED: 'destructive',
   NO_SHOW: 'destructive',
+}
+
+const PAYMENT_LABELS: Partial<Record<PaymentStatus, string>> = {
+  PENDING: 'Ожидает оплаты',
+  CAPTURED: 'Оплачено',
+  REFUNDED: 'Возврат',
+}
+
+const PAYMENT_VARIANTS: Partial<Record<PaymentStatus, 'default' | 'secondary' | 'destructive' | 'outline'>> = {
+  PENDING: 'secondary',
+  CAPTURED: 'default',
+  REFUNDED: 'outline',
 }
 
 function formatDateTime(iso: string) {
@@ -69,6 +81,11 @@ export function BookingCard({
           {booking.status === 'CANCELLED' && booking.lateCancellation && (
             <Badge variant="destructive" className="text-xs">
               Поздняя отмена
+            </Badge>
+          )}
+          {booking.paymentStatus && PAYMENT_LABELS[booking.paymentStatus] && (
+            <Badge variant={PAYMENT_VARIANTS[booking.paymentStatus] ?? 'secondary'} className="text-xs">
+              {PAYMENT_LABELS[booking.paymentStatus]}
             </Badge>
           )}
         </div>
