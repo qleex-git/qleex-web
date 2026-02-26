@@ -12,6 +12,7 @@ import {
   LogOut,
   ChevronRight,
   User,
+  Crown,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -29,6 +30,7 @@ const masterNav: NavItem[] = [
   { href: '/master/services', icon: Briefcase, label: 'Услуги' },
   { href: '/master/schedule', icon: Clock, label: 'Расписание' },
   { href: '/master/portfolio', icon: ImageIcon, label: 'Портфолио' },
+  { href: '/master/subscription', icon: Crown, label: 'Подписка' },
 ]
 
 export function MasterSidebar() {

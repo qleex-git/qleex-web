@@ -72,7 +72,14 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0 pt-1">
-              <h1 className="text-xl font-bold">{master.displayName}</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold">{master.displayName}</h1>
+                {master.premium && (
+                  <Badge className="rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-xs px-2 py-0.5 font-semibold">
+                    Premium
+                  </Badge>
+                )}
+              </div>
               {master.averageRating != null && master.reviewCount > 0 && (
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <StarRating value={master.averageRating} size="sm" readonly />

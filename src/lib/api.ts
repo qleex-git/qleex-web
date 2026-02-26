@@ -10,6 +10,7 @@ import type {
   PortfolioPhoto,
   Review,
   SlotDto,
+  Subscription,
   TelegramLoginIntentResponse,
   TokenResponse,
   User,
@@ -92,6 +93,15 @@ export const mastersApi = {
 
   getEarnings: (from: string, to: string) =>
     api.get<ApiResponse<Earnings>>('/app/masters/me/earnings', { params: { from, to } }),
+
+  getSubscription: () =>
+    api.get<ApiResponse<Subscription | null>>('/app/masters/me/subscription'),
+
+  subscribe: () =>
+    api.post<ApiResponse<Subscription>>('/app/masters/me/subscription'),
+
+  cancelSubscription: () =>
+    api.delete<ApiResponse<Subscription>>('/app/masters/me/subscription'),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────

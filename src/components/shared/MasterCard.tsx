@@ -34,7 +34,14 @@ export function MasterCard({ master }: { master: MasterProfileSummary }) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-semibold leading-tight truncate">{master.displayName}</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="font-semibold leading-tight truncate">{master.displayName}</p>
+                {master.premium && (
+                  <Badge className="shrink-0 rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                    Premium
+                  </Badge>
+                )}
+              </div>
               {minPrice && (
                 <span className="text-xs font-medium text-primary shrink-0">от {minPrice} ₽</span>
               )}

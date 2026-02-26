@@ -37,6 +37,18 @@ export interface MasterProfileSummary {
   cancellationWindowHours: number
   averageRating?: number
   reviewCount: number
+  premium?: boolean
+}
+
+export type SubscriptionPlan = 'FREE' | 'PREMIUM'
+export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED'
+
+export interface Subscription {
+  id: string
+  plan: SubscriptionPlan
+  status: SubscriptionStatus
+  startsAt: string
+  endsAt?: string
 }
 
 export interface MasterProfile extends MasterProfileSummary {
