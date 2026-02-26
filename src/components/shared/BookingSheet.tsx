@@ -250,6 +250,12 @@ export function BookingSheet({
                 )}
               </div>
 
+              <p className="text-xs text-muted-foreground text-center">
+                {master.cancellationWindowHours === 0
+                  ? 'Бесплатная отмена в любое время'
+                  : `Бесплатная отмена за ${master.cancellationWindowHours}ч до записи`}
+              </p>
+
               <Button
                 className="w-full rounded-2xl h-12 font-semibold"
                 onClick={handleConfirm}

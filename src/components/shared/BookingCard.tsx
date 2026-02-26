@@ -58,9 +58,16 @@ export function BookingCard({
           </p>
           <p className="text-sm text-muted-foreground">{booking.serviceTitle}</p>
         </div>
-        <Badge variant={STATUS_VARIANTS[booking.status]} className="shrink-0 text-xs">
-          {STATUS_LABELS[booking.status]}
-        </Badge>
+        <div className="flex flex-col items-end gap-1 shrink-0">
+          <Badge variant={STATUS_VARIANTS[booking.status]} className="text-xs">
+            {STATUS_LABELS[booking.status]}
+          </Badge>
+          {booking.status === 'CANCELLED' && booking.lateCancellation && (
+            <Badge variant="destructive" className="text-xs">
+              Поздняя отмена
+            </Badge>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">

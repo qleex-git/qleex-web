@@ -37,6 +37,7 @@ const master: MasterProfile = {
   displayName: 'Анна',
   city: 'Екатеринбург',
   active: true,
+  cancellationWindowHours: 24,
   services: [
     { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
     { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },
@@ -149,6 +150,35 @@ describe('BookingSheet', () => {
     // Click confirm
     await user.click(screen.getByText('Подтвердить запись'))
     expect(mockMutateAsync).toHaveBeenCalled()
+  })
+
+  it('shows cancellation policy on confirm step', async () => {
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    expect(screen.getByText('Бесплатная отмена за 24ч до записи')).toBeInTheDocument()
+  })
+
+  it('shows "any time" cancellation policy when window is 0', async () => {
+    const zeroWindow: MasterProfile = { ...master, cancellationWindowHours: 0 }
+    const user = userEvent.setup()
+    render(<BookingSheet master={zeroWindow} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    expect(screen.getByText('Бесплатная отмена в любое время')).toBeInTheDocument()
   })
 
   it('shows success step after booking', async () => {

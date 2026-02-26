@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { useMaster } from '@/hooks/useMasters'
-import { Clock, MapPin, ChevronLeft } from 'lucide-react'
+import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
@@ -80,8 +80,17 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
             </div>
           </div>
 
+          <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+            <ShieldCheck size={14} className="shrink-0" />
+            <span>
+              {master.cancellationWindowHours === 0
+                ? 'Бесплатная отмена в любое время'
+                : `Бесплатная отмена за ${master.cancellationWindowHours}ч`}
+            </span>
+          </div>
+
           <Button
-            className="mt-4 w-full rounded-2xl h-12 font-semibold"
+            className="mt-3 w-full rounded-2xl h-12 font-semibold"
             onClick={() => setBookingOpen(true)}
             disabled={activeServices.length === 0}
           >

@@ -16,6 +16,7 @@ const schema = z.object({
   bio: z.string().optional(),
   city: z.string().min(1, 'Введите город'),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
+  cancellationWindowHours: z.coerce.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -40,6 +41,7 @@ export default function MasterProfilePage() {
         bio: profile.bio ?? '',
         city: profile.city,
         avatarUrl: profile.avatarUrl ?? '',
+        cancellationWindowHours: profile.cancellationWindowHours ?? 24,
       })
     }
   }, [profile, reset])
@@ -51,6 +53,7 @@ export default function MasterProfilePage() {
         bio: data.bio || undefined,
         city: data.city,
         avatarUrl: data.avatarUrl || undefined,
+        cancellationWindowHours: data.cancellationWindowHours,
       }
       return profile
         ? mastersApi.updateProfile(payload)
@@ -101,6 +104,20 @@ export default function MasterProfilePage() {
 
         <Field label="Ссылка на фото профиля" error={errors.avatarUrl?.message}>
           <Input {...register('avatarUrl')} placeholder="https://..." className="rounded-xl" />
+        </Field>
+
+        <Field label="Окно бесплатной отмены (часы)" error={errors.cancellationWindowHours?.message}>
+          <Input
+            type="number"
+            {...register('cancellationWindowHours')}
+            min={0}
+            max={168}
+            placeholder="24"
+            className="rounded-xl"
+          />
+          <p className="text-xs text-muted-foreground">
+            0 — клиент может отменить в любое время без штрафа
+          </p>
         </Field>
 
         <Button

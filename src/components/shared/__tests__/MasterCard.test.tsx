@@ -9,6 +9,7 @@ const master: MasterProfileSummary = {
   displayName: 'Мария Петрова',
   bio: 'Опыт 5 лет',
   city: 'Екатеринбург',
+  cancellationWindowHours: 24,
   services: [
     { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
     { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },

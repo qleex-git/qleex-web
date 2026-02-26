@@ -34,6 +34,7 @@ export interface MasterProfileSummary {
   city: string
   avatarUrl?: string
   services: MasterService[]
+  cancellationWindowHours: number
 }
 
 export interface MasterProfile extends MasterProfileSummary {
@@ -82,6 +83,7 @@ export interface Booking {
   status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
   cancelledBy?: 'CLIENT' | 'MASTER'
   cancelReason?: string
+  lateCancellation?: boolean
   note?: string
   createdAt: string
 }

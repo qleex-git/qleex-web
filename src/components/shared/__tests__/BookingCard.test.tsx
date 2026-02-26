@@ -81,4 +81,23 @@ describe('BookingCard', () => {
     render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
     expect(screen.queryByText('Отменить запись')).not.toBeInTheDocument()
   })
+
+  it('shows late cancellation badge for cancelled booking with lateCancellation', () => {
+    const late: Booking = { ...baseBooking, status: 'CANCELLED', lateCancellation: true }
+    render(<BookingCard booking={late} />, { wrapper })
+    expect(screen.getByText('Поздняя отмена')).toBeInTheDocument()
+    expect(screen.getByText('Отменена')).toBeInTheDocument()
+  })
+
+  it('does not show late cancellation badge when lateCancellation is false', () => {
+    const cancelled: Booking = { ...baseBooking, status: 'CANCELLED', lateCancellation: false }
+    render(<BookingCard booking={cancelled} />, { wrapper })
+    expect(screen.queryByText('Поздняя отмена')).not.toBeInTheDocument()
+  })
+
+  it('does not show late cancellation badge for non-cancelled booking', () => {
+    const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', lateCancellation: true }
+    render(<BookingCard booking={confirmed} />, { wrapper })
+    expect(screen.queryByText('Поздняя отмена')).not.toBeInTheDocument()
+  })
 })
