@@ -38,6 +38,7 @@ const master: MasterProfile = {
   city: 'Екатеринбург',
   active: true,
   cancellationWindowHours: 24,
+  timezone: 'UTC',
   services: [
     { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
     { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },
@@ -197,5 +198,31 @@ describe('BookingSheet', () => {
     await waitFor(() => {
       expect(screen.getByText('Запись создана!')).toBeInTheDocument()
     })
+  })
+
+  it('displays slot times in master timezone', async () => {
+    // Mock slots: 2099-03-15T10:00:00Z → in Europe/Moscow (UTC+3) = 13:00
+    const moscowMaster: MasterProfile = { ...master, timezone: 'Europe/Moscow' }
+    const user = userEvent.setup()
+    render(<BookingSheet master={moscowMaster} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+
+    // 10:00 UTC = 13:00 Moscow
+    expect(screen.getByText('13:00')).toBeInTheDocument()
+    // 11:00 UTC = 14:00 Moscow
+    expect(screen.getByText('14:00')).toBeInTheDocument()
+  })
+
+  it('displays slot times in UTC when master timezone is UTC', async () => {
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+
+    expect(screen.getByText('10:00')).toBeInTheDocument()
+    expect(screen.getByText('11:00')).toBeInTheDocument()
   })
 })

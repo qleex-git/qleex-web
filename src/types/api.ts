@@ -42,6 +42,7 @@ export interface MasterProfileSummary {
 export interface MasterProfile extends MasterProfileSummary {
   userId: string
   active: boolean
+  timezone: string
   schedule: MasterSchedule[]
   portfolio: PortfolioPhoto[]
   createdAt: string

@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { useCityStore, CITIES } from '../city'
+import { useCityStore, CITIES, getTimezoneByCity } from '../city'
 
 describe('useCityStore', () => {
   beforeEach(() => {
-    useCityStore.setState({ selectedCity: CITIES[0] })
+    const ekb = CITIES.find((c) => c.id === 'ekaterinburg')!
+    useCityStore.setState({ selectedCity: ekb })
   })
 
   it('default city is Екатеринбург', () => {
@@ -12,15 +13,32 @@ describe('useCityStore', () => {
   })
 
   it('setCity changes selected city', () => {
-    const newCity = { id: '2', name: 'Москва', slug: 'moscow' }
-    useCityStore.getState().setCity(newCity)
-    expect(useCityStore.getState().selectedCity).toEqual(newCity)
+    const moscow = CITIES.find((c) => c.id === 'moscow')!
+    useCityStore.getState().setCity(moscow)
+    expect(useCityStore.getState().selectedCity.name).toBe('Москва')
+    expect(useCityStore.getState().selectedCity.timezone).toBe('Europe/Moscow')
   })
 
-  it('CITIES has at least one entry', () => {
-    expect(CITIES.length).toBeGreaterThanOrEqual(1)
-    expect(CITIES[0]).toHaveProperty('id')
-    expect(CITIES[0]).toHaveProperty('name')
-    expect(CITIES[0]).toHaveProperty('slug')
+  it('CITIES has timezone for every entry', () => {
+    expect(CITIES.length).toBeGreaterThanOrEqual(10)
+    for (const city of CITIES) {
+      expect(city).toHaveProperty('id')
+      expect(city).toHaveProperty('name')
+      expect(city).toHaveProperty('slug')
+      expect(city).toHaveProperty('timezone')
+      expect(city.timezone).toBeTruthy()
+    }
+  })
+})
+
+describe('getTimezoneByCity', () => {
+  it('returns timezone for known city', () => {
+    expect(getTimezoneByCity('Екатеринбург')).toBe('Asia/Yekaterinburg')
+    expect(getTimezoneByCity('Москва')).toBe('Europe/Moscow')
+    expect(getTimezoneByCity('Владивосток')).toBe('Asia/Vladivostok')
+  })
+
+  it('returns Europe/Moscow for unknown city', () => {
+    expect(getTimezoneByCity('Неизвестный')).toBe('Europe/Moscow')
   })
 })

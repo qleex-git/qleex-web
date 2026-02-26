@@ -65,10 +65,10 @@ export const mastersApi = {
 
   getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
 
-  createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string }) =>
+  createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string }) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   addService: (data: { title: string; price: number; durationMinutes: number }) =>

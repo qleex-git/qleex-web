@@ -9,7 +9,7 @@ import { Search } from 'lucide-react'
 
 export default function MastersPage() {
   const { selectedCity } = useCityStore()
-  const { data: masters, isLoading, error } = useMastersList(selectedCity.slug)
+  const { data: masters, isLoading, error } = useMastersList(selectedCity.name)
   const [query, setQuery] = useState('')
 
   const filtered = useMemo(() => {

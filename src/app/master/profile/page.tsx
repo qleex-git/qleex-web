@@ -9,12 +9,15 @@ import { mastersApi } from '@/lib/api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { CITIES, getTimezoneByCity } from '@/stores/city'
 import { toast } from 'sonner'
+
+const cityNames = CITIES.map((c) => c.name)
 
 const schema = z.object({
   displayName: z.string().min(1, 'Введите имя'),
   bio: z.string().optional(),
-  city: z.string().min(1, 'Введите город'),
+  city: z.string().min(1, 'Выберите город'),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
   cancellationWindowHours: z.coerce.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
 })
@@ -54,6 +57,7 @@ export default function MasterProfilePage() {
         city: data.city,
         avatarUrl: data.avatarUrl || undefined,
         cancellationWindowHours: data.cancellationWindowHours,
+        timezone: getTimezoneByCity(data.city),
       }
       return profile
         ? mastersApi.updateProfile(payload)
@@ -90,7 +94,17 @@ export default function MasterProfilePage() {
         </Field>
 
         <Field label="Город" error={errors.city?.message}>
-          <Input {...register('city')} placeholder="Екатеринбург" className="rounded-xl" />
+          <select
+            {...register('city')}
+            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="">Выберите город</option>
+            {cityNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
         </Field>
 
         <Field label="О себе" error={errors.bio?.message}>

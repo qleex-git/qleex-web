@@ -82,7 +82,11 @@ export function BookingSheet({
   }
 
   function formatTime(iso: string) {
-    return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    return new Date(iso).toLocaleTimeString('ru-RU', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: master.timezone,
+    })
   }
 
   const titles: Record<Step, string> = {
@@ -239,6 +243,7 @@ export function BookingSheet({
                     day: 'numeric',
                     month: 'long',
                     weekday: 'long',
+                    timeZone: master.timezone,
                   })}
                 />
                 <Row

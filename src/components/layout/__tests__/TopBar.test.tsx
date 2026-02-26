@@ -17,7 +17,7 @@ import { TopBar } from '../TopBar'
 
 beforeEach(() => {
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
-  useCityStore.setState({ selectedCity: CITIES[0] })
+  useCityStore.setState({ selectedCity: CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
 })
 
