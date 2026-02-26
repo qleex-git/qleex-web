@@ -9,6 +9,7 @@ import type {
   MasterService,
   PortfolioPhoto,
   Review,
+  Salon,
   SlotDto,
   Subscription,
   TelegramLoginIntentResponse,
@@ -52,9 +53,9 @@ export const authApi = {
 // ─── Masters ─────────────────────────────────────────────────────────────────
 
 export const mastersApi = {
-  list: (city?: string) =>
+  list: (city?: string, salonId?: string) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
-      params: city ? { city } : {},
+      params: { ...(city ? { city } : {}), ...(salonId ? { salonId } : {}) },
     }),
 
   getById: (id: string) =>
@@ -138,5 +139,27 @@ export const reviewsApi = {
 
   getForMaster: (masterId: string) =>
     api.get<ApiResponse<Review[]>>(`/public/masters/${masterId}/reviews`),
+}
+
+// ─── Salons ──────────────────────────────────────────────────────────────────
+
+export const salonsApi = {
+  getById: (id: string) =>
+    api.get<ApiResponse<Salon>>(`/public/salons/${id}`),
+
+  getMySalon: () =>
+    api.get<ApiResponse<Salon>>('/app/salons/me'),
+
+  create: (data: { name: string; logoUrl?: string; primaryColor?: string }) =>
+    api.post<ApiResponse<Salon>>('/app/salons', data),
+
+  update: (data: { name?: string; logoUrl?: string; primaryColor?: string }) =>
+    api.put<ApiResponse<Salon>>('/app/salons/me', data),
+
+  inviteMaster: (userId: string) =>
+    api.post<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
+
+  removeMaster: (userId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
 }
 

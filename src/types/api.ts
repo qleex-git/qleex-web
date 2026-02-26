@@ -38,6 +38,17 @@ export interface MasterProfileSummary {
   averageRating?: number
   reviewCount: number
   premium?: boolean
+  salonId?: string
+  salonName?: string
+}
+
+export interface Salon {
+  id: string
+  name: string
+  logoUrl?: string
+  primaryColor: string
+  masterCount: number
+  createdAt: string
 }
 
 export type SubscriptionPlan = 'FREE' | 'PREMIUM'
