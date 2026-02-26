@@ -1,14 +1,17 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { mastersApi } from '@/lib/api'
+import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { CalendarDays, Settings, User } from 'lucide-react'
+import { CalendarDays, Settings, User, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Booking } from '@/types/api'
 
 export default function MasterDashboardPage() {
@@ -95,6 +98,9 @@ export default function MasterDashboardPage() {
         />
       </div>
 
+      {/* Earnings */}
+      <EarningsSection />
+
       {/* Quick actions */}
       <div className="grid grid-cols-2 gap-2">
         <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
@@ -140,6 +146,92 @@ export default function MasterDashboardPage() {
           </div>
         </section>
       )}
+    </div>
+  )
+}
+
+function getMonthRange(offset: number) {
+  const now = new Date()
+  const d = new Date(now.getFullYear(), now.getMonth() + offset, 1)
+  const from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+  const to = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}-${String(last.getDate()).padStart(2, '0')}`
+  const label = d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
+  return { from, to, label }
+}
+
+function EarningsSection() {
+  const [monthOffset, setMonthOffset] = useState(0)
+  const { from, to, label } = useMemo(() => getMonthRange(monthOffset), [monthOffset])
+
+  const { data: earnings, isLoading } = useQuery({
+    queryKey: ['master', 'earnings', from, to],
+    queryFn: () => mastersApi.getEarnings(from, to).then((r) => r.data.data),
+  })
+
+  const isCurrentMonth = monthOffset === 0
+
+  return (
+    <section className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <TrendingUp size={16} />
+          </div>
+          <h2 className="font-semibold text-sm">Заработок</h2>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setMonthOffset((p) => p - 1)}
+            className="p-1 rounded-lg hover:bg-muted transition-colors"
+          >
+            <ChevronLeft size={16} className="text-muted-foreground" />
+          </button>
+          <span className="text-xs text-muted-foreground min-w-[110px] text-center capitalize">
+            {label}
+          </span>
+          <button
+            onClick={() => setMonthOffset((p) => p + 1)}
+            disabled={isCurrentMonth}
+            className="p-1 rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
+          >
+            <ChevronRight size={16} className="text-muted-foreground" />
+          </button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-3 gap-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 rounded-xl" />
+          ))}
+        </div>
+      ) : earnings ? (
+        <div className="grid grid-cols-3 gap-3">
+          <EarningStat label="Общая сумма" value={earnings.total} />
+          <EarningStat label="Комиссия" value={earnings.platformFee} muted />
+          <EarningStat label="К выплате" value={earnings.payout} accent />
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">Нет данных</p>
+      )}
+
+      {earnings && earnings.bookingsCount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {earnings.bookingsCount} {earnings.bookingsCount === 1 ? 'запись' : earnings.bookingsCount < 5 ? 'записи' : 'записей'}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function EarningStat({ label, value, muted, accent }: { label: string; value: number; muted?: boolean; accent?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`text-lg font-bold mt-0.5 ${accent ? 'text-primary' : muted ? 'text-muted-foreground' : ''}`}>
+        {value.toLocaleString('ru-RU')} &#8381;
+      </p>
     </div>
   )
 }

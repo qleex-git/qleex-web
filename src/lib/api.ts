@@ -2,6 +2,7 @@ import { api } from './axios'
 import type {
   ApiResponse,
   Booking,
+  Earnings,
   MasterProfile,
   MasterProfileSummary,
   MasterSchedule,
@@ -88,6 +89,9 @@ export const mastersApi = {
 
   deletePortfolioPhoto: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),
+
+  getEarnings: (from: string, to: string) =>
+    api.get<ApiResponse<Earnings>>('/app/masters/me/earnings', { params: { from, to } }),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────

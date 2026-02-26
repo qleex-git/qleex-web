@@ -109,6 +109,16 @@ export interface TelegramLoginIntentResponse {
   expiresInSeconds: number
 }
 
+export interface Earnings {
+  totalKopecks: number
+  total: number
+  platformFeeKopecks: number
+  platformFee: number
+  payoutKopecks: number
+  payout: number
+  bookingsCount: number
+}
+
 export interface ApiResponse<T> {
   success: boolean
   data?: T
