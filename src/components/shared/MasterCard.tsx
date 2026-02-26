@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { StarRating } from '@/components/shared/StarRating'
 import type { MasterProfileSummary } from '@/types/api'
 
 function initials(name: string) {
@@ -39,6 +40,12 @@ export function MasterCard({ master }: { master: MasterProfileSummary }) {
               )}
             </div>
 
+            {master.averageRating != null && master.reviewCount > 0 && (
+              <div className="flex items-center gap-1 mt-0.5">
+                <StarRating value={master.averageRating} size="sm" readonly />
+                <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
+              </div>
+            )}
             {master.bio && (
               <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{master.bio}</p>
             )}

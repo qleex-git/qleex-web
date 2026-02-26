@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BookingSheet } from '@/components/shared/BookingSheet'
+import { StarRating } from '@/components/shared/StarRating'
+import { ReviewCard } from '@/components/shared/ReviewCard'
 import { useMaster } from '@/hooks/useMasters'
+import { useMasterReviews } from '@/hooks/useReviews'
 import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -22,6 +25,7 @@ function initials(name: string) {
 export default function MasterProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const { data: master, isLoading, error } = useMaster(id)
+  const { data: reviews } = useMasterReviews(id)
   const [bookingOpen, setBookingOpen] = useState(false)
 
   useEffect(() => {
@@ -69,6 +73,12 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
             </Avatar>
             <div className="flex-1 min-w-0 pt-1">
               <h1 className="text-xl font-bold">{master.displayName}</h1>
+              {master.averageRating != null && master.reviewCount > 0 && (
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <StarRating value={master.averageRating} size="sm" readonly />
+                  <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
+                </div>
+              )}
               {master.city && (
                 <p className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
                   <MapPin size={13} /> {master.city}
@@ -109,6 +119,9 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
                 Портфолио
               </TabsTrigger>
             )}
+            <TabsTrigger value="reviews" className="flex-1 rounded-xl">
+              Отзывы{reviews && reviews.length > 0 ? ` (${reviews.length})` : ''}
+            </TabsTrigger>
             <TabsTrigger value="schedule" className="flex-1 rounded-xl">
               Расписание
             </TabsTrigger>
@@ -158,6 +171,15 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
               </div>
             </TabsContent>
           )}
+
+          {/* Reviews */}
+          <TabsContent value="reviews" className="pb-4 space-y-2">
+            {!reviews || reviews.length === 0 ? (
+              <p className="text-center text-muted-foreground py-6">Пока нет отзывов</p>
+            ) : (
+              reviews.map((r) => <ReviewCard key={r.id} review={r} />)
+            )}
+          </TabsContent>
 
           {/* Schedule */}
           <TabsContent value="schedule" className="pb-4 space-y-2">

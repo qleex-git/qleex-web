@@ -100,4 +100,21 @@ describe('BookingCard', () => {
     render(<BookingCard booking={confirmed} />, { wrapper })
     expect(screen.queryByText('Поздняя отмена')).not.toBeInTheDocument()
   })
+
+  it('shows review button for COMPLETED booking as CLIENT', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    expect(screen.getByText('Оставить отзыв')).toBeInTheDocument()
+  })
+
+  it('does not show review button for PENDING booking', () => {
+    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
+  })
+
+  it('does not show review button for MASTER role', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    render(<BookingCard booking={completed} role="MASTER" />, { wrapper })
+    expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
+  })
 })

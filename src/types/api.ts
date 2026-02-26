@@ -35,6 +35,8 @@ export interface MasterProfileSummary {
   avatarUrl?: string
   services: MasterService[]
   cancellationWindowHours: number
+  averageRating?: number
+  reviewCount: number
 }
 
 export interface MasterProfile extends MasterProfileSummary {
@@ -42,6 +44,15 @@ export interface MasterProfile extends MasterProfileSummary {
   active: boolean
   schedule: MasterSchedule[]
   portfolio: PortfolioPhoto[]
+  createdAt: string
+}
+
+export interface Review {
+  id: string
+  clientId: string
+  clientName?: string
+  rating: number
+  text?: string
   createdAt: string
 }
 

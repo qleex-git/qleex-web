@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import type { Review } from '@/types/api'
+import { ReviewCard } from '../ReviewCard'
+
+const review: Review = {
+  id: 'r1',
+  clientId: 'c1',
+  clientName: 'Иван Петров',
+  rating: 5,
+  text: 'Отличный мастер!',
+  createdAt: '2025-06-01T12:00:00Z',
+}
+
+describe('ReviewCard', () => {
+  it('renders client name', () => {
+    render(<ReviewCard review={review} />)
+    expect(screen.getByText('Иван Петров')).toBeInTheDocument()
+  })
+
+  it('renders review text', () => {
+    render(<ReviewCard review={review} />)
+    expect(screen.getByText('Отличный мастер!')).toBeInTheDocument()
+  })
+
+  it('renders formatted date', () => {
+    render(<ReviewCard review={review} />)
+    // Russian locale: "1 июня 2025 г."
+    expect(screen.getByText(/1 июня 2025/)).toBeInTheDocument()
+  })
+
+  it('renders without text if not provided', () => {
+    const noText: Review = { ...review, text: undefined }
+    render(<ReviewCard review={noText} />)
+    expect(screen.getByText('Иван Петров')).toBeInTheDocument()
+    expect(screen.queryByText('Отличный мастер!')).not.toBeInTheDocument()
+  })
+
+  it('renders without client name if not provided', () => {
+    const anon: Review = { ...review, clientName: undefined }
+    render(<ReviewCard review={anon} />)
+    expect(screen.queryByText('Иван Петров')).not.toBeInTheDocument()
+  })
+})

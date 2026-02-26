@@ -7,6 +7,7 @@ import type {
   MasterSchedule,
   MasterService,
   PortfolioPhoto,
+  Review,
   SlotDto,
   TelegramLoginIntentResponse,
   TokenResponse,
@@ -113,5 +114,15 @@ export const bookingsApi = {
 
   noShow: (id: string) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${id}/no-show`),
+}
+
+// ─── Reviews ─────────────────────────────────────────────────────────────────
+
+export const reviewsApi = {
+  create: (bookingId: string, data: { rating: number; text?: string }) =>
+    api.post<ApiResponse<Review>>(`/app/bookings/${bookingId}/review`, data),
+
+  getForMaster: (masterId: string) =>
+    api.get<ApiResponse<Review[]>>(`/public/masters/${masterId}/reviews`),
 }
 

@@ -1,7 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { ReviewForm } from '@/components/shared/ReviewForm'
 import type { Booking } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { CalendarDays, Clock } from 'lucide-react'
@@ -41,6 +44,7 @@ export function BookingCard({
   role?: 'CLIENT' | 'MASTER'
 }) {
   const cancel = useCancelBooking()
+  const [reviewOpen, setReviewOpen] = useState(false)
   const { date, time } = formatDateTime(booking.startsAt)
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
@@ -91,6 +95,32 @@ export function BookingCard({
         >
           {cancel.isPending ? 'Отменяем...' : 'Отменить запись'}
         </Button>
+      )}
+
+      {role === 'CLIENT' && booking.status === 'COMPLETED' && (
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full rounded-xl"
+            onClick={() => setReviewOpen(true)}
+          >
+            Оставить отзыв
+          </Button>
+          <Sheet open={reviewOpen} onOpenChange={setReviewOpen}>
+            <SheetContent side="bottom" className="rounded-t-2xl">
+              <SheetHeader>
+                <SheetTitle>Отзыв о визите</SheetTitle>
+              </SheetHeader>
+              <div className="py-4">
+                <ReviewForm
+                  bookingId={booking.id}
+                  onSuccess={() => setReviewOpen(false)}
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
       )}
     </div>
   )
