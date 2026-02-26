@@ -24,6 +24,8 @@ export const adminApi = {
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role }),
   changeStatus: (id: string, status: string) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/status`, { status }),
+  changePlatformFee: (id: string, platformFeePercent: number) =>
+    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/platform-fee`, { platformFeePercent }),
 
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { page } }),

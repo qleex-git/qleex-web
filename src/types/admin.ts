@@ -10,6 +10,7 @@ export interface AdminUser {
   telegramChatId?: number
   createdAt: string
   identifiers: Array<{ provider: string; value: string; verified: boolean }>
+  platformFeePercent?: number
 }
 
 export interface Stats {

@@ -1,9 +1,10 @@
 'use client'
 
-import { use } from 'react'
+import { use, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
@@ -133,6 +134,57 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           ))}
         </div>
       </div>
+
+      {/* Platform fee — only for masters */}
+      {user.role === 'MASTER' && <PlatformFeeSection userId={id} currentFee={user.platformFeePercent ?? 0} />}
+    </div>
+  )
+}
+
+function PlatformFeeSection({ userId, currentFee }: { userId: string; currentFee: number }) {
+  const [fee, setFee] = useState(String(currentFee))
+  const qc = useQueryClient()
+
+  const changeFee = useMutation({
+    mutationFn: (value: number) => adminApi.changePlatformFee(userId, value),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'user', userId] })
+      toast.success('Комиссия обновлена')
+    },
+    onError: () => toast.error('Ошибка'),
+  })
+
+  const numericFee = parseFloat(fee)
+  const isValid = !isNaN(numericFee) && numericFee >= 0 && numericFee <= 100
+  const isChanged = isValid && numericFee !== currentFee
+
+  return (
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
+      <p className="font-semibold">Комиссия платформы</p>
+      <div className="flex items-center gap-3">
+        <Input
+          type="number"
+          min={0}
+          max={100}
+          step={0.01}
+          value={fee}
+          onChange={(e) => setFee(e.target.value)}
+          className="w-28 rounded-xl"
+          placeholder="0"
+        />
+        <span className="text-sm text-muted-foreground">%</span>
+        <Button
+          size="sm"
+          className="rounded-xl"
+          disabled={!isChanged || changeFee.isPending}
+          onClick={() => changeFee.mutate(numericFee)}
+        >
+          Сохранить
+        </Button>
+      </div>
+      {!isValid && fee !== '' && (
+        <p className="text-xs text-destructive">Значение от 0 до 100</p>
+      )}
     </div>
   )
 }
