@@ -58,4 +58,14 @@ describe('MasterCard', () => {
     const masterLinks = links.filter(l => l.getAttribute('href') === '/masters/m1')
     expect(masterLinks.length).toBeGreaterThan(0)
   })
+
+  it('renders Premium badge when premium is true', () => {
+    render(<MasterCard master={{ ...master, premium: true }} />)
+    expect(screen.getByText('Premium')).toBeInTheDocument()
+  })
+
+  it('does not render Premium badge when premium is false', () => {
+    render(<MasterCard master={{ ...master, premium: false }} />)
+    expect(screen.queryByText('Premium')).not.toBeInTheDocument()
+  })
 })
