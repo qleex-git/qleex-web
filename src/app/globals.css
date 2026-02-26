@@ -136,3 +136,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Allow text selection in Sonner toasts */
+[data-sonner-toast] {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}

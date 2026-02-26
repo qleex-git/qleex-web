@@ -88,6 +88,12 @@ export interface Booking {
   createdAt: string
 }
 
+export interface TelegramLoginIntentResponse {
+  sessionToken: string
+  deepLink: string
+  expiresInSeconds: number
+}
+
 export interface ApiResponse<T> {
   success: boolean
   data?: T

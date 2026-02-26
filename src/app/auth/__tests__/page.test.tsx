@@ -11,8 +11,12 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/api', () => ({
   authApi: {
-    requestOtp: vi.fn(),
-    verifyOtp: vi.fn(),
+    requestPhoneOtp: vi.fn(),
+    verifyPhoneOtp: vi.fn(),
+    requestEmailOtp: vi.fn(),
+    verifyEmailOtp: vi.fn(),
+    telegramIntent: vi.fn(),
+    telegramVerify: vi.fn(),
     whoami: vi.fn(),
     updateMe: vi.fn(),
   },
@@ -26,8 +30,12 @@ import AuthPage from '../page'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 
-const mockRequestOtp = vi.mocked(authApi.requestOtp)
-const mockVerifyOtp = vi.mocked(authApi.verifyOtp)
+const mockRequestPhoneOtp = vi.mocked(authApi.requestPhoneOtp)
+const mockVerifyPhoneOtp = vi.mocked(authApi.verifyPhoneOtp)
+const mockRequestEmailOtp = vi.mocked(authApi.requestEmailOtp)
+const mockVerifyEmailOtp = vi.mocked(authApi.verifyEmailOtp)
+const mockTelegramIntent = vi.mocked(authApi.telegramIntent)
+const mockTelegramVerify = vi.mocked(authApi.telegramVerify)
 const mockWhoami = vi.mocked(authApi.whoami)
 const mockUpdateMe = vi.mocked(authApi.updateMe)
 
@@ -88,8 +96,8 @@ describe('AuthPage', () => {
   })
 
   it('email mode → OTP flow for existing user', async () => {
-    mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
-    mockVerifyOtp.mockResolvedValue({
+    mockRequestEmailOtp.mockResolvedValue({ data: { success: true } } as never)
+    mockVerifyEmailOtp.mockResolvedValue({
       data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: false } },
     } as never)
     mockWhoami.mockResolvedValue({
@@ -114,15 +122,15 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Введите код')).toBeInTheDocument()
     })
-    expect(mockRequestOtp).toHaveBeenCalledWith('test@example.com')
+    expect(mockRequestEmailOtp).toHaveBeenCalledWith('test@example.com')
 
     // Enter OTP
-    const otpInput = screen.getByPlaceholderText('0000')
-    await user.type(otpInput, '0000')
+    const otpInput = screen.getByPlaceholderText('000000')
+    await user.type(otpInput, '123456')
     await user.click(screen.getByText('Войти'))
 
     await waitFor(() => {
-      expect(mockVerifyOtp).toHaveBeenCalledWith('test@example.com', '0000')
+      expect(mockVerifyEmailOtp).toHaveBeenCalledWith('test@example.com', '123456')
     })
 
     // Should call whoami for existing user (no name step)
@@ -132,8 +140,8 @@ describe('AuthPage', () => {
   })
 
   it('new user → shows name step after OTP', async () => {
-    mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
-    mockVerifyOtp.mockResolvedValue({
+    mockRequestEmailOtp.mockResolvedValue({ data: { success: true } } as never)
+    mockVerifyEmailOtp.mockResolvedValue({
       data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: true } },
     } as never)
 
@@ -152,8 +160,8 @@ describe('AuthPage', () => {
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
 
     // Enter OTP
-    const otpInput = screen.getByPlaceholderText('0000')
-    await user.type(otpInput, '0000')
+    const otpInput = screen.getByPlaceholderText('000000')
+    await user.type(otpInput, '123456')
     await user.click(screen.getByText('Войти'))
 
     // Should show name step
@@ -167,8 +175,8 @@ describe('AuthPage', () => {
   })
 
   it('name step → submitName calls updateMe', async () => {
-    mockRequestOtp.mockResolvedValue({ data: { success: true } } as never)
-    mockVerifyOtp.mockResolvedValue({
+    mockRequestEmailOtp.mockResolvedValue({ data: { success: true } } as never)
+    mockVerifyEmailOtp.mockResolvedValue({
       data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: true } },
     } as never)
     mockUpdateMe.mockResolvedValue({
@@ -184,7 +192,7 @@ describe('AuthPage', () => {
     await user.type(screen.getByPlaceholderText('you@example.com'), 'new@example.com')
     await user.click(screen.getByText('Далее'))
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
-    await user.type(screen.getByPlaceholderText('0000'), '0000')
+    await user.type(screen.getByPlaceholderText('000000'), '123456')
     await user.click(screen.getByText('Войти'))
 
     // Wait for name step
@@ -198,5 +206,40 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(mockUpdateMe).toHaveBeenCalledWith({ name: 'Алиса' })
     })
+  })
+
+  it('Telegram button → calls telegramIntent and shows OTP form', async () => {
+    mockTelegramIntent.mockResolvedValue({
+      data: { success: true, data: { sessionToken: 'sess-123', deepLink: 'https://t.me/QleeBot?start=login_sess-123', expiresInSeconds: 300 } },
+    } as never)
+
+    const windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    const user = userEvent.setup()
+    render(<AuthPage />)
+
+    // Click Telegram button
+    await waitFor(() => {
+      const buttons = screen.getAllByRole('button')
+      const tgBtn = buttons.find(b => b.getAttribute('title') === 'Telegram')
+      expect(tgBtn).toBeDefined()
+    })
+    const tgBtn = screen.getAllByRole('button').find(b => b.getAttribute('title') === 'Telegram')!
+    await user.click(tgBtn)
+
+    await waitFor(() => {
+      expect(mockTelegramIntent).toHaveBeenCalled()
+    })
+
+    // Should open deep link
+    expect(windowOpenSpy).toHaveBeenCalledWith('https://t.me/QleeBot?start=login_sess-123', '_blank')
+
+    // Should show telegram OTP form
+    await waitFor(() => {
+      expect(screen.getByText('Введите код')).toBeInTheDocument()
+      expect(screen.getByText(/Мы отправили 6-значный код в Telegram/)).toBeInTheDocument()
+    })
+
+    windowOpenSpy.mockRestore()
   })
 })

@@ -15,28 +15,78 @@ beforeEach(() => server.listen({ onUnhandledRequest: 'bypass' }))
 afterEach(() => { server.resetHandlers(); server.close() })
 
 describe('authApi', () => {
-  it('requestOtp calls POST /auth/otp/request', async () => {
+  it('requestPhoneOtp calls POST /auth/phone/request', async () => {
     let body: Record<string, unknown> = {}
     server.use(
-      http.post(`${API_BASE}/auth/otp/request`, async ({ request }) => {
+      http.post(`${API_BASE}/auth/phone/request`, async ({ request }) => {
         body = await request.json() as Record<string, unknown>
         return ok(null)
       })
     )
-    await authApi.requestOtp('+79001234567')
-    expect(body).toEqual({ identifier: '+79001234567' })
+    await authApi.requestPhoneOtp('+79001234567')
+    expect(body).toEqual({ phone: '+79001234567' })
   })
 
-  it('verifyOtp calls POST /auth/otp/verify', async () => {
+  it('verifyPhoneOtp calls POST /auth/phone/verify', async () => {
     let body: Record<string, unknown> = {}
     server.use(
-      http.post(`${API_BASE}/auth/otp/verify`, async ({ request }) => {
+      http.post(`${API_BASE}/auth/phone/verify`, async ({ request }) => {
         body = await request.json() as Record<string, unknown>
         return ok({ accessToken: 'at', refreshToken: 'rt' })
       })
     )
-    const res = await authApi.verifyOtp('+79001234567', '0000')
-    expect(body).toEqual({ identifier: '+79001234567', code: '0000' })
+    const res = await authApi.verifyPhoneOtp('+79001234567', '123456')
+    expect(body).toEqual({ phone: '+79001234567', code: '123456' })
+    expect(res.data.data?.accessToken).toBe('at')
+  })
+
+  it('requestEmailOtp calls POST /auth/email/request', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/auth/email/request`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok(null)
+      })
+    )
+    await authApi.requestEmailOtp('test@example.com')
+    expect(body).toEqual({ email: 'test@example.com' })
+  })
+
+  it('verifyEmailOtp calls POST /auth/email/verify', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/auth/email/verify`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    const res = await authApi.verifyEmailOtp('test@example.com', '123456')
+    expect(body).toEqual({ email: 'test@example.com', code: '123456' })
+    expect(res.data.data?.accessToken).toBe('at')
+  })
+
+  it('telegramIntent calls POST /auth/telegram/intent', async () => {
+    server.use(
+      http.post(`${API_BASE}/auth/telegram/intent`, () =>
+        ok({ sessionToken: 'sess-123', deepLink: 'https://t.me/QleeBot?start=login_sess-123', expiresInSeconds: 300 })
+      )
+    )
+    const res = await authApi.telegramIntent()
+    expect(res.data.data?.sessionToken).toBe('sess-123')
+    expect(res.data.data?.deepLink).toContain('t.me')
+    expect(res.data.data?.expiresInSeconds).toBe(300)
+  })
+
+  it('telegramVerify calls POST /auth/telegram/verify', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/auth/telegram/verify`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    const res = await authApi.telegramVerify('sess-123', '123456')
+    expect(body).toEqual({ sessionToken: 'sess-123', code: '123456' })
     expect(res.data.data?.accessToken).toBe('at')
   })
 

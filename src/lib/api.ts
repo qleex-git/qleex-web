@@ -8,6 +8,7 @@ import type {
   MasterService,
   PortfolioPhoto,
   SlotDto,
+  TelegramLoginIntentResponse,
   TokenResponse,
   User,
 } from '@/types/api'
@@ -15,11 +16,23 @@ import type {
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
-  requestOtp: (identifier: string) =>
-    api.post<ApiResponse<null>>('/auth/otp/request', { identifier }),
+  requestPhoneOtp: (phone: string) =>
+    api.post<ApiResponse<null>>('/auth/phone/request', { phone }),
 
-  verifyOtp: (identifier: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/otp/verify', { identifier, code }),
+  verifyPhoneOtp: (phone: string, code: string) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/phone/verify', { phone, code }),
+
+  requestEmailOtp: (email: string) =>
+    api.post<ApiResponse<null>>('/auth/email/request', { email }),
+
+  verifyEmailOtp: (email: string, code: string) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/email/verify', { email, code }),
+
+  telegramIntent: () =>
+    api.post<ApiResponse<TelegramLoginIntentResponse>>('/auth/telegram/intent'),
+
+  telegramVerify: (sessionToken: string, code: string) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', { sessionToken, code }),
 
   loginTelegram: (initData: string) =>
     api.post<ApiResponse<TokenResponse>>('/auth/telegram', { initData }),

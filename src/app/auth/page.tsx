@@ -15,12 +15,23 @@ import { getAllCountries, buildPhoneMask, detectCountryFromDigits } from '@/lib/
 import type { PhoneCountry } from '@/lib/phone-countries'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
+import { isAxiosError } from 'axios'
 
-type Step = 'identifier' | 'otp' | 'name'
+function extractError(err: unknown, fallback: string): string {
+  if (isAxiosError(err)) {
+    const msg = err.response?.data?.error ?? err.response?.data?.message
+    if (msg) return msg
+    if (err.response) return `${fallback} (${err.response.status})`
+    if (err.code === 'ERR_NETWORK') return `${fallback}: сервер недоступен`
+  }
+  return fallback
+}
+
+type Step = 'identifier' | 'otp' | 'telegram-otp' | 'name'
 type Mode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
-const otpSchema = z.object({ code: z.string().length(4, 'Код из 4 цифр') })
+const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
@@ -35,6 +46,8 @@ function AuthInner() {
   const [emailErrorKey, setEmailErrorKey] = useState(0)
   const emailErrorRef = useRef<HTMLDivElement>(null)
   const [nameValue, setNameValue] = useState('')
+  const [telegramSession, setTelegramSession] = useState('')
+  const [telegramLoading, setTelegramLoading] = useState(false)
 
   // Phone state
   const [country, setCountry] = useState<PhoneCountry | null>(null)
@@ -47,10 +60,10 @@ function AuthInner() {
   const { setTokens, setUser, isAuthenticated } = useAuthStore()
   const router = useRouter()
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated (only on initial load, not during auth flow)
   useEffect(() => {
-    if (isAuthenticated) router.replace(from)
-  }, [isAuthenticated, from, router])
+    if (isAuthenticated && step === 'identifier') router.replace(from)
+  }, [isAuthenticated, step, from, router])
 
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
@@ -204,13 +217,13 @@ function AuthInner() {
     const full = `${country.dialCode}${digits}`
     setLoading(true)
     try {
-      await authApi.requestOtp(full)
+      await authApi.requestPhoneOtp(full)
       setIdentifier(full)
       setStep('otp')
-      toast.success('Код отправлен в Telegram')
+      toast.success('Код отправлен')
       track('otp_requested', { mode: 'phone' })
-    } catch {
-      toast.error('Не удалось отправить код')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось отправить код'))
     } finally {
       setLoading(false)
     }
@@ -219,13 +232,13 @@ function AuthInner() {
   async function submitEmail({ email }: EmailForm) {
     setLoading(true)
     try {
-      await authApi.requestOtp(email)
+      await authApi.requestEmailOtp(email)
       setIdentifier(email)
       setStep('otp')
-      toast.success('Код отправлен в Telegram')
+      toast.success('Код отправлен')
       track('otp_requested', { mode: 'email' })
-    } catch {
-      toast.error('Не удалось отправить код')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось отправить код'))
     } finally {
       setLoading(false)
     }
@@ -234,7 +247,9 @@ function AuthInner() {
   async function submitOtp({ code }: OtpForm) {
     setLoading(true)
     try {
-      const res = await authApi.verifyOtp(identifier, code)
+      const res = mode === 'phone'
+        ? await authApi.verifyPhoneOtp(identifier, code)
+        : await authApi.verifyEmailOtp(identifier, code)
       const tokens = res.data.data!
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
@@ -247,8 +262,8 @@ function AuthInner() {
         router.replace(from)
         toast.success('Вы вошли!')
       }
-    } catch {
-      toast.error('Неверный код')
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код'))
       track('auth_failed', { mode })
     } finally {
       setLoading(false)
@@ -263,8 +278,49 @@ function AuthInner() {
       setUser(res.data.data!)
       router.replace(from)
       toast.success('Добро пожаловать!')
-    } catch {
-      toast.error('Не удалось сохранить имя')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось сохранить имя'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function startTelegramLogin() {
+    setTelegramLoading(true)
+    try {
+      const res = await authApi.telegramIntent()
+      const data = res.data.data!
+      setTelegramSession(data.sessionToken)
+      window.open(data.deepLink, '_blank')
+      setStep('telegram-otp')
+      otpForm.reset()
+      track('telegram_intent_requested')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось начать вход через Telegram'), { duration: 5000 })
+    } finally {
+      setTelegramLoading(false)
+    }
+  }
+
+  async function submitTelegramOtp({ code }: OtpForm) {
+    setLoading(true)
+    try {
+      const res = await authApi.telegramVerify(telegramSession, code)
+      const tokens = res.data.data!
+      setTokens(tokens.accessToken, tokens.refreshToken)
+      track('auth_success', { mode: 'telegram' })
+
+      if (tokens.newUser) {
+        setStep('name')
+      } else {
+        const meRes = await authApi.whoami()
+        setUser(meRes.data.data!)
+        router.replace(from)
+        toast.success('Вы вошли!')
+      }
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код'))
+      track('auth_failed', { mode: 'telegram' })
     } finally {
       setLoading(false)
     }
@@ -300,7 +356,7 @@ function AuthInner() {
               </div>
               <p className="text-center text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
             </div>
-          ) : step === 'otp' ? (
+          ) : step === 'otp' || step === 'telegram-otp' ? (
             <div className="flex items-center gap-3">
               <button
                 onClick={() => { setStep('identifier'); otpForm.reset() }}
@@ -321,13 +377,44 @@ function AuthInner() {
           {step === 'otp' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Мы отправили 4-значный код в Telegram для{' '}
+                Мы отправили 6-значный код для{' '}
                 <span className="font-medium text-foreground">{identifier}</span>
               </p>
               <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-3">
                 <Input
-                  placeholder="0000"
-                  maxLength={4}
+                  placeholder="000000"
+                  maxLength={6}
+                  inputMode="numeric"
+                  className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-1"
+                  autoFocus
+                  {...otpForm.register('code')}
+                />
+                {otpForm.formState.errors.code && (
+                  <p className="text-destructive text-xs text-center">
+                    {otpForm.formState.errors.code.message}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full rounded-2xl h-12 text-base font-semibold"
+                  disabled={loading}
+                >
+                  {loading ? 'Проверяем...' : 'Войти'}
+                </Button>
+              </form>
+            </div>
+          )}
+
+          {/* ── Telegram OTP ─────────────────────────────────────── */}
+          {step === 'telegram-otp' && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Мы отправили 6-значный код в Telegram. Введите код от бота.
+              </p>
+              <form onSubmit={otpForm.handleSubmit(submitTelegramOtp)} className="space-y-3">
+                <Input
+                  placeholder="000000"
+                  maxLength={6}
                   inputMode="numeric"
                   className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-1"
                   autoFocus
@@ -549,6 +636,20 @@ function AuthInner() {
                 <div className="flex-1 border-t" />
               </div>
               <div className="flex justify-center gap-3">
+                {/* Telegram */}
+                <button
+                  onClick={startTelegramLogin}
+                  disabled={telegramLoading || loading}
+                  title="Telegram"
+                  className={cn(
+                    'flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 transition-colors hover:bg-muted',
+                    telegramLoading && 'animate-pulse'
+                  )}
+                >
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" fill="#2AABEE"/>
+                  </svg>
+                </button>
                 {/* Google */}
                 <button
                   disabled
