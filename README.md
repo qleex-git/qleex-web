@@ -12,14 +12,19 @@ Next.js 16 фронтенд для платформы записи к бьюти
 | Компонент | Версия |
 |---|---|
 | Next.js | 16 (App Router) |
+| React | 19 |
 | TypeScript | 5 |
 | Tailwind CSS | v4 |
-| shadcn/ui | Radix UI-based |
+| shadcn/ui | Radix UI |
 | TanStack Query | v5 |
-| Zustand | persist |
-| React Hook Form + Zod | валидация форм |
-| Axios | HTTP-клиент с JWT interceptors |
-| @telegram-apps/sdk-react | Telegram Mini App SDK |
+| Zustand | v5 (persist) |
+| React Hook Form + Zod | v7 + v4 |
+| Axios | v1 (JWT interceptors) |
+| recharts | v3 |
+| next-themes | dark/light mode |
+| @telegram-apps/sdk-react | TMA SDK |
+| Sentry | v10 |
+| Vitest | v4 + RTL + MSW |
 
 ---
 
@@ -29,76 +34,105 @@ Next.js 16 фронтенд для платформы записи к бьюти
 
 ```bash
 cp .env.example .env.local
-# Отредактируй NEXT_PUBLIC_API_URL если бэкенд не на localhost:8080
+# NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
-### 2. Установка зависимостей
+### 2. Установка и запуск
 
 ```bash
 npm install
-```
-
-### 3. Запуск dev-сервера
-
-```bash
 npm run dev
 ```
 
 Откройте [http://localhost:3000](http://localhost:3000).
 
-### 4. Генерация TypeScript-типов из OpenAPI
+### 3. Тесты и lint
 
 ```bash
-# Требует запущенного бэкенда на localhost:8080
+npm test          # 346 тестов (Vitest)
+npm run lint      # ESLint
+npm run build     # production build
+```
+
+### 4. Генерация TypeScript-типов
+
+```bash
+# Требует запущенного бэкенда
 npm run gen:api
 ```
 
-Генерирует `src/types/api-generated.ts` из `http://localhost:8080/v3/api-docs`.
-
 ---
 
-## Структура приложения
+## Структура
 
 ```
 src/
 ├── app/
-│   ├── page.tsx                  — Главная страница
-│   ├── auth/page.tsx             — OTP-авторизация (телефон/email)
-│   ├── masters/                  — Каталог и профили мастеров
-│   ├── bookings/page.tsx         — Мои записи (клиент)
-│   ├── profile/page.tsx          — Профиль пользователя
-│   ├── master/                   — Панель мастера (sidebar layout)
-│   │   ├── layout.tsx            — Guard: только MASTER/ADMIN
-│   │   ├── dashboard/page.tsx    — Дашборд мастера
-│   │   ├── bookings/page.tsx     — Все записи мастера
-│   │   ├── profile/page.tsx      — Создание/редактирование профиля
-│   │   ├── services/page.tsx     — Управление услугами
-│   │   ├── schedule/page.tsx     — Расписание
-│   │   └── portfolio/page.tsx    — Фотопортфолио
-│   ├── admin/                    — Панель администратора (sidebar layout)
-│   │   ├── layout.tsx            — Guard: только ADMIN
-│   │   ├── page.tsx              — Статистика
-│   │   ├── users/                — Пользователи (список + детальная)
-│   │   ├── bookings/page.tsx     — Все записи
-│   │   └── audit/page.tsx        — Аудит лог
-│   └── support/                  — Панель поддержки (sidebar layout)
-│       ├── layout.tsx            — Guard: SUPPORT или ADMIN
-│       ├── page.tsx              — Дашборд
-│       ├── bookings/page.tsx     — Записи (только чтение)
-│       └── users/page.tsx        — Поиск пользователей
+│   ├── page.tsx                     — Главная
+│   ├── auth/page.tsx                — OTP-авторизация (телефон/email)
+│   ├── masters/
+│   │   ├── page.tsx                 — Каталог мастеров (поиск, фильтры, сортировка)
+│   │   └── [id]/page.tsx            — Профиль мастера + запись
+│   ├── bookings/page.tsx            — Мои записи (клиент)
+│   ├── profile/page.tsx             — Профиль пользователя
+│   ├── salons/[id]/page.tsx         — Страница салона
+│   ├── master/                      — Панель мастера
+│   │   ├── dashboard/page.tsx       — Дашборд
+│   │   ├── bookings/page.tsx        — Записи
+│   │   ├── profile/page.tsx         — Профиль
+│   │   ├── services/page.tsx        — Услуги
+│   │   ├── schedule/page.tsx        — Расписание
+│   │   ├── portfolio/page.tsx       — Портфолио
+│   │   ├── salon/page.tsx           — Управление салоном
+│   │   └── subscription/page.tsx    — Подписка
+│   ├── admin/                       — Панель администратора
+│   │   ├── page.tsx                 — Статистика
+│   │   ├── users/                   — Пользователи (список + детальная)
+│   │   ├── bookings/page.tsx        — Все записи
+│   │   ├── audit/page.tsx           — Аудит лог
+│   │   └── analytics/              — Аналитика
+│   │       ├── page.tsx             — Обзор
+│   │       ├── bookings/page.tsx    — Записи
+│   │       ├── users/page.tsx       — Пользователи
+│   │       ├── masters/page.tsx     — Мастера
+│   │       ├── services/page.tsx    — Услуги
+│   │       └── funnel/page.tsx      — Воронка
+│   └── support/                     — Панель поддержки
+│       ├── page.tsx                 — Дашборд
+│       ├── bookings/page.tsx        — Записи
+│       └── users/page.tsx           — Пользователи
 ├── components/
-│   ├── layout/                   — TopBar, BottomNav, Providers
-│   ├── shared/                   — MasterCard, BookingCard, BookingSheet
-│   ├── master/                   — MasterSidebar
-│   └── admin/                    — AdminSidebar (admin + support)
-├── hooks/                        — useMasters, useBookings, useRequireAuth
+│   ├── layout/                      — TopBar, BottomNav, Providers
+│   ├── shared/                      — MasterCard, BookingCard, BookingSheet,
+│   │                                  ReviewCard, ReviewForm, SortChips, StarRating
+│   ├── master/                      — MasterSidebar
+│   ├── admin/                       — AdminSidebar, analytics charts (Line, Bar, Funnel, KPI)
+│   ├── auth/                        — CountrySheet, TurnstileWidget
+│   ├── analytics/                   — AnalyticsProvider
+│   └── ui/                          — shadcn/ui (button, card, dialog, input, sheet, tabs...)
+├── hooks/
+│   ├── useBookings.ts               — CRUD записей
+│   ├── useMasters.ts                — Каталог + профиль мастера
+│   ├── useReviews.ts                — Отзывы
+│   ├── useRequireAuth.ts            — Гард авторизации
+│   ├── useDebounce.ts               — Дебаунс для поиска
+│   └── admin/
+│       ├── useAnalytics.ts          — Хуки аналитики
+│       └── useDateRange.ts          — Диапазон дат
 ├── lib/
-│   ├── axios.ts                  — Axios с Bearer interceptor + refresh логикой
-│   └── api.ts                    — Все API методы
+│   ├── axios.ts                     — Axios + Bearer interceptor + auto-refresh
+│   ├── api.ts                       — Все API методы (клиент/мастер)
+│   ├── admin-api.ts                 — API методы (admin/support)
+│   ├── device-id.ts                 — Генерация deviceId
+│   ├── analytics.ts                 — Трекинг событий
+│   ├── phone-countries.ts           — Страны + коды телефонов
+│   └── utils.ts                     — cn() и утилиты
 ├── stores/
-│   ├── auth.ts                   — Zustand: user, tokens, logout
-│   └── city.ts                   — Zustand: выбранный город
-└── types/api.ts                  — Временные типы (до gen:api)
+│   ├── auth.ts                      — Zustand: user, tokens, logout
+│   └── city.ts                      — Zustand: выбранный город
+└── types/
+    ├── api.ts                       — Типы API (временные, до gen:api)
+    └── admin.ts                     — Типы админки
 ```
 
 ---
@@ -111,6 +145,7 @@ src/
 | `/auth` | Неавторизованные | OTP-авторизация |
 | `/masters` | Все | Каталог мастеров |
 | `/masters/[id]` | Все | Профиль мастера + запись |
+| `/salons/[id]` | Все | Страница салона |
 | `/bookings` | Авторизованные | Мои записи |
 | `/profile` | Авторизованные | Профиль пользователя |
 | `/master/*` | MASTER, ADMIN | Панель управления мастера |
@@ -121,16 +156,26 @@ src/
 
 ## Авторизация
 
-- **OTP**: ввод телефона/email → одноразовый код (в MVP всегда `0000`) → токены
+- **Phone/Email OTP**: ввод номера/email → одноразовый код → токены
 - **Telegram Mini App**: `Telegram.WebApp.initData` → `POST /auth/telegram` → токены
 - Токены хранятся в `localStorage` через Zustand persist
-- Access token автоматически прикрепляется к каждому запросу
+- Access token автоматически прикрепляется к каждому запросу (Axios interceptor)
 - При 401 — автоматический refresh, затем повтор запроса
+- Device ID генерируется и передаётся при верификации
+- Rate limit 429 — обрабатывается с уведомлением пользователю
 
 ---
 
 ## Переменные окружения
 
-| Переменная | Значение по умолчанию | Описание |
+| Переменная | По умолчанию | Описание |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8080` | URL бэкенда |
+
+---
+
+## Тесты
+
+- **346 тестов**, 59 тест-файлов
+- Vitest 4 + React Testing Library + MSW
+- CI: GitHub Actions (Node.js 22)
