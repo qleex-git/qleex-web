@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
@@ -13,8 +12,6 @@ import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
 
 const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
-const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
-
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700',
   MASTER: 'bg-violet-100 text-violet-700',

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { render } from '@testing-library/react'
 import React from 'react'
 import { AnalyticsLineChart } from '../AnalyticsLineChart'

@@ -62,8 +62,8 @@ async function renderPage() {
 
 describe('MasterProfilePage', () => {
   it('shows "Мастер не найден" when master not found', async () => {
-    mockUseMaster.mockReturnValue({ data: undefined, isLoading: false, error: new Error('not found') } as any)
-    mockUseMasterReviews.mockReturnValue({ data: [] } as any)
+    mockUseMaster.mockReturnValue({ data: undefined, isLoading: false, error: new Error('not found') } as never)
+    mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
     await renderPage()
 
@@ -73,8 +73,8 @@ describe('MasterProfilePage', () => {
   })
 
   it('renders master name', async () => {
-    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as any)
-    mockUseMasterReviews.mockReturnValue({ data: [] } as any)
+    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
+    mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
     await renderPage()
 
@@ -84,8 +84,8 @@ describe('MasterProfilePage', () => {
   })
 
   it('shows "Записаться" button', async () => {
-    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as any)
-    mockUseMasterReviews.mockReturnValue({ data: [] } as any)
+    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
+    mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
     await renderPage()
 
@@ -95,8 +95,8 @@ describe('MasterProfilePage', () => {
   })
 
   it('renders service title "Маникюр"', async () => {
-    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as any)
-    mockUseMasterReviews.mockReturnValue({ data: [] } as any)
+    mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
+    mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
     await renderPage()
 

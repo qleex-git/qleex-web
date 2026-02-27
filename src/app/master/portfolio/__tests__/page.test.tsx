@@ -37,13 +37,6 @@ const profileNoPhotos = {
   createdAt: '2025-01-01T00:00:00Z',
 }
 
-const profileWithPhotos = {
-  ...profileNoPhotos,
-  portfolio: [
-    { id: 'p1', url: 'https://example.com/1.jpg', sortOrder: 1 },
-  ],
-}
-
 beforeEach(() => vi.clearAllMocks())
 
 describe('Master Portfolio Page', () => {

@@ -6,7 +6,7 @@ import { salonsApi, mastersApi } from '@/lib/api'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Building2, MapPin } from 'lucide-react'
+import { Building2 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function SalonPublicPage({ params }: { params: Promise<{ id: string }> }) {

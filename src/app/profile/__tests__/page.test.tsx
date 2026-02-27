@@ -17,7 +17,7 @@ beforeEach(() => vi.clearAllMocks())
 describe('ProfilePage', () => {
   it('returns null when not authenticated', () => {
     mockUseRequireAuth.mockReturnValue(false)
-    mockUseAuthStore.mockReturnValue({ user: null, logout: vi.fn() } as any)
+    mockUseAuthStore.mockReturnValue({ user: null, logout: vi.fn() } as never)
 
     const { container } = render(<ProfilePage />)
 
@@ -26,7 +26,7 @@ describe('ProfilePage', () => {
 
   it('displays user name', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as any)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as never)
 
     render(<ProfilePage />)
 
@@ -35,7 +35,7 @@ describe('ProfilePage', () => {
 
   it('shows role badge "Клиент" for CLIENT role', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as any)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as never)
 
     render(<ProfilePage />)
 
@@ -44,7 +44,7 @@ describe('ProfilePage', () => {
 
   it('shows "Кабинет мастера" link for MASTER role', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Анна', role: 'MASTER' }, logout: vi.fn() } as any)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Анна', role: 'MASTER' }, logout: vi.fn() } as never)
 
     render(<ProfilePage />)
 
@@ -53,7 +53,7 @@ describe('ProfilePage', () => {
 
   it('renders "Выйти" button', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as any)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn() } as never)
 
     render(<ProfilePage />)
 

@@ -32,7 +32,7 @@ const reviewData = {
 
 describe('useMasterReviews', () => {
   it('fetches reviews for master', async () => {
-    mockGetForMaster.mockResolvedValue({ data: { success: true, data: [reviewData] } } as any)
+    mockGetForMaster.mockResolvedValue({ data: { success: true, data: [reviewData] } } as never)
 
     const { result } = renderHook(() => useMasterReviews('m1'), { wrapper })
 
@@ -42,7 +42,7 @@ describe('useMasterReviews', () => {
   })
 
   it('returns empty array when no data', async () => {
-    mockGetForMaster.mockResolvedValue({ data: { success: true, data: null } } as any)
+    mockGetForMaster.mockResolvedValue({ data: { success: true, data: null } } as never)
 
     const { result } = renderHook(() => useMasterReviews('m1'), { wrapper })
 

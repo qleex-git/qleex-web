@@ -15,7 +15,6 @@ import { useMaster } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
 import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
-import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 
 function initials(name: string) {

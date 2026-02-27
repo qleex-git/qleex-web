@@ -30,12 +30,9 @@ import AuthPage from '../page'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 
-const mockRequestPhoneOtp = vi.mocked(authApi.requestPhoneOtp)
-const mockVerifyPhoneOtp = vi.mocked(authApi.verifyPhoneOtp)
 const mockRequestEmailOtp = vi.mocked(authApi.requestEmailOtp)
 const mockVerifyEmailOtp = vi.mocked(authApi.verifyEmailOtp)
 const mockTelegramIntent = vi.mocked(authApi.telegramIntent)
-const mockTelegramVerify = vi.mocked(authApi.telegramVerify)
 const mockWhoami = vi.mocked(authApi.whoami)
 const mockUpdateMe = vi.mocked(authApi.updateMe)
 

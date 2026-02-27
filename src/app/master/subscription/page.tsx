@@ -124,7 +124,6 @@ function PlanCard({
   price,
   period,
   features,
-  active,
   current,
   highlighted,
   action,
@@ -134,7 +133,7 @@ function PlanCard({
   price: string
   period: string
   features: string[]
-  active: boolean
+  active?: boolean
   current: boolean
   highlighted?: boolean
   action?: React.ReactNode
