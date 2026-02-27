@@ -10,9 +10,8 @@ import {
   Tooltip,
 } from 'recharts'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface AnalyticsBarChartProps {
-  data: any[]
+  data: Record<string, unknown>[]
   xKey: string
   bars: Array<{ dataKey: string; color: string; name?: string }>
   height?: number

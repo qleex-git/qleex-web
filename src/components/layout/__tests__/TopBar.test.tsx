@@ -21,17 +21,19 @@ beforeEach(() => {
   mockReplace.mockClear()
 })
 
+const testUser = {
+  id: '1',
+  name: 'Анна Иванова',
+  phone: '+7 900 123-45-67',
+  role: 'CLIENT',
+  status: 'ACTIVE',
+  createdAt: '2024-01-01',
+}
+
 const authenticatedUser = {
   accessToken: 'token',
   isAuthenticated: true,
-  user: {
-    id: '1',
-    name: 'Анна Иванова',
-    phone: '+7 900 123-45-67',
-    role: 'CLIENT',
-    status: 'ACTIVE',
-    createdAt: '2024-01-01',
-  },
+  user: testUser,
 } as never
 
 describe('TopBar', () => {
@@ -102,7 +104,7 @@ describe('TopBar', () => {
   it('shows "Кабинет мастера" for MASTER role', async () => {
     useAuthStore.setState({
       ...authenticatedUser,
-      user: { ...((authenticatedUser as any).user), role: 'MASTER' },
+      user: { ...testUser, role: 'MASTER' },
     } as never)
     render(<TopBar />)
 

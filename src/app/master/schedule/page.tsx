@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -36,19 +36,20 @@ export default function MasterSchedulePage() {
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
   })
 
-  useEffect(() => {
-    if (profile?.schedule) {
-      const next = defaultSchedule()
-      for (const slot of profile.schedule) {
-        next[slot.dayOfWeek] = {
-          enabled: true,
-          startTime: slot.startTime,
-          endTime: slot.endTime,
-        }
+  const [synced, setSynced] = useState(false)
+
+  if (profile?.schedule && !synced) {
+    setSynced(true)
+    const next = defaultSchedule()
+    for (const slot of profile.schedule) {
+      next[slot.dayOfWeek] = {
+        enabled: true,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
       }
-      setSchedule(next)
     }
-  }, [profile])
+    setSchedule(next)
+  }
 
   const save = useMutation({
     mutationFn: () => {

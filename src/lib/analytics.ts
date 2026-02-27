@@ -15,7 +15,7 @@ const FLUSH_INTERVAL = 5000
 const FLUSH_SIZE = 10
 const SESSION_KEY = 'qlee_session_id'
 
-let queue: TrackEvent[] = []
+const queue: TrackEvent[] = []
 let timer: ReturnType<typeof setInterval> | null = null
 
 function getSessionId(): string {
