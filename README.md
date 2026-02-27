@@ -1,5 +1,7 @@
 # Qlee Web
 
+[![Frontend CI](https://github.com/risandkiss/qlee-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/risandkiss/qlee-web/actions/workflows/frontend-ci.yml)
+
 Next.js 16 фронтенд для платформы записи к бьюти-мастерам.
 Работает как веб-сайт и как Telegram Mini App.
 
