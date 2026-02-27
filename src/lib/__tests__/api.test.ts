@@ -11,7 +11,11 @@ function ok<T>(data: T) {
 
 const server = setupServer()
 
-beforeEach(() => server.listen({ onUnhandledRequest: 'bypass' }))
+beforeEach(() => {
+  server.listen({ onUnhandledRequest: 'bypass' })
+  localStorage.clear()
+  localStorage.setItem('qlee-device-id', 'test-device-id')
+})
 afterEach(() => { server.resetHandlers(); server.close() })
 
 describe('authApi', () => {
@@ -36,7 +40,7 @@ describe('authApi', () => {
       })
     )
     const res = await authApi.verifyPhoneOtp('+79001234567', '123456')
-    expect(body).toEqual({ phone: '+79001234567', code: '123456' })
+    expect(body).toEqual({ phone: '+79001234567', code: '123456', deviceId: 'test-device-id' })
     expect(res.data.data?.accessToken).toBe('at')
   })
 
@@ -61,7 +65,7 @@ describe('authApi', () => {
       })
     )
     const res = await authApi.verifyEmailOtp('test@example.com', '123456')
-    expect(body).toEqual({ email: 'test@example.com', code: '123456' })
+    expect(body).toEqual({ email: 'test@example.com', code: '123456', deviceId: 'test-device-id' })
     expect(res.data.data?.accessToken).toBe('at')
   })
 
@@ -86,7 +90,7 @@ describe('authApi', () => {
       })
     )
     const res = await authApi.telegramVerify('sess-123', '123456')
-    expect(body).toEqual({ sessionToken: 'sess-123', code: '123456' })
+    expect(body).toEqual({ sessionToken: 'sess-123', code: '123456', deviceId: 'test-device-id' })
     expect(res.data.data?.accessToken).toBe('at')
   })
 
@@ -99,7 +103,7 @@ describe('authApi', () => {
       })
     )
     await authApi.loginTelegram('init-data-string')
-    expect(body).toEqual({ initData: 'init-data-string' })
+    expect(body).toEqual({ initData: 'init-data-string', deviceId: 'test-device-id' })
   })
 
   it('refresh calls POST /auth/refresh', async () => {
@@ -111,7 +115,7 @@ describe('authApi', () => {
       })
     )
     await authApi.refresh('old-rt')
-    expect(body).toEqual({ refreshToken: 'old-rt' })
+    expect(body).toEqual({ refreshToken: 'old-rt', deviceId: 'test-device-id' })
   })
 
   it('whoami calls GET /app/me', async () => {

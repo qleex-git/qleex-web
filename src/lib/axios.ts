@@ -1,5 +1,7 @@
 import axios from 'axios'
+import { toast } from 'sonner'
 import { track } from './analytics'
+import { getDeviceId } from './device-id'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
@@ -18,10 +20,18 @@ api.interceptors.request.use((config) => {
 })
 
 // On 401 — try to refresh, then retry once
+// On 429 — show rate-limit toast
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
+
+    // Rate limit — show user-friendly message, don't retry
+    if (error.response?.status === 429) {
+      toast.error('Слишком много попыток. Подождите минуту')
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true
       try {
@@ -30,6 +40,7 @@ api.interceptors.response.use(
 
         const { data } = await axios.post(`${API_BASE}/api/v1/auth/refresh`, {
           refreshToken,
+          deviceId: getDeviceId(),
         })
         const { accessToken, refreshToken: newRefresh } = data.data
         localStorage.setItem('access_token', accessToken)

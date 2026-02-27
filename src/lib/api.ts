@@ -1,4 +1,5 @@
 import { api } from './axios'
+import { getDeviceId } from './device-id'
 import type {
   ApiResponse,
   Booking,
@@ -24,25 +25,25 @@ export const authApi = {
     api.post<ApiResponse<null>>('/auth/phone/request', { phone }),
 
   verifyPhoneOtp: (phone: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/phone/verify', { phone, code }),
+    api.post<ApiResponse<TokenResponse>>('/auth/phone/verify', { phone, code, deviceId: getDeviceId() }),
 
   requestEmailOtp: (email: string) =>
     api.post<ApiResponse<null>>('/auth/email/request', { email }),
 
   verifyEmailOtp: (email: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/email/verify', { email, code }),
+    api.post<ApiResponse<TokenResponse>>('/auth/email/verify', { email, code, deviceId: getDeviceId() }),
 
   telegramIntent: () =>
     api.post<ApiResponse<TelegramLoginIntentResponse>>('/auth/telegram/intent'),
 
   telegramVerify: (sessionToken: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', { sessionToken, code }),
+    api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', { sessionToken, code, deviceId: getDeviceId() }),
 
   loginTelegram: (initData: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/telegram', { initData }),
+    api.post<ApiResponse<TokenResponse>>('/auth/telegram', { initData, deviceId: getDeviceId() }),
 
   refresh: (refreshToken: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken }),
+    api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken, deviceId: getDeviceId() }),
 
   whoami: () => api.get<ApiResponse<User>>('/app/me'),
 

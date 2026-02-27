@@ -19,6 +19,7 @@ import { isAxiosError } from 'axios'
 
 function extractError(err: unknown, fallback: string): string {
   if (isAxiosError(err)) {
+    if (err.response?.status === 429) return 'Слишком много попыток. Подождите минуту'
     const msg = err.response?.data?.error ?? err.response?.data?.message
     if (msg) return msg
     if (err.response) return `${fallback} (${err.response.status})`
