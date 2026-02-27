@@ -38,14 +38,21 @@ describe('useMastersList', () => {
     const { result } = renderHook(() => useMastersList('ekb'), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toEqual([{ id: '1', displayName: 'Alice' }])
-    expect(mockList).toHaveBeenCalledWith('ekb')
+    expect(mockList).toHaveBeenCalledWith('ekb', undefined, undefined, undefined)
   })
 
   it('uses correct queryKey with city', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
     const { result } = renderHook(() => useMastersList('moscow'), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockList).toHaveBeenCalledWith('moscow')
+    expect(mockList).toHaveBeenCalledWith('moscow', undefined, undefined, undefined)
+  })
+
+  it('passes q and sort params to API', async () => {
+    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    const { result } = renderHook(() => useMastersList('ekb', 'маник', 'RATING'), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockList).toHaveBeenCalledWith('ekb', undefined, 'маник', 'RATING')
   })
 
   it('returns empty array when data is null', async () => {

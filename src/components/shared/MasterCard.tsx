@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/shared/StarRating'
+import { cn } from '@/lib/utils'
 import type { MasterProfileSummary } from '@/types/api'
 
 function initials(name: string) {
@@ -14,7 +15,7 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function MasterCard({ master }: { master: MasterProfileSummary }) {
+export function MasterCard({ master, featured }: { master: MasterProfileSummary; featured?: boolean }) {
   const activeServices = master.services.filter((s) => s.active).slice(0, 3)
   const minPrice = master.services
     .filter((s) => s.active && s.price > 0)
@@ -23,7 +24,10 @@ export function MasterCard({ master }: { master: MasterProfileSummary }) {
 
   return (
     <Link href={`/masters/${master.id}`} className="block">
-      <div className="rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md">
+      <div className={cn(
+        'rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md',
+        featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
+      )}>
         <div className="flex items-start gap-3">
           <Avatar className="h-14 w-14 shrink-0">
             <AvatarImage src={master.avatarUrl} alt={master.displayName} />
@@ -39,6 +43,11 @@ export function MasterCard({ master }: { master: MasterProfileSummary }) {
                 {master.premium && (
                   <Badge className="shrink-0 rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 font-semibold">
                     Premium
+                  </Badge>
+                )}
+                {featured && (
+                  <Badge className="shrink-0 rounded-md bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                    Рекомендуем
                   </Badge>
                 )}
               </div>

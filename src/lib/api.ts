@@ -54,9 +54,14 @@ export const authApi = {
 // ─── Masters ─────────────────────────────────────────────────────────────────
 
 export const mastersApi = {
-  list: (city?: string, salonId?: string) =>
+  list: (city?: string, salonId?: string, q?: string, sort?: string) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
-      params: { ...(city ? { city } : {}), ...(salonId ? { salonId } : {}) },
+      params: {
+        ...(city ? { city } : {}),
+        ...(salonId ? { salonId } : {}),
+        ...(q ? { q } : {}),
+        ...(sort && sort !== 'DEFAULT' ? { sort } : {}),
+      },
     }),
 
   getById: (id: string) =>

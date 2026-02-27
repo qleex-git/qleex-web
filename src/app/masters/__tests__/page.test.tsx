@@ -8,6 +8,10 @@ vi.mock('@/hooks/useMasters', () => ({
   useMastersList: vi.fn(),
 }))
 
+vi.mock('@/hooks/useDebounce', () => ({
+  useDebounce: (value: string) => value,
+}))
+
 vi.mock('@/stores/city', () => ({
   useCityStore: () => ({ selectedCity: { slug: 'ekaterinburg', name: 'Екатеринбург' } }),
 }))
@@ -23,6 +27,13 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 beforeEach(() => vi.clearAllMocks())
+
+const baseMaster = {
+  city: 'Екатеринбург',
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
+  cancellationWindowHours: 24,
+  reviewCount: 0,
+}
 
 describe('MastersPage', () => {
   it('renders page title with city', () => {
@@ -45,16 +56,20 @@ describe('MastersPage', () => {
     expect(screen.getByPlaceholderText('Поиск по имени или услуге')).toBeInTheDocument()
   })
 
+  it('renders sort chips', () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never)
+    render(<MastersPage />, { wrapper })
+    expect(screen.getByText('Лучшие')).toBeInTheDocument()
+    expect(screen.getByText('По рейтингу')).toBeInTheDocument()
+  })
+
   it('renders masters from hook data', () => {
     mockUseMastersList.mockReturnValue({
-      data: [
-        {
-          id: 'm1',
-          displayName: 'Мария',
-          city: 'Екатеринбург',
-          services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
-        },
-      ],
+      data: [{ ...baseMaster, id: 'm1', displayName: 'Мария' }],
       isLoading: false,
       error: null,
     } as never)
@@ -72,12 +87,35 @@ describe('MastersPage', () => {
     expect(screen.getByText('Не удалось загрузить мастеров')).toBeInTheDocument()
   })
 
-  it('filters masters by search query', async () => {
+  it('renders featured section when featured masters exist', () => {
     mockUseMastersList.mockReturnValue({
       data: [
-        { id: 'm1', displayName: 'Мария', city: 'Екатеринбург', services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }] },
-        { id: 'm2', displayName: 'Алексей', city: 'Екатеринбург', services: [{ id: 's2', title: 'Стрижка', price: 1000, durationMinutes: 30, active: true }] },
+        { ...baseMaster, id: 'm1', displayName: 'Анна', featured: true },
+        { ...baseMaster, id: 'm2', displayName: 'Иван' },
       ],
+      isLoading: false,
+      error: null,
+    } as never)
+    render(<MastersPage />, { wrapper })
+    expect(screen.getByText('Рекомендуемые')).toBeInTheDocument()
+    expect(screen.getByText('Все мастера')).toBeInTheDocument()
+    expect(screen.getByText('Анна')).toBeInTheDocument()
+    expect(screen.getByText('Иван')).toBeInTheDocument()
+  })
+
+  it('does not render featured section when no featured masters', () => {
+    mockUseMastersList.mockReturnValue({
+      data: [{ ...baseMaster, id: 'm1', displayName: 'Иван' }],
+      isLoading: false,
+      error: null,
+    } as never)
+    render(<MastersPage />, { wrapper })
+    expect(screen.queryByText('Рекомендуемые')).not.toBeInTheDocument()
+  })
+
+  it('passes search query to hook', async () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
       isLoading: false,
       error: null,
     } as never)
@@ -86,7 +124,20 @@ describe('MastersPage', () => {
     render(<MastersPage />, { wrapper })
 
     await user.type(screen.getByPlaceholderText('Поиск по имени или услуге'), 'Мария')
-    expect(screen.getByText('Мария')).toBeInTheDocument()
-    expect(screen.queryByText('Алексей')).not.toBeInTheDocument()
+    expect(mockUseMastersList).toHaveBeenCalledWith('Екатеринбург', 'Мария', 'DEFAULT')
+  })
+
+  it('passes sort to hook when changed', async () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never)
+
+    const user = userEvent.setup()
+    render(<MastersPage />, { wrapper })
+
+    await user.click(screen.getByText('По рейтингу'))
+    expect(mockUseMastersList).toHaveBeenCalledWith('Екатеринбург', undefined, 'RATING')
   })
 })

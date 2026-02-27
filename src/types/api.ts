@@ -27,6 +27,8 @@ export interface User {
   createdAt: string
 }
 
+export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'
+
 export interface MasterProfileSummary {
   id: string
   displayName: string
@@ -38,6 +40,7 @@ export interface MasterProfileSummary {
   averageRating?: number
   reviewCount: number
   premium?: boolean
+  featured?: boolean
   salonId?: string
   salonName?: string
 }

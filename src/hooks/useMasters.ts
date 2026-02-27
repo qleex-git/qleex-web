@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 
-export function useMastersList(city?: string) {
+export function useMastersList(city?: string, q?: string, sort?: string) {
   return useQuery({
-    queryKey: ['masters', city],
-    queryFn: () => mastersApi.list(city).then((r) => r.data.data ?? []),
+    queryKey: ['masters', city, q, sort],
+    queryFn: () => mastersApi.list(city, undefined, q, sort).then((r) => r.data.data ?? []),
+    placeholderData: keepPreviousData,
   })
 }
 

@@ -68,4 +68,14 @@ describe('MasterCard', () => {
     render(<MasterCard master={{ ...master, premium: false }} />)
     expect(screen.queryByText('Premium')).not.toBeInTheDocument()
   })
+
+  it('renders Рекомендуем badge when featured', () => {
+    render(<MasterCard master={master} featured />)
+    expect(screen.getByText('Рекомендуем')).toBeInTheDocument()
+  })
+
+  it('does not render Рекомендуем badge by default', () => {
+    render(<MasterCard master={master} />)
+    expect(screen.queryByText('Рекомендуем')).not.toBeInTheDocument()
+  })
 })

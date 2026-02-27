@@ -3,25 +3,34 @@
 import { useState, useMemo } from 'react'
 import { Input } from '@/components/ui/input'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
+import { SortChips } from '@/components/shared/SortChips'
 import { useMastersList } from '@/hooks/useMasters'
+import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
 import { Search } from 'lucide-react'
+import type { MasterSort } from '@/types/api'
 
 export default function MastersPage() {
   const { selectedCity } = useCityStore()
-  const { data: masters, isLoading, error } = useMastersList(selectedCity.name)
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<MasterSort>('DEFAULT')
+  const debouncedQuery = useDebounce(query.trim(), 300)
 
-  const filtered = useMemo(() => {
-    if (!masters) return []
-    const q = query.trim().toLowerCase()
-    if (!q) return masters
-    return masters.filter(
-      (m) =>
-        m.displayName.toLowerCase().includes(q) ||
-        m.services.some((s) => s.title.toLowerCase().includes(q))
-    )
-  }, [masters, query])
+  const { data: masters, isLoading, error } = useMastersList(
+    selectedCity.name,
+    debouncedQuery || undefined,
+    sort,
+  )
+
+  const featured = useMemo(
+    () => (!debouncedQuery && masters ? masters.filter((m) => m.featured) : []),
+    [masters, debouncedQuery],
+  )
+
+  const rest = useMemo(
+    () => (masters ? (debouncedQuery ? masters : masters.filter((m) => !m.featured)) : []),
+    [masters, debouncedQuery],
+  )
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4">
@@ -30,7 +39,7 @@ export default function MastersPage() {
       </h1>
 
       {/* Search */}
-      <div className="relative mb-4">
+      <div className="relative mb-3">
         <Search
           size={16}
           className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -41,6 +50,11 @@ export default function MastersPage() {
           placeholder="Поиск по имени или услуге"
           className="pl-9 rounded-2xl h-11"
         />
+      </div>
+
+      {/* Sort */}
+      <div className="mb-4">
+        <SortChips value={sort} onChange={setSort} />
       </div>
 
       {/* List */}
@@ -54,7 +68,7 @@ export default function MastersPage() {
           </div>
         )}
 
-        {!isLoading && !error && filtered.length === 0 && (
+        {!isLoading && !error && featured.length === 0 && rest.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
             {query
               ? 'Мастера не найдены. Попробуйте другой запрос.'
@@ -62,7 +76,20 @@ export default function MastersPage() {
           </div>
         )}
 
-        {filtered.map((master) => (
+        {/* Featured section */}
+        {featured.length > 0 && (
+          <>
+            <p className="text-sm font-semibold text-muted-foreground">Рекомендуемые</p>
+            {featured.map((master) => (
+              <MasterCard key={master.id} master={master} featured />
+            ))}
+            {rest.length > 0 && (
+              <p className="text-sm font-semibold text-muted-foreground pt-2">Все мастера</p>
+            )}
+          </>
+        )}
+
+        {rest.map((master) => (
           <MasterCard key={master.id} master={master} />
         ))}
       </div>
