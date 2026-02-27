@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 
 interface AnalyticsLineChartProps {
-  data: Record<string, unknown>[]
+  data: object[]
   xKey: string
   lines: Array<{ dataKey: string; color: string; name?: string }>
   height?: number

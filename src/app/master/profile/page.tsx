@@ -19,7 +19,7 @@ const schema = z.object({
   bio: z.string().optional(),
   city: z.string().min(1, 'Выберите город'),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
-  cancellationWindowHours: z.coerce.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
+  cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -123,7 +123,7 @@ export default function MasterProfilePage() {
         <Field label="Окно бесплатной отмены (часы)" error={errors.cancellationWindowHours?.message}>
           <Input
             type="number"
-            {...register('cancellationWindowHours')}
+            {...register('cancellationWindowHours', { valueAsNumber: true })}
             min={0}
             max={168}
             placeholder="24"

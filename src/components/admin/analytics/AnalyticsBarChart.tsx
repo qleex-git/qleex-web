@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 
 interface AnalyticsBarChartProps {
-  data: Record<string, unknown>[]
+  data: object[]
   xKey: string
   bars: Array<{ dataKey: string; color: string; name?: string }>
   height?: number
