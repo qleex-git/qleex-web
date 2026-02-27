@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.github
+.claude
+.env
+.env.local
+.env*.local
+coverage
+out
+build
+dist
+Dockerfile
+README.md
+.DS_Store
