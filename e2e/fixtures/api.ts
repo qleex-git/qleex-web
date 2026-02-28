@@ -1,0 +1,82 @@
+const API_BASE = 'http://localhost:8080'
+
+interface SeedResponse {
+  masterId: string
+  masterUserId: string
+  serviceIds: string[]
+  clientPhone: string
+  masterPhone: string
+}
+
+interface ApiResponse<T> {
+  success: boolean
+  data: T | null
+  message: string | null
+  error: string | null
+}
+
+async function apiPost<T>(path: string, body?: unknown, token?: string): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  if (!response.ok) {
+    const text = await response.text()
+    throw new Error(`API ${path} failed (${response.status}): ${text}`)
+  }
+
+  const json: ApiResponse<T> = await response.json()
+  if (!json.success || !json.data) {
+    throw new Error(`API ${path} returned unsuccessful: ${json.error ?? json.message}`)
+  }
+  return json.data
+}
+
+export async function resetDatabase(): Promise<void> {
+  await fetch(`${API_BASE}/api/test/reset`, { method: 'POST' })
+}
+
+export async function seedTestData(): Promise<SeedResponse> {
+  return apiPost<SeedResponse>('/api/test/seed')
+}
+
+interface TokenResponse {
+  accessToken: string
+  refreshToken: string
+  tokenType: string
+  newUser: boolean
+}
+
+export async function authenticateByPhone(phone: string): Promise<TokenResponse> {
+  // Request OTP (fixed code "123456" for test phones in e2e profile)
+  await fetch(`${API_BASE}/api/v1/auth/phone/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone }),
+  })
+
+  // Verify with fixed code
+  return apiPost<TokenResponse>('/api/v1/auth/phone/verify', {
+    phone,
+    code: '123456',
+    deviceId: 'e2e-test-device',
+  })
+}
+
+export async function createBooking(
+  token: string,
+  masterId: string,
+  serviceId: string,
+  startsAt: string,
+): Promise<{ id: string }> {
+  return apiPost<{ id: string }>(
+    '/api/v1/app/bookings',
+    { masterId, serviceId, startsAt },
+    token,
+  )
+}

@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
+    "test:e2e": "npx playwright test",
+    "test:e2e:ui": "npx playwright test --ui",
     "gen:schema": "node scripts/fetch-openapi.mjs",
     "gen:api": "openapi-typescript src/openapi.yaml -o src/types/api-generated.ts",
     "check:api-sync": "npm run gen:api && git diff --exit-code src/openapi.yaml src/types/api-generated.ts",
@@ -37,6 +39,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
