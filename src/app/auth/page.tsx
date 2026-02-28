@@ -383,6 +383,7 @@ function AuthInner() {
               </p>
               <form onSubmit={otpForm.handleSubmit(submitOtp)} className="space-y-3">
                 <Input
+                  data-testid="auth-otp-input"
                   placeholder="000000"
                   maxLength={6}
                   inputMode="numeric"
@@ -396,6 +397,7 @@ function AuthInner() {
                   </p>
                 )}
                 <Button
+                  data-testid="auth-submit-btn"
                   type="submit"
                   className="w-full rounded-2xl h-12 text-base font-semibold"
                   disabled={loading}
@@ -441,6 +443,7 @@ function AuthInner() {
           {step === 'name' && (
             <div className="space-y-4">
               <Input
+                data-testid="auth-name-input"
                 placeholder="Ваше имя"
                 value={nameValue}
                 onChange={(e) => setNameValue(e.target.value)}
@@ -449,6 +452,7 @@ function AuthInner() {
                 autoFocus
               />
               <Button
+                data-testid="auth-name-submit-btn"
                 className="w-full rounded-2xl h-12 text-base font-semibold"
                 disabled={loading || !nameValue.trim()}
                 onClick={submitName}
@@ -468,6 +472,7 @@ function AuthInner() {
                   <button
                     key={m}
                     onClick={() => switchMode(m)}
+                    data-testid={m === 'phone' ? 'auth-mode-phone' : 'auth-mode-email'}
                     className={cn(
                       'flex-1 rounded-xl py-2 text-sm font-medium transition-all',
                       mode === m
@@ -536,6 +541,7 @@ function AuthInner() {
                         type="tel"
                         inputMode="numeric"
                         autoFocus
+                        data-testid="auth-phone-input"
                         value={filled}
                         onChange={handlePhoneInput}
                         onKeyDown={handlePhoneKeyDown}
@@ -610,6 +616,7 @@ function AuthInner() {
                     type="email"
                     placeholder="you@example.com"
                     autoFocus
+                    data-testid="auth-email-input"
                     className={cn(
                       'h-14 w-full rounded-2xl bg-muted/40 border-2 outline-none transition-all text-xl font-medium px-4 placeholder:text-xl placeholder:font-medium placeholder:text-muted-foreground',
                       emailForm.formState.errors.email
@@ -641,6 +648,7 @@ function AuthInner() {
                 <button
                   onClick={startTelegramLogin}
                   disabled={telegramLoading || loading}
+                  data-testid="auth-mode-telegram"
                   title="Telegram"
                   className={cn(
                     'flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 transition-colors hover:bg-muted',
@@ -678,6 +686,7 @@ function AuthInner() {
 
               {/* Кнопка «Далее» */}
               <Button
+                data-testid="auth-send-code-btn"
                 className="w-full rounded-2xl h-12 text-base font-semibold"
                 disabled={
                   loading ||
