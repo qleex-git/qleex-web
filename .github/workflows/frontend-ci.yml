@@ -30,6 +30,9 @@ jobs:
       - name: Verify API types sync (schema + generated)
         run: npm run check:api-sync
 
+      - name: Check API changelog updated
+        run: npm run check:api-changelog
+
       - name: TypeScript type check (incl. bridge coverage)
         run: npx tsc --noEmit
 
