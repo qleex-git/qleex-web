@@ -11,6 +11,16 @@ vi.mock('@/hooks/useBookings', () => ({
   }),
 }))
 
+const mockRedirectToPayment = vi.fn()
+
+vi.mock('@/hooks/usePayment', () => ({
+  usePayment: () => ({
+    state: 'idle',
+    redirectToPayment: mockRedirectToPayment,
+  }),
+  isAllowedPaymentUrl: (url: string) => url.startsWith('https://yoomoney.ru') || url.startsWith('https://yookassa.ru'),
+}))
+
 import { BookingCard } from '../BookingCard'
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -141,5 +151,62 @@ describe('BookingCard', () => {
     expect(screen.queryByText('Оплачено')).not.toBeInTheDocument()
     expect(screen.queryByText('Ожидает оплаты')).not.toBeInTheDocument()
     expect(screen.queryByText('Возврат')).not.toBeInTheDocument()
+  })
+
+  it('shows "Создаётся..." badge for CREATING paymentStatus', () => {
+    const booking: Booking = { ...baseBooking, paymentStatus: 'CREATING' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Создаётся...')).toBeInTheDocument()
+  })
+
+  it('shows "Ошибка оплаты" badge for FAILED paymentStatus', () => {
+    const booking: Booking = { ...baseBooking, paymentStatus: 'FAILED' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Ошибка оплаты')).toBeInTheDocument()
+  })
+
+  it('shows "Отменена" badge for CANCELED paymentStatus', () => {
+    const booking: Booking = { ...baseBooking, paymentStatus: 'CANCELED' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    // payment "Отменена" badge — same text as booking CANCELLED status but different context
+    const badges = screen.getAllByText('Отменена')
+    expect(badges.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('shows "Оплатить" button for CLIENT + PENDING paymentStatus + depositConfirmationUrl', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      paymentStatus: 'PENDING',
+      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+    }
+    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    expect(screen.getByText('Оплатить')).toBeInTheDocument()
+  })
+
+  it('does not show "Оплатить" button when paymentStatus is PENDING but no depositConfirmationUrl', () => {
+    const booking: Booking = { ...baseBooking, paymentStatus: 'PENDING' }
+    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
+  })
+
+  it('does not show "Оплатить" button for MASTER role', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      paymentStatus: 'PENDING',
+      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+    }
+    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
+  })
+
+  it('does not show "Оплатить" button when paymentStatus is CAPTURED', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      paymentStatus: 'CAPTURED',
+      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+    }
+    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
   })
 })

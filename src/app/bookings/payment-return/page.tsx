@@ -1,0 +1,138 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
+import { CheckCircle2, XCircle, Clock, AlertCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { bookingsApi } from '@/lib/api'
+import { usePayment, isAllowedPaymentUrl } from '@/hooks/usePayment'
+
+const POLLING_TIMEOUT_MS = 30_000
+const FAST_INTERVAL_MS = 2_000    // 0–10s
+const SLOW_INTERVAL_MS = 4_000    // 10–30s
+const FAST_THRESHOLD_MS = 10_000
+
+export default function PaymentReturnPage() {
+  const router = useRouter()
+  const { state, initPolling, handlePollingResult, handleTimeout } = usePayment()
+  const bookingIdRef = useRef<string | null>(null)
+  const [retryClicked, setRetryClicked] = useState(false)
+  const pollingStartRef = useRef<number>(0)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const id = initPolling()
+    if (!id) return // state stays 'idle' → show fallback
+    // Use ref to avoid triggering an extra setState inside useEffect;
+    // initPolling() already sets state='polling', which causes the re-render
+    // that enables the query below.
+    bookingIdRef.current = id
+    pollingStartRef.current = Date.now()
+    timeoutRef.current = setTimeout(handleTimeout, POLLING_TIMEOUT_MS)
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- intentionally runs once on mount
+
+  const { data } = useQuery({
+    queryKey: ['booking-payment'],
+    queryFn: () => bookingsApi.getById(bookingIdRef.current!),
+    enabled: state === 'polling', // initPolling() sets state='polling' only when bookingId is valid
+    staleTime: 0,
+    retry: false, // stop immediately on 404/403 — avoids hammering API on error
+    refetchInterval: (query) => {
+      const status = query.state.data?.data?.data?.paymentStatus
+      if (['CAPTURED', 'FAILED', 'CANCELED'].includes(status ?? '')) return false
+      const elapsed = Date.now() - pollingStartRef.current
+      const base = elapsed < FAST_THRESHOLD_MS ? FAST_INTERVAL_MS : SLOW_INTERVAL_MS
+      return base + Math.random() * 500 // jitter ±500ms to avoid thundering herd
+    },
+  })
+
+  const paymentStatus = data?.data?.data?.paymentStatus
+
+  useEffect(() => {
+    if (!paymentStatus) return
+    if (['CAPTURED', 'FAILED', 'CANCELED'].includes(paymentStatus)) {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      handlePollingResult(paymentStatus)
+    }
+  }, [paymentStatus]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Retry URL: shown if allowed by allowlist; button is disabled after first click
+  const retryUrl = data?.data?.data?.depositConfirmationUrl
+  const canRetry = !!retryUrl && isAllowedPaymentUrl(retryUrl)
+
+  const goToBookings = () => router.push('/bookings')
+
+  // No pendingPayment in sessionStorage (expired, different browser, or direct navigation)
+  if (state === 'idle') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+        <AlertCircle size={48} className="text-muted-foreground" />
+        <h1 className="text-xl font-semibold">Не удалось определить платёж</h1>
+        <p className="text-muted-foreground text-sm">Проверьте статус в разделе «Мои записи»</p>
+        <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
+      </div>
+    )
+  }
+
+  if (state === 'polling') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+        <Clock size={48} className="text-muted-foreground animate-pulse" />
+        <h1 className="text-xl font-semibold">Проверяем оплату...</h1>
+        <p className="text-muted-foreground text-sm">Это займёт несколько секунд</p>
+      </div>
+    )
+  }
+
+  if (state === 'success') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+        <CheckCircle2 size={48} className="text-green-500" />
+        <h1 className="text-xl font-semibold">Оплата прошла!</h1>
+        <p className="text-muted-foreground text-sm">Запись подтверждена</p>
+        <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
+      </div>
+    )
+  }
+
+  if (state === 'failed') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+        <XCircle size={48} className="text-destructive" />
+        <h1 className="text-xl font-semibold">Ошибка оплаты</h1>
+        <p className="text-muted-foreground text-sm">Платёж не прошёл</p>
+        <div className="flex flex-col gap-2 w-full max-w-xs">
+          {canRetry && (
+            <Button
+              className="rounded-2xl"
+              disabled={retryClicked}
+              onClick={() => {
+                setRetryClicked(true)
+                window.location.href = retryUrl!
+              }}
+            >
+              Попробовать снова
+            </Button>
+          )}
+          <Button variant="outline" className="rounded-2xl" onClick={goToBookings}>
+            Мои записи
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  // timeout
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+      <AlertCircle size={48} className="text-muted-foreground" />
+      <h1 className="text-xl font-semibold">Не удалось проверить</h1>
+      <p className="text-muted-foreground text-sm">Проверьте статус в разделе «Мои записи»</p>
+      <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
+    </div>
+  )
+}

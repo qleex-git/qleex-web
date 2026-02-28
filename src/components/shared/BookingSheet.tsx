@@ -12,11 +12,13 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMasterSlots } from '@/hooks/useMasters'
 import { useCreateBooking } from '@/hooks/useBookings'
+import { usePayment } from '@/hooks/usePayment'
 import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile, MasterService } from '@/types/api'
 import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
 
 type Step = 'service' | 'date' | 'slot' | 'confirm' | 'done'
 
@@ -46,6 +48,7 @@ export function BookingSheet({
     service?.id ?? ''
   )
   const createBooking = useCreateBooking()
+  const { state: payState, redirectToPayment } = usePayment()
 
   const activeServices = master.services.filter((s) => s.active)
 
@@ -68,15 +71,26 @@ export function BookingSheet({
     if (!service || !slot) return
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
-      await createBooking.mutateAsync({
+      const result = await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
-      setStep('done')
+      const booking = result.data?.data
+      if (booking?.depositConfirmationUrl) {
+        const redirected = redirectToPayment(booking)
+        if (!redirected) {
+          // URL failed allowlist check — suspicious, show error and fallback to done
+          toast.error('Ошибка платёжного шлюза. Обратитесь в поддержку.')
+          setStep('done')
+        }
+        // redirected=true → navigating away, nothing else to do
+      } else {
+        setStep('done') // STUB provider or free service
+      }
     } catch {
-      // ошибка уже обработана в onError хука (toast)
+      // error already handled in hook's onError (toast)
     }
   }
 
@@ -266,9 +280,13 @@ export function BookingSheet({
               <Button
                 className="w-full rounded-2xl h-12 font-semibold"
                 onClick={handleConfirm}
-                disabled={createBooking.isPending}
+                disabled={createBooking.isPending || payState === 'redirecting'}
               >
-                {createBooking.isPending ? 'Записываем...' : 'Подтвердить запись'}
+                {payState === 'redirecting'
+                  ? 'Перенаправляем...'
+                  : createBooking.isPending
+                    ? 'Записываем...'
+                    : 'Подтвердить запись'}
               </Button>
             </div>
           )}

@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { ReviewForm } from '@/components/shared/ReviewForm'
 import type { Booking, PaymentStatus } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
+import { usePayment } from '@/hooks/usePayment'
 import { CalendarDays, Clock } from 'lucide-react'
 
 const STATUS_LABELS: Record<Booking['status'], string> = {
@@ -29,15 +30,21 @@ const STATUS_VARIANTS: Record<
 }
 
 const PAYMENT_LABELS: Partial<Record<PaymentStatus, string>> = {
-  PENDING: 'Ожидает оплаты',
+  CREATING: 'Создаётся...',
+  PENDING:  'Ожидает оплаты',
   CAPTURED: 'Оплачено',
   REFUNDED: 'Возврат',
+  FAILED:   'Ошибка оплаты',
+  CANCELED: 'Отменена',
 }
 
 const PAYMENT_VARIANTS: Partial<Record<PaymentStatus, 'default' | 'secondary' | 'destructive' | 'outline'>> = {
-  PENDING: 'secondary',
+  CREATING: 'secondary',
+  PENDING:  'secondary',
   CAPTURED: 'default',
   REFUNDED: 'outline',
+  FAILED:   'destructive',
+  CANCELED: 'destructive',
 }
 
 function formatDateTime(iso: string) {
@@ -56,6 +63,7 @@ export function BookingCard({
   role?: 'CLIENT' | 'MASTER'
 }) {
   const cancel = useCancelBooking()
+  const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
   const { date, time } = formatDateTime(booking.startsAt)
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
@@ -113,6 +121,19 @@ export function BookingCard({
           {cancel.isPending ? 'Отменяем...' : 'Отменить запись'}
         </Button>
       )}
+
+      {role === 'CLIENT' &&
+        booking.paymentStatus === 'PENDING' &&
+        booking.depositConfirmationUrl && (
+          <Button
+            size="sm"
+            className="w-full rounded-xl"
+            disabled={payState === 'redirecting'}
+            onClick={() => redirectToPayment(booking)}
+          >
+            {payState === 'redirecting' ? 'Перенаправляем...' : 'Оплатить'}
+          </Button>
+        )}
 
       {role === 'CLIENT' && booking.status === 'COMPLETED' && (
         <>

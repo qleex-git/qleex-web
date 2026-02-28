@@ -7,6 +7,8 @@ import type { MasterProfile } from '@/types/api'
 import { useAuthStore } from '@/stores/auth'
 
 const mockMutateAsync = vi.fn()
+const mockRedirectToPayment = vi.fn()
+let mockPayState = 'idle'
 
 vi.mock('@/hooks/useMasters', () => ({
   useMasterSlots: () => ({
@@ -25,11 +27,23 @@ vi.mock('@/hooks/useBookings', () => ({
   }),
 }))
 
+vi.mock('@/hooks/usePayment', () => ({
+  usePayment: () => ({
+    state: mockPayState,
+    redirectToPayment: mockRedirectToPayment,
+  }),
+}))
+
 vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('sonner', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
+
 import { BookingSheet } from '../BookingSheet'
+import { toast } from 'sonner'
 
 const master: MasterProfile = {
   id: 'm1',
@@ -58,6 +72,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockPayState = 'idle'
   // Must set isAuthenticated explicitly because the getter doesn't survive Object.assign in zustand set()
   useAuthStore.setState({ accessToken: 'token', user: null, refreshToken: 'rt', isAuthenticated: true } as never)
 })
@@ -226,5 +241,62 @@ describe('BookingSheet', () => {
 
     expect(screen.getByText('10:00')).toBeInTheDocument()
     expect(screen.getByText('11:00')).toBeInTheDocument()
+  })
+
+  it('calls redirectToPayment when booking has depositConfirmationUrl', async () => {
+    mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://yoomoney.ru/pay' } } })
+    mockRedirectToPayment.mockReturnValue(true)
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await user.click(screen.getByText('Подтвердить запись'))
+
+    await waitFor(() => {
+      expect(mockRedirectToPayment).toHaveBeenCalled()
+    })
+    // navigating away — done step should NOT be shown
+    expect(screen.queryByText('Запись создана!')).not.toBeInTheDocument()
+  })
+
+  it('shows error toast and fallback to done step when redirect is blocked', async () => {
+    mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://evil.com/pay' } } })
+    mockRedirectToPayment.mockReturnValue(false)
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await user.click(screen.getByText('Подтвердить запись'))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('Ошибка платёжного шлюза. Обратитесь в поддержку.')
+    })
+    expect(screen.getByText('Запись создана!')).toBeInTheDocument()
+  })
+
+  it('confirm button shows "Перенаправляем..." and is disabled when payState is redirecting', async () => {
+    mockPayState = 'redirecting'
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    const btn = screen.getByText('Перенаправляем...')
+    expect(btn.closest('button')).toBeDisabled()
   })
 })
