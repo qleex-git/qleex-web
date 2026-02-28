@@ -147,9 +147,6 @@ export function BookingSheet({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-medium">{s.title}</p>
-                      {s.description && (
-                        <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>
-                      )}
                     </div>
                     <div className="text-right shrink-0">
                       {s.price > 0 && (

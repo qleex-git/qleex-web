@@ -27,6 +27,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify API types sync (schema + generated)
+        run: npm run check:api-sync
+
+      - name: TypeScript type check (incl. bridge coverage)
+        run: npx tsc --noEmit
+
       - name: Lint
         run: npm run lint
 

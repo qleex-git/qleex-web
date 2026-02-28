@@ -34,7 +34,7 @@ const authenticatedUser = {
   accessToken: 'token',
   isAuthenticated: true,
   user: testUser,
-} as never
+}
 
 describe('TopBar', () => {
   it('renders Qlee logo', () => {
@@ -53,13 +53,13 @@ describe('TopBar', () => {
   })
 
   it('shows avatar when authenticated', () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
     expect(screen.getByText('АИ')).toBeInTheDocument()
   })
 
   it('opens popover with user info on avatar click', async () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
 
     const avatarButton = screen.getByText('АИ').closest('button')!
@@ -70,7 +70,7 @@ describe('TopBar', () => {
   })
 
   it('shows navigation items in popover', async () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
 
     const avatarButton = screen.getByText('АИ').closest('button')!
@@ -81,7 +81,7 @@ describe('TopBar', () => {
   })
 
   it('user card in popover links to /profile', async () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
 
     const avatarButton = screen.getByText('АИ').closest('button')!
@@ -92,7 +92,7 @@ describe('TopBar', () => {
   })
 
   it('shows "Выйти" in popover', async () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
 
     const avatarButton = screen.getByText('АИ').closest('button')!
@@ -115,7 +115,7 @@ describe('TopBar', () => {
   })
 
   it('calls logout and redirects on "Выйти" click', async () => {
-    useAuthStore.setState(authenticatedUser)
+    useAuthStore.setState(authenticatedUser as never)
     render(<TopBar />)
 
     const avatarButton = screen.getByText('АИ').closest('button')!

@@ -5,7 +5,7 @@ import { FunnelChart } from '../FunnelChart'
 import type { FunnelStep } from '@/types/admin'
 
 const steps: FunnelStep[] = [
-  { name: 'page_view', count: 1000, conversionFromPrevious: null, conversionFromFirst: 100 },
+  { name: 'page_view', count: 1000, conversionFromPrevious: undefined, conversionFromFirst: 100 },
   { name: 'master_profile_viewed', count: 600, conversionFromPrevious: 60, conversionFromFirst: 60 },
   { name: 'booking_started', count: 200, conversionFromPrevious: 33.3, conversionFromFirst: 20 },
   { name: 'booking_success', count: 50, conversionFromPrevious: 25, conversionFromFirst: 5 },
@@ -37,7 +37,7 @@ describe('FunnelChart', () => {
 
   it('uses unknown step name as-is when not in STEP_LABELS', () => {
     const custom: FunnelStep[] = [
-      { name: 'custom_step', count: 100, conversionFromPrevious: null, conversionFromFirst: 100 },
+      { name: 'custom_step', count: 100, conversionFromPrevious: undefined, conversionFromFirst: 100 },
     ]
     render(<FunnelChart steps={custom} />)
     expect(screen.getByText('custom_step')).toBeInTheDocument()

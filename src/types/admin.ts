@@ -1,157 +1,36 @@
 /**
- * Admin/Support/Analytics types.
- * Used only in admin panel and support pages.
+ * Admin/Support/Analytics types — bridge over auto-generated schema.
+ *
+ * Source: src/openapi.yaml  (committed, from Spring Boot springdoc-openapi)
+ * Generated: src/types/api-generated.ts  (committed, run `npm run gen:api`)
  */
 
-export interface AdminUser {
-  id: string
-  role: 'CLIENT' | 'MASTER' | 'ADMIN' | 'SUPPORT'
-  status: 'ACTIVE' | 'SUSPENDED' | 'BANNED'
-  telegramChatId?: number
-  createdAt: string
-  identifiers: Array<{ provider: string; value: string; verified: boolean }>
-  platformFeePercent?: number
-}
+import type { components } from './api-generated'
 
-export interface Stats {
-  totalUsers: number
-  totalMasters: number
-  totalBookings: number
-  pendingBookings: number
-}
+// ─── Admin entities ────────────────────────────────────────────────────────────
 
-export interface AuditEvent {
-  id: string
-  actorId?: string
-  action: string
-  entityType?: string
-  entityId?: string
-  metadata?: string
-  ipAddress?: string
-  createdAt: string
-}
+export type AdminUser  = components['schemas']['AdminUserDto']
+export type Stats      = components['schemas']['StatsDto']
+export type AuditEvent = components['schemas']['AuditEventDto']
 
-// --- Analytics ---
+// ─── Analytics ─────────────────────────────────────────────────────────────────
 
-export interface OverviewAnalytics {
-  totalUsers: number
-  newUsersInPeriod: number
-  activeUsersToday: number
-  totalBookings: number
-  bookingsInPeriod: number
-  completionRate: number
-  activeMasters: number
-  avgConfirmMinutes: number | null
-  deltaUsers: number | null
-  deltaBookings: number | null
-  deltaCompletionRate: number | null
-  deltaMasters: number | null
-  funnelSummary: FunnelAnalytics | null
-}
+export type OverviewAnalytics  = components['schemas']['OverviewDto']
+export type UserAnalytics      = components['schemas']['UserAnalyticsDto']
+export type BookingAnalytics   = components['schemas']['BookingAnalyticsDto']
+export type MasterAnalytics    = components['schemas']['MasterAnalyticsDto']
+export type ServiceAnalytics   = components['schemas']['ServiceAnalyticsDto']
+export type RealtimeAnalytics  = components['schemas']['RealtimeDto']
+export type FunnelAnalytics    = components['schemas']['FunnelDto']
 
-export interface TimelinePoint {
-  date: string
-  value: number
-}
+// ─── Analytics sub-types ───────────────────────────────────────────────────────
 
-export interface RetentionCohort {
-  cohortWeek: string
-  cohortSize: number
-  retentionByWeek: number[]
-}
-
-export interface UserAnalytics {
-  dau: number
-  wau: number
-  mau: number
-  newUsersTimeline: TimelinePoint[]
-  activeUsersTimeline: TimelinePoint[]
-  usersByProvider: Record<string, number>
-  usersByRole: Record<string, number>
-  retentionCohorts: RetentionCohort[]
-}
-
-export interface BookingTimelinePoint {
-  date: string
-  created: number
-  completed: number
-  cancelled: number
-}
-
-export interface HourCount {
-  hour: number
-  count: number
-}
-
-export interface DayCount {
-  day: string
-  count: number
-}
-
-export interface BookingAnalytics {
-  statusBreakdown: Record<string, number>
-  timeline: BookingTimelinePoint[]
-  avgLeadTimeMinutes: number | null
-  avgConfirmTimeMinutes: number | null
-  peakHours: HourCount[]
-  peakDays: DayCount[]
-  completionRate: number
-  cancellationRate: number
-  noShowRate: number
-}
-
-export interface MasterRanking {
-  displayName: string
-  city: string
-  totalBookings: number
-  completedBookings: number
-  completionRate: number
-  avgResponseMinutes: number | null
-}
-
-export interface MasterAnalytics {
-  totalActive: number
-  newInPeriod: number
-  avgBookingsPerMaster: number
-  topMasters: MasterRanking[]
-}
-
-export interface FunnelStep {
-  name: string
-  count: number
-  conversionFromPrevious: number | null
-  conversionFromFirst: number | null
-}
-
-export interface FunnelAnalytics {
-  steps: FunnelStep[]
-}
-
-export interface ServiceRanking {
-  name: string
-  totalBookings: number
-  completedBookings: number
-  avgPrice: number
-  avgDurationMinutes: number
-}
-
-export interface ServiceAnalytics {
-  topServices: ServiceRanking[]
-  avgPrice: number
-  avgDurationMinutes: number
-}
-
-export interface EventCount {
-  eventName: string
-  count: number
-}
-
-export interface RealtimeAnalytics {
-  activeUsersNow: number
-  bookingsCreatedToday: number
-  bookingsConfirmedToday: number
-  bookingsCompletedToday: number
-  pendingBookings: number
-  eventsLast5Min: number
-  topEventsLast5Min: EventCount[]
-}
+export type RetentionCohort      = components['schemas']['RetentionCohort']
+export type TimelinePoint        = components['schemas']['TimelinePoint']
+export type BookingTimelinePoint = components['schemas']['BookingTimelinePoint']
+export type HourCount            = components['schemas']['HourCount']
+export type DayCount             = components['schemas']['DayCount']
+export type EventCount           = components['schemas']['EventCount']
+export type FunnelStep           = components['schemas']['FunnelStep']
+export type MasterRanking        = components['schemas']['MasterRankingDto']
+export type ServiceRanking       = components['schemas']['ServiceRankingDto']

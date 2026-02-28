@@ -1,160 +1,62 @@
 /**
- * Этот файл — удобные алиасы поверх авто-сгенерированных типов.
+ * Bridge types — friendly aliases over auto-generated schema.
  *
- * Типы генерируются командой:  npm run gen:api
- * Источник: http://localhost:8080/v3/api-docs  (Spring Boot + springdoc-openapi)
+ * Source: src/openapi.yaml  (committed, from Spring Boot springdoc-openapi)
+ * Generated: src/types/api-generated.ts  (committed, run `npm run gen:api`)
  *
- * После генерации src/types/api-generated.ts появится автоматически.
- * До первой генерации — временные ручные типы ниже.
+ * To update after backend DTO changes:
+ *   npm run gen:schema   # needs running backend
+ *   npm run gen:api      # offline, reads openapi.yaml
+ *   # if new types added — add aliases below
+ *   git add src/openapi.yaml src/types/api-generated.ts src/types/api.ts
  */
 
-// ─── Временные типы (заменятся сгенерированными) ────────────────────────────
+import type { components } from './api-generated'
 
-export interface TokenResponse {
-  accessToken: string
-  refreshToken: string
-  newUser?: boolean
-}
+// ─── Core entities ────────────────────────────────────────────────────────────
 
-export interface User {
-  id: string
-  phone?: string
-  email?: string
-  name?: string
-  role: 'CLIENT' | 'MASTER' | 'ADMIN' | 'SUPPORT'
-  status: 'ACTIVE' | 'SUSPENDED' | 'BANNED'
-  telegramChatId?: number
-  createdAt: string
-}
+export type User                 = components['schemas']['UserDto']
+export type TokenResponse        = components['schemas']['TokenResponseDto']
+export type Booking              = components['schemas']['BookingDto']
+export type SlotDto              = components['schemas']['SlotDto']
+export type Review               = components['schemas']['ReviewDto']
+export type Subscription         = components['schemas']['SubscriptionDto']
+export type Salon                = components['schemas']['SalonDto']
+
+// ─── Master profile ───────────────────────────────────────────────────────────
+
+export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto']
+export type MasterProfile        = components['schemas']['MasterProfileDto']
+export type MasterService        = components['schemas']['MasterServiceDto']
+export type MasterSchedule       = components['schemas']['MasterScheduleDto']
+export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
+
+// ─── Payments & earnings ──────────────────────────────────────────────────────
+
+export type Earnings             = components['schemas']['EarningsDto']
+
+// ─── Uploads ─────────────────────────────────────────────────────────────────
+
+export type PresignedUrlResponse        = components['schemas']['PresignedUrlResponseDto']
+export type TelegramLoginIntentResponse = components['schemas']['TelegramLoginIntentResponseDto']
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+export type PaymentStatus = NonNullable<components['schemas']['BookingDto']['paymentStatus']>
+export type BookingStatus = components['schemas']['BookingDto']['status']
+
+// ─── Frontend-only (not in backend schema) ────────────────────────────────────
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'
 
-export interface MasterProfileSummary {
-  id: string
-  displayName: string
-  bio?: string
-  city: string
-  avatarUrl?: string
-  services: MasterService[]
-  cancellationWindowHours: number
-  averageRating?: number
-  reviewCount: number
-  premium?: boolean
-  featured?: boolean
-  salonId?: string
-  salonName?: string
-}
+export type SubscriptionPlan   = NonNullable<components['schemas']['SubscriptionDto']['plan']>
+export type SubscriptionStatus = NonNullable<components['schemas']['SubscriptionDto']['status']>
 
-export interface Salon {
-  id: string
-  name: string
-  logoUrl?: string
-  primaryColor: string
-  masterCount: number
-  createdAt: string
-}
+// ─── ApiResponse<T> ──────────────────────────────────────────────────────────
+// Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
+// We keep this as a generic wrapper for API client typing.
 
-export type SubscriptionPlan = 'FREE' | 'PREMIUM'
-export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED'
-
-export interface Subscription {
-  id: string
-  plan: SubscriptionPlan
-  status: SubscriptionStatus
-  startsAt: string
-  endsAt?: string
-}
-
-export interface MasterProfile extends MasterProfileSummary {
-  userId: string
-  active: boolean
-  timezone: string
-  schedule: MasterSchedule[]
-  portfolio: PortfolioPhoto[]
-  createdAt: string
-}
-
-export interface Review {
-  id: string
-  clientId: string
-  clientName?: string
-  rating: number
-  text?: string
-  createdAt: string
-}
-
-export interface MasterService {
-  id: string
-  title: string
-  description?: string
-  price: number
-  durationMinutes: number
-  active: boolean
-}
-
-export interface MasterSchedule {
-  dayOfWeek: string
-  startTime: string
-  endTime: string
-}
-
-export interface PortfolioPhoto {
-  id: string
-  url: string
-  thumbnailUrl?: string | null
-  mediumUrl?: string | null
-  sortOrder?: number
-  moderationStatus?: 'APPROVED' | 'REJECTED'
-}
-
-export interface PresignedUrlResponse {
-  uploadUrl: string
-  publicUrl: string
-  key: string
-}
-
-export interface SlotDto {
-  startsAt: string
-  endsAt: string
-}
-
-export type PaymentStatus = 'PENDING' | 'AUTHORIZED' | 'CAPTURED' | 'REFUNDED' | 'FAILED'
-
-export interface Booking {
-  id: string
-  masterId: string
-  masterName: string
-  clientId: string
-  serviceId: string
-  serviceTitle: string
-  startsAt: string
-  endsAt: string
-  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
-  cancelledBy?: 'CLIENT' | 'MASTER'
-  cancelReason?: string
-  lateCancellation?: boolean
-  paymentStatus?: PaymentStatus
-  note?: string
-  createdAt: string
-}
-
-export interface TelegramLoginIntentResponse {
-  sessionToken: string
-  deepLink: string
-  expiresInSeconds: number
-}
-
-export interface Earnings {
-  totalKopecks: number
-  total: number
-  platformFeeKopecks: number
-  platformFee: number
-  payoutKopecks: number
-  payout: number
-  bookingsCount: number
-}
-
-export interface ApiResponse<T> {
+export interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
   message?: string
