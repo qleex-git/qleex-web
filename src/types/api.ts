@@ -101,7 +101,16 @@ export interface MasterSchedule {
 export interface PortfolioPhoto {
   id: string
   url: string
+  thumbnailUrl?: string | null
+  mediumUrl?: string | null
   sortOrder?: number
+  moderationStatus?: 'APPROVED' | 'REJECTED'
+}
+
+export interface PresignedUrlResponse {
+  uploadUrl: string
+  publicUrl: string
+  key: string
 }
 
 export interface SlotDto {

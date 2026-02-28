@@ -9,6 +9,7 @@ import type {
   MasterSchedule,
   MasterService,
   PortfolioPhoto,
+  PresignedUrlResponse,
   Review,
   Salon,
   SlotDto,
@@ -92,8 +93,11 @@ export const mastersApi = {
   replaceSchedule: (slots: Array<{ dayOfWeek: string; startTime: string; endTime: string }>) =>
     api.put<ApiResponse<MasterSchedule[]>>('/app/masters/me/schedule', { slots }),
 
-  addPortfolioPhoto: (data: { url: string; sortOrder?: number }) =>
+  addPortfolioPhoto: (data: { url: string; sortOrder?: number; storageKey?: string }) =>
     api.post<ApiResponse<PortfolioPhoto>>('/app/masters/me/portfolio', data),
+
+  getPresignedUploadUrl: (contentType: string, fileSize: number) =>
+    api.post<ApiResponse<PresignedUrlResponse>>('/app/upload/presigned-url', { contentType, fileSize }),
 
   deletePortfolioPhoto: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),

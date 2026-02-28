@@ -1,18 +1,18 @@
 'use client'
 
-import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { ImageUpload } from '@/components/ui/ImageUpload'
 import { toast } from 'sonner'
-import { Plus, Trash2, ImageIcon } from 'lucide-react'
+import { Trash2, ImageIcon, ShieldX } from 'lucide-react'
 import Image from 'next/image'
+import { useUpload } from '@/hooks/useUpload'
 
 export default function MasterPortfolioPage() {
   const qc = useQueryClient()
-  const [url, setUrl] = useState('')
+  const { upload, isUploading, error: uploadError } = useUpload()
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -20,13 +20,19 @@ export default function MasterPortfolioPage() {
   })
 
   const add = useMutation({
-    mutationFn: () => mastersApi.addPortfolioPhoto({ url, sortOrder: (profile?.portfolio.length ?? 0) + 1 }),
+    mutationFn: async (file: File) => {
+      const { publicUrl, key } = await upload(file)
+      return mastersApi.addPortfolioPhoto({
+        url: publicUrl,
+        storageKey: key,
+        sortOrder: (profile?.portfolio.length ?? 0) + 1,
+      })
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      setUrl('')
-      toast.success('Фото добавлено')
+      toast.success('Фото добавлено — обработка займёт несколько секунд')
     },
-    onError: () => toast.error('Ошибка добавления'),
+    onError: () => toast.error('Ошибка загрузки фото'),
   })
 
   const remove = useMutation({
@@ -48,26 +54,16 @@ export default function MasterPortfolioPage() {
         <p className="text-sm text-muted-foreground mt-1">{photos.length} / 20 фото</p>
       </div>
 
-      {/* Add photo */}
+      {/* Upload area */}
       {canAdd && (
         <div className="rounded-2xl border bg-card p-4 space-y-3">
-          <h2 className="font-medium text-sm">Добавить фото по URL</h2>
-          <div className="flex gap-2">
-            <Input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/photo.jpg"
-              className="rounded-xl flex-1"
-            />
-            <Button
-              onClick={() => add.mutate()}
-              disabled={!url.trim() || add.isPending}
-              className="rounded-xl gap-1.5 shrink-0"
-            >
-              <Plus size={16} />
-              Добавить
-            </Button>
-          </div>
+          <h2 className="font-medium text-sm">Добавить фото</h2>
+          <ImageUpload
+            onUpload={(file) => add.mutate(file)}
+            isUploading={isUploading || add.isPending}
+            error={uploadError}
+            disabled={add.isPending}
+          />
         </div>
       )}
 
@@ -88,11 +84,19 @@ export default function MasterPortfolioPage() {
           {photos.map((photo) => (
             <div key={photo.id} className="relative aspect-square rounded-2xl overflow-hidden bg-muted group">
               <Image
-                src={photo.url}
+                src={photo.thumbnailUrl ?? photo.url}
                 alt=""
                 fill
                 className="object-cover"
               />
+              {photo.moderationStatus === 'REJECTED' && (
+                <div className="absolute inset-0 bg-destructive/20 flex items-end p-1.5">
+                  <span className="flex items-center gap-1 rounded-lg bg-destructive/90 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <ShieldX size={10} />
+                    Отклонено
+                  </span>
+                </div>
+              )}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Button
                   size="icon"
