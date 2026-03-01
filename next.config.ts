@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
 const isDev = process.env.NODE_ENV === "development";
+const isProd = process.env.NEXT_PUBLIC_API_URL?.startsWith("https://");
+
+// Include API origin in connect-src so browser can reach the backend
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const apiOrigin = apiUrl.replace(/\/api.*$/, ""); // strip path, keep origin
 
 const csp = [
   "default-src 'self'",
@@ -11,14 +16,15 @@ const csp = [
     : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'", // Tailwind inline styles
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.qlee.app https://*.sentry.io",
+  `connect-src 'self' ${apiOrigin} https://*.qlee.app https://*.sentry.io`,
   "font-src 'self' data:",
   "frame-src 'none'", // YooKassa uses full-page redirect, not iframe
   "frame-ancestors 'none'", // clickjacking prevention
   "form-action 'self'", // prevent form action hijacking
   "object-src 'none'", // disable Flash/plugins
   "base-uri 'self'", // prevent base tag injection
-  "upgrade-insecure-requests", // force https in prod
+  // upgrade-insecure-requests only in prod (breaks HTTP localhost in CI/dev)
+  ...(isProd ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const nextConfig: NextConfig = {
