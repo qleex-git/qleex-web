@@ -94,7 +94,7 @@ jobs:
           DATABASE_URL: jdbc:postgresql://localhost:5433/qlee
           DATABASE_USERNAME: qlee
           DATABASE_PASSWORD: qlee
-          JWT_SECRET: e2e-ci-secret-key-minimum-32-characters-long
+          JWT_SECRET: ZTJlLWNpLXNlY3JldC1rZXktZm9yLWp3dC10ZXN0LW9ubHk=
 
       - name: Wait for backend health
         run: |
