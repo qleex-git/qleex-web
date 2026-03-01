@@ -34,7 +34,7 @@ export default function MastersPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4">
-      <h1 className="text-xl font-bold mb-3">
+      <h1 data-testid="masters-heading" className="text-xl font-bold mb-3">
         Мастера · {selectedCity.name}
       </h1>
 
@@ -45,6 +45,7 @@ export default function MastersPage() {
           className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
         />
         <Input
+          data-testid="masters-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск по имени или услуге"
@@ -62,14 +63,14 @@ export default function MastersPage() {
         {isLoading && Array.from({ length: 4 }).map((_, i) => <MasterCardSkeleton key={i} />)}
 
         {error && (
-          <div className="text-center py-12 text-muted-foreground">
+          <div data-testid="masters-error" className="text-center py-12 text-muted-foreground">
             <p>Не удалось загрузить мастеров</p>
             <p className="text-sm mt-1">Проверьте соединение и попробуйте снова</p>
           </div>
         )}
 
         {!isLoading && !error && featured.length === 0 && rest.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
+          <div data-testid="masters-empty" className="text-center py-12 text-muted-foreground">
             {query
               ? 'Мастера не найдены. Попробуйте другой запрос.'
               : 'В этом городе пока нет мастеров'}

@@ -37,7 +37,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
 
   if (error || !master) {
     return (
-      <div className="mx-auto max-w-lg px-4 pt-8 text-center text-muted-foreground">
+      <div data-testid="master-profile-not-found" className="mx-auto max-w-lg px-4 pt-8 text-center text-muted-foreground">
         <p>Мастер не найден</p>
         <Link href="/masters" className="mt-2 text-sm text-primary underline block">
           ← Назад к каталогу
@@ -72,7 +72,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
             </Avatar>
             <div className="flex-1 min-w-0 pt-1">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold">{master.displayName}</h1>
+                <h1 data-testid="master-profile-name" className="text-xl font-bold">{master.displayName}</h1>
                 {master.premium && (
                   <Badge className="rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-xs px-2 py-0.5 font-semibold">
                     Premium
@@ -86,7 +86,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
                 </div>
               )}
               {master.city && (
-                <p className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
+                <p data-testid="master-profile-city" className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
                   <MapPin size={13} /> {master.city}
                 </p>
               )}
@@ -106,6 +106,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
           </div>
 
           <Button
+            data-testid="master-profile-book-btn"
             className="mt-3 w-full rounded-2xl h-12 font-semibold"
             onClick={() => setBookingOpen(true)}
             disabled={activeServices.length === 0}
@@ -117,7 +118,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
         {/* Tabs */}
         <Tabs defaultValue="services" className="px-4">
           <TabsList className="w-full rounded-2xl mb-4">
-            <TabsTrigger value="services" className="flex-1 rounded-xl">
+            <TabsTrigger data-testid="master-profile-services-tab" value="services" className="flex-1 rounded-xl">
               Услуги
             </TabsTrigger>
             {master.portfolio.length > 0 && (
@@ -139,7 +140,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
               <p className="text-center text-muted-foreground py-6">Услуги не добавлены</p>
             )}
             {activeServices.map((s) => (
-              <div key={s.id} className="rounded-2xl border bg-card p-4">
+              <div key={s.id} data-testid="master-profile-service-item" className="rounded-2xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <p className="font-medium">{s.title}</p>

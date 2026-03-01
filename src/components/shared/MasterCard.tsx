@@ -23,7 +23,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
     .sort((a, b) => a - b)[0]
 
   return (
-    <Link href={`/masters/${master.id}`} className="block">
+    <Link href={`/masters/${master.id}`} className="block" data-testid={`master-card-${master.id}`}>
       <div className={cn(
         'rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md',
         featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
@@ -39,7 +39,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <p className="font-semibold leading-tight truncate">{master.displayName}</p>
+                <p data-testid="master-card-name" className="font-semibold leading-tight truncate">{master.displayName}</p>
                 {master.premium && (
                   <Badge className="shrink-0 rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 font-semibold">
                     Premium
@@ -67,7 +67,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
             )}
 
             {activeServices.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div data-testid="master-card-services" className="mt-2 flex flex-wrap gap-1">
                 {activeServices.map((s) => (
                   <Badge key={s.id} variant="secondary" className="text-xs rounded-lg px-2 py-0.5">
                     {s.title}
@@ -89,7 +89,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
           onClick={(e) => e.preventDefault()}
           asChild
         >
-          <Link href={`/masters/${master.id}`}>Записаться</Link>
+          <Link href={`/masters/${master.id}`} data-testid="master-card-book-btn">Записаться</Link>
         </Button>
       </div>
     </Link>
