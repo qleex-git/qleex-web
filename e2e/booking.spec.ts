@@ -99,7 +99,13 @@ test.describe('Bookings', () => {
     // Cancel booking
     await card.getByTestId('booking-card-cancel-btn').click()
 
-    // Status should change to cancelled
-    await expect(card.getByTestId('booking-card-status')).toContainText('Отменена', { timeout: 10_000 })
+    // Cancelled booking moves from upcoming to history tab
+    await expect(card).not.toBeVisible({ timeout: 10_000 })
+
+    // Switch to history tab and verify the cancelled status
+    await page.getByTestId('bookings-history-tab').click()
+    const historyCard = page.getByTestId(`booking-card-${booking.id}`)
+    await expect(historyCard).toBeVisible({ timeout: 10_000 })
+    await expect(historyCard.getByTestId('booking-card-status')).toContainText('Отменена')
   })
 })
