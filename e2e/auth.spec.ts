@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { resetDatabase } from './fixtures/api'
+import { loginAsClient } from './fixtures/auth'
 
 const TEST_PHONE_DIGITS = '9990000003'
 const TEST_EMAIL = 'test+e2e@qlee.local'
@@ -91,32 +92,8 @@ test.describe('Auth flow', () => {
   })
 
   test('already authenticated: opening /auth redirects away', async ({ page }) => {
-    // First authenticate via API
-    await page.goto('/')
-    const response = await fetch('http://localhost:8080/api/v1/auth/phone/request', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: '+79990000004' }),
-    })
-    expect(response.ok).toBe(true)
-
-    const verifyRes = await fetch('http://localhost:8080/api/v1/auth/phone/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: '+79990000004', code: OTP_CODE, deviceId: 'e2e' }),
-    })
-    const verifyData = await verifyRes.json()
-    const { accessToken, refreshToken } = verifyData.data
-
-    // Set tokens in localStorage
-    await page.evaluate(
-      ({ at, rt }) => {
-        localStorage.setItem('access_token', at)
-        localStorage.setItem('refresh_token', rt)
-        localStorage.setItem('qlee-device-id', 'e2e')
-      },
-      { at: accessToken, rt: refreshToken },
-    )
+    // Authenticate via API and set Zustand auth state in localStorage
+    await loginAsClient(page, '+79990000004')
 
     // Navigate to /auth — should redirect away
     await page.goto('/auth')
