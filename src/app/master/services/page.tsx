@@ -80,17 +80,17 @@ export default function MasterServicesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Услуги</h1>
+          <h1 data-testid="master-services-heading" className="text-2xl font-bold">Услуги</h1>
           <p className="text-sm text-muted-foreground mt-1">{services.length} услуг</p>
         </div>
-        <Button onClick={openAdd} className="rounded-xl gap-1.5">
+        <Button data-testid="master-services-add-btn" onClick={openAdd} className="rounded-xl gap-1.5">
           <Plus size={16} /> Добавить
         </Button>
       </div>
 
       {/* Form */}
       {showForm && (
-        <div className="rounded-2xl border bg-card p-5 space-y-4">
+        <div data-testid="master-services-form" className="rounded-2xl border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
             <button onClick={closeForm} className="text-muted-foreground hover:text-foreground">
@@ -99,18 +99,18 @@ export default function MasterServicesPage() {
           </div>
           <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-3">
             <Field label="Название" error={errors.title?.message}>
-              <Input {...register('title')} placeholder="Стрижка" className="rounded-xl" />
+              <Input data-testid="master-services-title-input" {...register('title')} placeholder="Стрижка" className="rounded-xl" />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Цена (₽)" error={errors.price?.message}>
-                <Input {...register('price', { valueAsNumber: true })} type="number" min={0} placeholder="1500" className="rounded-xl" />
+                <Input data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" min={0} placeholder="1500" className="rounded-xl" />
               </Field>
               <Field label="Длительность (мин)" error={errors.durationMinutes?.message}>
-                <Input {...register('durationMinutes', { valueAsNumber: true })} type="number" min={5} placeholder="60" className="rounded-xl" />
+                <Input data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" min={5} placeholder="60" className="rounded-xl" />
               </Field>
             </div>
             <div className="flex gap-2 pt-1">
-              <Button type="submit" className="flex-1 rounded-xl" disabled={save.isPending}>
+              <Button data-testid="master-services-save-btn" type="submit" className="flex-1 rounded-xl" disabled={save.isPending}>
                 {save.isPending ? 'Сохраняем...' : 'Сохранить'}
               </Button>
               <Button type="button" variant="outline" className="rounded-xl" onClick={closeForm}>
@@ -127,15 +127,15 @@ export default function MasterServicesPage() {
           {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
         </div>
       ) : services.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground">
+        <div data-testid="master-services-empty" className="py-16 text-center text-muted-foreground">
           <p>Нет услуг. Добавьте первую!</p>
         </div>
       ) : (
         <div className="space-y-2">
           {services.map((s) => (
-            <div key={s.id} className="rounded-2xl border bg-card p-4 flex items-center gap-3">
+            <div key={s.id} data-testid={`master-service-${s.id}`} className="rounded-2xl border bg-card p-4 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{s.title}</p>
+                <p data-testid="master-service-title" className="font-medium truncate">{s.title}</p>
                 <div className="flex items-center gap-3 mt-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock size={11} /> {s.durationMinutes} мин

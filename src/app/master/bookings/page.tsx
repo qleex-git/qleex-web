@@ -28,7 +28,7 @@ export default function MasterBookingsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Записи</h1>
+      <h1 data-testid="master-bookings-heading" className="text-2xl font-bold">Записи</h1>
 
       <div className="flex flex-wrap gap-1">
         {['all', ...Object.keys(STATUS_LABELS)].map((s) => (
@@ -55,22 +55,22 @@ export default function MasterBookingsPage() {
               ))}</tr>
             ))}
             {filtered.map((b) => (
-              <tr key={b.id} className="hover:bg-muted/30 transition-colors">
-                <td className="px-4 py-3 font-medium">{b.serviceTitle}</td>
+              <tr key={b.id} data-testid={`master-bookings-row-${b.id}`} className="hover:bg-muted/30 transition-colors">
+                <td data-testid="master-bookings-row-service" className="px-4 py-3 font-medium">{b.serviceTitle}</td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {new Date(b.startsAt).toLocaleString('ru-RU', {
                     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                   })}
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
+                  <span data-testid="master-bookings-row-status" className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
                     {STATUS_LABELS[b.status]}
                   </span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-1">
                     {b.status === 'PENDING' && (
-                      <Button size="sm" className="rounded-lg h-7 text-xs"
+                      <Button data-testid="master-bookings-confirm-btn" size="sm" className="rounded-lg h-7 text-xs"
                         onClick={() => confirm.mutate(b.id)} disabled={confirm.isPending}>
                         Подтвердить
                       </Button>
@@ -94,7 +94,7 @@ export default function MasterBookingsPage() {
           </tbody>
         </table>
         {!isLoading && filtered.length === 0 && (
-          <div className="py-12 text-center text-muted-foreground">Записей нет</div>
+          <div data-testid="master-bookings-empty" className="py-12 text-center text-muted-foreground">Записей нет</div>
         )}
       </div>
     </div>

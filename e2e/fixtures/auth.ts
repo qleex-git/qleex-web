@@ -1,10 +1,43 @@
 import { type Page } from '@playwright/test'
-import { authenticateByPhone } from './api'
+import { authenticateByPhone, whoami } from './api'
 
 interface AuthResult {
   accessToken: string
   refreshToken: string
   phone: string
+}
+
+/**
+ * Set auth tokens + user info in browser localStorage so that
+ * Zustand persist store (`qlee-auth`) rehydrates correctly.
+ */
+async function setAuthState(
+  page: Page,
+  accessToken: string,
+  refreshToken: string,
+) {
+  const user = await whoami(accessToken)
+
+  // Navigate to base URL first so localStorage is on the correct origin
+  await page.goto('/')
+  await page.evaluate(
+    ({ at, rt, u }) => {
+      // Raw keys used by axios interceptor
+      localStorage.setItem('access_token', at)
+      localStorage.setItem('refresh_token', rt)
+      localStorage.setItem('qlee-device-id', 'e2e-test-device')
+
+      // Zustand persist key — must match store's `name` option
+      localStorage.setItem(
+        'qlee-auth',
+        JSON.stringify({
+          state: { accessToken: at, refreshToken: rt, user: u },
+          version: 0,
+        }),
+      )
+    },
+    { at: accessToken, rt: refreshToken, u: user },
+  )
 }
 
 /**
@@ -16,17 +49,7 @@ export async function loginAsClient(
   phone = '+79990000002',
 ): Promise<AuthResult> {
   const tokens = await authenticateByPhone(phone)
-
-  // Navigate to base URL first so localStorage is on the correct origin
-  await page.goto('/')
-  await page.evaluate(
-    ({ accessToken, refreshToken }) => {
-      localStorage.setItem('access_token', accessToken)
-      localStorage.setItem('refresh_token', refreshToken)
-      localStorage.setItem('qlee-device-id', 'e2e-test-device')
-    },
-    { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken },
-  )
+  await setAuthState(page, tokens.accessToken, tokens.refreshToken)
 
   return {
     accessToken: tokens.accessToken,
@@ -44,16 +67,7 @@ export async function loginAsMaster(
   phone = '+79990000001',
 ): Promise<AuthResult> {
   const tokens = await authenticateByPhone(phone)
-
-  await page.goto('/')
-  await page.evaluate(
-    ({ accessToken, refreshToken }) => {
-      localStorage.setItem('access_token', accessToken)
-      localStorage.setItem('refresh_token', refreshToken)
-      localStorage.setItem('qlee-device-id', 'e2e-test-device')
-    },
-    { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken },
-  )
+  await setAuthState(page, tokens.accessToken, tokens.refreshToken)
 
   return {
     accessToken: tokens.accessToken,

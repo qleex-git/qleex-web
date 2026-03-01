@@ -88,6 +88,31 @@ export async function getSlots(
   return json.data ?? []
 }
 
+async function apiGet<T>(path: string, token: string): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!response.ok) {
+    const text = await response.text()
+    throw new Error(`API GET ${path} failed (${response.status}): ${text}`)
+  }
+  const json: ApiResponse<T> = await response.json()
+  if (!json.success || !json.data) {
+    throw new Error(`API GET ${path} returned unsuccessful: ${json.error ?? json.message}`)
+  }
+  return json.data
+}
+
+export interface UserInfo {
+  id: string
+  role: string
+  name: string | null
+}
+
+export async function whoami(token: string): Promise<UserInfo> {
+  return apiGet<UserInfo>('/api/v1/app/me', token)
+}
+
 export async function createBooking(
   token: string,
   masterId: string,

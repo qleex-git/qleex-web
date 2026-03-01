@@ -64,7 +64,7 @@ export default function MasterDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold">Дашборд</h1>
+          <h1 data-testid="master-dashboard-heading" className="text-xl font-bold">Дашборд</h1>
           <p className="text-sm text-muted-foreground">
             {new Date().toLocaleDateString('ru-RU', {
               weekday: 'long',
@@ -83,7 +83,7 @@ export default function MasterDashboardPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3">
+      <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3">
         <StatCard
           label="Сегодня"
           value={todayBookings.length}
@@ -102,7 +102,7 @@ export default function MasterDashboardPage() {
       <EarningsSection />
 
       {/* Quick actions */}
-      <div className="grid grid-cols-2 gap-2">
+      <div data-testid="master-dashboard-actions" className="grid grid-cols-2 gap-2">
         <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
         <QuickAction href="/master/schedule" icon={<CalendarDays size={16} />} label="Расписание" />
         <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
@@ -292,15 +292,16 @@ function MasterBookingCard({
   })
 
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-3">
+    <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-medium">{booking.serviceTitle}</p>
+          <p data-testid="master-booking-service" className="font-medium">{booking.serviceTitle}</p>
           <p className="text-sm text-muted-foreground">
             {startTime} – {endTime}
           </p>
         </div>
         <Badge
+          data-testid="master-booking-status"
           variant={booking.status === 'CONFIRMED' ? 'default' : 'secondary'}
           className="text-xs shrink-0"
         >
@@ -310,6 +311,7 @@ function MasterBookingCard({
       <div className="flex gap-2">
         {booking.status === 'PENDING' && (
           <Button
+            data-testid="master-booking-confirm-btn"
             size="sm"
             className="flex-1 rounded-xl"
             onClick={onConfirm}
@@ -320,6 +322,7 @@ function MasterBookingCard({
         )}
         {booking.status === 'CONFIRMED' && (
           <Button
+            data-testid="master-booking-complete-btn"
             size="sm"
             className="flex-1 rounded-xl"
             onClick={onComplete}
