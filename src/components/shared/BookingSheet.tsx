@@ -140,6 +140,7 @@ export function BookingSheet({
               {activeServices.map((s) => (
                 <button
                   key={s.id}
+                  data-testid={`booking-service-${s.id}`}
                   onClick={() => {
                     setService(s)
                     track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
@@ -181,6 +182,7 @@ export function BookingSheet({
           {step === 'date' && (
             <div className="space-y-4">
               <input
+                data-testid="booking-date-input"
                 type="date"
                 value={date}
                 min={today()}
@@ -188,6 +190,7 @@ export function BookingSheet({
                 className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <Button
+                data-testid="booking-date-next-btn"
                 className="w-full rounded-2xl h-12 font-semibold"
                 onClick={() => { track('date_selected', { date, masterId: master.id }); setStep('slot') }}
                 disabled={!date}
@@ -207,7 +210,7 @@ export function BookingSheet({
                   ))}
                 </div>
               ) : !slots || slots.length === 0 ? (
-                <div className="text-center py-8">
+                <div data-testid="booking-no-slots" className="text-center py-8">
                   <p className="text-muted-foreground">Нет свободных слотов на этот день</p>
                   <Button
                     variant="ghost"
@@ -224,6 +227,7 @@ export function BookingSheet({
                     {slots.map((s) => (
                       <button
                         key={s.startsAt}
+                        data-testid="booking-slot-btn"
                         onClick={() => { setSlot(s); track('slot_selected', { startsAt: s.startsAt, masterId: master.id }); setStep('confirm') }}
                         className={cn(
                           'rounded-xl border py-2.5 text-sm font-medium transition-all',
@@ -278,6 +282,7 @@ export function BookingSheet({
               </p>
 
               <Button
+                data-testid="booking-confirm-btn"
                 className="w-full rounded-2xl h-12 font-semibold"
                 onClick={handleConfirm}
                 disabled={createBooking.isPending || payState === 'redirecting'}
@@ -293,7 +298,7 @@ export function BookingSheet({
 
           {/* Step 5: Done */}
           {step === 'done' && (
-            <div className="flex flex-col items-center py-8 gap-4">
+            <div data-testid="booking-done" className="flex flex-col items-center py-8 gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                 <CheckCircle2 size={32} className="text-primary" />
               </div>
@@ -312,6 +317,7 @@ export function BookingSheet({
                   Закрыть
                 </Button>
                 <Button
+                  data-testid="booking-done-bookings-btn"
                   className="flex-1 rounded-2xl"
                   onClick={() => { handleOpenChange(false); router.push('/bookings') }}
                 >

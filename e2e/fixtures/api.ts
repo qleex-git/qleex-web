@@ -68,6 +68,26 @@ export async function authenticateByPhone(phone: string): Promise<TokenResponse>
   })
 }
 
+interface SlotDto {
+  startsAt: string
+  endsAt: string
+}
+
+export async function getSlots(
+  masterId: string,
+  date: string,
+  serviceId: string,
+): Promise<SlotDto[]> {
+  const response = await fetch(
+    `${API_BASE}/api/v1/public/masters/${masterId}/slots?date=${date}&serviceId=${serviceId}`,
+  )
+  if (!response.ok) {
+    throw new Error(`getSlots failed (${response.status})`)
+  }
+  const json: ApiResponse<SlotDto[]> = await response.json()
+  return json.data ?? []
+}
+
 export async function createBooking(
   token: string,
   masterId: string,

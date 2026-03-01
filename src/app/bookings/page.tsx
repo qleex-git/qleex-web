@@ -34,11 +34,11 @@ export default function BookingsPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4">
-      <h1 className="text-xl font-bold mb-4">Мои записи</h1>
+      <h1 data-testid="bookings-heading" className="text-xl font-bold mb-4">Мои записи</h1>
 
       <Tabs defaultValue="upcoming">
         <TabsList className="w-full rounded-2xl mb-4">
-          <TabsTrigger value="upcoming" className="flex-1 rounded-xl">
+          <TabsTrigger data-testid="bookings-upcoming-tab" value="upcoming" className="flex-1 rounded-xl">
             Предстоящие
             {upcoming.length > 0 && (
               <span className="ml-1.5 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-semibold">
@@ -46,7 +46,7 @@ export default function BookingsPage() {
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="history" className="flex-1 rounded-xl">
+          <TabsTrigger data-testid="bookings-history-tab" value="history" className="flex-1 rounded-xl">
             История
           </TabsTrigger>
         </TabsList>
@@ -54,7 +54,7 @@ export default function BookingsPage() {
         <TabsContent value="upcoming" className="space-y-3 pb-4">
           {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
           {!isLoading && upcoming.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
+            <div data-testid="bookings-upcoming-empty" className="text-center py-12 text-muted-foreground">
               <p className="font-medium">Нет предстоящих записей</p>
               <p className="text-sm mt-1">Найдите мастера и запишитесь</p>
             </div>
@@ -67,7 +67,7 @@ export default function BookingsPage() {
         <TabsContent value="history" className="space-y-3 pb-4">
           {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
           {!isLoading && history.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
+            <div data-testid="bookings-history-empty" className="text-center py-12 text-muted-foreground">
               <p className="font-medium">История пуста</p>
             </div>
           )}

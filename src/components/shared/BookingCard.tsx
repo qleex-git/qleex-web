@@ -74,16 +74,16 @@ export function BookingCard({
     role === 'CLIENT' && (booking.status === 'PENDING' || booking.status === 'CONFIRMED')
 
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-3">
+    <div data-testid={`booking-card-${booking.id}`} className="rounded-2xl border bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-semibold">
+          <p data-testid="booking-card-master" className="font-semibold">
             {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
           </p>
-          <p className="text-sm text-muted-foreground">{booking.serviceTitle}</p>
+          <p data-testid="booking-card-service" className="text-sm text-muted-foreground">{booking.serviceTitle}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <Badge variant={STATUS_VARIANTS[booking.status]} className="text-xs">
+          <Badge data-testid="booking-card-status" variant={STATUS_VARIANTS[booking.status]} className="text-xs">
             {STATUS_LABELS[booking.status]}
           </Badge>
           {booking.status === 'CANCELLED' && booking.lateCancellation && (
@@ -112,6 +112,7 @@ export function BookingCard({
 
       {canCancel && (
         <Button
+          data-testid="booking-card-cancel-btn"
           variant="outline"
           size="sm"
           className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
