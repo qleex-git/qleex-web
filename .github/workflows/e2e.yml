@@ -90,18 +90,45 @@ jobs:
             > /tmp/backend.log 2>&1 &
           echo $! > /tmp/backend.pid
         env:
+          SPRING_PROFILES_ACTIVE: e2e
           DATABASE_URL: jdbc:postgresql://localhost:5433/qlee
           DATABASE_USERNAME: qlee
           DATABASE_PASSWORD: qlee
           JWT_SECRET: e2e-ci-secret-key-minimum-32-characters-long
 
+      - name: Wait for backend health
+        run: |
+          echo "Waiting for backend to start..."
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/actuator/health > /dev/null 2>&1; then
+              echo "Backend healthy after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+          # Smoke test: verify test endpoints are available (e2e profile active)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost:8080/api/test/reset)
+          echo "POST /api/test/reset → HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "ERROR: Backend e2e profile not active or test endpoints unavailable"
+            echo "=== Last 100 lines of backend log ==="
+            tail -100 /tmp/backend.log
+            exit 1
+          fi
+
       - name: Build frontend
         run: npm run build
 
-      - name: Start frontend
+      - name: Start frontend (standalone)
         run: |
-          nohup npm start > /tmp/frontend.log 2>&1 &
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          cp -r .next/static .next/standalone/.next/static
+          nohup node .next/standalone/server.js > /tmp/frontend.log 2>&1 &
           echo $! > /tmp/frontend.pid
+        env:
+          PORT: 3000
+          HOSTNAME: 0.0.0.0
 
       - name: Run Playwright tests
         run: npx playwright test
@@ -117,7 +144,7 @@ jobs:
           retention-days: 7
 
       - name: Upload server logs
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: server-logs

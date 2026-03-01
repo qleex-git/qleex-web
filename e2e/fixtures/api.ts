@@ -54,11 +54,15 @@ interface TokenResponse {
 
 export async function authenticateByPhone(phone: string): Promise<TokenResponse> {
   // Request OTP (fixed code "123456" for test phones in e2e profile)
-  await fetch(`${API_BASE}/api/v1/auth/phone/request`, {
+  const requestRes = await fetch(`${API_BASE}/api/v1/auth/phone/request`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone }),
   })
+  if (!requestRes.ok) {
+    const text = await requestRes.text()
+    throw new Error(`OTP request failed (${requestRes.status}): ${text}`)
+  }
 
   // Verify with fixed code
   return apiPost<TokenResponse>('/api/v1/auth/phone/verify', {
