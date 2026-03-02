@@ -47,7 +47,8 @@ test.describe('Master cabinet', () => {
     await expect(page.getByTestId('master-bookings-heading')).toBeVisible({ timeout: 10_000 })
 
     // Booking row should be visible with PENDING status
-    const row = page.getByTestId(`master-bookings-row-${booking.id}`)
+    // Use .first() because responsive layout renders both mobile card and desktop table row
+    const row = page.getByTestId(`master-bookings-row-${booking.id}`).first()
     await expect(row).toBeVisible({ timeout: 10_000 })
     await expect(row.getByTestId('master-bookings-row-status')).toContainText('Ожидает')
 

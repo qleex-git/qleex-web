@@ -57,7 +57,7 @@ export default function MastersPage() {
       <div ref={sentinelRef} className="h-px" />
 
       {/* Sticky search + sort */}
-      <div className={cn(
+      <div data-testid="masters-sticky-search" className={cn(
         'sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 transition-shadow',
         isStuck && 'shadow-sm'
       )}>

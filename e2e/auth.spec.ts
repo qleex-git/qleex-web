@@ -37,9 +37,8 @@ test.describe('Auth flow', () => {
     // Wait for OTP step
     await expect(page.getByTestId('auth-otp-input')).toBeVisible({ timeout: 10_000 })
 
-    // Enter OTP
+    // Enter OTP — auto-submits when 6 digits filled
     await page.getByTestId('auth-otp-input').fill(OTP_CODE)
-    await page.getByTestId('auth-submit-btn').click()
 
     // New user → name step should appear
     await expect(page.getByTestId('auth-name-input')).toBeVisible({ timeout: 10_000 })
@@ -61,9 +60,8 @@ test.describe('Auth flow', () => {
     // Wait for OTP step
     await expect(page.getByTestId('auth-otp-input')).toBeVisible({ timeout: 10_000 })
 
-    // Enter OTP
+    // Enter OTP — auto-submits when 6 digits filled
     await page.getByTestId('auth-otp-input').fill(OTP_CODE)
-    await page.getByTestId('auth-submit-btn').click()
 
     // New user → name step
     await expect(page.getByTestId('auth-name-input')).toBeVisible({ timeout: 10_000 })
@@ -79,8 +77,8 @@ test.describe('Auth flow', () => {
     await page.getByTestId('auth-send-code-btn').click()
 
     await expect(page.getByTestId('auth-otp-input')).toBeVisible({ timeout: 10_000 })
+    // Auto-submits when 6 digits filled
     await page.getByTestId('auth-otp-input').fill(OTP_CODE)
-    await page.getByTestId('auth-submit-btn').click()
 
     // Name step
     await expect(page.getByTestId('auth-name-input')).toBeVisible({ timeout: 10_000 })

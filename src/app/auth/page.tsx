@@ -516,6 +516,7 @@ function AuthInner() {
                       {/* Кнопка страны */}
                       <button
                         type="button"
+                        data-testid="auth-country-picker-btn"
                         onClick={() => setPickerOpen(true)}
                         className="flex items-center gap-1.5 pl-4 pr-3 h-full border-r border-border/60 shrink-0 hover:opacity-70 transition-opacity"
                       >
