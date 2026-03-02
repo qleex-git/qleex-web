@@ -56,7 +56,8 @@ describe('Master Bookings Page', () => {
     })
 
     await waitFor(() => {
-      expect(screen.getByText(/Записей нет/i)).toBeInTheDocument()
+      // Both mobile and desktop empty states render in jsdom (no CSS media query)
+      expect(screen.getAllByText(/Записей нет/i).length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -82,7 +83,8 @@ describe('Master Bookings Page', () => {
     })
 
     await waitFor(() => {
-      expect(screen.getByText('Маникюр')).toBeInTheDocument()
+      // Both mobile card and desktop table row render in jsdom (no CSS media query)
+      expect(screen.getAllByText('Маникюр').length).toBeGreaterThanOrEqual(1)
     })
   })
 })

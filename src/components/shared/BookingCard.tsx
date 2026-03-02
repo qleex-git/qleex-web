@@ -76,11 +76,11 @@ export function BookingCard({
   return (
     <div data-testid={`booking-card-${booking.id}`} className="rounded-2xl border bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <p data-testid="booking-card-master" className="font-semibold">
+        <div className="min-w-0">
+          <p data-testid="booking-card-master" className="font-semibold truncate">
             {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
           </p>
-          <p data-testid="booking-card-service" className="text-sm text-muted-foreground">{booking.serviceTitle}</p>
+          <p data-testid="booking-card-service" className="text-sm text-muted-foreground truncate">{booking.serviceTitle}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <Badge data-testid="booking-card-status" variant={STATUS_VARIANTS[booking.status]} className="text-xs">
@@ -114,7 +114,6 @@ export function BookingCard({
         <Button
           data-testid="booking-card-cancel-btn"
           variant="outline"
-          size="sm"
           className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
           onClick={() => cancel.mutate({ id: booking.id })}
           disabled={cancel.isPending}
@@ -127,7 +126,6 @@ export function BookingCard({
         booking.paymentStatus === 'PENDING' &&
         booking.depositConfirmationUrl && (
           <Button
-            size="sm"
             className="w-full rounded-xl"
             disabled={payState === 'redirecting'}
             onClick={() => redirectToPayment(booking)}
@@ -140,7 +138,6 @@ export function BookingCard({
         <>
           <Button
             variant="outline"
-            size="sm"
             className="w-full rounded-xl"
             onClick={() => setReviewOpen(true)}
           >

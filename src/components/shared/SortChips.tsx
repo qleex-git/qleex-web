@@ -15,13 +15,15 @@ interface SortChipsProps {
 
 export function SortChips({ value, onChange }: SortChipsProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto no-scrollbar">
+    <div className="flex gap-2 overflow-x-auto scrollbar-none" role="radiogroup" aria-label="Сортировка">
       {SORT_OPTIONS.map((option) => (
         <button
           key={option.value}
+          role="radio"
+          aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+            'shrink-0 rounded-full h-11 px-3.5 text-sm font-medium transition-colors',
             value === option.value
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground hover:bg-muted/80',

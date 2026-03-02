@@ -48,7 +48,7 @@ export default function ProfilePage() {
         <div className="flex-1 min-w-0">
           <p className="font-bold text-lg truncate">{displayName}</p>
           {user.phone && <p className="text-sm text-muted-foreground">{user.phone}</p>}
-          {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
+          {user.email && <p className="text-sm text-muted-foreground truncate">{user.email}</p>}
           <Badge variant="secondary" className="mt-1.5 text-xs rounded-lg">
             {ROLE_LABEL[user.role] ?? user.role}
           </Badge>

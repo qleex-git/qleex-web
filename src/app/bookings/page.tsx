@@ -5,6 +5,8 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useBookings } from '@/hooks/useBookings'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 import type { Booking } from '@/types/api'
 
 const ACTIVE: Booking['status'][] = ['PENDING', 'CONFIRMED']
@@ -41,7 +43,7 @@ export default function BookingsPage() {
           <TabsTrigger data-testid="bookings-upcoming-tab" value="upcoming" className="flex-1 rounded-xl">
             Предстоящие
             {upcoming.length > 0 && (
-              <span className="ml-1.5 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[10px] font-semibold">
+              <span className="ml-1.5 rounded-full bg-primary/15 text-primary px-1.5 py-0.5 text-[11px] font-semibold">
                 {upcoming.length}
               </span>
             )}
@@ -57,6 +59,9 @@ export default function BookingsPage() {
             <div data-testid="bookings-upcoming-empty" className="text-center py-12 text-muted-foreground">
               <p className="font-medium">Нет предстоящих записей</p>
               <p className="text-sm mt-1">Найдите мастера и запишитесь</p>
+              <Button asChild className="mt-4 rounded-xl">
+                <Link href="/masters">Найти мастера</Link>
+              </Button>
             </div>
           )}
           {upcoming.map((b) => (

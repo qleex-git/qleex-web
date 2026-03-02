@@ -88,4 +88,27 @@ describe('BottomNavShell', () => {
     await user.click(screen.getByText('Ещё'))
     expect(screen.getByTestId('extra-content')).toBeInTheDocument()
   })
+
+  // M3 test
+  it('nav height is additive (h-[calc(...)]) not h-14', () => {
+    render(
+      <BottomNavShell items={primary} ariaLabel="Навигация" isActive={defaultIsActive} />
+    )
+    const nav = screen.getByRole('navigation')
+    expect(nav.className).toContain('h-[calc(')
+    expect(nav.className).not.toContain('h-14')
+  })
+
+  it('"Ещё" button has aria-label', () => {
+    render(
+      <BottomNavShell
+        items={primary}
+        moreItems={more}
+        ariaLabel="Навигация"
+        isActive={defaultIsActive}
+      />
+    )
+    const moreBtn = screen.getByLabelText('Дополнительные разделы')
+    expect(moreBtn).toBeInTheDocument()
+  })
 })

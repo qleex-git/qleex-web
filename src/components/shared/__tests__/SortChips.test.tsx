@@ -38,4 +38,29 @@ describe('SortChips', () => {
     await user.click(screen.getByText('Лучшие'))
     expect(onChange).toHaveBeenCalledWith('DEFAULT')
   })
+
+  // M3 tests
+  it('chips have h-11 class', () => {
+    render(<SortChips value="DEFAULT" onChange={vi.fn()} />)
+    const chip = screen.getByText('Лучшие')
+    expect(chip.className).toContain('h-11')
+  })
+
+  it('container has scrollbar-none class', () => {
+    const { container } = render(<SortChips value="DEFAULT" onChange={vi.fn()} />)
+    const wrapper = container.firstElementChild as HTMLElement
+    expect(wrapper.className).toContain('scrollbar-none')
+  })
+
+  it('chips have role="radio" and aria-checked', () => {
+    render(<SortChips value="DEFAULT" onChange={vi.fn()} />)
+    const radios = screen.getAllByRole('radio')
+    expect(radios.length).toBe(4)
+
+    const defaultRadio = screen.getByText('Лучшие')
+    expect(defaultRadio).toHaveAttribute('aria-checked', 'true')
+
+    const ratingRadio = screen.getByText('По рейтингу')
+    expect(ratingRadio).toHaveAttribute('aria-checked', 'false')
+  })
 })

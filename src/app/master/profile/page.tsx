@@ -74,7 +74,7 @@ export default function MasterProfilePage() {
     return (
       <div className="space-y-4 max-w-lg">
         <Skeleton className="h-8 w-40" />
-        {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded-xl" />)}
+        {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-11 w-full rounded-xl" />)}
       </div>
     )
   }
@@ -96,7 +96,7 @@ export default function MasterProfilePage() {
         <Field label="Город" error={errors.city?.message}>
           <select
             {...register('city')}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-xl border border-input bg-background px-3 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">Выберите город</option>
             {cityNames.map((name) => (

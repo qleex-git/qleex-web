@@ -75,7 +75,7 @@ export default function MasterDashboardPage() {
         </div>
         <div className="flex gap-2">
           <Link href="/master/profile">
-            <Button variant="outline" size="icon" className="rounded-xl">
+            <Button variant="outline" size="icon" className="rounded-xl" aria-label="Открыть профиль">
               <User size={16} />
             </Button>
           </Link>
@@ -183,7 +183,8 @@ function EarningsSection() {
         <div className="flex items-center gap-1">
           <button
             onClick={() => setMonthOffset((p) => p - 1)}
-            className="p-1 rounded-lg hover:bg-muted transition-colors"
+            aria-label="Предыдущий месяц"
+            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors"
           >
             <ChevronLeft size={16} className="text-muted-foreground" />
           </button>
@@ -193,7 +194,8 @@ function EarningsSection() {
           <button
             onClick={() => setMonthOffset((p) => p + 1)}
             disabled={isCurrentMonth}
-            className="p-1 rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
+            aria-label="Следующий месяц"
+            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
           >
             <ChevronRight size={16} className="text-muted-foreground" />
           </button>
@@ -201,13 +203,13 @@ function EarningsSection() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} className="h-14 rounded-xl" />
           ))}
         </div>
       ) : earnings ? (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <EarningStat label="Общая сумма" value={earnings.total} />
           <EarningStat label="Комиссия" value={earnings.platformFee} muted />
           <EarningStat label="К выплате" value={earnings.payout} accent />

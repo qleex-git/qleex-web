@@ -51,6 +51,7 @@
   --sai-top: env(safe-area-inset-top, 0px);
   --sai-bottom: env(safe-area-inset-bottom, 0px);
   --bottom-nav-h: 3.5rem;
+  --tap: 2.75rem; /* 44px — Apple HIG / WCAG 2.5.5 minimum */
   --radius: 0.875rem;
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.13 0 0);
@@ -147,6 +148,23 @@ html {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

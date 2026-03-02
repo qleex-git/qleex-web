@@ -123,7 +123,8 @@ export function BookingSheet({
                     else if (step === 'slot') setStep('date')
                     else if (step === 'confirm') setStep('slot')
                   }}
-                  className="p-1 rounded-lg hover:bg-muted transition-colors"
+                  aria-label="Назад"
+                  className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -334,9 +335,9 @@ export function BookingSheet({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-right max-w-[60%]">{value}</span>
+    <div className="flex items-start justify-between text-sm">
+      <span className="text-muted-foreground shrink-0">{label}</span>
+      <span className="font-medium text-right max-w-[70%] break-words">{value}</span>
     </div>
   )
 }

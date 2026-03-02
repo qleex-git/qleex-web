@@ -93,7 +93,7 @@ export default function MasterServicesPage() {
         <div data-testid="master-services-form" className="rounded-2xl border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
-            <button onClick={closeForm} className="text-muted-foreground hover:text-foreground">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
               <X size={18} />
             </button>
           </div>
@@ -148,13 +148,14 @@ export default function MasterServicesPage() {
                 </div>
               </div>
               <div className="flex gap-1 shrink-0">
-                <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" onClick={() => openEdit(s)}>
+                <Button size="icon" variant="ghost" className="size-11 rounded-lg" aria-label="Редактировать" onClick={() => openEdit(s)}>
                   <Pencil size={14} />
                 </Button>
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="size-11 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                  aria-label="Удалить"
                   onClick={() => remove.mutate(s.id)}
                   disabled={remove.isPending}
                 >

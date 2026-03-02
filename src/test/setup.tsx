@@ -2,10 +2,37 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
+// IntersectionObserver mock
+export const ioInstances: MockIntersectionObserver[] = []
+
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root = null
+  readonly rootMargin = ''
+  readonly thresholds = [0]
+  private cb: IntersectionObserverCallback
+  constructor(cb: IntersectionObserverCallback) {
+    this.cb = cb
+    ioInstances.push(this)
+  }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords(): IntersectionObserverEntry[] { return [] }
+  trigger(entries: Partial<IntersectionObserverEntry>[]) {
+    this.cb(entries as IntersectionObserverEntry[], this)
+  }
+}
+
+Object.defineProperty(window, 'IntersectionObserver', {
+  writable: true,
+  value: MockIntersectionObserver,
+})
+
 afterEach(() => {
   cleanup()
   localStorage.clear()
   sessionStorage.clear()
+  ioInstances.length = 0
 })
 
 // Mock next/navigation

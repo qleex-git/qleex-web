@@ -121,10 +121,9 @@ describe('AuthPage', () => {
     })
     expect(mockRequestEmailOtp).toHaveBeenCalledWith('test@example.com')
 
-    // Enter OTP
+    // Enter OTP — auto-submits when 6 digits entered
     const otpInput = screen.getByPlaceholderText('000000')
     await user.type(otpInput, '123456')
-    await user.click(screen.getByText('Войти'))
 
     await waitFor(() => {
       expect(mockVerifyEmailOtp).toHaveBeenCalledWith('test@example.com', '123456')
@@ -156,10 +155,9 @@ describe('AuthPage', () => {
 
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
 
-    // Enter OTP
+    // Enter OTP — auto-submits when 6 digits entered
     const otpInput = screen.getByPlaceholderText('000000')
     await user.type(otpInput, '123456')
-    await user.click(screen.getByText('Войти'))
 
     // Should show name step
     await waitFor(() => {
@@ -183,14 +181,13 @@ describe('AuthPage', () => {
     const user = userEvent.setup()
     render(<AuthPage />)
 
-    // Go through email → OTP → name
+    // Go through email → OTP → name (auto-submit on 6 digits)
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
     await user.click(screen.getByText('Email'))
     await user.type(screen.getByPlaceholderText('you@example.com'), 'new@example.com')
     await user.click(screen.getByText('Далее'))
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
     await user.type(screen.getByPlaceholderText('000000'), '123456')
-    await user.click(screen.getByText('Войти'))
 
     // Wait for name step
     await waitFor(() => expect(screen.getByText('Как вас зовут?')).toBeInTheDocument())

@@ -1,4 +1,6 @@
-import Link from 'next/link'
+'use client'
+
+import { useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -16,6 +18,7 @@ function initials(name: string) {
 }
 
 export function MasterCard({ master, featured }: { master: MasterProfileSummary; featured?: boolean }) {
+  const router = useRouter()
   const activeServices = master.services.filter((s) => s.active).slice(0, 3)
   const minPrice = master.services
     .filter((s) => s.active && s.price > 0)
@@ -23,76 +26,80 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
     .sort((a, b) => a - b)[0]
 
   return (
-    <Link href={`/masters/${master.id}`} className="block" data-testid={`master-card-${master.id}`}>
-      <div className={cn(
-        'flex flex-col h-full rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md',
+    <div
+      data-testid={`master-card-${master.id}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => router.push(`/masters/${master.id}`)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(`/masters/${master.id}`) } }}
+      className={cn(
+        'flex flex-col h-full rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md cursor-pointer',
         featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
-      )}>
-        <div className="flex items-start gap-3">
-          <Avatar className="h-14 w-14 shrink-0">
-            <AvatarImage src={master.avatarUrl} alt={master.displayName} />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">
-              {initials(master.displayName)}
-            </AvatarFallback>
-          </Avatar>
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <Avatar className="h-14 w-14 shrink-0">
+          <AvatarImage src={master.avatarUrl} alt={master.displayName} />
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">
+            {initials(master.displayName)}
+          </AvatarFallback>
+        </Avatar>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <p data-testid="master-card-name" className="font-semibold leading-tight truncate">{master.displayName}</p>
-                {master.premium && (
-                  <Badge className="shrink-0 rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 font-semibold">
-                    Premium
-                  </Badge>
-                )}
-                {featured && (
-                  <Badge className="shrink-0 rounded-md bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px] px-1.5 py-0 font-semibold">
-                    Рекомендуем
-                  </Badge>
-                )}
-              </div>
-              {minPrice && (
-                <span className="text-xs font-medium text-primary shrink-0">от {minPrice} ₽</span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <p data-testid="master-card-name" className="font-semibold leading-tight truncate">{master.displayName}</p>
+              {master.premium && (
+                <Badge className="shrink-0 rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                  Premium
+                </Badge>
+              )}
+              {featured && (
+                <Badge className="shrink-0 rounded-md bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                  Рекомендуем
+                </Badge>
               )}
             </div>
-
-            {master.averageRating != null && master.reviewCount > 0 && (
-              <div className="flex items-center gap-1 mt-0.5">
-                <StarRating value={master.averageRating} size="sm" readonly />
-                <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
-              </div>
-            )}
-            {master.bio && (
-              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{master.bio}</p>
-            )}
-
-            {activeServices.length > 0 && (
-              <div data-testid="master-card-services" className="mt-2 flex flex-wrap gap-1">
-                {activeServices.map((s) => (
-                  <Badge key={s.id} variant="secondary" className="text-xs rounded-lg px-2 py-0.5">
-                    {s.title}
-                  </Badge>
-                ))}
-                {master.services.filter((s) => s.active).length > 3 && (
-                  <Badge variant="outline" className="text-xs rounded-lg px-2 py-0.5">
-                    +{master.services.filter((s) => s.active).length - 3}
-                  </Badge>
-                )}
-              </div>
+            {minPrice && (
+              <span className="text-xs font-medium text-primary shrink-0">от {minPrice} ₽</span>
             )}
           </div>
-        </div>
 
-        <Button
-          size="sm"
-          className="mt-auto pt-3 w-full rounded-xl font-medium"
-          onClick={(e) => e.preventDefault()}
-          asChild
-        >
-          <Link href={`/masters/${master.id}`} data-testid="master-card-book-btn">Записаться</Link>
-        </Button>
+          {master.averageRating != null && master.reviewCount > 0 && (
+            <div className="flex items-center gap-1 mt-0.5">
+              <StarRating value={master.averageRating} size="sm" readonly />
+              <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
+            </div>
+          )}
+          {master.bio && (
+            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{master.bio}</p>
+          )}
+
+          {activeServices.length > 0 && (
+            <div data-testid="master-card-services" className="mt-2 flex flex-wrap gap-1">
+              {activeServices.map((s) => (
+                <Badge key={s.id} variant="secondary" className="text-xs rounded-lg px-2 py-0.5">
+                  {s.title}
+                </Badge>
+              ))}
+              {master.services.filter((s) => s.active).length > 3 && (
+                <Badge variant="outline" className="text-xs rounded-lg px-2 py-0.5">
+                  +{master.services.filter((s) => s.active).length - 3}
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </Link>
+
+      <Button
+        className="mt-auto pt-3 w-full rounded-xl font-medium"
+        data-testid="master-card-book-btn"
+        onClick={(e) => { e.stopPropagation(); router.push(`/masters/${master.id}`) }}
+      >
+        Записаться
+      </Button>
+    </div>
   )
 }
 
@@ -111,7 +118,7 @@ export function MasterCardSkeleton() {
           </div>
         </div>
       </div>
-      <div className="h-8 bg-muted rounded-xl animate-pulse" />
+      <div className="h-11 bg-muted rounded-xl animate-pulse" />
     </div>
   )
 }

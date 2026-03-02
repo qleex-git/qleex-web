@@ -112,7 +112,13 @@ export default function MasterSchedulePage() {
             >
               <div className="flex items-center gap-3">
                 <button
+                  role="switch"
+                  aria-checked={day.enabled}
+                  aria-label={`Включить ${label}`}
                   onClick={() => toggle(key)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(key) }
+                  }}
                   className={cn(
                     'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors',
                     day.enabled ? 'bg-primary' : 'bg-muted-foreground/30'
@@ -133,15 +139,17 @@ export default function MasterSchedulePage() {
                     <input
                       type="time"
                       value={day.startTime}
+                      aria-label={`Начало рабочего дня, ${label}`}
                       onChange={(e) => setTime(key, 'startTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                     <span className="text-muted-foreground text-sm">—</span>
                     <input
                       type="time"
                       value={day.endTime}
+                      aria-label={`Конец рабочего дня, ${label}`}
                       onChange={(e) => setTime(key, 'endTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
                 )}

@@ -40,6 +40,7 @@ export function ReviewForm({
           className="w-full rounded-xl border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           rows={3}
           placeholder="Расскажите о визите"
+          aria-label="Текст отзыва"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />

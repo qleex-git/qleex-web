@@ -209,4 +209,22 @@ describe('BookingCard', () => {
     render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
   })
+
+  // M3 tests
+  it('cancel button inherits default h-11 (no size="sm")', () => {
+    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    const cancelBtn = screen.getByTestId('booking-card-cancel-btn')
+    expect(cancelBtn.className).not.toContain('h-8')
+  })
+
+  it('pay button inherits default h-11 (no size="sm")', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      paymentStatus: 'PENDING',
+      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+    }
+    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    const payBtn = screen.getByText('Оплатить').closest('button')!
+    expect(payBtn.className).not.toContain('h-8')
+  })
 })

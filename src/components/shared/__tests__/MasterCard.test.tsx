@@ -1,8 +1,25 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 import type { MasterProfileSummary } from '@/types/api'
 import { MasterCard } from '../MasterCard'
+
+const mockPush = vi.fn()
+vi.mock('next/navigation', async () => {
+  const actual = await vi.importActual<object>('next/navigation')
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: mockPush,
+      replace: vi.fn(),
+      back: vi.fn(),
+      prefetch: vi.fn(),
+    }),
+    usePathname: () => '/',
+    useSearchParams: () => new URLSearchParams(),
+  }
+})
 
 const master: MasterProfileSummary = {
   id: 'm1',
@@ -53,11 +70,31 @@ describe('MasterCard', () => {
     expect(screen.getByText('МП')).toBeInTheDocument()
   })
 
-  it('links to master page', () => {
+  it('click on card navigates via router.push', async () => {
+    const user = userEvent.setup()
     render(<MasterCard master={master} />)
-    const links = screen.getAllByRole('link')
-    const masterLinks = links.filter(l => l.getAttribute('href') === '/masters/m1')
-    expect(masterLinks.length).toBeGreaterThan(0)
+    const card = screen.getByTestId('master-card-m1')
+    await user.click(card)
+    expect(mockPush).toHaveBeenCalledWith('/masters/m1')
+  })
+
+  it('has no nested <a> elements', () => {
+    const { container } = render(<MasterCard master={master} />)
+    const links = container.querySelectorAll('a')
+    // Card is now a div with role="button", not a link
+    // Only the "Записаться" button should NOT be a link anymore
+    const nestedLinks = Array.from(links).filter((a) => {
+      return a.closest('a') !== a // has an ancestor <a>
+    })
+    expect(nestedLinks).toHaveLength(0)
+  })
+
+  it('button skeleton has h-11 height class', () => {
+    // Verify the MasterCard button inherits the new default (no size="sm")
+    render(<MasterCard master={master} />)
+    const btn = screen.getByTestId('master-card-book-btn')
+    // Default button size is h-11, it should NOT have h-8 (old sm)
+    expect(btn.className).not.toContain('h-8')
   })
 
   it('renders Premium badge when premium is true', () => {

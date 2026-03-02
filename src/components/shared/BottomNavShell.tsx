@@ -43,9 +43,9 @@ export function BottomNavShell({
 
   return (
     <>
-      <div className="h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] md:hidden" />
+      <div className="h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] pointer-events-none md:hidden" />
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 h-14 pb-[var(--sai-bottom)] md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] pb-[var(--sai-bottom)] pointer-events-auto md:hidden"
         aria-label={ariaLabel}
       >
         <div className="flex h-full items-center justify-around px-2">
@@ -71,6 +71,7 @@ export function BottomNavShell({
           {hasMore && (
             <button
               onClick={() => setMoreOpen(true)}
+              aria-label="Дополнительные разделы"
               aria-current={moreActive ? 'page' : undefined}
               className={cn(
                 'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors min-w-0',

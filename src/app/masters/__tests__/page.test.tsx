@@ -140,4 +140,38 @@ describe('MastersPage', () => {
     await user.click(screen.getByText('По рейтингу'))
     expect(mockUseMastersList).toHaveBeenCalledWith('Екатеринбург', undefined, 'RATING')
   })
+
+  // M3 tests
+  it('sticky search area exists', () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never)
+    const { container } = render(<MastersPage />, { wrapper })
+    const stickyEl = container.querySelector('.sticky.top-0')
+    expect(stickyEl).toBeInTheDocument()
+  })
+
+  it('sentinel element exists for IO', () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never)
+    const { container } = render(<MastersPage />, { wrapper })
+    const sentinel = container.querySelector('.h-px')
+    expect(sentinel).toBeInTheDocument()
+  })
+
+  it('SortChips rendered with h-11', () => {
+    mockUseMastersList.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never)
+    render(<MastersPage />, { wrapper })
+    const chip = screen.getByText('Лучшие')
+    expect(chip.className).toContain('h-11')
+  })
 })
