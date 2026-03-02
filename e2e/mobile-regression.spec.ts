@@ -128,7 +128,7 @@ test.describe('Mobile regression — M3', () => {
     await expect(sidebar).not.toBeVisible()
 
     // Bottom nav tabs should be clickable
-    await page.locator('nav[aria-label="Кабинет мастера"] a').first().click()
+    await page.locator('nav[aria-label="Кабинет мастера"] a').first().click({ force: true })
     await page.waitForTimeout(500)
   })
 

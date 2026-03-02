@@ -108,6 +108,7 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
       </div>
 
       <Button
+        size="lg"
         className="mt-auto pt-3 w-full rounded-xl font-medium"
         data-testid="master-card-book-btn"
         onClick={(e) => { e.stopPropagation(); router.push(`/masters/${master.id}`) }}
