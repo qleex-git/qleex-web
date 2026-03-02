@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { track, initAnalytics } from '@/lib/analytics'
+import { initWebVitals } from '@/lib/web-vitals'
 
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -11,6 +12,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!initialized.current) {
       initAnalytics()
+      initWebVitals()
       initialized.current = true
     }
   }, [])

@@ -1,25 +1,23 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { bookingsApi } from '@/lib/api'
+import { useBookingLock, applyPendingPatches } from '@/hooks/useBookingLock'
+import { hapticSuccess } from '@/lib/haptics'
+import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
+import type { Booking } from '@/types/api'
+
+const BOOKINGS_KEY = ['bookings'] as const
+
+function isConflictError(err: unknown): boolean {
+  return axios.isAxiosError(err) && err.response?.status === 409
+}
 
 export function useBookings(enabled = true) {
   return useQuery({
-    queryKey: ['bookings'],
+    queryKey: BOOKINGS_KEY,
     queryFn: () => bookingsApi.list().then((r) => r.data.data ?? []),
     enabled,
-  })
-}
-
-export function useCancelBooking() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      bookingsApi.cancel(id, reason),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
-      toast.success('Запись отменена')
-    },
-    onError: () => toast.error('Не удалось отменить запись'),
   })
 }
 
@@ -28,45 +26,184 @@ export function useCreateBooking() {
   return useMutation({
     mutationFn: bookingsApi.create,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
       toast.success('Запись создана!')
     },
     onError: () => toast.error('Не удалось создать запись'),
   })
 }
 
+export function useCancelBooking() {
+  const qc = useQueryClient()
+  const { lock, unlock } = useBookingLock()
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      bookingsApi.cancel(id, reason),
+    onMutate: async ({ id }) => {
+      const actionId = crypto.randomUUID()
+      const startTime = performance.now()
+      await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
+      const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
+      lock(id, 'cancel', { status: 'CANCELLED' })
+      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      track('booking_optimistic_applied', { actionId, action: 'cancel', bookingId: id })
+      return { prev, actionId, startTime }
+    },
+    onError: (err, { id }, ctx) => {
+      if (ctx?.prev) qc.setQueryData(BOOKINGS_KEY, ctx.prev)
+      unlock(id)
+      track('booking_optimistic_rollback', {
+        actionId: ctx?.actionId, action: 'cancel', bookingId: id,
+        statusCode: axios.isAxiosError(err) ? err.response?.status : undefined,
+        latency_ms: ctx?.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+      })
+      toast.error(
+        isConflictError(err)
+          ? 'Запись уже отменена или изменена'
+          : 'Не удалось отменить. Проверьте соединение.'
+      )
+    },
+    onSettled: (_, __, { id }, ctx) => {
+      unlock(id)
+      if (ctx?.actionId) {
+        track('booking_action_success', {
+          actionId: ctx.actionId, action: 'cancel', bookingId: id,
+          optimistic_visible_ms: ctx.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+        })
+      }
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    },
+  })
+}
+
 export function useConfirmBooking() {
   const qc = useQueryClient()
+  const { lock, unlock } = useBookingLock()
+
   return useMutation({
     mutationFn: (id: string) => bookingsApi.confirm(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
-      toast.success('Запись подтверждена')
+    onMutate: async (id) => {
+      const actionId = crypto.randomUUID()
+      const startTime = performance.now()
+      await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
+      const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
+      lock(id, 'confirm', { status: 'CONFIRMED' })
+      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      track('booking_optimistic_applied', { actionId, action: 'confirm', bookingId: id })
+      return { prev, actionId, startTime }
     },
-    onError: () => toast.error('Ошибка подтверждения'),
+    onError: (err, id, ctx) => {
+      if (ctx?.prev) qc.setQueryData(BOOKINGS_KEY, ctx.prev)
+      unlock(id)
+      track('booking_optimistic_rollback', {
+        actionId: ctx?.actionId, action: 'confirm', bookingId: id,
+        statusCode: axios.isAxiosError(err) ? err.response?.status : undefined,
+        latency_ms: ctx?.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+      })
+      toast.error(
+        isConflictError(err)
+          ? 'Запись уже подтверждена или отменена'
+          : 'Ошибка подтверждения'
+      )
+    },
+    onSuccess: () => hapticSuccess(),
+    onSettled: (_, __, id, ctx) => {
+      unlock(id)
+      if (ctx?.actionId) {
+        track('booking_action_success', {
+          actionId: ctx.actionId, action: 'confirm', bookingId: id,
+          optimistic_visible_ms: ctx.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+        })
+      }
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    },
   })
 }
 
 export function useCompleteBooking() {
   const qc = useQueryClient()
+  const { lock, unlock } = useBookingLock()
+
   return useMutation({
     mutationFn: (id: string) => bookingsApi.complete(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
-      toast.success('Запись завершена')
+    onMutate: async (id) => {
+      const actionId = crypto.randomUUID()
+      const startTime = performance.now()
+      await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
+      const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
+      lock(id, 'complete', { status: 'COMPLETED' })
+      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      track('booking_optimistic_applied', { actionId, action: 'complete', bookingId: id })
+      return { prev, actionId, startTime }
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err, id, ctx) => {
+      if (ctx?.prev) qc.setQueryData(BOOKINGS_KEY, ctx.prev)
+      unlock(id)
+      track('booking_optimistic_rollback', {
+        actionId: ctx?.actionId, action: 'complete', bookingId: id,
+        statusCode: axios.isAxiosError(err) ? err.response?.status : undefined,
+        latency_ms: ctx?.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+      })
+      toast.error(
+        isConflictError(err)
+          ? 'Запись уже завершена или отменена'
+          : 'Ошибка'
+      )
+    },
+    onSuccess: () => hapticSuccess(),
+    onSettled: (_, __, id, ctx) => {
+      unlock(id)
+      if (ctx?.actionId) {
+        track('booking_action_success', {
+          actionId: ctx.actionId, action: 'complete', bookingId: id,
+          optimistic_visible_ms: ctx.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+        })
+      }
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    },
   })
 }
 
 export function useNoShow() {
   const qc = useQueryClient()
+  const { lock, unlock } = useBookingLock()
+
   return useMutation({
     mutationFn: (id: string) => bookingsApi.noShow(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
-      toast.success('Отмечена неявка')
+    onMutate: async (id) => {
+      const actionId = crypto.randomUUID()
+      const startTime = performance.now()
+      await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
+      const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
+      lock(id, 'noShow', { status: 'NO_SHOW' })
+      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      track('booking_optimistic_applied', { actionId, action: 'noShow', bookingId: id })
+      return { prev, actionId, startTime }
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err, id, ctx) => {
+      if (ctx?.prev) qc.setQueryData(BOOKINGS_KEY, ctx.prev)
+      unlock(id)
+      track('booking_optimistic_rollback', {
+        actionId: ctx?.actionId, action: 'noShow', bookingId: id,
+        statusCode: axios.isAxiosError(err) ? err.response?.status : undefined,
+        latency_ms: ctx?.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+      })
+      toast.error(
+        isConflictError(err)
+          ? 'Статус записи уже изменён'
+          : 'Ошибка'
+      )
+    },
+    onSettled: (_, __, id, ctx) => {
+      unlock(id)
+      if (ctx?.actionId) {
+        track('booking_action_success', {
+          actionId: ctx.actionId, action: 'noShow', bookingId: id,
+          optimistic_visible_ms: ctx.startTime ? Math.round(performance.now() - ctx.startTime) : undefined,
+        })
+      }
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    },
   })
 }

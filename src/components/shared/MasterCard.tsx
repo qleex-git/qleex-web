@@ -1,10 +1,14 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/shared/StarRating'
+import { useMotion } from '@/components/shared/MotionProvider'
+import { useSeenIds } from '@/hooks/useSeenIds'
+import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -17,8 +21,13 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function MasterCard({ master, featured }: { master: MasterProfileSummary; featured?: boolean }) {
+export function MasterCard({ master, featured, index }: { master: MasterProfileSummary; featured?: boolean; index?: number }) {
   const router = useRouter()
+  const { motionOK } = useMotion()
+  const { isSeen, markSeen } = useSeenIds('masters')
+  const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })
+
+  useEffect(() => { if (!motionOK) markSeen(master.id) }, [motionOK, master.id, markSeen])
   const activeServices = master.services.filter((s) => s.active).slice(0, 3)
   const minPrice = master.services
     .filter((s) => s.active && s.price > 0)
@@ -32,10 +41,16 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
       tabIndex={0}
       onClick={() => router.push(`/masters/${master.id}`)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(`/masters/${master.id}`) } }}
+      onAnimationEnd={() => markSeen(master.id)}
+      onPointerEnter={() => router.prefetch(`/masters/${master.id}`)}
+      onFocus={() => router.prefetch(`/masters/${master.id}`)}
       className={cn(
-        'flex flex-col h-full rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md cursor-pointer',
+        'flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer',
+        pressable({ motionOK }),
         featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
+        motion.className,
       )}
+      style={motion.style}
     >
       <div className="flex items-start gap-3">
         <Avatar className="h-14 w-14 shrink-0">

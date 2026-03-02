@@ -108,8 +108,8 @@ export default function MastersPage() {
           <>
             <p className="text-sm font-semibold text-muted-foreground">Рекомендуемые</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {featured.map((master) => (
-                <MasterCard key={master.id} master={master} featured />
+              {featured.map((master, i) => (
+                <MasterCard key={master.id} master={master} featured index={i} />
               ))}
             </div>
           </>
@@ -122,8 +122,8 @@ export default function MastersPage() {
               <p className="text-sm font-semibold text-muted-foreground">Все мастера</p>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {rest.map((master) => (
-                <MasterCard key={master.id} master={master} />
+              {rest.map((master, i) => (
+                <MasterCard key={master.id} master={master} index={featured.length + i} />
               ))}
             </div>
           </>

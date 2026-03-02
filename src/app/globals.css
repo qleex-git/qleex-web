@@ -132,6 +132,16 @@
   animation: error-shake 0.4s ease-in-out;
 }
 
+@keyframes highlight-ring {
+  0% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0.3); }
+  50% { box-shadow: 0 0 0 3px oklch(from var(--primary) l c h / 0.15); }
+  100% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0); }
+}
+.animate-highlight-ring { animation: highlight-ring 600ms ease-out; }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
 body {
   -webkit-tap-highlight-color: transparent;
 }

@@ -1,14 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { ReviewForm } from '@/components/shared/ReviewForm'
+import { useMotion } from '@/components/shared/MotionProvider'
+import { useSeenIds } from '@/hooks/useSeenIds'
+import { useBookingLock } from '@/hooks/useBookingLock'
+import { cardEnter, statusHighlight } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 import type { Booking, PaymentStatus } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
-import { CalendarDays, Clock } from 'lucide-react'
+import { CalendarDays, Clock, Loader2 } from 'lucide-react'
 
 const STATUS_LABELS: Record<Booking['status'], string> = {
   PENDING: 'Ожидает подтверждения',
@@ -47,6 +52,16 @@ const PAYMENT_VARIANTS: Partial<Record<PaymentStatus, 'default' | 'secondary' | 
   CANCELED: 'destructive',
 }
 
+// Module-level status tracking for highlight detection (no ref in render, no setState in effect)
+const prevStatuses = new Map<string, string>()
+
+function useStatusHighlight(id: string, status: string): boolean {
+  const prev = prevStatuses.get(id)
+  const changed = prev != null && prev !== status
+  prevStatuses.set(id, status)
+  return changed
+}
+
 function formatDateTime(iso: string) {
   const d = new Date(iso)
   return {
@@ -58,13 +73,27 @@ function formatDateTime(iso: string) {
 export function BookingCard({
   booking,
   role = 'CLIENT',
+  index,
 }: {
   booking: Booking
   role?: 'CLIENT' | 'MASTER'
+  index?: number
 }) {
   const cancel = useCancelBooking()
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
+  const reviewBtnRef = useRef<HTMLButtonElement>(null)
+  const { motionOK } = useMotion()
+  const { isSeen, markSeen } = useSeenIds('bookings')
+  const { isLocked, getAction } = useBookingLock()
+  const locked = isLocked(booking.id)
+  const motion = cardEnter({ index, motionOK, seen: isSeen(booking.id) })
+
+  // Status highlight: track via external map to avoid ref in render / setState in effect
+  const shouldHighlight = useStatusHighlight(booking.id, booking.status)
+
+  useEffect(() => { if (!motionOK) markSeen(booking.id) }, [motionOK, booking.id, markSeen])
+
   const { date, time } = formatDateTime(booking.startsAt)
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
@@ -74,7 +103,16 @@ export function BookingCard({
     role === 'CLIENT' && (booking.status === 'PENDING' || booking.status === 'CONFIRMED')
 
   return (
-    <div data-testid={`booking-card-${booking.id}`} className="rounded-2xl border bg-card p-4 space-y-3">
+    <div
+      data-testid={`booking-card-${booking.id}`}
+      className={cn(
+        'rounded-2xl border bg-card p-4 space-y-3',
+        motion.className,
+        shouldHighlight && statusHighlight(motionOK),
+      )}
+      style={motion.style}
+      onAnimationEnd={() => markSeen(booking.id)}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p data-testid="booking-card-master" className="font-semibold truncate">
@@ -83,6 +121,11 @@ export function BookingCard({
           <p data-testid="booking-card-service" className="text-sm text-muted-foreground truncate">{booking.serviceTitle}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
+          {locked && (
+            <span role="status" className="text-xs text-muted-foreground animate-pulse">
+              Синхронизация
+            </span>
+          )}
           <Badge data-testid="booking-card-status" variant={STATUS_VARIANTS[booking.status]} className="text-xs">
             {STATUS_LABELS[booking.status]}
           </Badge>
@@ -116,9 +159,11 @@ export function BookingCard({
           variant="outline"
           className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
           onClick={() => cancel.mutate({ id: booking.id })}
-          disabled={cancel.isPending}
+          disabled={locked || cancel.isPending}
         >
-          {cancel.isPending ? 'Отменяем...' : 'Отменить запись'}
+          {getAction(booking.id) === 'cancel'
+            ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отменяем…</>
+            : 'Отменить запись'}
         </Button>
       )}
 
@@ -137,25 +182,27 @@ export function BookingCard({
       {role === 'CLIENT' && booking.status === 'COMPLETED' && (
         <>
           <Button
+            ref={reviewBtnRef}
             variant="outline"
             className="w-full rounded-xl"
             onClick={() => setReviewOpen(true)}
           >
             Оставить отзыв
           </Button>
-          <Sheet open={reviewOpen} onOpenChange={setReviewOpen}>
-            <SheetContent side="bottom" className="rounded-t-2xl">
-              <SheetHeader>
-                <SheetTitle>Отзыв о визите</SheetTitle>
-              </SheetHeader>
-              <div className="py-4">
-                <ReviewForm
-                  bookingId={booking.id}
-                  onSuccess={() => setReviewOpen(false)}
-                />
-              </div>
-            </SheetContent>
-          </Sheet>
+          <ResponsiveSheet
+            open={reviewOpen}
+            onOpenChange={setReviewOpen}
+            title="Отзыв о визите"
+            context="review"
+            triggerRef={reviewBtnRef}
+          >
+            <div className="py-4">
+              <ReviewForm
+                bookingId={booking.id}
+                onSuccess={() => setReviewOpen(false)}
+              />
+            </div>
+          </ResponsiveSheet>
         </>
       )}
     </div>

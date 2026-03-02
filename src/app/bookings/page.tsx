@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useBookings } from '@/hooks/useBookings'
+import { useAuthStore } from '@/stores/auth'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ const ACTIVE: Booking['status'][] = ['PENDING', 'CONFIRMED']
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 export default function BookingsPage() {
+  const hydrated = useAuthStore((s) => s.hydrated)
   const auth = useRequireAuth()
   const { data: bookings, isLoading } = useBookings(auth)
 
@@ -32,7 +34,16 @@ export default function BookingsPage() {
     [bookings]
   )
 
-  if (!auth) return null
+  if (!hydrated || !auth) {
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-4">
+        <h1 className="text-xl font-bold mb-4">Мои записи</h1>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4">
@@ -64,8 +75,8 @@ export default function BookingsPage() {
               </Button>
             </div>
           )}
-          {upcoming.map((b) => (
-            <BookingCard key={b.id} booking={b} role="CLIENT" />
+          {upcoming.map((b, i) => (
+            <BookingCard key={b.id} booking={b} role="CLIENT" index={i} />
           ))}
         </TabsContent>
 
@@ -76,8 +87,8 @@ export default function BookingsPage() {
               <p className="font-medium">История пуста</p>
             </div>
           )}
-          {history.map((b) => (
-            <BookingCard key={b.id} booking={b} role="CLIENT" />
+          {history.map((b, i) => (
+            <BookingCard key={b.id} booking={b} role="CLIENT" index={i} />
           ))}
         </TabsContent>
       </Tabs>

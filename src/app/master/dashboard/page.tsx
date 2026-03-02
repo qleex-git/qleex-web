@@ -140,8 +140,8 @@ export default function MasterDashboardPage() {
         <section>
           <h2 className="font-semibold mb-2">Ближайшие</h2>
           <div className="space-y-2">
-            {upcoming.map((b) => (
-              <BookingCard key={b.id} booking={b} role="MASTER" />
+            {upcoming.map((b, i) => (
+              <BookingCard key={b.id} booking={b} role="MASTER" index={i} />
             ))}
           </div>
         </section>

@@ -21,6 +21,18 @@ vi.mock('@/hooks/usePayment', () => ({
   isAllowedPaymentUrl: (url: string) => url.startsWith('https://yoomoney.ru') || url.startsWith('https://yookassa.ru'),
 }))
 
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+
+vi.mock('@/lib/analytics', () => ({
+  track: vi.fn(),
+}))
+
 import { BookingCard } from '../BookingCard'
 
 function wrapper({ children }: { children: React.ReactNode }) {

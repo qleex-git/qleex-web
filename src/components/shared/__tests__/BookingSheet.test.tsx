@@ -38,6 +38,18 @@ vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('@/lib/haptics', () => ({
+  hapticSuccess: vi.fn(),
+}))
+
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
@@ -213,7 +225,7 @@ describe('BookingSheet', () => {
     await user.click(screen.getByText('Подтвердить запись'))
 
     await waitFor(() => {
-      expect(screen.getByText('Запись создана!')).toBeInTheDocument()
+      expect(screen.getAllByText('Запись создана!').length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -261,7 +273,7 @@ describe('BookingSheet', () => {
       expect(mockRedirectToPayment).toHaveBeenCalled()
     })
     // navigating away — done step should NOT be shown
-    expect(screen.queryByText('Запись создана!')).not.toBeInTheDocument()
+    expect(screen.queryAllByText('Запись создана!')).toHaveLength(0)
   })
 
   it('shows error toast and fallback to done step when redirect is blocked', async () => {
@@ -281,7 +293,7 @@ describe('BookingSheet', () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith('Ошибка платёжного шлюза. Обратитесь в поддержку.')
     })
-    expect(screen.getByText('Запись создана!')).toBeInTheDocument()
+    expect(screen.getAllByText('Запись создана!').length).toBeGreaterThanOrEqual(1)
   })
 
   it('confirm button shows "Перенаправляем..." and is disabled when payState is redirecting', async () => {

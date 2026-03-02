@@ -28,6 +28,46 @@ Object.defineProperty(window, 'IntersectionObserver', {
   value: MockIntersectionObserver,
 })
 
+// matchMedia mock for useMediaQuery / useReducedMotion
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  configurable: true,
+  value: vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })),
+})
+
+// DOM polyfills for jsdom
+if (!Element.prototype.setPointerCapture) {
+  Element.prototype.setPointerCapture = function () {}
+}
+if (!Element.prototype.releasePointerCapture) {
+  Element.prototype.releasePointerCapture = function () {}
+}
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = function () { return false }
+}
+if (!Element.prototype.scrollTo) {
+  Element.prototype.scrollTo = function () {}
+}
+
+// jsdom getComputedStyle returns empty string for transform but vaul expects a value it can .match()
+const origGetComputedStyle = window.getComputedStyle
+window.getComputedStyle = function (elt: Element, pseudoElt?: string | null) {
+  const style = origGetComputedStyle.call(this, elt, pseudoElt)
+  if (!style.transform) {
+    Object.defineProperty(style, 'transform', { value: 'none', configurable: true, writable: true })
+  }
+  return style
+}
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

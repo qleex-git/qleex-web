@@ -1,24 +1,33 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { useMotion } from '@/components/shared/MotionProvider'
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMasterSlots } from '@/hooks/useMasters'
 import { useCreateBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { useAuthStore } from '@/stores/auth'
+import { stepEnter } from '@/lib/motion'
+import { hapticSuccess } from '@/lib/haptics'
 import type { MasterProfile, MasterService } from '@/types/api'
 import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
+import type { RefObject } from 'react'
 
 type Step = 'service' | 'date' | 'slot' | 'confirm' | 'done'
 
@@ -30,17 +39,22 @@ export function BookingSheet({
   master,
   open,
   onOpenChange,
+  triggerRef,
 }: {
   master: MasterProfile
   open: boolean
   onOpenChange: (v: boolean) => void
+  triggerRef?: RefObject<HTMLElement | null>
 }) {
   const router = useRouter()
+  const { motionOK } = useMotion()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [step, setStep] = useState<Step>('service')
   const [service, setService] = useState<MasterService | null>(null)
   const [date, setDate] = useState(today())
   const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
+  const [showCloseAlert, setShowCloseAlert] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     master.id,
@@ -52,6 +66,12 @@ export function BookingSheet({
 
   const activeServices = master.services.filter((s) => s.active)
 
+  // Scroll to top on step change
+  useEffect(() => { contentRef.current?.scrollTo({ top: 0 }) }, [step])
+
+  // Haptic on done
+  useEffect(() => { if (step === 'done') hapticSuccess() }, [step])
+
   function reset() {
     setStep('service')
     setService(null)
@@ -61,10 +81,23 @@ export function BookingSheet({
 
   function handleOpenChange(v: boolean) {
     if (!v) {
+      // If user has progressed past service selection, confirm close
+      if (step !== 'service' && step !== 'done') {
+        setShowCloseAlert(true)
+        track('close_confirmation_shown', { step })
+        return
+      }
       if (step !== 'done') track('booking_abandoned', { step, masterId: master.id })
       reset()
     }
     onOpenChange(v)
+  }
+
+  function confirmClose() {
+    track('booking_abandoned', { step, masterId: master.id })
+    reset()
+    setShowCloseAlert(false)
+    onOpenChange(false)
   }
 
   async function handleConfirm() {
@@ -81,13 +114,11 @@ export function BookingSheet({
       if (booking?.depositConfirmationUrl) {
         const redirected = redirectToPayment(booking)
         if (!redirected) {
-          // URL failed allowlist check — suspicious, show error and fallback to done
           toast.error('Ошибка платёжного шлюза. Обратитесь в поддержку.')
           setStep('done')
         }
-        // redirected=true → navigating away, nothing else to do
       } else {
-        setStep('done') // STUB provider or free service
+        setStep('done')
       }
     } catch {
       // error already handled in hook's onError (toast)
@@ -107,37 +138,40 @@ export function BookingSheet({
     date: 'Выберите дату',
     slot: 'Выберите время',
     confirm: 'Подтверждение',
-    done: '',
+    done: 'Запись создана!',
   }
 
-  return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90dvh] overflow-y-auto">
-        {step !== 'done' && (
-          <SheetHeader className="pb-2">
-            <div className="flex items-center gap-2">
-              {step !== 'service' && (
-                <button
-                  onClick={() => {
-                    if (step === 'date') setStep('service')
-                    else if (step === 'slot') setStep('date')
-                    else if (step === 'confirm') setStep('slot')
-                  }}
-                  aria-label="Назад"
-                  className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-              )}
-              <SheetTitle>{titles[step]}</SheetTitle>
-            </div>
-          </SheetHeader>
-        )}
+  const stepMotion = stepEnter(motionOK)
 
-        <div className="pb-[calc(2rem+var(--sai-bottom))]">
+  return (
+    <>
+      <ResponsiveSheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title={titles[step]}
+        context="booking"
+        triggerRef={triggerRef}
+      >
+        <div ref={contentRef}>
+          {step !== 'done' && step !== 'service' && (
+            <div className="pb-2">
+              <button
+                onClick={() => {
+                  if (step === 'date') setStep('service')
+                  else if (step === 'slot') setStep('date')
+                  else if (step === 'confirm') setStep('slot')
+                }}
+                aria-label="Назад"
+                className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+              >
+                <ChevronLeft size={18} />
+              </button>
+            </div>
+          )}
+
           {/* Step 1: Service */}
           {step === 'service' && (
-            <div className="space-y-2">
+            <div key="service" className={cn('space-y-2', stepMotion.className)}>
               {activeServices.map((s) => (
                 <button
                   key={s.id}
@@ -166,7 +200,7 @@ export function BookingSheet({
                     </div>
                     <div className="text-right shrink-0">
                       {s.price > 0 && (
-                        <p className="text-sm font-semibold text-primary">{s.price} ₽</p>
+                        <p className="text-sm font-semibold text-primary">{s.price} &#8381;</p>
                       )}
                       <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
                         <Clock size={11} />
@@ -181,7 +215,7 @@ export function BookingSheet({
 
           {/* Step 2: Date */}
           {step === 'date' && (
-            <div className="space-y-4">
+            <div key="date" className={cn('space-y-4', stepMotion.className)}>
               <input
                 data-testid="booking-date-input"
                 type="date"
@@ -203,7 +237,7 @@ export function BookingSheet({
 
           {/* Step 3: Slot */}
           {step === 'slot' && (
-            <div className="space-y-3">
+            <div key="slot" className={cn('space-y-3', stepMotion.className)}>
               {slotsLoading ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {Array.from({ length: 9 }).map((_, i) => (
@@ -223,32 +257,30 @@ export function BookingSheet({
                   </Button>
                 </div>
               ) : (
-                <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {slots.map((s) => (
-                      <button
-                        key={s.startsAt}
-                        data-testid="booking-slot-btn"
-                        onClick={() => { setSlot(s); track('slot_selected', { startsAt: s.startsAt, masterId: master.id }); setStep('confirm') }}
-                        className={cn(
-                          'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-all whitespace-nowrap',
-                          slot?.startsAt === s.startsAt
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'hover:border-primary/60 hover:bg-muted/50'
-                        )}
-                      >
-                        {formatTime(s.startsAt)}
-                      </button>
-                    ))}
-                  </div>
-                </>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {slots.map((s) => (
+                    <button
+                      key={s.startsAt}
+                      data-testid="booking-slot-btn"
+                      onClick={() => { setSlot(s); track('slot_selected', { startsAt: s.startsAt, masterId: master.id }); setStep('confirm') }}
+                      className={cn(
+                        'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-all whitespace-nowrap',
+                        slot?.startsAt === s.startsAt
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'hover:border-primary/60 hover:bg-muted/50'
+                      )}
+                    >
+                      {formatTime(s.startsAt)}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           )}
 
           {/* Step 4: Confirm */}
           {step === 'confirm' && service && slot && (
-            <div className="space-y-4">
+            <div key="confirm" className={cn('space-y-4', stepMotion.className)}>
               <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
                 <Row label="Мастер" value={master.displayName} />
                 <Row label="Услуга" value={service.title} />
@@ -272,7 +304,7 @@ export function BookingSheet({
 
               {service.price > 0 && (
                 <p className="text-sm font-medium text-center">
-                  Оплата: {service.price} ₽
+                  Оплата: {service.price} &#8381;
                 </p>
               )}
 
@@ -299,7 +331,7 @@ export function BookingSheet({
 
           {/* Step 5: Done */}
           {step === 'done' && (
-            <div data-testid="booking-done" className="flex flex-col items-center py-8 gap-4">
+            <div key="done" data-testid="booking-done" className={cn('flex flex-col items-center py-8 gap-4', stepMotion.className)}>
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                 <CheckCircle2 size={32} className="text-primary" />
               </div>
@@ -313,14 +345,14 @@ export function BookingSheet({
                 <Button
                   variant="outline"
                   className="flex-1 rounded-2xl"
-                  onClick={() => handleOpenChange(false)}
+                  onClick={() => { reset(); onOpenChange(false) }}
                 >
                   Закрыть
                 </Button>
                 <Button
                   data-testid="booking-done-bookings-btn"
                   className="flex-1 rounded-2xl"
-                  onClick={() => { handleOpenChange(false); router.push('/bookings') }}
+                  onClick={() => { reset(); onOpenChange(false); router.push('/bookings') }}
                 >
                   Мои записи
                 </Button>
@@ -328,8 +360,25 @@ export function BookingSheet({
             </div>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      </ResponsiveSheet>
+
+      <AlertDialog open={showCloseAlert} onOpenChange={setShowCloseAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Закрыть запись?</AlertDialogTitle>
+            <AlertDialogDescription>Выбранные данные будут сброшены.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => track('close_confirmation_stayed', { step })}>
+              Остаться
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={confirmClose}>
+              Закрыть
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 

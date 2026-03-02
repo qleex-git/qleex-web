@@ -298,7 +298,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
       </Sheet>
 
       {master && (
-        <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} />
+        <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} triggerRef={bookBtnRef} />
       )}
     </>
   )

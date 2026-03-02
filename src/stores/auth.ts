@@ -6,6 +6,7 @@ interface AuthState {
   user: User | null
   accessToken: string | null
   refreshToken: string | null
+  hydrated: boolean
   setTokens: (access: string, refresh: string) => void
   setUser: (user: User) => void
   logout: () => void
@@ -18,6 +19,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       refreshToken: null,
+      hydrated: false,
       isAuthenticated: false,
       setTokens: (accessToken, refreshToken) => {
         localStorage.setItem('access_token', accessToken)
@@ -41,6 +43,7 @@ export const useAuthStore = create<AuthState>()(
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.isAuthenticated = !!state.accessToken
+          state.hydrated = true
         }
       },
     }

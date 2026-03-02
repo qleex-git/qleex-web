@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { LogOut, LayoutDashboard, ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -16,11 +17,28 @@ const ROLE_LABEL: Record<string, string> = {
   SUPPORT: 'Поддержка',
 }
 
+function ProfileSkeleton() {
+  return (
+    <div data-testid="profile-skeleton" className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
+        <Skeleton className="h-16 w-16 rounded-full shrink-0" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-5 w-16 rounded-lg" />
+        </div>
+      </div>
+      <Skeleton className="h-12 w-full rounded-2xl" />
+    </div>
+  )
+}
+
 export default function ProfilePage() {
   const auth = useRequireAuth()
-  const { user, logout } = useAuthStore()
+  const { user, logout, hydrated } = useAuthStore()
   const router = useRouter()
 
+  if (!hydrated) return <ProfileSkeleton />
   if (!auth || !user) return null
 
   function handleLogout() {

@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider'
-import { useState } from 'react'
+import { MotionProvider } from '@/components/shared/MotionProvider'
+import { Suspense, useState } from 'react'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -22,9 +23,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-        <AnalyticsProvider>
-          {children}
-        </AnalyticsProvider>
+        <Suspense>
+          <MotionProvider>
+            <AnalyticsProvider>
+              {children}
+            </AnalyticsProvider>
+          </MotionProvider>
+        </Suspense>
         <Toaster richColors position="top-center" />
       </ThemeProvider>
     </QueryClientProvider>

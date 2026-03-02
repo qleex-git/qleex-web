@@ -13,6 +13,15 @@ vi.mock('@/hooks/useReviews', () => ({
 vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+vi.mock('@/lib/haptics', () => ({
+  hapticSuccess: vi.fn(),
+}))
 
 import MasterProfilePage from '../page'
 import { useMaster } from '@/hooks/useMasters'

@@ -15,6 +15,14 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
+vi.mock('@/lib/analytics', () => ({
+  track: vi.fn(),
+}))
+
+vi.mock('@/lib/haptics', () => ({
+  hapticSuccess: vi.fn(),
+}))
+
 import {
   useBookings,
   useCreateBooking,
@@ -111,14 +119,25 @@ describe('useCancelBooking', () => {
     })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockCancel).toHaveBeenCalledWith('b1', 'changed plans')
-    expect(toast.success).toHaveBeenCalledWith('Запись отменена')
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bookings'] })
+  })
+
+  it('shows error toast on failure', async () => {
+    mockCancel.mockRejectedValue(new Error('fail'))
+
+    const { result } = renderHook(() => useCancelBooking(), { wrapper })
+    await act(async () => {
+      result.current.mutate({ id: 'b1' })
+    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(toast.error).toHaveBeenCalledWith('Не удалось отменить. Проверьте соединение.')
   })
 })
 
 describe('useConfirmBooking', () => {
-  it('confirms booking and shows toast', async () => {
+  it('confirms booking and invalidates cache', async () => {
     mockConfirm.mockResolvedValue({ data: { success: true } } as never)
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useConfirmBooking(), { wrapper })
     await act(async () => {
@@ -126,13 +145,14 @@ describe('useConfirmBooking', () => {
     })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockConfirm).toHaveBeenCalledWith('b1')
-    expect(toast.success).toHaveBeenCalledWith('Запись подтверждена')
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bookings'] })
   })
 })
 
 describe('useCompleteBooking', () => {
-  it('completes booking and shows toast', async () => {
+  it('completes booking and invalidates cache', async () => {
     mockComplete.mockResolvedValue({ data: { success: true } } as never)
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useCompleteBooking(), { wrapper })
     await act(async () => {
@@ -140,13 +160,14 @@ describe('useCompleteBooking', () => {
     })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockComplete).toHaveBeenCalledWith('b1')
-    expect(toast.success).toHaveBeenCalledWith('Запись завершена')
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bookings'] })
   })
 })
 
 describe('useNoShow', () => {
-  it('marks no-show and shows toast', async () => {
+  it('marks no-show and invalidates cache', async () => {
     mockNoShow.mockResolvedValue({ data: { success: true } } as never)
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useNoShow(), { wrapper })
     await act(async () => {
@@ -154,6 +175,6 @@ describe('useNoShow', () => {
     })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockNoShow).toHaveBeenCalledWith('b1')
-    expect(toast.success).toHaveBeenCalledWith('Отмечена неявка')
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['bookings'] })
   })
 })
