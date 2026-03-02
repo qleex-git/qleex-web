@@ -25,7 +25,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
   return (
     <Link href={`/masters/${master.id}`} className="block" data-testid={`master-card-${master.id}`}>
       <div className={cn(
-        'rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md',
+        'flex flex-col h-full rounded-2xl border bg-card p-4 transition-all active:scale-[0.98] hover:shadow-md',
         featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
       )}>
         <div className="flex items-start gap-3">
@@ -85,7 +85,7 @@ export function MasterCard({ master, featured }: { master: MasterProfileSummary;
 
         <Button
           size="sm"
-          className="mt-3 w-full rounded-xl font-medium"
+          className="mt-auto pt-3 w-full rounded-xl font-medium"
           onClick={(e) => e.preventDefault()}
           asChild
         >

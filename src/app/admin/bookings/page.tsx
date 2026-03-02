@@ -46,7 +46,7 @@ export default function AdminBookingsPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Записи</h1>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0 flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-48">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input

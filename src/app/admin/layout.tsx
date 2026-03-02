@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
+import { AdminBottomNav } from '@/components/admin/AdminBottomNav'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuthStore()
@@ -17,11 +18,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!accessToken || (user && user.role !== 'ADMIN')) return null
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex min-h-[100dvh] overflow-hidden bg-background">
       <AdminSidebar variant="admin" />
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-5xl px-6 py-6">{children}</div>
+        <div className="mx-auto max-w-5xl px-4 py-4 pb-[calc(var(--bottom-nav-h)+var(--sai-bottom)+1rem)] md:px-6 md:py-6 md:pb-6">
+          {children}
+        </div>
       </main>
+      <AdminBottomNav variant="admin" />
     </div>
   )
 }

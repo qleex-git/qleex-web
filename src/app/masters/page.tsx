@@ -33,7 +33,7 @@ export default function MastersPage() {
   )
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4">
+    <div className="mx-auto max-w-lg md:max-w-2xl lg:max-w-4xl px-4 pt-4">
       <h1 data-testid="masters-heading" className="text-xl font-bold mb-3">
         Мастера · {selectedCity.name}
       </h1>
@@ -59,8 +59,12 @@ export default function MastersPage() {
       </div>
 
       {/* List */}
-      <div className="space-y-3 pb-4">
-        {isLoading && Array.from({ length: 4 }).map((_, i) => <MasterCardSkeleton key={i} />)}
+      <div className="pb-4 space-y-4">
+        {isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {Array.from({ length: 6 }).map((_, i) => <MasterCardSkeleton key={i} />)}
+          </div>
+        )}
 
         {error && (
           <div data-testid="masters-error" className="text-center py-12 text-muted-foreground">
@@ -81,18 +85,27 @@ export default function MastersPage() {
         {featured.length > 0 && (
           <>
             <p className="text-sm font-semibold text-muted-foreground">Рекомендуемые</p>
-            {featured.map((master) => (
-              <MasterCard key={master.id} master={master} featured />
-            ))}
-            {rest.length > 0 && (
-              <p className="text-sm font-semibold text-muted-foreground pt-2">Все мастера</p>
-            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {featured.map((master) => (
+                <MasterCard key={master.id} master={master} featured />
+              ))}
+            </div>
           </>
         )}
 
-        {rest.map((master) => (
-          <MasterCard key={master.id} master={master} />
-        ))}
+        {/* All masters section */}
+        {rest.length > 0 && (
+          <>
+            {featured.length > 0 && (
+              <p className="text-sm font-semibold text-muted-foreground">Все мастера</p>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {rest.map((master) => (
+                <MasterCard key={master.id} master={master} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   )

@@ -19,7 +19,9 @@ export default function AnalyticsOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <DateRangePicker {...range} />
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0">
+        <DateRangePicker {...range} />
+      </div>
 
       {/* Realtime banner */}
       {realtime && (

@@ -163,7 +163,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
           {/* Portfolio */}
           {master.portfolio.length > 0 && (
             <TabsContent value="portfolio" className="pb-4">
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {master.portfolio.map((photo) => (
                   <div key={photo.id} className="aspect-square rounded-xl overflow-hidden bg-muted">
                     <Image

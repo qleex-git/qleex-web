@@ -204,9 +204,9 @@ export function BookingSheet({
           {step === 'slot' && (
             <div className="space-y-3">
               {slotsLoading ? (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {Array.from({ length: 9 }).map((_, i) => (
-                    <Skeleton key={i} className="h-10 rounded-xl" />
+                    <Skeleton key={i} className="h-11 rounded-xl" />
                   ))}
                 </div>
               ) : !slots || slots.length === 0 ? (
@@ -223,14 +223,14 @@ export function BookingSheet({
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {slots.map((s) => (
                       <button
                         key={s.startsAt}
                         data-testid="booking-slot-btn"
                         onClick={() => { setSlot(s); track('slot_selected', { startsAt: s.startsAt, masterId: master.id }); setStep('confirm') }}
                         className={cn(
-                          'rounded-xl border py-2.5 text-sm font-medium transition-all',
+                          'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-all whitespace-nowrap',
                           slot?.startsAt === s.startsAt
                             ? 'border-primary bg-primary text-primary-foreground'
                             : 'hover:border-primary/60 hover:bg-muted/50'

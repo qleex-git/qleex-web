@@ -18,7 +18,7 @@ export default function AnalyticsLayout({ children }: { children: React.ReactNod
 
   return (
     <div>
-      <div className="mb-6">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0 mb-3">
         <h1 className="text-xl font-bold">Аналитика</h1>
         <nav className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">
           {tabs.map((tab) => {
