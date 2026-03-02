@@ -53,7 +53,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
         sideOffset={8}
         className="w-64 rounded-2xl p-0 shadow-xl border overflow-hidden"
       >
-        <div className="p-2 pb-1.5">
+        <div className="p-2 pb-2.5">
           <div className="relative">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -61,7 +61,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
               placeholder="Поиск города..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-8 h-9 rounded-xl border-muted bg-muted/50 text-sm"
+              className="pl-8 h-9 rounded-xl border-transparent bg-transparent text-sm tracking-wide shadow-none focus-visible:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-primary/20 transition-all duration-200"
             />
           </div>
         </div>
@@ -89,7 +89,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
                     )}
                   >
                     <MapPin size={14} className={cn(isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                    <span className="flex-1 text-sm">{city.name}</span>
+                    <span className="flex-1 text-sm tracking-wide">{city.name}</span>
                     {isSelected && <Check size={14} className="text-primary shrink-0" />}
                   </button>
                 )
