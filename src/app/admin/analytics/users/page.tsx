@@ -1,12 +1,21 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
-import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineChart'
-import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
+import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { useAnalyticsUsers } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+
+const AnalyticsLineChart = dynamic(
+  () => import('@/components/admin/analytics/AnalyticsLineChart').then(m => ({ default: m.AnalyticsLineChart })),
+  { ssr: false, loading: () => <ChartSkeleton /> }
+)
+const AnalyticsBarChart = dynamic(
+  () => import('@/components/admin/analytics/AnalyticsBarChart').then(m => ({ default: m.AnalyticsBarChart })),
+  { ssr: false, loading: () => <ChartSkeleton /> }
+)
 
 export default function UsersAnalyticsPage() {
   const range = useDateRange('30d')

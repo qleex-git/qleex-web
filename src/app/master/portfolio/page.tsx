@@ -87,6 +87,7 @@ export default function MasterPortfolioPage() {
                 src={photo.thumbnailUrl ?? photo.url}
                 alt=""
                 fill
+                sizes="(max-width: 640px) 33vw, 33vw"
                 className="object-cover"
               />
               {photo.moderationStatus === 'REJECTED' && (

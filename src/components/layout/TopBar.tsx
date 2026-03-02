@@ -58,7 +58,7 @@ export function TopBar() {
       <div className="flex items-center justify-between px-4 py-3">
 
         {/* Логотип */}
-        <Link href="/" className="text-3xl font-extrabold tracking-tight text-primary">Qlee</Link>
+        <Link href="/" className="text-3xl font-bold tracking-tight text-primary">Qlee</Link>
 
         {/* Правая сторона */}
         <div className="flex items-center gap-1">

@@ -23,7 +23,7 @@ function initials(name: string) {
 
 export function MasterCard({ master, featured, index }: { master: MasterProfileSummary; featured?: boolean; index?: number }) {
   const router = useRouter()
-  const { motionOK } = useMotion()
+  const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
   const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })
 
@@ -42,8 +42,8 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
       onClick={() => router.push(`/masters/${master.id}`)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(`/masters/${master.id}`) } }}
       onAnimationEnd={() => markSeen(master.id)}
-      onPointerEnter={() => router.prefetch(`/masters/${master.id}`)}
-      onFocus={() => router.prefetch(`/masters/${master.id}`)}
+      onPointerEnter={() => { if (!slowConnection) router.prefetch(`/masters/${master.id}`) }}
+      onFocus={() => { if (!slowConnection) router.prefetch(`/masters/${master.id}`) }}
       className={cn(
         'flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer',
         pressable({ motionOK }),

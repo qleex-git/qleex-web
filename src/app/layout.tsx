@@ -10,7 +10,12 @@ import { UpdateBanner } from '@/components/shared/UpdateBanner'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'] })
+const inter = Inter({
+  subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+  adjustFontFallback: true,
+})
 
 export const metadata: Metadata = {
   title: 'Qlee — запись к мастеру',

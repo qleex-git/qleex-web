@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
+import withBundleAnalyzerInit from "@next/bundle-analyzer";
+
+const withBundleAnalyzer = withBundleAnalyzerInit({
+  enabled: process.env.ANALYZE === "true",
+});
 
 const isDev = process.env.NODE_ENV === "development";
 const isProd = process.env.NEXT_PUBLIC_API_URL?.startsWith("https://");
@@ -30,6 +35,14 @@ const csp = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "http", hostname: "localhost" },
+      { protocol: "http", hostname: "127.0.0.1" },
+      // TODO: добавить S3/CDN hostname при подключении storage
+    ],
+  },
   async headers() {
     return [
       {
@@ -69,7 +82,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
+export default withSentryConfig(withBundleAnalyzer(nextConfig), {
   silent: true,
   sourcemaps: {
     disable: !process.env.SENTRY_AUTH_TOKEN,

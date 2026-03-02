@@ -167,6 +167,10 @@ html {
     -ms-overflow-style: none;
     &::-webkit-scrollbar { display: none; }
   }
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

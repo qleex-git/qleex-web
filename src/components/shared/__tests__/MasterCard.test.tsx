@@ -1,11 +1,12 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import type { MasterProfileSummary } from '@/types/api'
 import { MasterCard } from '../MasterCard'
 
 const mockPush = vi.fn()
+const mockPrefetch = vi.fn()
 vi.mock('next/navigation', async () => {
   const actual = await vi.importActual<object>('next/navigation')
   return {
@@ -14,12 +15,22 @@ vi.mock('next/navigation', async () => {
       push: mockPush,
       replace: vi.fn(),
       back: vi.fn(),
-      prefetch: vi.fn(),
+      prefetch: mockPrefetch,
     }),
     usePathname: () => '/',
     useSearchParams: () => new URLSearchParams(),
   }
 })
+
+let mockSlowConnection = false
+vi.mock('@/components/shared/MotionProvider', () => ({
+  useMotion: () => ({
+    motionOK: !mockSlowConnection,
+    reduced: false,
+    enabled: true,
+    slowConnection: mockSlowConnection,
+  }),
+}))
 
 const master: MasterProfileSummary = {
   id: 'm1',
@@ -39,6 +50,12 @@ const master: MasterProfileSummary = {
 }
 
 describe('MasterCard', () => {
+  beforeEach(() => {
+    mockPush.mockClear()
+    mockPrefetch.mockClear()
+    mockSlowConnection = false
+  })
+
   it('renders display name', () => {
     render(<MasterCard master={master} />)
     expect(screen.getByText('Мария Петрова')).toBeInTheDocument()
@@ -115,5 +132,20 @@ describe('MasterCard', () => {
   it('does not render Рекомендуем badge by default', () => {
     render(<MasterCard master={master} />)
     expect(screen.queryByText('Рекомендуем')).not.toBeInTheDocument()
+  })
+
+  it('does not prefetch on pointer enter when slowConnection is true', () => {
+    mockSlowConnection = true
+    render(<MasterCard master={master} />)
+    const card = screen.getByTestId('master-card-m1')
+    fireEvent.pointerEnter(card)
+    expect(mockPrefetch).not.toHaveBeenCalled()
+  })
+
+  it('prefetches on pointer enter when slowConnection is false', () => {
+    render(<MasterCard master={master} />)
+    const card = screen.getByTestId('master-card-m1')
+    fireEvent.pointerEnter(card)
+    expect(mockPrefetch).toHaveBeenCalledWith('/masters/m1')
   })
 })

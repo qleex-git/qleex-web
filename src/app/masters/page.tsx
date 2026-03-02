@@ -81,7 +81,7 @@ export default function MastersPage() {
       </div>
 
       {/* List */}
-      <div className="pb-4 space-y-4 pt-3">
+      <div className="pb-4 space-y-4 pt-3 cv-auto">
         {isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {Array.from({ length: 6 }).map((_, i) => <MasterCardSkeleton key={i} />)}

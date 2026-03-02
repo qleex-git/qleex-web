@@ -18,6 +18,7 @@ import { StarRating } from '@/components/shared/StarRating'
 import { ReviewCard } from '@/components/shared/ReviewCard'
 import { useMaster } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
+import { useMotion } from '@/components/shared/MotionProvider'
 import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -31,6 +32,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
   const { id } = use(params)
   const { data: master, isLoading, error } = useMaster(id)
   const { data: reviews } = useMasterReviews(id)
+  const { slowConnection } = useMotion()
   const [bookingOpen, setBookingOpen] = useState(false)
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const [showStickyBtn, setShowStickyBtn] = useState(false)
@@ -210,7 +212,7 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
           {/* Portfolio */}
           {activeTab === 'portfolio' && master.portfolio.length > 0 && (
             <div className="pb-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 cv-auto">
                 {master.portfolio.map((photo) => (
                   <div key={photo.id} className="aspect-square rounded-xl overflow-hidden bg-muted">
                     <Image
@@ -218,6 +220,8 @@ export default function MasterProfilePage({ params }: { params: Promise<{ id: st
                       alt=""
                       width={200}
                       height={200}
+                      sizes="(max-width: 640px) 50vw, 33vw"
+                      quality={slowConnection ? 50 : 75}
                       className="w-full h-full object-cover"
                     />
                   </div>
