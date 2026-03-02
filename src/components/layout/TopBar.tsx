@@ -54,7 +54,7 @@ export function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 pt-[var(--sai-top)]">
       <div className="flex items-center justify-between px-4 py-3">
 
         {/* Логотип */}
@@ -93,7 +93,7 @@ export function TopBar() {
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-80 rounded-2xl p-0 shadow-xl border overflow-hidden"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border overflow-hidden max-h-[80vh] overflow-y-auto"
               >
                 {/* Шапка — карточка пользователя (ведёт в профиль) */}
                 <div className="p-4 pb-3">

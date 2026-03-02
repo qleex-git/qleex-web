@@ -4,6 +4,7 @@ import Script from 'next/script'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
+import { BottomNav } from '@/components/layout/BottomNav'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -18,8 +19,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
   themeColor: '#ffffff',
 }
 
@@ -42,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="flex min-h-dvh flex-col">
             <TopBar />
             <main className="flex-1">{children}</main>
+            <BottomNav />
           </div>
         </Providers>
       </body>

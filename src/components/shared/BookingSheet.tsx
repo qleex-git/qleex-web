@@ -133,7 +133,7 @@ export function BookingSheet({
           </SheetHeader>
         )}
 
-        <div className="pb-8">
+        <div className="pb-[calc(2rem+var(--sai-bottom))]">
           {/* Step 1: Service */}
           {step === 'service' && (
             <div className="space-y-2">

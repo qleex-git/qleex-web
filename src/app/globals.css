@@ -48,6 +48,9 @@
 }
 
 :root {
+  --sai-top: env(safe-area-inset-top, 0px);
+  --sai-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-h: 3.5rem;
   --radius: 0.875rem;
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.13 0 0);
@@ -126,6 +129,16 @@
 
 .animate-error-shake {
   animation: error-shake 0.4s ease-in-out;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+html {
+  scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--sai-bottom));
 }
 
 @layer base {

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
+import { MasterBottomNav } from '@/components/master/MasterBottomNav'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuthStore()
@@ -20,11 +21,14 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   if (!accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN')) return null
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex min-h-[100dvh] overflow-hidden bg-background">
       <MasterSidebar />
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl px-6 py-6">{children}</div>
+        <div className="mx-auto max-w-3xl px-4 py-4 pb-[calc(var(--bottom-nav-h)+var(--sai-bottom)+1rem)] md:px-6 md:py-6 md:pb-6">
+          {children}
+        </div>
       </main>
+      <MasterBottomNav />
     </div>
   )
 }

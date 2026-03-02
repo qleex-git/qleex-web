@@ -46,7 +46,7 @@ export function MasterSidebar() {
   }
 
   return (
-    <aside className="flex h-full w-56 shrink-0 flex-col border-r bg-card">
+    <aside className="hidden md:flex h-full w-56 shrink-0 flex-col border-r bg-card">
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 border-b px-4">
         <span className="text-lg font-bold text-primary">Qlee</span>

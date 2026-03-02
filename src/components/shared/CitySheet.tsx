@@ -51,7 +51,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
         align="end"
         side="bottom"
         sideOffset={8}
-        className="w-64 rounded-2xl p-0 shadow-xl border overflow-hidden"
+        className="w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-0 shadow-xl border overflow-hidden"
       >
         <div className="p-2 pb-2.5">
           <div className="relative">
