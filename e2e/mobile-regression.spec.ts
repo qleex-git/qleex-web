@@ -9,6 +9,16 @@ async function setMobileViewport(page: Page, size = IPHONE_SE) {
   await page.setViewportSize(size)
 }
 
+test.describe('PWA — M5', () => {
+  test('offline page renders with retry button', async ({ page }) => {
+    await page.goto('/~offline')
+    await expect(page.getByTestId('offline-page')).toBeVisible({ timeout: 5_000 })
+    await expect(page.getByText('Нет подключения')).toBeVisible()
+    await expect(page.getByText('Попробовать снова')).toBeVisible()
+    await expect(page.getByText('На главную')).toBeVisible()
+  })
+})
+
 test.describe('Mobile regression — M3', () => {
   test.beforeEach(async () => {
     await resetDatabase()

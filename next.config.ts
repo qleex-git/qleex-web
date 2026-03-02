@@ -21,6 +21,7 @@ const csp = [
   "frame-src 'none'", // YooKassa uses full-page redirect, not iframe
   "frame-ancestors 'none'", // clickjacking prevention
   "form-action 'self'", // prevent form action hijacking
+  "worker-src 'self'", // service worker
   "object-src 'none'", // disable Flash/plugins
   "base-uri 'self'", // prevent base tag injection
   // upgrade-insecure-requests only in prod (breaks HTTP localhost in CI/dev)
@@ -31,6 +32,14 @@ const nextConfig: NextConfig = {
   output: "standalone",
   async headers() {
     return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [

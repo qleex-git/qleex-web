@@ -5,6 +5,8 @@ import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
+import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
+import { UpdateBanner } from '@/components/shared/UpdateBanner'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -13,7 +15,17 @@ const inter = Inter({ subsets: ['latin', 'cyrillic'] })
 export const metadata: Metadata = {
   title: 'Qlee — запись к мастеру',
   description: 'Быстрая запись к бьюти-мастерам',
-  icons: { icon: '/favicon.ico' },
+  applicationName: 'Qlee',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/icons/apple-touch-icon.png',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Qlee',
+  },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
@@ -41,6 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <TopBar />
+            <InstallPromptBanner />
+            <UpdateBanner />
             <main className="flex-1">{children}</main>
             <BottomNav />
           </div>

@@ -5,9 +5,12 @@ import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider'
 import { MotionProvider } from '@/components/shared/MotionProvider'
-import { Suspense, useState } from 'react'
+import { registerServiceWorker } from '@/lib/sw-register'
+import { Suspense, useEffect, useState } from 'react'
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  useEffect(() => { registerServiceWorker() }, [])
+
   const [queryClient] = useState(
     () =>
       new QueryClient({
