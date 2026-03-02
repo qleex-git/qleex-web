@@ -6,7 +6,14 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   timeout: 30_000,
-  expect: { timeout: 10_000 },
+  expect: {
+    timeout: 10_000,
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.01,
+      animations: 'disabled',
+      caret: 'hide',
+    },
+  },
 
   globalSetup: './e2e/global-setup.ts',
 
@@ -21,11 +28,26 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: 'visual.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'mobile-safari',
+      testIgnore: 'visual.spec.ts',
       use: { ...devices['iPhone 14'] },
+    },
+    {
+      name: 'visual',
+      testMatch: 'visual.spec.ts',
+      retries: 0,
+      use: {
+        ...devices['Desktop Chrome'],
+        deviceScaleFactor: 2,
+        colorScheme: 'light',
+        timezoneId: 'UTC',
+        locale: 'ru-RU',
+      },
+      snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
     },
   ],
 })

@@ -22,6 +22,10 @@
 /playwright-report/
 /playwright/.cache/
 
+# Playwright visual regression diffs (auto-generated on mismatch)
+e2e/__screenshots__/*-actual.*
+e2e/__screenshots__/*-diff.*
+
 # env files
 .env
 .env.local

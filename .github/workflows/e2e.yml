@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: 'Update visual regression baselines'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -129,6 +134,18 @@ jobs:
         env:
           PORT: 3000
           HOSTNAME: 0.0.0.0
+
+      - name: Update visual snapshots
+        if: github.event.inputs.update_snapshots == 'true'
+        run: npx playwright test --project=visual --update-snapshots
+
+      - name: Upload updated baselines
+        if: github.event.inputs.update_snapshots == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: e2e/__screenshots__/
+          retention-days: 30
 
       - name: Run Playwright tests
         run: npx playwright test
