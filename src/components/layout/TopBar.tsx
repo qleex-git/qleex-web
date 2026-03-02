@@ -4,16 +4,16 @@ import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
   User, LogOut, LayoutDashboard, X,
 } from 'lucide-react'
-import { useCityStore, CITIES } from '@/stores/city'
+import { useCityStore } from '@/stores/city'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { CityPicker } from '@/components/shared/CitySheet'
 import { cn } from '@/lib/utils'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -64,32 +64,18 @@ export function TopBar() {
         <div className="flex items-center gap-1">
 
           {/* Город */}
-          <Popover open={cityOpen} onOpenChange={setCityOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
-                <MapPin size={16} className="text-primary" />
-                {selectedCity.name}
-                <ChevronDown size={15} className={cn('text-muted-foreground transition-transform', cityOpen && 'rotate-180')} />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" side="bottom" sideOffset={8} className="w-52 rounded-2xl p-2 shadow-xl border">
-              {CITIES.map((city) => (
-                <button
-                  key={city.id}
-                  onClick={() => { setCity(city); setCityOpen(false) }}
-                  className={cn(
-                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                    selectedCity.id === city.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
-                  )}
-                >
-                  <MapPin size={15} />
-                  {city.name}
-                </button>
-              ))}
-            </PopoverContent>
-          </Popover>
+          <CityPicker
+            open={cityOpen}
+            onOpenChange={setCityOpen}
+            selected={selectedCity}
+            onSelect={setCity}
+          >
+            <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
+              <MapPin size={16} className="text-primary" />
+              {selectedCity.name}
+              <ChevronDown size={15} className={cn('text-muted-foreground transition-transform', cityOpen && 'rotate-180')} />
+            </Button>
+          </CityPicker>
 
           {/* Профильный попавер / Войти */}
           {isAuthenticated ? (

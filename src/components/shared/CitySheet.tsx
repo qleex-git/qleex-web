@@ -1,0 +1,103 @@
+'use client'
+
+import { useState } from 'react'
+import { MapPin, Search, Check } from 'lucide-react'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { Input } from '@/components/ui/input'
+import { CITIES, type City } from '@/stores/city'
+import { cn } from '@/lib/utils'
+
+interface CityPickerProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  selected: City
+  onSelect: (city: City) => void
+  children: React.ReactNode
+}
+
+export function CityPicker({ open, onOpenChange, selected, onSelect, children }: CityPickerProps) {
+  const [query, setQuery] = useState('')
+
+  const searched = query.trim()
+    ? CITIES.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : CITIES
+
+  // Pin selected city to top (only when it's in the filtered results)
+  const filtered = !searched.some((c) => c.id === selected.id) || searched[0]?.id === selected.id
+    ? searched
+    : [selected, ...searched.filter((c) => c.id !== selected.id)]
+
+  function handleSelect(city: City) {
+    onSelect(city)
+    onOpenChange(false)
+    setQuery('')
+  }
+
+  function handleOpenChange(v: boolean) {
+    onOpenChange(v)
+    if (!v) setQuery('')
+  }
+
+  return (
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>
+        {children}
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        side="bottom"
+        sideOffset={8}
+        className="w-64 rounded-2xl p-0 shadow-xl border overflow-hidden"
+      >
+        <div className="p-2 pb-1.5">
+          <div className="relative">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              data-testid="city-search-input"
+              placeholder="Поиск города..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-8 h-9 rounded-xl border-muted bg-muted/50 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="max-h-72 overflow-y-auto px-1.5 pb-1.5">
+          {filtered.length === 0 ? (
+            <div data-testid="city-empty-state" className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+              <MapPin size={24} className="mb-1.5 opacity-40" />
+              <p className="text-xs font-medium">Город не найден</p>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {filtered.map((city) => {
+                const isSelected = selected.id === city.id
+                return (
+                  <button
+                    key={city.id}
+                    data-testid={`city-option-${city.id}`}
+                    onClick={() => handleSelect(city)}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
+                      isSelected
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'hover:bg-muted'
+                    )}
+                  >
+                    <MapPin size={14} className={cn(isSelected ? 'text-primary' : 'text-muted-foreground')} />
+                    <span className="flex-1 text-sm">{city.name}</span>
+                    {isSelected && <Check size={14} className="text-primary shrink-0" />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
