@@ -21,6 +21,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://qleex.com'),
   title: 'Qleex — запись к мастеру',
   description: 'Быстрая запись к бьюти-мастерам',
   applicationName: 'Qleex',
@@ -48,8 +49,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const hostContext = getHostContext(h)
   const showClientChrome = hostContext === 'client' || hostContext === 'dev'
 
+  // PWA manifest: master/admin/support → dashboard manifest, client/dev → client manifest
+  const manifestHref = hostContext === 'master' || hostContext === 'admin' || hostContext === 'support'
+    ? '/manifest-master.webmanifest'
+    : '/manifest.webmanifest'
+
+  // SEO: prevent indexing on non-client hosts
+  const noIndex = hostContext !== 'client' && hostContext !== 'dev'
+
   return (
     <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
+      <head>
+        <link rel="manifest" href={manifestHref} />
+        {noIndex && <meta name="robots" content="noindex, nofollow" />}
+      </head>
       {GA4_ID && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />

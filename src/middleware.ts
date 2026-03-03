@@ -50,13 +50,18 @@ export function applyDecision(decision: Decision, request: NextRequest): NextRes
 // ─── Middleware ───────────────────────────────────────────────────────
 
 export function middleware(request: NextRequest) {
-  const { decision, ruleId } = decideDebug({
+  const { decision, ruleId, ctx } = decideDebug({
     hostHeader: request.headers.get('host') || '',
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
   })
 
   const res = applyDecision(decision, request)
+
+  // SEO: prevent indexing on non-client hosts
+  if (ctx === 'master' || ctx === 'admin') {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet')
+  }
 
   if (process.env.NODE_ENV !== 'production') {
     res.headers.set('x-route-rule', ruleId)

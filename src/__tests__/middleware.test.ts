@@ -199,3 +199,32 @@ describe('debug headers (non-production)', () => {
     expect(res.headers.get('x-route-kind')).toBe('rewrite')
   })
 })
+
+// ─── SEO headers ────────────────────────────────────────────────────
+
+describe('X-Robots-Tag', () => {
+  it('master host: sets X-Robots-Tag noindex on page', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
+  })
+
+  it('admin host: sets X-Robots-Tag noindex on page', () => {
+    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
+  })
+
+  it('master host root: sets X-Robots-Tag on root redirect', () => {
+    const res = middleware(createRequest('/', 'master.qleex.com'))
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
+  })
+
+  it('client host: no X-Robots-Tag', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('X-Robots-Tag')).toBeNull()
+  })
+
+  it('dev host: no X-Robots-Tag', () => {
+    const res = middleware(createRequest('/dashboard', 'localhost:3000'))
+    expect(res.headers.get('X-Robots-Tag')).toBeNull()
+  })
+})
