@@ -1,0 +1,64 @@
+'use client'
+
+import { useHostContext } from './useHostContext'
+import { toCtxPath, joinOrigin, getOriginForContext, getSupportOrigin, getAuthUrl } from '@/lib/urls'
+import type { HostContext } from '@/lib/routes'
+
+type NavCtx = Exclude<HostContext, 'dev'>
+
+interface InternalLink {
+  href: string
+  kind: 'internal'
+  props: { href: string }
+}
+
+interface ExternalLink {
+  href: string
+  kind: 'external'
+  props: { href: string; rel: 'noopener noreferrer' }
+}
+
+export type CrossDomainLinkResult = InternalLink | ExternalLink
+
+interface CrossDomainLinkOptions {
+  returnTo?: string
+}
+
+export function useCrossDomainLink(
+  targetCtx: NavCtx,
+  path: string,
+  options?: CrossDomainLinkOptions,
+): CrossDomainLinkResult {
+  const currentCtx = useHostContext()
+
+  // Dev: all routes on same origin with internal prefixes
+  if (currentCtx === 'dev') {
+    let href = toCtxPath(targetCtx, path, 'dev')
+    if (options?.returnTo) {
+      href += `?returnTo=${encodeURIComponent(options.returnTo)}`
+    }
+    return { href, kind: 'internal', props: { href } }
+  }
+
+  // Same host: relative path (SPA navigation)
+  if (currentCtx === targetCtx) {
+    let href = path
+    if (options?.returnTo) {
+      href += `?returnTo=${encodeURIComponent(options.returnTo)}`
+    }
+    return { href, kind: 'internal', props: { href } }
+  }
+
+  // Cross-host: absolute URL
+  // If path is /auth with returnTo → use getAuthUrl for sanitization
+  if (path === '/auth' && options?.returnTo && targetCtx !== 'support') {
+    const href = getAuthUrl(targetCtx as Exclude<HostContext, 'dev' | 'support'>, options.returnTo)
+    return { href, kind: 'external', props: { href, rel: 'noopener noreferrer' } }
+  }
+
+  const origin = targetCtx === 'support'
+    ? getSupportOrigin()
+    : getOriginForContext(targetCtx as Exclude<HostContext, 'dev' | 'support'>)
+  const href = joinOrigin(origin, path)
+  return { href, kind: 'external', props: { href, rel: 'noopener noreferrer' } }
+}

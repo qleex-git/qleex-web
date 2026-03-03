@@ -11,26 +11,42 @@ import {
   Building2,
 } from 'lucide-react'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
+import { useHostContext } from '@/hooks/useHostContext'
+import { toCtxPath } from '@/lib/urls'
 
-const primaryTabs: NavItem[] = [
-  { href: '/master/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/master/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/master/profile', icon: User, label: 'Профиль' },
-  { href: '/master/services', icon: Briefcase, label: 'Услуги' },
+const PRIMARY_SHORT = [
+  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/profile', icon: User, label: 'Профиль' },
+  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
 ]
 
-const moreItems: NavItem[] = [
-  { href: '/master/schedule', icon: Clock, label: 'Расписание' },
-  { href: '/master/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { href: '/master/subscription', icon: Crown, label: 'Подписка' },
-  { href: '/master/salon', icon: Building2, label: 'Салон' },
+const MORE_SHORT = [
+  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+  { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+  { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
+  { shortPath: '/salon', icon: Building2, label: 'Салон' },
 ]
 
 function isActive(pathname: string, href: string) {
-  return pathname === href || (href !== '/master/dashboard' && pathname.startsWith(href))
+  return pathname === href || (href !== '/master/dashboard' && href !== '/dashboard' && pathname.startsWith(href))
 }
 
 export function MasterBottomNav() {
+  const ctx = useHostContext()
+
+  const primaryTabs: NavItem[] = PRIMARY_SHORT.map(({ shortPath, icon, label }) => ({
+    href: toCtxPath('master', shortPath, ctx),
+    icon,
+    label,
+  }))
+
+  const moreItems: NavItem[] = MORE_SHORT.map(({ shortPath, icon, label }) => ({
+    href: toCtxPath('master', shortPath, ctx),
+    icon,
+    label,
+  }))
+
   return (
     <BottomNavShell
       items={primaryTabs}

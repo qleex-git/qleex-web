@@ -15,38 +15,49 @@ import {
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
+import { useHostContext } from '@/hooks/useHostContext'
+import { toCtxPath } from '@/lib/urls'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 
 interface NavItem {
-  href: string
+  shortPath: string
   icon: React.ElementType
   label: string
 }
 
-const adminNav: NavItem[] = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Аналитика' },
-  { href: '/admin/users', icon: Users, label: 'Пользователи' },
-  { href: '/admin/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/admin/audit', icon: ScrollText, label: 'Аудит' },
+const ADMIN_SHORT: NavItem[] = [
+  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика' },
+  { shortPath: '/users', icon: Users, label: 'Пользователи' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/audit', icon: ScrollText, label: 'Аудит' },
 ]
 
-const supportNav: NavItem[] = [
-  { href: '/support', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/support/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/support/users', icon: Users, label: 'Пользователи' },
+const SUPPORT_SHORT: NavItem[] = [
+  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/users', icon: Users, label: 'Пользователи' },
 ]
 
 export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'support' }) {
   const pathname = usePathname()
   const { logout } = useAuthStore()
   const router = useRouter()
-  const nav = variant === 'admin' ? adminNav : supportNav
+  const ctx = useHostContext()
+  const shortItems = variant === 'admin' ? ADMIN_SHORT : SUPPORT_SHORT
   const title = variant === 'admin' ? 'Admin' : 'Support'
   const accent = variant === 'admin' ? 'text-purple-600' : 'text-blue-600'
 
+  const nav = shortItems.map(item => ({
+    ...item,
+    href: toCtxPath(variant, item.shortPath, ctx),
+  }))
+
+  const dashboardHref = nav[0].href
+
   function handleLogout() {
     logout()
-    router.replace('/')
+    router.replace('/auth')
   }
 
   return (
@@ -62,10 +73,9 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
       {/* Nav */}
       <nav className="flex-1 space-y-0.5 px-2 py-3">
         {nav.map(({ href, icon: Icon, label }) => {
-          const active =
-            href === '/admin' || href === '/support'
-              ? pathname === href
-              : pathname.startsWith(href)
+          const active = href === dashboardHref
+            ? pathname === href
+            : pathname.startsWith(href)
           return (
             <Link
               key={href}
@@ -88,13 +98,14 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
       {/* Footer */}
       <div className="border-t px-2 py-3 space-y-0.5">
         {variant === 'admin' && (
-          <Link
-            href="/support"
+          <CrossDomainLink
+            targetCtx="support"
+            path="/dashboard"
             className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <HeadphonesIcon size={16} />
             Поддержка
-          </Link>
+          </CrossDomainLink>
         )}
         <button
           onClick={handleLogout}

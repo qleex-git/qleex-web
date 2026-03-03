@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { useCityStore, CITIES } from '@/stores/city'
+import { HostContextProvider } from '@/hooks/useHostContext'
 
 // Override the global next/navigation mock for this file
 const mockReplace = vi.fn()
@@ -14,6 +15,14 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { TopBar } from '../TopBar'
+
+function renderWithCtx(ctx = 'dev') {
+  return render(
+    React.createElement(HostContextProvider, { value: ctx as never },
+      React.createElement(TopBar)
+    )
+  )
+}
 
 beforeEach(() => {
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
@@ -38,29 +47,29 @@ const authenticatedUser = {
 
 describe('TopBar', () => {
   it('renders Qleex logo', () => {
-    render(<TopBar />)
+    renderWithCtx()
     expect(screen.getByText('Qleex')).toBeInTheDocument()
   })
 
   it('renders city name', () => {
-    render(<TopBar />)
+    renderWithCtx()
     expect(screen.getByText('Екатеринбург')).toBeInTheDocument()
   })
 
   it('shows "Войти" button when not authenticated', () => {
-    render(<TopBar />)
+    renderWithCtx()
     expect(screen.getByText('Войти')).toBeInTheDocument()
   })
 
   it('shows avatar when authenticated', () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
     expect(screen.getByText('АИ')).toBeInTheDocument()
   })
 
   it('opens popover with user info on avatar click', async () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -71,7 +80,7 @@ describe('TopBar', () => {
 
   it('shows navigation items in popover', async () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -82,7 +91,7 @@ describe('TopBar', () => {
 
   it('user card in popover links to /profile', async () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -93,7 +102,7 @@ describe('TopBar', () => {
 
   it('shows "Выйти" in popover', async () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -106,7 +115,7 @@ describe('TopBar', () => {
       ...authenticatedUser,
       user: { ...testUser, role: 'MASTER' },
     } as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -116,7 +125,7 @@ describe('TopBar', () => {
 
   it('calls logout and redirects on "Выйти" click', async () => {
     useAuthStore.setState(authenticatedUser as never)
-    render(<TopBar />)
+    renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
@@ -124,5 +133,19 @@ describe('TopBar', () => {
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
     expect(mockReplace).toHaveBeenCalledWith('/')
+  })
+
+  it('"Кабинет мастера" links to /master/dashboard in dev', async () => {
+    useAuthStore.setState({
+      ...authenticatedUser,
+      user: { ...testUser, role: 'MASTER' },
+    } as never)
+    renderWithCtx('dev')
+
+    const avatarButton = screen.getByText('АИ').closest('button')!
+    await userEvent.click(avatarButton)
+
+    const masterLink = screen.getByText('Кабинет мастера').closest('a')!
+    expect(masterLink).toHaveAttribute('href', '/master/dashboard')
   })
 })

@@ -14,9 +14,13 @@ import {
   User,
   Crown,
   Building2,
+  Search,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
+import { useHostContext } from '@/hooks/useHostContext'
+import { toCtxPath } from '@/lib/urls'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 
 interface NavItem {
   href: string
@@ -24,25 +28,31 @@ interface NavItem {
   label: string
 }
 
-const masterNav: NavItem[] = [
-  { href: '/master/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/master/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/master/profile', icon: User, label: 'Профиль' },
-  { href: '/master/services', icon: Briefcase, label: 'Услуги' },
-  { href: '/master/schedule', icon: Clock, label: 'Расписание' },
-  { href: '/master/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { href: '/master/subscription', icon: Crown, label: 'Подписка' },
-  { href: '/master/salon', icon: Building2, label: 'Салон' },
+const MASTER_SHORT_PATHS: NavItem[] = [
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { href: '/profile', icon: User, label: 'Профиль' },
+  { href: '/services', icon: Briefcase, label: 'Услуги' },
+  { href: '/schedule', icon: Clock, label: 'Расписание' },
+  { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+  { href: '/subscription', icon: Crown, label: 'Подписка' },
+  { href: '/salon', icon: Building2, label: 'Салон' },
 ]
 
 export function MasterSidebar() {
   const pathname = usePathname()
   const { logout } = useAuthStore()
   const router = useRouter()
+  const ctx = useHostContext()
+
+  const masterNav = MASTER_SHORT_PATHS.map(item => ({
+    ...item,
+    href: toCtxPath('master', item.href, ctx),
+  }))
 
   function handleLogout() {
     logout()
-    router.replace('/')
+    router.replace('/auth')
   }
 
   return (
@@ -58,7 +68,7 @@ export function MasterSidebar() {
       {/* Nav */}
       <nav className="flex-1 space-y-0.5 px-2 py-3">
         {masterNav.map(({ href, icon: Icon, label }) => {
-          const active = pathname === href || (href !== '/master/dashboard' && pathname.startsWith(href))
+          const active = pathname === href || (href !== masterNav[0].href && pathname.startsWith(href))
           return (
             <Link
               key={href}
@@ -79,7 +89,15 @@ export function MasterSidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="border-t px-2 py-3">
+      <div className="border-t px-2 py-3 space-y-0.5">
+        <CrossDomainLink
+          targetCtx="client"
+          path="/masters"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        >
+          <Search size={16} />
+          Каталог
+        </CrossDomainLink>
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"

@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { CityPicker } from '@/components/shared/CitySheet'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { cn } from '@/lib/utils'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -31,13 +32,6 @@ export function TopBar() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
-
-  if (
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/support') ||
-    pathname.startsWith('/master/') ||
-    pathname.startsWith('/auth')
-  ) return null
 
   const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
   const initials = displayName
@@ -157,24 +151,17 @@ export function TopBar() {
                   })}
 
                   {(user?.role === 'MASTER' || user?.role === 'ADMIN') && (
-                    <Link
-                      href="/master/dashboard"
+                    <CrossDomainLink
+                      targetCtx="master"
+                      path="/dashboard"
                       onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
-                        pathname.startsWith('/master/')
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-foreground hover:bg-muted'
-                      )}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-foreground hover:bg-muted"
                     >
-                      <span className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                        pathname.startsWith('/master/') ? 'bg-white/20' : 'bg-muted'
-                      )}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
                         <LayoutDashboard size={18} />
                       </span>
                       <span className="text-sm">Кабинет мастера</span>
-                    </Link>
+                    </CrossDomainLink>
                   )}
                 </nav>
 

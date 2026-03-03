@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
+import { HostContextProvider } from '@/hooks/useHostContext'
 
 const mockReplace = vi.fn()
 const mockLogout = vi.fn()
@@ -16,11 +17,19 @@ vi.mock('@/stores/auth', () => ({
 
 import { AdminSidebar } from '../AdminSidebar'
 
+function renderWithCtx(variant: 'admin' | 'support' = 'admin', ctx = 'dev') {
+  return render(
+    React.createElement(HostContextProvider, { value: ctx as never },
+      React.createElement(AdminSidebar, { variant })
+    )
+  )
+}
+
 beforeEach(() => vi.clearAllMocks())
 
 describe('AdminSidebar', () => {
   it('renders 5 nav items for admin variant', () => {
-    render(<AdminSidebar variant="admin" />)
+    renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
@@ -29,7 +38,7 @@ describe('AdminSidebar', () => {
   })
 
   it('renders 3 nav items for support variant', () => {
-    render(<AdminSidebar variant="support" />)
+    renderWithCtx('support')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
@@ -38,29 +47,29 @@ describe('AdminSidebar', () => {
   })
 
   it('renders Qleex logo and badge', () => {
-    render(<AdminSidebar variant="admin" />)
+    renderWithCtx('admin')
     expect(screen.getByText('Qleex')).toBeInTheDocument()
     expect(screen.getByText('Admin')).toBeInTheDocument()
   })
 
   it('renders Support badge for support variant', () => {
-    render(<AdminSidebar variant="support" />)
+    renderWithCtx('support')
     expect(screen.getByText('Support')).toBeInTheDocument()
   })
 
   it('renders Поддержка link only for admin variant', () => {
-    const { unmount } = render(<AdminSidebar variant="admin" />)
+    const { unmount } = renderWithCtx('admin')
     expect(screen.getByText('Поддержка')).toBeInTheDocument()
     unmount()
 
-    render(<AdminSidebar variant="support" />)
+    renderWithCtx('support')
     expect(screen.queryByText('Поддержка')).not.toBeInTheDocument()
   })
 
   it('calls logout and redirects on Выйти click', () => {
-    render(<AdminSidebar variant="admin" />)
+    renderWithCtx('admin')
     fireEvent.click(screen.getByText('Выйти'))
     expect(mockLogout).toHaveBeenCalled()
-    expect(mockReplace).toHaveBeenCalledWith('/')
+    expect(mockReplace).toHaveBeenCalledWith('/auth')
   })
 })

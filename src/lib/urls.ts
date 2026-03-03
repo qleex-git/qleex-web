@@ -200,3 +200,39 @@ export function buildCrossDomainHref(
   }
   return joinOrigin(getOriginForContext(ctx), path)
 }
+
+// ─── toCtxPath (single source of truth for short vs internal paths) ──
+
+/**
+ * Build a context-aware path. On prod hosts (currentCtx === targetCtx) returns
+ * the short path. On dev, prepends the internal prefix (e.g. /master/dashboard).
+ * Client paths never get a prefix.
+ */
+export function toCtxPath(
+  targetCtx: Exclude<HostContext, 'dev'>,
+  shortPath: string,
+  currentCtx: HostContext,
+): string {
+  if (targetCtx === 'client') return shortPath
+  if (currentCtx === targetCtx) return shortPath
+  return `/${targetCtx}${shortPath}`
+}
+
+// ─── getPostLogoutHref ──────────────────────────────────────────────
+
+/**
+ * Return the href to redirect to after logout.
+ * Strategy: same-origin /auth on every host (avoids cross-domain CORS).
+ */
+export function getPostLogoutHref(
+  _currentCtx: HostContext,
+  options?: { reason?: 'expired' | 'manual' },
+): { href: string; isExternal: boolean } {
+  const query = options?.reason === 'expired' ? '?reason=expired' : ''
+  return { href: `/auth${query}`, isExternal: false }
+}
+
+// ─── DEV_INTERNAL_PREFIXES ──────────────────────────────────────────
+
+/** Prefixes that have their own chrome (sidebar/bottom nav) in dev mode */
+export const DEV_INTERNAL_PREFIXES = ['/master', '/admin', '/support'] as const

@@ -1,15 +1,41 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
-// next/navigation is already mocked globally in setup.tsx
+import userEvent from '@testing-library/user-event'
+import React from 'react'
+import { HostContextProvider } from '@/hooks/useHostContext'
+
+const mockReplace = vi.fn()
+let mockPathname = '/master/dashboard'
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
+  usePathname: () => mockPathname,
+  useSearchParams: () => new URLSearchParams(),
+}))
+
 vi.mock('@/stores/auth', () => ({
   useAuthStore: () => ({ logout: vi.fn() }),
 }))
 
 import { MasterSidebar } from '../MasterSidebar'
+import { useAuthStore } from '@/stores/auth'
+
+function renderWithCtx(ctx = 'dev') {
+  mockPathname = ctx === 'dev' ? '/master/dashboard' : '/dashboard'
+  return render(
+    React.createElement(HostContextProvider, { value: ctx as never },
+      React.createElement(MasterSidebar)
+    )
+  )
+}
+
+beforeEach(() => {
+  mockReplace.mockClear()
+})
 
 describe('MasterSidebar', () => {
   it('renders all nav items', () => {
-    render(<MasterSidebar />)
+    renderWithCtx()
 
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
@@ -22,15 +48,45 @@ describe('MasterSidebar', () => {
   })
 
   it('renders "Выйти" button', () => {
-    render(<MasterSidebar />)
+    renderWithCtx()
 
     expect(screen.getByText('Выйти')).toBeInTheDocument()
   })
 
   it('renders "Qleex" logo text and "Мастер" label', () => {
-    render(<MasterSidebar />)
+    renderWithCtx()
 
     expect(screen.getByText('Qleex')).toBeInTheDocument()
     expect(screen.getByText('Мастер')).toBeInTheDocument()
+  })
+
+  it('dev: Дашборд href = /master/dashboard', () => {
+    renderWithCtx('dev')
+
+    const dashLink = screen.getByText('Дашборд').closest('a')!
+    expect(dashLink).toHaveAttribute('href', '/master/dashboard')
+  })
+
+  it('master: Дашборд href = /dashboard', () => {
+    renderWithCtx('master')
+
+    const dashLink = screen.getByText('Дашборд').closest('a')!
+    expect(dashLink).toHaveAttribute('href', '/dashboard')
+  })
+
+  it('renders "Каталог" link', () => {
+    renderWithCtx()
+
+    expect(screen.getByText('Каталог')).toBeInTheDocument()
+  })
+
+  it('logout calls router.replace(/auth)', async () => {
+    // Need real store for logout test
+    vi.resetModules()
+    // Re-render with actual click
+    renderWithCtx()
+    const logoutBtn = screen.getByText('Выйти')
+    await userEvent.click(logoutBtn)
+    expect(mockReplace).toHaveBeenCalledWith('/auth')
   })
 })

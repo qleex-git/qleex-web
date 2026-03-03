@@ -19,6 +19,9 @@ import {
   getAuthUrl,
   buildCrossDomainHref,
   isSupportHost,
+  toCtxPath,
+  getPostLogoutHref,
+  DEV_INTERNAL_PREFIXES,
 } from '../urls'
 
 // Global cleanup: env stubs leak across describes without this
@@ -349,5 +352,85 @@ describe('hostname getters — defaults', () => {
 
   it('getAdminHost default', () => {
     expect(getAdminHost()).toBe('localhost')
+  })
+})
+
+// ─── toCtxPath ──────────────────────────────────────────────────────
+
+describe('toCtxPath', () => {
+  it('master + master → short path', () => {
+    expect(toCtxPath('master', '/dashboard', 'master')).toBe('/dashboard')
+  })
+
+  it('master + dev → internal prefix', () => {
+    expect(toCtxPath('master', '/dashboard', 'dev')).toBe('/master/dashboard')
+  })
+
+  it('master + client → internal prefix', () => {
+    expect(toCtxPath('master', '/dashboard', 'client')).toBe('/master/dashboard')
+  })
+
+  it('admin + admin → short path', () => {
+    expect(toCtxPath('admin', '/dashboard', 'admin')).toBe('/dashboard')
+  })
+
+  it('admin + dev → internal prefix', () => {
+    expect(toCtxPath('admin', '/dashboard', 'dev')).toBe('/admin/dashboard')
+  })
+
+  it('client + dev → no prefix (client never prefixed)', () => {
+    expect(toCtxPath('client', '/masters', 'dev')).toBe('/masters')
+  })
+
+  it('client + master → no prefix', () => {
+    expect(toCtxPath('client', '/masters', 'master')).toBe('/masters')
+  })
+
+  it('support + dev → internal prefix', () => {
+    expect(toCtxPath('support', '/tickets', 'dev')).toBe('/support/tickets')
+  })
+})
+
+// ─── getPostLogoutHref ──────────────────────────────────────────────
+
+describe('getPostLogoutHref', () => {
+  it('dev → same-origin /auth', () => {
+    expect(getPostLogoutHref('dev')).toEqual({ href: '/auth', isExternal: false })
+  })
+
+  it('client → same-origin /auth', () => {
+    expect(getPostLogoutHref('client')).toEqual({ href: '/auth', isExternal: false })
+  })
+
+  it('master → same-origin /auth', () => {
+    expect(getPostLogoutHref('master')).toEqual({ href: '/auth', isExternal: false })
+  })
+
+  it('admin → same-origin /auth', () => {
+    expect(getPostLogoutHref('admin')).toEqual({ href: '/auth', isExternal: false })
+  })
+
+  it('reason=expired → query string', () => {
+    expect(getPostLogoutHref('master', { reason: 'expired' })).toEqual({
+      href: '/auth?reason=expired',
+      isExternal: false,
+    })
+  })
+
+  it('reason=manual → no query string', () => {
+    expect(getPostLogoutHref('master', { reason: 'manual' })).toEqual({
+      href: '/auth',
+      isExternal: false,
+    })
+  })
+})
+
+// ─── DEV_INTERNAL_PREFIXES ─────────────────────────────────────────
+
+describe('DEV_INTERNAL_PREFIXES', () => {
+  it('contains /master, /admin, /support', () => {
+    expect(DEV_INTERNAL_PREFIXES).toContain('/master')
+    expect(DEV_INTERNAL_PREFIXES).toContain('/admin')
+    expect(DEV_INTERNAL_PREFIXES).toContain('/support')
   })
 })

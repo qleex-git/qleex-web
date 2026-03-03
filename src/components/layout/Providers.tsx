@@ -5,10 +5,18 @@ import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider'
 import { MotionProvider } from '@/components/shared/MotionProvider'
+import { HostContextProvider } from '@/hooks/useHostContext'
 import { registerServiceWorker } from '@/lib/sw-register'
 import { Suspense, useEffect, useState } from 'react'
+import type { HostContext } from '@/lib/routes'
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  hostContext = 'dev',
+}: {
+  children: React.ReactNode
+  hostContext?: HostContext
+}) {
   useEffect(() => { registerServiceWorker() }, [])
 
   const [queryClient] = useState(
@@ -24,17 +32,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-        <Suspense>
-          <MotionProvider>
-            <AnalyticsProvider>
-              {children}
-            </AnalyticsProvider>
-          </MotionProvider>
-        </Suspense>
-        <Toaster richColors position="top-center" />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <HostContextProvider value={hostContext}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <Suspense>
+            <MotionProvider>
+              <AnalyticsProvider>
+                {children}
+              </AnalyticsProvider>
+            </MotionProvider>
+          </Suspense>
+          <Toaster richColors position="top-center" />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </HostContextProvider>
   )
 }

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import React from 'react'
+import { HostContextProvider } from '@/hooks/useHostContext'
 
 let mockPathname = '/master/dashboard'
 
@@ -12,13 +14,21 @@ vi.mock('next/navigation', () => ({
 
 import { MasterBottomNav } from '../MasterBottomNav'
 
+function renderWithCtx(ctx = 'dev') {
+  return render(
+    React.createElement(HostContextProvider, { value: ctx as never },
+      React.createElement(MasterBottomNav)
+    )
+  )
+}
+
 beforeEach(() => {
   mockPathname = '/master/dashboard'
 })
 
 describe('MasterBottomNav', () => {
   it('renders 4 primary tabs and "Ещё" button', () => {
-    render(<MasterBottomNav />)
+    renderWithCtx()
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
@@ -28,7 +38,7 @@ describe('MasterBottomNav', () => {
 
   it('"Ещё" opens Sheet with 4 secondary items', async () => {
     const user = userEvent.setup()
-    render(<MasterBottomNav />)
+    renderWithCtx()
 
     await user.click(screen.getByText('Ещё'))
 
@@ -40,7 +50,7 @@ describe('MasterBottomNav', () => {
 
   it('active tab has aria-current="page"', () => {
     mockPathname = '/master/bookings'
-    render(<MasterBottomNav />)
+    renderWithCtx()
 
     const bookingsLink = screen.getByText('Записи').closest('a')
     expect(bookingsLink).toHaveAttribute('aria-current', 'page')
@@ -51,15 +61,26 @@ describe('MasterBottomNav', () => {
 
   it('clicking a Sheet item closes the Sheet', async () => {
     const user = userEvent.setup()
-    render(<MasterBottomNav />)
+    renderWithCtx()
 
     await user.click(screen.getByText('Ещё'))
     expect(screen.getByText('Расписание')).toBeVisible()
 
     await user.click(screen.getByText('Расписание'))
 
-    // Sheet should be closed — the sheet title "Ещё" (in the SheetHeader) should not be visible
-    // The bottom tab "Ещё" button is always visible, but the Sheet heading should disappear
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('dev: items have /master/ prefix', () => {
+    renderWithCtx('dev')
+    const dashLink = screen.getByText('Дашборд').closest('a')
+    expect(dashLink).toHaveAttribute('href', '/master/dashboard')
+  })
+
+  it('master: items have short paths', () => {
+    mockPathname = '/dashboard'
+    renderWithCtx('master')
+    const dashLink = screen.getByText('Дашборд').closest('a')
+    expect(dashLink).toHaveAttribute('href', '/dashboard')
   })
 })

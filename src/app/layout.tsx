@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import { Inter } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
+import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
+import { getHostContext } from '@/lib/urls'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -40,9 +43,13 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const h = await headers()
+  const hostContext = getHostContext(h)
+  const showClientChrome = hostContext === 'client' || hostContext === 'dev'
+
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
       {GA4_ID && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />
@@ -55,13 +62,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </>
       )}
       <body className={`${inter.className} antialiased bg-background text-foreground`}>
-        <Providers>
+        <Providers hostContext={hostContext}>
           <div className="flex min-h-dvh flex-col">
-            <TopBar />
+            {showClientChrome && (
+              <DevChromeGate>
+                <TopBar />
+              </DevChromeGate>
+            )}
             <InstallPromptBanner />
             <UpdateBanner />
             <main className="flex-1">{children}</main>
-            <BottomNav />
+            {showClientChrome && (
+              <DevChromeGate>
+                <BottomNav />
+              </DevChromeGate>
+            )}
           </div>
         </Providers>
       </body>
