@@ -1,0 +1,201 @@
+import { describe, it, expect } from 'vitest'
+import { NextRequest, NextResponse } from 'next/server'
+import { middleware, applyDecision } from '../middleware'
+import type { Decision } from '@/lib/routes'
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+
+function createRequest(pathWithSearch: string, host: string): NextRequest {
+  const url = new URL(pathWithSearch, `https://${host}`)
+  return new NextRequest(url, { headers: new Headers({ host }) })
+}
+
+function expectRedirect(res: NextResponse, status: number, locationContains: string) {
+  expect(res.status).toBe(status)
+  const location = res.headers.get('location')
+  expect(location).not.toBeNull()
+  expect(location).toContain(locationContains)
+}
+
+function expectRewrite(res: NextResponse, destinationContains: string) {
+  const rewrite = res.headers.get('x-middleware-rewrite')
+  expect(rewrite).not.toBeNull()
+  expect(rewrite).toContain(destinationContains)
+  expect(res.headers.get('location')).toBeNull()
+}
+
+function expectNext(res: NextResponse) {
+  expect(res.headers.get('location')).toBeNull()
+  expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+}
+
+// ─── applyDecision unit ──────────────────────────────────────────────
+
+describe('applyDecision', () => {
+  const baseRequest = createRequest('/test', 'qleex.com')
+
+  it('redirect absolute URL → location exact match', () => {
+    const decision: Decision = {
+      kind: 'redirect',
+      status: 302,
+      location: 'https://master.qleex.com/dashboard?source=pwa',
+    }
+    const res = applyDecision(decision, baseRequest)
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('https://master.qleex.com/dashboard?source=pwa')
+  })
+
+  it('redirect relative /path?search → correct pathname+search', () => {
+    const decision: Decision = {
+      kind: 'redirect',
+      status: 301,
+      location: '/dashboard?tab=week',
+    }
+    const res = applyDecision(decision, baseRequest)
+    expect(res.status).toBe(301)
+    const loc = res.headers.get('location')!
+    expect(loc).toContain('/dashboard')
+    expect(loc).toContain('tab=week')
+    expect(loc).not.toContain('/test')
+  })
+
+  it('rewrite relative /path?search → correct x-middleware-rewrite', () => {
+    const decision: Decision = {
+      kind: 'rewrite',
+      destination: '/master/dashboard?tab=stats',
+      headers: { 'x-host-context': 'master' },
+    }
+    const res = applyDecision(decision, baseRequest)
+    const rewrite = res.headers.get('x-middleware-rewrite')!
+    expect(rewrite).toContain('/master/dashboard')
+    expect(rewrite).toContain('tab=stats')
+    expect(res.headers.get('x-host-context')).toBe('master')
+  })
+})
+
+// ─── Middleware integration ──────────────────────────────────────────
+
+describe('middleware integration', () => {
+  // Dev passthrough
+  it('dev: localhost + /dashboard → next, no x-host-context', () => {
+    const res = middleware(createRequest('/dashboard', 'localhost:3000'))
+    expectNext(res)
+    expect(res.headers.get('x-host-context')).toBeNull()
+  })
+
+  it('dev: localhost + /master/dashboard → next', () => {
+    const res = middleware(createRequest('/master/dashboard', 'localhost:3000'))
+    expectNext(res)
+  })
+
+  // Rewrite + headers
+  it('master: /dashboard → rewrite /master/dashboard, x-host-context=master', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    expectRewrite(res, '/master/dashboard')
+    expect(res.headers.get('x-host-context')).toBe('master')
+  })
+
+  it('master: /dashboard?tab=stats → rewrite /master/dashboard?tab=stats', () => {
+    const res = middleware(createRequest('/dashboard?tab=stats', 'master.qleex.com'))
+    expectRewrite(res, '/master/dashboard')
+    const rewrite = res.headers.get('x-middleware-rewrite')!
+    expect(rewrite).toContain('tab=stats')
+  })
+
+  // www redirect
+  it('www.qleex.com/masters → 308 https://qleex.com/masters', () => {
+    const res = middleware(createRequest('/masters', 'www.qleex.com'))
+    expectRedirect(res, 308, 'qleex.com/masters')
+    const loc = res.headers.get('location')!
+    expect(loc).not.toContain('www.')
+  })
+
+  it('www.qleex.com/masters?city=ekb → 308, query preserved', () => {
+    const res = middleware(createRequest('/masters?city=ekb', 'www.qleex.com'))
+    expectRedirect(res, 308, 'qleex.com/masters')
+    expect(res.headers.get('location')).toContain('city=ekb')
+  })
+
+  // Trailing slash
+  it('client: /dashboard/ → 308 /dashboard', () => {
+    const res = middleware(createRequest('/dashboard/', 'qleex.com'))
+    expectRedirect(res, 308, '/dashboard')
+    expect(res.headers.get('location')).not.toContain('/dashboard/')
+  })
+
+  it('client: /dashboard/?tab=x → 308 /dashboard?tab=x', () => {
+    const res = middleware(createRequest('/dashboard/?tab=x', 'qleex.com'))
+    expectRedirect(res, 308, '/dashboard')
+    expect(res.headers.get('location')).toContain('tab=x')
+  })
+
+  // Root redirect
+  it('master: / → 302 /dashboard', () => {
+    const res = middleware(createRequest('/', 'master.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+  })
+
+  it('master: /?ref=bot → 302 /dashboard?ref=bot', () => {
+    const res = middleware(createRequest('/?ref=bot', 'master.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+    expect(res.headers.get('location')).toContain('ref=bot')
+  })
+
+  // Canonical
+  it('master: /master/dashboard → 301 /dashboard', () => {
+    const res = middleware(createRequest('/master/dashboard', 'master.qleex.com'))
+    expectRedirect(res, 301, '/dashboard')
+  })
+
+  // Cross-domain deny
+  it('client: /dashboard → 302 https://master.qleex.com/dashboard', () => {
+    const res = middleware(createRequest('/dashboard', 'qleex.com'))
+    expectRedirect(res, 302, 'master.qleex.com/dashboard')
+  })
+
+  it('client: /admin/users → 302 https://admin.qleex.com/users', () => {
+    const res = middleware(createRequest('/admin/users', 'qleex.com'))
+    expectRedirect(res, 302, 'admin.qleex.com/users')
+  })
+
+  // Fallback
+  it('client: /masters → next, x-host-context=client', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expectNext(res)
+    expect(res.headers.get('x-host-context')).toBe('client')
+  })
+
+  it('master: /unknown → 302 /dashboard', () => {
+    const res = middleware(createRequest('/unknown', 'master.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+  })
+
+  // Passthrough safety net
+  it('client: /_next/static/chunk.js → next, no x-host-context', () => {
+    const res = middleware(createRequest('/_next/static/chunk.js', 'qleex.com'))
+    expectNext(res)
+    expect(res.headers.get('x-host-context')).toBeNull()
+  })
+})
+
+// ─── Debug headers ───────────────────────────────────────────────────
+
+describe('debug headers (non-production)', () => {
+  it('next response has x-route-rule and x-route-kind', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('x-route-rule')).toBe('fallback')
+    expect(res.headers.get('x-route-kind')).toBe('next')
+  })
+
+  it('redirect response also has debug headers', () => {
+    const res = middleware(createRequest('/dashboard', 'qleex.com'))
+    expect(res.headers.get('x-route-rule')).toBe('deny')
+    expect(res.headers.get('x-route-kind')).toBe('redirect')
+  })
+
+  it('rewrite response has debug headers', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    expect(res.headers.get('x-route-rule')).toBe('rewrite')
+    expect(res.headers.get('x-route-kind')).toBe('rewrite')
+  })
+})
