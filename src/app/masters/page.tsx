@@ -4,12 +4,15 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { SortChips } from '@/components/shared/SortChips'
+import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
+import { ScrollToTopButton } from '@/components/shared/ScrollToTopButton'
 import { useMastersList } from '@/hooks/useMasters'
+import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
 import { Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { MasterSort } from '@/types/api'
+import type { MasterSort, MasterProfileSummary } from '@/types/api'
 
 export default function MastersPage() {
   const { selectedCity } = useCityStore()
@@ -19,7 +22,7 @@ export default function MastersPage() {
   const [isStuck, setIsStuck] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
-  const { data: masters, isLoading, error } = useMastersList(
+  const { data: masters, isLoading, error, refetch } = useMastersList(
     selectedCity.name,
     debouncedQuery || undefined,
     sort,
@@ -35,6 +38,11 @@ export default function MastersPage() {
     [masters, debouncedQuery],
   )
 
+  const grid = useVirtualizedGrid<MasterProfileSummary>({
+    items: rest,
+    enabled: !isLoading,
+  })
+
   // Sticky search shadow via IntersectionObserver
   useEffect(() => {
     const el = sentinelRef.current
@@ -48,6 +56,7 @@ export default function MastersPage() {
   }, [])
 
   return (
+    <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="masters">
     <div className="mx-auto max-w-lg md:max-w-2xl lg:max-w-4xl px-4 pt-4">
       <h1 data-testid="masters-heading" className="text-xl font-bold mb-3">
         Мастера · {selectedCity.name}
@@ -121,14 +130,48 @@ export default function MastersPage() {
             {featured.length > 0 && (
               <p className="text-sm font-semibold text-muted-foreground">Все мастера</p>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {rest.map((master, i) => (
-                <MasterCard key={master.id} master={master} index={featured.length + i} />
-              ))}
-            </div>
+            {grid.active ? (
+              <div role="list" style={{ height: grid.totalHeight, position: 'relative' }}>
+                {grid.virtualRows.map((vRow) => {
+                  const rowItems = grid.getRowItems(vRow.index)
+                  return (
+                    <div
+                      key={vRow.index}
+                      ref={grid.measureRef}
+                      data-index={vRow.index}
+                      role="listitem"
+                      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        transform: `translateY(${vRow.start}px)`,
+                      }}
+                    >
+                      {rowItems.map((master, ci) => (
+                        <MasterCard
+                          key={master.id}
+                          master={master}
+                          index={featured.length + vRow.index * grid.columnCount + ci}
+                        />
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {rest.map((master, i) => (
+                  <MasterCard key={master.id} master={master} index={featured.length + i} />
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
     </div>
+    <ScrollToTopButton page="masters" />
+    </PullToRefreshWrapper>
   )
 }

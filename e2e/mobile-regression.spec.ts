@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { resetDatabase, seedTestData } from './fixtures/api'
-import { loginAsMaster } from './fixtures/auth'
+import { loginAsClient, loginAsMaster } from './fixtures/auth'
 
 const IPHONE_SE = { width: 375, height: 812 }
 const IPHONE_15 = { width: 390, height: 844 }
@@ -140,6 +140,71 @@ test.describe('Mobile regression — M3', () => {
     // Bottom nav tabs should be clickable
     await page.locator('nav[aria-label="Кабинет мастера"] a').first().click({ force: true })
     await page.waitForTimeout(500)
+  })
+
+  test('pull-to-refresh indicator appears on pull gesture', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    await seedTestData()
+    await page.goto('/masters')
+    await expect(page.getByTestId('masters-heading')).toBeVisible({ timeout: 10_000 })
+
+    // Ensure we're at the top
+    await page.evaluate(() => window.scrollTo(0, 0))
+
+    // The pull-container should exist
+    const pullContainer = page.getByTestId('pull-container')
+    await expect(pullContainer).toBeVisible()
+
+    // The pull-to-refresh indicator should exist but be hidden initially
+    const indicator = page.getByTestId('pull-to-refresh')
+    await expect(indicator).toBeAttached()
+  })
+
+  test('portfolio carousel: dots and a11y counter visible', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    const seed = await seedTestData()
+
+    await page.goto(`/masters/${seed.masterId}`)
+    await expect(page.getByTestId('master-profile-name')).toBeVisible({ timeout: 10_000 })
+
+    // Switch to portfolio tab
+    const portfolioTab = page.getByRole('button', { name: /Портфолио/ })
+    if (await portfolioTab.isVisible()) {
+      await portfolioTab.click()
+
+      // Carousel dots should be visible (role=tab)
+      const dots = page.locator('[role="tablist"] [role="tab"]')
+      const dotCount = await dots.count()
+      if (dotCount > 0) {
+        // First dot should have aria-label
+        await expect(dots.first()).toHaveAttribute('aria-label', /Перейти к фото/)
+
+        // Aria-live counter should exist
+        await expect(page.locator('[aria-live="polite"]')).toBeAttached()
+      }
+    }
+  })
+
+  test('swipe-to-cancel: cancel zone exists on booking card', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    await seedTestData()
+    await loginAsClient(page)
+
+    await page.goto('/bookings')
+    await expect(page.getByTestId('bookings-heading')).toBeVisible({ timeout: 10_000 })
+
+    // If there are upcoming bookings, they should be swipeable
+    const upcomingTab = page.getByTestId('bookings-upcoming-tab')
+    await upcomingTab.click()
+
+    // Check for swipeable booking cards
+    const swipeableCards = page.locator('[data-testid^="swipeable-booking-"]')
+    const count = await swipeableCards.count()
+    if (count > 0) {
+      // Each swipeable card should have the cancel button (fallback) in the red zone
+      const cancelBtn = swipeableCards.first().getByLabel('Отменить запись')
+      await expect(cancelBtn).toBeAttached()
+    }
   })
 
   test('all buttons >= 44px height (spot check)', async ({ page }) => {

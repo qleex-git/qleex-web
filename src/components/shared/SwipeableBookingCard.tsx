@@ -1,0 +1,98 @@
+'use client'
+
+import { useRef } from 'react'
+import { Trash2 } from 'lucide-react'
+import { BookingCard } from '@/components/shared/BookingCard'
+import { useSwipeAction } from '@/hooks/useSwipeAction'
+import { useMotion } from '@/components/shared/MotionProvider'
+import { track } from '@/lib/analytics'
+import type { Booking } from '@/types/api'
+
+interface SwipeableBookingCardProps {
+  booking: Booking
+  role?: 'CLIENT' | 'MASTER'
+  index?: number
+  onCancel: (id: string) => void
+  onUndo?: (id: string) => void
+  cancelPending?: boolean
+}
+
+const CANCELLABLE: Booking['status'][] = ['PENDING', 'CONFIRMED']
+
+export function SwipeableBookingCard({
+  booking,
+  role = 'CLIENT',
+  index,
+  onCancel,
+  cancelPending = false,
+}: SwipeableBookingCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null)
+  const { reduced } = useMotion()
+
+  const canSwipe =
+    role === 'CLIENT' &&
+    CANCELLABLE.includes(booking.status) &&
+    !cancelPending
+
+  const { swiping, offset, revealed, close } = useSwipeAction(cardRef, {
+    direction: 'left',
+    threshold: 80,
+    maxSwipe: 100,
+    enabled: canSwipe,
+  })
+
+  function handleCancelClick() {
+    track('booking_swipe_cancel_committed', { bookingId: booking.id })
+    close()
+    onCancel(booking.id)
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      className="relative overflow-hidden rounded-2xl"
+      data-testid={`swipeable-booking-${booking.id}`}
+    >
+      {/* Red zone underneath */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 flex items-center justify-end bg-destructive px-4"
+        style={{ width: 100 }}
+      >
+        <button
+          tabIndex={revealed ? 0 : -1}
+          onClick={handleCancelClick}
+          className="flex flex-col items-center gap-1 text-destructive-foreground text-xs font-medium"
+          aria-label="Отменить запись"
+        >
+          <Trash2 className="h-5 w-5" />
+          Отменить
+        </button>
+      </div>
+
+      {/* Sliding card */}
+      <div
+        style={{
+          transform: `translateX(${offset}px)`,
+          transition: swiping ? 'none' : reduced ? 'none' : 'transform 0.3s ease',
+        }}
+        onTransitionEnd={() => {
+          if (revealed) {
+            track('booking_swipe_cancel_revealed', { bookingId: booking.id })
+          }
+        }}
+      >
+        <BookingCard booking={booking} role={role} index={index} />
+      </div>
+
+      {/* A11y hint for mobile */}
+      {canSwipe && (
+        <span className="sr-only" aria-describedby={`swipe-hint-${booking.id}`}>
+          <span id={`swipe-hint-${booking.id}`}>
+            Свайпните влево для отмены
+          </span>
+        </span>
+      )}
+    </div>
+  )
+}

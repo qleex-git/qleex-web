@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { useScrollIntoViewOnFocus } from '@/hooks/useScrollIntoViewOnFocus'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -55,6 +56,10 @@ function AuthInner() {
   const [nameValue, setNameValue] = useState('')
   const [telegramSession, setTelegramSession] = useState('')
   const [telegramLoading, setTelegramLoading] = useState(false)
+
+  // iOS keyboard scroll
+  const cardRef = useRef<HTMLDivElement>(null)
+  useScrollIntoViewOnFocus(cardRef)
 
   // Phone state
   const [country, setCountry] = useState<PhoneCountry | null>(null)
@@ -346,7 +351,7 @@ function AuthInner() {
         <div className="w-full max-w-sm">
 
           {/* Карточка */}
-          <div className="rounded-3xl bg-card border shadow-xl p-7 space-y-5">
+          <div ref={cardRef} className="rounded-3xl bg-card border shadow-xl p-7 space-y-5">
 
             {/* Заголовок */}
             {step === 'identifier' ? (

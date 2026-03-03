@@ -2,9 +2,11 @@
 
 import { useMemo } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
-import { useBookings } from '@/hooks/useBookings'
+import { useBookings, useCancelBooking } from '@/hooks/useBookings'
 import { useAuthStore } from '@/stores/auth'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
+import { SwipeableBookingCard } from '@/components/shared/SwipeableBookingCard'
+import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
@@ -16,7 +18,8 @@ const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 export default function BookingsPage() {
   const hydrated = useAuthStore((s) => s.hydrated)
   const auth = useRequireAuth()
-  const { data: bookings, isLoading } = useBookings(auth)
+  const { data: bookings, isLoading, refetch } = useBookings(auth)
+  const cancelMutation = useCancelBooking()
 
   const upcoming = useMemo(
     () =>
@@ -46,6 +49,7 @@ export default function BookingsPage() {
   }
 
   return (
+    <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="bookings">
     <div className="mx-auto max-w-lg px-4 pt-4">
       <h1 data-testid="bookings-heading" className="text-xl font-bold mb-4">Мои записи</h1>
 
@@ -76,7 +80,14 @@ export default function BookingsPage() {
             </div>
           )}
           {upcoming.map((b, i) => (
-            <BookingCard key={b.id} booking={b} role="CLIENT" index={i} />
+            <SwipeableBookingCard
+              key={b.id}
+              booking={b}
+              role="CLIENT"
+              index={i}
+              onCancel={(id) => cancelMutation.mutate({ id })}
+              cancelPending={cancelMutation.isPending}
+            />
           ))}
         </TabsContent>
 
@@ -93,5 +104,6 @@ export default function BookingsPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </PullToRefreshWrapper>
   )
 }
