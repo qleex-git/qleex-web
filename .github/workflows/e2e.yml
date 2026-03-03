@@ -53,7 +53,7 @@ jobs:
       - name: Checkout backend
         uses: actions/checkout@v4
         with:
-          repository: risandkiss/Qlee
+          repository: risandkiss/Qleex
           token: ${{ secrets.BACKEND_TOKEN }}
           path: backend
 
