@@ -1,6 +1,5 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
 import { CalendarDays, Search, User } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
@@ -16,7 +15,6 @@ function isActive(pathname: string, href: string) {
 }
 
 export function BottomNav() {
-  const pathname = usePathname()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   return (

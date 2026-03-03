@@ -1,12 +1,14 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import React from 'react'
 import { HostContextProvider } from '../useHostContext'
 import { useCrossDomainLink } from '../useCrossDomainLink'
 
 function createWrapper(ctx: string) {
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(HostContextProvider, { value: ctx as never }, children)
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return React.createElement(HostContextProvider, { value: ctx as never }, children)
+  }
+  return Wrapper
 }
 
 afterEach(() => {

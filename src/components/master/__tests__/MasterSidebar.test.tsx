@@ -18,7 +18,6 @@ vi.mock('@/stores/auth', () => ({
 }))
 
 import { MasterSidebar } from '../MasterSidebar'
-import { useAuthStore } from '@/stores/auth'
 
 function renderWithCtx(ctx = 'dev') {
   mockPathname = ctx === 'dev' ? '/master/dashboard' : '/dashboard'

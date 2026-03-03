@@ -1,6 +1,5 @@
 'use client'
 
-import { useMemo } from 'react'
 import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
   User, LogOut, LayoutDashboard, X,
