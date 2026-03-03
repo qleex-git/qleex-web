@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: '/qlee',
-    name: 'Qlee — запись к мастеру',
-    short_name: 'Qlee',
+    id: '/qleex',
+    name: 'Qleex — запись к мастеру',
+    short_name: 'Qleex',
     description: 'Быстрая запись к бьюти-мастерам',
     lang: 'ru',
     dir: 'ltr',

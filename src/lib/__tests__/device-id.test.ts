@@ -8,7 +8,7 @@ describe('getDeviceId', () => {
     const id = getDeviceId()
     expect(id).toBeDefined()
     expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
-    expect(localStorage.getItem('qlee-device-id')).toBe(id)
+    expect(localStorage.getItem('qleex-device-id')).toBe(id)
   })
 
   it('returns the same id on subsequent calls', () => {
@@ -18,7 +18,7 @@ describe('getDeviceId', () => {
   })
 
   it('returns existing id from localStorage', () => {
-    localStorage.setItem('qlee-device-id', 'existing-device-id')
+    localStorage.setItem('qleex-device-id', 'existing-device-id')
     expect(getDeviceId()).toBe('existing-device-id')
   })
 })

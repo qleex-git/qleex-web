@@ -9,7 +9,7 @@ interface AuthResult {
 
 /**
  * Set auth tokens + user info in browser localStorage so that
- * Zustand persist store (`qlee-auth`) rehydrates correctly.
+ * Zustand persist store (`qleex-auth`) rehydrates correctly.
  */
 async function setAuthState(
   page: Page,
@@ -25,11 +25,11 @@ async function setAuthState(
       // Raw keys used by axios interceptor
       localStorage.setItem('access_token', at)
       localStorage.setItem('refresh_token', rt)
-      localStorage.setItem('qlee-device-id', 'e2e-test-device')
+      localStorage.setItem('qleex-device-id', 'e2e-test-device')
 
       // Zustand persist key — must match store's `name` option
       localStorage.setItem(
-        'qlee-auth',
+        'qleex-auth',
         JSON.stringify({
           state: { accessToken: at, refreshToken: rt, user: u },
           version: 0,

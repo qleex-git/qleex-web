@@ -21,8 +21,8 @@ function isIosSafari() {
   return /iP(hone|od|ad)/.test(ua) && /WebKit/.test(ua) && !/(CriOS|FxiOS|OPiOS|EdgiOS)/.test(ua)
 }
 
-const DISMISS_KEY = 'qlee-install-dismissed'
-const INSTALLED_KEY = 'qlee-installed'
+const DISMISS_KEY = 'qleex-install-dismissed'
+const INSTALLED_KEY = 'qleex-installed'
 
 function shouldShowIosHint() {
   if (typeof window === 'undefined') return false

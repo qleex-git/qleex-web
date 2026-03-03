@@ -16,7 +16,7 @@ export function InstallPromptBanner() {
           {showIosHint ? <Share size={20} className="text-primary" /> : <Download size={20} className="text-primary" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium">Установите Qlee</p>
+          <p className="text-sm font-medium">Установите Qleex</p>
           {showIosHint ? (
             <p className="text-xs text-muted-foreground truncate">
               Нажмите «Поделиться» → «На экран Домой»

@@ -28,7 +28,7 @@ describe('InstallPromptBanner', () => {
     hookReturn.canInstall = true
     render(<InstallPromptBanner />)
     expect(screen.getByTestId('install-prompt-banner')).toBeInTheDocument()
-    expect(screen.getByText('Установите Qlee')).toBeInTheDocument()
+    expect(screen.getByText('Установите Qleex')).toBeInTheDocument()
     expect(screen.getByText('Установить')).toBeInTheDocument()
   })
 

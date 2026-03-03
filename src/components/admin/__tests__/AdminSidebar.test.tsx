@@ -37,9 +37,9 @@ describe('AdminSidebar', () => {
     expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
   })
 
-  it('renders Qlee logo and badge', () => {
+  it('renders Qleex logo and badge', () => {
     render(<AdminSidebar variant="admin" />)
-    expect(screen.getByText('Qlee')).toBeInTheDocument()
+    expect(screen.getByText('Qleex')).toBeInTheDocument()
     expect(screen.getByText('Admin')).toBeInTheDocument()
   })
 

@@ -3,7 +3,7 @@ import { resetDatabase } from './fixtures/api'
 import { loginAsClient } from './fixtures/auth'
 
 const TEST_PHONE_DIGITS = '9990000003'
-const TEST_EMAIL = 'test+e2e@qlee.local'
+const TEST_EMAIL = 'test+e2e@qleex.local'
 const OTP_CODE = '123456'
 
 test.describe('Auth flow', () => {

@@ -36,7 +36,7 @@ test.describe('Error & edge cases', () => {
     await page.goto('/')
     await page.evaluate(() => {
       localStorage.setItem(
-        'qlee-auth',
+        'qleex-auth',
         JSON.stringify({
           state: {
             accessToken: 'invalid.garbage.token',

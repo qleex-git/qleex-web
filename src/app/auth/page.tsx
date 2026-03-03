@@ -366,7 +366,7 @@ function AuthInner() {
                     <ChevronLeft size={20} />
                   </button>
                   <p className="flex flex-1 items-center justify-center gap-2 text-2xl font-bold tracking-tight">
-                    <span className="text-primary">Qlee</span>
+                    <span className="text-primary">Qleex</span>
                     <span className="inline-flex items-center rounded-lg bg-primary px-2 py-0.5 text-lg font-bold leading-tight text-primary-foreground">
                       ID
                     </span>

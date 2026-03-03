@@ -129,7 +129,7 @@ test.describe('Mobile', () => {
 test.describe('Components', () => {
   test('booking card — pending', async ({ page }) => {
     const clientToken = (await authenticateByPhone(seed.clientPhone)).accessToken
-    const slots = await getSlots(seed.masterId, '2026-01-16', seed.serviceIds[0])
+    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0])
     test.skip(slots.length === 0, 'No available slots')
     const booking = await createBooking(
       clientToken,
@@ -147,7 +147,7 @@ test.describe('Components', () => {
 
   test('booking card — confirmed', async ({ page }) => {
     const clientToken = (await authenticateByPhone(seed.clientPhone)).accessToken
-    const slots = await getSlots(seed.masterId, '2026-01-16', seed.serviceIds[0])
+    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0])
     test.skip(slots.length === 0, 'No available slots')
     const booking = await createBooking(
       clientToken,

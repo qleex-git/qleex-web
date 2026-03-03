@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { activateWaitingSW } from '@/lib/sw-register'
 
-const DISMISS_KEY = 'qlee-update-dismissed'
+const DISMISS_KEY = 'qleex-update-dismissed'
 
 export function useUpdatePrompt() {
   const [updateAvailable, setUpdateAvailable] = useState(false)

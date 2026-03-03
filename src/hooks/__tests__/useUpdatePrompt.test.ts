@@ -57,11 +57,11 @@ describe('useUpdatePrompt', () => {
       result.current.dismiss()
     })
     expect(result.current.updateAvailable).toBe(false)
-    expect(sessionStorage.getItem('qlee-update-dismissed')).toBe('1')
+    expect(sessionStorage.getItem('qleex-update-dismissed')).toBe('1')
   })
 
   it('does not show when session-dismissed', () => {
-    sessionStorage.setItem('qlee-update-dismissed', '1')
+    sessionStorage.setItem('qleex-update-dismissed', '1')
     const { result } = renderHook(() => useUpdatePrompt())
 
     act(() => {

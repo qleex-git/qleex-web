@@ -14,7 +14,7 @@ const server = setupServer()
 beforeEach(() => {
   server.listen({ onUnhandledRequest: 'bypass' })
   localStorage.clear()
-  localStorage.setItem('qlee-device-id', 'test-device-id')
+  localStorage.setItem('qleex-device-id', 'test-device-id')
 })
 afterEach(() => { server.resetHandlers(); server.close() })
 
@@ -72,7 +72,7 @@ describe('authApi', () => {
   it('telegramIntent calls POST /auth/telegram/intent', async () => {
     server.use(
       http.post(`${API_BASE}/auth/telegram/intent`, () =>
-        ok({ sessionToken: 'sess-123', deepLink: 'https://t.me/QleeBot?start=login_sess-123', expiresInSeconds: 300 })
+        ok({ sessionToken: 'sess-123', deepLink: 'https://t.me/QleexBot?start=login_sess-123', expiresInSeconds: 300 })
       )
     )
     const res = await authApi.telegramIntent()

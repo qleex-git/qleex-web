@@ -27,10 +27,10 @@ describe('MasterSidebar', () => {
     expect(screen.getByText('Выйти')).toBeInTheDocument()
   })
 
-  it('renders "Qlee" logo text and "Мастер" label', () => {
+  it('renders "Qleex" logo text and "Мастер" label', () => {
     render(<MasterSidebar />)
 
-    expect(screen.getByText('Qlee')).toBeInTheDocument()
+    expect(screen.getByText('Qleex')).toBeInTheDocument()
     expect(screen.getByText('Мастер')).toBeInTheDocument()
   })
 })

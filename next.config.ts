@@ -21,7 +21,7 @@ const csp = [
     : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'", // Tailwind inline styles
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${apiOrigin} https://*.qlee.app https://*.sentry.io`,
+  `connect-src 'self' ${apiOrigin} https://*.qleex.app https://*.sentry.io`,
   "font-src 'self' data:",
   "frame-src 'none'", // YooKassa uses full-page redirect, not iframe
   "frame-ancestors 'none'", // clickjacking prevention

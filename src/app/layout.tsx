@@ -18,9 +18,9 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Qlee — запись к мастеру',
+  title: 'Qleex — запись к мастеру',
   description: 'Быстрая запись к бьюти-мастерам',
-  applicationName: 'Qlee',
+  applicationName: 'Qleex',
   icons: {
     icon: '/favicon.ico',
     apple: '/icons/apple-touch-icon.png',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Qlee',
+    title: 'Qleex',
   },
   formatDetection: { telephone: false },
 }

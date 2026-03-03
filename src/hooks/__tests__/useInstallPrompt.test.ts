@@ -41,7 +41,7 @@ describe('useInstallPrompt', () => {
   })
 
   it('hides when localStorage has installed flag', () => {
-    localStorage.setItem('qlee-installed', '1')
+    localStorage.setItem('qleex-installed', '1')
     const { result } = renderHook(() => useInstallPrompt())
     expect(result.current.canInstall).toBe(false)
   })
@@ -58,7 +58,7 @@ describe('useInstallPrompt', () => {
   })
 
   it('does not show after session dismiss', () => {
-    sessionStorage.setItem('qlee-install-dismissed', '1')
+    sessionStorage.setItem('qleex-install-dismissed', '1')
     const { result } = renderHook(() => useInstallPrompt())
 
     act(() => {
@@ -82,7 +82,7 @@ describe('useInstallPrompt', () => {
       window.dispatchEvent(new Event('appinstalled'))
     })
     expect(result.current.canInstall).toBe(false)
-    expect(localStorage.getItem('qlee-installed')).toBe('1')
+    expect(localStorage.getItem('qleex-installed')).toBe('1')
   })
 
   it('install() calls prompt and clears canInstall', async () => {
@@ -103,7 +103,7 @@ describe('useInstallPrompt', () => {
 
     expect(mockPrompt).toHaveBeenCalled()
     expect(result.current.canInstall).toBe(false)
-    expect(localStorage.getItem('qlee-installed')).toBe('1')
+    expect(localStorage.getItem('qleex-installed')).toBe('1')
   })
 
   it('dismiss() sets sessionStorage and hides for Android', () => {
@@ -119,7 +119,7 @@ describe('useInstallPrompt', () => {
       result.current.dismiss()
     })
     expect(result.current.canInstall).toBe(false)
-    expect(sessionStorage.getItem('qlee-install-dismissed')).toBe('1')
+    expect(sessionStorage.getItem('qleex-install-dismissed')).toBe('1')
   })
 
   it('detects iOS Safari and shows hint', () => {
@@ -149,6 +149,6 @@ describe('useInstallPrompt', () => {
       result.current.dismiss()
     })
     expect(result.current.showIosHint).toBe(false)
-    expect(localStorage.getItem('qlee-install-dismissed')).toBe('1')
+    expect(localStorage.getItem('qleex-install-dismissed')).toBe('1')
   })
 })

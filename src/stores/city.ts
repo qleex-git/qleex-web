@@ -64,6 +64,6 @@ export const useCityStore = create<CityState>()(
       selectedCity: CITIES.find((c) => c.id === 'ekaterinburg')!,
       setCity: (city) => set({ selectedCity: city }),
     }),
-    { name: 'qlee-city' }
+    { name: 'qleex-city' }
   )
 )

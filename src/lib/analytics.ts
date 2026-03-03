@@ -13,7 +13,7 @@ interface TrackEvent {
 
 const FLUSH_INTERVAL = 5000
 const FLUSH_SIZE = 10
-const SESSION_KEY = 'qlee_session_id'
+const SESSION_KEY = 'qleex_session_id'
 
 const queue: TrackEvent[] = []
 let timer: ReturnType<typeof setInterval> | null = null
@@ -47,7 +47,7 @@ function getPlatform(): string {
 
 function getAccessToken(): string | null {
   try {
-    const raw = localStorage.getItem('qlee-auth')
+    const raw = localStorage.getItem('qleex-auth')
     if (!raw) return null
     const parsed = JSON.parse(raw)
     return parsed?.state?.accessToken ?? null

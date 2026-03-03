@@ -37,9 +37,9 @@ const authenticatedUser = {
 }
 
 describe('TopBar', () => {
-  it('renders Qlee logo', () => {
+  it('renders Qleex logo', () => {
     render(<TopBar />)
-    expect(screen.getByText('Qlee')).toBeInTheDocument()
+    expect(screen.getByText('Qleex')).toBeInTheDocument()
   })
 
   it('renders city name', () => {

@@ -55,7 +55,7 @@ describe('analytics', () => {
   })
 
   it('track() uses /app/events when authenticated', () => {
-    localStorage.setItem('qlee-auth', JSON.stringify({
+    localStorage.setItem('qleex-auth', JSON.stringify({
       state: { accessToken: 'my-token' },
     }))
 

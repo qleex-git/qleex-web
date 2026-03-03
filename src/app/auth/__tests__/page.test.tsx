@@ -42,10 +42,10 @@ beforeEach(() => {
 })
 
 describe('AuthPage', () => {
-  it('renders Qlee ID title', async () => {
+  it('renders Qleex ID title', async () => {
     render(<AuthPage />)
     await waitFor(() => {
-      expect(screen.getByText('Qlee')).toBeInTheDocument()
+      expect(screen.getByText('Qleex')).toBeInTheDocument()
       expect(screen.getByText('ID')).toBeInTheDocument()
     })
   })
@@ -204,7 +204,7 @@ describe('AuthPage', () => {
 
   it('Telegram button → calls telegramIntent and shows OTP form', async () => {
     mockTelegramIntent.mockResolvedValue({
-      data: { success: true, data: { sessionToken: 'sess-123', deepLink: 'https://t.me/QleeBot?start=login_sess-123', expiresInSeconds: 300 } },
+      data: { success: true, data: { sessionToken: 'sess-123', deepLink: 'https://t.me/QleexBot?start=login_sess-123', expiresInSeconds: 300 } },
     } as never)
 
     const windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
@@ -226,7 +226,7 @@ describe('AuthPage', () => {
     })
 
     // Should open deep link
-    expect(windowOpenSpy).toHaveBeenCalledWith('https://t.me/QleeBot?start=login_sess-123', '_blank')
+    expect(windowOpenSpy).toHaveBeenCalledWith('https://t.me/QleexBot?start=login_sess-123', '_blank')
 
     // Should show telegram OTP form
     await waitFor(() => {

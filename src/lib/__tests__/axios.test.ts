@@ -52,7 +52,7 @@ describe('axios instance', () => {
   it('retries with new token on 401 + successful refresh', async () => {
     localStorage.setItem('access_token', 'old-token')
     localStorage.setItem('refresh_token', 'my-refresh')
-    localStorage.setItem('qlee-device-id', 'dev-123')
+    localStorage.setItem('qleex-device-id', 'dev-123')
     let callCount = 0
 
     server.use(
@@ -82,7 +82,7 @@ describe('axios instance', () => {
   it('sends deviceId in refresh request body', async () => {
     localStorage.setItem('access_token', 'expired')
     localStorage.setItem('refresh_token', 'my-refresh')
-    localStorage.setItem('qlee-device-id', 'dev-456')
+    localStorage.setItem('qleex-device-id', 'dev-456')
     let refreshBody: Record<string, unknown> = {}
 
     server.use(
