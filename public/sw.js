@@ -1,7 +1,7 @@
-// Qlee Service Worker v1
-const STATIC_CACHE = 'qlee-static-v1'
-const IMAGES_CACHE = 'qlee-images-v1'
-const PAGES_CACHE = 'qlee-pages-v1'
+// Qleex Service Worker v1
+const STATIC_CACHE = 'qleex-static-v1'
+const IMAGES_CACHE = 'qleex-images-v1'
+const PAGES_CACHE = 'qleex-pages-v1'
 const ALL_CACHES = [STATIC_CACHE, IMAGES_CACHE, PAGES_CACHE]
 const OFFLINE_URL = '/~offline'
 const IMAGES_CACHE_LIMIT = 80
