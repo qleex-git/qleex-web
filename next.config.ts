@@ -17,14 +17,15 @@ const csp = [
   "default-src 'self'",
   // unsafe-eval only in dev (Next.js HMR); removed in prod
   isDev
-    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-inline'",
+    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org"
+    : "script-src 'self' 'unsafe-inline' https://telegram.org",
   "style-src 'self' 'unsafe-inline'", // Tailwind inline styles
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${apiOrigin} https://*.qleex.app https://*.sentry.io`,
+  `connect-src 'self' ${apiOrigin} https://*.qleex.app https://*.qleex.com https://*.ngrok-free.app https://*.sentry.io`,
   "font-src 'self' data:",
   "frame-src 'none'", // YooKassa uses full-page redirect, not iframe
-  "frame-ancestors 'none'", // clickjacking prevention
+  // Allow Telegram to embed as Mini App (WebView/iframe)
+  "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
   "form-action 'self'", // prevent form action hijacking
   "worker-src 'self'", // service worker
   "object-src 'none'", // disable Flash/plugins
@@ -35,6 +36,14 @@ const csp = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "http://localhost:8080/api/:path*",
+      },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -75,7 +84,8 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // Relaxed COOP for Telegram Mini App WebView compatibility
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         ],
       },
     ];
