@@ -1,0 +1,447 @@
+/**
+ * SD-0: routes.ts — Single source of truth for subdomain routing.
+ *
+ * Subdomains: qleex.com (client), master.qleex.com (master), admin.qleex.com (admin).
+ *
+ * NOTE: support is a separate product/domain (support.qleex.com),
+ * NOT a subset of admin.qleex.com.
+ * SD-0 does NOT include any /support/* routing rules.
+ * Support host policy will be added when support.qleex.com is ready.
+ */
+
+// ─── Types ───────────────────────────────────────────────────────────
+
+export type HostContext = 'client' | 'master' | 'admin' | 'support' | 'dev'
+
+export const FUTURE_HOSTS = {
+  support: { hostname: 'support.qleex.com' },
+} as const
+
+export type MatchType = 'prefix' | 'exact'
+
+export type Decision =
+  | { kind: 'next'; headers?: Record<string, string> }
+  | { kind: 'redirect'; status: 301 | 302 | 307 | 308; location: string }
+  | { kind: 'rewrite'; destination: string; headers?: Record<string, string> }
+
+export interface DecisionDebug {
+  decision: Decision
+  ruleId: string
+  ctx: HostContext
+}
+
+export interface DenyRule {
+  match: { type: MatchType; value: string }
+  target: Exclude<HostContext, 'dev' | 'support'>
+  stripPrefix?: string
+}
+
+export interface AllowRule {
+  type: 'exact' | 'prefix'
+  value: string
+}
+
+export interface CanonicalRule {
+  internalPrefix: string
+  status: 301
+}
+
+export type RewriteMap = Record<string, string>
+
+export type FallbackAction =
+  | { type: 'allow' }
+  | { type: 'redirect'; path: string }
+
+export interface HostPolicy {
+  hostnames: string[]
+  context: Exclude<HostContext, 'dev' | 'support'>
+  allow: AllowRule[]
+  rewrites: RewriteMap
+  denyRules: DenyRule[]
+  rootRedirect: string | null
+  canonical: CanonicalRule | null
+  fallback: FallbackAction
+}
+
+export interface DecideInput {
+  hostHeader: string
+  pathname: string
+  search: string
+}
+
+export interface ReturnToPolicy {
+  paramName: string
+  maxLength: number
+  allowedPrefixes: Record<Exclude<HostContext, 'dev' | 'support'>, string[]>
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+
+/** Strip port from host header: 'master.qleex.com:443' → 'master.qleex.com' */
+export function stripPort(host: string): string {
+  return host.split(':')[0].toLowerCase()
+}
+
+/** Prefix-safe match: '/master' matches '/master' and '/master/x', but NOT '/masters' */
+export function matchesPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(prefix + '/')
+}
+
+// ─── Passthrough ─────────────────────────────────────────────────────
+
+export const PASSTHROUGH_PREFIXES = [
+  '/_next/',
+  '/api/',
+  '/icons/',
+  '/manifest',
+  '/sitemap',
+  '/monitoring',
+  '/assets/',
+  '/fonts/',
+] as const
+
+export const PASSTHROUGH_EXACT = [
+  '/sw.js',
+  '/favicon.ico',
+  '/robots.txt',
+  '/healthz',
+  '/~offline',
+  '/apple-app-site-association',
+] as const
+
+export const PASSTHROUGH_SPECIAL = [
+  '/__nextjs',
+  '/.well-known/',
+  '/opengraph-image',
+  '/twitter-image',
+  '/icon',
+  '/apple-icon',
+] as const
+
+export function isPassthroughPath(pathname: string): boolean {
+  for (const prefix of PASSTHROUGH_PREFIXES) {
+    if (pathname.startsWith(prefix)) return true
+  }
+  for (const exact of PASSTHROUGH_EXACT) {
+    if (pathname === exact) return true
+  }
+  for (const special of PASSTHROUGH_SPECIAL) {
+    if (pathname.startsWith(special)) return true
+  }
+  return false
+}
+
+// ─── Host Policies ───────────────────────────────────────────────────
+
+const CLIENT_POLICY: HostPolicy = {
+  hostnames: ['qleex.com'],
+  context: 'client',
+  allow: [
+    { type: 'exact', value: '/' },
+    { type: 'exact', value: '/auth' },
+    { type: 'prefix', value: '/masters' },
+    { type: 'exact', value: '/bookings' },
+    { type: 'exact', value: '/profile' },
+    { type: 'prefix', value: '/salons' },
+  ],
+  rewrites: {},
+  denyRules: [
+    { match: { type: 'prefix', value: '/admin' }, target: 'admin', stripPrefix: '/admin' },
+    { match: { type: 'prefix', value: '/master' }, target: 'master', stripPrefix: '/master' },
+    { match: { type: 'exact', value: '/dashboard' }, target: 'master' },
+    { match: { type: 'exact', value: '/services' }, target: 'master' },
+    { match: { type: 'exact', value: '/schedule' }, target: 'master' },
+    { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
+    { match: { type: 'exact', value: '/subscription' }, target: 'master' },
+    { match: { type: 'exact', value: '/salon' }, target: 'master' },
+  ],
+  rootRedirect: null,
+  canonical: null,
+  fallback: { type: 'allow' },
+}
+
+const MASTER_POLICY: HostPolicy = {
+  hostnames: ['master.qleex.com'],
+  context: 'master',
+  allow: [{ type: 'exact', value: '/auth' }],
+  rewrites: {
+    '/dashboard': '/master/dashboard',
+    '/services': '/master/services',
+    '/schedule': '/master/schedule',
+    '/bookings': '/master/bookings',
+    '/portfolio': '/master/portfolio',
+    '/profile': '/master/profile',
+    '/subscription': '/master/subscription',
+    '/salon': '/master/salon',
+  },
+  denyRules: [
+    { match: { type: 'prefix', value: '/masters' }, target: 'client' },
+    { match: { type: 'prefix', value: '/salons' }, target: 'client' },
+    { match: { type: 'prefix', value: '/admin' }, target: 'admin', stripPrefix: '/admin' },
+  ],
+  rootRedirect: '/dashboard',
+  canonical: { internalPrefix: '/master', status: 301 },
+  fallback: { type: 'redirect', path: '/dashboard' },
+}
+
+const ADMIN_POLICY: HostPolicy = {
+  hostnames: ['admin.qleex.com'],
+  context: 'admin',
+  allow: [{ type: 'exact', value: '/auth' }],
+  rewrites: {
+    '/dashboard': '/admin/dashboard',
+  },
+  denyRules: [
+    { match: { type: 'prefix', value: '/master' }, target: 'master', stripPrefix: '/master' },
+    { match: { type: 'prefix', value: '/masters' }, target: 'client' },
+    { match: { type: 'prefix', value: '/salons' }, target: 'client' },
+    { match: { type: 'exact', value: '/bookings' }, target: 'client' },
+    { match: { type: 'exact', value: '/profile' }, target: 'client' },
+    { match: { type: 'exact', value: '/services' }, target: 'master' },
+    { match: { type: 'exact', value: '/schedule' }, target: 'master' },
+    { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
+    { match: { type: 'exact', value: '/subscription' }, target: 'master' },
+    { match: { type: 'exact', value: '/salon' }, target: 'master' },
+  ],
+  rootRedirect: '/dashboard',
+  canonical: { internalPrefix: '/admin', status: 301 },
+  fallback: { type: 'redirect', path: '/dashboard' },
+}
+
+export const HOST_POLICIES: HostPolicy[] = [CLIENT_POLICY, MASTER_POLICY, ADMIN_POLICY]
+
+// ─── Policy lookup ───────────────────────────────────────────────────
+
+const HOSTNAME_TO_POLICY = new Map<string, HostPolicy>()
+for (const policy of HOST_POLICIES) {
+  for (const hostname of policy.hostnames) {
+    HOSTNAME_TO_POLICY.set(hostname, policy)
+  }
+}
+
+export function resolveHostContext(hostHeader: string): HostContext {
+  const hostname = stripPort(hostHeader)
+  const policy = HOSTNAME_TO_POLICY.get(hostname)
+  return policy ? policy.context : 'dev'
+}
+
+export function getPolicy(ctx: Exclude<HostContext, 'dev' | 'support'>): HostPolicy {
+  switch (ctx) {
+    case 'client': return CLIENT_POLICY
+    case 'master': return MASTER_POLICY
+    case 'admin': return ADMIN_POLICY
+  }
+}
+
+function getClientHost(): string {
+  return CLIENT_POLICY.hostnames[0]
+}
+
+export function getHostOrigin(ctx: Exclude<HostContext, 'dev' | 'support'>): string {
+  const policy = getPolicy(ctx)
+  return `https://${policy.hostnames[0]}`
+}
+
+// ─── Internal matchers ───────────────────────────────────────────────
+
+export function findRewrite(rewrites: RewriteMap, pathname: string): string | null {
+  const dest = rewrites[pathname]
+  return dest ?? null
+}
+
+export function matchDenyRule(rules: DenyRule[], pathname: string): DenyRule | null {
+  for (const rule of rules) {
+    if (rule.match.type === 'exact' && pathname === rule.match.value) return rule
+    if (rule.match.type === 'prefix' && matchesPrefix(pathname, rule.match.value)) return rule
+  }
+  return null
+}
+
+export function buildCanonicalPath(
+  canonical: CanonicalRule | null,
+  pathname: string,
+  rewrites: RewriteMap,
+): string | null {
+  if (!canonical) return null
+  if (!matchesPrefix(pathname, canonical.internalPrefix)) return null
+  const shortPath = pathname.slice(canonical.internalPrefix.length) || '/'
+  if (shortPath in rewrites) return shortPath
+  return null
+}
+
+export function buildDenyRedirectUrl(rule: DenyRule, pathname: string, search: string): string {
+  const origin = getHostOrigin(rule.target)
+  let targetPath = pathname
+  if (rule.stripPrefix && matchesPrefix(pathname, rule.stripPrefix)) {
+    targetPath = pathname.slice(rule.stripPrefix.length) || '/'
+  }
+  return `${origin}${targetPath}${search}`
+}
+
+// ─── ReturnTo ────────────────────────────────────────────────────────
+
+export const RETURN_TO_POLICY: ReturnToPolicy = {
+  paramName: 'returnTo',
+  maxLength: 256,
+  allowedPrefixes: {
+    client: ['/masters', '/bookings', '/profile', '/salons'],
+    master: ['/dashboard', '/services', '/schedule', '/bookings',
+             '/portfolio', '/profile', '/subscription', '/salon'],
+    admin: ['/dashboard'],
+  },
+}
+
+export function sanitizeReturnTo(
+  value: string | null | undefined,
+  fallback: string,
+  hostContext?: Exclude<HostContext, 'dev' | 'support'>,
+): string {
+  if (value == null) return fallback
+
+  // Strip control characters and trim
+  const cleaned = value.replace(/[\n\r\t]/g, '').trim()
+
+  if (cleaned.length > RETURN_TO_POLICY.maxLength) return fallback
+  if (cleaned.includes('..')) return fallback
+  if (cleaned.startsWith('//')) return fallback
+  if (/^(https?:|javascript:|data:)/i.test(cleaned)) return fallback
+  if (!cleaned.startsWith('/')) return fallback
+
+  // Normalize double slashes in path
+  const normalized = cleaned.replace(/\/\//g, '/')
+
+  if (hostContext) {
+    const allowed = RETURN_TO_POLICY.allowedPrefixes[hostContext]
+    const isAllowed = allowed.some(prefix => matchesPrefix(normalized, prefix) || normalized === prefix)
+    if (!isAllowed) return fallback
+  }
+
+  return normalized
+}
+
+// ─── decide / decideDebug ────────────────────────────────────────────
+
+export function decideDebug(input: DecideInput): DecisionDebug {
+  const host = stripPort(input.hostHeader)
+
+  // Rule 1: passthrough-path (no ctx needed)
+  if (isPassthroughPath(input.pathname)) {
+    return { decision: { kind: 'next' }, ruleId: 'passthrough-path', ctx: 'dev' }
+  }
+
+  // Rule 2: www-redirect (before host resolution)
+  const clientHost = getClientHost()
+  if (host === `www.${clientHost}`) {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 308,
+        location: `https://${clientHost}${input.pathname}${input.search}`,
+      },
+      ruleId: 'www-redirect',
+      ctx: 'client',
+    }
+  }
+
+  // Resolve host context
+  const ctx = resolveHostContext(input.hostHeader)
+
+  // Rule 3: dev-passthrough
+  if (ctx === 'dev' || ctx === 'support') {
+    return { decision: { kind: 'next' }, ruleId: 'dev-passthrough', ctx }
+  }
+
+  // Rules 4-9: policy-based
+  const policy = getPolicy(ctx)
+
+  // Rule 4: trailing-slash
+  if (input.pathname.length > 1 && input.pathname.endsWith('/')) {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 308,
+        location: `${input.pathname.slice(0, -1)}${input.search}`,
+      },
+      ruleId: 'trailing-slash',
+      ctx,
+    }
+  }
+
+  // Rule 5: root-redirect
+  if (input.pathname === '/' && policy.rootRedirect) {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 302,
+        location: `${policy.rootRedirect}${input.search}`,
+      },
+      ruleId: 'root-redirect',
+      ctx,
+    }
+  }
+
+  // Rule 6: rewrite
+  const rewriteTo = findRewrite(policy.rewrites, input.pathname)
+  if (rewriteTo) {
+    return {
+      decision: {
+        kind: 'rewrite',
+        destination: `${rewriteTo}${input.search}`,
+        headers: { 'x-host-context': ctx },
+      },
+      ruleId: 'rewrite',
+      ctx,
+    }
+  }
+
+  // Rule 7: canonical
+  const canonicalPath = buildCanonicalPath(policy.canonical, input.pathname, policy.rewrites)
+  if (canonicalPath) {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 301,
+        location: `${canonicalPath}${input.search}`,
+      },
+      ruleId: 'canonical',
+      ctx,
+    }
+  }
+
+  // Rule 8: deny
+  const denyRule = matchDenyRule(policy.denyRules, input.pathname)
+  if (denyRule) {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 302,
+        location: buildDenyRedirectUrl(denyRule, input.pathname, input.search),
+      },
+      ruleId: 'deny',
+      ctx,
+    }
+  }
+
+  // Rule 9: fallback
+  if (policy.fallback.type === 'redirect') {
+    return {
+      decision: {
+        kind: 'redirect',
+        status: 302,
+        location: `${policy.fallback.path}${input.search}`,
+      },
+      ruleId: 'fallback',
+      ctx,
+    }
+  }
+
+  return {
+    decision: { kind: 'next', headers: { 'x-host-context': ctx } },
+    ruleId: 'fallback',
+    ctx,
+  }
+}
+
+export function decide(input: DecideInput): Decision {
+  return decideDebug(input).decision
+}
