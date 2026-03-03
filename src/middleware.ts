@@ -1,5 +1,85 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { decideDebug, type Decision } from '@/lib/routes'
+import { decideDebug, type Decision, type HostContext } from '@/lib/routes'
+
+// ─── Security headers ───────────────────────────────────────────────
+
+const cspCache = new Map<HostContext, string>()
+
+function buildCsp(ctx: HostContext): string {
+  const cached = cspCache.get(ctx)
+  if (cached) return cached
+
+  const isDev = process.env.NODE_ENV === 'development'
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
+  const apiOrigin = apiUrl.replace(/\/api.*$/, '')
+
+  const scriptSrc = isDev
+    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org"
+    : "script-src 'self' 'unsafe-inline' https://telegram.org"
+
+  const frameAncestors = ctx === 'client' || ctx === 'dev'
+    ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+    : "frame-ancestors 'none'"
+
+  const directives = [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    `connect-src 'self' ${apiOrigin} https://*.qleex.app https://*.qleex.com https://*.sentry.io`,
+    "font-src 'self' data:",
+    "frame-src 'none'",
+    frameAncestors,
+    "form-action 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    ...(isDev ? [] : ['upgrade-insecure-requests']),
+  ]
+
+  const result = directives.join('; ')
+  cspCache.set(ctx, result)
+  return result
+}
+
+function setSecurityHeaders(res: NextResponse, ctx: HostContext): void {
+  const isDev = process.env.NODE_ENV === 'development'
+
+  res.headers.set('Content-Security-Policy', buildCsp(ctx))
+  res.headers.set('X-Content-Type-Options', 'nosniff')
+  res.headers.set('X-DNS-Prefetch-Control', 'off')
+
+  if (!isDev) {
+    res.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload')
+  }
+
+  switch (ctx) {
+    case 'client':
+    case 'dev':
+      res.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+      res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      break
+
+    case 'master':
+    case 'support':
+      res.headers.set('X-Frame-Options', 'DENY')
+      res.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+      res.headers.set('Cross-Origin-Resource-Policy', 'same-site')
+      res.headers.set('Referrer-Policy', 'strict-origin')
+      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      break
+
+    case 'admin':
+      res.headers.set('X-Frame-Options', 'DENY')
+      res.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+      res.headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
+      res.headers.set('Cross-Origin-Resource-Policy', 'same-site')
+      res.headers.set('Referrer-Policy', 'no-referrer')
+      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      break
+  }
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
@@ -62,6 +142,9 @@ export function middleware(request: NextRequest) {
   if (ctx === 'master' || ctx === 'admin') {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet')
   }
+
+  // Security headers + CSP per host
+  setSecurityHeaders(res, ctx)
 
   if (process.env.NODE_ENV !== 'production') {
     res.headers.set('x-route-rule', ruleId)

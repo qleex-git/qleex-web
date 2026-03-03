@@ -228,3 +228,67 @@ describe('X-Robots-Tag', () => {
     expect(res.headers.get('X-Robots-Tag')).toBeNull()
   })
 })
+
+// ─── Security headers ──────────────────────────────────────────────
+
+describe('Security headers', () => {
+  // CSP per host
+  it('client: CSP frame-ancestors includes telegram', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy')!
+    expect(csp).toContain("frame-ancestors 'self' https://web.telegram.org")
+  })
+
+  it('master: CSP frame-ancestors none', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy')!
+    expect(csp).toContain("frame-ancestors 'none'")
+  })
+
+  it('admin: CSP frame-ancestors none', () => {
+    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy')!
+    expect(csp).toContain("frame-ancestors 'none'")
+  })
+
+  // COOP
+  it('client: COOP same-origin-allow-popups', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups')
+  })
+
+  it('master: COOP same-origin', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
+  })
+
+  // X-Frame-Options
+  it('master: X-Frame-Options DENY', () => {
+    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY')
+  })
+
+  it('client: no X-Frame-Options (CSP frame-ancestors handles it)', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('X-Frame-Options')).toBeNull()
+  })
+
+  // COEP + CORP (admin)
+  it('admin: COEP require-corp + CORP same-site', () => {
+    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+    expect(res.headers.get('Cross-Origin-Embedder-Policy')).toBe('require-corp')
+    expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('same-site')
+  })
+
+  // Referrer-Policy
+  it('admin: Referrer-Policy no-referrer', () => {
+    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer')
+  })
+
+  // Common
+  it('all hosts: X-Content-Type-Options nosniff', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+})
