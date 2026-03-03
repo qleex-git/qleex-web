@@ -1,0 +1,353 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import {
+  joinOrigin,
+  toClient,
+  toMaster,
+  toAdmin,
+  getClientOrigin,
+  getMasterOrigin,
+  getAdminOrigin,
+  getClientHost,
+  getMasterHost,
+  getAdminHost,
+  getOriginForContext,
+  resolveHostContextFromEnv,
+  getHostContext,
+  getCurrentHostContext,
+  isMasterHost,
+  getLinkKind,
+  getAuthUrl,
+  buildCrossDomainHref,
+  isSupportHost,
+} from '../urls'
+
+// Global cleanup: env stubs leak across describes without this
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+// ─── joinOrigin ──────────────────────────────────────────────────────
+
+describe('joinOrigin', () => {
+  it('normal: origin + /path', () => {
+    expect(joinOrigin('https://qleex.com', '/masters')).toBe('https://qleex.com/masters')
+  })
+
+  it('trailing slash origin stripped', () => {
+    expect(joinOrigin('https://qleex.com/', '/masters')).toBe('https://qleex.com/masters')
+  })
+
+  it('no leading slash path → adds /', () => {
+    expect(joinOrigin('https://qleex.com', 'masters')).toBe('https://qleex.com/masters')
+  })
+
+  it('preserves query string', () => {
+    expect(joinOrigin('https://qleex.com', '/masters?city=ekb')).toBe('https://qleex.com/masters?city=ekb')
+  })
+
+  it('preserves hash', () => {
+    expect(joinOrigin('https://qleex.com', '/masters#reviews')).toBe('https://qleex.com/masters#reviews')
+  })
+
+  it('empty path → origin/', () => {
+    expect(joinOrigin('https://qleex.com', '')).toBe('https://qleex.com/')
+  })
+
+  it('query-only path → origin/?x=1', () => {
+    expect(joinOrigin('https://qleex.com', '?x=1')).toBe('https://qleex.com/?x=1')
+  })
+
+  it('hash-only path → origin/#section', () => {
+    expect(joinOrigin('https://qleex.com', '#section')).toBe('https://qleex.com/#section')
+  })
+
+  it('throws on absolute URL path', () => {
+    expect(() => joinOrigin('https://qleex.com', 'https://evil.com')).toThrow()
+  })
+
+  it('throws on protocol-relative path', () => {
+    expect(() => joinOrigin('https://qleex.com', '//evil.com')).toThrow()
+  })
+
+  it('throws on CRLF in path (\\r)', () => {
+    expect(() => joinOrigin('https://qleex.com', '/path\r')).toThrow()
+  })
+
+  it('throws on CRLF in path (\\n)', () => {
+    expect(() => joinOrigin('https://qleex.com', '/path\n')).toThrow()
+  })
+})
+
+// ─── URL builders — dev defaults ─────────────────────────────────────
+
+describe('URL builders — dev defaults', () => {
+  it('toClient', () => {
+    expect(toClient('/masters')).toBe('http://localhost:3000/masters')
+  })
+
+  it('toMaster', () => {
+    expect(toMaster('/dashboard')).toBe('http://localhost:3000/dashboard')
+  })
+
+  it('toAdmin', () => {
+    expect(toAdmin('/dashboard')).toBe('http://localhost:3000/dashboard')
+  })
+
+  it('getClientOrigin', () => {
+    expect(getClientOrigin()).toBe('http://localhost:3000')
+  })
+
+  it('getMasterOrigin', () => {
+    expect(getMasterOrigin()).toBe('http://localhost:3000')
+  })
+
+  it('getAdminOrigin', () => {
+    expect(getAdminOrigin()).toBe('http://localhost:3000')
+  })
+})
+
+// ─── URL builders — with env vars ────────────────────────────────────
+
+describe('URL builders — with env vars', () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('NEXT_PUBLIC_MASTER_URL → toMaster uses it', () => {
+    vi.stubEnv('NEXT_PUBLIC_MASTER_URL', 'https://master.qleex.com')
+    expect(toMaster('/dashboard')).toBe('https://master.qleex.com/dashboard')
+  })
+
+  it('NEXT_PUBLIC_CLIENT_URL → getClientOrigin uses it', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_URL', 'https://qleex.com')
+    expect(getClientOrigin()).toBe('https://qleex.com')
+  })
+
+  it('NEXT_PUBLIC_ADMIN_URL with trailing slash → stripped', () => {
+    vi.stubEnv('NEXT_PUBLIC_ADMIN_URL', 'https://admin.qleex.com/')
+    expect(toAdmin('/dashboard')).toBe('https://admin.qleex.com/dashboard')
+  })
+})
+
+// ─── resolveHostContextFromEnv ───────────────────────────────────────
+
+describe('resolveHostContextFromEnv', () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('localhost → client (all defaults are localhost, client matched first)', () => {
+    expect(resolveHostContextFromEnv('localhost')).toBe('client')
+  })
+
+  it('localhost:3000 → client (port stripped, same as above)', () => {
+    expect(resolveHostContextFromEnv('localhost:3000')).toBe('client')
+  })
+
+  it('master host matches', () => {
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    expect(resolveHostContextFromEnv('master.qleex.com')).toBe('master')
+  })
+
+  it('master host with port → matches (port stripped)', () => {
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    expect(resolveHostContextFromEnv('master.qleex.com:443')).toBe('master')
+  })
+
+  it('only master set → other hosts are dev', () => {
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    expect(resolveHostContextFromEnv('qleex.com')).toBe('dev')
+  })
+
+  it('all hosts set → client', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_HOST', 'qleex.com')
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    vi.stubEnv('NEXT_PUBLIC_ADMIN_HOST', 'admin.qleex.com')
+    expect(resolveHostContextFromEnv('qleex.com')).toBe('client')
+  })
+
+  it('all hosts set → admin', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_HOST', 'qleex.com')
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    vi.stubEnv('NEXT_PUBLIC_ADMIN_HOST', 'admin.qleex.com')
+    expect(resolveHostContextFromEnv('admin.qleex.com')).toBe('admin')
+  })
+
+  it('unknown host → dev', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_HOST', 'qleex.com')
+    expect(resolveHostContextFromEnv('unknown.host')).toBe('dev')
+  })
+
+  it('www.qleex.com → client (www stripped)', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_HOST', 'qleex.com')
+    expect(resolveHostContextFromEnv('www.qleex.com')).toBe('client')
+  })
+
+  it('www.master.qleex.com → master (www stripped)', () => {
+    vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
+    expect(resolveHostContextFromEnv('www.master.qleex.com')).toBe('master')
+  })
+})
+
+// ─── getHostContext SSR ──────────────────────────────────────────────
+
+describe('getHostContext SSR', () => {
+  it('valid header: master', () => {
+    const headers = new Headers({ 'x-host-context': 'master', host: 'whatever' })
+    expect(getHostContext(headers)).toBe('master')
+  })
+
+  it('valid header: client', () => {
+    const headers = new Headers({ 'x-host-context': 'client' })
+    expect(getHostContext(headers)).toBe('client')
+  })
+
+  it('invalid header → fallback to resolveHostContext(host)', () => {
+    const headers = new Headers({ 'x-host-context': 'nonsense', host: 'master.qleex.com' })
+    expect(getHostContext(headers)).toBe('master')
+  })
+
+  it('no header + known host → resolveHostContext fallback', () => {
+    const headers = new Headers({ host: 'qleex.com' })
+    expect(getHostContext(headers)).toBe('client')
+  })
+
+  it('no header + no host → dev', () => {
+    const headers = new Headers()
+    expect(getHostContext(headers)).toBe('dev')
+  })
+})
+
+// ─── getLinkKind ─────────────────────────────────────────────────────
+
+describe('getLinkKind', () => {
+  it('/masters → internal', () => {
+    expect(getLinkKind('/masters')).toBe('internal')
+  })
+
+  it('/dashboard?tab=x → internal', () => {
+    expect(getLinkKind('/dashboard?tab=x')).toBe('internal')
+  })
+
+  it('#section → internal', () => {
+    expect(getLinkKind('#section')).toBe('internal')
+  })
+
+  it('https://master.qleex.com/dashboard → external', () => {
+    expect(getLinkKind('https://master.qleex.com/dashboard')).toBe('external')
+  })
+
+  it('//evil.com → external', () => {
+    expect(getLinkKind('//evil.com')).toBe('external')
+  })
+
+  it('javascript:alert(1) → external', () => {
+    expect(getLinkKind('javascript:alert(1)')).toBe('external')
+  })
+
+  it('mailto:user@qleex.com → external', () => {
+    expect(getLinkKind('mailto:user@qleex.com')).toBe('external')
+  })
+
+  it('tel:+79001234567 → external', () => {
+    expect(getLinkKind('tel:+79001234567')).toBe('external')
+  })
+})
+
+// ─── getAuthUrl ──────────────────────────────────────────────────────
+
+describe('getAuthUrl', () => {
+  it('no returnTo → /auth without query', () => {
+    const url = getAuthUrl('master')
+    expect(url).toContain('/auth')
+    expect(url).not.toContain('returnTo')
+  })
+
+  it('valid returnTo → encoded in query', () => {
+    const url = getAuthUrl('master', '/dashboard')
+    expect(url).toContain('returnTo=%2Fdashboard')
+  })
+
+  it('client + allowlisted returnTo → present', () => {
+    const url = getAuthUrl('client', '/masters/123')
+    expect(url).toContain('returnTo=%2Fmasters%2F123')
+  })
+
+  it('client + denied returnTo → no param', () => {
+    const url = getAuthUrl('client', '/admin/users')
+    expect(url).toContain('/auth')
+    expect(url).not.toContain('returnTo')
+  })
+
+  it('admin + valid returnTo', () => {
+    const url = getAuthUrl('admin', '/dashboard')
+    expect(url).toContain('/auth')
+    expect(url).toContain('returnTo=%2Fdashboard')
+  })
+})
+
+// ─── buildCrossDomainHref ────────────────────────────────────────────
+
+describe('buildCrossDomainHref', () => {
+  it('regular path → joinOrigin', () => {
+    expect(buildCrossDomainHref('master', '/dashboard')).toBe(toMaster('/dashboard'))
+  })
+
+  it('/auth with returnTo → getAuthUrl', () => {
+    const href = buildCrossDomainHref('master', '/auth', '/dashboard')
+    expect(href).toContain('/auth')
+    expect(href).toContain('returnTo')
+  })
+
+  it('client path → toClient', () => {
+    expect(buildCrossDomainHref('client', '/masters')).toBe(toClient('/masters'))
+  })
+})
+
+// ─── getOriginForContext ─────────────────────────────────────────────
+
+describe('getOriginForContext', () => {
+  it('client', () => {
+    expect(getOriginForContext('client')).toBe(getClientOrigin())
+  })
+
+  it('master', () => {
+    expect(getOriginForContext('master')).toBe(getMasterOrigin())
+  })
+
+  it('admin', () => {
+    expect(getOriginForContext('admin')).toBe(getAdminOrigin())
+  })
+})
+
+// ─── Host detection wrappers ─────────────────────────────────────────
+
+describe('host detection wrappers', () => {
+  it('getCurrentHostContext() does not throw', () => {
+    expect(getCurrentHostContext()).toBeDefined()
+  })
+
+  it('isMasterHost() returns boolean', () => {
+    expect(typeof isMasterHost()).toBe('boolean')
+  })
+
+  it('isSupportHost() returns false by default', () => {
+    expect(isSupportHost()).toBe(false)
+  })
+})
+
+// ─── Hostname getters ────────────────────────────────────────────────
+
+describe('hostname getters — defaults', () => {
+  it('getClientHost default', () => {
+    expect(getClientHost()).toBe('localhost')
+  })
+
+  it('getMasterHost default', () => {
+    expect(getMasterHost()).toBe('localhost')
+  })
+
+  it('getAdminHost default', () => {
+    expect(getAdminHost()).toBe('localhost')
+  })
+})

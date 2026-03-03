@@ -1,0 +1,202 @@
+/**
+ * SD-5: URL helpers for subdomain routing.
+ *
+ * Two layers:
+ * - Hostnames (NEXT_PUBLIC_*_HOST) — for host context detection
+ * - Origins (NEXT_PUBLIC_*_URL) — for building absolute cross-domain links
+ */
+
+import {
+  stripPort,
+  resolveHostContext,
+  sanitizeReturnTo,
+  type HostContext,
+} from './routes'
+
+// ─── Hostnames (env-var-driven, read each call for testability) ──────
+
+export function getClientHost(): string {
+  return process.env.NEXT_PUBLIC_CLIENT_HOST || 'localhost'
+}
+
+export function getMasterHost(): string {
+  return process.env.NEXT_PUBLIC_MASTER_HOST || 'localhost'
+}
+
+export function getAdminHost(): string {
+  return process.env.NEXT_PUBLIC_ADMIN_HOST || 'localhost'
+}
+
+export function getSupportHost(): string {
+  return process.env.NEXT_PUBLIC_SUPPORT_HOST || 'localhost'
+}
+
+// ─── Origins (for absolute links) ────────────────────────────────────
+
+export function getClientOrigin(): string {
+  return process.env.NEXT_PUBLIC_CLIENT_URL || 'http://localhost:3000'
+}
+
+export function getMasterOrigin(): string {
+  return process.env.NEXT_PUBLIC_MASTER_URL || 'http://localhost:3000'
+}
+
+export function getAdminOrigin(): string {
+  return process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'
+}
+
+export function getSupportOrigin(): string {
+  return process.env.NEXT_PUBLIC_SUPPORT_URL || 'http://localhost:3000'
+}
+
+export function getOriginForContext(ctx: Exclude<HostContext, 'dev' | 'support'>): string {
+  switch (ctx) {
+    case 'client': return getClientOrigin()
+    case 'master': return getMasterOrigin()
+    case 'admin': return getAdminOrigin()
+  }
+}
+
+// ─── joinOrigin (safe origin + path concatenation) ───────────────────
+
+export function joinOrigin(origin: string, path: string): string {
+  // Safety: block absolute URLs and protocol-relative (open redirect / XSS)
+  if (/^https?:/i.test(path) || path.startsWith('//')) {
+    throw new Error(`joinOrigin: refusing absolute/protocol-relative path: ${path}`)
+  }
+  // Safety: block CRLF injection
+  if (path.includes('\r') || path.includes('\n')) {
+    throw new Error('joinOrigin: path contains CRLF characters')
+  }
+
+  // Normalize origin: strip trailing slash
+  const base = origin.endsWith('/') ? origin.slice(0, -1) : origin
+
+  // Normalize path
+  if (path === '') return `${base}/`
+  if (path.startsWith('?') || path.startsWith('#')) return `${base}/${path}`
+  if (!path.startsWith('/')) return `${base}/${path}`
+  return `${base}${path}`
+}
+
+// ─── URL builders ────────────────────────────────────────────────────
+
+export function toClient(path: string): string {
+  return joinOrigin(getClientOrigin(), path)
+}
+
+export function toMaster(path: string): string {
+  return joinOrigin(getMasterOrigin(), path)
+}
+
+export function toAdmin(path: string): string {
+  return joinOrigin(getAdminOrigin(), path)
+}
+
+export function toSupport(path: string): string {
+  return joinOrigin(getSupportOrigin(), path)
+}
+
+// ─── Host context detection (env-var-based) ──────────────────────────
+
+/**
+ * Resolve host context from hostname string using env vars.
+ * Testable core — does not read window.location.
+ */
+export function resolveHostContextFromEnv(host: string): HostContext {
+  let h = stripPort(host)
+  if (h.startsWith('www.')) h = h.slice(4)
+  if (h === getClientHost()) return 'client'
+  if (h === getMasterHost()) return 'master'
+  if (h === getAdminHost()) return 'admin'
+  // Support returns 'dev' (variant A: no support in HostContext policy yet)
+  return 'dev'
+}
+
+/** Client-side host context. SSR-safe (returns 'dev' on server). */
+export function getCurrentHostContext(): HostContext {
+  if (typeof window === 'undefined') return 'dev'
+  return resolveHostContextFromEnv(window.location.host)
+}
+
+export function isClientHost(): boolean {
+  return getCurrentHostContext() === 'client'
+}
+
+export function isMasterHost(): boolean {
+  return getCurrentHostContext() === 'master'
+}
+
+export function isAdminHost(): boolean {
+  return getCurrentHostContext() === 'admin'
+}
+
+export function isSupportHost(): boolean {
+  if (typeof window === 'undefined') return false
+  let h = stripPort(window.location.host)
+  if (h.startsWith('www.')) h = h.slice(4)
+  return h === getSupportHost() && getSupportHost() !== 'localhost'
+}
+
+// ─── SSR host context (from middleware headers, with fallback) ────────
+
+const VALID_CONTEXTS = new Set<string>(['client', 'master', 'admin', 'dev', 'support'])
+
+/**
+ * Read host context in SSR from middleware-set header.
+ * Falls back to resolveHostContext from routes.ts if header is absent or invalid.
+ */
+export function getHostContext(headers: Headers): HostContext {
+  const headerValue = headers.get('x-host-context')
+  if (headerValue && VALID_CONTEXTS.has(headerValue)) {
+    return headerValue as HostContext
+  }
+  return resolveHostContext(headers.get('host') || '')
+}
+
+// ─── Link kind ───────────────────────────────────────────────────────
+
+export type LinkKind = 'internal' | 'external'
+
+/**
+ * Determine if href is internal (same-origin, use <Link>) or external (use <a>).
+ * Catches: https://, http://, //, javascript:, data:, mailto:, tel:
+ */
+export function getLinkKind(href: string): LinkKind {
+  if (href.startsWith('//')) return 'external'
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return 'external'
+  return 'internal'
+}
+
+// ─── Auth URL builder ────────────────────────────────────────────────
+
+/**
+ * Build auth URL for a specific subdomain with optional returnTo.
+ * Invalid returnTo is silently dropped (no param).
+ */
+export function getAuthUrl(
+  ctx: Exclude<HostContext, 'dev' | 'support'>,
+  returnTo?: string,
+): string {
+  const origin = getOriginForContext(ctx)
+  const sanitized = returnTo ? sanitizeReturnTo(returnTo, '', ctx) : ''
+  const query = sanitized ? `?returnTo=${encodeURIComponent(sanitized)}` : ''
+  return joinOrigin(origin, `/auth${query}`)
+}
+
+// ─── Cross-domain href builder ───────────────────────────────────────
+
+/**
+ * Build a cross-domain href. If path is /auth with returnTo, uses getAuthUrl
+ * for proper sanitization. Otherwise plain joinOrigin.
+ */
+export function buildCrossDomainHref(
+  ctx: Exclude<HostContext, 'dev' | 'support'>,
+  path: string,
+  returnTo?: string,
+): string {
+  if (path === '/auth' && returnTo !== undefined) {
+    return getAuthUrl(ctx, returnTo)
+  }
+  return joinOrigin(getOriginForContext(ctx), path)
+}
