@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
   User, LogOut, LayoutDashboard, X,
@@ -16,9 +17,10 @@ import {
 import { CityPicker } from '@/components/shared/CitySheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { cn } from '@/lib/utils'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useState } from 'react'
+import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 
 const NAV_ITEMS = [
   { href: '/masters',  icon: Sparkles,     label: 'Мастера',  auth: false },
@@ -30,6 +32,8 @@ export function TopBar() {
   const { isAuthenticated, user, logout } = useAuthStore()
   const pathname = usePathname()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const search = searchParams.toString()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
 
@@ -180,7 +184,7 @@ export function TopBar() {
               </PopoverContent>
             </Popover>
           ) : (
-            <Link href={`/auth?from=${encodeURIComponent(pathname)}`}>
+            <Link href={buildLocalAuthUrl(buildFullPath(pathname, search))}>
               <Button className="ml-1 px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
                 Войти
               </Button>

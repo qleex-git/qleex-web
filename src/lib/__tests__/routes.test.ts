@@ -225,6 +225,28 @@ describe('sanitizeReturnTo', () => {
   it('with hostContext: client + /admin/dashboard → fallback (not in client allowlist)', () => {
     expect(sanitizeReturnTo('/admin/dashboard', fallback, 'client')).toBe(fallback)
   })
+
+  it('with hostContext: support + /dashboard → allowed', () => {
+    expect(sanitizeReturnTo('/dashboard', fallback, 'support')).toBe('/dashboard')
+  })
+
+  it('with hostContext: support + /masters → fallback (not in support allowlist)', () => {
+    expect(sanitizeReturnTo('/masters', fallback, 'support')).toBe(fallback)
+  })
+
+  it('backslash \\\\evil.com → fallback (no leading /)', () => {
+    expect(sanitizeReturnTo('\\\\evil.com', fallback)).toBe(fallback)
+  })
+
+  it('encoded scheme-relative %2F%2Fevil.com → fallback (no leading /)', () => {
+    // Raw string (not URL-decoded): does not start with /
+    expect(sanitizeReturnTo('%2F%2Fevil.com', fallback)).toBe(fallback)
+  })
+
+  it('encoded backslash /%5C%5Cevil.com → passes (valid relative path starting with /)', () => {
+    // Raw string starts with / and is just a path on same domain
+    expect(sanitizeReturnTo('/%5C%5Cevil.com', fallback)).toBe('/%5C%5Cevil.com')
+  })
 })
 
 // ─── Route matrix (tabular) ─────────────────────────────────────────
@@ -476,7 +498,7 @@ describe('exports', () => {
   it('RETURN_TO_POLICY has correct structure', () => {
     expect(RETURN_TO_POLICY.paramName).toBe('returnTo')
     expect(RETURN_TO_POLICY.maxLength).toBe(256)
-    expect(Object.keys(RETURN_TO_POLICY.allowedPrefixes)).toEqual(['client', 'master', 'admin'])
+    expect(Object.keys(RETURN_TO_POLICY.allowedPrefixes)).toEqual(['client', 'master', 'admin', 'support'])
   })
 
   it('FUTURE_HOSTS has support', () => {

@@ -2,11 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
+import { HostContextProvider } from '@/hooks/useHostContext'
+
+const mockReplace = vi.fn()
+let mockSearchParams = new URLSearchParams('returnTo=/masters')
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
   usePathname: () => '/auth',
-  useSearchParams: () => new URLSearchParams('from=/masters'),
+  useSearchParams: () => mockSearchParams,
 }))
 
 vi.mock('@/lib/api', () => ({
@@ -36,14 +40,24 @@ const mockTelegramIntent = vi.mocked(authApi.telegramIntent)
 const mockWhoami = vi.mocked(authApi.whoami)
 const mockUpdateMe = vi.mocked(authApi.updateMe)
 
+function renderWithCtx(ctx = 'dev') {
+  return render(
+    React.createElement(HostContextProvider, { value: ctx as never },
+      React.createElement(AuthPage)
+    )
+  )
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
+  mockReplace.mockClear()
+  mockSearchParams = new URLSearchParams('returnTo=/masters')
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
 })
 
 describe('AuthPage', () => {
   it('renders Qleex ID title', async () => {
-    render(<AuthPage />)
+    renderWithCtx()
     await waitFor(() => {
       expect(screen.getByText('Qleex')).toBeInTheDocument()
       expect(screen.getByText('ID')).toBeInTheDocument()
@@ -51,7 +65,7 @@ describe('AuthPage', () => {
   })
 
   it('renders phone/email tabs', async () => {
-    render(<AuthPage />)
+    renderWithCtx()
     await waitFor(() => {
       expect(screen.getByText('Телефон')).toBeInTheDocument()
       expect(screen.getByText('Email')).toBeInTheDocument()
@@ -59,14 +73,14 @@ describe('AuthPage', () => {
   })
 
   it('renders Далее button', async () => {
-    render(<AuthPage />)
+    renderWithCtx()
     await waitFor(() => {
       expect(screen.getByText('Далее')).toBeInTheDocument()
     })
   })
 
   it('renders social login buttons (disabled)', async () => {
-    render(<AuthPage />)
+    renderWithCtx()
     await waitFor(() => {
       const buttons = screen.getAllByRole('button')
       const googleBtn = buttons.find(b => b.getAttribute('title') === 'Google — скоро')
@@ -77,7 +91,7 @@ describe('AuthPage', () => {
 
   it('switches to email mode', async () => {
     const user = userEvent.setup()
-    render(<AuthPage />)
+    renderWithCtx()
 
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
     await user.click(screen.getByText('Email'))
@@ -86,7 +100,7 @@ describe('AuthPage', () => {
   })
 
   it('shows "или" divider', async () => {
-    render(<AuthPage />)
+    renderWithCtx()
     await waitFor(() => {
       expect(screen.getByText('или')).toBeInTheDocument()
     })
@@ -102,7 +116,7 @@ describe('AuthPage', () => {
     } as never)
 
     const user = userEvent.setup()
-    render(<AuthPage />)
+    renderWithCtx()
 
     // Switch to email
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
@@ -142,7 +156,7 @@ describe('AuthPage', () => {
     } as never)
 
     const user = userEvent.setup()
-    render(<AuthPage />)
+    renderWithCtx()
 
     // Switch to email
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
@@ -179,7 +193,7 @@ describe('AuthPage', () => {
     } as never)
 
     const user = userEvent.setup()
-    render(<AuthPage />)
+    renderWithCtx()
 
     // Go through email → OTP → name (auto-submit on 6 digits)
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
@@ -210,7 +224,7 @@ describe('AuthPage', () => {
     const windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
 
     const user = userEvent.setup()
-    render(<AuthPage />)
+    renderWithCtx()
 
     // Click Telegram button
     await waitFor(() => {
@@ -235,5 +249,109 @@ describe('AuthPage', () => {
     })
 
     windowOpenSpy.mockRestore()
+  })
+})
+
+describe('AuthPage — host-aware UI', () => {
+  it('renders subtitle "Войдите, чтобы продолжить" on dev ctx', async () => {
+    renderWithCtx('dev')
+    await waitFor(() => {
+      expect(screen.getByText('Войдите, чтобы продолжить')).toBeInTheDocument()
+    })
+  })
+
+  it('renders subtitle "Вход для мастеров" on master ctx', async () => {
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+    })
+  })
+
+  it('renders subtitle "Администрирование" on admin ctx', async () => {
+    renderWithCtx('admin')
+    await waitFor(() => {
+      expect(screen.getByText('Администрирование')).toBeInTheDocument()
+    })
+  })
+
+  it('shows "Вы мастер?" link on dev ctx', async () => {
+    renderWithCtx('dev')
+    await waitFor(() => {
+      expect(screen.getByText('Вы мастер?')).toBeInTheDocument()
+      expect(screen.getByText('Войти как мастер')).toBeInTheDocument()
+    })
+  })
+
+  it('shows "Вы клиент?" link on master ctx', async () => {
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Вы клиент?')).toBeInTheDocument()
+      expect(screen.getByText('Запись к мастеру')).toBeInTheDocument()
+    })
+  })
+
+  it('does not show "Вы мастер?" on master ctx', async () => {
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Вы мастер?')).not.toBeInTheDocument()
+  })
+
+  it('does not show cross-links on admin ctx', async () => {
+    renderWithCtx('admin')
+    await waitFor(() => {
+      expect(screen.getByText('Администрирование')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Вы мастер?')).not.toBeInTheDocument()
+    expect(screen.queryByText('Вы клиент?')).not.toBeInTheDocument()
+  })
+})
+
+describe('AuthPage — returnTo sanitization', () => {
+  it('sanitizes absolute URL returnTo → uses default redirect', async () => {
+    mockSearchParams = new URLSearchParams('returnTo=https://evil.com')
+    renderWithCtx('dev')
+    // Default redirect for dev is /masters
+    await waitFor(() => {
+      expect(screen.getByText('Qleex')).toBeInTheDocument()
+    })
+    // Back button should navigate to /masters (sanitized default)
+    const backBtn = screen.getByLabelText('Назад')
+    await userEvent.click(backBtn)
+    expect(mockReplace).toHaveBeenCalledWith('/masters')
+  })
+
+  it('reads from param as fallback (backwards compat)', async () => {
+    mockSearchParams = new URLSearchParams('from=/bookings')
+    renderWithCtx('dev')
+    await waitFor(() => {
+      expect(screen.getByText('Qleex')).toBeInTheDocument()
+    })
+    const backBtn = screen.getByLabelText('Назад')
+    await userEvent.click(backBtn)
+    expect(mockReplace).toHaveBeenCalledWith('/bookings')
+  })
+
+  it('returnTo has priority over from when both present', async () => {
+    mockSearchParams = new URLSearchParams('returnTo=/profile&from=/bookings')
+    renderWithCtx('dev')
+    await waitFor(() => {
+      expect(screen.getByText('Qleex')).toBeInTheDocument()
+    })
+    const backBtn = screen.getByLabelText('Назад')
+    await userEvent.click(backBtn)
+    expect(mockReplace).toHaveBeenCalledWith('/profile')
+  })
+
+  it('master ctx: disallowed returnTo=/masters falls back to /dashboard', async () => {
+    mockSearchParams = new URLSearchParams('returnTo=/masters')
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+    })
+    const backBtn = screen.getByLabelText('Назад')
+    await userEvent.click(backBtn)
+    expect(mockReplace).toHaveBeenCalledWith('/dashboard')
   })
 })

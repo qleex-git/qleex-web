@@ -23,6 +23,10 @@ import type { PhoneCountry } from '@/lib/phone-countries'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
+import { useHostContext } from '@/hooks/useHostContext'
+import { sanitizeReturnTo } from '@/lib/routes'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import type { HostContext } from '@/lib/routes'
 
 function extractError(err: unknown, fallback: string): string {
   if (isAxiosError(err)) {
@@ -43,9 +47,38 @@ const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр'
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
 
+function getDefaultRedirect(ctx: HostContext): string {
+  switch (ctx) {
+    case 'master': return '/dashboard'
+    case 'admin': return '/dashboard'
+    case 'support': return '/dashboard'
+    default: return '/masters'
+  }
+}
+
+function getAuthSubtitle(ctx: HostContext): string {
+  switch (ctx) {
+    case 'master': return 'Вход для мастеров'
+    case 'admin': return 'Администрирование'
+    default: return 'Войдите, чтобы продолжить'
+  }
+}
+
 function AuthInner() {
   const searchParams = useSearchParams()
-  const from = searchParams.get('from') ?? '/'
+  const ctx = useHostContext()
+  const rawReturnTo = searchParams.get('returnTo')
+  const rawFrom = searchParams.get('from')
+  const returnTo = useMemo(() => {
+    const defaultRedirect = getDefaultRedirect(ctx)
+    const hostForSanitize: Exclude<HostContext, 'dev'> | undefined =
+      ctx !== 'dev' ? ctx as Exclude<HostContext, 'dev'> : undefined
+    return sanitizeReturnTo(
+      rawReturnTo ?? rawFrom,
+      defaultRedirect,
+      hostForSanitize,
+    )
+  }, [rawReturnTo, rawFrom, ctx])
 
   const [step, setStep] = useState<Step>('identifier')
   const [mode, setMode] = useState<Mode>('phone')
@@ -76,8 +109,8 @@ function AuthInner() {
 
   // Redirect if already authenticated (only on initial load, not during auth flow)
   useEffect(() => {
-    if (isAuthenticated && step === 'identifier') router.replace(from)
-  }, [isAuthenticated, step, from, router])
+    if (isAuthenticated && step === 'identifier') router.replace(returnTo)
+  }, [isAuthenticated, step, returnTo, router])
 
   const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
@@ -263,7 +296,7 @@ function AuthInner() {
       } else {
         const meRes = await authApi.whoami()
         setUser(meRes.data.data!)
-        router.replace(from)
+        router.replace(returnTo)
         toast.success('Вы вошли!')
       }
     } catch (err) {
@@ -280,7 +313,7 @@ function AuthInner() {
     try {
       const res = await authApi.updateMe({ name: nameValue.trim() })
       setUser(res.data.data!)
-      router.replace(from)
+      router.replace(returnTo)
       toast.success('Добро пожаловать!')
     } catch (err) {
       toast.error(extractError(err, 'Не удалось сохранить имя'))
@@ -320,7 +353,7 @@ function AuthInner() {
       } else {
         const meRes = await authApi.whoami()
         setUser(meRes.data.data!)
-        router.replace(from)
+        router.replace(returnTo)
         toast.success('Вы вошли!')
       }
     } catch (err) {
@@ -359,7 +392,7 @@ function AuthInner() {
                 {/* Кнопка назад слева + заголовок по центру + спейсер справа */}
                 <div className="flex items-center">
                   <button
-                    onClick={() => router.replace(from)}
+                    onClick={() => router.replace(returnTo)}
                     aria-label="Назад"
                     className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
@@ -373,7 +406,7 @@ function AuthInner() {
                   </p>
                   <div className="w-11 shrink-0" />
                 </div>
-                <p className="text-center text-sm text-muted-foreground">Войдите, чтобы продолжить</p>
+                <p className="text-center text-sm text-muted-foreground">{getAuthSubtitle(ctx)}</p>
               </div>
             ) : step === 'otp' || step === 'telegram-otp' ? (
               <div className="flex items-center gap-3">
@@ -732,6 +765,31 @@ function AuthInner() {
               </div>
             )}
           </div>
+
+          {(ctx === 'client' || ctx === 'dev') && (
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Вы мастер?{' '}
+              <CrossDomainLink
+                targetCtx="master"
+                path="/auth"
+                className="text-primary font-medium hover:underline"
+              >
+                Войти как мастер
+              </CrossDomainLink>
+            </p>
+          )}
+          {ctx === 'master' && (
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Вы клиент?{' '}
+              <CrossDomainLink
+                targetCtx="client"
+                path="/auth"
+                className="text-primary font-medium hover:underline"
+              >
+                Запись к мастеру
+              </CrossDomainLink>
+            </p>
+          )}
         </div>
       </div>
     </div>

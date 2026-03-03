@@ -1,19 +1,23 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
+import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminBottomNav } from '@/components/admin/AdminBottomNav'
 
 export default function SupportLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuthStore()
   const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const search = searchParams.toString()
 
   useEffect(() => {
-    if (!accessToken) { router.replace('/auth'); return }
+    if (!accessToken) { router.replace(buildLocalAuthUrl(buildFullPath(pathname, search))); return }
     if (user && user.role !== 'ADMIN' && user.role !== 'SUPPORT') { router.replace('/'); return }
-  }, [accessToken, user, router])
+  }, [accessToken, user, router, pathname, search])
 
   if (!accessToken || (user && user.role !== 'ADMIN' && user.role !== 'SUPPORT')) return null
 

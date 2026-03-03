@@ -10,6 +10,7 @@ import {
   stripPort,
   resolveHostContext,
   sanitizeReturnTo,
+  RETURN_TO_POLICY,
   type HostContext,
 } from './routes'
 
@@ -55,6 +56,28 @@ export function getOriginForContext(ctx: Exclude<HostContext, 'dev' | 'support'>
     case 'master': return getMasterOrigin()
     case 'admin': return getAdminOrigin()
   }
+}
+
+// ─── buildFullPath (DRY pathname + search) ───────────────────────────
+
+/**
+ * Combine pathname and search string into a full path.
+ * search should be the result of searchParams.toString() (without leading ?).
+ */
+export function buildFullPath(pathname: string, search: string): string {
+  return search ? `${pathname}?${search}` : pathname
+}
+
+// ─── buildLocalAuthUrl (same-domain auth redirect) ───────────────────
+
+/**
+ * Build a same-domain auth redirect URL.
+ * Uses RETURN_TO_POLICY.paramName as the query param name (single source of truth).
+ * returnTo will be URI-encoded; pass the raw path+query.
+ */
+export function buildLocalAuthUrl(returnTo?: string): string {
+  if (!returnTo) return '/auth'
+  return `/auth?${RETURN_TO_POLICY.paramName}=${encodeURIComponent(returnTo)}`
 }
 
 // ─── joinOrigin (safe origin + path concatenation) ───────────────────

@@ -72,7 +72,7 @@ export interface DecideInput {
 export interface ReturnToPolicy {
   paramName: string
   maxLength: number
-  allowedPrefixes: Record<Exclude<HostContext, 'dev' | 'support'>, string[]>
+  allowedPrefixes: Record<Exclude<HostContext, 'dev'>, string[]>
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -288,13 +288,14 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
     master: ['/dashboard', '/services', '/schedule', '/bookings',
              '/portfolio', '/profile', '/subscription', '/salon'],
     admin: ['/dashboard'],
+    support: ['/dashboard'],
   },
 }
 
 export function sanitizeReturnTo(
   value: string | null | undefined,
   fallback: string,
-  hostContext?: Exclude<HostContext, 'dev' | 'support'>,
+  hostContext?: Exclude<HostContext, 'dev'>,
 ): string {
   if (value == null) return fallback
 

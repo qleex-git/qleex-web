@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
+import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
 
@@ -10,13 +11,15 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const { user, accessToken } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const search = searchParams.toString()
 
   useEffect(() => {
-    if (!accessToken) { router.replace(`/auth?from=${encodeURIComponent(pathname)}`); return }
+    if (!accessToken) { router.replace(buildLocalAuthUrl(buildFullPath(pathname, search))); return }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN') {
       router.replace('/')
     }
-  }, [accessToken, user, router, pathname])
+  }, [accessToken, user, router, pathname, search])
 
   if (!accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN')) return null
 

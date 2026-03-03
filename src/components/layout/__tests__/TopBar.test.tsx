@@ -8,10 +8,11 @@ import { HostContextProvider } from '@/hooks/useHostContext'
 
 // Override the global next/navigation mock for this file
 const mockReplace = vi.fn()
+let mockSearchParams = new URLSearchParams()
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
   usePathname: () => '/masters',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }))
 
 import { TopBar } from '../TopBar'
@@ -28,6 +29,7 @@ beforeEach(() => {
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
   useCityStore.setState({ selectedCity: CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
+  mockSearchParams = new URLSearchParams()
 })
 
 const testUser = {
@@ -147,5 +149,18 @@ describe('TopBar', () => {
 
     const masterLink = screen.getByText('Кабинет мастера').closest('a')!
     expect(masterLink).toHaveAttribute('href', '/master/dashboard')
+  })
+
+  it('"Войти" href includes returnTo with pathname', () => {
+    renderWithCtx()
+    const loginLink = screen.getByText('Войти').closest('a')!
+    expect(loginLink).toHaveAttribute('href', '/auth?returnTo=%2Fmasters')
+  })
+
+  it('"Войти" preserves query params in returnTo', () => {
+    mockSearchParams = new URLSearchParams('tab=reviews')
+    renderWithCtx()
+    const loginLink = screen.getByText('Войти').closest('a')!
+    expect(loginLink).toHaveAttribute('href', '/auth?returnTo=%2Fmasters%3Ftab%3Dreviews')
   })
 })
