@@ -20,7 +20,20 @@ describe('useRequireAuth', () => {
     mockReplace.mockClear()
     mockPathname = '/bookings'
     mockSearchParams = new URLSearchParams()
-    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null })
+    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, hydrated: true })
+  })
+
+  it('does not redirect before hydration', () => {
+    useAuthStore.setState({ hydrated: false })
+    renderHook(() => useRequireAuth())
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
+  it('returns false before hydration even with token', () => {
+    useAuthStore.setState({ accessToken: 'valid-token', hydrated: false })
+    const { result } = renderHook(() => useRequireAuth())
+    expect(result.current).toBe(false)
+    expect(mockReplace).not.toHaveBeenCalled()
   })
 
   it('redirects to /auth?returnTo= when not authenticated', () => {

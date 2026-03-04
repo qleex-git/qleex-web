@@ -10,13 +10,13 @@ export function useRequireAuth() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
-  const { accessToken } = useAuthStore()
+  const { accessToken, hydrated } = useAuthStore()
 
   useEffect(() => {
-    if (!accessToken) {
+    if (hydrated && !accessToken) {
       router.replace(buildLocalAuthUrl(buildFullPath(pathname, search)))
     }
-  }, [accessToken, pathname, search, router])
+  }, [hydrated, accessToken, pathname, search, router])
 
-  return !!accessToken
+  return hydrated && !!accessToken
 }

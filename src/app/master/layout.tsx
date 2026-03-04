@@ -8,20 +8,21 @@ import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
-  const { user, accessToken } = useAuthStore()
+  const { user, accessToken, hydrated } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
 
   useEffect(() => {
+    if (!hydrated) return
     if (!accessToken) { router.replace(buildLocalAuthUrl(buildFullPath(pathname, search))); return }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN') {
       router.replace('/')
     }
-  }, [accessToken, user, router, pathname, search])
+  }, [hydrated, accessToken, user, router, pathname, search])
 
-  if (!accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN')) return null
+  if (!hydrated || !accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN')) return null
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">

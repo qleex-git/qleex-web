@@ -14,11 +14,11 @@ export async function prepareForScreenshot(page: Page) {
 
 /**
  * Навигация + ?motion=off (MotionProvider kill switch).
- * Ждёт domcontentloaded (НЕ networkidle — ненадёжен).
+ * Ждёт load (React hydrated, API fetches started) — НЕ networkidle (ненадёжен).
  */
 export async function stableGoto(page: Page, path: string) {
   const sep = path.includes('?') ? '&' : '?'
-  await page.goto(`${path}${sep}motion=off`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${path}${sep}motion=off`, { waitUntil: 'load' })
 }
 
 /**

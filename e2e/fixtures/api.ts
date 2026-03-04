@@ -38,7 +38,11 @@ async function apiPost<T>(path: string, body?: unknown, token?: string): Promise
 }
 
 export async function resetDatabase(): Promise<void> {
-  await fetch(`${API_BASE}/api/test/reset`, { method: 'POST' })
+  const response = await fetch(`${API_BASE}/api/test/reset`, { method: 'POST' })
+  if (!response.ok) {
+    const text = await response.text()
+    throw new Error(`Database reset failed (${response.status}): ${text}`)
+  }
 }
 
 export async function seedTestData(): Promise<SeedResponse> {
@@ -52,7 +56,10 @@ interface TokenResponse {
   newUser: boolean
 }
 
-export async function authenticateByPhone(phone: string): Promise<TokenResponse> {
+export async function authenticateByPhone(
+  phone: string,
+  context?: 'CLIENT' | 'MASTER',
+): Promise<TokenResponse> {
   // Request OTP (fixed code "123456" for test phones in e2e profile)
   const requestRes = await fetch(`${API_BASE}/api/v1/auth/phone/request`, {
     method: 'POST',
@@ -65,11 +72,25 @@ export async function authenticateByPhone(phone: string): Promise<TokenResponse>
   }
 
   // Verify with fixed code
-  return apiPost<TokenResponse>('/api/v1/auth/phone/verify', {
-    phone,
-    code: '123456',
-    deviceId: 'e2e-test-device',
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (context) headers['X-Registration-Context'] = context
+
+  const response = await fetch(`${API_BASE}/api/v1/auth/phone/verify`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ phone, code: '123456', deviceId: 'e2e-test-device' }),
   })
+
+  if (!response.ok) {
+    const text = await response.text()
+    throw new Error(`API /api/v1/auth/phone/verify failed (${response.status}): ${text}`)
+  }
+
+  const json: ApiResponse<TokenResponse> = await response.json()
+  if (!json.success || !json.data) {
+    throw new Error(`API /api/v1/auth/phone/verify returned unsuccessful: ${json.error ?? json.message}`)
+  }
+  return json.data
 }
 
 interface SlotDto {

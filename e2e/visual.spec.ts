@@ -155,7 +155,7 @@ test.describe('Components', () => {
       seed.serviceIds[0],
       slots[0].startsAt,
     )
-    const masterToken = (await authenticateByPhone(seed.masterPhone)).accessToken
+    const masterToken = (await authenticateByPhone(seed.masterPhone, 'MASTER')).accessToken
     await fetch(`http://localhost:8080/api/v1/app/bookings/${booking.id}/confirm`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${masterToken}` },

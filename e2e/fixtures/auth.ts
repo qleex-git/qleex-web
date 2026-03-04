@@ -18,8 +18,10 @@ async function setAuthState(
 ) {
   const user = await whoami(accessToken)
 
-  // Navigate to base URL first so localStorage is on the correct origin
-  await page.goto('/')
+  // Navigate to base URL just to establish the origin for localStorage.
+  // Use 'domcontentloaded' — we only need the DOM context for evaluate(),
+  // no need to wait for full React hydration + network requests.
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.evaluate(
     ({ at, rt, u }) => {
       // Raw keys used by axios interceptor
@@ -66,7 +68,7 @@ export async function loginAsMaster(
   page: Page,
   phone = '+79990000001',
 ): Promise<AuthResult> {
-  const tokens = await authenticateByPhone(phone)
+  const tokens = await authenticateByPhone(phone, 'MASTER')
   await setAuthState(page, tokens.accessToken, tokens.refreshToken)
 
   return {

@@ -80,6 +80,9 @@ test.describe('Master cabinet', () => {
     await page.goto('/master/services')
     await expect(page.getByTestId('master-services-heading')).toBeVisible({ timeout: 10_000 })
 
+    // Wait for services data to load before interacting
+    await expect(page.getByTestId('master-service-title')).toHaveCount(2, { timeout: 10_000 })
+
     // Click add button
     await page.getByTestId('master-services-add-btn').click()
 
