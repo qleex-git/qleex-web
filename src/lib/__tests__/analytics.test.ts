@@ -12,6 +12,10 @@ vi.mock('../axios', () => ({
   },
 }))
 
+vi.mock('../urls', () => ({
+  getCurrentHostContext: vi.fn(() => 'client'),
+}))
+
 // We need a fresh analytics module for each test to reset the internal queue
 let track: typeof import('../analytics').track
 let initAnalytics: typeof import('../analytics').initAnalytics
@@ -112,5 +116,25 @@ describe('analytics', () => {
     const events = (mockPost.mock.calls[0][1] as { events: Array<{ pageUrl: string; timestamp: number }> }).events
     expect(events[0].pageUrl).toBe('/')
     expect(events[0].timestamp).toBeGreaterThan(0)
+  })
+
+  it('track() injects host_context into properties', () => {
+    for (let i = 0; i < 10; i++) track('event_' + i, { page: '/' })
+    const events = (mockPost.mock.calls[0][1] as { events: Array<{ properties: Record<string, unknown> }> }).events
+    expect(events[0].properties).toHaveProperty('host_context')
+  })
+
+  it('track() preserves explicit host_context over fallback', () => {
+    for (let i = 0; i < 10; i++) track('event_' + i, { host_context: 'master' })
+    const events = (mockPost.mock.calls[0][1] as { events: Array<{ properties: Record<string, unknown> }> }).events
+    expect(events[0].properties.host_context).toBe('master')
+  })
+
+  it('track() warns on PII keys in dev', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    track('test', { userEmail: 'user@test.com' })
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Possible PII'))
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('userEmail'))
+    warnSpy.mockRestore()
   })
 })

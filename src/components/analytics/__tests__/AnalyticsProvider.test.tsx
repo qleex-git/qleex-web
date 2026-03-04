@@ -10,13 +10,19 @@ vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('@/hooks/useHostContext', () => ({
+  useHostContext: vi.fn(() => 'client'),
+}))
+
 import { AnalyticsProvider } from '../AnalyticsProvider'
 import { initAnalytics, track } from '@/lib/analytics'
 import { usePathname } from 'next/navigation'
+import { useHostContext } from '@/hooks/useHostContext'
 
 const mockInitAnalytics = vi.mocked(initAnalytics)
 const mockTrack = vi.mocked(track)
 const mockUsePathname = vi.mocked(usePathname)
+const mockUseHostContext = vi.mocked(useHostContext)
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -46,6 +52,28 @@ describe('AnalyticsProvider', () => {
         <div />
       </AnalyticsProvider>,
     )
-    expect(mockTrack).toHaveBeenCalledWith('page_view', { path: '/masters' })
+    expect(mockTrack).toHaveBeenCalledWith('page_view', { path: '/masters', host_context: 'client' })
+  })
+
+  it('tracks page_view with master host_context', () => {
+    mockUseHostContext.mockReturnValue('master')
+    mockUsePathname.mockReturnValue('/dashboard')
+    render(
+      <AnalyticsProvider>
+        <div />
+      </AnalyticsProvider>,
+    )
+    expect(mockTrack).toHaveBeenCalledWith('page_view', { path: '/dashboard', host_context: 'master' })
+  })
+
+  it('tracks page_view with admin host_context', () => {
+    mockUseHostContext.mockReturnValue('admin')
+    mockUsePathname.mockReturnValue('/dashboard')
+    render(
+      <AnalyticsProvider>
+        <div />
+      </AnalyticsProvider>,
+    )
+    expect(mockTrack).toHaveBeenCalledWith('page_view', { path: '/dashboard', host_context: 'admin' })
   })
 })

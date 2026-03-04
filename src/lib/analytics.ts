@@ -1,4 +1,5 @@
 import { api } from './axios'
+import { getCurrentHostContext } from './urls'
 
 interface TrackEvent {
   eventName: string
@@ -70,14 +71,30 @@ async function flush() {
   }
 }
 
+const PII_PATTERNS = ['email', 'phone', 'token', 'password', 'otp', 'secret', 'authorization', 'access_key', 'refresh']
+
+function warnPii(properties: Record<string, unknown> | undefined): void {
+  if (!properties || process.env.NODE_ENV === 'production') return
+  for (const key of Object.keys(properties)) {
+    const lower = key.toLowerCase()
+    if (lower === 'host_context' || lower === 'path') continue
+    const match = PII_PATTERNS.find(p => lower.includes(p))
+    if (match) {
+      console.warn(`[analytics] Possible PII: key "${key}" matches pattern "${match}". Remove before production.`)
+    }
+  }
+}
+
 export function track(eventName: string, properties?: Record<string, unknown>) {
   if (typeof window === 'undefined') return
+
+  warnPii(properties)
 
   const event: TrackEvent = {
     eventName,
     sessionId: getSessionId(),
-    properties,
-    pageUrl: window.location.pathname,
+    properties: { host_context: getCurrentHostContext(), ...properties },
+    pageUrl: window.location.pathname + window.location.search,
     referrer: document.referrer,
     deviceType: getDeviceType(),
     platform: getPlatform(),
