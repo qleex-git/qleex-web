@@ -1,5 +1,6 @@
 import { api } from './axios'
 import { getDeviceId } from './device-id'
+import type { AccountContext } from './account-context'
 import type {
   ApiResponse,
   Booking,
@@ -19,29 +20,57 @@ import type {
   User,
 } from '@/types/api'
 
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function withRegContext(
+  context?: AccountContext,
+  config?: { headers?: Record<string, string> },
+) {
+  if (!context) return config
+  return {
+    ...config,
+    headers: {
+      ...(config?.headers ?? {}),
+      'X-Registration-Context': context,
+    },
+  }
+}
+
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
   requestPhoneOtp: (phone: string) =>
     api.post<ApiResponse<null>>('/auth/phone/request', { phone }),
 
-  verifyPhoneOtp: (phone: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/phone/verify', { phone, code, deviceId: getDeviceId() }),
+  verifyPhoneOtp: (phone: string, code: string, context?: AccountContext) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/phone/verify',
+      { phone, code, deviceId: getDeviceId() },
+      withRegContext(context),
+    ),
 
   requestEmailOtp: (email: string) =>
     api.post<ApiResponse<null>>('/auth/email/request', { email }),
 
-  verifyEmailOtp: (email: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/email/verify', { email, code, deviceId: getDeviceId() }),
+  verifyEmailOtp: (email: string, code: string, context?: AccountContext) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/email/verify',
+      { email, code, deviceId: getDeviceId() },
+      withRegContext(context),
+    ),
 
-  telegramIntent: () =>
-    api.post<ApiResponse<TelegramLoginIntentResponse>>('/auth/telegram/intent'),
+  telegramIntent: (context?: AccountContext) =>
+    api.post<ApiResponse<TelegramLoginIntentResponse>>('/auth/telegram/intent', null,
+      withRegContext(context),
+    ),
 
+  // ВАЖНО: telegramVerify БЕЗ context — backend V26 берёт из session.botContext
   telegramVerify: (sessionToken: string, code: string) =>
     api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', { sessionToken, code, deviceId: getDeviceId() }),
 
-  loginTelegram: (initData: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/telegram', { initData, deviceId: getDeviceId() }),
+  loginTelegram: (initData: string, context?: AccountContext) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/telegram',
+      { initData, deviceId: getDeviceId() },
+      withRegContext(context),
+    ),
 
   refresh: (refreshToken: string) =>
     api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken, deviceId: getDeviceId() }),

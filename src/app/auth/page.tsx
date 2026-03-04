@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { authApi } from '@/lib/api'
+import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { ChevronLeft, ChevronDown, Globe, X, Search } from 'lucide-react'
 import { getAllCountries, buildPhoneMask, detectCountryFromDigits } from '@/lib/phone-countries'
@@ -79,6 +80,9 @@ function AuthInner() {
       hostForSanitize,
     )
   }, [rawReturnTo, rawFrom, ctx])
+
+  // MASTER только если ctx === 'master'. admin/support/dev → CLIENT
+  const registrationContext: AccountContext = ctx === 'master' ? 'MASTER' : 'CLIENT'
 
   const [step, setStep] = useState<Step>('identifier')
   const [mode, setMode] = useState<Mode>('phone')
@@ -285,8 +289,8 @@ function AuthInner() {
     setLoading(true)
     try {
       const res = mode === 'phone'
-        ? await authApi.verifyPhoneOtp(identifier, code)
-        : await authApi.verifyEmailOtp(identifier, code)
+        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext)
+        : await authApi.verifyEmailOtp(identifier, code, registrationContext)
       const tokens = res.data.data!
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
@@ -325,7 +329,7 @@ function AuthInner() {
   async function startTelegramLogin() {
     setTelegramLoading(true)
     try {
-      const res = await authApi.telegramIntent()
+      const res = await authApi.telegramIntent(registrationContext)
       const data = res.data.data!
       setTelegramSession(data.sessionToken)
       window.open(data.deepLink, '_blank')
@@ -400,13 +404,26 @@ function AuthInner() {
                   </button>
                   <p className="flex flex-1 items-center justify-center gap-2 text-2xl font-bold tracking-tight">
                     <span className="text-primary">Qleex</span>
-                    <span className="inline-flex items-center rounded-lg bg-primary px-2 py-0.5 text-lg font-bold leading-tight text-primary-foreground">
-                      ID
+                    <span className={cn(
+                      "inline-flex items-center rounded-lg px-2 py-0.5 text-lg font-bold leading-tight text-white",
+                      ctx === 'master' ? 'bg-orange-500' : 'bg-primary'
+                    )}>
+                      {ctx === 'master' ? 'PRO' : 'ID'}
                     </span>
                   </p>
                   <div className="w-11 shrink-0" />
                 </div>
                 <p className="text-center text-sm text-muted-foreground">{getAuthSubtitle(ctx)}</p>
+                {ctx === 'master' && (
+                  <div className="mt-3 space-y-1.5 text-left">
+                    {['Записи и расписание', 'Напоминания клиентам', 'Профиль и портфолио'].map((text) => (
+                      <p key={text} className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="h-1 w-1 rounded-full bg-orange-500 shrink-0" />
+                        {text}
+                      </p>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : step === 'otp' || step === 'telegram-otp' ? (
               <div className="flex items-center gap-3">
@@ -759,7 +776,7 @@ function AuthInner() {
                   type={mode === 'email' ? 'submit' : 'button'}
                   form={mode === 'email' ? 'email-form' : undefined}
                 >
-                  {loading ? 'Отправляем...' : 'Далее'}
+                  {loading ? 'Отправляем...' : ctx === 'master' ? 'Войти в кабинет' : 'Далее'}
                 </Button>
 
               </div>

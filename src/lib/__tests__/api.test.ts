@@ -44,6 +44,30 @@ describe('authApi', () => {
     expect(res.data.data?.accessToken).toBe('at')
   })
 
+  it('verifyPhoneOtp sends X-Registration-Context header when MASTER', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/phone/verify`, async ({ request }) => {
+        headers = request.headers
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    await authApi.verifyPhoneOtp('+79001234567', '123456', 'MASTER')
+    expect(headers!.get('X-Registration-Context')).toBe('MASTER')
+  })
+
+  it('verifyPhoneOtp does NOT send X-Registration-Context when no context', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/phone/verify`, async ({ request }) => {
+        headers = request.headers
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    await authApi.verifyPhoneOtp('+79001234567', '123456')
+    expect(headers!.get('X-Registration-Context')).toBeNull()
+  })
+
   it('requestEmailOtp calls POST /auth/email/request', async () => {
     let body: Record<string, unknown> = {}
     server.use(
@@ -69,6 +93,18 @@ describe('authApi', () => {
     expect(res.data.data?.accessToken).toBe('at')
   })
 
+  it('verifyEmailOtp sends X-Registration-Context header when MASTER', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/email/verify`, async ({ request }) => {
+        headers = request.headers
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    await authApi.verifyEmailOtp('test@example.com', '123456', 'MASTER')
+    expect(headers!.get('X-Registration-Context')).toBe('MASTER')
+  })
+
   it('telegramIntent calls POST /auth/telegram/intent', async () => {
     server.use(
       http.post(`${API_BASE}/auth/telegram/intent`, () =>
@@ -79,6 +115,18 @@ describe('authApi', () => {
     expect(res.data.data?.sessionToken).toBe('sess-123')
     expect(res.data.data?.deepLink).toContain('t.me')
     expect(res.data.data?.expiresInSeconds).toBe(300)
+  })
+
+  it('telegramIntent sends X-Registration-Context when MASTER', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/telegram/intent`, async ({ request }) => {
+        headers = request.headers
+        return ok({ sessionToken: 'sess-123', deepLink: 'https://t.me/QleexBot?start=login_sess-123', expiresInSeconds: 300 })
+      })
+    )
+    await authApi.telegramIntent('MASTER')
+    expect(headers!.get('X-Registration-Context')).toBe('MASTER')
   })
 
   it('telegramVerify calls POST /auth/telegram/verify', async () => {
@@ -94,6 +142,18 @@ describe('authApi', () => {
     expect(res.data.data?.accessToken).toBe('at')
   })
 
+  it('telegramVerify NEVER sends X-Registration-Context header', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/telegram/verify`, async ({ request }) => {
+        headers = request.headers
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    await authApi.telegramVerify('sess-123', '123456')
+    expect(headers!.get('X-Registration-Context')).toBeNull()
+  })
+
   it('loginTelegram calls POST /auth/telegram', async () => {
     let body: Record<string, unknown> = {}
     server.use(
@@ -104,6 +164,18 @@ describe('authApi', () => {
     )
     await authApi.loginTelegram('init-data-string')
     expect(body).toEqual({ initData: 'init-data-string', deviceId: 'test-device-id' })
+  })
+
+  it('loginTelegram sends X-Registration-Context when MASTER', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/telegram`, async ({ request }) => {
+        headers = request.headers
+        return ok({ accessToken: 'at', refreshToken: 'rt' })
+      })
+    )
+    await authApi.loginTelegram('init-data-string', 'MASTER')
+    expect(headers!.get('X-Registration-Context')).toBe('MASTER')
   })
 
   it('refresh calls POST /auth/refresh', async () => {

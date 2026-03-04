@@ -163,4 +163,36 @@ describe('TopBar', () => {
     const loginLink = screen.getByText('Войти').closest('a')!
     expect(loginLink).toHaveAttribute('href', '/auth?returnTo=%2Fmasters%3Ftab%3Dreviews')
   })
+
+  it('CLIENT sees "Кабинет мастера" with orange styling and subtitle', async () => {
+    useAuthStore.setState(authenticatedUser as never)
+    renderWithCtx()
+
+    const avatarButton = screen.getByText('АИ').closest('button')!
+    await userEvent.click(avatarButton)
+
+    const masterLinks = screen.getAllByText('Кабинет мастера')
+    // CLIENT has the orange-styled link
+    const clientLink = masterLinks.find(el => {
+      const link = el.closest('a')
+      return link?.className.includes('text-orange')
+    })
+    expect(clientLink).toBeDefined()
+    expect(screen.getByText('Войти как мастер')).toBeInTheDocument()
+  })
+
+  it('MASTER does not see duplicate "Кабинет мастера" orange link', async () => {
+    useAuthStore.setState({
+      ...authenticatedUser,
+      user: { ...testUser, role: 'MASTER' },
+    } as never)
+    renderWithCtx()
+
+    const avatarButton = screen.getByText('АИ').closest('button')!
+    await userEvent.click(avatarButton)
+
+    // MASTER sees regular "Кабинет мастера" but not the orange CLIENT one
+    expect(screen.getByText('Кабинет мастера')).toBeInTheDocument()
+    expect(screen.queryByText('Войти как мастер')).not.toBeInTheDocument()
+  })
 })

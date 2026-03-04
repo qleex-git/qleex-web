@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Search, Star, Clock } from 'lucide-react'
+import { MasterCtaBanner } from '@/components/shared/MasterCtaBanner'
 
 export default function HomePage() {
   return (
@@ -37,6 +38,9 @@ export default function HomePage() {
           </div>
         ))}
       </section>
+
+      {/* Master CTA */}
+      <MasterCtaBanner />
     </div>
   )
 }

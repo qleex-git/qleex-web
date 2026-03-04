@@ -2,7 +2,7 @@
 
 import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
-  User, LogOut, LayoutDashboard, X,
+  User, LogOut, LayoutDashboard, Briefcase, X,
 } from 'lucide-react'
 import { useCityStore } from '@/stores/city'
 import { useAuthStore } from '@/stores/auth'
@@ -164,6 +164,23 @@ export function TopBar() {
                         <LayoutDashboard size={18} />
                       </span>
                       <span className="text-sm">Кабинет мастера</span>
+                    </CrossDomainLink>
+                  )}
+
+                  {user?.role === 'CLIENT' && (
+                    <CrossDomainLink
+                      targetCtx="master"
+                      path="/auth"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-950/30"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10">
+                        <Briefcase size={18} />
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-sm">Кабинет мастера</span>
+                        <span className="text-[11px] text-muted-foreground font-normal">Войти как мастер</span>
+                      </div>
                     </CrossDomainLink>
                   )}
                 </nav>
