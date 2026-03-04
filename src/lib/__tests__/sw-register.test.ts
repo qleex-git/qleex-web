@@ -75,7 +75,7 @@ describe('sw-register', () => {
     })
 
     Object.defineProperty(window, 'location', {
-      value: { protocol: 'https:', hostname: 'qleex.app' },
+      value: { protocol: 'https:', hostname: 'qleex.com' },
       writable: true,
       configurable: true,
     })
@@ -111,7 +111,7 @@ describe('sw-register', () => {
     })
 
     Object.defineProperty(window, 'location', {
-      value: { protocol: 'https:', hostname: 'qleex.app' },
+      value: { protocol: 'https:', hostname: 'qleex.com' },
       writable: true,
       configurable: true,
     })

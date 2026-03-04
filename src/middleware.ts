@@ -26,7 +26,7 @@ function buildCsp(ctx: HostContext): string {
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    `connect-src 'self' ${apiOrigin} https://*.qleex.app https://*.qleex.com https://*.sentry.io`,
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io`,
     "font-src 'self' data:",
     "frame-src 'none'",
     frameAncestors,

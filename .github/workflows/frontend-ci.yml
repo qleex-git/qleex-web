@@ -18,6 +18,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Guard against old/wrong domain references
+        run: |
+          FOUND=0
+          if grep -RinI --include='*.ts' --include='*.tsx' --include='*.json' \
+             --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=dist \
+             'qleex\.app' .; then
+            echo "::error::Found references to old domain qleex dot app"
+            FOUND=1
+          fi
+          if grep -RinI --include='*.ts' --include='*.tsx' --include='*.json' \
+             --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=dist \
+             'qleex\.ru' .; then
+            echo "::error::Found references to qleex dot ru in code"
+            FOUND=1
+          fi
+          exit $FOUND
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
