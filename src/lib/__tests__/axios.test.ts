@@ -23,7 +23,7 @@ beforeEach(() => {
     configurable: true,
   })
   Object.defineProperty(window.location, 'href', {
-    set: locationHrefSpy,
+    set: locationHrefSpy as (v: string) => void,
     get: () => 'http://localhost:3000/',
     configurable: true,
   })
