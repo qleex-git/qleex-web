@@ -25,8 +25,8 @@ export type Salon                = components['schemas']['SalonDto']
 
 // ─── Master profile ───────────────────────────────────────────────────────────
 
-export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto']
-export type MasterProfile        = components['schemas']['MasterProfileDto']
+export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & { slug?: string | null }
+export type MasterProfile        = components['schemas']['MasterProfileDto'] & { slug?: string | null }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']

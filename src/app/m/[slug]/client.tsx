@@ -22,12 +22,12 @@ export function MasterProfileClient({ initialMaster, slug }: Props) {
 
   useEffect(() => {
     if (redirectedRef.current) return
-    const masterSlug = (currentMaster as MasterProfile & { slug?: string }).slug
+    const masterSlug = currentMaster.slug
     if (!masterSlug || masterSlug === slug) return
     redirectedRef.current = true
     track('slug_redirected', { from: slug, to: masterSlug, masterId: currentMaster.id })
     router.replace(`/m/${masterSlug}`)
-  }, [(currentMaster as MasterProfile & { slug?: string }).slug, slug, router, currentMaster.id])
+  }, [currentMaster.slug, slug, router, currentMaster.id])
 
   return <MasterProfileView master={currentMaster} reviews={reviews} masterId={currentMaster.id} source="vanity" />
 }

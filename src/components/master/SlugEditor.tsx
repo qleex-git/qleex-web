@@ -23,8 +23,12 @@ type CheckStatus =
   | { type: 'taken'; suggestion?: string | null }
   | { type: 'error' }
 
+interface AxiosLikeError {
+  response?: { data?: { errorCode?: string } }
+}
+
 function getSlugErrorMessage(error: unknown): string {
-  const code = (error as any)?.response?.data?.errorCode
+  const code = (error as AxiosLikeError)?.response?.data?.errorCode
   switch (code) {
     case 'SLUG_COOLDOWN': return 'Ссылку можно менять раз в 7 дней'
     case 'SLUG_TAKEN': return 'Эта ссылка занята'
@@ -133,7 +137,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
       qc.invalidateQueries({ queryKey: ['master', 'slug'] })
       onUpdated()
     } catch (err) {
-      const errorCode = (err as any)?.response?.data?.errorCode
+      const errorCode = (err as AxiosLikeError)?.response?.data?.errorCode
       track('slug_change_failed', { slug: value, errorCode })
       toast.error(getSlugErrorMessage(err))
     } finally {

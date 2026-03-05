@@ -1,10 +1,13 @@
 import { Metadata } from 'next'
 import { redirect, notFound } from 'next/navigation'
 import { MasterProfileClient } from './client'
+import type { MasterProfile } from '@/types/api'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
-async function fetchMasterBySlug(slug: string) {
+type FetchResult = MasterProfile | { _redirect: string } | null
+
+async function fetchMasterBySlug(slug: string): Promise<FetchResult> {
   const res = await fetch(
     `${API_BASE}/api/v1/public/masters/by-slug/${encodeURIComponent(slug)}`,
     { redirect: 'manual', next: { revalidate: 300 } },
@@ -12,7 +15,7 @@ async function fetchMasterBySlug(slug: string) {
 
   if (res.status === 301) {
     const location = res.headers.get('Location')
-    const newSlug = location?.split('/').pop()
+    const newSlug = location?.split('/').pop() ?? slug
     return { _redirect: newSlug }
   }
 
@@ -28,15 +31,15 @@ export async function generateMetadata(
   const { slug } = await params
   const result = await fetchMasterBySlug(slug)
 
-  if (!result || result._redirect) {
+  if (!result || '_redirect' in result) {
     return { title: 'Мастер не найден — Qleex', robots: 'noindex, nofollow' }
   }
 
   const master = result
   const topServices = master.services
-    ?.filter((s: any) => s.active)
+    ?.filter((s) => s.active)
     ?.slice(0, 3)
-    ?.map((s: any) => s.title)
+    ?.map((s) => s.title)
     ?.join(', ')
 
   const description = master.bio
@@ -76,7 +79,7 @@ export default async function MasterBySlugPage(
 
   if (!result) notFound()
 
-  if (result._redirect) {
+  if ('_redirect' in result) {
     redirect(`/m/${result._redirect}`)
   }
 

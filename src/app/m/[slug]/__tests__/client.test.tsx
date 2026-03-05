@@ -43,6 +43,7 @@ import { MasterProfileClient } from '../client'
 import { useMasterBySlug } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
 import { track } from '@/lib/analytics'
+import type { MasterProfile } from '@/types/api'
 
 const mockUseMasterBySlug = vi.mocked(useMasterBySlug)
 const mockUseMasterReviews = vi.mocked(useMasterReviews)
@@ -52,14 +53,14 @@ const masterData = {
   id: 'm1',
   userId: 'u1',
   displayName: 'Анна',
-  avatarUrl: null,
+  avatarUrl: undefined,
   bio: 'Мастер маникюра',
   city: 'Москва',
   active: true,
   cancellationWindowHours: 24,
   timezone: 'Europe/Moscow',
   services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
-  schedule: [{ dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
+  schedule: [{ id: 'sch1', dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
   portfolio: [],
   averageRating: 4.5,
   reviewCount: 10,
@@ -84,7 +85,7 @@ describe('MasterProfileClient', () => {
   it('renders master profile from initialMaster', () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     expect(screen.getByText('Анна')).toBeInTheDocument()
   })
@@ -92,7 +93,7 @@ describe('MasterProfileClient', () => {
   it('shows fallback when master query returns null', () => {
     mockUseMasterBySlug.mockReturnValue({ data: null } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     // Falls back to initialMaster
     expect(screen.getByText('Анна')).toBeInTheDocument()
@@ -102,7 +103,7 @@ describe('MasterProfileClient', () => {
     const masterWithNewSlug = { ...masterData, slug: 'anna-new' }
     mockUseMasterBySlug.mockReturnValue({ data: masterWithNewSlug } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith('/m/anna-new')
@@ -112,7 +113,7 @@ describe('MasterProfileClient', () => {
   it('does not redirect when master.slug === slug (no loop)', () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     expect(mockReplace).not.toHaveBeenCalled()
   })
@@ -121,7 +122,7 @@ describe('MasterProfileClient', () => {
     const masterNoSlug = { ...masterData, slug: null }
     mockUseMasterBySlug.mockReturnValue({ data: masterNoSlug } as never)
 
-    render(<MasterProfileClient initialMaster={masterNoSlug as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterNoSlug as MasterProfile} slug="anna-nails" />, { wrapper })
 
     expect(mockReplace).not.toHaveBeenCalled()
   })
@@ -129,7 +130,7 @@ describe('MasterProfileClient', () => {
   it('fetches reviews with master id', () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     expect(mockUseMasterReviews).toHaveBeenCalledWith('m1')
   })
@@ -137,7 +138,7 @@ describe('MasterProfileClient', () => {
   it('tracks master_profile_viewed with source: vanity', async () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     await waitFor(() => {
       expect(mockTrack).toHaveBeenCalledWith('master_profile_viewed', expect.objectContaining({
@@ -151,11 +152,11 @@ describe('MasterProfileClient', () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
     const { rerender } = render(
-      <MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />,
+      <MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />,
       { wrapper },
     )
 
-    rerender(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />)
+    rerender(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />)
 
     await waitFor(() => {
       const viewCalls = mockTrack.mock.calls.filter(([name]) => name === 'master_profile_viewed')
@@ -167,7 +168,7 @@ describe('MasterProfileClient', () => {
     const masterWithNewSlug = { ...masterData, slug: 'anna-new' }
     mockUseMasterBySlug.mockReturnValue({ data: masterWithNewSlug } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     await waitFor(() => {
       expect(mockTrack).toHaveBeenCalledWith('slug_redirected', {
@@ -181,7 +182,7 @@ describe('MasterProfileClient', () => {
   it('passes initialData to useMasterBySlug for instant render', () => {
     mockUseMasterBySlug.mockReturnValue({ data: masterData } as never)
 
-    render(<MasterProfileClient initialMaster={masterData as any} slug="anna-nails" />, { wrapper })
+    render(<MasterProfileClient initialMaster={masterData as MasterProfile} slug="anna-nails" />, { wrapper })
 
     expect(mockUseMasterBySlug).toHaveBeenCalledWith('anna-nails', masterData)
   })

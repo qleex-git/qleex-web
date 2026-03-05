@@ -146,7 +146,7 @@ export default function MasterProfilePage() {
 
       {profile && (
         <SlugEditor
-          slug={(profile as any).slug ?? null}
+          slug={profile.slug ?? null}
           onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })}
         />
       )}
