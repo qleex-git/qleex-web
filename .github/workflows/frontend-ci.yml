@@ -44,6 +44,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: License Check
+        run: |
+          npx license-checker \
+            --excludePrivatePackages \
+            --failOn "GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later;AGPL-3.0-only;AGPL-3.0-or-later;SSPL-1.0" \
+            --summary
+
       - name: Verify API types sync (schema + generated)
         run: npm run check:api-sync
 
