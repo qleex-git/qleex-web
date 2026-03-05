@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
+import type { MasterProfile } from '@/types/api'
 
 export function useMastersList(city?: string, q?: string, sort?: string) {
   return useQuery({
@@ -14,6 +15,16 @@ export function useMaster(id: string) {
     queryKey: ['master', id],
     queryFn: () => mastersApi.getById(id).then((r) => r.data.data!),
     enabled: !!id,
+  })
+}
+
+export function useMasterBySlug(slug: string, initialData?: MasterProfile) {
+  return useQuery({
+    queryKey: ['master', 'slug', slug],
+    queryFn: () => mastersApi.getBySlug(slug).then((r) => r.data.data!),
+    enabled: !!slug,
+    initialData,
+    staleTime: 30_000,
   })
 }
 

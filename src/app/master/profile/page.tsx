@@ -9,6 +9,7 @@ import { mastersApi } from '@/lib/api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SlugEditor } from '@/components/master/SlugEditor'
 import { CITIES, getTimezoneByCity } from '@/stores/city'
 import { toast } from 'sonner'
 
@@ -142,6 +143,13 @@ export default function MasterProfilePage() {
           {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
         </Button>
       </form>
+
+      {profile && (
+        <SlugEditor
+          slug={(profile as any).slug ?? null}
+          onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })}
+        />
+      )}
     </div>
   )
 }

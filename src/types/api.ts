@@ -45,6 +45,14 @@ export type TelegramLoginIntentResponse = components['schemas']['TelegramLoginIn
 export type PaymentStatus = NonNullable<components['schemas']['BookingDto']['paymentStatus']>
 export type BookingStatus = components['schemas']['BookingDto']['status']
 
+// ─── Vanity URLs (fallback until codegen picks up V28) ──────────────────────
+
+export interface SlugCheck {
+  available: boolean
+  suggestion?: string | null
+  normalized?: string | null
+}
+
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'

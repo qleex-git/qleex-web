@@ -140,6 +140,7 @@ const CLIENT_POLICY: HostPolicy = {
     { type: 'exact', value: '/' },
     { type: 'exact', value: '/auth' },
     { type: 'prefix', value: '/masters' },
+    { type: 'prefix', value: '/m' },
     { type: 'exact', value: '/bookings' },
     { type: 'exact', value: '/profile' },
     { type: 'prefix', value: '/salons' },

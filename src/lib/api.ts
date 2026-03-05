@@ -14,6 +14,7 @@ import type {
   Review,
   Salon,
   SlotDto,
+  SlugCheck,
   Subscription,
   TelegramLoginIntentResponse,
   TokenResponse,
@@ -130,6 +131,15 @@ export const mastersApi = {
 
   deletePortfolioPhoto: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),
+
+  getBySlug: (slug: string) =>
+    api.get<ApiResponse<MasterProfile>>(`/public/masters/by-slug/${encodeURIComponent(slug)}`),
+
+  updateSlug: (slug: string) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/slug', { slug }),
+
+  checkSlug: (slug: string) =>
+    api.get<ApiResponse<SlugCheck>>('/app/masters/me/slug/check', { params: { slug } }),
 
   getEarnings: (from: string, to: string) =>
     api.get<ApiResponse<Earnings>>('/app/masters/me/earnings', { params: { from, to } }),
