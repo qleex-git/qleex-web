@@ -1,0 +1,5 @@
+# Gitleaks ignore file — false positives and intentional test values
+#
+# ccaa20ef: JWT_SECRET in e2e.yml is a hardcoded CI-only test secret
+# (decodes to "e2e-ci-secret-key-for-jwt-test-only"), not a real credential.
+ccaa20ef632ebd1513686813e3a781fe96b2dbe7:.github/workflows/e2e.yml:generic-api-key:97
