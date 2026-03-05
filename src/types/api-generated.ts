@@ -30,6 +30,22 @@ export interface paths {
         get: operations["me"];
         put: operations["updateMe"];
         post?: never;
+        delete: operations["deleteMe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreMe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -976,11 +992,13 @@ export interface components {
             /** @enum {string} */
             role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
             /** @enum {string} */
-            status: "ACTIVE" | "SUSPENDED" | "BANNED";
+            status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
             phone?: string;
             email?: string;
             /** Format: int64 */
             telegramChatId?: number;
+            /** Format: date-time */
+            deletionScheduledAt?: string;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1781,6 +1799,46 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateUserDto"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserDto"];
+                };
+            };
+        };
+    };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserDto"];
+                };
+            };
+        };
+    };
+    restoreMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

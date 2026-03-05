@@ -7,6 +7,10 @@ vi.mock('@/lib/api', () => ({
   mastersApi: {
     getMyProfile: vi.fn(),
   },
+  authApi: {
+    deleteAccount: vi.fn(),
+    restoreAccount: vi.fn(),
+  },
 }))
 
 vi.mock('@/stores/city', () => ({
@@ -14,10 +18,27 @@ vi.mock('@/stores/city', () => ({
   getTimezoneByCity: () => 'Europe/Moscow',
 }))
 
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: vi.fn(() => ({ user: { status: 'ACTIVE' }, setUser: vi.fn() })),
+}))
+
+vi.mock('@/components/shared/DeleteAccountDialog', () => ({
+  DeleteAccountDialog: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
+}))
+
+vi.mock('@/components/shared/PendingDeletionBanner', () => ({
+  PendingDeletionBanner: ({ user }: { user: { status: string } }) =>
+    user.status === 'PENDING_DELETION'
+      ? <div data-testid="pending-deletion-banner">Баннер удаления</div>
+      : null,
+}))
+
 import ProfilePage from '../page'
 import { mastersApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 
 const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
+const mockUseAuthStore = vi.mocked(useAuthStore)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -92,5 +113,27 @@ describe('Master Profile Page', () => {
       expect(screen.getByDisplayValue('Анна')).toBeInTheDocument()
     })
     expect(screen.getByDisplayValue('Мастер')).toBeInTheDocument()
+  })
+
+  it('shows "Удалить аккаунт" button when user status is ACTIVE', async () => {
+    mockUseAuthStore.mockReturnValue({ user: { status: 'ACTIVE' }, setUser: vi.fn() } as never)
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('delete-account-trigger')).toBeInTheDocument()
+    })
+  })
+
+  it('shows pending deletion banner when user status is PENDING_DELETION', async () => {
+    mockUseAuthStore.mockReturnValue({ user: { status: 'PENDING_DELETION' }, setUser: vi.fn() } as never)
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('pending-deletion-banner')).toBeInTheDocument()
+    })
   })
 })

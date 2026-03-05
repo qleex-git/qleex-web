@@ -4,6 +4,15 @@ import React from 'react'
 
 vi.mock('@/hooks/useRequireAuth', () => ({ useRequireAuth: vi.fn() }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: vi.fn() }))
+vi.mock('@/components/shared/DeleteAccountDialog', () => ({
+  DeleteAccountDialog: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
+}))
+vi.mock('@/components/shared/PendingDeletionBanner', () => ({
+  PendingDeletionBanner: ({ user }: { user: { status: string } }) =>
+    user.status === 'PENDING_DELETION'
+      ? <div data-testid="pending-deletion-banner">Баннер удаления</div>
+      : null,
+}))
 
 import ProfilePage from '../page'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
@@ -26,7 +35,7 @@ describe('ProfilePage', () => {
 
   it('displays user name', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
@@ -35,7 +44,7 @@ describe('ProfilePage', () => {
 
   it('shows role badge "Клиент" for CLIENT role', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
@@ -44,7 +53,7 @@ describe('ProfilePage', () => {
 
   it('shows "Кабинет мастера" link for MASTER role', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Анна', role: 'MASTER' }, logout: vi.fn(), hydrated: true } as never)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Анна', role: 'MASTER', status: 'ACTIVE' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
@@ -53,10 +62,28 @@ describe('ProfilePage', () => {
 
   it('renders "Выйти" button', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
     expect(screen.getByText('Выйти')).toBeInTheDocument()
+  })
+
+  it('shows "Удалить аккаунт" button when status is ACTIVE', () => {
+    mockUseRequireAuth.mockReturnValue(true)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+
+    render(<ProfilePage />)
+
+    expect(screen.getByTestId('delete-account-trigger')).toBeInTheDocument()
+  })
+
+  it('shows pending deletion banner when status is PENDING_DELETION', () => {
+    mockUseRequireAuth.mockReturnValue(true)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'PENDING_DELETION', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+
+    render(<ProfilePage />)
+
+    expect(screen.getByTestId('pending-deletion-banner')).toBeInTheDocument()
   })
 })

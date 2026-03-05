@@ -7,8 +7,10 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
+import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 
 const ROLE_LABEL: Record<string, string> = {
   CLIENT: 'Клиент',
@@ -56,6 +58,9 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+      {/* Deletion banner */}
+      <PendingDeletionBanner user={user} />
+
       {/* User card */}
       <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
         <Avatar className="h-16 w-16">
@@ -100,6 +105,22 @@ export default function ProfilePage() {
         <LogOut size={16} className="mr-2" />
         Выйти
       </Button>
+
+      {/* Delete account */}
+      {user.status === 'ACTIVE' && (
+        <DeleteAccountDialog
+          trigger={
+            <Button
+              variant="outline"
+              className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
+              data-testid="delete-account-trigger"
+            >
+              <Trash2 size={16} className="mr-2" />
+              Удалить аккаунт
+            </Button>
+          }
+        />
+      )}
     </div>
   )
 }

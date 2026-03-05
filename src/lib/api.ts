@@ -80,6 +80,10 @@ export const authApi = {
 
   updateMe: (data: { name: string }) =>
     api.put<ApiResponse<User>>('/app/me', data),
+
+  deleteAccount: () => api.delete<ApiResponse<User>>('/app/me'),
+
+  restoreAccount: () => api.post<ApiResponse<User>>('/app/me/restore'),
 }
 
 // ─── Masters ─────────────────────────────────────────────────────────────────

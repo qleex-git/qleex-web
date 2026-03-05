@@ -67,6 +67,29 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUserDto"
+    delete:
+      tags:
+      - whoami-controller
+      operationId: deleteMe
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserDto"
+  /api/v1/app/me/restore:
+    post:
+      tags:
+      - whoami-controller
+      operationId: restoreMe
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserDto"
   /api/v1/app/masters/me:
     get:
       tags:
@@ -1443,6 +1466,8 @@ components:
           - ACTIVE
           - SUSPENDED
           - BANNED
+          - PENDING_DELETION
+          - DELETED
         phone:
           type: string
         email:
@@ -1450,6 +1475,9 @@ components:
         telegramChatId:
           type: integer
           format: int64
+        deletionScheduledAt:
+          type: string
+          format: date-time
         createdAt:
           type: string
           format: date-time

@@ -12,6 +12,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SlugEditor } from '@/components/master/SlugEditor'
 import { CITIES, getTimezoneByCity } from '@/stores/city'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth'
+import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
+import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { Trash2 } from 'lucide-react'
 
 const cityNames = CITIES.map((c) => c.name)
 
@@ -27,6 +31,7 @@ type FormData = z.infer<typeof schema>
 
 export default function MasterProfilePage() {
   const qc = useQueryClient()
+  const { user } = useAuthStore()
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -82,6 +87,8 @@ export default function MasterProfilePage() {
 
   return (
     <div className="max-w-lg space-y-6">
+      {user && <PendingDeletionBanner user={user} />}
+
       <div>
         <h1 className="text-2xl font-bold">Мой профиль</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -148,6 +155,21 @@ export default function MasterProfilePage() {
         <SlugEditor
           slug={profile.slug ?? null}
           onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })}
+        />
+      )}
+
+      {user?.status === 'ACTIVE' && (
+        <DeleteAccountDialog
+          trigger={
+            <Button
+              variant="outline"
+              className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
+              data-testid="delete-account-trigger"
+            >
+              <Trash2 size={16} className="mr-2" />
+              Удалить аккаунт
+            </Button>
+          }
         />
       )}
     </div>
