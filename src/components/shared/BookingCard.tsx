@@ -4,7 +4,16 @@ import { useState, useRef, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
-import { ReviewForm } from '@/components/shared/ReviewForm'
+import dynamic from 'next/dynamic'
+
+const ReviewForm = dynamic(
+  () => import('@/components/shared/ReviewForm').then(m => ({ default: m.ReviewForm })),
+  { ssr: false, loading: () => <div className="space-y-3 py-2">
+    <div className="h-5 w-24 bg-muted rounded animate-pulse" />
+    <div className="h-24 w-full bg-muted rounded-xl animate-pulse" />
+    <div className="h-10 w-full bg-muted rounded-xl animate-pulse" />
+  </div> }
+)
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
 import { useBookingLock } from '@/hooks/useBookingLock'

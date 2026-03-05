@@ -14,7 +14,19 @@ import {
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { StarRating } from '@/components/shared/StarRating'
 import { ReviewCard } from '@/components/shared/ReviewCard'
-import { PortfolioCarousel } from '@/components/shared/PortfolioCarousel'
+import dynamic from 'next/dynamic'
+
+const PortfolioCarousel = dynamic(
+  () => import('@/components/shared/PortfolioCarousel').then(m => ({ default: m.PortfolioCarousel })),
+  { ssr: false, loading: () => <div className="space-y-3">
+    <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+    <div className="flex gap-2">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <Skeleton key={i} className="aspect-square w-16 rounded-lg" />
+      ))}
+    </div>
+  </div> }
+)
 import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -97,7 +109,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
         masterId,
         masterName: master.displayName,
         city: master.city,
-        slug: (master as MasterProfile & { slug?: string }).slug,
+        slug: master.slug,
         source,
       })
     }

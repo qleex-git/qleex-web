@@ -81,14 +81,15 @@ export default function MasterPortfolioPage() {
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-2">
-          {photos.map((photo) => (
+          {photos.map((photo, i) => (
             <div key={photo.id} className="relative aspect-square rounded-2xl overflow-hidden bg-muted group">
               <Image
                 src={photo.thumbnailUrl ?? photo.url}
                 alt=""
                 fill
-                sizes="(max-width: 640px) 33vw, 33vw"
+                sizes="(max-width: 768px) 33vw, 256px"
                 className="object-cover"
+                priority={i < 3}
               />
               {photo.moderationStatus === 'REJECTED' && (
                 <div className="absolute inset-0 bg-destructive/20 flex items-end p-1.5">
