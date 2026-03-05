@@ -1,0 +1,120 @@
+name: Deploy — Frontend to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag (SHA). Leave empty to build from current SHA'
+        required: false
+  workflow_run:
+    workflows: ["Frontend CI"]
+    branches: [master]
+    types: [completed]
+
+concurrency:
+  group: prod-frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy Frontend
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: vars
+        run: |
+          TAG="${{ github.event.inputs.image_tag || github.sha }}"
+          IMAGE="cr.yandex/${{ secrets.YCR_REGISTRY_ID }}/qleex-frontend:${TAG}"
+          echo "image=${IMAGE}" >> $GITHUB_OUTPUT
+          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          echo "skip_build=${{ github.event.inputs.image_tag != '' && 'true' || 'false' }}" >> $GITHUB_OUTPUT
+
+      - name: Set up Docker Buildx
+        if: steps.vars.outputs.skip_build != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Yandex Container Registry
+        if: steps.vars.outputs.skip_build != 'true'
+        run: |
+          echo '${{ secrets.YC_SA_JSON_CREDENTIALS }}' \
+            | docker login --username json_key --password-stdin cr.yandex
+
+      - name: Build & push frontend image
+        if: steps.vars.outputs.skip_build != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.vars.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL || '' }}
+            NEXT_PUBLIC_CLIENT_HOST=${{ secrets.NEXT_PUBLIC_CLIENT_HOST || '' }}
+            NEXT_PUBLIC_MASTER_HOST=${{ secrets.NEXT_PUBLIC_MASTER_HOST || '' }}
+            NEXT_PUBLIC_ADMIN_HOST=${{ secrets.NEXT_PUBLIC_ADMIN_HOST || '' }}
+            NEXT_PUBLIC_SUPPORT_HOST=${{ secrets.NEXT_PUBLIC_SUPPORT_HOST || '' }}
+            NEXT_PUBLIC_CLIENT_URL=${{ secrets.NEXT_PUBLIC_CLIENT_URL || '' }}
+            NEXT_PUBLIC_MASTER_URL=${{ secrets.NEXT_PUBLIC_MASTER_URL || '' }}
+            NEXT_PUBLIC_ADMIN_URL=${{ secrets.NEXT_PUBLIC_ADMIN_URL || '' }}
+            NEXT_PUBLIC_SUPPORT_URL=${{ secrets.NEXT_PUBLIC_SUPPORT_URL || '' }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN || '' }}
+            NEXT_PUBLIC_GA=${{ secrets.NEXT_PUBLIC_GA || '' }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '' }}
+            NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
+
+      - name: Deploy on VM
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd /opt/qleex
+            NEW_IMAGE="${{ steps.vars.outputs.image }}"
+
+            PREV_IMAGE="$(grep -E '^FRONTEND_IMAGE=' .env.prod | cut -d= -f2- || true)"
+            echo "$PREV_IMAGE" > .prev_frontend_image
+            echo "$(date -Is) [DEPLOY-FE] start: $NEW_IMAGE (prev: $PREV_IMAGE)" >> deployments.log
+            cp .env.prod ".env.prod.bak.$(date +%s)"
+
+            if [[ -f /opt/qleex/yc-sa.json ]]; then
+              cat /opt/qleex/yc-sa.json \
+                | docker login --username json_key --password-stdin cr.yandex 2>/dev/null
+            fi
+
+            ./scripts/update-env.sh .env.prod FRONTEND_IMAGE "$NEW_IMAGE"
+
+            docker compose -f docker-compose.prod.yml pull frontend
+            docker compose -f docker-compose.prod.yml up -d --no-deps --force-recreate frontend
+
+            if ./scripts/wait-health.sh "http://127.0.0.1:3000" 60; then
+              # Extra sanity check via nginx
+              curl -fsS -H "Host: qleex.com" http://127.0.0.1/ >/dev/null
+              echo "$(date -Is) [DEPLOY-FE] success: $NEW_IMAGE" >> deployments.log
+              exit 0
+            fi
+
+            echo "$(date -Is) [DEPLOY-FE] FAILED: $NEW_IMAGE — rolling back to $PREV_IMAGE" >> deployments.log
+            if [[ -n "$PREV_IMAGE" ]]; then
+              ./scripts/update-env.sh .env.prod FRONTEND_IMAGE "$PREV_IMAGE"
+              docker compose -f docker-compose.prod.yml pull frontend
+              docker compose -f docker-compose.prod.yml up -d --no-deps --force-recreate frontend
+              ./scripts/wait-health.sh "http://127.0.0.1:3000" 60 \
+                && echo "$(date -Is) [ROLLBACK-FE] success: $PREV_IMAGE" >> deployments.log \
+                || echo "$(date -Is) [ROLLBACK-FE] FAILED" >> deployments.log
+            fi
+            exit 1
