@@ -120,3 +120,32 @@ vi.mock('@telegram-apps/sdk-react', () => ({
   useInitData: () => null,
   useLaunchParams: () => ({}),
 }))
+
+// Mock @telegram-apps/sdk
+const mockSdkFn = () => Object.assign(vi.fn(), { isAvailable: () => false })
+vi.mock('@telegram-apps/sdk', () => ({
+  init: vi.fn(() => vi.fn()),
+  retrieveLaunchParams: vi.fn(() => { throw new Error('not in TMA') }),
+  miniApp: { mountSync: mockSdkFn(), ready: mockSdkFn(), bindCssVars: mockSdkFn(), close: mockSdkFn() },
+  viewport: { expand: mockSdkFn(), bindCssVars: mockSdkFn() },
+  themeParams: { mountSync: mockSdkFn(), bindCssVars: mockSdkFn() },
+  closingBehavior: { mount: mockSdkFn(), enableConfirmation: mockSdkFn() },
+  backButton: {
+    mount: mockSdkFn(), show: mockSdkFn(), hide: mockSdkFn(),
+    onClick: mockSdkFn(), offClick: mockSdkFn(), unmount: vi.fn(),
+  },
+  hapticFeedback: {
+    impactOccurred: mockSdkFn(), notificationOccurred: mockSdkFn(),
+    selectionChanged: mockSdkFn(),
+  },
+  mainButton: {
+    mount: mockSdkFn(), setParams: mockSdkFn(),
+    onClick: mockSdkFn(), offClick: mockSdkFn(), unmount: vi.fn(),
+  },
+}))
+
+// Mock useTelegramApp hook — default: not in TMA
+vi.mock('@/hooks/useTelegramApp', () => ({
+  useTMA: () => ({ isTMA: false, rawInitData: undefined }),
+  TMAProvider: ({ children }: { children: React.ReactNode }) => children,
+}))

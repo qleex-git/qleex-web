@@ -6,9 +6,11 @@ import { useAuthStore } from '@/stores/auth'
 import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
+import { useTMA } from '@/hooks/useTelegramApp'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken, hydrated } = useAuthStore()
+  const { isTMA } = useTMA()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -26,13 +28,13 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">
-      <MasterSidebar />
+      {!isTMA && <MasterSidebar />}
       <main className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl px-4 py-4 pb-[calc(var(--bottom-nav-h)+var(--sai-bottom)+1rem)] md:px-6 md:py-6 md:pb-6">
           {children}
         </div>
       </main>
-      <MasterBottomNav />
+      {!isTMA && <MasterBottomNav />}
     </div>
   )
 }

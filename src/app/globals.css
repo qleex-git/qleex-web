@@ -182,6 +182,19 @@ html {
   }
 }
 
+/* Telegram Mini App theme sync */
+:root[data-tma="true"] {
+  --background: var(--tg-theme-bg-color, oklch(0.99 0 0));
+  --foreground: var(--tg-theme-text-color, oklch(0.13 0 0));
+  --muted-foreground: var(--tg-theme-hint-color, oklch(0.52 0 0));
+  --primary: var(--tg-theme-button-color, oklch(0.52 0.22 285));
+  --primary-foreground: var(--tg-theme-button-text-color, oklch(0.99 0 0));
+  --card: var(--tg-theme-secondary-bg-color, oklch(1 0 0));
+  --destructive: var(--tg-theme-destructive-text-color, oklch(0.577 0.245 27.325));
+  --sai-top: var(--tg-viewport-content-safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sai-bottom: var(--tg-viewport-content-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 /* Allow text selection in Sonner toasts */
 [data-sonner-toast] {
   user-select: text !important;

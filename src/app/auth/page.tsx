@@ -25,6 +25,8 @@ import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
 import { useHostContext } from '@/hooks/useHostContext'
+import { useTMA } from '@/hooks/useTelegramApp'
+import { ensureTelegramLoggedIn } from '@/hooks/useTMAAutoLogin'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import type { HostContext } from '@/lib/routes'
@@ -84,6 +86,10 @@ function AuthInner() {
   // MASTER только если ctx === 'master'. admin/support/dev → CLIENT
   const registrationContext: AccountContext = ctx === 'master' ? 'MASTER' : 'CLIENT'
 
+  const { isTMA, rawInitData } = useTMA()
+  const [tmaLoginFailed, setTmaLoginFailed] = useState(false)
+  const tmaAttemptedRef = useRef(false)
+
   const [step, setStep] = useState<Step>('identifier')
   const [mode, setMode] = useState<Mode>('phone')
   const [identifier, setIdentifier] = useState('')
@@ -110,6 +116,24 @@ function AuthInner() {
 
   const { setTokens, setUser, isAuthenticated } = useAuthStore()
   const router = useRouter()
+
+  // TMA auto-login
+  useEffect(() => {
+    if (isTMA !== true || !rawInitData || tmaAttemptedRef.current) return
+    if (isAuthenticated) return
+    tmaAttemptedRef.current = true
+
+    ensureTelegramLoggedIn(rawInitData).then((ok) => {
+      if (ok) {
+        router.replace(returnTo)
+        toast.success('Вы вошли!')
+      } else {
+        setTmaLoginFailed(true)
+        toast.error('Сессия Telegram устарела. Закройте и откройте Mini App заново', { duration: 8000 })
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTMA, rawInitData, isAuthenticated])
 
   // Redirect if already authenticated (only on initial load, not during auth flow)
   useEffect(() => {
@@ -380,6 +404,36 @@ function AuthInner() {
   useEffect(() => {
     if (otpValue?.length === 6 && /^\d{6}$/.test(otpValue)) handleOtpAutoSubmit()
   }, [otpValue, handleOtpAutoSubmit])
+
+  // TMA auto-login in progress
+  if (isTMA === true && !isAuthenticated && !tmaLoginFailed) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-background">
+        <div className="text-center space-y-3">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Входим...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // TMA login failed — show retry
+  if (isTMA === true && tmaLoginFailed && !isAuthenticated) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-background px-4">
+        <div className="w-full max-w-sm text-center space-y-4">
+          <p className="text-lg font-semibold">Не удалось войти</p>
+          <p className="text-sm text-muted-foreground">Сессия Telegram устарела. Закройте и откройте Mini App заново.</p>
+          <Button
+            className="w-full rounded-2xl h-12 text-base font-semibold"
+            onClick={() => window.location.reload()}
+          >
+            Обновить
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-background">
@@ -723,21 +777,23 @@ function AuthInner() {
                   <div className="flex-1 border-t" />
                 </div>
                 <div className="flex justify-center gap-3">
-                  {/* Telegram */}
-                  <button
-                    onClick={startTelegramLogin}
-                    disabled={telegramLoading || loading}
-                    data-testid="auth-mode-telegram"
-                    title="Telegram"
-                    className={cn(
-                      'flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 transition-colors hover:bg-muted',
-                      telegramLoading && 'animate-pulse'
-                    )}
-                  >
-                    <svg viewBox="0 0 24 24" className="h-6 w-6" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" fill="#2AABEE"/>
-                    </svg>
-                  </button>
+                  {/* Telegram — hidden inside TMA */}
+                  {!isTMA && (
+                    <button
+                      onClick={startTelegramLogin}
+                      disabled={telegramLoading || loading}
+                      data-testid="auth-mode-telegram"
+                      title="Telegram"
+                      className={cn(
+                        'flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 transition-colors hover:bg-muted',
+                        telegramLoading && 'animate-pulse'
+                      )}
+                    >
+                      <svg viewBox="0 0 24 24" className="h-6 w-6" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" fill="#2AABEE"/>
+                      </svg>
+                    </button>
+                  )}
                   {/* Google */}
                   <button
                     disabled

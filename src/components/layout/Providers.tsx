@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { HostContextProvider } from '@/hooks/useHostContext'
+import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
 import { Suspense, useEffect, useState } from 'react'
 import type { HostContext } from '@/lib/routes'
@@ -32,19 +33,21 @@ export function Providers({
   )
 
   return (
-    <HostContextProvider value={hostContext}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <Suspense>
-            <MotionProvider>
-              <AnalyticsProvider>
-                {children}
-              </AnalyticsProvider>
-            </MotionProvider>
-          </Suspense>
-          <Toaster richColors position="top-center" />
-        </ThemeProvider>
-      </QueryClientProvider>
-    </HostContextProvider>
+    <TMAProvider>
+      <HostContextProvider value={hostContext}>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+            <Suspense>
+              <MotionProvider>
+                <AnalyticsProvider>
+                  {children}
+                </AnalyticsProvider>
+              </MotionProvider>
+            </Suspense>
+            <Toaster richColors position="top-center" />
+          </ThemeProvider>
+        </QueryClientProvider>
+      </HostContextProvider>
+    </TMAProvider>
   )
 }
