@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known safe patterns in Qleex frontend"
+regexes = [
+  # Localhost URLs — not real credentials
+  '''http://localhost''',
+]
+paths = [
+  # Node modules and build output
+  '''node_modules/''',
+  '''\.next/''',
+  # Playwright snapshots
+  '''e2e/.*\.png''',
+]
