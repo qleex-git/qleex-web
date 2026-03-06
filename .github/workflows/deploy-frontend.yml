@@ -52,7 +52,7 @@ jobs:
 
       - name: Set up Docker Buildx
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Yandex Container Registry
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
