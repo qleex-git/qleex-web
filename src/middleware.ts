@@ -3,19 +3,22 @@ import { decideDebug, type Decision, type HostContext } from '@/lib/routes'
 
 // ─── Security headers ───────────────────────────────────────────────
 
-const cspCache = new Map<HostContext, string>()
+function generateNonce(): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  let binary = ''
+  for (const b of bytes) binary += String.fromCharCode(b)
+  return btoa(binary)
+}
 
-function buildCsp(ctx: HostContext): string {
-  const cached = cspCache.get(ctx)
-  if (cached) return cached
-
+function buildCsp(ctx: HostContext, nonce: string): string {
   const isDev = process.env.NODE_ENV === 'development'
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
   const apiOrigin = apiUrl.replace(/\/api.*$/, '')
 
   const scriptSrc = isDev
     ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org"
-    : "script-src 'self' 'unsafe-inline' https://telegram.org"
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://telegram.org https://www.googletagmanager.com`
 
   const frameAncestors = ctx === 'client' || ctx === 'dev'
     ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
@@ -26,7 +29,7 @@ function buildCsp(ctx: HostContext): string {
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io`,
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com`,
     "font-src 'self' data:",
     "frame-src 'none'",
     frameAncestors,
@@ -35,17 +38,19 @@ function buildCsp(ctx: HostContext): string {
     "object-src 'none'",
     "base-uri 'self'",
     ...(isDev ? [] : ['upgrade-insecure-requests']),
+    ...(isDev ? [] : ['report-uri /api/csp-report']),
   ]
 
-  const result = directives.join('; ')
-  cspCache.set(ctx, result)
-  return result
+  return directives.join('; ')
 }
 
-function setSecurityHeaders(res: NextResponse, ctx: HostContext): void {
+function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string): void {
   const isDev = process.env.NODE_ENV === 'development'
+  const cspHeader = process.env.CSP_ENFORCE === 'true'
+    ? 'Content-Security-Policy'
+    : 'Content-Security-Policy-Report-Only'
 
-  res.headers.set('Content-Security-Policy', buildCsp(ctx))
+  res.headers.set(cspHeader, buildCsp(ctx, nonce))
   res.headers.set('X-Content-Type-Options', 'nosniff')
   res.headers.set('X-DNS-Prefetch-Control', 'off')
 
@@ -105,10 +110,12 @@ function applyHeaders(res: NextResponse, headers?: Record<string, string>) {
 
 // ─── applyDecision ───────────────────────────────────────────────────
 
-export function applyDecision(decision: Decision, request: NextRequest): NextResponse {
+export function applyDecision(decision: Decision, request: NextRequest, nonce?: string): NextResponse {
   switch (decision.kind) {
     case 'next': {
-      const res = NextResponse.next()
+      const forwardHeaders = new Headers(request.headers)
+      if (nonce) forwardHeaders.set('x-qleex-nonce', nonce)
+      const res = NextResponse.next({ request: { headers: forwardHeaders } })
       applyHeaders(res, decision.headers)
       return res
     }
@@ -136,7 +143,9 @@ export function middleware(request: NextRequest) {
     search: request.nextUrl.search,
   })
 
-  const res = applyDecision(decision, request)
+  const isDev = process.env.NODE_ENV === 'development'
+  const nonce = isDev ? '' : generateNonce()
+  const res = applyDecision(decision, request, nonce || undefined)
 
   // SEO: prevent indexing on non-client hosts
   if (ctx === 'master' || ctx === 'admin') {
@@ -144,7 +153,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Security headers + CSP per host
-  setSecurityHeaders(res, ctx)
+  setSecurityHeaders(res, ctx, nonce)
 
   if (process.env.NODE_ENV !== 'production') {
     res.headers.set('x-route-rule', ruleId)

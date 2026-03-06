@@ -235,19 +235,19 @@ describe('Security headers', () => {
   // CSP per host
   it('client: CSP frame-ancestors includes telegram', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy')!
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
     expect(csp).toContain("frame-ancestors 'self' https://web.telegram.org")
   })
 
   it('master: CSP frame-ancestors none', () => {
     const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy')!
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
   it('admin: CSP frame-ancestors none', () => {
     const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy')!
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
@@ -290,5 +290,93 @@ describe('Security headers', () => {
   it('all hosts: X-Content-Type-Options nosniff', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+
+  // Nonce
+  it('non-dev: generates valid base64 nonce (24 chars)', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const m = csp.match(/'nonce-([^']+)'/)
+    expect(m).not.toBeNull()
+    const nonce = m![1]
+    expect(nonce).toHaveLength(24)
+    expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==/)
+  })
+
+  it('non-dev: nonce is unique per request', () => {
+    const res1 = middleware(createRequest('/masters', 'qleex.com'))
+    const res2 = middleware(createRequest('/masters', 'qleex.com'))
+    const csp1 = res1.headers.get('Content-Security-Policy-Report-Only')!
+    const csp2 = res2.headers.get('Content-Security-Policy-Report-Only')!
+    const nonce1 = csp1.match(/'nonce-([^']+)'/)?.[1]
+    const nonce2 = csp2.match(/'nonce-([^']+)'/)?.[1]
+    expect(nonce1).not.toEqual(nonce2)
+  })
+
+  it('non-dev: script-src contains nonce-<base64>', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    expect(csp).toMatch(/'nonce-[A-Za-z0-9+/]{22}=='/)
+  })
+
+  it('non-dev: script-src does not contain unsafe-inline', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const scriptSrcPart = csp.split(';').find(d => d.trim().startsWith('script-src'))!
+    expect(scriptSrcPart).not.toContain('unsafe-inline')
+  })
+
+  it('non-dev: script-src contains strict-dynamic', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    expect(csp).toContain("'strict-dynamic'")
+  })
+
+  it('non-dev: script-src includes googletagmanager.com', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    expect(csp).toContain('https://www.googletagmanager.com')
+  })
+
+  it('non-dev: connect-src includes google-analytics.com', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    expect(csp).toContain('https://www.google-analytics.com')
+    expect(csp).toContain('https://analytics.google.com')
+    expect(csp).toContain('https://region1.google-analytics.com')
+  })
+
+  // Header forwarding (nonce is not set in dev, but NODE_ENV=test → nonce is generated)
+  it('next decision: x-qleex-nonce is forwarded as request header', () => {
+    const decision: Decision = { kind: 'next' }
+    const req = createRequest('/masters', 'qleex.com')
+    const res = applyDecision(decision, req, 'testnonce1234567890==')
+    expect(res.headers.get('x-middleware-request-x-qleex-nonce')).toBe('testnonce1234567890==')
+  })
+
+  it('redirect decision: x-qleex-nonce is NOT forwarded', () => {
+    const decision: Decision = { kind: 'redirect', status: 302, location: '/other' }
+    const req = createRequest('/masters', 'qleex.com')
+    const res = applyDecision(decision, req, 'testnonce1234567890==')
+    expect(res.headers.get('x-middleware-request-x-qleex-nonce')).toBeNull()
+  })
+
+  // Report-only mode
+  it('default: uses Content-Security-Policy-Report-Only (not enforce)', () => {
+    const res = middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
+    expect(res.headers.get('Content-Security-Policy')).toBeNull()
+  })
+
+  it('CSP_ENFORCE=true: uses Content-Security-Policy', () => {
+    const orig = process.env.CSP_ENFORCE
+    process.env.CSP_ENFORCE = 'true'
+    try {
+      const res = middleware(createRequest('/masters', 'qleex.com'))
+      expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
+      expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
+    } finally {
+      process.env.CSP_ENFORCE = orig
+    }
   })
 })

@@ -47,6 +47,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const h = await headers()
   const hostContext = getHostContext(h)
+  const nonce = h.get('x-qleex-nonce') ?? undefined
   const showClientChrome = hostContext === 'client' || hostContext === 'dev'
 
   // PWA manifest: master/admin/support → dashboard manifest, client/dev → client manifest
@@ -65,8 +66,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       {GA4_ID && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />
-          <Script id="ga4-init" strategy="afterInteractive">{`
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" nonce={nonce} />
+          <Script id="ga4-init" strategy="afterInteractive" nonce={nonce}>{`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
