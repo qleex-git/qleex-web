@@ -3,14 +3,16 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { useAnalyticsMasters } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
 export default function MastersAnalyticsPage() {
   const range = useDateRange('30d')
-  const { data, isLoading } = useAnalyticsMasters(range.from, range.to)
+  const { data, isLoading, isError, refetch } = useAnalyticsMasters(range.from, range.to)
 
   if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
   if (!data) return <p className="text-muted-foreground">Нет данных</p>
 
   return (

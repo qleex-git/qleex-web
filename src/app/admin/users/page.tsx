@@ -6,6 +6,7 @@ import { adminApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
@@ -29,7 +30,7 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState<string>('all')
   const qc = useQueryClient()
 
-  const { data: users, isLoading } = useQuery({
+  const { data: users, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'users'],
     queryFn: () => adminApi.listUsers().then((r) => r.data.data ?? []),
   })
@@ -60,6 +61,8 @@ export default function AdminUsersPage() {
     return u.identifiers.find((i) => i.provider !== 'TELEGRAM')?.value ??
       u.identifiers[0]?.value ?? '—'
   }
+
+  if (isError && !users) return <QueryErrorCard onRetry={() => void refetch()} />
 
   return (
     <div className="space-y-4">

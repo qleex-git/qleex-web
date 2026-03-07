@@ -6,6 +6,7 @@ import { adminApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { Search } from 'lucide-react'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -28,7 +29,7 @@ export default function AdminBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [query, setQuery] = useState('')
 
-  const { data: bookings, isLoading } = useQuery({
+  const { data: bookings, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'bookings', 0],
     queryFn: () => adminApi.listBookings(0).then((r) => r.data.data ?? []),
   })
@@ -41,6 +42,8 @@ export default function AdminBookingsPage() {
     }
     return true
   })
+
+  if (isError && !bookings) return <QueryErrorCard onRetry={() => void refetch()} />
 
   return (
     <div className="space-y-4">

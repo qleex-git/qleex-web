@@ -4,16 +4,19 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { useAnalyticsOverview, useAnalyticsRealtime } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { Users, CalendarDays, CheckCircle2, Sparkles, Activity } from 'lucide-react'
 
 export default function AnalyticsOverviewPage() {
   const range = useDateRange('30d')
-  const { data, isLoading } = useAnalyticsOverview(range.from, range.to)
+  const { data, isLoading, isError, refetch } = useAnalyticsOverview(range.from, range.to)
   const { data: realtime } = useAnalyticsRealtime()
 
   if (isLoading) return <AnalyticsSkeleton />
+
+  if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
 
   if (!data) return <p className="text-muted-foreground">Нет данных</p>
 

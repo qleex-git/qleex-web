@@ -3,14 +3,16 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { useAnalyticsFunnel } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
 export default function FunnelAnalyticsPage() {
   const range = useDateRange('30d')
-  const { data, isLoading } = useAnalyticsFunnel(range.from, range.to)
+  const { data, isLoading, isError, refetch } = useAnalyticsFunnel(range.from, range.to)
 
   if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
   if (!data) return <p className="text-muted-foreground">Нет данных</p>
 
   return (

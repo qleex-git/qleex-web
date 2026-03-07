@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { toast } from 'sonner'
 import type { ModerationStatus } from '@/types/admin'
 
@@ -20,7 +21,7 @@ export default function AdminPortfolioPage() {
   const [page, setPage] = useState(0)
   const qc = useQueryClient()
 
-  const { data: photos, isLoading } = useQuery({
+  const { data: photos, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'portfolio', page, statusFilter],
     queryFn: () =>
       adminApi
@@ -42,6 +43,8 @@ export default function AdminPortfolioPage() {
     setStatusFilter(f)
     setPage(0)
   }
+
+  if (isError && !photos) return <QueryErrorCard onRetry={() => void refetch()} />
 
   return (
     <div className="space-y-4">

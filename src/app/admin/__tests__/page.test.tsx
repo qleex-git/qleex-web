@@ -82,4 +82,17 @@ describe('AdminPage', () => {
       expect(screen.getByText('Последние записи')).toBeInTheDocument()
     })
   })
+
+  it('shows error card for stats while bookings still render', async () => {
+    mockStats.mockRejectedValue(new Error('fail'))
+    mockListBookings.mockResolvedValue({
+      data: { success: true, data: [] },
+    } as never)
+
+    render(<AdminPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByTestId('query-error-card')).toBeInTheDocument()
+      expect(screen.getByText('Последние записи')).toBeInTheDocument()
+    })
+  })
 })

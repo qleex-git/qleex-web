@@ -101,6 +101,13 @@ describe('AnalyticsOverviewPage', () => {
     expect(screen.getByText('Воронка записи')).toBeInTheDocument()
   })
 
+  it('renders error card when overview fails', () => {
+    mockOverview.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: vi.fn() } as never)
+    render(<AnalyticsOverviewPage />, { wrapper })
+    expect(screen.getByTestId('query-error-card')).toBeInTheDocument()
+    expect(screen.getByText('Повторить')).toBeInTheDocument()
+  })
+
   it('renders completion rate percentage', () => {
     mockOverview.mockReturnValue({
       data: {

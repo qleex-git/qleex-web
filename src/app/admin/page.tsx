@@ -3,15 +3,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { Users, Briefcase, CalendarDays, Clock } from 'lucide-react'
 
 export default function AdminDashboardPage() {
-  const { data: stats, isLoading } = useQuery({
+  const { data: stats, isLoading, isError: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: () => adminApi.stats().then((r) => r.data.data!),
   })
 
-  const { data: bookings, isLoading: bookingsLoading } = useQuery({
+  const { data: bookings, isLoading: bookingsLoading, isError: bookingsError, refetch: refetchBookings } = useQuery({
     queryKey: ['admin', 'bookings', 0],
     queryFn: () => adminApi.listBookings(0).then((r) => r.data.data ?? []),
   })
@@ -28,25 +29,32 @@ export default function AdminDashboardPage() {
       <h1 className="text-2xl font-bold">Дашборд</h1>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="rounded-2xl border bg-card p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <Icon size={18} className={color} />
-              <span className="text-sm text-muted-foreground">{label}</span>
+      {statsError && !stats ? (
+        <QueryErrorCard onRetry={() => void refetchStats()} />
+      ) : (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {cards.map(({ label, value, icon: Icon, color }) => (
+            <div key={label} className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Icon size={18} className={color} />
+                <span className="text-sm text-muted-foreground">{label}</span>
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-8 w-16" />
+              ) : (
+                <p className="text-3xl font-bold">{value ?? '—'}</p>
+              )}
             </div>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <p className="text-3xl font-bold">{value ?? '—'}</p>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Recent bookings */}
       <div>
         <h2 className="text-lg font-semibold mb-3">Последние записи</h2>
+        {bookingsError && !bookings ? (
+          <QueryErrorCard onRetry={() => void refetchBookings()} />
+        ) : (
         <div className="rounded-2xl border overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/50">
@@ -89,6 +97,7 @@ export default function AdminDashboardPage() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   )

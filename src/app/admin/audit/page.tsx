@@ -3,12 +3,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 
 export default function AdminAuditPage() {
-  const { data: events, isLoading } = useQuery({
+  const { data: events, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit', 0],
     queryFn: () => adminApi.listAudit(0).then((r) => r.data.data ?? []),
   })
+
+  if (isError && !events) return <QueryErrorCard onRetry={() => void refetch()} />
 
   return (
     <div className="space-y-4">
