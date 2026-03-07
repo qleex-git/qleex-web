@@ -28,12 +28,13 @@ function renderWithCtx(variant: 'admin' | 'support' = 'admin', ctx = 'dev') {
 beforeEach(() => vi.clearAllMocks())
 
 describe('AdminSidebar', () => {
-  it('renders 5 nav items for admin variant', () => {
+  it('renders 6 nav items for admin variant', () => {
     renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Аудит')).toBeInTheDocument()
   })
 

@@ -1,11 +1,13 @@
 import { api } from './axios'
 import type { ApiResponse, Booking } from '@/types/api'
 import type {
+  AdminPortfolioPhoto,
   AdminUser,
   AuditEvent,
   BookingAnalytics,
   FunnelAnalytics,
   MasterAnalytics,
+  ModerationStatus,
   OverviewAnalytics,
   RealtimeAnalytics,
   ServiceAnalytics,
@@ -32,6 +34,16 @@ export const adminApi = {
 
   listAudit: (page = 0) =>
     api.get<ApiResponse<AuditEvent[]>>('/admin/audit', { params: { page } }),
+
+  listPortfolio: (page = 0, size = 50, status?: ModerationStatus) =>
+    api.get<ApiResponse<AdminPortfolioPhoto[]>>('/admin/portfolio', {
+      params: { page, size, ...(status ? { status } : {}) },
+    }),
+
+  moderatePhoto: (photoId: string, status: ModerationStatus) =>
+    api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, null, {
+      params: { status },
+    }),
 }
 
 // --- Analytics ---

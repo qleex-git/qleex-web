@@ -9,9 +9,23 @@ import type { components } from './api-generated'
 
 // ─── Admin entities ────────────────────────────────────────────────────────────
 
-export type AdminUser  = components['schemas']['AdminUserDto']
-export type Stats      = components['schemas']['StatsDto']
-export type AuditEvent = components['schemas']['AuditEventDto']
+export type AdminUser           = components['schemas']['AdminUserDto']
+export type Stats               = components['schemas']['StatsDto']
+export type AuditEvent          = components['schemas']['AuditEventDto']
+
+// ─── Portfolio moderation ───────────────────────────────────────────────────────
+
+export type ModerationStatus = 'APPROVED' | 'REJECTED'
+
+export interface AdminPortfolioPhoto {
+  id: string
+  url: string
+  thumbnailUrl: string | null
+  moderationStatus: string
+  masterDisplayName: string
+  masterId: string
+  createdAt: string
+}
 
 // ─── Analytics ─────────────────────────────────────────────────────────────────
 

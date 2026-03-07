@@ -42,6 +42,44 @@ describe('adminApi', () => {
     await adminApi.changeRole('u1', 'MASTER')
     expect(body.role).toBe('MASTER')
   })
+
+  it('listPortfolio passes page, size, and status params', async () => {
+    let url = ''
+    server.use(
+      http.get(`${API_BASE}/admin/portfolio`, ({ request }) => {
+        url = request.url
+        return ok([])
+      })
+    )
+    await adminApi.listPortfolio(1, 20, 'APPROVED')
+    expect(url).toContain('page=1')
+    expect(url).toContain('size=20')
+    expect(url).toContain('status=APPROVED')
+  })
+
+  it('listPortfolio omits status when undefined', async () => {
+    let url = ''
+    server.use(
+      http.get(`${API_BASE}/admin/portfolio`, ({ request }) => {
+        url = request.url
+        return ok([])
+      })
+    )
+    await adminApi.listPortfolio(0, 50)
+    expect(url).not.toContain('status=')
+  })
+
+  it('moderatePhoto calls PATCH with status param', async () => {
+    let url = ''
+    server.use(
+      http.patch(`${API_BASE}/admin/portfolio/photo1/moderate`, ({ request }) => {
+        url = request.url
+        return ok(null)
+      })
+    )
+    await adminApi.moderatePhoto('photo1', 'REJECTED')
+    expect(url).toContain('status=REJECTED')
+  })
 })
 
 describe('analyticsApi', () => {

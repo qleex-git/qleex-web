@@ -6,6 +6,7 @@ import {
   Users,
   CalendarDays,
   ScrollText,
+  ImageIcon,
   HeadphonesIcon,
   LogOut,
 } from 'lucide-react'
@@ -21,6 +22,7 @@ const adminPrimary: NavItem[] = [
 ]
 
 const adminMore: NavItem[] = [
+  { href: '/admin/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { href: '/admin/audit', icon: ScrollText, label: 'Аудит' },
   { href: '/support', icon: HeadphonesIcon, label: 'Поддержка' },
 ]

@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ScrollText,
   BarChart3,
+  ImageIcon,
   HeadphonesIcon,
   LogOut,
   ChevronRight,
@@ -30,6 +31,7 @@ const ADMIN_SHORT: NavItem[] = [
   { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика' },
   { shortPath: '/users', icon: Users, label: 'Пользователи' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { shortPath: '/audit', icon: ScrollText, label: 'Аудит' },
 ]
 
