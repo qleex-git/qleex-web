@@ -16,6 +16,9 @@ function buildCsp(ctx: HostContext, nonce: string): string {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
   const apiOrigin = apiUrl.replace(/\/api.*$/, '')
 
+  // Why: Next.js Fast Refresh uses eval-based source maps for HMR.
+  // Without unsafe-eval in dev, hot updates fail silently.
+  // Prod uses nonce-based CSP with strict-dynamic — no eval, no unsafe-inline.
   const scriptSrc = isDev
     ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org"
     : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://telegram.org https://www.googletagmanager.com`

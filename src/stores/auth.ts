@@ -40,6 +40,10 @@ export const useAuthStore = create<AuthState>()(
         refreshToken: state.refreshToken,
         user: state.user,
       }),
+      // Why: Zustand persist restores tokens from localStorage asynchronously.
+      // Without this gate, useRequireAuth and master/layout see isAuthenticated=false
+      // on the initial render and flash-redirect to /auth before hydration completes.
+      // hydrated=true signals that persisted state is loaded and safe to act on.
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.isAuthenticated = !!state.accessToken
