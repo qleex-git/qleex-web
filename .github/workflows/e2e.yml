@@ -116,8 +116,10 @@ jobs:
             fi
             if [ "$i" -eq 180 ]; then
               echo "ERROR: Backend did not start within 180s"
-              echo "=== Last 100 lines of backend log ==="
-              tail -100 /tmp/backend.log
+              echo "=== Errors in backend log ==="
+              grep -E "ERROR|Exception|Caused by|APPLICATION FAILED" /tmp/backend.log | tail -30
+              echo "=== Last 200 lines of backend log ==="
+              tail -200 /tmp/backend.log
               exit 1
             fi
             sleep 1
@@ -127,8 +129,10 @@ jobs:
           echo "POST /api/test/reset → HTTP $STATUS"
           if [ "$STATUS" != "200" ]; then
             echo "ERROR: Backend e2e profile not active or test endpoints unavailable"
-            echo "=== Last 100 lines of backend log ==="
-            tail -100 /tmp/backend.log
+            echo "=== Errors in backend log ==="
+            grep -E "ERROR|Exception|Caused by|APPLICATION FAILED" /tmp/backend.log | tail -30
+            echo "=== Last 200 lines of backend log ==="
+            tail -200 /tmp/backend.log
             exit 1
           fi
 
