@@ -30,6 +30,9 @@ external dependencies unless noted otherwise.
 | next-themes | MIT |
 | libphonenumber-js | MIT |
 | @telegram-apps/sdk-react | MIT |
+| @marsidev/react-turnstile | MIT |
+| @tanstack/react-virtual | MIT |
+| @tanstack/react-query-devtools | MIT |
 | @hookform/resolvers | MIT |
 | @sentry/nextjs (runtime SDK) | MIT |
 | Vitest / @testing-library/* / jsdom | MIT |
@@ -38,6 +41,8 @@ external dependencies unless noted otherwise.
 | openapi-typescript | MIT |
 | shadcn/ui | MIT |
 | eslint | MIT |
+| tw-animate-css | MIT |
+| @next/bundle-analyzer | MIT |
 
 ---
 
@@ -91,4 +96,4 @@ Review:       LGPL-2.1, LGPL-3.0, MPL-2.0, EPL-2.0, FSL-1.1-*
 Banned:       GPL-2.0, GPL-3.0, AGPL-3.0, SSPL
 ```
 
-Last updated: 2026-03-05
+Last updated: 2026-03-07

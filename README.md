@@ -1,6 +1,6 @@
 # Qleex Web
 
-[![Frontend CI](https://github.com/risandkiss/qleex-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/risandkiss/qleex-web/actions/workflows/frontend-ci.yml)
+[![Frontend CI](https://github.com/qleex-com/qleex-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/qleex-com/qleex-web/actions/workflows/frontend-ci.yml)
 
 Next.js 16 фронтенд для платформы записи к бьюти-мастерам.
 Работает как веб-сайт и как Telegram Mini App.
@@ -49,7 +49,7 @@ npm run dev
 ### 3. Тесты и lint
 
 ```bash
-npm test          # 346 тестов (Vitest)
+npm test          # 1010 тестов (Vitest)
 npm run lint      # ESLint
 npm run build     # production build
 ```
@@ -171,11 +171,13 @@ src/
 | Переменная | По умолчанию | Описание |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8080` | URL бэкенда |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | — | Cloudflare Turnstile (опционально) |
+| `SENTRY_DSN` | — | Sentry DSN (опционально) |
 
 ---
 
 ## Тесты
 
-- **346 тестов**, 59 тест-файлов
-- Vitest 4 + React Testing Library + MSW
-- CI: GitHub Actions (Node.js 22)
+- **1010 unit тестов**, 105 тест-файлов (Vitest 4 + React Testing Library + MSW)
+- **80 E2E тестов** (Playwright: chromium + mobile-safari + visual)
+- CI: GitHub Actions (Node.js 22) — lint, typecheck, unit tests, E2E
