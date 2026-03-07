@@ -29,6 +29,7 @@ import { useTMA } from '@/hooks/useTelegramApp'
 import { ensureTelegramLoggedIn } from '@/hooks/useTMAAutoLogin'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import type { HostContext } from '@/lib/routes'
 
 function extractError(err: unknown, fallback: string): string {
@@ -99,6 +100,10 @@ function AuthInner() {
   const [nameValue, setNameValue] = useState('')
   const [telegramSession, setTelegramSession] = useState('')
   const [telegramLoading, setTelegramLoading] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+
+  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
 
   // iOS keyboard scroll
   const cardRef = useRef<HTMLDivElement>(null)
@@ -280,7 +285,8 @@ function AuthInner() {
     const full = `${country.dialCode}${digits}`
     setLoading(true)
     try {
-      await authApi.requestPhoneOtp(full)
+      await authApi.requestPhoneOtp(full, turnstileToken)
+      setTurnstileToken(null)
       setIdentifier(full)
       submittedRef.current = false
       setStep('otp')
@@ -296,7 +302,8 @@ function AuthInner() {
   async function submitEmail({ email }: EmailForm) {
     setLoading(true)
     try {
-      await authApi.requestEmailOtp(email)
+      await authApi.requestEmailOtp(email, turnstileToken)
+      setTurnstileToken(null)
       setIdentifier(email)
       submittedRef.current = false
       setStep('otp')
@@ -819,12 +826,14 @@ function AuthInner() {
                   </button>
                 </div>
 
+                <TurnstileWidget onSuccess={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+
                 {/* Кнопка «Далее» */}
                 <Button
                   data-testid="auth-send-code-btn"
                   className="w-full rounded-2xl h-12 text-base font-semibold"
                   disabled={
-                    loading ||
+                    loading || !canSubmitOtp ||
                     (mode === 'phone' && !phoneReady) ||
                     (mode === 'email' && !emailValue.trim())
                   }

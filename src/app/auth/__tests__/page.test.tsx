@@ -142,7 +142,7 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Введите код')).toBeInTheDocument()
     })
-    expect(mockRequestEmailOtp).toHaveBeenCalledWith('test@example.com')
+    expect(mockRequestEmailOtp).toHaveBeenCalledWith('test@example.com', null)
 
     // Enter OTP — auto-submits when 6 digits entered
     const otpInput = screen.getByPlaceholderText('000000')

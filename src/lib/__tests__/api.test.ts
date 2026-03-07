@@ -68,6 +68,42 @@ describe('authApi', () => {
     expect(headers!.get('X-Registration-Context')).toBeNull()
   })
 
+  it('requestPhoneOtp sends X-Turnstile-Token header when provided', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/phone/request`, async ({ request }) => {
+        headers = request.headers
+        return ok(null)
+      })
+    )
+    await authApi.requestPhoneOtp('+79001234567', 'turnstile-token-123')
+    expect(headers!.get('X-Turnstile-Token')).toBe('turnstile-token-123')
+  })
+
+  it('requestPhoneOtp does NOT send X-Turnstile-Token when null', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/phone/request`, async ({ request }) => {
+        headers = request.headers
+        return ok(null)
+      })
+    )
+    await authApi.requestPhoneOtp('+79001234567', null)
+    expect(headers!.get('X-Turnstile-Token')).toBeNull()
+  })
+
+  it('requestEmailOtp sends X-Turnstile-Token header when provided', async () => {
+    let headers: Headers | null = null
+    server.use(
+      http.post(`${API_BASE}/auth/email/request`, async ({ request }) => {
+        headers = request.headers
+        return ok(null)
+      })
+    )
+    await authApi.requestEmailOtp('test@example.com', 'turnstile-token-456')
+    expect(headers!.get('X-Turnstile-Token')).toBe('turnstile-token-456')
+  })
+
   it('requestEmailOtp calls POST /auth/email/request', async () => {
     let body: Record<string, unknown> = {}
     server.use(

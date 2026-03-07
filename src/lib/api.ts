@@ -37,11 +37,16 @@ function withRegContext(
   }
 }
 
+const turnstileHeaders = (token?: string | null): Record<string, string> =>
+  token ? { 'X-Turnstile-Token': token } : {}
+
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
-  requestPhoneOtp: (phone: string) =>
-    api.post<ApiResponse<null>>('/auth/phone/request', { phone }),
+  requestPhoneOtp: (phone: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<null>>('/auth/phone/request', { phone }, {
+      headers: turnstileHeaders(turnstileToken),
+    }),
 
   verifyPhoneOtp: (phone: string, code: string, context?: AccountContext) =>
     api.post<ApiResponse<TokenResponse>>('/auth/phone/verify',
@@ -49,8 +54,10 @@ export const authApi = {
       withRegContext(context),
     ),
 
-  requestEmailOtp: (email: string) =>
-    api.post<ApiResponse<null>>('/auth/email/request', { email }),
+  requestEmailOtp: (email: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<null>>('/auth/email/request', { email }, {
+      headers: turnstileHeaders(turnstileToken),
+    }),
 
   verifyEmailOtp: (email: string, code: string, context?: AccountContext) =>
     api.post<ApiResponse<TokenResponse>>('/auth/email/verify',
