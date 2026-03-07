@@ -1337,6 +1337,9 @@ export interface components {
             createdAt: string;
             identifiers: components["schemas"]["IdentifierDto"][];
             platformFeePercent?: number;
+            /** Format: uuid */
+            masterProfileId?: string;
+            featured?: boolean;
         };
         ApiResponseAdminUserDto: {
             success: boolean;

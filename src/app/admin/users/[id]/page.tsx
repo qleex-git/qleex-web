@@ -6,6 +6,7 @@ import { adminApi } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
@@ -24,7 +25,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const { id } = use(params)
   const qc = useQueryClient()
 
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'user', id],
     queryFn: () => adminApi.getUser(id).then((r) => r.data.data!),
   })
@@ -59,6 +60,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       </div>
     )
   }
+
+  if (isError && !user) return <QueryErrorCard onRetry={() => void refetch()} />
 
   if (!user) return <p className="text-muted-foreground">Пользователь не найден</p>
 
@@ -135,6 +138,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
+      {/* Featured toggle — only for masters with a profile */}
+      {user.role === 'MASTER' && user.masterProfileId && (
+        <FeaturedSection masterProfileId={user.masterProfileId} featured={user.featured ?? false} />
+      )}
+
       {/* Platform fee — only for masters */}
       {user.role === 'MASTER' && <PlatformFeeSection userId={id} currentFee={user.platformFeePercent ?? 0} />}
     </div>
@@ -185,6 +193,46 @@ function PlatformFeeSection({ userId, currentFee }: { userId: string; currentFee
       {!isValid && fee !== '' && (
         <p className="text-xs text-destructive">Значение от 0 до 100</p>
       )}
+    </div>
+  )
+}
+
+function FeaturedSection({ masterProfileId, featured }: { masterProfileId: string; featured: boolean }) {
+  const qc = useQueryClient()
+
+  const toggle = useMutation({
+    mutationFn: (value: boolean) => adminApi.toggleFeatured(masterProfileId, value),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'user'] })
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success(featured ? 'Мастер убран из рекомендованных' : 'Мастер добавлен в рекомендованные')
+    },
+    onError: () => toast.error('Ошибка'),
+  })
+
+  return (
+    <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="featured-section">
+      <p className="font-semibold">Рекомендация</p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant={featured ? 'default' : 'outline'}
+          size="sm"
+          className="rounded-xl"
+          disabled={featured || toggle.isPending}
+          onClick={() => toggle.mutate(true)}
+        >
+          Рекомендуем
+        </Button>
+        <Button
+          variant={!featured ? 'default' : 'outline'}
+          size="sm"
+          className="rounded-xl"
+          disabled={!featured || toggle.isPending}
+          onClick={() => toggle.mutate(false)}
+        >
+          Обычный
+        </Button>
+      </div>
     </div>
   )
 }

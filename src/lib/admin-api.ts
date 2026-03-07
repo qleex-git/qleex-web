@@ -5,6 +5,7 @@ import type {
   AdminUser,
   AuditEvent,
   BookingAnalytics,
+  FeaturedMasterDto,
   FunnelAnalytics,
   MasterAnalytics,
   ModerationStatus,
@@ -28,6 +29,9 @@ export const adminApi = {
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/status`, { status }),
   changePlatformFee: (id: string, platformFeePercent: number) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/platform-fee`, { platformFeePercent }),
+
+  toggleFeatured: (masterId: string, featured: boolean) =>
+    api.patch<ApiResponse<FeaturedMasterDto>>(`/admin/masters/${masterId}/featured`, { featured }),
 
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { page } }),

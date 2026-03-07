@@ -8,6 +8,8 @@ vi.mock('@/lib/admin-api', () => ({
     getUser: vi.fn(),
     changeRole: vi.fn(),
     changeStatus: vi.fn(),
+    toggleFeatured: vi.fn(),
+    changePlatformFee: vi.fn(),
   },
 }))
 
@@ -96,6 +98,77 @@ describe('AdminUserDetailPage', () => {
     await waitFor(() => {
       const link = screen.getByText('Пользователи')
       expect(link.closest('a')).toHaveAttribute('href', '/admin/users')
+    })
+  })
+
+  it('renders error card when query fails', async () => {
+    mockGetUser.mockRejectedValue(new Error('fail'))
+    await act(async () => {
+      render(<AdminUserDetailPage params={Promise.resolve({ id: 'u1' })} />, { wrapper })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('query-error-card')).toBeInTheDocument()
+    })
+  })
+
+  it('does NOT render featured section for CLIENT', async () => {
+    await renderPage()
+    await waitFor(() => {
+      expect(screen.queryByTestId('featured-section')).not.toBeInTheDocument()
+    })
+  })
+
+  it('does NOT render featured section for MASTER without masterProfileId', async () => {
+    mockGetUser.mockResolvedValue({
+      data: { success: true, data: { ...user, role: 'MASTER' } },
+    } as never)
+    await act(async () => {
+      render(<AdminUserDetailPage params={Promise.resolve({ id: 'u1' })} />, { wrapper })
+    })
+    await waitFor(() => {
+      expect(screen.queryByTestId('featured-section')).not.toBeInTheDocument()
+    })
+  })
+
+  it('renders featured section for MASTER with masterProfileId', async () => {
+    mockGetUser.mockResolvedValue({
+      data: {
+        success: true,
+        data: { ...user, role: 'MASTER', masterProfileId: 'mp-1', featured: false },
+      },
+    } as never)
+    await act(async () => {
+      render(<AdminUserDetailPage params={Promise.resolve({ id: 'u1' })} />, { wrapper })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('featured-section')).toBeInTheDocument()
+      expect(screen.getByText('Рекомендуем')).toBeInTheDocument()
+      expect(screen.getByText('Обычный')).toBeInTheDocument()
+    })
+  })
+
+  it('toggle featured calls API and shows toast', async () => {
+    const mockToggle = vi.mocked(adminApi.toggleFeatured)
+    mockToggle.mockResolvedValue({
+      data: { success: true, data: { masterId: 'mp-1', isFeatured: true } },
+    } as never)
+    mockGetUser.mockResolvedValue({
+      data: {
+        success: true,
+        data: { ...user, role: 'MASTER', masterProfileId: 'mp-1', featured: false },
+      },
+    } as never)
+    await act(async () => {
+      render(<AdminUserDetailPage params={Promise.resolve({ id: 'u1' })} />, { wrapper })
+    })
+    await waitFor(() => {
+      expect(screen.getByText('Рекомендуем')).toBeInTheDocument()
+    })
+    await act(async () => {
+      screen.getByText('Рекомендуем').click()
+    })
+    await waitFor(() => {
+      expect(mockToggle).toHaveBeenCalledWith('mp-1', true)
     })
   })
 })
