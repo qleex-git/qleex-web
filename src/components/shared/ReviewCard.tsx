@@ -26,6 +26,15 @@ export function ReviewCard({ review }: { review: Review }) {
       {review.text && (
         <p className="text-sm text-muted-foreground leading-relaxed">{review.text}</p>
       )}
+      {review.masterReply && (
+        <div className="ml-4 mt-2 rounded-xl bg-muted/50 px-3 py-2 border-l-2 border-primary/30">
+          <p className="text-xs font-medium text-primary mb-1">Ответ мастера</p>
+          <p className="text-sm text-muted-foreground leading-relaxed">{review.masterReply}</p>
+          {review.masterReplyAt && (
+            <p className="text-[10px] text-muted-foreground mt-1">{formatDate(review.masterReplyAt)}</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

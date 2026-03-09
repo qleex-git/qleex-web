@@ -19,7 +19,11 @@ export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
 export type Booking              = components['schemas']['BookingDto']
 export type SlotDto              = components['schemas']['SlotDto']
-export type Review               = components['schemas']['ReviewDto']
+export type Review               = components['schemas']['ReviewDto'] & {
+  serviceName?: string
+  masterReply?: string | null
+  masterReplyAt?: string | null
+}
 export type Subscription         = components['schemas']['SubscriptionDto']
 export type Salon                = components['schemas']['SalonDto']
 
@@ -144,10 +148,10 @@ export type NotificationType =
   | 'BOOKING_CREATED' | 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED'
   | 'BOOKING_COMPLETED' | 'BOOKING_NO_SHOW' | 'AUTO_NO_SHOW'
   | 'REMINDER_24H' | 'REMINDER_1H'
-  | 'REVIEW_CREATED'
+  | 'REVIEW_CREATED' | 'REVIEW_REPLY'
   | 'TICKET_REPLY_ADDED' | 'TICKET_RESOLVED' | 'TICKET_REOPENED'
 
-export type NotificationEntityType = 'BOOKING' | 'TICKET'
+export type NotificationEntityType = 'BOOKING' | 'TICKET' | 'REVIEW'
 
 export interface InboxNotification {
   id: string

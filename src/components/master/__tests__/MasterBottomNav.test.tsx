@@ -41,7 +41,7 @@ describe('MasterBottomNav', () => {
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
-  it('"Ещё" opens Sheet with 5 secondary items including notifications', async () => {
+  it('"Ещё" opens Sheet with 6 secondary items including notifications', async () => {
     const user = userEvent.setup()
     renderWithCtx()
 
@@ -50,6 +50,7 @@ describe('MasterBottomNav', () => {
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
+    expect(screen.getByText('Отзывы')).toBeInTheDocument()
     expect(screen.getByText('Подписка')).toBeInTheDocument()
     expect(screen.getByText('Салон')).toBeInTheDocument()
   })

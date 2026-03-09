@@ -42,6 +42,7 @@ describe('MasterSidebar', () => {
     expect(screen.getByText('Услуги')).toBeInTheDocument()
     expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
+    expect(screen.getByText('Отзывы')).toBeInTheDocument()
     expect(screen.getByText('Подписка')).toBeInTheDocument()
     expect(screen.getByText('Салон')).toBeInTheDocument()
   })

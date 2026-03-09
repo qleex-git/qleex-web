@@ -212,6 +212,12 @@ export const reviewsApi = {
 
   getForMaster: (masterId: string) =>
     api.get<ApiResponse<Review[]>>(`/public/masters/${masterId}/reviews`),
+
+  replyToReview: (reviewId: string, data: { text: string }) =>
+    api.post<ApiResponse<Review>>(`/app/masters/me/reviews/${reviewId}/reply`, data),
+
+  getMyReviews: (params?: { page?: number; size?: number }) =>
+    api.get<ApiResponse<Review[]>>('/app/masters/me/reviews', { params }),
 }
 
 // ─── Salons ──────────────────────────────────────────────────────────────────

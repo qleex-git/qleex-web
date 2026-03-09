@@ -15,6 +15,7 @@ import {
   Crown,
   Building2,
   Search,
+  Star,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -35,6 +36,7 @@ const MASTER_SHORT_PATHS: NavItem[] = [
   { href: '/services', icon: Briefcase, label: 'Услуги' },
   { href: '/schedule', icon: Clock, label: 'Расписание' },
   { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+  { href: '/reviews', icon: Star, label: 'Отзывы' },
   { href: '/subscription', icon: Crown, label: 'Подписка' },
   { href: '/salon', icon: Building2, label: 'Салон' },
 ]

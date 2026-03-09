@@ -56,6 +56,8 @@ export default function NotificationsPage() {
       router.push('/bookings')
     } else if (n.entityType === 'TICKET' && n.entityId) {
       router.push(`/tickets/${n.entityId}`)
+    } else if (n.entityType === 'REVIEW') {
+      router.push('/bookings')
     }
   }
 

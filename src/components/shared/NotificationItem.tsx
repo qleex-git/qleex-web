@@ -10,14 +10,14 @@ interface NotificationItemProps {
 function renderIcon(type: string) {
   if (type.startsWith('BOOKING_') || type === 'AUTO_NO_SHOW') return <CalendarDays size={18} />
   if (type.startsWith('REMINDER_')) return <Clock size={18} />
-  if (type === 'REVIEW_CREATED') return <Star size={18} />
+  if (type === 'REVIEW_CREATED' || type === 'REVIEW_REPLY') return <Star size={18} />
   return <HelpCircle size={18} />
 }
 
 function getIconBg(type: string) {
   if (type.startsWith('BOOKING_') || type === 'AUTO_NO_SHOW') return 'bg-primary/10 text-primary'
   if (type.startsWith('REMINDER_')) return 'bg-amber-500/10 text-amber-600'
-  if (type === 'REVIEW_CREATED') return 'bg-yellow-500/10 text-yellow-600'
+  if (type === 'REVIEW_CREATED' || type === 'REVIEW_REPLY') return 'bg-yellow-500/10 text-yellow-600'
   return 'bg-blue-500/10 text-blue-600'
 }
 

@@ -8,6 +8,7 @@ import {
   Bell,
   Clock,
   ImageIcon,
+  Star,
   Crown,
   Building2,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ const MORE_SHORT = [
   { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
   { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+  { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
   { shortPath: '/salon', icon: Building2, label: 'Салон' },
 ]

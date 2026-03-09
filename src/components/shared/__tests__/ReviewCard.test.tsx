@@ -9,6 +9,9 @@ const review: Review = {
   clientName: 'Иван Петров',
   rating: 5,
   text: 'Отличный мастер!',
+  serviceName: 'Стрижка',
+  masterReply: null,
+  masterReplyAt: null,
   createdAt: '2025-06-01T12:00:00Z',
 }
 
@@ -40,5 +43,30 @@ describe('ReviewCard', () => {
     const anon: Review = { ...review, clientName: undefined }
     render(<ReviewCard review={anon} />)
     expect(screen.queryByText('Иван Петров')).not.toBeInTheDocument()
+  })
+
+  it('renders master reply when present', () => {
+    const withReply: Review = {
+      ...review,
+      masterReply: 'Спасибо за отзыв!',
+      masterReplyAt: '2025-06-02T10:00:00Z',
+    }
+    render(<ReviewCard review={withReply} />)
+    expect(screen.getByText('Спасибо за отзыв!')).toBeInTheDocument()
+  })
+
+  it('renders "Ответ мастера" label', () => {
+    const withReply: Review = {
+      ...review,
+      masterReply: 'Спасибо!',
+      masterReplyAt: '2025-06-02T10:00:00Z',
+    }
+    render(<ReviewCard review={withReply} />)
+    expect(screen.getByText('Ответ мастера')).toBeInTheDocument()
+  })
+
+  it('does not render reply section when masterReply is null', () => {
+    render(<ReviewCard review={review} />)
+    expect(screen.queryByText('Ответ мастера')).not.toBeInTheDocument()
   })
 })
