@@ -75,6 +75,8 @@ function makeBooking(overrides: Partial<Booking> = {}): Booking {
     canReview: false,
     canCancel: true,
     canBookAgain: false,
+    hasTip: false,
+    canTip: false,
     ...overrides,
   }
 }

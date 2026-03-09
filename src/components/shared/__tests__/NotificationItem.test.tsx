@@ -47,4 +47,17 @@ describe('NotificationItem', () => {
     await user.click(screen.getByRole('button'))
     expect(onClick).toHaveBeenCalledWith(base)
   })
+
+  it('TIP_RECEIVED renders green icon background', () => {
+    const tipNotif: InboxNotification = {
+      ...base,
+      type: 'TIP_RECEIVED',
+      title: 'Получены чаевые',
+      body: 'Вам оставили 300₽',
+      entityType: 'PAYMENT',
+    }
+    const { container } = render(<NotificationItem notification={tipNotif} onClick={vi.fn()} />)
+    const iconWrapper = container.querySelector('[class*="bg-green"]')
+    expect(iconWrapper).toBeInTheDocument()
+  })
 })

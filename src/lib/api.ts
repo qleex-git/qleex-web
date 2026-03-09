@@ -202,6 +202,9 @@ export const bookingsApi = {
 
   noShow: (id: string) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${id}/no-show`),
+
+  tip: (bookingId: string, data: { amountRubles: number }) =>
+    api.post<ApiResponse<import('@/types/api').TipResult>>(`/app/bookings/${bookingId}/tip`, data),
 }
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────

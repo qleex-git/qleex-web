@@ -125,8 +125,9 @@ export type NotificationType =
   | 'REMINDER_24H' | 'REMINDER_1H'
   | 'REVIEW_CREATED' | 'REVIEW_REPLY'
   | 'TICKET_REPLY_ADDED' | 'TICKET_RESOLVED' | 'TICKET_REOPENED'
+  | 'TIP_RECEIVED'
 
-export type NotificationEntityType = 'BOOKING' | 'TICKET' | 'REVIEW'
+export type NotificationEntityType = 'BOOKING' | 'TICKET' | 'REVIEW' | 'PAYMENT'
 
 export interface InboxNotification {
   id: string
@@ -141,6 +142,19 @@ export interface InboxNotification {
 
 export interface UnreadCount {
   count: number
+}
+
+// ─── ApiResponse<T> ──────────────────────────────────────────────────────────
+// Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
+// We keep this as a generic wrapper for API client typing.
+
+// ─── Tips (Batch 6) ─────────────────────────────────────────────────────────
+
+export interface TipResult {
+  paymentId: string
+  confirmationUrl: string | null
+  status: string
+  amountRubles: number
 }
 
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────

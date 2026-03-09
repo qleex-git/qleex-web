@@ -59,6 +59,8 @@ const baseBooking: Booking = {
   canReview: false,
   canCancel: true,
   canBookAgain: false,
+  hasTip: false,
+  canTip: false,
 }
 
 describe('BookingCard', () => {

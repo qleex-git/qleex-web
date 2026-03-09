@@ -1724,6 +1724,10 @@ export interface components {
             canReview: boolean;
             canCancel: boolean;
             canBookAgain: boolean;
+            hasTip: boolean;
+            canTip: boolean;
+            /** Format: date-time */
+            tipWindowEndsAt?: string;
         };
         BookingMasterDto: {
             /** Format: uuid */

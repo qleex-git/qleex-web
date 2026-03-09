@@ -45,6 +45,8 @@ const makeBooking = (overrides = {}) => ({
   canReview: false,
   canCancel: true,
   canBookAgain: false,
+  hasTip: false,
+  canTip: false,
   ...overrides,
 })
 

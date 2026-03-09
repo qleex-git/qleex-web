@@ -13,6 +13,10 @@ const ReviewForm = dynamic(
     <div className="h-10 w-full bg-muted rounded-xl animate-pulse" />
   </div> }
 )
+const TipSheet = dynamic(
+  () => import('@/components/shared/TipSheet').then(m => ({ default: m.TipSheet })),
+  { ssr: false }
+)
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -78,6 +82,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const noShow = useNoShow()
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
 
   if (!booking) return null
@@ -256,6 +261,23 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </Button>
             )}
 
+            {role === 'CLIENT' && booking.canTip && (
+              <Button
+                data-testid="detail-tip-btn"
+                variant="outline"
+                className="w-full rounded-xl"
+                onClick={() => setTipOpen(true)}
+              >
+                Оставить чаевые
+              </Button>
+            )}
+
+            {role === 'CLIENT' && booking.hasTip && (
+              <p data-testid="detail-tip-sent" className="text-xs text-green-600 text-center">
+                Чаевые отправлены
+              </p>
+            )}
+
             {role === 'CLIENT' && booking.canBookAgain && (
               <Button
                 data-testid="detail-rebook-btn"
@@ -355,10 +377,32 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               bookingId={booking.id}
               onSuccess={() => {
                 setReviewOpen(false)
-                onOpenChange(false)
+                if (booking.canTip) {
+                  setTipOpen(true)
+                } else {
+                  onOpenChange(false)
+                }
               }}
             />
           </div>
+        </ResponsiveSheet>
+      )}
+
+      {/* Tip sub-sheet */}
+      {booking.canTip && (
+        <ResponsiveSheet
+          open={tipOpen}
+          onOpenChange={setTipOpen}
+          title="Чаевые мастеру"
+          context="tip-detail"
+        >
+          <TipSheet
+            bookingId={booking.id}
+            servicePrice={booking.service.price}
+            maxTipAmount={Math.min(10000, booking.service.price)}
+            onSuccess={() => { setTipOpen(false); onOpenChange(false) }}
+            onSkip={() => { setTipOpen(false); onOpenChange(false) }}
+          />
         </ResponsiveSheet>
       )}
     </>

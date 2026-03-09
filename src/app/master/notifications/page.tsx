@@ -58,6 +58,8 @@ export default function MasterNotificationsPage() {
       router.push(`/master/tickets/${n.entityId}`)
     } else if (n.entityType === 'REVIEW') {
       router.push('/master/reviews')
+    } else if (n.entityType === 'PAYMENT') {
+      router.push('/master/dashboard')
     }
   }
 

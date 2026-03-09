@@ -90,6 +90,9 @@ const baseBooking: Booking = {
   canReview: false,
   canCancel: true,
   canBookAgain: false,
+  hasTip: false,
+  canTip: false,
+  tipWindowEndsAt: undefined,
 }
 
 describe('BookingDetailSheet', () => {
@@ -240,5 +243,41 @@ describe('BookingDetailSheet', () => {
     expect(mockPush).toHaveBeenCalledWith(
       expect.stringContaining('source=BOOKING_DETAIL')
     )
+  })
+
+  // --- Tips ---
+
+  it('shows tip button when canTip is true', () => {
+    const tipBooking = { ...baseBooking, status: 'COMPLETED' as const, canTip: true, canCancel: false }
+    render(
+      <BookingDetailSheet booking={tipBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-tip-btn')).toBeInTheDocument()
+  })
+
+  it('shows tip sent indicator when hasTip is true', () => {
+    const tippedBooking = { ...baseBooking, status: 'COMPLETED' as const, hasTip: true, canTip: false, canCancel: false }
+    render(
+      <BookingDetailSheet booking={tippedBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-tip-sent')).toHaveTextContent('Чаевые отправлены')
+  })
+
+  it('does not show tip button when canTip is false', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-tip-btn')).not.toBeInTheDocument()
+  })
+
+  it('does not show tip sent indicator when hasTip is false', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-tip-sent')).not.toBeInTheDocument()
   })
 })
