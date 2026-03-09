@@ -21,7 +21,7 @@ const user = {
   id: 'u1-abcdef12-3456',
   role: 'CLIENT' as const,
   status: 'ACTIVE' as const,
-  telegramChatId: 12345,
+  telegramClientChatId: 12345,
   createdAt: '2024-01-10T10:00:00Z',
   identifiers: [{ provider: 'PHONE', value: '+79001234567', verified: true }],
 }

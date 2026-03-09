@@ -78,18 +78,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUserDto"
-  /api/v1/app/me/restore:
-    post:
-      tags:
-      - whoami-controller
-      operationId: restoreMe
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseUserDto"
   /api/v1/app/masters/me:
     get:
       tags:
@@ -128,6 +116,24 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpsertMasterProfileDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterProfileDto"
+  /api/v1/app/masters/me/slug:
+    put:
+      tags:
+      - master-controller
+      operationId: updateSlug
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSlugDto"
         required: true
       responses:
         "200":
@@ -215,6 +221,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseObject"
+  /api/v1/support/tickets/{id}/replies:
+    post:
+      tags:
+      - support-controller
+      operationId: addTicketReply
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReplyDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTicketReplyDto"
   /api/v1/public/events:
     post:
       tags:
@@ -238,6 +269,12 @@ paths:
       tags:
       - auth-controller
       operationId: telegramAuth
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -274,6 +311,12 @@ paths:
       tags:
       - auth-controller
       operationId: telegramLoginIntent
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           description: OK
@@ -304,6 +347,12 @@ paths:
       tags:
       - auth-controller
       operationId: verifyPhoneOtp
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -340,12 +389,18 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/ApiResponseUnit"
+                $ref: "#/components/schemas/ApiResponsePhoneOtpResponseDto"
   /api/v1/auth/google:
     post:
       tags:
       - auth-controller
       operationId: googleAuth
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -364,6 +419,12 @@ paths:
       tags:
       - auth-controller
       operationId: verifyEmailOtp
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -406,6 +467,12 @@ paths:
       tags:
       - auth-controller
       operationId: appleAuth
+      parameters:
+      - name: X-Registration-Context
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -437,6 +504,85 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePresignedUrlResponseDto"
+  /api/v1/app/tickets:
+    get:
+      tags:
+      - ticket-controller
+      operationId: listMyTickets
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - CLOSED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSupportTicketDto"
+    post:
+      tags:
+      - ticket-controller
+      operationId: createTicket
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTicketDetailDto"
+  /api/v1/app/tickets/{id}/replies:
+    post:
+      tags:
+      - ticket-controller
+      operationId: addReply
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReplyDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTicketReplyDto"
   /api/v1/app/salons:
     post:
       tags:
@@ -492,6 +638,35 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/notifications/mark-read:
+    post:
+      tags:
+      - notification-controller
+      operationId: markRead
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkReadRequestDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/me/restore:
+    post:
+      tags:
+      - whoami-controller
+      operationId: restoreMe
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserDto"
   /api/v1/app/masters/me/subscription:
     get:
       tags:
@@ -544,6 +719,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseMasterServiceDto"
+  /api/v1/app/masters/me/reviews/{reviewId}/reply:
+    post:
+      tags:
+      - review-controller
+      operationId: replyToReview
+      parameters:
+      - name: reviewId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewReplyDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseReviewDto"
   /api/v1/app/masters/me/portfolio:
     post:
       tags:
@@ -715,6 +915,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseBookingDto"
+  /api/v1/support/tickets/{id}/status:
+    patch:
+      tags:
+      - support-controller
+      operationId: changeTicketStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTicketStatusDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSupportTicketDto"
   /api/v1/admin/users/{id}/status:
     patch:
       tags:
@@ -853,6 +1078,20 @@ paths:
         required: false
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
       responses:
         "200":
           description: OK
@@ -865,13 +1104,77 @@ paths:
       tags:
       - support-controller
       operationId: listTickets
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - CLOSED
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - COMPLAINT
+          - GENERAL
+      - name: authorId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: bookingId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
       responses:
         "200":
           description: OK
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/ApiResponseListObject"
+                $ref: "#/components/schemas/ApiResponseListSupportTicketDto"
+  /api/v1/support/tickets/{id}:
+    get:
+      tags:
+      - support-controller
+      operationId: getTicketDetail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTicketDetailDto"
   /api/v1/support/bookings:
     get:
       tags:
@@ -1027,6 +1330,139 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListReviewDto"
+  /api/v1/public/masters/by-slug/{slug}:
+    get:
+      tags:
+      - master-controller
+      operationId: getMasterBySlug
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /api/v1/app/tickets/{id}:
+    get:
+      tags:
+      - ticket-controller
+      operationId: getTicketDetail_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTicketDetailDto"
+  /api/v1/app/notifications:
+    get:
+      tags:
+      - notification-controller
+      operationId: list
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListInboxNotificationDto"
+  /api/v1/app/notifications/unread-count:
+    get:
+      tags:
+      - notification-controller
+      operationId: unreadCount
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnreadCountDto"
+  /api/v1/app/masters/me/stats:
+    get:
+      tags:
+      - master-controller
+      operationId: getMyStats
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterStatsDto"
+  /api/v1/app/masters/me/slug/check:
+    get:
+      tags:
+      - master-controller
+      operationId: checkSlug
+      parameters:
+      - name: slug
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSlugCheckDto"
+  /api/v1/app/masters/me/reviews:
+    get:
+      tags:
+      - review-controller
+      operationId: getMyReviews
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListReviewDto"
   /api/v1/app/masters/me/earnings:
     get:
       tags:
@@ -1099,6 +1535,21 @@ paths:
       tags:
       - admin-controller
       operationId: listUsers
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
       responses:
         "200":
           description: OK
@@ -1137,6 +1588,41 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseStatsDto"
+  /api/v1/admin/portfolio:
+    get:
+      tags:
+      - admin-controller
+      operationId: listPortfolio
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminPortfolioPhotoDto"
   /api/v1/admin/bookings:
     get:
       tags:
@@ -1381,6 +1867,8 @@ components:
           type: string
         logoUrl:
           type: string
+          maxLength: 2048
+          minLength: 0
         primaryColor:
           type: string
     ApiResponseSalonDto:
@@ -1472,16 +1960,22 @@ components:
           type: string
         email:
           type: string
-        telegramChatId:
+        telegramClientChatId:
           type: integer
           format: int64
-        deletionScheduledAt:
+        telegramMasterChatId:
+          type: integer
+          format: int64
+        accountContext:
           type: string
-          format: date-time
         createdAt:
           type: string
           format: date-time
+        deletionScheduledAt:
+          type: string
+          format: date-time
       required:
+      - accountContext
       - createdAt
       - id
       - role
@@ -1491,14 +1985,20 @@ components:
       properties:
         displayName:
           type: string
-          minLength: 1
+          maxLength: 100
+          minLength: 0
         avatarUrl:
           type: string
+          maxLength: 2048
+          minLength: 0
         bio:
           type: string
+          maxLength: 2000
+          minLength: 0
         city:
           type: string
-          minLength: 1
+          maxLength: 100
+          minLength: 0
         cancellationWindowHours:
           type: integer
           format: int32
@@ -1506,6 +2006,8 @@ components:
           minimum: 0
         timezone:
           type: string
+          maxLength: 50
+          minLength: 0
       required:
       - city
       - displayName
@@ -1568,11 +2070,23 @@ components:
           format: int64
         premium:
           type: boolean
+        slug:
+          type: string
         createdAt:
           type: string
           format: date-time
+        badges:
+          type: array
+          items:
+            type: string
+        profileCompleteness:
+          type: integer
+          format: int32
+        trust:
+          $ref: "#/components/schemas/MasterTrustDto"
       required:
       - active
+      - badges
       - cancellationWindowHours
       - city
       - createdAt
@@ -1580,6 +2094,7 @@ components:
       - id
       - portfolio
       - premium
+      - profileCompleteness
       - reviewCount
       - schedule
       - services
@@ -1632,6 +2147,21 @@ components:
       - id
       - price
       - title
+    MasterTrustDto:
+      type: object
+      properties:
+        completedBookings:
+          type: integer
+          format: int64
+        memberSince:
+          type: string
+          format: date-time
+        hasVerifiedPhone:
+          type: boolean
+      required:
+      - completedBookings
+      - hasVerifiedPhone
+      - memberSince
     PortfolioPhotoDto:
       type: object
       properties:
@@ -1654,12 +2184,21 @@ components:
       - moderationStatus
       - sortOrder
       - url
+    UpdateSlugDto:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+      required:
+      - slug
     CreateMasterServiceDto:
       type: object
       properties:
         title:
           type: string
-          minLength: 1
+          maxLength: 200
+          minLength: 0
         price:
           type: integer
           format: int32
@@ -1667,6 +2206,7 @@ components:
         durationMinutes:
           type: integer
           format: int32
+          maximum: 1440
       required:
       - durationMinutes
       - price
@@ -1748,6 +2288,67 @@ components:
           type: string
       required:
       - success
+    CreateReplyDto:
+      type: object
+      properties:
+        message:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        isInternal:
+          type: boolean
+        effectiveIsInternal:
+          type: boolean
+      required:
+      - effectiveIsInternal
+      - message
+    ApiResponseTicketReplyDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TicketReplyDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    TicketReplyDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        authorName:
+          type: string
+        authorRole:
+          type: string
+          enum:
+          - CLIENT
+          - MASTER
+          - ADMIN
+          - SUPPORT
+        message:
+          type: string
+        isInternal:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - authorId
+      - authorRole
+      - createdAt
+      - id
+      - isInternal
+      - message
     TrackEventDto:
       type: object
       properties:
@@ -1911,13 +2512,20 @@ components:
         phone:
           type: string
           minLength: 1
+        channel:
+          type: string
+          enum:
+          - TELEGRAM
+          - SMS
       required:
       - phone
-    ApiResponseUnit:
+    ApiResponsePhoneOtpResponseDto:
       type: object
       properties:
         success:
           type: boolean
+        data:
+          $ref: "#/components/schemas/PhoneOtpResponseDto"
         message:
           type: string
         error:
@@ -1926,6 +2534,24 @@ components:
           type: string
       required:
       - success
+    PhoneOtpResponseDto:
+      type: object
+      properties:
+        deliveryChannel:
+          type: string
+          enum:
+          - TELEGRAM
+          - SMS
+        cooldownSeconds:
+          type: integer
+          format: int32
+        expiresInSeconds:
+          type: integer
+          format: int32
+      required:
+      - cooldownSeconds
+      - deliveryChannel
+      - expiresInSeconds
     OAuthLoginDto:
       type: object
       properties:
@@ -1960,6 +2586,19 @@ components:
           minLength: 1
       required:
       - email
+    ApiResponseUnit:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
     PresignedUrlRequestDto:
       type: object
       properties:
@@ -2001,18 +2640,260 @@ components:
       - key
       - publicUrl
       - uploadUrl
+    CreateTicketDto:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - COMPLAINT
+          - GENERAL
+        category:
+          type: string
+          enum:
+          - PAYMENT
+          - NO_SHOW
+          - QUALITY
+          - LATENESS
+          - TECHNICAL
+          - SAFETY
+          - ACCOUNT
+          - OTHER
+        severity:
+          type: string
+          enum:
+          - STANDARD
+          - URGENT
+          - SAFETY
+        source:
+          type: string
+          enum:
+          - BOOKING_DETAIL
+          - PROFILE
+          - DIRECT
+        bookingId:
+          type: string
+          format: uuid
+        message:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        subject:
+          type: string
+          maxLength: 200
+          minLength: 0
+        effectiveSource:
+          type: string
+          enum:
+          - BOOKING_DETAIL
+          - PROFILE
+          - DIRECT
+        effectiveSeverity:
+          type: string
+          enum:
+          - STANDARD
+          - URGENT
+          - SAFETY
+        effectiveCategory:
+          type: string
+          enum:
+          - PAYMENT
+          - NO_SHOW
+          - QUALITY
+          - LATENESS
+          - TECHNICAL
+          - SAFETY
+          - ACCOUNT
+          - OTHER
+      required:
+      - effectiveCategory
+      - effectiveSeverity
+      - effectiveSource
+      - message
+      - type
+    ApiResponseTicketDetailDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TicketDetailDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    SupportTicketDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        authorName:
+          type: string
+        authorRole:
+          type: string
+          enum:
+          - CLIENT
+          - MASTER
+          - ADMIN
+          - SUPPORT
+        bookingId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - COMPLAINT
+          - GENERAL
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - CLOSED
+        category:
+          type: string
+          enum:
+          - PAYMENT
+          - NO_SHOW
+          - QUALITY
+          - LATENESS
+          - TECHNICAL
+          - SAFETY
+          - ACCOUNT
+          - OTHER
+        severity:
+          type: string
+          enum:
+          - STANDARD
+          - URGENT
+          - SAFETY
+        source:
+          type: string
+          enum:
+          - BOOKING_DETAIL
+          - PROFILE
+          - DIRECT
+        subject:
+          type: string
+        replyCount:
+          type: integer
+          format: int32
+        lastReplyAt:
+          type: string
+          format: date-time
+        lastReplyPreview:
+          type: string
+        lastReplyByRole:
+          type: string
+          enum:
+          - CLIENT
+          - MASTER
+          - ADMIN
+          - SUPPORT
+        waitingFor:
+          type: string
+          enum:
+          - SUPPORT
+          - USER
+          - NONE
+        hasUnreadStaffReply:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - authorId
+      - authorRole
+      - category
+      - createdAt
+      - hasUnreadStaffReply
+      - id
+      - replyCount
+      - severity
+      - source
+      - status
+      - type
+      - updatedAt
+      - waitingFor
+    TicketBookingSummaryDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientName:
+          type: string
+        masterName:
+          type: string
+        serviceTitle:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+          - COMPLETED
+          - NO_SHOW
+      required:
+      - id
+      - masterName
+      - serviceTitle
+      - startsAt
+      - status
+    TicketDetailDto:
+      type: object
+      properties:
+        ticket:
+          $ref: "#/components/schemas/SupportTicketDto"
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketReplyDto"
+        booking:
+          $ref: "#/components/schemas/TicketBookingSummaryDto"
+      required:
+      - replies
+      - ticket
     CreateSalonDto:
       type: object
       properties:
         name:
           type: string
-          minLength: 1
+          maxLength: 100
+          minLength: 0
         logoUrl:
           type: string
+          maxLength: 2048
+          minLength: 0
         primaryColor:
           type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
       required:
       - name
+    MarkReadRequestDto:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
     ApiResponseSubscriptionDto:
       type: object
       properties:
@@ -2056,6 +2937,64 @@ components:
       - plan
       - startsAt
       - status
+    CreateReviewReplyDto:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 500
+          minLength: 0
+        effectiveText:
+          type: string
+      required:
+      - effectiveText
+    ApiResponseReviewDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ReviewDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ReviewDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        clientName:
+          type: string
+        rating:
+          type: integer
+          format: int32
+        text:
+          type: string
+        serviceName:
+          type: string
+        masterReply:
+          type: string
+        masterReplyAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - clientId
+      - createdAt
+      - id
+      - rating
+      - serviceName
     AddPortfolioPhotoDto:
       type: object
       properties:
@@ -2175,18 +3114,91 @@ components:
         createdAt:
           type: string
           format: date-time
+        master:
+          $ref: "#/components/schemas/BookingMasterDto"
+        service:
+          $ref: "#/components/schemas/BookingServiceDto"
+        cancellation:
+          $ref: "#/components/schemas/CancellationInfoDto"
+        hasReview:
+          type: boolean
+        canReview:
+          type: boolean
+        canCancel:
+          type: boolean
+        canBookAgain:
+          type: boolean
       required:
+      - canBookAgain
+      - canCancel
+      - canReview
+      - cancellation
       - clientId
       - createdAt
       - endsAt
+      - hasReview
       - id
       - lateCancellation
+      - master
       - masterId
       - masterName
+      - service
       - serviceId
       - serviceTitle
       - startsAt
       - status
+    BookingMasterDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+        city:
+          type: string
+        badges:
+          type: array
+          items:
+            type: string
+      required:
+      - badges
+      - displayName
+      - id
+    BookingServiceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        durationMinutes:
+          type: integer
+          format: int32
+        price:
+          type: integer
+          format: int32
+      required:
+      - durationMinutes
+      - id
+      - price
+      - title
+    CancellationInfoDto:
+      type: object
+      properties:
+        canCancelFree:
+          type: boolean
+        freeUntil:
+          type: string
+          format: date-time
+        message:
+          type: string
+      required:
+      - canCancelFree
+      - message
     CreateReviewDto:
       type: object
       properties:
@@ -2197,15 +3209,34 @@ components:
           minimum: 1
         text:
           type: string
+          maxLength: 2000
+          minLength: 0
       required:
       - rating
-    ApiResponseReviewDto:
+    CancelBookingDto:
+      type: object
+      properties:
+        reason:
+          type: string
+    UpdateTicketStatusDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - CLOSED
+      required:
+      - status
+    ApiResponseSupportTicketDto:
       type: object
       properties:
         success:
           type: boolean
         data:
-          $ref: "#/components/schemas/ReviewDto"
+          $ref: "#/components/schemas/SupportTicketDto"
         message:
           type: string
         error:
@@ -2214,35 +3245,6 @@ components:
           type: string
       required:
       - success
-    ReviewDto:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        clientId:
-          type: string
-          format: uuid
-        clientName:
-          type: string
-        rating:
-          type: integer
-          format: int32
-        text:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-      required:
-      - clientId
-      - createdAt
-      - id
-      - rating
-    CancelBookingDto:
-      type: object
-      properties:
-        reason:
-          type: string
     ChangeStatusDto:
       type: object
       properties:
@@ -2252,6 +3254,8 @@ components:
           - ACTIVE
           - SUSPENDED
           - BANNED
+          - PENDING_DELETION
+          - DELETED
       required:
       - status
     AdminUserDto:
@@ -2273,9 +3277,16 @@ components:
           - ACTIVE
           - SUSPENDED
           - BANNED
-        telegramChatId:
+          - PENDING_DELETION
+          - DELETED
+        telegramClientChatId:
           type: integer
           format: int64
+        telegramMasterChatId:
+          type: integer
+          format: int64
+        accountContext:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -2285,7 +3296,13 @@ components:
             $ref: "#/components/schemas/IdentifierDto"
         platformFeePercent:
           type: number
+        masterProfileId:
+          type: string
+          format: uuid
+        featured:
+          type: boolean
       required:
+      - accountContext
       - createdAt
       - id
       - identifiers
@@ -2388,14 +3405,15 @@ components:
           type: string
       required:
       - success
-    ApiResponseListObject:
+    ApiResponseListSupportTicketDto:
       type: object
       properties:
         success:
           type: boolean
         data:
           type: array
-          items: {}
+          items:
+            $ref: "#/components/schemas/SupportTicketDto"
         message:
           type: string
         error:
@@ -2466,12 +3484,19 @@ components:
           type: boolean
         featured:
           type: boolean
+        slug:
+          type: string
         salonId:
           type: string
           format: uuid
         salonName:
           type: string
+        badges:
+          type: array
+          items:
+            type: string
       required:
+      - badges
       - city
       - displayName
       - featured
@@ -2525,6 +3550,176 @@ components:
           type: string
       required:
       - success
+    ApiResponseListInboxNotificationDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/InboxNotificationDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    InboxNotificationDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BOOKING_CREATED
+          - BOOKING_CONFIRMED
+          - BOOKING_CANCELLED
+          - BOOKING_COMPLETED
+          - BOOKING_NO_SHOW
+          - AUTO_NO_SHOW
+          - REMINDER_24H
+          - REMINDER_1H
+          - REVIEW_CREATED
+          - REVIEW_REPLY
+          - TICKET_REPLY_ADDED
+          - TICKET_RESOLVED
+          - TICKET_REOPENED
+        title:
+          type: string
+        body:
+          type: string
+        entityId:
+          type: string
+          format: uuid
+        entityType:
+          type: string
+          enum:
+          - BOOKING
+          - TICKET
+          - REVIEW
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - body
+      - createdAt
+      - id
+      - read
+      - title
+      - type
+    ApiResponseUnreadCountDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/UnreadCountDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    UnreadCountDto:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int64
+      required:
+      - count
+    ApiResponseMasterStatsDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/MasterStatsDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    MasterStatsDto:
+      type: object
+      properties:
+        totalBookings:
+          type: integer
+          format: int64
+        completedBookings:
+          type: integer
+          format: int64
+        cancelledByClient:
+          type: integer
+          format: int64
+        cancelledByMaster:
+          type: integer
+          format: int64
+        noShowCount:
+          type: integer
+          format: int64
+        averageRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        completionRate:
+          type: integer
+          format: int32
+        memberSinceDays:
+          type: integer
+          format: int64
+        profileCompleteness:
+          type: integer
+          format: int32
+      required:
+      - cancelledByClient
+      - cancelledByMaster
+      - completedBookings
+      - memberSinceDays
+      - noShowCount
+      - profileCompleteness
+      - reviewCount
+      - totalBookings
+    ApiResponseSlugCheckDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SlugCheckDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    SlugCheckDto:
+      type: object
+      properties:
+        available:
+          type: boolean
+        suggestion:
+          type: string
+        normalized:
+          type: string
+      required:
+      - available
     ApiResponseEarningsDto:
       type: object
       properties:
@@ -2607,6 +3802,50 @@ components:
       - totalBookings
       - totalMasters
       - totalUsers
+    AdminPortfolioPhotoDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        moderationStatus:
+          type: string
+        masterDisplayName:
+          type: string
+        masterId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - id
+      - masterDisplayName
+      - masterId
+      - moderationStatus
+      - url
+    ApiResponseListAdminPortfolioPhotoDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminPortfolioPhotoDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
     ApiResponseListAuditEventDto:
       type: object
       properties:

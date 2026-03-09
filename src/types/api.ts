@@ -19,43 +19,22 @@ export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
 export type Booking              = components['schemas']['BookingDto']
 export type SlotDto              = components['schemas']['SlotDto']
-export type Review               = components['schemas']['ReviewDto'] & {
-  serviceName?: string
-  masterReply?: string | null
-  masterReplyAt?: string | null
-}
+export type Review               = components['schemas']['ReviewDto']
 export type Subscription         = components['schemas']['SubscriptionDto']
 export type Salon                = components['schemas']['SalonDto']
 
 // ─── Master profile ───────────────────────────────────────────────────────────
 
-export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & { slug?: string | null }
-export type MasterProfile        = components['schemas']['MasterProfileDto'] & { slug?: string | null; profileCompleteness?: number; trust?: MasterTrust | null }
+export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto']
+export type MasterProfile        = components['schemas']['MasterProfileDto']
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
 
-// ─── Trust & Stats (Batch 2) ─────────────────────────────────────────────────
-// Fallback types until codegen picks up V31
+// ─── Trust & Stats ───────────────────────────────────────────────────────────
 
-export interface MasterTrust {
-  completedBookings: number
-  memberSince: string
-  hasVerifiedPhone: boolean
-}
-
-export interface MasterStats {
-  totalBookings: number
-  completedBookings: number
-  cancelledByClient: number
-  cancelledByMaster: number
-  noShowCount: number
-  averageRating: number | null
-  reviewCount: number
-  completionRate: number | null
-  memberSinceDays: number
-  profileCompleteness: number
-}
+export type MasterTrust          = components['schemas']['MasterTrustDto']
+export type MasterStats          = components['schemas']['MasterStatsDto']
 
 // ─── Payments & earnings ──────────────────────────────────────────────────────
 
@@ -71,13 +50,9 @@ export type TelegramLoginIntentResponse = components['schemas']['TelegramLoginIn
 export type PaymentStatus = NonNullable<components['schemas']['BookingDto']['paymentStatus']>
 export type BookingStatus = components['schemas']['BookingDto']['status']
 
-// ─── Vanity URLs (fallback until codegen picks up V28) ──────────────────────
+// ─── Vanity URLs ────────────────────────────────────────────────────────────
 
-export interface SlugCheck {
-  available: boolean
-  suggestion?: string | null
-  normalized?: string | null
-}
+export type SlugCheck            = components['schemas']['SlugCheckDto']
 
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
 

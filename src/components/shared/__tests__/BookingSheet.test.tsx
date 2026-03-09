@@ -76,6 +76,7 @@ const master: MasterProfile = {
   portfolio: [],
   createdAt: '2024-01-01T00:00:00Z',
   badges: [],
+  profileCompleteness: 80,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

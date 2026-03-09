@@ -16,8 +16,8 @@ const review: Review = {
   rating: 4,
   text: 'Хороший сервис',
   serviceName: 'Стрижка',
-  masterReply: null,
-  masterReplyAt: null,
+  masterReply: undefined,
+  masterReplyAt: undefined,
   createdAt: '2025-06-01T12:00:00Z',
 }
 

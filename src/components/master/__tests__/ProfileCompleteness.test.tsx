@@ -22,6 +22,7 @@ const fullProfile: MasterProfile = {
   premium: false,
   createdAt: '2025-01-01T00:00:00Z',
   badges: [],
+  profileCompleteness: 60,
 }
 
 const emptyProfile: MasterProfile = {

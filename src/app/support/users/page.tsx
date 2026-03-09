@@ -91,7 +91,7 @@ export default function SupportUsersPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {u.telegramChatId ?? '—'}
+                  {u.telegramClientChatId ?? '—'}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {new Date(u.createdAt).toLocaleDateString('ru-RU')}

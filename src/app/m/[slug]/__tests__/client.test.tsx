@@ -70,6 +70,7 @@ const masterData = {
   createdAt: '2025-01-01T00:00:00Z',
   slug: 'anna-nails',
   badges: [],
+  profileCompleteness: 80,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -119,8 +120,8 @@ describe('MasterProfileClient', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
-  it('does not redirect when master.slug is null', () => {
-    const masterNoSlug = { ...masterData, slug: null }
+  it('does not redirect when master.slug is undefined', () => {
+    const masterNoSlug = { ...masterData, slug: undefined }
     mockUseMasterBySlug.mockReturnValue({ data: masterNoSlug } as never)
 
     render(<MasterProfileClient initialMaster={masterNoSlug as MasterProfile} slug="anna-nails" />, { wrapper })

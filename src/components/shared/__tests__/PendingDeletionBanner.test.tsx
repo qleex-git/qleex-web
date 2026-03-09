@@ -33,6 +33,7 @@ const activeUser: User = {
   role: 'CLIENT',
   status: 'ACTIVE',
   createdAt: '2025-01-01T00:00:00Z',
+  accountContext: 'CLIENT',
 }
 
 const pendingUser: User = {

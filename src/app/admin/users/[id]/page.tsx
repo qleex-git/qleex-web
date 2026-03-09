@@ -93,7 +93,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             </div>
           }
         />
-        <Row label="Telegram Chat ID" value={user.telegramChatId?.toString() ?? '—'} />
+        <Row label="Telegram Chat ID" value={user.telegramClientChatId?.toString() ?? '—'} />
         <Row
           label="Дата регистрации"
           value={new Date(user.createdAt).toLocaleString('ru-RU')}

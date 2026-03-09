@@ -33,6 +33,7 @@ describe('useAuthStore', () => {
       role: 'CLIENT' as const,
       status: 'ACTIVE' as const,
       createdAt: '2024-01-01T00:00:00Z',
+      accountContext: 'CLIENT' as const,
     }
     useAuthStore.getState().setUser(user)
     expect(useAuthStore.getState().user).toEqual(user)
@@ -45,6 +46,7 @@ describe('useAuthStore', () => {
       role: 'CLIENT',
       status: 'ACTIVE',
       createdAt: '2024-01-01T00:00:00Z',
+      accountContext: 'CLIENT',
     })
     useAuthStore.getState().logout()
     const state = useAuthStore.getState()
