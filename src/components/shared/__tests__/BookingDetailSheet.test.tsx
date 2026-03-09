@@ -1,0 +1,219 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { Booking } from '@/types/api'
+
+const mockPush = vi.fn()
+vi.mock('next/navigation', async () => {
+  const actual = await vi.importActual<object>('next/navigation')
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: mockPush,
+      replace: vi.fn(),
+      back: vi.fn(),
+      prefetch: vi.fn(),
+    }),
+    usePathname: () => '/',
+    useSearchParams: () => new URLSearchParams(),
+  }
+})
+
+const mockCancelMutate = vi.fn()
+const mockConfirmMutate = vi.fn()
+const mockCompleteMutate = vi.fn()
+const mockNoShowMutate = vi.fn()
+
+vi.mock('@/hooks/useBookings', () => ({
+  useCancelBooking: () => ({
+    mutate: mockCancelMutate,
+    isPending: false,
+  }),
+  useConfirmBooking: () => ({
+    mutate: mockConfirmMutate,
+    isPending: false,
+  }),
+  useCompleteBooking: () => ({
+    mutate: mockCompleteMutate,
+    isPending: false,
+  }),
+  useNoShow: () => ({
+    mutate: mockNoShowMutate,
+    isPending: false,
+  }),
+}))
+
+vi.mock('@/hooks/usePayment', () => ({
+  usePayment: () => ({
+    state: 'idle',
+    redirectToPayment: vi.fn(),
+  }),
+  isAllowedPaymentUrl: (url: string) => url.startsWith('https://yoomoney.ru') || url.startsWith('https://yookassa.ru'),
+}))
+
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+
+vi.mock('@/lib/analytics', () => ({
+  track: vi.fn(),
+}))
+
+import { BookingDetailSheet } from '../BookingDetailSheet'
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient()
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+const baseBooking: Booking = {
+  id: 'b1',
+  masterId: 'm1',
+  masterName: 'Анна Иванова',
+  clientId: 'c1-long-id-here',
+  serviceId: 's1',
+  serviceTitle: 'Маникюр',
+  startsAt: '2099-03-15T10:00:00Z',
+  endsAt: '2099-03-15T11:00:00Z',
+  status: 'PENDING',
+  lateCancellation: false,
+  createdAt: '2024-01-01T00:00:00Z',
+  master: { id: 'm1', displayName: 'Анна Иванова', avatarUrl: undefined, city: 'Москва', badges: [] },
+  service: { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000 },
+  cancellation: { canCancelFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатная отмена до 14.03 10:00' },
+  hasReview: false,
+  canReview: false,
+  canCancel: true,
+  canBookAgain: false,
+}
+
+describe('BookingDetailSheet', () => {
+  beforeEach(() => {
+    mockPush.mockClear()
+    mockCancelMutate.mockClear()
+    mockConfirmMutate.mockClear()
+    mockCompleteMutate.mockClear()
+    mockNoShowMutate.mockClear()
+  })
+
+  it('renders master info for CLIENT role', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-master-name')).toHaveTextContent('Анна Иванова')
+    expect(screen.getByTestId('detail-master-city')).toHaveTextContent('Москва')
+  })
+
+  it('renders service info', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-service-title')).toHaveTextContent('Маникюр')
+  })
+
+  it('renders status explanation text for PENDING', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-status-explain')).toHaveTextContent('Ожидает подтверждения мастером')
+  })
+
+  it('renders cancel button for PENDING client booking with canCancel', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-cancel-btn')).toBeInTheDocument()
+  })
+
+  it('hides cancel button for COMPLETED booking', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={completed} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-cancel-btn')).not.toBeInTheDocument()
+  })
+
+  it('renders review button when canReview is true', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
+    render(
+      <BookingDetailSheet booking={completed} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-review-btn')).toHaveTextContent('Оценить визит')
+  })
+
+  it('hides review button when canReview is false', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: false }
+    render(
+      <BookingDetailSheet booking={completed} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-review-btn')).not.toBeInTheDocument()
+  })
+
+  it('renders "Записаться снова" when canBookAgain is true', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canBookAgain: true }
+    render(
+      <BookingDetailSheet booking={completed} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-rebook-btn')).toHaveTextContent('Записаться снова')
+  })
+
+  it('renders confirm/complete for master PENDING booking', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-confirm-btn')).toHaveTextContent('Подтвердить')
+    expect(screen.getByTestId('detail-master-cancel-btn')).toBeInTheDocument()
+  })
+
+  it('renders complete/noshow for master CONFIRMED booking', () => {
+    const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-complete-btn')).toHaveTextContent('Завершить визит')
+    expect(screen.getByTestId('detail-noshow-btn')).toHaveTextContent('Отметить неявку')
+  })
+
+  it('calls cancel mutation when cancel button clicked', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    fireEvent.click(screen.getByTestId('detail-cancel-btn'))
+    expect(mockCancelMutate).toHaveBeenCalledWith(
+      { id: 'b1' },
+      expect.objectContaining({ onSuccess: expect.any(Function) })
+    )
+  })
+
+  it('shows cancellation message for active booking', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-cancellation-info')).toHaveTextContent('Бесплатная отмена до 14.03 10:00')
+  })
+
+  it('returns null when booking is null', () => {
+    const { container } = render(
+      <BookingDetailSheet booking={null} open={false} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(container.innerHTML).toBe('')
+  })
+})

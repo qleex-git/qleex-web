@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import type { Booking, PaymentStatus } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { CalendarDays, Clock, Loader2 } from 'lucide-react'
 
 const STATUS_LABELS: Record<Booking['status'], string> = {
@@ -79,14 +80,20 @@ function formatDateTime(iso: string) {
   }
 }
 
+function initials(name: string) {
+  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+}
+
 export function BookingCard({
   booking,
   role = 'CLIENT',
   index,
+  onTap,
 }: {
   booking: Booking
   role?: 'CLIENT' | 'MASTER'
   index?: number
+  onTap?: () => void
 }) {
   const cancel = useCancelBooking()
   const { state: payState, redirectToPayment } = usePayment()
@@ -108,14 +115,18 @@ export function BookingCard({
     hour: '2-digit',
     minute: '2-digit',
   })
-  const canCancel =
-    role === 'CLIENT' && (booking.status === 'PENDING' || booking.status === 'CONFIRMED')
+  const canCancel = role === 'CLIENT' && booking.canCancel
 
   return (
     <div
       data-testid={`booking-card-${booking.id}`}
+      role={onTap ? 'button' : undefined}
+      tabIndex={onTap ? 0 : undefined}
+      onClick={onTap}
+      onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
       className={cn(
         'rounded-2xl border bg-card p-4 space-y-3',
+        onTap && 'cursor-pointer hover:shadow-md transition-shadow',
         motion.className,
         shouldHighlight && statusHighlight(motionOK),
       )}
@@ -123,11 +134,21 @@ export function BookingCard({
       onAnimationEnd={() => markSeen(booking.id)}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p data-testid="booking-card-master" className="font-semibold truncate">
-            {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
-          </p>
-          <p data-testid="booking-card-service" className="text-sm text-muted-foreground truncate">{booking.serviceTitle}</p>
+        <div className="flex items-start gap-3 min-w-0">
+          {role === 'CLIENT' && booking.master && (
+            <Avatar data-testid="booking-card-avatar" className="h-10 w-10 shrink-0">
+              <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                {initials(booking.masterName)}
+              </AvatarFallback>
+            </Avatar>
+          )}
+          <div className="min-w-0">
+            <p data-testid="booking-card-master" className="font-semibold truncate">
+              {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
+            </p>
+            <p data-testid="booking-card-service" className="text-sm text-muted-foreground truncate">{booking.serviceTitle}</p>
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           {locked && (
@@ -162,6 +183,12 @@ export function BookingCard({
         </span>
       </div>
 
+      {booking.cancellation?.message && (booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
+        <p data-testid="booking-card-cancel-info" className="text-xs text-muted-foreground">
+          {booking.cancellation.message}
+        </p>
+      )}
+
       {canCancel && (
         <Button
           data-testid="booking-card-cancel-btn"
@@ -188,7 +215,7 @@ export function BookingCard({
           </Button>
         )}
 
-      {role === 'CLIENT' && booking.status === 'COMPLETED' && (
+      {role === 'CLIENT' && booking.canReview && (
         <>
           <Button
             ref={reviewBtnRef}

@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -19,6 +21,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function MasterBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const { data: bookings, isLoading } = useBookings()
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
@@ -50,6 +53,7 @@ export default function MasterBookingsPage() {
           <BookingMobileCard
             key={b.id}
             booking={b}
+            onTap={() => setSelectedBooking(b)}
             onConfirm={() => confirm.mutate(b.id)}
             onComplete={() => complete.mutate(b.id)}
             onNoShow={() => noShow.mutate(b.id)}
@@ -124,12 +128,20 @@ export default function MasterBookingsPage() {
           <div data-testid="master-bookings-empty" className="py-12 text-center text-muted-foreground">Записей нет</div>
         )}
       </div>
+
+      <BookingDetailSheet
+        booking={selectedBooking}
+        open={!!selectedBooking}
+        onOpenChange={(v) => { if (!v) setSelectedBooking(null) }}
+        role="MASTER"
+      />
     </div>
   )
 }
 
 function BookingMobileCard({
   booking,
+  onTap,
   onConfirm,
   onComplete,
   onNoShow,
@@ -138,6 +150,7 @@ function BookingMobileCard({
   noShowing,
 }: {
   booking: Booking
+  onTap?: () => void
   onConfirm: () => void
   onComplete: () => void
   onNoShow: () => void
@@ -150,7 +163,14 @@ function BookingMobileCard({
   })
 
   return (
-    <div data-testid={`master-bookings-row-${booking.id}`} className="rounded-2xl border bg-card p-4 space-y-3">
+    <div
+      data-testid={`master-bookings-row-${booking.id}`}
+      role={onTap ? 'button' : undefined}
+      tabIndex={onTap ? 0 : undefined}
+      onClick={onTap}
+      onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
+      className={cn('rounded-2xl border bg-card p-4 space-y-3', onTap && 'cursor-pointer hover:shadow-md transition-shadow')}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p data-testid="master-bookings-row-service" className="font-medium truncate">{booking.serviceTitle}</p>

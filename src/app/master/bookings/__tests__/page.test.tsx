@@ -5,9 +5,26 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/useBookings', () => ({
   useBookings: vi.fn(),
+  useCancelBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+
+vi.mock('@/hooks/usePayment', () => ({
+  usePayment: () => ({ state: 'idle', redirectToPayment: vi.fn() }),
+}))
+
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+
+vi.mock('@/lib/analytics', () => ({
+  track: vi.fn(),
 }))
 
 import BookingsPage from '../page'

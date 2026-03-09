@@ -52,6 +52,13 @@ const baseBooking: Booking = {
   status: 'PENDING',
   lateCancellation: false,
   createdAt: '2024-01-01T00:00:00Z',
+  master: { id: 'm1', displayName: 'Анна Иванова', avatarUrl: undefined, city: 'Москва', badges: [] },
+  service: { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000 },
+  cancellation: { canCancelFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатная отмена до 14.03 10:00' },
+  hasReview: false,
+  canReview: false,
+  canCancel: true,
+  canBookAgain: false,
 }
 
 describe('BookingCard', () => {
@@ -99,7 +106,7 @@ describe('BookingCard', () => {
   })
 
   it('hides cancel button for COMPLETED booking', () => {
-    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false }
     render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
     expect(screen.queryByText('Отменить запись')).not.toBeInTheDocument()
   })
@@ -123,10 +130,16 @@ describe('BookingCard', () => {
     expect(screen.queryByText('Поздняя отмена')).not.toBeInTheDocument()
   })
 
-  it('shows review button for COMPLETED booking as CLIENT', () => {
-    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+  it('shows review button for COMPLETED booking as CLIENT when canReview', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
     render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
     expect(screen.getByText('Оставить отзыв')).toBeInTheDocument()
+  })
+
+  it('hides review button when canReview is false', () => {
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: false }
+    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
   })
 
   it('does not show review button for PENDING booking', () => {
@@ -135,9 +148,19 @@ describe('BookingCard', () => {
   })
 
   it('does not show review button for MASTER role', () => {
-    const completed: Booking = { ...baseBooking, status: 'COMPLETED' }
+    const completed: Booking = { ...baseBooking, status: 'COMPLETED', canReview: true }
     render(<BookingCard booking={completed} role="MASTER" />, { wrapper })
     expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
+  })
+
+  it('shows cancellation message for active booking', () => {
+    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    expect(screen.getByText('Бесплатная отмена до 14.03 10:00')).toBeInTheDocument()
+  })
+
+  it('shows master avatar', () => {
+    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    expect(screen.getByTestId('booking-card-avatar')).toBeInTheDocument()
   })
 
   it('shows payment badge "Оплачено" when paymentStatus is CAPTURED', () => {

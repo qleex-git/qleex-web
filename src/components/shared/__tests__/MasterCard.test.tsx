@@ -40,6 +40,7 @@ const master: MasterProfileSummary = {
   reviewCount: 0,
   premium: false,
   featured: false,
+  badges: [],
   services: [
     { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
     { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },
@@ -147,5 +148,23 @@ describe('MasterCard', () => {
     const card = screen.getByTestId('master-card-m1')
     fireEvent.pointerEnter(card)
     expect(mockPrefetch).toHaveBeenCalledWith('/masters/m1')
+  })
+
+  it('renders experienced badge', () => {
+    render(<MasterCard master={{ ...master, badges: ['experienced'] }} />)
+    expect(screen.getByTestId('badge-experienced')).toBeInTheDocument()
+    expect(screen.getByText('Опытный')).toBeInTheDocument()
+  })
+
+  it('renders top_rated badge', () => {
+    render(<MasterCard master={{ ...master, badges: ['top_rated'] }} />)
+    expect(screen.getByTestId('badge-top_rated')).toBeInTheDocument()
+    expect(screen.getByText('Топ рейтинг')).toBeInTheDocument()
+  })
+
+  it('does not render badges when badges array is empty', () => {
+    render(<MasterCard master={{ ...master, badges: [] }} />)
+    expect(screen.queryByTestId('badge-experienced')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('badge-top_rated')).not.toBeInTheDocument()
   })
 })

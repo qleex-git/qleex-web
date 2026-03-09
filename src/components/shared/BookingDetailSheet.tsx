@@ -1,0 +1,354 @@
+'use client'
+
+import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import dynamic from 'next/dynamic'
+
+const ReviewForm = dynamic(
+  () => import('@/components/shared/ReviewForm').then(m => ({ default: m.ReviewForm })),
+  { ssr: false, loading: () => <div className="space-y-3 py-2">
+    <div className="h-5 w-24 bg-muted rounded animate-pulse" />
+    <div className="h-24 w-full bg-muted rounded-xl animate-pulse" />
+    <div className="h-10 w-full bg-muted rounded-xl animate-pulse" />
+  </div> }
+)
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { usePayment } from '@/hooks/usePayment'
+import { CalendarDays, Clock, MapPin, Shield, Star, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { Booking } from '@/types/api'
+
+const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
+  experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
+  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+}
+
+const STATUS_EXPLAIN: Record<string, string> = {
+  PENDING: 'Ожидает подтверждения мастером',
+  CONFIRMED: 'Всё готово, ждём вас!',
+  COMPLETED: 'Визит завершён',
+  CANCELLED: 'Запись отменена',
+  NO_SHOW: 'Неявка',
+}
+
+const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  PENDING: 'secondary',
+  CONFIRMED: 'default',
+  COMPLETED: 'outline',
+  CANCELLED: 'destructive',
+  NO_SHOW: 'destructive',
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Ожидает подтверждения',
+  CONFIRMED: 'Подтверждена',
+  COMPLETED: 'Завершена',
+  CANCELLED: 'Отменена',
+  NO_SHOW: 'Клиент не пришёл',
+}
+
+function initials(name: string) {
+  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+}
+
+function formatDateTime(iso: string) {
+  const d = new Date(iso)
+  return {
+    date: d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }),
+    time: d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+  }
+}
+
+interface BookingDetailSheetProps {
+  booking: Booking | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  role?: 'CLIENT' | 'MASTER'
+}
+
+export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT' }: BookingDetailSheetProps) {
+  const router = useRouter()
+  const cancel = useCancelBooking()
+  const confirm = useConfirmBooking()
+  const complete = useCompleteBooking()
+  const noShow = useNoShow()
+  const { state: payState, redirectToPayment } = usePayment()
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const reviewBtnRef = useRef<HTMLButtonElement>(null)
+
+  if (!booking) return null
+
+  const { date, time } = formatDateTime(booking.startsAt)
+  const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  const isActive = booking.status === 'PENDING' || booking.status === 'CONFIRMED'
+
+  function handleCancel() {
+    cancel.mutate({ id: booking!.id }, {
+      onSuccess: () => onOpenChange(false),
+    })
+  }
+
+  function handleConfirm() {
+    confirm.mutate(booking!.id, {
+      onSuccess: () => onOpenChange(false),
+    })
+  }
+
+  function handleComplete() {
+    complete.mutate(booking!.id, {
+      onSuccess: () => onOpenChange(false),
+    })
+  }
+
+  function handleNoShow() {
+    noShow.mutate(booking!.id, {
+      onSuccess: () => onOpenChange(false),
+    })
+  }
+
+  return (
+    <>
+      <ResponsiveSheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Запись"
+        context="booking-detail"
+      >
+        <div className="space-y-4 py-2">
+          {/* Master section */}
+          {role === 'CLIENT' && booking.master && (
+            <div data-testid="detail-master-section" className="flex items-center gap-3">
+              <Avatar className="h-12 w-12 shrink-0">
+                <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                  {initials(booking.masterName)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p data-testid="detail-master-name" className="font-semibold truncate">{booking.masterName}</p>
+                  {booking.master.badges?.map((badge) => {
+                    const cfg = BADGE_CONFIG[badge]
+                    if (!cfg) return null
+                    const Icon = cfg.icon
+                    return (
+                      <Badge key={badge} className={cn('rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
+                        <Icon size={10} />
+                        {cfg.label}
+                      </Badge>
+                    )
+                  })}
+                </div>
+                {booking.master.city && (
+                  <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin size={12} /> {booking.master.city}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {role === 'MASTER' && (
+            <div data-testid="detail-client-section">
+              <p className="font-semibold">Клиент #{booking.clientId.slice(0, 6)}</p>
+            </div>
+          )}
+
+          {/* Service section */}
+          <div data-testid="detail-service-section" className="rounded-xl border p-3 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <p data-testid="detail-service-title" className="font-medium">{booking.serviceTitle}</p>
+              {booking.service && booking.service.price > 0 && (
+                <Badge variant="secondary" className="rounded-xl text-sm font-semibold px-2.5 shrink-0">
+                  {booking.service.price} ₽
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <CalendarDays size={14} />
+                {date}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock size={14} />
+                {time}–{endTime}
+              </span>
+            </div>
+            {booking.service && (
+              <p className="text-xs text-muted-foreground">
+                {booking.service.durationMinutes} мин
+              </p>
+            )}
+          </div>
+
+          {/* Status section */}
+          <div data-testid="detail-status-section" className="space-y-1">
+            <Badge variant={STATUS_VARIANTS[booking.status]} className="text-xs">
+              {STATUS_LABELS[booking.status]}
+            </Badge>
+            <p data-testid="detail-status-explain" className="text-sm text-muted-foreground">
+              {STATUS_EXPLAIN[booking.status]}
+            </p>
+          </div>
+
+          {/* Cancellation section */}
+          {booking.cancellation?.message && isActive && (
+            <p data-testid="detail-cancellation-info" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2">
+              {booking.cancellation.message}
+            </p>
+          )}
+
+          {/* Late cancellation badge */}
+          {booking.status === 'CANCELLED' && booking.lateCancellation && (
+            <Badge variant="destructive" className="text-xs">
+              Поздняя отмена
+            </Badge>
+          )}
+
+          {/* Payment */}
+          {role === 'CLIENT' &&
+            booking.paymentStatus === 'PENDING' &&
+            booking.depositConfirmationUrl && (
+              <Button
+                data-testid="detail-pay-btn"
+                className="w-full rounded-xl"
+                disabled={payState === 'redirecting'}
+                onClick={() => redirectToPayment(booking)}
+              >
+                {payState === 'redirecting' ? 'Перенаправляем...' : 'Оплатить'}
+              </Button>
+            )}
+
+          {/* Actions */}
+          <div className="space-y-2 pt-1">
+            {/* CLIENT actions */}
+            {role === 'CLIENT' && booking.canCancel && (
+              <Button
+                data-testid="detail-cancel-btn"
+                variant="outline"
+                className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
+                onClick={handleCancel}
+                disabled={cancel.isPending}
+              >
+                {cancel.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отменяем...</>
+                  : 'Отменить запись'}
+              </Button>
+            )}
+
+            {role === 'CLIENT' && booking.canReview && (
+              <Button
+                ref={reviewBtnRef}
+                data-testid="detail-review-btn"
+                variant="outline"
+                className="w-full rounded-xl"
+                onClick={() => setReviewOpen(true)}
+              >
+                Оценить визит
+              </Button>
+            )}
+
+            {role === 'CLIENT' && booking.canBookAgain && (
+              <Button
+                data-testid="detail-rebook-btn"
+                variant="outline"
+                className="w-full rounded-xl"
+                onClick={() => {
+                  onOpenChange(false)
+                  router.push(`/masters/${booking.master?.id ?? booking.masterId}`)
+                }}
+              >
+                Записаться снова
+              </Button>
+            )}
+
+            {/* MASTER actions */}
+            {role === 'MASTER' && booking.status === 'PENDING' && (
+              <Button
+                data-testid="detail-confirm-btn"
+                className="w-full rounded-xl"
+                onClick={handleConfirm}
+                disabled={confirm.isPending}
+              >
+                {confirm.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Подтверждаем...</>
+                  : 'Подтвердить'}
+              </Button>
+            )}
+
+            {role === 'MASTER' && booking.status === 'PENDING' && (
+              <Button
+                data-testid="detail-master-cancel-btn"
+                variant="outline"
+                className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
+                onClick={handleCancel}
+                disabled={cancel.isPending}
+              >
+                {cancel.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отменяем...</>
+                  : 'Отменить запись'}
+              </Button>
+            )}
+
+            {role === 'MASTER' && booking.status === 'CONFIRMED' && (
+              <>
+                <Button
+                  data-testid="detail-complete-btn"
+                  className="w-full rounded-xl"
+                  onClick={handleComplete}
+                  disabled={complete.isPending}
+                >
+                  {complete.isPending
+                    ? <><Loader2 className="size-4 animate-spin mr-1.5" />Завершаем...</>
+                    : 'Завершить визит'}
+                </Button>
+                <Button
+                  data-testid="detail-noshow-btn"
+                  variant="outline"
+                  className="w-full rounded-xl"
+                  onClick={handleNoShow}
+                  disabled={noShow.isPending}
+                >
+                  {noShow.isPending
+                    ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отмечаем...</>
+                    : 'Отметить неявку'}
+                </Button>
+              </>
+            )}
+
+            {/* Future: Help CTA (Batch 3) */}
+          </div>
+        </div>
+      </ResponsiveSheet>
+
+      {/* Review sub-sheet */}
+      {booking.canReview && (
+        <ResponsiveSheet
+          open={reviewOpen}
+          onOpenChange={setReviewOpen}
+          title="Отзыв о визите"
+          context="review-detail"
+          triggerRef={reviewBtnRef}
+        >
+          <div className="py-4">
+            <ReviewForm
+              bookingId={booking.id}
+              onSuccess={() => {
+                setReviewOpen(false)
+                onOpenChange(false)
+              }}
+            />
+          </div>
+        </ResponsiveSheet>
+      )}
+    </>
+  )
+}

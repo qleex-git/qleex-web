@@ -15,6 +15,7 @@ interface SwipeableBookingCardProps {
   onCancel: (id: string) => void
   onUndo?: (id: string) => void
   cancelPending?: boolean
+  onTap?: () => void
 }
 
 const CANCELLABLE: Booking['status'][] = ['PENDING', 'CONFIRMED']
@@ -25,6 +26,7 @@ export function SwipeableBookingCard({
   index,
   onCancel,
   cancelPending = false,
+  onTap,
 }: SwipeableBookingCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const { reduced } = useMotion()
@@ -82,7 +84,7 @@ export function SwipeableBookingCard({
           }
         }}
       >
-        <BookingCard booking={booking} role={role} index={index} />
+        <BookingCard booking={booking} role={role} index={index} onTap={onTap} />
       </div>
 
       {/* A11y hint for mobile */}

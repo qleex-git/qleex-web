@@ -10,7 +10,13 @@ import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { Shield, Star } from 'lucide-react'
 import type { MasterProfileSummary } from '@/types/api'
+
+const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
+  experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
+  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+}
 
 function initials(name: string) {
   return name
@@ -74,6 +80,17 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
                   Рекомендуем
                 </Badge>
               )}
+              {master.badges?.map((badge) => {
+                const cfg = BADGE_CONFIG[badge]
+                if (!cfg) return null
+                const Icon = cfg.icon
+                return (
+                  <Badge key={badge} data-testid={`badge-${badge}`} className={cn('shrink-0 rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
+                    <Icon size={10} />
+                    {cfg.label}
+                  </Badge>
+                )
+              })}
             </div>
             {minPrice && (
               <span className="text-xs font-medium text-primary shrink-0">от {minPrice} ₽</span>

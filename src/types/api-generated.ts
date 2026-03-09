@@ -1041,6 +1041,7 @@ export interface components {
             premium: boolean;
             /** Format: date-time */
             createdAt: string;
+            badges: string[];
         };
         MasterScheduleDto: {
             /** Format: uuid */
@@ -1292,6 +1293,36 @@ export interface components {
             depositConfirmationUrl?: string;
             /** Format: date-time */
             createdAt: string;
+            master: components["schemas"]["BookingMasterDto"];
+            service: components["schemas"]["BookingServiceDto"];
+            cancellation: components["schemas"]["CancellationInfoDto"];
+            hasReview: boolean;
+            canReview: boolean;
+            canCancel: boolean;
+            canBookAgain: boolean;
+        };
+        BookingMasterDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            avatarUrl?: string;
+            city?: string;
+            badges: string[];
+        };
+        BookingServiceDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int32 */
+            price: number;
+        };
+        CancellationInfoDto: {
+            canCancelFree: boolean;
+            /** Format: date-time */
+            freeUntil?: string;
+            message: string;
         };
         CreateReviewDto: {
             /** Format: int32 */
@@ -1420,6 +1451,7 @@ export interface components {
             /** Format: uuid */
             salonId?: string;
             salonName?: string;
+            badges: string[];
         };
         ApiResponseListSlotDto: {
             success: boolean;

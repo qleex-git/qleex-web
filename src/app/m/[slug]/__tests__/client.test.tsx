@@ -69,6 +69,7 @@ const masterData = {
   salonName: null,
   createdAt: '2025-01-01T00:00:00Z',
   slug: 'anna-nails',
+  badges: [],
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

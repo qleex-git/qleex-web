@@ -1,11 +1,12 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useBookings, useCancelBooking } from '@/hooks/useBookings'
 import { useAuthStore } from '@/stores/auth'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { SwipeableBookingCard } from '@/components/shared/SwipeableBookingCard'
+import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ export default function BookingsPage() {
   const auth = useRequireAuth()
   const { data: bookings, isLoading, refetch } = useBookings(auth)
   const cancelMutation = useCancelBooking()
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
 
   const upcoming = useMemo(
     () =>
@@ -87,6 +89,7 @@ export default function BookingsPage() {
               index={i}
               onCancel={(id) => cancelMutation.mutate({ id })}
               cancelPending={cancelMutation.isPending}
+              onTap={() => setSelectedBooking(b)}
             />
           ))}
         </TabsContent>
@@ -99,11 +102,17 @@ export default function BookingsPage() {
             </div>
           )}
           {history.map((b, i) => (
-            <BookingCard key={b.id} booking={b} role="CLIENT" index={i} />
+            <BookingCard key={b.id} booking={b} role="CLIENT" index={i} onTap={() => setSelectedBooking(b)} />
           ))}
         </TabsContent>
       </Tabs>
     </div>
+
+    <BookingDetailSheet
+      booking={selectedBooking}
+      open={!!selectedBooking}
+      onOpenChange={(v) => { if (!v) setSelectedBooking(null) }}
+    />
     </PullToRefreshWrapper>
   )
 }

@@ -38,6 +38,13 @@ const makeBooking = (overrides = {}) => ({
   price: 1000,
   createdAt: '2026-03-01T10:00:00Z',
   lateCancellation: false,
+  master: { id: 'm1', displayName: 'Master', badges: [] },
+  service: { id: 's1', title: 'Haircut', durationMinutes: 60, price: 2000 },
+  cancellation: { canCancelFree: false, freeUntil: undefined, message: '' },
+  hasReview: false,
+  canReview: false,
+  canCancel: true,
+  canBookAgain: false,
   ...overrides,
 })
 

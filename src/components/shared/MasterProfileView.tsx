@@ -27,11 +27,16 @@ const PortfolioCarousel = dynamic(
     </div>
   </div> }
 )
-import { Clock, MapPin, ChevronLeft, ShieldCheck } from 'lucide-react'
+import { Clock, MapPin, ChevronLeft, Shield, ShieldCheck, Star } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import type { MasterProfile, Review } from '@/types/api'
+
+const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
+  experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
+  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+}
 
 export function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -157,6 +162,17 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
                     Premium
                   </Badge>
                 )}
+                {master.badges?.map((badge) => {
+                  const cfg = BADGE_CONFIG[badge]
+                  if (!cfg) return null
+                  const Icon = cfg.icon
+                  return (
+                    <Badge key={badge} data-testid={`badge-${badge}`} className={cn('rounded-md text-xs px-2 py-0.5 font-semibold flex items-center gap-1', cfg.className)}>
+                      <Icon size={12} />
+                      {cfg.label}
+                    </Badge>
+                  )
+                })}
               </div>
               {master.averageRating != null && master.reviewCount > 0 && (
                 <div className="flex items-center gap-1.5 mt-0.5">
