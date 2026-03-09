@@ -10,18 +10,29 @@ vi.mock('@/hooks/useBookings', () => ({
   useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
 }))
+vi.mock('@/hooks/useMasterStats', () => ({
+  useMasterStats: vi.fn(),
+}))
+vi.mock('@/components/master/ProfileCompleteness', () => ({
+  ProfileCompleteness: ({ completeness }: { completeness: number }) =>
+    React.createElement('div', { 'data-testid': 'profile-completeness' }, `${completeness}%`),
+}))
 vi.mock('@/lib/api', () => ({
-  mastersApi: { getEarnings: vi.fn() },
+  mastersApi: { getEarnings: vi.fn(), getMyProfile: vi.fn() },
 }))
 
 import DashboardPage from '../page'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { useBookings } from '@/hooks/useBookings'
+import { useMasterStats } from '@/hooks/useMasterStats'
+import { mastersApi } from '@/lib/api'
 
 const mockUseRequireAuth = vi.mocked(useRequireAuth)
 const mockUseAuthStore = vi.mocked(useAuthStore)
 const mockUseBookings = vi.mocked(useBookings)
+const mockUseMasterStats = vi.mocked(useMasterStats)
+const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -30,11 +41,20 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => vi.clearAllMocks())
 
+function setupMasterMocks() {
+  mockUseRequireAuth.mockReturnValue(true as never)
+  mockUseAuthStore.mockReturnValue({ user: { role: 'MASTER', name: 'Анна' } } as never)
+  mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+  mockUseMasterStats.mockReturnValue({ data: undefined } as never)
+  mockGetMyProfile.mockResolvedValue({ data: { success: true, data: undefined } } as never)
+}
+
 describe('Master Dashboard Page', () => {
   it('returns null when not authenticated', async () => {
     mockUseRequireAuth.mockReturnValue(false as never)
     mockUseAuthStore.mockReturnValue({ user: null } as never)
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    mockUseMasterStats.mockReturnValue({ data: undefined } as never)
 
     const { container } = await act(async () =>
       render(<DashboardPage />, { wrapper })
@@ -47,6 +67,7 @@ describe('Master Dashboard Page', () => {
     mockUseRequireAuth.mockReturnValue(true as never)
     mockUseAuthStore.mockReturnValue({ user: { role: 'CLIENT' } } as never)
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    mockUseMasterStats.mockReturnValue({ data: undefined } as never)
 
     await act(async () => {
       render(<DashboardPage />, { wrapper })
@@ -58,9 +79,7 @@ describe('Master Dashboard Page', () => {
   })
 
   it('renders "Дашборд" heading for MASTER role', async () => {
-    mockUseRequireAuth.mockReturnValue(true as never)
-    mockUseAuthStore.mockReturnValue({ user: { role: 'MASTER', name: 'Анна' } } as never)
-    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    setupMasterMocks()
 
     await act(async () => {
       render(<DashboardPage />, { wrapper })
@@ -68,6 +87,59 @@ describe('Master Dashboard Page', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Дашборд/i })).toBeInTheDocument()
+    })
+  })
+
+  it('renders enhanced stats grid with 4 cards', async () => {
+    setupMasterMocks()
+    mockUseMasterStats.mockReturnValue({
+      data: {
+        totalBookings: 20,
+        completedBookings: 15,
+        cancelledByClient: 2,
+        cancelledByMaster: 1,
+        noShowCount: 0,
+        averageRating: 4.8,
+        reviewCount: 10,
+        completionRate: 88,
+        memberSinceDays: 100,
+        profileCompleteness: 80,
+      },
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      const statsGrid = screen.getByTestId('master-dashboard-stats')
+      expect(statsGrid).toBeInTheDocument()
+      expect(screen.getByText('Завершено всего')).toBeInTheDocument()
+      expect(screen.getByText('Рейтинг')).toBeInTheDocument()
+    })
+  })
+
+  it('renders completeness widget when < 100', async () => {
+    setupMasterMocks()
+    mockUseMasterStats.mockReturnValue({
+      data: { profileCompleteness: 55, completedBookings: 0, averageRating: null, reviewCount: 0 },
+    } as never)
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          id: 'm1', displayName: 'Анна', city: 'Москва', services: [], schedule: [],
+          portfolio: [], badges: [], createdAt: '2025-01-01T00:00:00Z',
+        },
+      },
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-completeness')).toBeInTheDocument()
     })
   })
 })

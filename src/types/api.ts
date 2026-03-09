@@ -26,10 +26,32 @@ export type Salon                = components['schemas']['SalonDto']
 // ─── Master profile ───────────────────────────────────────────────────────────
 
 export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & { slug?: string | null }
-export type MasterProfile        = components['schemas']['MasterProfileDto'] & { slug?: string | null }
+export type MasterProfile        = components['schemas']['MasterProfileDto'] & { slug?: string | null; profileCompleteness?: number; trust?: MasterTrust | null }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
+
+// ─── Trust & Stats (Batch 2) ─────────────────────────────────────────────────
+// Fallback types until codegen picks up V31
+
+export interface MasterTrust {
+  completedBookings: number
+  memberSince: string
+  hasVerifiedPhone: boolean
+}
+
+export interface MasterStats {
+  totalBookings: number
+  completedBookings: number
+  cancelledByClient: number
+  cancelledByMaster: number
+  noShowCount: number
+  averageRating: number | null
+  reviewCount: number
+  completionRate: number | null
+  memberSinceDays: number
+  profileCompleteness: number
+}
 
 // ─── Payments & earnings ──────────────────────────────────────────────────────
 

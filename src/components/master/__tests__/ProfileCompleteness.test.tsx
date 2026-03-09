@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import React from 'react'
+import { ProfileCompleteness } from '../ProfileCompleteness'
+import type { MasterProfile } from '@/types/api'
+
+const fullProfile: MasterProfile = {
+  id: 'm1',
+  userId: 'u1',
+  displayName: 'Анна',
+  bio: 'Мастер маникюра',
+  avatarUrl: 'https://example.com/avatar.jpg',
+  city: 'Москва',
+  active: true,
+  cancellationWindowHours: 24,
+  timezone: 'Europe/Moscow',
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
+  schedule: [{ id: 'sc1', dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
+  portfolio: [{ id: 'p1', url: 'https://example.com/photo.jpg', sortOrder: 0, moderationStatus: 'APPROVED' }],
+  averageRating: undefined,
+  reviewCount: 0,
+  premium: false,
+  createdAt: '2025-01-01T00:00:00Z',
+  badges: [],
+}
+
+const emptyProfile: MasterProfile = {
+  ...fullProfile,
+  bio: undefined,
+  avatarUrl: undefined,
+  services: [],
+  schedule: [],
+  portfolio: [],
+}
+
+describe('ProfileCompleteness', () => {
+  it('renders nothing when completeness is 100', () => {
+    const { container } = render(<ProfileCompleteness completeness={100} profile={fullProfile} />)
+    expect(container.innerHTML).toBe('')
+  })
+
+  it('renders progress bar at correct percentage', () => {
+    render(<ProfileCompleteness completeness={55} profile={emptyProfile} />)
+    const bar = screen.getByTestId('completeness-bar')
+    expect(bar.style.width).toBe('55%')
+  })
+
+  it('shows milestone copy for < 40%', () => {
+    render(<ProfileCompleteness completeness={20} profile={emptyProfile} />)
+    expect(screen.getByText('Профиль почти пустой')).toBeInTheDocument()
+  })
+
+  it('highlights highest-priority next action CTA', () => {
+    render(<ProfileCompleteness completeness={20} profile={emptyProfile} />)
+    // Services are highest priority missing item
+    expect(screen.getByTestId('completeness-cta')).toHaveTextContent('Добавить услуги')
+  })
+
+  it('CTA links to correct page', () => {
+    render(<ProfileCompleteness completeness={20} profile={emptyProfile} />)
+    const link = screen.getByTestId('completeness-cta').closest('a')
+    expect(link).toHaveAttribute('href', '/master/services')
+  })
+
+  it('shows checklist when expanded', () => {
+    render(<ProfileCompleteness completeness={55} profile={emptyProfile} />)
+    expect(screen.queryByTestId('completeness-checklist')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('completeness-toggle'))
+
+    expect(screen.getByTestId('completeness-checklist')).toBeInTheDocument()
+  })
+})

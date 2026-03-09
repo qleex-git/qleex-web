@@ -75,6 +75,11 @@ export default function ProfilePage() {
           <Badge variant="secondary" className="mt-1.5 text-xs rounded-lg">
             {ROLE_LABEL[user.role] ?? user.role}
           </Badge>
+          {user.createdAt && (
+            <p data-testid="member-since" className="text-xs text-muted-foreground mt-1">
+              Участник с {new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
+            </p>
+          )}
         </div>
       </div>
 

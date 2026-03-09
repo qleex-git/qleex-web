@@ -167,4 +167,10 @@ describe('MasterCard', () => {
     expect(screen.queryByTestId('badge-experienced')).not.toBeInTheDocument()
     expect(screen.queryByTestId('badge-top_rated')).not.toBeInTheDocument()
   })
+
+  it('renders phone_verified badge', () => {
+    render(<MasterCard master={{ ...master, badges: ['phone_verified'] }} />)
+    expect(screen.getByTestId('badge-phone_verified')).toBeInTheDocument()
+    expect(screen.getByText('Телефон подтверждён')).toBeInTheDocument()
+  })
 })

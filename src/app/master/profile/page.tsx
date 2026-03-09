@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SlugEditor } from '@/components/master/SlugEditor'
+import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { CITIES, getTimezoneByCity } from '@/stores/city'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
@@ -150,6 +151,10 @@ export default function MasterProfilePage() {
           {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
         </Button>
       </form>
+
+      {profile && profile.profileCompleteness != null && profile.profileCompleteness < 100 && (
+        <ProfileCompleteness completeness={profile.profileCompleteness} profile={profile} />
+      )}
 
       {profile && (
         <SlugEditor

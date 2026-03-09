@@ -10,12 +10,13 @@ import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { Shield, Star } from 'lucide-react'
+import { Shield, ShieldCheck, Star } from 'lucide-react'
 import type { MasterProfileSummary } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
   experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
   top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+  phone_verified: { icon: ShieldCheck, label: 'Телефон подтверждён', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
 }
 
 function initials(name: string) {

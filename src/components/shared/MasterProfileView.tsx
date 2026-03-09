@@ -31,11 +31,13 @@ import { Clock, MapPin, ChevronLeft, Shield, ShieldCheck, Star } from 'lucide-re
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
+import { TrustSignals } from '@/components/shared/TrustSignals'
 import type { MasterProfile, Review } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
   experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
   top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+  phone_verified: { icon: ShieldCheck, label: 'Телефон подтверждён', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
 }
 
 export function initials(name: string) {
@@ -190,6 +192,12 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
               )}
             </div>
           </div>
+
+          {master.trust && (
+            <div className="mt-3">
+              <TrustSignals trust={master.trust} />
+            </div>
+          )}
 
           <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
             <ShieldCheck size={14} className="shrink-0" />

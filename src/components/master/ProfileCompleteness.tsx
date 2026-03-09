@@ -1,0 +1,145 @@
+'use client'
+
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { ChevronDown, Check, X } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@/lib/utils'
+import type { MasterProfile } from '@/types/api'
+
+interface MissingItem {
+  key: string
+  label: string
+  done: boolean
+  cta: string
+  href: string
+  hint: string
+}
+
+function getMissingItems(profile: MasterProfile): MissingItem[] {
+  return [
+    {
+      key: 'services',
+      label: 'Услуги',
+      done: profile.services.length > 0,
+      cta: 'Добавить услуги',
+      href: '/master/services',
+      hint: 'Добавьте услуги, чтобы клиенты могли записываться',
+    },
+    {
+      key: 'schedule',
+      label: 'Расписание',
+      done: profile.schedule.length > 0,
+      cta: 'Настроить расписание',
+      href: '/master/schedule',
+      hint: 'Укажите рабочие часы, чтобы открыть запись',
+    },
+    {
+      key: 'bio',
+      label: 'О себе',
+      done: !!profile.bio,
+      cta: 'Добавить описание',
+      href: '/master/profile',
+      hint: 'Расскажите о себе — это повысит доверие клиентов',
+    },
+    {
+      key: 'portfolio',
+      label: 'Портфолио',
+      done: profile.portfolio.length > 0,
+      cta: 'Добавить фото',
+      href: '/master/portfolio',
+      hint: 'Добавьте фото работ — так вам будут доверять больше',
+    },
+    {
+      key: 'avatar',
+      label: 'Фото профиля',
+      done: !!profile.avatarUrl,
+      cta: 'Загрузить фото',
+      href: '/master/profile',
+      hint: 'Загрузите фото профиля — клиенты увидят вас в каталоге',
+    },
+  ]
+}
+
+function getMilestone(completeness: number): string {
+  if (completeness < 40) return 'Профиль почти пустой'
+  if (completeness < 80) return 'Профиль выглядит неплохо'
+  return 'Почти готово!'
+}
+
+function getProgressColor(completeness: number): string {
+  if (completeness < 40) return 'bg-red-500'
+  if (completeness < 80) return 'bg-yellow-500'
+  return 'bg-green-500'
+}
+
+interface ProfileCompletenessProps {
+  completeness: number
+  profile: MasterProfile
+}
+
+export function ProfileCompleteness({ completeness, profile }: ProfileCompletenessProps) {
+  const [expanded, setExpanded] = useState(false)
+
+  if (completeness >= 100) return null
+
+  const items = getMissingItems(profile)
+  const nextAction = items.find(i => !i.done)
+
+  return (
+    <div data-testid="profile-completeness" className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold">{getMilestone(completeness)}</p>
+        <span className="text-xs text-muted-foreground">{completeness}%</span>
+      </div>
+
+      <div className="h-2 rounded-full bg-muted overflow-hidden">
+        <div
+          data-testid="completeness-bar"
+          className={cn('h-full rounded-full transition-all', getProgressColor(completeness))}
+          style={{ width: `${completeness}%` }}
+        />
+      </div>
+
+      {nextAction && (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">{nextAction.hint}</p>
+          <Link href={nextAction.href}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-xl text-xs"
+              data-testid="completeness-cta"
+            >
+              {nextAction.cta}
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        data-testid="completeness-toggle"
+      >
+        <ChevronDown size={12} className={cn('transition-transform', expanded && 'rotate-180')} />
+        {expanded ? 'Скрыть чеклист' : 'Показать чеклист'}
+      </button>
+
+      {expanded && (
+        <div data-testid="completeness-checklist" className="space-y-1.5">
+          {items.map(item => (
+            <div key={item.key} className="flex items-center gap-2 text-xs">
+              {item.done ? (
+                <Check size={12} className="text-green-500 shrink-0" />
+              ) : (
+                <X size={12} className="text-muted-foreground shrink-0" />
+              )}
+              <span className={cn(item.done && 'text-muted-foreground line-through')}>{item.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

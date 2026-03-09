@@ -10,14 +10,22 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
+import { useMasterStats } from '@/hooks/useMasterStats'
+import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import Link from 'next/link'
-import { CalendarDays, Settings, User, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, Settings, User, TrendingUp, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import type { Booking } from '@/types/api'
 
 export default function MasterDashboardPage() {
   const auth = useRequireAuth()
   const { user } = useAuthStore()
   const { data: bookings, isLoading } = useBookings()
+  const { data: stats } = useMasterStats()
+  const { data: myProfile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
 
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
@@ -82,6 +90,11 @@ export default function MasterDashboardPage() {
         </div>
       </div>
 
+      {/* Profile completeness */}
+      {myProfile && stats != null && stats.profileCompleteness < 100 && (
+        <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} />
+      )}
+
       {/* Stats */}
       <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3">
         <StatCard
@@ -96,6 +109,27 @@ export default function MasterDashboardPage() {
           sub="всего"
           color="text-primary"
         />
+        <StatCard
+          label="Завершено всего"
+          value={stats?.completedBookings ?? 0}
+          sub={stats ? 'визитов' : '—'}
+          color="text-primary"
+        />
+        <div className="rounded-2xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">Рейтинг</p>
+          {stats?.averageRating != null ? (
+            <>
+              <p className="text-3xl font-bold mt-1 text-primary flex items-center gap-1">
+                {stats.averageRating.toFixed(1)} <Star size={18} className="text-amber-500" />
+              </p>
+              <p className="text-xs text-muted-foreground">{stats.reviewCount} отзывов</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium mt-2 text-muted-foreground">Пока нет отзывов</p>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Earnings */}

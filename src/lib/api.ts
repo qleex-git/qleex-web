@@ -9,6 +9,7 @@ import type {
   MasterProfileSummary,
   MasterSchedule,
   MasterService,
+  MasterStats,
   PortfolioPhoto,
   PresignedUrlResponse,
   Review,
@@ -115,6 +116,8 @@ export const mastersApi = {
     }),
 
   getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
+
+  getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
 
   createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
