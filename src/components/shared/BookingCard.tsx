@@ -211,7 +211,7 @@ export function BookingCard({
           data-testid="booking-card-cancel-btn"
           variant="outline"
           className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
-          onClick={() => cancel.mutate({ id: booking.id })}
+          onClick={(e) => { e.stopPropagation(); cancel.mutate({ id: booking.id }) }}
           disabled={locked || cancel.isPending}
         >
           {getAction(booking.id) === 'cancel'
@@ -226,7 +226,7 @@ export function BookingCard({
           <Button
             className="w-full rounded-xl"
             disabled={payState === 'redirecting'}
-            onClick={() => redirectToPayment(booking)}
+            onClick={(e) => { e.stopPropagation(); redirectToPayment(booking) }}
           >
             {payState === 'redirecting' ? 'Перенаправляем...' : 'Оплатить'}
           </Button>
@@ -238,7 +238,7 @@ export function BookingCard({
             ref={reviewBtnRef}
             variant="outline"
             className="w-full rounded-xl"
-            onClick={() => setReviewOpen(true)}
+            onClick={(e) => { e.stopPropagation(); setReviewOpen(true) }}
           >
             Оставить отзыв
           </Button>
