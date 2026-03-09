@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ticketsApi } from '@/lib/api'
 import { toast } from 'sonner'
+import { UNREAD_KEY } from '@/hooks/useNotifications'
 import type { TicketStatus } from '@/types/api'
 
 const TICKETS_KEY = ['tickets'] as const
@@ -40,6 +41,7 @@ export function useAddReply() {
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: ['ticket', vars.ticketId] })
       qc.invalidateQueries({ queryKey: TICKETS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
     onError: () => toast.error('Не удалось отправить ответ'),
   })

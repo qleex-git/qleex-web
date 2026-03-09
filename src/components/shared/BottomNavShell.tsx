@@ -12,16 +12,20 @@ import {
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
+import { NotificationBadge } from '@/components/shared/NotificationBadge'
+
 export interface NavItem {
   href: string
   icon: React.ElementType
   label: string
+  badge?: number
 }
 
 interface BottomNavShellProps {
   items: NavItem[]
   moreItems?: NavItem[]
   moreExtra?: React.ReactNode
+  moreBadge?: number
   ariaLabel: string
   isActive: (pathname: string, href: string) => boolean
   resolveHref?: (href: string) => string
@@ -31,6 +35,7 @@ export function BottomNavShell({
   items,
   moreItems,
   moreExtra,
+  moreBadge,
   ariaLabel,
   isActive,
   resolveHref,
@@ -49,7 +54,7 @@ export function BottomNavShell({
         aria-label={ariaLabel}
       >
         <div className="flex h-full items-center justify-around px-2">
-          {items.map(({ href, icon: Icon, label }) => {
+          {items.map(({ href, icon: Icon, label, badge }) => {
             const active = isActive(pathname, href)
             const resolvedHref = resolveHref ? resolveHref(href) : href
             return (
@@ -62,7 +67,10 @@ export function BottomNavShell({
                   active ? 'text-primary' : 'text-muted-foreground'
                 )}
               >
-                <Icon size={20} strokeWidth={active ? 2.5 : 1.8} />
+                <div className="relative">
+                  <Icon size={20} strokeWidth={active ? 2.5 : 1.8} />
+                  {badge != null && badge > 0 && <NotificationBadge count={badge} />}
+                </div>
                 <span className="text-[10px] font-medium truncate">{label}</span>
               </Link>
             )
@@ -78,7 +86,10 @@ export function BottomNavShell({
                 moreActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >
-              <MoreHorizontal size={20} strokeWidth={moreActive ? 2.5 : 1.8} />
+              <div className="relative">
+                <MoreHorizontal size={20} strokeWidth={moreActive ? 2.5 : 1.8} />
+                {moreBadge != null && moreBadge > 0 && <NotificationBadge count={moreBadge} />}
+              </div>
               <span className="text-[10px] font-medium">Ещё</span>
             </button>
           )}

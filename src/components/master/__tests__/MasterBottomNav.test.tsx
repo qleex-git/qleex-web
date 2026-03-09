@@ -12,6 +12,11 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+vi.mock('@/hooks/useNotifications', () => ({
+  useUnreadCount: () => ({ data: 2 }),
+  UNREAD_KEY: ['notifications', 'unread-count'],
+}))
+
 import { MasterBottomNav } from '../MasterBottomNav'
 
 function renderWithCtx(ctx = 'dev') {
@@ -36,12 +41,13 @@ describe('MasterBottomNav', () => {
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
-  it('"Ещё" opens Sheet with 4 secondary items', async () => {
+  it('"Ещё" opens Sheet with 5 secondary items including notifications', async () => {
     const user = userEvent.setup()
     renderWithCtx()
 
     await user.click(screen.getByText('Ещё'))
 
+    expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Подписка')).toBeInTheDocument()

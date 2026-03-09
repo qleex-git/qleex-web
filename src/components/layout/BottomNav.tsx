@@ -1,14 +1,9 @@
 'use client'
 
-import { CalendarDays, Search, User } from 'lucide-react'
+import { Bell, CalendarDays, Search, User } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
-
-const navItems: NavItem[] = [
-  { href: '/masters', icon: Search, label: 'Мастера' },
-  { href: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/profile', icon: User, label: 'Профиль' },
-]
+import { useUnreadCount } from '@/hooks/useNotifications'
 
 function isActive(pathname: string, href: string) {
   return pathname.startsWith(href)
@@ -16,6 +11,14 @@ function isActive(pathname: string, href: string) {
 
 export function BottomNav() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const { data: unread } = useUnreadCount(isAuthenticated)
+
+  const navItems: NavItem[] = [
+    { href: '/masters', icon: Search, label: 'Мастера' },
+    { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/notifications', icon: Bell, label: 'Уведомления', badge: unread ?? 0 },
+    { href: '/profile', icon: User, label: 'Профиль' },
+  ]
 
   return (
     <BottomNavShell

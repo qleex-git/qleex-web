@@ -5,6 +5,7 @@ import type {
   ApiResponse,
   Booking,
   Earnings,
+  InboxNotification,
   MasterProfile,
   MasterProfileSummary,
   MasterSchedule,
@@ -27,6 +28,7 @@ import type {
   TicketType,
   TelegramLoginIntentResponse,
   TokenResponse,
+  UnreadCount,
   User,
 } from '@/types/api'
 
@@ -250,5 +252,18 @@ export const ticketsApi = {
 
   addReply: (id: string, message: string) =>
     api.post<ApiResponse<TicketReply>>(`/app/tickets/${id}/replies`, { message }),
+}
+
+// ─── Notifications ──────────────────────────────────────────────────────────
+
+export const notificationsApi = {
+  list: (params?: { page?: number; size?: number }) =>
+    api.get<ApiResponse<InboxNotification[]>>('/app/notifications', { params }),
+
+  unreadCount: () =>
+    api.get<ApiResponse<UnreadCount>>('/app/notifications/unread-count'),
+
+  markRead: (ids?: string[]) =>
+    api.post<ApiResponse<null>>('/app/notifications/mark-read', ids ? { ids } : {}),
 }
 

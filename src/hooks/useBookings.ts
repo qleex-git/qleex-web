@@ -5,6 +5,7 @@ import { useBookingLock, applyPendingPatches } from '@/hooks/useBookingLock'
 import { hapticSuccess } from '@/lib/haptics'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
+import { UNREAD_KEY } from '@/hooks/useNotifications'
 import type { Booking } from '@/types/api'
 
 const BOOKINGS_KEY = ['bookings'] as const
@@ -73,6 +74,7 @@ export function useCancelBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
 }
@@ -117,6 +119,7 @@ export function useConfirmBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
 }
@@ -161,6 +164,7 @@ export function useCompleteBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
 }
@@ -204,6 +208,7 @@ export function useNoShow() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
 }

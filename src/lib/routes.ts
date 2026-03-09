@@ -285,9 +285,9 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   paramName: 'returnTo',
   maxLength: 256,
   allowedPrefixes: {
-    client: ['/masters', '/bookings', '/profile', '/salons'],
+    client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets'],
     master: ['/dashboard', '/services', '/schedule', '/bookings',
-             '/portfolio', '/profile', '/subscription', '/salon'],
+             '/portfolio', '/profile', '/subscription', '/salon', '/notifications', '/tickets'],
     admin: ['/dashboard'],
     support: ['/dashboard'],
   },

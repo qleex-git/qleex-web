@@ -10,6 +10,11 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+vi.mock('@/hooks/useNotifications', () => ({
+  useUnreadCount: () => ({ data: 3 }),
+  UNREAD_KEY: ['notifications', 'unread-count'],
+}))
+
 import { BottomNav } from '../BottomNav'
 
 function renderWithCtx(ctx = 'dev') {
@@ -21,15 +26,22 @@ function renderWithCtx(ctx = 'dev') {
 }
 
 beforeEach(() => {
-  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null })
+  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false } as never)
 })
 
 describe('BottomNav', () => {
-  it('renders all 3 nav items', () => {
+  it('renders all 4 nav items including bell', () => {
     renderWithCtx()
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
+  })
+
+  it('shows badge with unread count', () => {
+    useAuthStore.setState({ accessToken: 'token', isAuthenticated: true } as never)
+    renderWithCtx()
+    expect(screen.getByText('3')).toBeInTheDocument()
   })
 
   it('links to /masters for unauthenticated users', () => {
@@ -53,10 +65,11 @@ describe('BottomNav', () => {
     expect(profileLink?.getAttribute('href')).toBe('/profile')
   })
 
-  it('renders 3 items on dev ctx', () => {
+  it('renders 4 items on dev ctx', () => {
     renderWithCtx('dev')
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
   })
 })

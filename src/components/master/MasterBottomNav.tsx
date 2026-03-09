@@ -5,6 +5,7 @@ import {
   CalendarDays,
   User,
   Briefcase,
+  Bell,
   Clock,
   ImageIcon,
   Crown,
@@ -13,6 +14,7 @@ import {
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
+import { useUnreadCount } from '@/hooks/useNotifications'
 
 const PRIMARY_SHORT = [
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
@@ -22,6 +24,7 @@ const PRIMARY_SHORT = [
 ]
 
 const MORE_SHORT = [
+  { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
   { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
@@ -34,6 +37,7 @@ function isActive(pathname: string, href: string) {
 
 export function MasterBottomNav() {
   const ctx = useHostContext()
+  const { data: unread } = useUnreadCount()
 
   const primaryTabs: NavItem[] = PRIMARY_SHORT.map(({ shortPath, icon, label }) => ({
     href: toCtxPath('master', shortPath, ctx),
@@ -51,6 +55,7 @@ export function MasterBottomNav() {
     <BottomNavShell
       items={primaryTabs}
       moreItems={moreItems}
+      moreBadge={unread ?? 0}
       ariaLabel="Кабинет мастера"
       isActive={isActive}
     />

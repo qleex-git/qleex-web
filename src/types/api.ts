@@ -138,6 +138,32 @@ export interface TicketDetail {
   booking: TicketBookingSummary | null
 }
 
+// ─── Notification Inbox (Batch 4) ────────────────────────────────────────────
+
+export type NotificationType =
+  | 'BOOKING_CREATED' | 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED'
+  | 'BOOKING_COMPLETED' | 'BOOKING_NO_SHOW' | 'AUTO_NO_SHOW'
+  | 'REMINDER_24H' | 'REMINDER_1H'
+  | 'REVIEW_CREATED'
+  | 'TICKET_REPLY_ADDED' | 'TICKET_RESOLVED' | 'TICKET_REOPENED'
+
+export type NotificationEntityType = 'BOOKING' | 'TICKET'
+
+export interface InboxNotification {
+  id: string
+  type: NotificationType
+  title: string
+  body: string
+  entityId: string | null
+  entityType: NotificationEntityType | null
+  read: boolean
+  createdAt: string
+}
+
+export interface UnreadCount {
+  count: number
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

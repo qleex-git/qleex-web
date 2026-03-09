@@ -111,4 +111,28 @@ describe('BottomNavShell', () => {
     const moreBtn = screen.getByLabelText('Дополнительные разделы')
     expect(moreBtn).toBeInTheDocument()
   })
+
+  it('renders badge on nav item when badge > 0', () => {
+    const withBadge: NavItem[] = [
+      { href: '/', icon: Home, label: 'Главная', badge: 5 },
+      { href: '/search', icon: Search, label: 'Поиск' },
+    ]
+    render(
+      <BottomNavShell items={withBadge} ariaLabel="Навигация" isActive={defaultIsActive} />
+    )
+    expect(screen.getByText('5')).toBeInTheDocument()
+  })
+
+  it('renders moreBadge on more button', () => {
+    render(
+      <BottomNavShell
+        items={primary}
+        moreItems={more}
+        moreBadge={3}
+        ariaLabel="Навигация"
+        isActive={defaultIsActive}
+      />
+    )
+    expect(screen.getByText('3')).toBeInTheDocument()
+  })
 })
