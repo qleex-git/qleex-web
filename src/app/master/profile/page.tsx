@@ -16,7 +16,8 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
-import { Trash2 } from 'lucide-react'
+import { Trash2, HelpCircle, ChevronRight } from 'lucide-react'
+import Link from 'next/link'
 
 const cityNames = CITIES.map((c) => c.name)
 
@@ -162,6 +163,22 @@ export default function MasterProfilePage() {
           onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })}
         />
       )}
+
+      {/* Help */}
+      <Link href="/master/tickets">
+        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <HelpCircle size={18} className="text-primary" />
+            </div>
+            <div>
+              <p className="font-medium">Помощь</p>
+              <p className="text-xs text-muted-foreground">Мои обращения в поддержку</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground" />
+        </div>
+      </Link>
 
       {user?.status === 'ACTIVE' && (
         <DeleteAccountDialog

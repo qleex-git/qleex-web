@@ -1,5 +1,5 @@
 import { api } from './axios'
-import type { ApiResponse, Booking } from '@/types/api'
+import type { ApiResponse, Booking, SupportTicket, TicketDetail, TicketReply } from '@/types/api'
 import type {
   AdminPortfolioPhoto,
   AdminUser,
@@ -83,4 +83,16 @@ export const supportApi = {
 
   searchUsers: (q?: string) =>
     api.get<ApiResponse<AdminUser[]>>('/support/users', { params: q ? { q } : {} }),
+
+  listTickets: (params?: { page?: number; status?: string; type?: string; authorId?: string; bookingId?: string }) =>
+    api.get<ApiResponse<SupportTicket[]>>('/support/tickets', { params }),
+
+  getTicket: (id: string) =>
+    api.get<ApiResponse<TicketDetail>>(`/support/tickets/${id}`),
+
+  replyToTicket: (id: string, message: string, isInternal = false) =>
+    api.post<ApiResponse<TicketReply>>(`/support/tickets/${id}/replies`, { message, isInternal }),
+
+  changeTicketStatus: (id: string, status: string) =>
+    api.patch<ApiResponse<SupportTicket>>(`/support/tickets/${id}/status`, { status }),
 }

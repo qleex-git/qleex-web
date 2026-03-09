@@ -1,0 +1,169 @@
+'use client'
+
+import { useState, useRef, useEffect } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { TicketStatusBadge } from './TicketStatusBadge'
+import { CalendarDays, Send } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { TicketDetail as TicketDetailType } from '@/types/api'
+
+const ROLE_LABEL: Record<string, string> = {
+  CLIENT: 'Клиент',
+  MASTER: 'Мастер',
+  SUPPORT: 'Поддержка',
+  ADMIN: 'Админ',
+}
+
+interface Props {
+  detail: TicketDetailType
+  onReply: (message: string) => void
+  isReplying: boolean
+  isStaff?: boolean
+}
+
+export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
+  const { ticket, replies, booking } = detail
+  const [message, setMessage] = useState('')
+  const [isInternal, setIsInternal] = useState(false)
+  const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [replies.length])
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!message.trim()) return
+    onReply(message.trim())
+    setMessage('')
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="space-y-3 mb-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold truncate">{ticket.subject || 'Обращение'}</h2>
+          <TicketStatusBadge status={ticket.status} />
+        </div>
+
+        {/* State banners */}
+        {ticket.status === 'RESOLVED' && (
+          <div data-testid="resolved-banner" className="rounded-xl bg-green-500/10 border border-green-500/20 px-4 py-3 text-sm text-green-700">
+            Обращение решено. Если проблема не решена, просто ответьте — мы снова откроем его.
+          </div>
+        )}
+        {ticket.status === 'CLOSED' && (
+          <div className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+            Обращение закрыто
+          </div>
+        )}
+        {ticket.waitingFor === 'SUPPORT' && ticket.status !== 'RESOLVED' && ticket.status !== 'CLOSED' && (
+          <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/20 px-4 py-3 text-sm text-yellow-700">
+            Ожидание ответа поддержки
+          </div>
+        )}
+        {ticket.waitingFor === 'USER' && (
+          <div className="rounded-xl bg-blue-500/10 border border-blue-500/20 px-4 py-3 text-sm text-blue-700">
+            Поддержка ответила — ваш ход
+          </div>
+        )}
+
+        {/* Booking context */}
+        {booking && (
+          <div data-testid="booking-context" className="rounded-xl border bg-muted/50 p-3 flex items-center gap-3 text-sm">
+            <CalendarDays size={16} className="text-muted-foreground shrink-0" />
+            <div className="min-w-0">
+              <p className="font-medium truncate">{booking.serviceTitle} — {booking.masterName}</p>
+              <p className="text-xs text-muted-foreground">
+                {new Date(booking.startsAt).toLocaleString('ru-RU', {
+                  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+                })}
+                {' · '}{booking.status}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Reply thread */}
+      <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+        {replies.map((reply) => {
+          const isAuthor = reply.authorRole === 'CLIENT' || reply.authorRole === 'MASTER'
+          const isInternalNote = reply.isInternal
+
+          return (
+            <div
+              key={reply.id}
+              data-testid="reply-item"
+              className={cn(
+                'max-w-[85%] rounded-2xl px-4 py-3',
+                isInternalNote
+                  ? 'border-2 border-dashed border-amber-300 bg-amber-50/50 dark:bg-amber-950/20'
+                  : isAuthor
+                    ? 'ml-auto bg-primary text-primary-foreground'
+                    : 'bg-muted',
+              )}
+            >
+              {isInternalNote && (
+                <span className="text-[10px] font-semibold uppercase text-amber-600 mb-1 block">Внутренняя заметка</span>
+              )}
+              {!isAuthor && !isInternalNote && (
+                <Badge variant="outline" className="mb-1 text-[10px]">
+                  {ROLE_LABEL[reply.authorRole] ?? reply.authorRole}
+                  {reply.authorName && ` · ${reply.authorName}`}
+                </Badge>
+              )}
+              <p className="text-sm whitespace-pre-wrap">{reply.message}</p>
+              <p className={cn(
+                'text-[10px] mt-1',
+                isAuthor && !isInternalNote ? 'text-primary-foreground/60' : 'text-muted-foreground',
+              )}>
+                {new Date(reply.createdAt).toLocaleString('ru-RU', {
+                  hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short',
+                })}
+              </p>
+            </div>
+          )
+        })}
+        <div ref={endRef} />
+      </div>
+
+      {/* Reply input */}
+      {ticket.status !== 'CLOSED' && (
+        <form onSubmit={handleSubmit} className="border-t pt-3 space-y-2">
+          {isStaff && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={isInternal}
+                onChange={(e) => setIsInternal(e.target.checked)}
+                className="rounded"
+              />
+              Внутренняя заметка
+            </label>
+          )}
+          <div className="flex gap-2">
+            <textarea
+              data-testid="reply-input"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Напишите сообщение..."
+              rows={2}
+              className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            />
+            <Button
+              type="submit"
+              size="icon"
+              className="shrink-0 rounded-xl h-auto"
+              disabled={isReplying || !message.trim()}
+            >
+              <Send size={16} />
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}

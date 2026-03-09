@@ -324,7 +324,19 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </>
             )}
 
-            {/* Future: Help CTA (Batch 3) */}
+            <Button
+              data-testid="detail-help-btn"
+              variant="ghost"
+              className="w-full rounded-xl text-muted-foreground"
+              onClick={() => {
+                onOpenChange(false)
+                router.push(
+                  `/tickets/new?bookingId=${booking.id}&subject=${encodeURIComponent(booking.serviceTitle)}&source=BOOKING_DETAIL`
+                )
+              }}
+            >
+              Нужна помощь
+            </Button>
           </div>
         </div>
       </ResponsiveSheet>

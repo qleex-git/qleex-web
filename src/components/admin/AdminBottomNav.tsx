@@ -9,6 +9,7 @@ import {
   ImageIcon,
   HeadphonesIcon,
   LogOut,
+  MessageSquare,
 } from 'lucide-react'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useAuthStore } from '@/stores/auth'
@@ -31,6 +32,7 @@ const supportPrimary: NavItem[] = [
   { href: '/support', icon: LayoutDashboard, label: 'Дашборд' },
   { href: '/support/bookings', icon: CalendarDays, label: 'Записи' },
   { href: '/support/users', icon: Users, label: 'Юзеры' },
+  { href: '/support/tickets', icon: MessageSquare, label: 'Тикеты' },
 ]
 
 function isActive(pathname: string, href: string) {

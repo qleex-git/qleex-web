@@ -82,6 +82,62 @@ export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'
 export type SubscriptionPlan   = NonNullable<components['schemas']['SubscriptionDto']['plan']>
 export type SubscriptionStatus = NonNullable<components['schemas']['SubscriptionDto']['status']>
 
+// ─── Support Tickets (Batch 3) ──────────────────────────────────────────────
+
+export type TicketType = 'COMPLAINT' | 'GENERAL'
+export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
+export type TicketCategory = 'PAYMENT' | 'NO_SHOW' | 'QUALITY' | 'LATENESS' | 'TECHNICAL' | 'SAFETY' | 'ACCOUNT' | 'OTHER'
+export type TicketSeverity = 'STANDARD' | 'URGENT' | 'SAFETY'
+export type TicketSource = 'BOOKING_DETAIL' | 'PROFILE' | 'DIRECT'
+export type WaitingFor = 'SUPPORT' | 'USER' | 'NONE'
+
+export interface SupportTicket {
+  id: string
+  authorId: string
+  authorName: string | null
+  authorRole: string
+  bookingId: string | null
+  type: TicketType
+  status: TicketStatus
+  category: TicketCategory
+  severity: TicketSeverity
+  source: TicketSource
+  subject: string | null
+  replyCount: number
+  lastReplyAt: string | null
+  lastReplyPreview: string | null
+  lastReplyByRole: string | null
+  waitingFor: WaitingFor
+  hasUnreadStaffReply: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TicketReply {
+  id: string
+  authorId: string
+  authorName: string | null
+  authorRole: string
+  message: string
+  isInternal: boolean
+  createdAt: string
+}
+
+export interface TicketBookingSummary {
+  id: string
+  clientName: string | null
+  masterName: string
+  serviceTitle: string
+  startsAt: string
+  status: string
+}
+
+export interface TicketDetail {
+  ticket: SupportTicket
+  replies: TicketReply[]
+  booking: TicketBookingSummary | null
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

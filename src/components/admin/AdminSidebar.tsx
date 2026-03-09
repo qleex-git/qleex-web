@@ -13,6 +13,7 @@ import {
   HeadphonesIcon,
   LogOut,
   ChevronRight,
+  MessageSquare,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -39,6 +40,7 @@ const SUPPORT_SHORT: NavItem[] = [
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
   { shortPath: '/users', icon: Users, label: 'Пользователи' },
+  { shortPath: '/tickets', icon: MessageSquare, label: 'Тикеты' },
 ]
 
 export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'support' }) {

@@ -16,7 +16,15 @@ import type {
   Salon,
   SlotDto,
   SlugCheck,
+  SupportTicket,
   Subscription,
+  TicketCategory,
+  TicketDetail,
+  TicketReply,
+  TicketSeverity,
+  TicketSource,
+  TicketStatus,
+  TicketType,
   TelegramLoginIntentResponse,
   TokenResponse,
   User,
@@ -224,5 +232,23 @@ export const salonsApi = {
 
   removeMaster: (userId: string) =>
     api.delete<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
+}
+
+// ─── Tickets ─────────────────────────────────────────────────────────────────
+
+export const ticketsApi = {
+  create: (data: {
+    type: TicketType; category?: TicketCategory; severity?: TicketSeverity;
+    source?: TicketSource; bookingId?: string; message: string; subject?: string
+  }) => api.post<ApiResponse<TicketDetail>>('/app/tickets', data),
+
+  list: (params?: { status?: TicketStatus; page?: number; size?: number }) =>
+    api.get<ApiResponse<SupportTicket[]>>('/app/tickets', { params }),
+
+  getById: (id: string) =>
+    api.get<ApiResponse<TicketDetail>>(`/app/tickets/${id}`),
+
+  addReply: (id: string, message: string) =>
+    api.post<ApiResponse<TicketReply>>(`/app/tickets/${id}/replies`, { message }),
 }
 

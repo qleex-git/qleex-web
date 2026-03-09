@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CalendarDays, Users } from 'lucide-react'
+import { CalendarDays, Users, MessageSquare } from 'lucide-react'
 import Link from 'next/link'
 
 export default function SupportDashboardPage() {
@@ -37,7 +37,7 @@ export default function SupportDashboardPage() {
       </div>
 
       {/* Quick links */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <Link href="/support/bookings">
           <div className="rounded-2xl border bg-card p-4 flex items-center gap-3 hover:bg-muted/40 transition-colors cursor-pointer">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
@@ -57,6 +57,17 @@ export default function SupportDashboardPage() {
             <div>
               <p className="font-medium text-sm">Пользователи</p>
               <p className="text-xs text-muted-foreground">Поиск по телефону</p>
+            </div>
+          </div>
+        </Link>
+        <Link href="/support/tickets">
+          <div className="rounded-2xl border bg-card p-4 flex items-center gap-3 hover:bg-muted/40 transition-colors cursor-pointer">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <MessageSquare size={18} className="text-primary" />
+            </div>
+            <div>
+              <p className="font-medium text-sm">Тикеты</p>
+              <p className="text-xs text-muted-foreground">Обращения пользователей</p>
             </div>
           </div>
         </Link>

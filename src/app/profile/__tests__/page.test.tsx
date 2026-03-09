@@ -87,6 +87,15 @@ describe('ProfilePage', () => {
     expect(screen.getByTestId('pending-deletion-banner')).toBeInTheDocument()
   })
 
+  it('renders "Помощь" link', () => {
+    mockUseRequireAuth.mockReturnValue(true)
+    mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
+
+    render(<ProfilePage />)
+
+    expect(screen.getByText('Помощь')).toBeInTheDocument()
+  })
+
   it('renders member since text when createdAt is present', () => {
     mockUseRequireAuth.mockReturnValue(true)
     mockUseAuthStore.mockReturnValue({

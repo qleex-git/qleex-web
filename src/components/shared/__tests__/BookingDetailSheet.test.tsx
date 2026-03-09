@@ -216,4 +216,29 @@ describe('BookingDetailSheet', () => {
     )
     expect(container.innerHTML).toBe('')
   })
+
+  it('renders "Нужна помощь" button', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-help-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-help-btn')).toHaveTextContent('Нужна помощь')
+  })
+
+  it('navigates to /tickets/new with bookingId and source on click', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={onOpenChange} />,
+      { wrapper }
+    )
+    fireEvent.click(screen.getByTestId('detail-help-btn'))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(mockPush).toHaveBeenCalledWith(
+      expect.stringContaining('/tickets/new?bookingId=b1')
+    )
+    expect(mockPush).toHaveBeenCalledWith(
+      expect.stringContaining('source=BOOKING_DETAIL')
+    )
+  })
 })
