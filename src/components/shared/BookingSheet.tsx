@@ -22,6 +22,7 @@ import { usePayment } from '@/hooks/usePayment'
 import { useAuthStore } from '@/stores/auth'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
+import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
 import type { MasterProfile, MasterService } from '@/types/api'
 import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -40,11 +41,13 @@ export function BookingSheet({
   open,
   onOpenChange,
   triggerRef,
+  initialServiceId,
 }: {
   master: MasterProfile
   open: boolean
   onOpenChange: (v: boolean) => void
   triggerRef?: RefObject<HTMLElement | null>
+  initialServiceId?: string
 }) {
   const router = useRouter()
   const { motionOK } = useMotion()
@@ -66,6 +69,24 @@ export function BookingSheet({
 
   const activeServices = master.services.filter((s) => s.active)
 
+  // One-shot rebook prefill: when sheet opens with initialServiceId, auto-select service + jump to date
+  const [prefillApplied, setPrefillApplied] = useState(false)
+  const serviceUnavailable = !!(initialServiceId && prefillApplied && !activeServices.some((s) => s.id === initialServiceId))
+
+  useEffect(() => {
+    if (!open || prefillApplied || !initialServiceId) return
+    setPrefillApplied(true)
+    const matched = activeServices.find((s) => s.id === initialServiceId)
+    if (matched && isAuthenticated) {
+      setService(matched)
+      setStep('date')
+      track('rebook_service_prefilled', { serviceId: initialServiceId, masterId: master.id })
+    } else if (!matched) {
+      track('rebook_service_unavailable', { serviceId: initialServiceId, masterId: master.id })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
   // Scroll to top on step change
   useEffect(() => { contentRef.current?.scrollTo({ top: 0 }) }, [step])
 
@@ -77,6 +98,7 @@ export function BookingSheet({
     setService(null)
     setDate(today())
     setSlot(null)
+    setPrefillApplied(false)
   }
 
   function handleOpenChange(v: boolean) {
@@ -172,6 +194,11 @@ export function BookingSheet({
           {/* Step 1: Service */}
           {step === 'service' && (
             <div key="service" className={cn('space-y-2', stepMotion.className)}>
+              {serviceUnavailable && (
+                <p data-testid="rebook-unavailable" className="text-sm text-amber-600 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-3 py-2 mb-2">
+                  Услуга больше недоступна. Выберите другую.
+                </p>
+              )}
               {activeServices.map((s) => (
                 <button
                   key={s.id}
@@ -341,6 +368,7 @@ export function BookingSheet({
                   Мастер получит уведомление и подтвердит запись
                 </p>
               </div>
+              <FavoritePrompt masterId={master.id} />
               <div className="flex gap-2 w-full">
                 <Button
                   variant="outline"

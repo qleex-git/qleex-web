@@ -11,6 +11,7 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Shield, ShieldCheck, Star } from 'lucide-react'
+import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import type { MasterProfileSummary } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
@@ -59,7 +60,10 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
       )}
       style={motion.style}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 relative">
+        <div className="absolute top-0 right-0 z-10">
+          <FavoriteButton masterId={master.id} size="sm" source="card" />
+        </div>
         <Avatar className="h-14 w-14 shrink-0">
           <AvatarImage src={master.avatarUrl} alt={master.displayName} />
           <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">

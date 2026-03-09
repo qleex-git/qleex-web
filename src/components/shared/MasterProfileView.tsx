@@ -32,6 +32,8 @@ import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { TrustSignals } from '@/components/shared/TrustSignals'
+import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { useViewerContext } from '@/hooks/useViewerContext'
 import type { MasterProfile, Review } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
@@ -59,6 +61,7 @@ interface MasterProfileViewProps {
   reviews?: Review[]
   masterId: string
   source?: 'id' | 'vanity'
+  initialServiceId?: string
 }
 
 export function useMasterProfilePageState(masterId: string) {
@@ -98,7 +101,7 @@ export function useMasterProfilePageState(masterId: string) {
   }
 }
 
-export function MasterProfileView({ master, reviews, masterId, source = 'id' }: MasterProfileViewProps) {
+export function MasterProfileView({ master, reviews, masterId, source = 'id', initialServiceId }: MasterProfileViewProps) {
   const {
     bookingOpen, setBookingOpen,
     reviewsOpen, setReviewsOpen,
@@ -107,6 +110,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
     bookBtnRef,
   } = useMasterProfilePageState(masterId)
 
+  const { data: viewerCtx } = useViewerContext(masterId)
   const trackedRef = useRef(false)
 
   useEffect(() => {
@@ -138,13 +142,16 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
       <div className="mx-auto max-w-lg">
         {/* Back */}
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur px-4 py-2">
-          <Link
-            href="/masters"
-            aria-label="Назад"
-            className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground min-h-11 min-w-11 w-fit rounded-xl"
-          >
-            <ChevronLeft size={16} /> Мастера
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link
+              href="/masters"
+              aria-label="Назад"
+              className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground min-h-11 min-w-11 w-fit rounded-xl"
+            >
+              <ChevronLeft size={16} /> Мастера
+            </Link>
+            <FavoriteButton masterId={masterId} size="md" source="profile" />
+          </div>
         </div>
 
         {/* Header */}
@@ -189,6 +196,19 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
               )}
               {master.bio && (
                 <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{master.bio}</p>
+              )}
+
+              {viewerCtx?.lastBookedServiceTitle && viewerCtx.canBookAgain && (
+                <button
+                  data-testid="viewer-rebook-link"
+                  onClick={() => {
+                    track('viewer_context_rebook_clicked', { masterId })
+                    setBookingOpen(true)
+                  }}
+                  className="text-sm text-primary mt-1.5 hover:underline text-left"
+                >
+                  Последняя услуга: {viewerCtx.lastBookedServiceTitle} · Повторить
+                </button>
               )}
             </div>
           </div>
@@ -344,7 +364,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id' }: 
       </Sheet>
 
       {master && (
-        <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} triggerRef={bookBtnRef} />
+        <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} triggerRef={bookBtnRef} initialServiceId={initialServiceId} />
       )}
     </>
   )

@@ -148,6 +148,27 @@ export interface UnreadCount {
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.
 
+// ─── Favorites (Batch 8) ─────────────────────────────────────────────────────
+
+export interface FavoriteMasterCard {
+  master: MasterProfileSummary
+  lastBookedServiceTitle: string | null
+  lastBookedServiceId: string | null
+  lastBookedAt: string | null
+  completedBookingsCount: number
+  canBookAgain: boolean
+  favoritedAt: string
+}
+
+export interface ViewerContext {
+  isFavorite: boolean
+  lastBookedServiceTitle: string | null
+  lastBookedServiceId: string | null
+  lastBookedAt: string | null
+  completedBookingsCount: number
+  canBookAgain: boolean
+}
+
 // ─── Tips (Batch 6) ─────────────────────────────────────────────────────────
 
 export interface TipResult {

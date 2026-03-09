@@ -21,6 +21,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
+import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
 import { usePayment } from '@/hooks/usePayment'
 import { CalendarDays, Clock, MapPin, Shield, Star, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -93,6 +96,8 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const [reviewOpen, setReviewOpen] = useState(false)
   const [tipOpen, setTipOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
+  const { data: favoriteIds } = useFavoriteIds()
+  const toggleFavorite = useToggleFavorite()
 
   if (!booking) return null
 
@@ -347,7 +352,12 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
                 className="w-full rounded-xl"
                 onClick={() => {
                   onOpenChange(false)
-                  router.push(`/masters/${booking.master?.id ?? booking.masterId}`)
+                  const mid = booking.master?.id ?? booking.masterId
+                  const sid = booking.service?.id
+                  const url = sid
+                    ? `/masters/${mid}?serviceId=${sid}&source=rebook`
+                    : `/masters/${mid}`
+                  router.push(url)
                 }}
               >
                 Записаться снова
@@ -437,8 +447,22 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
           <div className="py-4">
             <ReviewForm
               bookingId={booking.id}
-              onSuccess={() => {
+              onSuccess={(rating?: number) => {
                 setReviewOpen(false)
+                const mid = booking.master?.id ?? booking.masterId
+                const isFav = favoriteIds?.has(mid) ?? false
+                if (!isFav && (rating ?? 0) >= 4) {
+                  track('favorite_prompt_shown', { context: 'review_done' })
+                  toast('Добавить мастера в избранное?', {
+                    action: {
+                      label: 'Добавить',
+                      onClick: () => {
+                        track('favorite_prompt_accepted', { context: 'review_done' })
+                        toggleFavorite.mutate({ masterId: mid, isFavorite: false, source: 'review_done' })
+                      },
+                    },
+                  })
+                }
                 if (booking.canTip) {
                   setTipOpen(true)
                 } else {

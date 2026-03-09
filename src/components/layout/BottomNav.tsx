@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, CalendarDays, Search, User } from 'lucide-react'
+import { Bell, CalendarDays, Heart, Search, User } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useUnreadCount } from '@/hooks/useNotifications'
@@ -16,6 +16,7 @@ export function BottomNav() {
   const navItems: NavItem[] = [
     { href: '/masters', icon: Search, label: 'Мастера' },
     { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/favorites', icon: Heart, label: 'Избранное' },
     { href: '/notifications', icon: Bell, label: 'Уведомления', badge: unread ?? 0 },
     { href: '/profile', icon: User, label: 'Профиль' },
   ]

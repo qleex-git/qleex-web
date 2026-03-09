@@ -12,7 +12,7 @@ export function ReviewForm({
   onSuccess,
 }: {
   bookingId: string
-  onSuccess: () => void
+  onSuccess: (rating?: number) => void
 }) {
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
@@ -24,7 +24,7 @@ export function ReviewForm({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
       toast.success('Отзыв отправлен')
-      onSuccess()
+      onSuccess(rating)
     },
     onError: () => toast.error('Не удалось отправить отзыв'),
   })

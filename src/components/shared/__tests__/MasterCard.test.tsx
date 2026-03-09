@@ -22,6 +22,17 @@ vi.mock('next/navigation', async () => {
   }
 })
 
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: vi.fn((selector: (s: { isAuthenticated: boolean }) => unknown) =>
+    selector({ isAuthenticated: false })
+  ),
+}))
+
+vi.mock('@/hooks/useFavorites', () => ({
+  useFavoriteIds: () => ({ data: new Set<string>() }),
+  useToggleFavorite: () => ({ mutate: vi.fn() }),
+}))
+
 let mockSlowConnection = false
 vi.mock('@/components/shared/MotionProvider', () => ({
   useMotion: () => ({

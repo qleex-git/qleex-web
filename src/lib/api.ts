@@ -263,6 +263,30 @@ export const ticketsApi = {
     api.post<ApiResponse<TicketReply>>(`/app/tickets/${id}/replies`, { message }),
 }
 
+// ─── Favorites ──────────────────────────────────────────────────────────────
+
+export const favoritesApi = {
+  list: () =>
+    api.get<ApiResponse<MasterProfileSummary[]>>('/app/favorites'),
+
+  listEnriched: () =>
+    api.get<ApiResponse<import('@/types/api').FavoriteMasterCard[]>>('/app/favorites/enriched'),
+
+  ids: () =>
+    api.get<ApiResponse<string[]>>('/app/favorites/ids'),
+
+  add: (masterId: string) =>
+    api.post<ApiResponse<null>>(`/app/favorites/${masterId}`),
+
+  remove: (masterId: string) =>
+    api.delete<ApiResponse<null>>(`/app/favorites/${masterId}`),
+}
+
+export const viewerContextApi = {
+  get: (masterId: string) =>
+    api.get<ApiResponse<import('@/types/api').ViewerContext>>(`/app/masters/${masterId}/viewer-context`),
+}
+
 // ─── Notifications ──────────────────────────────────────────────────────────
 
 export const notificationsApi = {

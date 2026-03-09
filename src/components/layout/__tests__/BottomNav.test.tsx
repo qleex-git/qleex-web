@@ -30,10 +30,11 @@ beforeEach(() => {
 })
 
 describe('BottomNav', () => {
-  it('renders all 4 nav items including bell', () => {
+  it('renders all 5 nav items including favorites and bell', () => {
     renderWithCtx()
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Избранное')).toBeInTheDocument()
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
   })
@@ -54,6 +55,8 @@ describe('BottomNav', () => {
     renderWithCtx()
     const bookingsLink = screen.getByText('Записи').closest('a')
     expect(bookingsLink?.getAttribute('href')).toBe('/auth')
+    const favoritesLink = screen.getByText('Избранное').closest('a')
+    expect(favoritesLink?.getAttribute('href')).toBe('/auth')
   })
 
   it('links to actual pages when authenticated', () => {
@@ -65,10 +68,11 @@ describe('BottomNav', () => {
     expect(profileLink?.getAttribute('href')).toBe('/profile')
   })
 
-  it('renders 4 items on dev ctx', () => {
+  it('renders 5 items on dev ctx', () => {
     renderWithCtx('dev')
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Избранное')).toBeInTheDocument()
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
   })
