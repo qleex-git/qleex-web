@@ -69,9 +69,9 @@ describe('BookingCard', () => {
     expect(screen.getByText('Анна Иванова')).toBeInTheDocument()
   })
 
-  it('renders client ID prefix for MASTER role', () => {
+  it('renders fallback "Клиент" for MASTER role without client data', () => {
     render(<BookingCard booking={baseBooking} role="MASTER" />, { wrapper })
-    expect(screen.getByText('Клиент #c1-lon')).toBeInTheDocument()
+    expect(screen.getByText('Клиент')).toBeInTheDocument()
   })
 
   it('renders service title', () => {
@@ -263,5 +263,37 @@ describe('BookingCard', () => {
     render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
     const payBtn = screen.getByText('Оплатить').closest('button')!
     expect(payBtn.className).not.toContain('h-8')
+  })
+
+  // --- Client reputation ---
+
+  it('renders client name for MASTER role when client data present', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария Петрова', completedBookings: 3, noShowCount: 0,
+        recentNoShowCount: 0, lateCancellationCount: 0,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+      },
+    }
+    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    expect(screen.getByText('Мария Петрова')).toBeInTheDocument()
+    expect(screen.getByTestId('booking-card-signal')).toHaveTextContent('Постоянный клиент')
+  })
+
+  it('shows warning icon colored by risk level', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария', completedBookings: 0, noShowCount: 5,
+        recentNoShowCount: 3, lateCancellationCount: 4,
+        riskLevel: 'HIGH', signals: ['frequent_no_show', 'frequent_late_cancel'],
+        actionHint: 'Рекомендуем предоплату',
+      },
+    }
+    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    const icon = screen.getByTestId('client-warning-icon')
+    expect(icon).toBeInTheDocument()
+    expect(icon.getAttribute('class')).toContain('text-destructive')
   })
 })

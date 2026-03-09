@@ -280,4 +280,107 @@ describe('BookingDetailSheet', () => {
     )
     expect(screen.queryByTestId('detail-tip-sent')).not.toBeInTheDocument()
   })
+
+  // --- Client reputation ---
+
+  it('renders client name for master role when name present', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария Петрова', completedBookings: 2, noShowCount: 0,
+        recentNoShowCount: 0, lateCancellationCount: 0,
+        riskLevel: 'NONE', signals: ['returning_client'], actionHint: undefined,
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-client-name')).toHaveTextContent('Мария Петрова')
+  })
+
+  it('renders fallback "Клиент" + ID when no name', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: undefined, completedBookings: 0, noShowCount: 0,
+        recentNoShowCount: 0, lateCancellationCount: 0,
+        riskLevel: 'NONE', signals: [], actionHint: undefined,
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-client-name')).toHaveTextContent('Клиент')
+    expect(screen.getByText(`ID ${baseBooking.clientId.slice(0, 6)}`)).toBeInTheDocument()
+  })
+
+  it('renders local visits "У вас: N визитов"', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария', completedBookings: 4, noShowCount: 0,
+        recentNoShowCount: 0, lateCancellationCount: 0,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-client-local')).toHaveTextContent('У вас: 4 визита')
+  })
+
+  it('renders global stats with no-show and late-cancel counts', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария', completedBookings: 0, noShowCount: 3,
+        recentNoShowCount: 2, lateCancellationCount: 1,
+        riskLevel: 'MEDIUM', signals: ['frequent_no_show'], actionHint: 'Рекомендуем предоплату',
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-client-global')).toBeInTheDocument()
+    expect(screen.getByTestId('stat-no-show')).toHaveTextContent('2 неявки за год')
+    expect(screen.getByTestId('stat-late-cancel')).toHaveTextContent('1 поздняя отмена за 90 дней')
+  })
+
+  it('renders trusted_regular badge for reliable clients', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария', completedBookings: 5, noShowCount: 0,
+        recentNoShowCount: 0, lateCancellationCount: 0,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('signal-trusted')).toHaveTextContent('Постоянный клиент')
+  })
+
+  it('renders action hint for risky clients', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: {
+        name: 'Мария', completedBookings: 0, noShowCount: 5,
+        recentNoShowCount: 3, lateCancellationCount: 4,
+        riskLevel: 'HIGH', signals: ['frequent_no_show', 'frequent_late_cancel'],
+        actionHint: 'Рекомендуем предоплату',
+      },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-action-hint')).toHaveTextContent('Рекомендуем предоплату')
+    expect(screen.getByTestId('risk-level')).toHaveTextContent('Высокий риск')
+  })
 })

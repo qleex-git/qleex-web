@@ -3128,6 +3128,15 @@ components:
           type: boolean
         canBookAgain:
           type: boolean
+        hasTip:
+          type: boolean
+        canTip:
+          type: boolean
+        tipWindowEndsAt:
+          type: string
+          format: date-time
+        client:
+          $ref: "#/components/schemas/BookingClientDto"
       required:
       - canBookAgain
       - canCancel
@@ -3147,6 +3156,43 @@ components:
       - serviceTitle
       - startsAt
       - status
+    BookingClientDto:
+      type: object
+      properties:
+        name:
+          type: string
+        completedBookings:
+          type: integer
+          format: int32
+        noShowCount:
+          type: integer
+          format: int32
+        recentNoShowCount:
+          type: integer
+          format: int32
+        lateCancellationCount:
+          type: integer
+          format: int32
+        riskLevel:
+          type: string
+          enum:
+          - NONE
+          - LOW
+          - MEDIUM
+          - HIGH
+        signals:
+          type: array
+          items:
+            type: string
+        actionHint:
+          type: string
+      required:
+      - completedBookings
+      - lateCancellationCount
+      - noShowCount
+      - recentNoShowCount
+      - riskLevel
+      - signals
     BookingMasterDto:
       type: object
       properties:

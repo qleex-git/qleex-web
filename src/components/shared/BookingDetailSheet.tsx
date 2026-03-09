@@ -59,6 +59,15 @@ function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
+function pluralize(n: number, one: string, few: string, many: string) {
+  const abs = Math.abs(n) % 100
+  const last = abs % 10
+  if (abs > 10 && abs < 20) return many
+  if (last > 1 && last < 5) return few
+  if (last === 1) return one
+  return many
+}
+
 function formatDateTime(iso: string) {
   const d = new Date(iso)
   return {
@@ -162,8 +171,61 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
           )}
 
           {role === 'MASTER' && (
-            <div data-testid="detail-client-section">
-              <p className="font-semibold">Клиент #{booking.clientId.slice(0, 6)}</p>
+            <div data-testid="detail-client-section" className="space-y-2">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p data-testid="detail-client-name" className="font-semibold">
+                    {booking.client?.name || 'Клиент'}
+                  </p>
+                  {!booking.client?.name && (
+                    <p className="text-xs text-muted-foreground">ID {booking.clientId.slice(0, 6)}</p>
+                  )}
+                </div>
+                {booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
+                  <Badge
+                    data-testid="risk-level"
+                    variant={booking.client.riskLevel === 'HIGH' ? 'destructive' : 'secondary'}
+                    className={cn('text-xs', booking.client.riskLevel === 'MEDIUM' && 'bg-amber-500/10 text-amber-600 border-amber-500/20')}
+                  >
+                    {booking.client.riskLevel === 'HIGH' ? 'Высокий риск' : 'Есть замечания'}
+                  </Badge>
+                )}
+              </div>
+
+              {booking.client && booking.client.completedBookings > 0 && (
+                <p data-testid="detail-client-local" className="text-sm text-muted-foreground">
+                  У вас: {booking.client.completedBookings} {pluralize(booking.client.completedBookings, 'визит', 'визита', 'визитов')}
+                </p>
+              )}
+
+              {booking.client?.signals?.includes('trusted_regular') && (
+                <Badge data-testid="signal-trusted" className="text-xs bg-green-500/10 text-green-600 border-green-500/20">
+                  Постоянный клиент
+                </Badge>
+              )}
+              {booking.client?.signals?.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && (
+                <Badge data-testid="signal-returning" className="text-xs bg-blue-500/10 text-blue-600 border-blue-500/20">
+                  Уже был у вас
+                </Badge>
+              )}
+
+              {booking.client && (booking.client.recentNoShowCount > 0 || booking.client.lateCancellationCount > 0) && (
+                <div data-testid="detail-client-global" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2 space-y-0.5">
+                  <p className="font-medium">На платформе:</p>
+                  {booking.client.recentNoShowCount > 0 && (
+                    <p data-testid="stat-no-show">{booking.client.recentNoShowCount} {pluralize(booking.client.recentNoShowCount, 'неявка', 'неявки', 'неявок')} за год</p>
+                  )}
+                  {booking.client.lateCancellationCount > 0 && (
+                    <p data-testid="stat-late-cancel">{booking.client.lateCancellationCount} {pluralize(booking.client.lateCancellationCount, 'поздняя отмена', 'поздние отмены', 'поздних отмен')} за 90 дней</p>
+                  )}
+                </div>
+              )}
+
+              {booking.client?.actionHint && (
+                <p data-testid="detail-action-hint" className="text-xs text-amber-600 font-medium">
+                  {booking.client.actionHint}
+                </p>
+              )}
             </div>
           )}
 

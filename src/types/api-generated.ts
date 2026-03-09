@@ -1724,10 +1724,26 @@ export interface components {
             canReview: boolean;
             canCancel: boolean;
             canBookAgain: boolean;
-            hasTip: boolean;
-            canTip: boolean;
+            hasTip?: boolean;
+            canTip?: boolean;
             /** Format: date-time */
             tipWindowEndsAt?: string;
+            client?: components["schemas"]["BookingClientDto"];
+        };
+        BookingClientDto: {
+            name?: string;
+            /** Format: int32 */
+            completedBookings: number;
+            /** Format: int32 */
+            noShowCount: number;
+            /** Format: int32 */
+            recentNoShowCount: number;
+            /** Format: int32 */
+            lateCancellationCount: number;
+            /** @enum {string} */
+            riskLevel: "NONE" | "LOW" | "MEDIUM" | "HIGH";
+            signals: string[];
+            actionHint?: string;
         };
         BookingMasterDto: {
             /** Format: uuid */

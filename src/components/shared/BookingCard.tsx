@@ -23,7 +23,7 @@ import type { Booking, PaymentStatus } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { CalendarDays, Clock, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, Loader2 } from 'lucide-react'
 
 const STATUS_LABELS: Record<Booking['status'], string> = {
   PENDING: 'Ожидает подтверждения',
@@ -144,10 +144,27 @@ export function BookingCard({
             </Avatar>
           )}
           <div className="min-w-0">
-            <p data-testid="booking-card-master" className="font-semibold truncate">
-              {role === 'CLIENT' ? booking.masterName : `Клиент #${booking.clientId.slice(0, 6)}`}
-            </p>
+            <div className="flex items-center gap-1">
+              <p data-testid="booking-card-master" className="font-semibold truncate">
+                {role === 'CLIENT' ? booking.masterName : (booking.client?.name || 'Клиент')}
+              </p>
+              {role === 'MASTER' && booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
+                <AlertTriangle
+                  data-testid="client-warning-icon"
+                  size={14}
+                  className={cn('shrink-0', booking.client.riskLevel === 'HIGH' ? 'text-destructive' : 'text-amber-500')}
+                />
+              )}
+            </div>
             <p data-testid="booking-card-service" className="text-sm text-muted-foreground truncate">{booking.serviceTitle}</p>
+            {role === 'MASTER' && booking.client?.signals && booking.client.signals.length > 0 && (
+              <p data-testid="booking-card-signal" className="text-xs text-muted-foreground truncate">
+                {booking.client.signals.includes('trusted_regular') && 'Постоянный клиент'}
+                {booking.client.signals.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && 'Уже был у вас'}
+                {booking.client.signals.includes('frequent_no_show') && `${booking.client.recentNoShowCount} неявок`}
+                {booking.client.signals.includes('frequent_late_cancel') && !booking.client.signals.includes('frequent_no_show') && `${booking.client.lateCancellationCount} поздних отмен`}
+              </p>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
