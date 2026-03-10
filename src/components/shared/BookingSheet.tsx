@@ -19,6 +19,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useMasterSlots } from '@/hooks/useMasters'
 import { useCreateBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
+import { useCards } from '@/hooks/useCards'
+import { CardSelector } from '@/components/shared/CardSelector'
+import { getDeviceId } from '@/lib/device-id'
 import { useAuthStore } from '@/stores/auth'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
@@ -57,6 +60,8 @@ export function BookingSheet({
   const [date, setDate] = useState(today())
   const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
   const [showCloseAlert, setShowCloseAlert] = useState(false)
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
+  const [saveNewCard, setSaveNewCard] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
@@ -66,6 +71,7 @@ export function BookingSheet({
   )
   const createBooking = useCreateBooking()
   const { state: payState, redirectToPayment } = usePayment()
+  const { data: savedCards = [] } = useCards()
 
   const activeServices = master.services.filter((s) => s.active)
 
@@ -98,6 +104,8 @@ export function BookingSheet({
     setService(null)
     setDate(today())
     setSlot(null)
+    setSelectedCardId(null)
+    setSaveNewCard(false)
     setPrefillApplied(false)
   }
 
@@ -130,10 +138,15 @@ export function BookingSheet({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
+        ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
+        ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
       const booking = result.data?.data
-      if (booking?.depositConfirmationUrl) {
+      if (booking?.autopayCompleted) {
+        // Autopay succeeded server-side — no redirect needed
+        setStep('done')
+      } else if (booking?.depositConfirmationUrl) {
         const redirected = redirectToPayment(booking)
         if (!redirected) {
           toast.error('Ошибка платёжного шлюза. Обратитесь в поддержку.')
@@ -328,6 +341,30 @@ export function BookingSheet({
                   <Row label="Стоимость" value={`${service.price} ₽`} />
                 )}
               </div>
+
+              {service.price > 0 && savedCards.length > 0 && (
+                <CardSelector
+                  cards={savedCards}
+                  selectedCardId={selectedCardId}
+                  onSelectCard={setSelectedCardId}
+                  saveNewCard={saveNewCard}
+                  onSaveNewCardChange={setSaveNewCard}
+                />
+              )}
+
+              {service.price > 0 && savedCards.length === 0 && (
+                <label className="flex items-center gap-2 px-1">
+                  <input
+                    type="checkbox"
+                    checked={saveNewCard}
+                    onChange={(e) => setSaveNewCard(e.target.checked)}
+                    className="h-4 w-4 rounded border-muted-foreground/30"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Сохранить карту для быстрой оплаты
+                  </span>
+                </label>
+              )}
 
               {service.price > 0 && (
                 <p className="text-sm font-medium text-center">

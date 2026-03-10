@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/cards/{methodId}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setDefault"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/yookassa": {
         parameters: {
             query?: never;
@@ -510,6 +526,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["trackAuthenticated"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/cards/bind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bindCard"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1076,6 +1108,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/cards/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/cards/bind/{intentId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBindingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/bookings/{bookingId}": {
         parameters: {
             query?: never;
@@ -1316,6 +1396,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/cards/{methodId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deactivateCard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/cards/devices/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1486,6 +1598,13 @@ export interface components {
             error?: string;
             errorCode?: string;
         };
+        ApiResponse: {
+            success: boolean;
+            data?: unknown;
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
         ApiResponseObject: {
             success: boolean;
             data?: unknown;
@@ -1533,13 +1652,6 @@ export interface components {
         };
         TrackEventsDto: {
             events: components["schemas"]["TrackEventDto"][];
-        };
-        ApiResponse: {
-            success: boolean;
-            data?: unknown;
-            message?: string;
-            error?: string;
-            errorCode?: string;
         };
         TelegramAuthDto: {
             initData: string;
@@ -1656,11 +1768,11 @@ export interface components {
             message: string;
             subject?: string;
             /** @enum {string} */
+            effectiveCategory: "PAYMENT" | "NO_SHOW" | "QUALITY" | "LATENESS" | "TECHNICAL" | "SAFETY" | "ACCOUNT" | "OTHER";
+            /** @enum {string} */
             effectiveSource: "BOOKING_DETAIL" | "PROFILE" | "DIRECT";
             /** @enum {string} */
             effectiveSeverity: "STANDARD" | "URGENT" | "SAFETY";
-            /** @enum {string} */
-            effectiveCategory: "PAYMENT" | "NO_SHOW" | "QUALITY" | "LATENESS" | "TECHNICAL" | "SAFETY" | "ACCOUNT" | "OTHER";
         };
         ApiResponseTicketDetailDto: {
             success: boolean;
@@ -1788,6 +1900,18 @@ export interface components {
             error?: string;
             errorCode?: string;
         };
+        ApiResponseBindCardResponseDto: {
+            success: boolean;
+            data?: components["schemas"]["BindCardResponseDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        BindCardResponseDto: {
+            /** Format: uuid */
+            intentId: string;
+            confirmationUrl?: string;
+        };
         CreateBookingDto: {
             /** Format: uuid */
             masterId: string;
@@ -1795,6 +1919,10 @@ export interface components {
             serviceId: string;
             /** Format: date-time */
             startsAt: string;
+            /** Format: uuid */
+            savedPaymentMethodId?: string;
+            savePaymentMethod?: boolean;
+            deviceId?: string;
         };
         ApiResponseBookingDto: {
             success: boolean;
@@ -1857,6 +1985,10 @@ export interface components {
             canReschedule: boolean;
             reschedule: components["schemas"]["RescheduleInfoDto"];
             client?: components["schemas"]["BookingClientDto"];
+            autopayCompleted: boolean;
+            requiresReconfirmation: boolean;
+            /** Format: uuid */
+            reconfirmationIntentId?: string;
         };
         BookingMasterDto: {
             /** Format: uuid */
@@ -1893,6 +2025,9 @@ export interface components {
         CreateTipDto: {
             /** Format: int32 */
             amountRubles?: number;
+            /** Format: uuid */
+            savedPaymentMethodId?: string;
+            deviceId?: string;
         };
         ApiResponseTipResultDto: {
             success: boolean;
@@ -2215,6 +2350,66 @@ export interface components {
             canBookAgain: boolean;
             /** Format: date-time */
             favoritedAt: string;
+        };
+        ApiResponseListSavedPaymentMethodDto: {
+            success: boolean;
+            data?: components["schemas"]["SavedPaymentMethodDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        SavedPaymentMethodDto: {
+            /** Format: uuid */
+            id: string;
+            paymentMethodType: string;
+            cardType?: string;
+            cardLast4?: string;
+            /** Format: int32 */
+            cardExpiryMonth?: number;
+            /** Format: int32 */
+            cardExpiryYear?: number;
+            isDefault: boolean;
+            /** Format: date-time */
+            lastUsedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ApiResponseListTrustedDeviceDto: {
+            success: boolean;
+            data?: components["schemas"]["TrustedDeviceDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        TrustedDeviceDto: {
+            /** Format: uuid */
+            id: string;
+            deviceId: string;
+            platform: string;
+            deviceName?: string;
+            trustStatus: string;
+            /** Format: date-time */
+            trustedAt?: string;
+            /** Format: date-time */
+            trustExpiresAt?: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ApiResponseBindingStatusDto: {
+            success: boolean;
+            data?: components["schemas"]["BindingStatusDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        BindingStatusDto: {
+            /** Format: uuid */
+            intentId: string;
+            status: string;
+            /** Format: uuid */
+            savedPaymentMethodId?: string;
         };
         ApiResponseStatsDto: {
             success: boolean;
@@ -2765,6 +2960,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListMasterScheduleDto"];
+                };
+            };
+        };
+    };
+    setDefault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                methodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
                 };
             };
         };
@@ -3503,6 +3720,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    bindCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBindCardResponseDto"];
                 };
             };
         };
@@ -4344,6 +4583,68 @@ export interface operations {
             };
         };
     };
+    listCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSavedPaymentMethodDto"];
+                };
+            };
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTrustedDeviceDto"];
+                };
+            };
+        };
+    };
+    getBindingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBindingStatusDto"];
+                };
+            };
+        };
+    };
     getBooking: {
         parameters: {
             query?: never;
@@ -4703,6 +5004,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    deactivateCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                methodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    revokeDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
                 };
             };
         };

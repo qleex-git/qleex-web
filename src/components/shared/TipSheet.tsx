@@ -6,6 +6,9 @@ import { Input } from '@/components/ui/input'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTipMaster } from '@/hooks/useTips'
+import { useCards } from '@/hooks/useCards'
+import { CardSelector } from '@/components/shared/CardSelector'
+import { getDeviceId } from '@/lib/device-id'
 
 const TIP_MIN = 50
 const PRESETS = [5, 10, 20]
@@ -21,7 +24,10 @@ interface TipSheetProps {
 export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onSkip }: TipSheetProps) {
   const [selected, setSelected] = useState<number | 'custom' | null>(null)
   const [customAmount, setCustomAmount] = useState('')
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
+  const [saveNewCard, setSaveNewCard] = useState(false)
   const tip = useTipMaster()
+  const { data: savedCards = [] } = useCards()
 
   const presets = useMemo(
     () =>
@@ -47,7 +53,11 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
   function handleSubmit() {
     if (!canSubmit) return
     tip.mutate(
-      { bookingId, amountRubles: resolvedAmount },
+      {
+        bookingId,
+        amountRubles: resolvedAmount,
+        ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
+      },
       { onSuccess },
     )
   }
@@ -118,6 +128,17 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
             </p>
           )}
         </div>
+      )}
+
+      {/* Card selection */}
+      {savedCards.length > 0 && (
+        <CardSelector
+          cards={savedCards}
+          selectedCardId={selectedCardId}
+          onSelectCard={setSelectedCardId}
+          saveNewCard={saveNewCard}
+          onSaveNewCardChange={setSaveNewCard}
+        />
       )}
 
       {/* Submit */}

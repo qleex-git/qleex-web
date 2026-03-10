@@ -95,6 +95,8 @@ const baseBooking: Booking = {
   tipWindowEndsAt: undefined,
   canReschedule: false,
   reschedule: { canRescheduleFree: false, message: '' },
+  autopayCompleted: false,
+  requiresReconfirmation: false,
 }
 
 describe('BookingDetailSheet', () => {

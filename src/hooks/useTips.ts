@@ -11,8 +11,11 @@ import type { ApiResponse } from '@/types/api'
 export function useTipMaster() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ bookingId, amountRubles }: { bookingId: string; amountRubles: number }) =>
-      bookingsApi.tip(bookingId, { amountRubles }),
+    mutationFn: ({ bookingId, amountRubles, savedPaymentMethodId, deviceId }: {
+      bookingId: string; amountRubles: number;
+      savedPaymentMethodId?: string; deviceId?: string;
+    }) =>
+      bookingsApi.tip(bookingId, { amountRubles, savedPaymentMethodId, deviceId }),
     onSuccess: (res) => {
       hapticSuccess()
       qc.invalidateQueries({ queryKey: ['bookings'] })

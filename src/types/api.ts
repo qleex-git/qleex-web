@@ -98,6 +98,13 @@ export type RescheduleResult     = components['schemas']['RescheduleResultDto']
 export type RescheduleInfo       = components['schemas']['RescheduleInfoDto']
 export type ReschedulePaymentAction = NonNullable<RescheduleResult['paymentAction']>
 
+// ─── Saved Payment Methods (Batch 10) ─────────────────────────────────────
+
+export type SavedPaymentMethod   = components['schemas']['SavedPaymentMethodDto']
+export type BindCardResponse     = components['schemas']['BindCardResponseDto']
+export type BindingStatus        = components['schemas']['BindingStatusDto']
+export type TrustedDevice        = components['schemas']['TrustedDeviceDto']
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

@@ -203,6 +203,25 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListMasterScheduleDto"
+  /api/v1/app/cards/{methodId}/default:
+    put:
+      tags:
+      - saved-payment-method-controller
+      operationId: setDefault
+      parameters:
+      - name: methodId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
   /api/v1/webhooks/yookassa:
     post:
       tags:
@@ -817,6 +836,24 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/cards/bind:
+    post:
+      tags:
+      - saved-payment-method-controller
+      operationId: bindCard
+      parameters:
+      - name: X-Device-Id
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBindCardResponseDto"
   /api/v1/app/bookings:
     get:
       tags:
@@ -1630,6 +1667,49 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListFavoriteMasterCardDto"
+  /api/v1/app/cards:
+    get:
+      tags:
+      - saved-payment-method-controller
+      operationId: listCards
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSavedPaymentMethodDto"
+  /api/v1/app/cards/devices:
+    get:
+      tags:
+      - saved-payment-method-controller
+      operationId: listDevices
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTrustedDeviceDto"
+  /api/v1/app/cards/bind/{intentId}/status:
+    get:
+      tags:
+      - saved-payment-method-controller
+      operationId: getBindingStatus
+      parameters:
+      - name: intentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBindingStatusDto"
   /api/v1/app/bookings/{bookingId}:
     get:
       tags:
@@ -2000,6 +2080,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/cards/{methodId}:
+    delete:
+      tags:
+      - saved-payment-method-controller
+      operationId: deactivateCard
+      parameters:
+      - name: methodId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/cards/devices/{deviceId}:
+    delete:
+      tags:
+      - saved-payment-method-controller
+      operationId: revokeDevice
+      parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
 components:
   schemas:
     UpdateSalonDto:
@@ -2416,6 +2534,20 @@ components:
           type: string
       required:
       - success
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data: {}
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
     ApiResponseObject:
       type: object
       properties:
@@ -2526,20 +2658,6 @@ components:
           minItems: 1
       required:
       - events
-    ApiResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data: {}
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-      required:
-      - success
     TelegramAuthDto:
       type: object
       properties:
@@ -2824,6 +2942,17 @@ components:
           type: string
           maxLength: 200
           minLength: 0
+        effectiveCategory:
+          type: string
+          enum:
+          - PAYMENT
+          - NO_SHOW
+          - QUALITY
+          - LATENESS
+          - TECHNICAL
+          - SAFETY
+          - ACCOUNT
+          - OTHER
         effectiveSource:
           type: string
           enum:
@@ -2836,17 +2965,6 @@ components:
           - STANDARD
           - URGENT
           - SAFETY
-        effectiveCategory:
-          type: string
-          enum:
-          - PAYMENT
-          - NO_SHOW
-          - QUALITY
-          - LATENESS
-          - TECHNICAL
-          - SAFETY
-          - ACCOUNT
-          - OTHER
       required:
       - effectiveCategory
       - effectiveSeverity
@@ -3167,6 +3285,31 @@ components:
           type: string
       required:
       - success
+    ApiResponseBindCardResponseDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/BindCardResponseDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    BindCardResponseDto:
+      type: object
+      properties:
+        intentId:
+          type: string
+          format: uuid
+        confirmationUrl:
+          type: string
+      required:
+      - intentId
     CreateBookingDto:
       type: object
       properties:
@@ -3179,6 +3322,13 @@ components:
         startsAt:
           type: string
           format: date-time
+        savedPaymentMethodId:
+          type: string
+          format: uuid
+        savePaymentMethod:
+          type: boolean
+        deviceId:
+          type: string
       required:
       - masterId
       - serviceId
@@ -3315,7 +3465,15 @@ components:
           $ref: "#/components/schemas/RescheduleInfoDto"
         client:
           $ref: "#/components/schemas/BookingClientDto"
+        autopayCompleted:
+          type: boolean
+        requiresReconfirmation:
+          type: boolean
+        reconfirmationIntentId:
+          type: string
+          format: uuid
       required:
+      - autopayCompleted
       - canBookAgain
       - canCancel
       - canReschedule
@@ -3332,6 +3490,7 @@ components:
       - master
       - masterId
       - masterName
+      - requiresReconfirmation
       - reschedule
       - service
       - serviceId
@@ -3419,6 +3578,11 @@ components:
         amountRubles:
           type: integer
           format: int32
+        savedPaymentMethodId:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
     ApiResponseTipResultDto:
       type: object
       properties:
@@ -4175,6 +4339,133 @@ components:
       - completedBookingsCount
       - favoritedAt
       - master
+    ApiResponseListSavedPaymentMethodDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedPaymentMethodDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    SavedPaymentMethodDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentMethodType:
+          type: string
+        cardType:
+          type: string
+        cardLast4:
+          type: string
+        cardExpiryMonth:
+          type: integer
+          format: int32
+        cardExpiryYear:
+          type: integer
+          format: int32
+        isDefault:
+          type: boolean
+        lastUsedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - id
+      - isDefault
+      - paymentMethodType
+    ApiResponseListTrustedDeviceDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrustedDeviceDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    TrustedDeviceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
+        platform:
+          type: string
+        deviceName:
+          type: string
+        trustStatus:
+          type: string
+        trustedAt:
+          type: string
+          format: date-time
+        trustExpiresAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - deviceId
+      - id
+      - lastSeenAt
+      - platform
+      - trustStatus
+    ApiResponseBindingStatusDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/BindingStatusDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    BindingStatusDto:
+      type: object
+      properties:
+        intentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        savedPaymentMethodId:
+          type: string
+          format: uuid
+      required:
+      - intentId
+      - status
     ApiResponseStatsDto:
       type: object
       properties:

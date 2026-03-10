@@ -80,6 +80,8 @@ const baseBooking: Booking = {
     reasonBlocked: undefined,
     reasonBlockedMessage: undefined,
   },
+  autopayCompleted: false,
+  requiresReconfirmation: false,
 }
 
 describe('RescheduleSheet', () => {

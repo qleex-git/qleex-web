@@ -79,6 +79,8 @@ function makeBooking(overrides: Partial<Booking> = {}): Booking {
     canTip: false,
     canReschedule: false,
     reschedule: { canRescheduleFree: false, message: '' },
+    autopayCompleted: false,
+    requiresReconfirmation: false,
     ...overrides,
   }
 }

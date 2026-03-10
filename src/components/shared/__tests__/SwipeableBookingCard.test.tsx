@@ -49,6 +49,8 @@ const makeBooking = (overrides = {}) => ({
   canTip: false,
   canReschedule: false,
   reschedule: { canRescheduleFree: false, message: '' },
+  autopayCompleted: false,
+  requiresReconfirmation: false,
   ...overrides,
 })
 

@@ -28,6 +28,10 @@ import type {
   TicketType,
   TelegramLoginIntentResponse,
   TokenResponse,
+  SavedPaymentMethod,
+  BindCardResponse,
+  BindingStatus,
+  TrustedDevice,
   UnreadCount,
   User,
 } from '@/types/api'
@@ -181,7 +185,10 @@ export const mastersApi = {
 // ─── Bookings ─────────────────────────────────────────────────────────────────
 
 export const bookingsApi = {
-  create: (data: { masterId: string; serviceId: string; startsAt: string; note?: string }) =>
+  create: (data: {
+    masterId: string; serviceId: string; startsAt: string;
+    savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
+  }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
   list: () => api.get<ApiResponse<Booking[]>>('/app/bookings'),
@@ -203,7 +210,7 @@ export const bookingsApi = {
   noShow: (id: string) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${id}/no-show`),
 
-  tip: (bookingId: string, data: { amountRubles: number }) =>
+  tip: (bookingId: string, data: { amountRubles: number; savedPaymentMethodId?: string; deviceId?: string }) =>
     api.post<ApiResponse<import('@/types/api').TipResult>>(`/app/bookings/${bookingId}/tip`, data),
 
   reschedule: (bookingId: string, data: { startsAt: string }) =>
@@ -301,5 +308,36 @@ export const notificationsApi = {
 
   markRead: (ids?: string[]) =>
     api.post<ApiResponse<null>>('/app/notifications/mark-read', ids ? { ids } : {}),
+}
+
+// ─── Saved Payment Methods ──────────────────────────────────────────────────
+
+export const cardsApi = {
+  list: () =>
+    api.get<ApiResponse<SavedPaymentMethod[]>>('/app/cards'),
+
+  bind: (deviceId?: string) =>
+    api.post<ApiResponse<BindCardResponse>>('/app/cards/bind', null, {
+      headers: deviceId ? { 'X-Device-Id': deviceId } : {},
+    }),
+
+  bindingStatus: (intentId: string) =>
+    api.get<ApiResponse<BindingStatus>>(`/app/cards/bind/${intentId}/status`),
+
+  setDefault: (methodId: string) =>
+    api.put<ApiResponse<null>>(`/app/cards/${methodId}/default`),
+
+  remove: (methodId: string) =>
+    api.delete<ApiResponse<null>>(`/app/cards/${methodId}`),
+}
+
+// ─── Trusted Devices ─────────────────────────────────────────────────────────
+
+export const devicesApi = {
+  list: () =>
+    api.get<ApiResponse<TrustedDevice[]>>('/app/cards/devices'),
+
+  revoke: (deviceId: string) =>
+    api.delete<ApiResponse<null>>(`/app/cards/devices/${deviceId}`),
 }
 
