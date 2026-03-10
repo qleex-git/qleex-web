@@ -366,6 +366,49 @@ describe('BookingDetailSheet', () => {
     expect(screen.getByTestId('signal-trusted')).toHaveTextContent('Постоянный клиент')
   })
 
+  // --- Reschedule ---
+
+  it('shows reschedule button when canReschedule is true', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      canReschedule: true,
+      reschedule: { canRescheduleFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатный перенос', reasonBlocked: null, reasonBlockedMessage: null },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-reschedule-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-reschedule-btn')).toHaveTextContent('Перенести запись')
+  })
+
+  it('hides reschedule button when canReschedule is false', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      canReschedule: false,
+      reschedule: { canRescheduleFree: false, freeUntil: null, message: '', reasonBlocked: 'BOOKING_NOT_ACTIVE', reasonBlockedMessage: null },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-reschedule-btn')).not.toBeInTheDocument()
+  })
+
+  it('shows reasonBlockedMessage when canReschedule=false with TOO_SOON reason', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      canReschedule: false,
+      reschedule: { canRescheduleFree: false, freeUntil: null, message: '', reasonBlocked: 'TOO_SOON', reasonBlockedMessage: 'Перенос недоступен менее чем за 30 минут до записи' },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('reschedule-blocked-reason')).toHaveTextContent('Перенос недоступен менее чем за 30 минут до записи')
+  })
+
   it('renders action hint for risky clients', () => {
     const booking: Booking = {
       ...baseBooking,

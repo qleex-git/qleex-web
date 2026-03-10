@@ -17,7 +17,11 @@ import type { components } from './api-generated'
 
 export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
-export type Booking              = components['schemas']['BookingDto']
+export type BookingBase           = components['schemas']['BookingDto']
+export type Booking              = BookingBase & {
+  canReschedule?: boolean
+  reschedule?: RescheduleInfo
+}
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
 export type Subscription         = components['schemas']['SubscriptionDto']
@@ -126,6 +130,7 @@ export type NotificationType =
   | 'REVIEW_CREATED' | 'REVIEW_REPLY'
   | 'TICKET_REPLY_ADDED' | 'TICKET_RESOLVED' | 'TICKET_REOPENED'
   | 'TIP_RECEIVED'
+  | 'BOOKING_RESCHEDULED'
 
 export type NotificationEntityType = 'BOOKING' | 'TICKET' | 'REVIEW' | 'PAYMENT'
 
@@ -176,6 +181,26 @@ export interface TipResult {
   confirmationUrl: string | null
   status: string
   amountRubles: number
+}
+
+// ─── Reschedule (Batch 9) ───────────────────────────────────────────────────
+
+export type ReschedulePaymentAction = 'NONE' | 'REFUNDED_AND_RECHARGED' | 'RETAINED_AND_RECHARGED'
+
+export interface RescheduleResult {
+  newBooking: Booking
+  paymentAction: ReschedulePaymentAction
+  depositMessage: string
+  refundExpected: boolean
+  requiresNewDeposit: boolean
+}
+
+export interface RescheduleInfo {
+  canRescheduleFree: boolean
+  freeUntil: string | null
+  message: string
+  reasonBlocked: string | null
+  reasonBlockedMessage: string | null
 }
 
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────

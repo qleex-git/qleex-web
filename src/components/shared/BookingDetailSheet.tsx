@@ -17,6 +17,10 @@ const TipSheet = dynamic(
   () => import('@/components/shared/TipSheet').then(m => ({ default: m.TipSheet })),
   { ssr: false }
 )
+const RescheduleSheet = dynamic(
+  () => import('@/components/shared/RescheduleSheet').then(m => ({ default: m.RescheduleSheet })),
+  { ssr: false }
+)
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -95,6 +99,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
   const [tipOpen, setTipOpen] = useState(false)
+  const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
   const toggleFavorite = useToggleFavorite()
@@ -316,6 +321,26 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </Button>
             )}
 
+            {role === 'CLIENT' && booking.canReschedule && (
+              <Button
+                data-testid="detail-reschedule-btn"
+                variant="outline"
+                className="w-full rounded-xl"
+                onClick={() => {
+                  setRescheduleOpen(true)
+                  track('reschedule_opened', { bookingId: booking.id, masterId: booking.masterId })
+                }}
+              >
+                Перенести запись
+              </Button>
+            )}
+
+            {role === 'CLIENT' && isActive && !booking.canReschedule && booking.reschedule?.reasonBlockedMessage && (
+              <p data-testid="reschedule-blocked-reason" className="text-xs text-muted-foreground text-center">
+                {booking.reschedule.reasonBlockedMessage}
+              </p>
+            )}
+
             {role === 'CLIENT' && booking.canReview && (
               <Button
                 ref={reviewBtnRef}
@@ -488,6 +513,26 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
             maxTipAmount={Math.min(10000, booking.service.price)}
             onSuccess={() => { setTipOpen(false); onOpenChange(false) }}
             onSkip={() => { setTipOpen(false); onOpenChange(false) }}
+          />
+        </ResponsiveSheet>
+      )}
+
+      {/* Reschedule sub-sheet */}
+      {booking.canReschedule && (
+        <ResponsiveSheet
+          open={rescheduleOpen}
+          onOpenChange={setRescheduleOpen}
+          title="Перенос записи"
+          context="reschedule"
+        >
+          <RescheduleSheet
+            booking={booking}
+            masterTimezone="UTC"
+            onSuccess={() => {
+              setRescheduleOpen(false)
+              onOpenChange(false)
+              toast.success('Запись перенесена!')
+            }}
           />
         </ResponsiveSheet>
       )}

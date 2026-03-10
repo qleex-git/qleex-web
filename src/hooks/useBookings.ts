@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { UNREAD_KEY } from '@/hooks/useNotifications'
 import type { Booking } from '@/types/api'
 
-const BOOKINGS_KEY = ['bookings'] as const
+export const BOOKINGS_KEY = ['bookings'] as const
 
 function isConflictError(err: unknown): boolean {
   return axios.isAxiosError(err) && err.response?.status === 409
@@ -209,6 +209,19 @@ export function useNoShow() {
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
+    },
+  })
+}
+
+export function useRescheduleBooking() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ bookingId, startsAt }: { bookingId: string; startsAt: string }) =>
+      bookingsApi.reschedule(bookingId, { startsAt }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
+      hapticSuccess()
     },
   })
 }

@@ -205,6 +205,9 @@ export const bookingsApi = {
 
   tip: (bookingId: string, data: { amountRubles: number }) =>
     api.post<ApiResponse<import('@/types/api').TipResult>>(`/app/bookings/${bookingId}/tip`, data),
+
+  reschedule: (bookingId: string, data: { startsAt: string }) =>
+    api.post<ApiResponse<import('@/types/api').RescheduleResult>>(`/app/bookings/${bookingId}/reschedule`, data),
 }
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────
