@@ -762,6 +762,43 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePortfolioPhotoDto"
+  /api/v1/app/favorites/{masterId}:
+    post:
+      tags:
+      - favorite-controller
+      operationId: addFavorite
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+    delete:
+      tags:
+      - favorite-controller
+      operationId: removeFavorite
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
   /api/v1/app/events:
     post:
       tags:
@@ -809,6 +846,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseBookingDto"
+  /api/v1/app/bookings/{bookingId}/tip:
+    post:
+      tags:
+      - booking-controller
+      operationId: tipMaster
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTipDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTipResultDto"
   /api/v1/app/bookings/{bookingId}/review:
     post:
       tags:
@@ -834,6 +896,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseReviewDto"
+  /api/v1/app/bookings/{bookingId}/reschedule:
+    post:
+      tags:
+      - booking-controller
+      operationId: rescheduleBooking
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RescheduleBookingDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseRescheduleResultDto"
   /api/v1/app/bookings/{bookingId}/no-show:
     post:
       tags:
@@ -1406,6 +1493,25 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnreadCountDto"
+  /api/v1/app/masters/{masterId}/viewer-context:
+    get:
+      tags:
+      - master-controller
+      operationId: getViewerContext
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseViewerContextDto"
   /api/v1/app/masters/me/stats:
     get:
       tags:
@@ -1488,6 +1594,42 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseEarningsDto"
+  /api/v1/app/favorites:
+    get:
+      tags:
+      - favorite-controller
+      operationId: getFavorites
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListMasterProfileSummaryDto"
+  /api/v1/app/favorites/ids:
+    get:
+      tags:
+      - favorite-controller
+      operationId: getFavoriteIds
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSetUUID"
+  /api/v1/app/favorites/enriched:
+    get:
+      tags:
+      - favorite-controller
+      operationId: getFavoritesEnriched
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListFavoriteMasterCardDto"
   /api/v1/app/bookings/{bookingId}:
     get:
       tags:
@@ -3056,6 +3198,38 @@ components:
           type: string
       required:
       - success
+    BookingClientDto:
+      type: object
+      properties:
+        name:
+          type: string
+        completedBookings:
+          type: integer
+          format: int32
+        noShowCount:
+          type: integer
+          format: int32
+        recentNoShowCount:
+          type: integer
+          format: int32
+        lateCancellationCount:
+          type: integer
+          format: int32
+        riskLevel:
+          type: string
+        signals:
+          type: array
+          items:
+            type: string
+        actionHint:
+          type: string
+      required:
+      - completedBookings
+      - lateCancellationCount
+      - noShowCount
+      - recentNoShowCount
+      - riskLevel
+      - signals
     BookingDto:
       type: object
       properties:
@@ -3135,64 +3309,35 @@ components:
         tipWindowEndsAt:
           type: string
           format: date-time
+        canReschedule:
+          type: boolean
+        reschedule:
+          $ref: "#/components/schemas/RescheduleInfoDto"
         client:
           $ref: "#/components/schemas/BookingClientDto"
       required:
       - canBookAgain
       - canCancel
+      - canReschedule
       - canReview
+      - canTip
       - cancellation
       - clientId
       - createdAt
       - endsAt
       - hasReview
+      - hasTip
       - id
       - lateCancellation
       - master
       - masterId
       - masterName
+      - reschedule
       - service
       - serviceId
       - serviceTitle
       - startsAt
       - status
-    BookingClientDto:
-      type: object
-      properties:
-        name:
-          type: string
-        completedBookings:
-          type: integer
-          format: int32
-        noShowCount:
-          type: integer
-          format: int32
-        recentNoShowCount:
-          type: integer
-          format: int32
-        lateCancellationCount:
-          type: integer
-          format: int32
-        riskLevel:
-          type: string
-          enum:
-          - NONE
-          - LOW
-          - MEDIUM
-          - HIGH
-        signals:
-          type: array
-          items:
-            type: string
-        actionHint:
-          type: string
-      required:
-      - completedBookings
-      - lateCancellationCount
-      - noShowCount
-      - recentNoShowCount
-      - riskLevel
-      - signals
     BookingMasterDto:
       type: object
       properties:
@@ -3245,6 +3390,75 @@ components:
       required:
       - canCancelFree
       - message
+    RescheduleInfoDto:
+      type: object
+      properties:
+        canRescheduleFree:
+          type: boolean
+        freeUntil:
+          type: string
+          format: date-time
+        message:
+          type: string
+        reasonBlocked:
+          type: string
+          enum:
+          - BOOKING_NOT_ACTIVE
+          - PAST_START_TIME
+          - MASTER_INACTIVE
+          - SERVICE_INACTIVE
+          - TOO_SOON
+        reasonBlockedMessage:
+          type: string
+      required:
+      - canRescheduleFree
+      - message
+    CreateTipDto:
+      type: object
+      properties:
+        amountRubles:
+          type: integer
+          format: int32
+    ApiResponseTipResultDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TipResultDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    TipResultDto:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        confirmationUrl:
+          type: string
+        status:
+          type: string
+          enum:
+          - CREATING
+          - PENDING
+          - AUTHORIZED
+          - CAPTURED
+          - REFUNDED
+          - FAILED
+          - CANCELED
+        amountRubles:
+          type: integer
+          format: int32
+      required:
+      - amountRubles
+      - paymentId
+      - status
     CreateReviewDto:
       type: object
       properties:
@@ -3259,6 +3473,52 @@ components:
           minLength: 0
       required:
       - rating
+    RescheduleBookingDto:
+      type: object
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+      required:
+      - startsAt
+    ApiResponseRescheduleResultDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/RescheduleResultDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    RescheduleResultDto:
+      type: object
+      properties:
+        newBooking:
+          $ref: "#/components/schemas/BookingDto"
+        paymentAction:
+          type: string
+          enum:
+          - NONE
+          - REFUNDED_AND_RECHARGED
+          - RETAINED_AND_RECHARGED
+        depositMessage:
+          type: string
+        refundExpected:
+          type: boolean
+        requiresNewDeposit:
+          type: boolean
+      required:
+      - depositMessage
+      - newBooking
+      - paymentAction
+      - refundExpected
+      - requiresNewDeposit
     CancelBookingDto:
       type: object
       properties:
@@ -3627,6 +3887,7 @@ components:
           - BOOKING_CANCELLED
           - BOOKING_COMPLETED
           - BOOKING_NO_SHOW
+          - BOOKING_RESCHEDULED
           - AUTO_NO_SHOW
           - REMINDER_24H
           - REMINDER_1H
@@ -3635,6 +3896,7 @@ components:
           - TICKET_REPLY_ADDED
           - TICKET_RESOLVED
           - TICKET_REOPENED
+          - TIP_RECEIVED
         title:
           type: string
         body:
@@ -3648,6 +3910,7 @@ components:
           - BOOKING
           - TICKET
           - REVIEW
+          - PAYMENT
         read:
           type: boolean
         createdAt:
@@ -3683,6 +3946,43 @@ components:
           format: int64
       required:
       - count
+    ApiResponseViewerContextDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ViewerContextDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ViewerContextDto:
+      type: object
+      properties:
+        isFavorite:
+          type: boolean
+        lastBookedServiceTitle:
+          type: string
+        lastBookedServiceId:
+          type: string
+          format: uuid
+        lastBookedAt:
+          type: string
+          format: date-time
+        completedBookingsCount:
+          type: integer
+          format: int32
+        canBookAgain:
+          type: boolean
+      required:
+      - canBookAgain
+      - completedBookingsCount
+      - isFavorite
     ApiResponseMasterStatsDto:
       type: object
       properties:
@@ -3813,6 +4113,68 @@ components:
       - platformFeeKopecks
       - total
       - totalKopecks
+    ApiResponseSetUUID:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseListFavoriteMasterCardDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FavoriteMasterCardDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    FavoriteMasterCardDto:
+      type: object
+      properties:
+        master:
+          $ref: "#/components/schemas/MasterProfileSummaryDto"
+        lastBookedServiceTitle:
+          type: string
+        lastBookedServiceId:
+          type: string
+          format: uuid
+        lastBookedAt:
+          type: string
+          format: date-time
+        completedBookingsCount:
+          type: integer
+          format: int32
+        canBookAgain:
+          type: boolean
+        favoritedAt:
+          type: string
+          format: date-time
+      required:
+      - canBookAgain
+      - completedBookingsCount
+      - favoritedAt
+      - master
     ApiResponseStatsDto:
       type: object
       properties:

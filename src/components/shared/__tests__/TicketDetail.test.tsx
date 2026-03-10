@@ -12,7 +12,7 @@ function makeDetail(overrides: Partial<TicketDetailType['ticket']> = {}, replies
   return {
     ticket: {
       id: 't1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT',
-      bookingId: null, type: 'GENERAL', status: 'OPEN', category: 'OTHER',
+      bookingId: undefined, type: 'GENERAL', status: 'OPEN', category: 'OTHER',
       severity: 'STANDARD', source: 'DIRECT', subject: 'Test subject',
       replyCount: 1, lastReplyAt: '2025-06-01T10:00:00Z', lastReplyPreview: 'Hello',
       lastReplyByRole: 'CLIENT', waitingFor: 'SUPPORT', hasUnreadStaffReply: false,
@@ -20,9 +20,9 @@ function makeDetail(overrides: Partial<TicketDetailType['ticket']> = {}, replies
       ...overrides,
     },
     replies: repliesOverrides.length > 0 ? repliesOverrides : [
-      { id: 'r1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT', message: 'Hello', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
+      { id: 'r1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT' as const, message: 'Hello', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
     ],
-    booking: null,
+    booking: undefined,
   }
 }
 
@@ -35,8 +35,8 @@ describe('TicketDetail', () => {
 
   it('renders reply thread in chronological order', () => {
     const replies = [
-      { id: 'r1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT', message: 'First', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
-      { id: 'r2', authorId: 'u2', authorName: 'Support', authorRole: 'SUPPORT', message: 'Second', isInternal: false, createdAt: '2025-06-01T11:00:00Z' },
+      { id: 'r1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT' as const, message: 'First', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
+      { id: 'r2', authorId: 'u2', authorName: 'Support', authorRole: 'SUPPORT' as const, message: 'Second', isInternal: false, createdAt: '2025-06-01T11:00:00Z' },
     ]
     render(<TicketDetail detail={makeDetail({}, replies)} onReply={vi.fn()} isReplying={false} />)
     const items = screen.getAllByTestId('reply-item')
@@ -47,7 +47,7 @@ describe('TicketDetail', () => {
 
   it('shows author role badges', () => {
     const replies = [
-      { id: 'r1', authorId: 'u2', authorName: 'Agent', authorRole: 'SUPPORT', message: 'Help', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
+      { id: 'r1', authorId: 'u2', authorName: 'Agent', authorRole: 'SUPPORT' as const, message: 'Help', isInternal: false, createdAt: '2025-06-01T10:00:00Z' },
     ]
     render(<TicketDetail detail={makeDetail({}, replies)} onReply={vi.fn()} isReplying={false} />)
     expect(screen.getByText(/Поддержка/)).toBeInTheDocument()

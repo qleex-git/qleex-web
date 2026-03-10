@@ -61,6 +61,8 @@ const baseBooking: Booking = {
   canBookAgain: false,
   hasTip: false,
   canTip: false,
+  canReschedule: false,
+  reschedule: { canRescheduleFree: false, message: '' },
 }
 
 describe('BookingCard', () => {

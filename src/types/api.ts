@@ -17,11 +17,7 @@ import type { components } from './api-generated'
 
 export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
-export type BookingBase           = components['schemas']['BookingDto']
-export type Booking              = BookingBase & {
-  canReschedule?: boolean
-  reschedule?: RescheduleInfo
-}
+export type Booking              = components['schemas']['BookingDto']
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
 export type Subscription         = components['schemas']['SubscriptionDto']
@@ -67,141 +63,40 @@ export type SubscriptionStatus = NonNullable<components['schemas']['Subscription
 
 // ─── Support Tickets (Batch 3) ──────────────────────────────────────────────
 
-export type TicketType = 'COMPLAINT' | 'GENERAL'
-export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
-export type TicketCategory = 'PAYMENT' | 'NO_SHOW' | 'QUALITY' | 'LATENESS' | 'TECHNICAL' | 'SAFETY' | 'ACCOUNT' | 'OTHER'
-export type TicketSeverity = 'STANDARD' | 'URGENT' | 'SAFETY'
-export type TicketSource = 'BOOKING_DETAIL' | 'PROFILE' | 'DIRECT'
-export type WaitingFor = 'SUPPORT' | 'USER' | 'NONE'
+export type SupportTicket        = components['schemas']['SupportTicketDto']
+export type TicketReply          = components['schemas']['TicketReplyDto']
+export type TicketBookingSummary = components['schemas']['TicketBookingSummaryDto']
+export type TicketDetail         = components['schemas']['TicketDetailDto']
 
-export interface SupportTicket {
-  id: string
-  authorId: string
-  authorName: string | null
-  authorRole: string
-  bookingId: string | null
-  type: TicketType
-  status: TicketStatus
-  category: TicketCategory
-  severity: TicketSeverity
-  source: TicketSource
-  subject: string | null
-  replyCount: number
-  lastReplyAt: string | null
-  lastReplyPreview: string | null
-  lastReplyByRole: string | null
-  waitingFor: WaitingFor
-  hasUnreadStaffReply: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export interface TicketReply {
-  id: string
-  authorId: string
-  authorName: string | null
-  authorRole: string
-  message: string
-  isInternal: boolean
-  createdAt: string
-}
-
-export interface TicketBookingSummary {
-  id: string
-  clientName: string | null
-  masterName: string
-  serviceTitle: string
-  startsAt: string
-  status: string
-}
-
-export interface TicketDetail {
-  ticket: SupportTicket
-  replies: TicketReply[]
-  booking: TicketBookingSummary | null
-}
+export type TicketType     = NonNullable<SupportTicket['type']>
+export type TicketStatus   = NonNullable<SupportTicket['status']>
+export type TicketCategory = NonNullable<SupportTicket['category']>
+export type TicketSeverity = NonNullable<SupportTicket['severity']>
+export type TicketSource   = NonNullable<SupportTicket['source']>
+export type WaitingFor     = NonNullable<SupportTicket['waitingFor']>
 
 // ─── Notification Inbox (Batch 4) ────────────────────────────────────────────
 
-export type NotificationType =
-  | 'BOOKING_CREATED' | 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED'
-  | 'BOOKING_COMPLETED' | 'BOOKING_NO_SHOW' | 'AUTO_NO_SHOW'
-  | 'REMINDER_24H' | 'REMINDER_1H'
-  | 'REVIEW_CREATED' | 'REVIEW_REPLY'
-  | 'TICKET_REPLY_ADDED' | 'TICKET_RESOLVED' | 'TICKET_REOPENED'
-  | 'TIP_RECEIVED'
-  | 'BOOKING_RESCHEDULED'
+export type InboxNotification    = components['schemas']['InboxNotificationDto']
+export type UnreadCount          = components['schemas']['UnreadCountDto']
 
-export type NotificationEntityType = 'BOOKING' | 'TICKET' | 'REVIEW' | 'PAYMENT'
-
-export interface InboxNotification {
-  id: string
-  type: NotificationType
-  title: string
-  body: string
-  entityId: string | null
-  entityType: NotificationEntityType | null
-  read: boolean
-  createdAt: string
-}
-
-export interface UnreadCount {
-  count: number
-}
-
-// ─── ApiResponse<T> ──────────────────────────────────────────────────────────
-// Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
-// We keep this as a generic wrapper for API client typing.
+export type NotificationType     = NonNullable<InboxNotification['type']>
+export type NotificationEntityType = NonNullable<InboxNotification['entityType']>
 
 // ─── Favorites (Batch 8) ─────────────────────────────────────────────────────
 
-export interface FavoriteMasterCard {
-  master: MasterProfileSummary
-  lastBookedServiceTitle: string | null
-  lastBookedServiceId: string | null
-  lastBookedAt: string | null
-  completedBookingsCount: number
-  canBookAgain: boolean
-  favoritedAt: string
-}
-
-export interface ViewerContext {
-  isFavorite: boolean
-  lastBookedServiceTitle: string | null
-  lastBookedServiceId: string | null
-  lastBookedAt: string | null
-  completedBookingsCount: number
-  canBookAgain: boolean
-}
+export type FavoriteMasterCard   = components['schemas']['FavoriteMasterCardDto']
+export type ViewerContext        = components['schemas']['ViewerContextDto']
 
 // ─── Tips (Batch 6) ─────────────────────────────────────────────────────────
 
-export interface TipResult {
-  paymentId: string
-  confirmationUrl: string | null
-  status: string
-  amountRubles: number
-}
+export type TipResult            = components['schemas']['TipResultDto']
 
 // ─── Reschedule (Batch 9) ───────────────────────────────────────────────────
 
-export type ReschedulePaymentAction = 'NONE' | 'REFUNDED_AND_RECHARGED' | 'RETAINED_AND_RECHARGED'
-
-export interface RescheduleResult {
-  newBooking: Booking
-  paymentAction: ReschedulePaymentAction
-  depositMessage: string
-  refundExpected: boolean
-  requiresNewDeposit: boolean
-}
-
-export interface RescheduleInfo {
-  canRescheduleFree: boolean
-  freeUntil: string | null
-  message: string
-  reasonBlocked: string | null
-  reasonBlockedMessage: string | null
-}
+export type RescheduleResult     = components['schemas']['RescheduleResultDto']
+export type RescheduleInfo       = components['schemas']['RescheduleInfoDto']
+export type ReschedulePaymentAction = NonNullable<RescheduleResult['paymentAction']>
 
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).

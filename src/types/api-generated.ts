@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/favorites/{masterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addFavorite"];
+        delete: operations["removeFavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/events": {
         parameters: {
             query?: never;
@@ -516,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/bookings/{bookingId}/tip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tipMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/bookings/{bookingId}/review": {
         parameters: {
             query?: never;
@@ -526,6 +558,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["createReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/bookings/{bookingId}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rescheduleBooking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -900,6 +948,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/{masterId}/viewer-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getViewerContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/stats": {
         parameters: {
             query?: never;
@@ -956,6 +1020,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFavorites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/favorites/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFavoriteIds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/favorites/enriched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFavoritesEnriched"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1691,6 +1803,20 @@ export interface components {
             error?: string;
             errorCode?: string;
         };
+        BookingClientDto: {
+            name?: string;
+            /** Format: int32 */
+            completedBookings: number;
+            /** Format: int32 */
+            noShowCount: number;
+            /** Format: int32 */
+            recentNoShowCount: number;
+            /** Format: int32 */
+            lateCancellationCount: number;
+            riskLevel: string;
+            signals: string[];
+            actionHint?: string;
+        };
         BookingDto: {
             /** Format: uuid */
             id: string;
@@ -1724,26 +1850,13 @@ export interface components {
             canReview: boolean;
             canCancel: boolean;
             canBookAgain: boolean;
-            hasTip?: boolean;
-            canTip?: boolean;
+            hasTip: boolean;
+            canTip: boolean;
             /** Format: date-time */
             tipWindowEndsAt?: string;
+            canReschedule: boolean;
+            reschedule: components["schemas"]["RescheduleInfoDto"];
             client?: components["schemas"]["BookingClientDto"];
-        };
-        BookingClientDto: {
-            name?: string;
-            /** Format: int32 */
-            completedBookings: number;
-            /** Format: int32 */
-            noShowCount: number;
-            /** Format: int32 */
-            recentNoShowCount: number;
-            /** Format: int32 */
-            lateCancellationCount: number;
-            /** @enum {string} */
-            riskLevel: "NONE" | "LOW" | "MEDIUM" | "HIGH";
-            signals: string[];
-            actionHint?: string;
         };
         BookingMasterDto: {
             /** Format: uuid */
@@ -1768,10 +1881,58 @@ export interface components {
             freeUntil?: string;
             message: string;
         };
+        RescheduleInfoDto: {
+            canRescheduleFree: boolean;
+            /** Format: date-time */
+            freeUntil?: string;
+            message: string;
+            /** @enum {string} */
+            reasonBlocked?: "BOOKING_NOT_ACTIVE" | "PAST_START_TIME" | "MASTER_INACTIVE" | "SERVICE_INACTIVE" | "TOO_SOON";
+            reasonBlockedMessage?: string;
+        };
+        CreateTipDto: {
+            /** Format: int32 */
+            amountRubles?: number;
+        };
+        ApiResponseTipResultDto: {
+            success: boolean;
+            data?: components["schemas"]["TipResultDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        TipResultDto: {
+            /** Format: uuid */
+            paymentId: string;
+            confirmationUrl?: string;
+            /** @enum {string} */
+            status: "CREATING" | "PENDING" | "AUTHORIZED" | "CAPTURED" | "REFUNDED" | "FAILED" | "CANCELED";
+            /** Format: int32 */
+            amountRubles: number;
+        };
         CreateReviewDto: {
             /** Format: int32 */
             rating: number;
             text?: string;
+        };
+        RescheduleBookingDto: {
+            /** Format: date-time */
+            startsAt: string;
+        };
+        ApiResponseRescheduleResultDto: {
+            success: boolean;
+            data?: components["schemas"]["RescheduleResultDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        RescheduleResultDto: {
+            newBooking: components["schemas"]["BookingDto"];
+            /** @enum {string} */
+            paymentAction: "NONE" | "REFUNDED_AND_RECHARGED" | "RETAINED_AND_RECHARGED";
+            depositMessage: string;
+            refundExpected: boolean;
+            requiresNewDeposit: boolean;
         };
         CancelBookingDto: {
             reason?: string;
@@ -1924,13 +2085,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "AUTO_NO_SHOW" | "REMINDER_24H" | "REMINDER_1H" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED";
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "REMINDER_24H" | "REMINDER_1H" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "TIP_RECEIVED";
             title: string;
             body: string;
             /** Format: uuid */
             entityId?: string;
             /** @enum {string} */
-            entityType?: "BOOKING" | "TICKET" | "REVIEW";
+            entityType?: "BOOKING" | "TICKET" | "REVIEW" | "PAYMENT";
             read: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -1945,6 +2106,24 @@ export interface components {
         UnreadCountDto: {
             /** Format: int64 */
             count: number;
+        };
+        ApiResponseViewerContextDto: {
+            success: boolean;
+            data?: components["schemas"]["ViewerContextDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ViewerContextDto: {
+            isFavorite: boolean;
+            lastBookedServiceTitle?: string;
+            /** Format: uuid */
+            lastBookedServiceId?: string;
+            /** Format: date-time */
+            lastBookedAt?: string;
+            /** Format: int32 */
+            completedBookingsCount: number;
+            canBookAgain: boolean;
         };
         ApiResponseMasterStatsDto: {
             success: boolean;
@@ -2009,6 +2188,33 @@ export interface components {
             payout: number;
             /** Format: int32 */
             bookingsCount: number;
+        };
+        ApiResponseSetUUID: {
+            success: boolean;
+            data?: string[];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseListFavoriteMasterCardDto: {
+            success: boolean;
+            data?: components["schemas"]["FavoriteMasterCardDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        FavoriteMasterCardDto: {
+            master: components["schemas"]["MasterProfileSummaryDto"];
+            lastBookedServiceTitle?: string;
+            /** Format: uuid */
+            lastBookedServiceId?: string;
+            /** Format: date-time */
+            lastBookedAt?: string;
+            /** Format: int32 */
+            completedBookingsCount: number;
+            canBookAgain: boolean;
+            /** Format: date-time */
+            favoritedAt: string;
         };
         ApiResponseStatsDto: {
             success: boolean;
@@ -3233,6 +3439,50 @@ export interface operations {
             };
         };
     };
+    addFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    removeFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
     trackAuthenticated: {
         parameters: {
             query?: never;
@@ -3301,6 +3551,32 @@ export interface operations {
             };
         };
     };
+    tipMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTipDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTipResultDto"];
+                };
+            };
+        };
+    };
     createReview: {
         parameters: {
             query?: never;
@@ -3323,6 +3599,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseReviewDto"];
+                };
+            };
+        };
+    };
+    rescheduleBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleBookingDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRescheduleResultDto"];
                 };
             };
         };
@@ -3872,6 +4174,28 @@ export interface operations {
             };
         };
     };
+    getViewerContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseViewerContextDto"];
+                };
+            };
+        };
+    };
     getMyStats: {
         parameters: {
             query?: never;
@@ -3956,6 +4280,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseEarningsDto"];
+                };
+            };
+        };
+    };
+    getFavorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMasterProfileSummaryDto"];
+                };
+            };
+        };
+    };
+    getFavoriteIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSetUUID"];
+                };
+            };
+        };
+    };
+    getFavoritesEnriched: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFavoriteMasterCardDto"];
                 };
             };
         };

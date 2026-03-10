@@ -93,6 +93,8 @@ const baseBooking: Booking = {
   hasTip: false,
   canTip: false,
   tipWindowEndsAt: undefined,
+  canReschedule: false,
+  reschedule: { canRescheduleFree: false, message: '' },
 }
 
 describe('BookingDetailSheet', () => {
@@ -372,7 +374,7 @@ describe('BookingDetailSheet', () => {
     const booking: Booking = {
       ...baseBooking,
       canReschedule: true,
-      reschedule: { canRescheduleFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатный перенос', reasonBlocked: null, reasonBlockedMessage: null },
+      reschedule: { canRescheduleFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатный перенос', reasonBlocked: undefined, reasonBlockedMessage: undefined },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
@@ -386,7 +388,7 @@ describe('BookingDetailSheet', () => {
     const booking: Booking = {
       ...baseBooking,
       canReschedule: false,
-      reschedule: { canRescheduleFree: false, freeUntil: null, message: '', reasonBlocked: 'BOOKING_NOT_ACTIVE', reasonBlockedMessage: null },
+      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'BOOKING_NOT_ACTIVE', reasonBlockedMessage: undefined },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
@@ -400,7 +402,7 @@ describe('BookingDetailSheet', () => {
       ...baseBooking,
       status: 'CONFIRMED',
       canReschedule: false,
-      reschedule: { canRescheduleFree: false, freeUntil: null, message: '', reasonBlocked: 'TOO_SOON', reasonBlockedMessage: 'Перенос недоступен менее чем за 30 минут до записи' },
+      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'TOO_SOON', reasonBlockedMessage: 'Перенос недоступен менее чем за 30 минут до записи' },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,

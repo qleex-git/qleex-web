@@ -77,8 +77,8 @@ const baseBooking: Booking = {
     canRescheduleFree: true,
     freeUntil: '2099-06-01T10:00:00Z',
     message: 'Бесплатный перенос до 01.06 10:00',
-    reasonBlocked: null,
-    reasonBlockedMessage: null,
+    reasonBlocked: undefined,
+    reasonBlockedMessage: undefined,
   },
 }
 
@@ -150,10 +150,10 @@ describe('RescheduleSheet', () => {
       ...baseBooking,
       reschedule: {
         canRescheduleFree: false,
-        freeUntil: null,
+        freeUntil: undefined,
         message: 'Поздний перенос: депозит за текущую запись не возвращается',
-        reasonBlocked: null,
-        reasonBlockedMessage: null,
+        reasonBlocked: undefined,
+        reasonBlockedMessage: undefined,
       },
     }
     render(

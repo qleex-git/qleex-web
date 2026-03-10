@@ -30,7 +30,7 @@ describe('TicketsPage', () => {
   it('renders tickets list', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [{
       id: 't1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT',
-      bookingId: null, type: 'GENERAL', status: 'OPEN', category: 'OTHER',
+      bookingId: undefined, type: 'GENERAL', status: 'OPEN', category: 'OTHER',
       severity: 'STANDARD', source: 'DIRECT', subject: 'Test',
       replyCount: 1, lastReplyAt: '2025-06-01T10:00:00Z', lastReplyPreview: 'Hello',
       lastReplyByRole: 'CLIENT', waitingFor: 'SUPPORT', hasUnreadStaffReply: false,

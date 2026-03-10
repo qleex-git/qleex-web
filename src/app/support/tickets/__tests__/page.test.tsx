@@ -25,7 +25,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 const ticket = {
   id: 't1', authorId: 'u1', authorName: 'Client', authorRole: 'CLIENT',
-  bookingId: null, type: 'GENERAL' as const, status: 'OPEN' as const, category: 'OTHER' as const,
+  bookingId: undefined, type: 'GENERAL' as const, status: 'OPEN' as const, category: 'OTHER' as const,
   severity: 'STANDARD' as const, source: 'DIRECT' as const, subject: 'Help needed',
   replyCount: 1, lastReplyAt: '2025-06-01T10:00:00Z', lastReplyPreview: 'Hello',
   lastReplyByRole: 'CLIENT', waitingFor: 'SUPPORT' as const, hasUnreadStaffReply: false,
