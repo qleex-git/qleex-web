@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/shared/StarRating'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { useMotion } from '@/components/shared/MotionProvider'
+import { cardEnter } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { Shield, ShieldCheck, Star } from 'lucide-react'
@@ -42,9 +44,11 @@ function pluralize(n: number, one: string, few: string, many: string) {
   return many
 }
 
-export function FavoriteMasterCard({ card }: { card: FavoriteMasterCardType }) {
+export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardType; index?: number }) {
   const router = useRouter()
   const { master } = card
+  const { motionOK } = useMotion()
+  const motion = cardEnter({ index, motionOK })
 
   function handleRebook() {
     track('favorite_card_rebook_clicked', { masterId: master.id })
@@ -62,7 +66,8 @@ export function FavoriteMasterCard({ card }: { card: FavoriteMasterCardType }) {
       tabIndex={0}
       onClick={handleCardClick}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick() } }}
-      className="flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer relative"
+      className={cn('flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer relative', motion.className)}
+      style={motion.style}
     >
       <div className="absolute top-3 right-3 z-10">
         <FavoriteButton masterId={master.id} size="sm" source="favorites_page" />

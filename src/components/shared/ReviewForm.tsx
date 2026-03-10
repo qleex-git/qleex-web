@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/shared/StarRating'
 import { reviewsApi } from '@/lib/api'
+import { hapticSuccess } from '@/lib/haptics'
 
 export function ReviewForm({
   bookingId,
@@ -23,6 +24,7 @@ export function ReviewForm({
       reviewsApi.create(bookingId, { rating, text: text.trim() || undefined }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
+      hapticSuccess()
       toast.success('Отзыв отправлен')
       onSuccess(rating)
     },

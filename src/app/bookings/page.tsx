@@ -70,7 +70,7 @@ export default function BookingsPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="upcoming" className="space-y-3 pb-4">
+        <TabsContent value="upcoming" className="space-y-3 pb-4 motion-safe:data-[state=active]:animate-in motion-safe:data-[state=active]:fade-in motion-safe:data-[state=active]:duration-150">
           {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
           {!isLoading && upcoming.length === 0 && (
             <div data-testid="bookings-upcoming-empty" className="text-center py-12 text-muted-foreground">
@@ -94,7 +94,7 @@ export default function BookingsPage() {
           ))}
         </TabsContent>
 
-        <TabsContent value="history" className="space-y-3 pb-4">
+        <TabsContent value="history" className="space-y-3 pb-4 motion-safe:data-[state=active]:animate-in motion-safe:data-[state=active]:fade-in motion-safe:data-[state=active]:duration-150">
           {isLoading && Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
           {!isLoading && history.length === 0 && (
             <div data-testid="bookings-history-empty" className="text-center py-12 text-muted-foreground">
