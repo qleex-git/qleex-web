@@ -9,6 +9,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
+import { OfflineBanner } from '@/components/shared/OfflineBanner'
 import { getHostContext } from '@/lib/urls'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
@@ -76,6 +77,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </>
       )}
       <body className={`${inter.className} antialiased bg-background text-foreground`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
+        >
+          Перейти к содержимому
+        </a>
         <Providers hostContext={hostContext}>
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
@@ -85,7 +92,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
             <InstallPromptBanner />
             <UpdateBanner />
-            <main className="flex-1">{children}</main>
+            <OfflineBanner />
+            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
             {showClientChrome && (
               <DevChromeGate>
                 <BottomNav />

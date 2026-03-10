@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
+import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +23,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function MasterBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
-  const { data: bookings, isLoading } = useBookings()
+  const { data: bookings, isLoading, refetch } = useBookings()
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()
@@ -32,6 +33,7 @@ export default function MasterBookingsPage() {
   ).sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
 
   return (
+    <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="master_bookings">
     <div className="space-y-4">
       <h1 data-testid="master-bookings-heading" className="text-2xl font-bold">Записи</h1>
 
@@ -136,6 +138,7 @@ export default function MasterBookingsPage() {
         role="MASTER"
       />
     </div>
+    </PullToRefreshWrapper>
   )
 }
 

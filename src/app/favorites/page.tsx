@@ -10,6 +10,7 @@ import { FavoriteMasterCard } from '@/components/shared/FavoriteMasterCard'
 import { Button } from '@/components/ui/button'
 import { Heart, Search } from 'lucide-react'
 import { track } from '@/lib/analytics'
+import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { cn } from '@/lib/utils'
 import type { FavoriteMasterCard as FavoriteMasterCardType, MasterProfileSummary } from '@/types/api'
 
@@ -28,7 +29,7 @@ function sortCards(cards: FavoriteMasterCardType[], sortBy: SortBy): FavoriteMas
 
 export default function FavoritesPage() {
   const isReady = useRequireAuth()
-  const { data: favorites, isLoading } = useFavoritesListEnriched()
+  const { data: favorites, isLoading, refetch } = useFavoritesListEnriched()
   const { data: bookings } = useBookings(isReady)
   const [sortBy, setSortBy] = useState<SortBy>('added')
   const trackedRef = useRef(false)
@@ -73,6 +74,7 @@ export default function FavoritesPage() {
   if (!isReady) return null
 
   return (
+    <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="favorites">
     <div className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="text-xl font-bold mb-4">Избранное</h1>
 
@@ -145,12 +147,13 @@ export default function FavoritesPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {sorted.map((card) => (
-              <FavoriteMasterCard key={card.master.id} card={card} />
+            {sorted.map((card, i) => (
+              <FavoriteMasterCard key={card.master.id} card={card} index={i} />
             ))}
           </div>
         </>
       )}
     </div>
+    </PullToRefreshWrapper>
   )
 }

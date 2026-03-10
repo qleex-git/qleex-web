@@ -119,6 +119,15 @@ api.interceptors.response.use(
         url: error.config?.url,
         method: error.config?.method,
       })
+    } else if (
+      error.code === 'ERR_NETWORK' &&
+      error.code !== 'ERR_CANCELED' &&
+      !axios.isCancel(error)
+    ) {
+      track('network_error', {
+        url: error.config?.url,
+        method: error.config?.method,
+      })
     }
     return Promise.reject(error)
   }

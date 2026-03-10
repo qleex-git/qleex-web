@@ -29,7 +29,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">
       {!isTMA && <MasterSidebar />}
-      <main className="flex-1 overflow-y-auto">
+      <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
         <div className="mx-auto max-w-3xl px-4 py-4 pb-[calc(var(--bottom-nav-h)+var(--sai-bottom)+1rem)] md:px-6 md:py-6 md:pb-6">
           {children}
         </div>
