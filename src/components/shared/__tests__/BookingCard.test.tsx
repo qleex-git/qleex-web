@@ -291,10 +291,10 @@ describe('BookingCard', () => {
     expect(screen.getByText('Клиент на месте')).toBeInTheDocument()
   })
 
-  it('shows AUTHORIZED payment badge as "Заблокировано"', () => {
+  it('shows AUTHORIZED payment badge as "Средства зарезервированы"', () => {
     const booking: Booking = { ...baseBooking, status: 'CONFIRMED', paymentStatus: 'AUTHORIZED' }
     render(<BookingCard booking={booking} />, { wrapper })
-    expect(screen.getByText('Заблокировано')).toBeInTheDocument()
+    expect(screen.getByText('Средства зарезервированы')).toBeInTheDocument()
   })
 
   it('shows warning icon colored by risk level', () => {

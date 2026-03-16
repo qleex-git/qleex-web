@@ -56,7 +56,7 @@ export const BOOKING_STATUS_META: Record<BookingStatus, BookingStatusMeta> = {
 export const PAYMENT_STATUS_META: Partial<Record<PaymentStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }>> = {
   CREATING:   { label: 'Создаётся...', variant: 'secondary' },
   PENDING:    { label: 'Ожидает оплаты', variant: 'secondary' },
-  AUTHORIZED: { label: 'Заблокировано', variant: 'secondary' },
+  AUTHORIZED: { label: 'Средства зарезервированы', variant: 'secondary' },
   CAPTURED:   { label: 'Оплачено', variant: 'default' },
   REFUNDED:   { label: 'Возврат', variant: 'outline' },
   FAILED:     { label: 'Ошибка оплаты', variant: 'destructive' },
