@@ -2224,7 +2224,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "REMINDER_24H" | "REMINDER_1H" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "TIP_RECEIVED";
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "BOOKING_CLIENT_ARRIVED" | "AUTO_NO_SHOW" | "REMINDER_24H" | "REMINDER_1H" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "TIP_RECEIVED";
             title: string;
             body: string;
             /** Format: uuid */

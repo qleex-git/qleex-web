@@ -76,6 +76,16 @@ describe('PaymentReturnPage', () => {
     expect(screen.getByText('Мои записи')).toBeInTheDocument()
   })
 
+  it('shows success when paymentStatus is AUTHORIZED (two-stage hold)', async () => {
+    sessionStorage.setItem(PENDING_KEY, validEntry())
+    mockGetById.mockResolvedValue({ data: { data: { id: 'b1', paymentStatus: 'AUTHORIZED', depositConfirmationUrl: null } } })
+    render(<PaymentReturnPage />, { wrapper })
+
+    await waitFor(() => {
+      expect(screen.getByText('Оплата прошла!')).toBeInTheDocument()
+    })
+  })
+
   it('shows error when paymentStatus is FAILED', async () => {
     sessionStorage.setItem(PENDING_KEY, validEntry())
     mockGetById.mockResolvedValue({ data: { data: { id: 'b1', paymentStatus: 'FAILED', depositConfirmationUrl: null } } })

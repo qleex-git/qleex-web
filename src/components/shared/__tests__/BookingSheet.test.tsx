@@ -27,6 +27,13 @@ vi.mock('@/hooks/useBookings', () => ({
   }),
 }))
 
+let mockCanSelectPaymentMode = false
+vi.mock('@/lib/features', () => ({
+  isFullCardEnabled: () => false,
+  canSelectPaymentMode: () => mockCanSelectPaymentMode,
+  getDefaultPaymentMode: () => 'DEPOSIT_PLUS_CASH' as const,
+}))
+
 vi.mock('@/hooks/usePayment', () => ({
   usePayment: () => ({
     state: mockPayState,
@@ -87,6 +94,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
   vi.clearAllMocks()
   mockPayState = 'idle'
+  mockCanSelectPaymentMode = false
   // Must set isAuthenticated explicitly because the getter doesn't survive Object.assign in zustand set()
   useAuthStore.setState({ accessToken: 'token', user: null, refreshToken: 'rt', isAuthenticated: true } as never)
 })
@@ -312,5 +320,112 @@ describe('BookingSheet', () => {
 
     const btn = screen.getByText('Перенаправляем...')
     expect(btn.closest('button')).toBeDisabled()
+  })
+
+  // --- Payment breakdown ---
+
+  it('shows deposit+cash breakdown on confirm step (flag off)', async () => {
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    const breakdown = screen.getByTestId('payment-breakdown')
+    expect(breakdown).toHaveTextContent('300') // 20% of 1500
+    expect(breakdown).toHaveTextContent('предоплата')
+    expect(breakdown).toHaveTextContent('1200') // 80% of 1500
+  })
+
+  it('hides payment mode selector when flag is off', async () => {
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    expect(screen.queryByTestId('payment-mode-selector')).not.toBeInTheDocument()
+  })
+
+  it('shows payment mode selector when flag is on', async () => {
+    mockCanSelectPaymentMode = true
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    expect(screen.getByTestId('payment-mode-selector')).toBeInTheDocument()
+  })
+
+  it('does not send paymentMode in payload when flag is off', async () => {
+    mockMutateAsync.mockResolvedValue({ data: { success: true } })
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await user.click(screen.getByText('Подтвердить запись'))
+
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.not.objectContaining({ paymentMode: expect.anything() })
+    )
+  })
+
+  it('sends paymentMode in payload when flag is on', async () => {
+    mockCanSelectPaymentMode = true
+    mockMutateAsync.mockResolvedValue({ data: { success: true } })
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await user.click(screen.getByText('Подтвердить запись'))
+
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentMode: 'DEPOSIT_PLUS_CASH' })
+    )
+  })
+
+  it('sends FULL_CARD when selected in mode selector', async () => {
+    mockCanSelectPaymentMode = true
+    mockMutateAsync.mockResolvedValue({ data: { success: true } })
+    const user = userEvent.setup()
+    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+
+    await user.click(screen.getByText('Маникюр'))
+    await user.click(screen.getByText('Выбрать время'))
+    const timeButtons = screen.getAllByRole('button').filter(b =>
+      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
+    )
+    if (timeButtons.length > 0) await user.click(timeButtons[0])
+
+    // Switch to FULL_CARD
+    await user.click(screen.getByTestId('payment-mode-full-card'))
+    await user.click(screen.getByText('Подтвердить запись'))
+
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentMode: 'FULL_CARD' })
+    )
   })
 })

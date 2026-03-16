@@ -43,7 +43,7 @@ export default function PaymentReturnPage() {
     retry: false, // stop immediately on 404/403 — avoids hammering API on error
     refetchInterval: (query) => {
       const status = query.state.data?.data?.data?.paymentStatus
-      if (['CAPTURED', 'FAILED', 'CANCELED'].includes(status ?? '')) return false
+      if (['CAPTURED', 'AUTHORIZED', 'FAILED', 'CANCELED'].includes(status ?? '')) return false
       const elapsed = Date.now() - pollingStartRef.current
       const base = elapsed < FAST_THRESHOLD_MS ? FAST_INTERVAL_MS : SLOW_INTERVAL_MS
       return base + Math.random() * 500 // jitter ±500ms to avoid thundering herd
@@ -54,7 +54,7 @@ export default function PaymentReturnPage() {
 
   useEffect(() => {
     if (!paymentStatus) return
-    if (['CAPTURED', 'FAILED', 'CANCELED'].includes(paymentStatus)) {
+    if (['CAPTURED', 'AUTHORIZED', 'FAILED', 'CANCELED'].includes(paymentStatus)) {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
       handlePollingResult(paymentStatus)
     }

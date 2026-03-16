@@ -78,7 +78,7 @@ export function usePayment() {
   }, [])
 
   const handlePollingResult = useCallback((status: string | null | undefined) => {
-    if (status === 'CAPTURED') setState('success')
+    if (status === 'CAPTURED' || status === 'AUTHORIZED') setState('success')
     else if (status === 'FAILED' || status === 'CANCELED') setState('failed')
   }, [])
 

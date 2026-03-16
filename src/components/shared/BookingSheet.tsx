@@ -22,7 +22,11 @@ import { usePayment } from '@/hooks/usePayment'
 import { useCards } from '@/hooks/useCards'
 import { CardSelector } from '@/components/shared/CardSelector'
 import { getDeviceId } from '@/lib/device-id'
+import { canSelectPaymentMode, getDefaultPaymentMode } from '@/lib/features'
+import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
+import { PaymentModeSelector } from '@/features/bookings/PaymentModeSelector'
 import { useAuthStore } from '@/stores/auth'
+import type { PaymentMode } from '@/types/api'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
@@ -62,6 +66,8 @@ export function BookingSheet({
   const [showCloseAlert, setShowCloseAlert] = useState(false)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [saveNewCard, setSaveNewCard] = useState(false)
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
+  const showModeSelector = canSelectPaymentMode()
   const contentRef = useRef<HTMLDivElement>(null)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
@@ -106,6 +112,7 @@ export function BookingSheet({
     setSlot(null)
     setSelectedCardId(null)
     setSaveNewCard(false)
+    setPaymentMode(getDefaultPaymentMode())
     setPrefillApplied(false)
   }
 
@@ -134,12 +141,13 @@ export function BookingSheet({
     if (!service || !slot) return
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
-      // paymentMode intentionally omitted — backend defaults to DEPOSIT_PLUS_CASH
-      // Will be added when payment mode selector is implemented (Batch 5.1)
+      // paymentMode sent only when selector is visible (feature-flagged)
+      // Otherwise backend defaults to DEPOSIT_PLUS_CASH
       const result = await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
+        ...(showModeSelector ? { paymentMode } : {}),
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
         ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
       })
@@ -368,9 +376,17 @@ export function BookingSheet({
                 </label>
               )}
 
+              {service.price > 0 && showModeSelector && (
+                <PaymentModeSelector
+                  value={paymentMode}
+                  onChange={setPaymentMode}
+                  servicePrice={service.price}
+                />
+              )}
+
               {service.price > 0 && (
-                <p className="text-sm font-medium text-center">
-                  Оплата: {service.price} &#8381;
+                <p data-testid="payment-breakdown" className="text-sm font-medium text-center">
+                  {getPaymentBreakdownLabel(getPaymentBreakdown(service.price, showModeSelector ? paymentMode : null))}
                 </p>
               )}
 

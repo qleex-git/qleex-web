@@ -26,6 +26,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { BOOKING_STATUS_META, getMasterActions, ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
+import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
@@ -290,6 +291,13 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
                 {payState === 'redirecting' ? 'Перенаправляем...' : 'Оплатить'}
               </Button>
             )}
+
+          {/* Payment breakdown — temporary display from service.price until backend exposes snapshot amount */}
+          {booking.service && booking.service.price > 0 && isActive && (
+            <p data-testid="detail-payment-breakdown" className="text-xs text-muted-foreground text-center">
+              {getPaymentBreakdownLabel(getPaymentBreakdown(booking.service.price, booking.paymentMode))}
+            </p>
+          )}
 
           {/* Actions */}
           <div className="space-y-2 pt-1">

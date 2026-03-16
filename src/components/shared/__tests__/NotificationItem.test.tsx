@@ -48,6 +48,21 @@ describe('NotificationItem', () => {
     expect(onClick).toHaveBeenCalledWith(base)
   })
 
+  it('BOOKING_CLIENT_ARRIVED renders booking icon (CalendarDays)', () => {
+    const arrivedNotif: InboxNotification = {
+      ...base,
+      type: 'BOOKING_CLIENT_ARRIVED',
+      title: 'Клиент на месте',
+      body: 'Маникюр — 14:00',
+    }
+    const { container } = render(<NotificationItem notification={arrivedNotif} onClick={vi.fn()} />)
+    // Should render CalendarDays svg (same as other BOOKING_* types)
+    expect(container.querySelector('svg')).toBeInTheDocument()
+    // Should have primary icon background (BOOKING_* prefix match)
+    const iconWrapper = container.querySelector('[class*="bg-primary"]')
+    expect(iconWrapper).toBeInTheDocument()
+  })
+
   it('TIP_RECEIVED renders green icon background', () => {
     const tipNotif: InboxNotification = {
       ...base,

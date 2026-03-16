@@ -4064,6 +4064,7 @@ components:
           - BOOKING_COMPLETED
           - BOOKING_NO_SHOW
           - BOOKING_RESCHEDULED
+          - BOOKING_CLIENT_ARRIVED
           - AUTO_NO_SHOW
           - REMINDER_24H
           - REMINDER_1H

@@ -483,4 +483,61 @@ describe('BookingDetailSheet', () => {
       expect.objectContaining({ onSuccess: expect.any(Function) })
     )
   })
+
+  // --- Payment breakdown ---
+
+  it('shows payment breakdown for active DEPOSIT_PLUS_CASH booking', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      paymentMode: 'DEPOSIT_PLUS_CASH',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    const breakdown = screen.getByTestId('detail-payment-breakdown')
+    expect(breakdown).toHaveTextContent('400') // 20% of 2000
+    expect(breakdown).toHaveTextContent('предоплата')
+    expect(breakdown).toHaveTextContent('1600')
+  })
+
+  it('shows FULL_CARD breakdown for active booking', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      paymentMode: 'FULL_CARD',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    const breakdown = screen.getByTestId('detail-payment-breakdown')
+    expect(breakdown).toHaveTextContent('2000')
+    expect(breakdown).toHaveTextContent('после визита')
+  })
+
+  it('hides payment breakdown for COMPLETED booking', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'COMPLETED',
+      canCancel: false,
+      paymentMode: 'DEPOSIT_PLUS_CASH',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-payment-breakdown')).not.toBeInTheDocument()
+  })
+
+  it('shows default deposit breakdown when paymentMode is undefined', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    const breakdown = screen.getByTestId('detail-payment-breakdown')
+    expect(breakdown).toHaveTextContent('400')
+    expect(breakdown).toHaveTextContent('предоплата')
+  })
 })

@@ -241,6 +241,12 @@ describe('usePayment', () => {
       expect(result.current.state).toBe('success')
     })
 
+    it('sets state=success on AUTHORIZED (two-stage hold)', () => {
+      const { result } = renderHook(() => usePayment())
+      act(() => { result.current.handlePollingResult('AUTHORIZED') })
+      expect(result.current.state).toBe('success')
+    })
+
     it('sets state=failed on FAILED', () => {
       const { result } = renderHook(() => usePayment())
       act(() => { result.current.handlePollingResult('FAILED') })

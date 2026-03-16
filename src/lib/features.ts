@@ -1,3 +1,15 @@
+import type { PaymentMode } from '@/types/api'
+
 export function isFullCardEnabled(): boolean {
   return false // будет true когда backend flag включён
+}
+
+/** Whether payment mode selector should be shown to the user */
+export function canSelectPaymentMode(): boolean {
+  return isFullCardEnabled()
+}
+
+/** Default payment mode when selector is not shown or on initial render */
+export function getDefaultPaymentMode(): PaymentMode {
+  return 'DEPOSIT_PLUS_CASH'
 }
