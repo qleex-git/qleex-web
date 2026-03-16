@@ -1826,7 +1826,7 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             /** @enum {string} */
-            status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
+            status: "PENDING" | "CONFIRMED" | "CLIENT_ARRIVED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
         };
         TicketDetailDto: {
             ticket: components["schemas"]["SupportTicketDto"];
@@ -1923,6 +1923,8 @@ export interface components {
             savedPaymentMethodId?: string;
             savePaymentMethod?: boolean;
             deviceId?: string;
+            /** @enum {string} */
+            paymentMode?: "FULL_CARD" | "DEPOSIT_PLUS_CASH";
         };
         ApiResponseBookingDto: {
             success: boolean;
@@ -1961,7 +1963,9 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             /** @enum {string} */
-            status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
+            status: "PENDING" | "CONFIRMED" | "CLIENT_ARRIVED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
+            /** @enum {string} */
+            paymentMode?: "FULL_CARD" | "DEPOSIT_PLUS_CASH";
             /** @enum {string} */
             cancelledBy?: "CLIENT" | "MASTER" | "SYSTEM";
             cancelReason?: string;

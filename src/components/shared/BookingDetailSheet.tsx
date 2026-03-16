@@ -24,7 +24,8 @@ const RescheduleSheet = dynamic(
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
+import { BOOKING_STATUS_META, getMasterActions, ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
@@ -38,29 +39,6 @@ const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; classNa
   top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
 }
 
-const STATUS_EXPLAIN: Record<string, string> = {
-  PENDING: 'Ожидает подтверждения мастером',
-  CONFIRMED: 'Всё готово, ждём вас!',
-  COMPLETED: 'Визит завершён',
-  CANCELLED: 'Запись отменена',
-  NO_SHOW: 'Неявка',
-}
-
-const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  PENDING: 'secondary',
-  CONFIRMED: 'default',
-  COMPLETED: 'outline',
-  CANCELLED: 'destructive',
-  NO_SHOW: 'destructive',
-}
-
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Ожидает подтверждения',
-  CONFIRMED: 'Подтверждена',
-  COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена',
-  NO_SHOW: 'Клиент не пришёл',
-}
 
 function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -96,6 +74,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()
+  const arrive = useArriveBooking()
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
   const [tipOpen, setTipOpen] = useState(false)
@@ -112,7 +91,15 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
     minute: '2-digit',
   })
 
-  const isActive = booking.status === 'PENDING' || booking.status === 'CONFIRMED'
+  const isActive = ACTIVE_STATUSES.includes(booking.status)
+  const actions = getMasterActions(booking.status)
+  const isMutating = arrive.isPending || confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending
+
+  function handleArrive() {
+    arrive.mutate(booking!.id, {
+      onSuccess: () => onOpenChange(false),
+    })
+  }
 
   function handleCancel() {
     cancel.mutate({ id: booking!.id }, {
@@ -268,11 +255,11 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
 
           {/* Status section */}
           <div data-testid="detail-status-section" className="space-y-1">
-            <Badge variant={STATUS_VARIANTS[booking.status]} className="text-xs">
-              {STATUS_LABELS[booking.status]}
+            <Badge variant={BOOKING_STATUS_META[booking.status].variant} className="text-xs">
+              {BOOKING_STATUS_META[booking.status].label}
             </Badge>
             <p data-testid="detail-status-explain" className="text-sm text-muted-foreground">
-              {STATUS_EXPLAIN[booking.status]}
+              {BOOKING_STATUS_META[booking.status].explain}
             </p>
           </div>
 
@@ -390,12 +377,12 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
             )}
 
             {/* MASTER actions */}
-            {role === 'MASTER' && booking.status === 'PENDING' && (
+            {role === 'MASTER' && actions.includes('confirm') && (
               <Button
                 data-testid="detail-confirm-btn"
                 className="w-full rounded-xl"
                 onClick={handleConfirm}
-                disabled={confirm.isPending}
+                disabled={isMutating}
               >
                 {confirm.isPending
                   ? <><Loader2 className="size-4 animate-spin mr-1.5" />Подтверждаем...</>
@@ -403,44 +390,58 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </Button>
             )}
 
-            {role === 'MASTER' && booking.status === 'PENDING' && (
+            {role === 'MASTER' && actions.includes('arrive') && (
+              <Button
+                data-testid="detail-arrive-btn"
+                className="w-full rounded-xl"
+                onClick={handleArrive}
+                disabled={isMutating}
+              >
+                {arrive.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отмечаем...</>
+                  : 'Клиент пришёл'}
+              </Button>
+            )}
+
+            {role === 'MASTER' && actions.includes('complete') && (
+              <Button
+                data-testid="detail-complete-btn"
+                className="w-full rounded-xl"
+                onClick={handleComplete}
+                disabled={isMutating}
+              >
+                {complete.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Завершаем...</>
+                  : 'Завершить визит'}
+              </Button>
+            )}
+
+            {role === 'MASTER' && actions.includes('noShow') && (
+              <Button
+                data-testid="detail-noshow-btn"
+                variant="outline"
+                className="w-full rounded-xl"
+                onClick={handleNoShow}
+                disabled={isMutating}
+              >
+                {noShow.isPending
+                  ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отмечаем...</>
+                  : 'Не пришёл'}
+              </Button>
+            )}
+
+            {role === 'MASTER' && actions.includes('cancel') && (
               <Button
                 data-testid="detail-master-cancel-btn"
                 variant="outline"
                 className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
                 onClick={handleCancel}
-                disabled={cancel.isPending}
+                disabled={isMutating}
               >
                 {cancel.isPending
                   ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отменяем...</>
                   : 'Отменить запись'}
               </Button>
-            )}
-
-            {role === 'MASTER' && booking.status === 'CONFIRMED' && (
-              <>
-                <Button
-                  data-testid="detail-complete-btn"
-                  className="w-full rounded-xl"
-                  onClick={handleComplete}
-                  disabled={complete.isPending}
-                >
-                  {complete.isPending
-                    ? <><Loader2 className="size-4 animate-spin mr-1.5" />Завершаем...</>
-                    : 'Завершить визит'}
-                </Button>
-                <Button
-                  data-testid="detail-noshow-btn"
-                  variant="outline"
-                  className="w-full rounded-xl"
-                  onClick={handleNoShow}
-                  disabled={noShow.isPending}
-                >
-                  {noShow.isPending
-                    ? <><Loader2 className="size-4 animate-spin mr-1.5" />Отмечаем...</>
-                    : 'Отметить неявку'}
-                </Button>
-              </>
             )}
 
             <Button

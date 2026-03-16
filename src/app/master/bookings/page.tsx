@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
+import { BOOKING_STATUS_META } from '@/features/bookings/statusMeta'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,15 +11,12 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена', NO_SHOW: 'Неявка',
-}
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-700', CONFIRMED: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-blue-100 text-blue-700', CANCELLED: 'bg-red-100 text-red-700',
-  NO_SHOW: 'bg-gray-100 text-gray-700',
-}
+const STATUS_LABELS = Object.fromEntries(
+  Object.entries(BOOKING_STATUS_META).map(([k, v]) => [k, v.shortLabel])
+) as Record<string, string>
+const STATUS_COLORS = Object.fromEntries(
+  Object.entries(BOOKING_STATUS_META).map(([k, v]) => [k, v.colorClass])
+) as Record<string, string>
 
 export default function MasterBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
@@ -27,6 +25,7 @@ export default function MasterBookingsPage() {
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()
+  const arrive = useArriveBooking()
 
   const filtered = (bookings ?? []).filter((b) =>
     statusFilter === 'all' || b.status === statusFilter
@@ -57,11 +56,13 @@ export default function MasterBookingsPage() {
             booking={b}
             onTap={() => setSelectedBooking(b)}
             onConfirm={() => confirm.mutate(b.id)}
+            onArrive={() => arrive.mutate(b.id)}
             onComplete={() => complete.mutate(b.id)}
             onNoShow={() => noShow.mutate(b.id)}
-            confirming={confirm.isPending}
-            completing={complete.isPending}
-            noShowing={noShow.isPending}
+            confirming={confirm.isPending && confirm.variables === b.id}
+            arriving={arrive.isPending && arrive.variables === b.id}
+            completing={complete.isPending && complete.variables === b.id}
+            noShowing={noShow.isPending && noShow.variables === b.id}
           />
         ))}
         {!isLoading && filtered.length === 0 && (
@@ -110,14 +111,20 @@ export default function MasterBookingsPage() {
                       {b.status === 'CONFIRMED' && (
                         <>
                           <Button size="sm" className="rounded-lg text-xs"
-                            onClick={() => complete.mutate(b.id)} disabled={complete.isPending}>
-                            Завершить
+                            onClick={() => arrive.mutate(b.id)} disabled={arrive.isPending && arrive.variables === b.id}>
+                            Пришёл
                           </Button>
                           <Button size="sm" variant="outline" className="rounded-lg text-xs"
-                            onClick={() => noShow.mutate(b.id)} disabled={noShow.isPending}>
+                            onClick={() => noShow.mutate(b.id)} disabled={noShow.isPending && noShow.variables === b.id}>
                             Неявка
                           </Button>
                         </>
+                      )}
+                      {b.status === 'CLIENT_ARRIVED' && (
+                        <Button size="sm" className="rounded-lg text-xs"
+                          onClick={() => complete.mutate(b.id)} disabled={complete.isPending && complete.variables === b.id}>
+                          Завершить
+                        </Button>
                       )}
                     </div>
                   </td>
@@ -146,18 +153,22 @@ function BookingMobileCard({
   booking,
   onTap,
   onConfirm,
+  onArrive,
   onComplete,
   onNoShow,
   confirming,
+  arriving,
   completing,
   noShowing,
 }: {
   booking: Booking
   onTap?: () => void
   onConfirm: () => void
+  onArrive: () => void
   onComplete: () => void
   onNoShow: () => void
   confirming: boolean
+  arriving: boolean
   completing: boolean
   noShowing: boolean
 }) {
@@ -186,7 +197,7 @@ function BookingMobileCard({
           {STATUS_LABELS[booking.status]}
         </Badge>
       </div>
-      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
+      {(booking.status === 'PENDING' || booking.status === 'CONFIRMED' || booking.status === 'CLIENT_ARRIVED') && (
         <div className="flex gap-2">
           {booking.status === 'PENDING' && (
             <Button data-testid="master-bookings-confirm-btn" className="flex-1 rounded-xl" onClick={onConfirm} disabled={confirming}>
@@ -195,13 +206,18 @@ function BookingMobileCard({
           )}
           {booking.status === 'CONFIRMED' && (
             <>
-              <Button className="flex-1 rounded-xl" onClick={onComplete} disabled={completing}>
-                Завершить
+              <Button className="flex-1 rounded-xl" onClick={onArrive} disabled={arriving}>
+                Пришёл
               </Button>
               <Button variant="outline" className="flex-1 rounded-xl" onClick={onNoShow} disabled={noShowing}>
                 Неявка
               </Button>
             </>
+          )}
+          {booking.status === 'CLIENT_ARRIVED' && (
+            <Button className="flex-1 rounded-xl" onClick={onComplete} disabled={completing}>
+              Завершить
+            </Button>
           )}
         </div>
       )}

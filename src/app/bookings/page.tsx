@@ -12,8 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import type { Booking } from '@/types/api'
+import { ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 
-const ACTIVE: Booking['status'][] = ['PENDING', 'CONFIRMED']
+const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 export default function BookingsPage() {

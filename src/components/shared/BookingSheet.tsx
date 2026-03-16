@@ -134,6 +134,8 @@ export function BookingSheet({
     if (!service || !slot) return
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
+      // paymentMode intentionally omitted — backend defaults to DEPOSIT_PLUS_CASH
+      // Will be added when payment mode selector is implemented (Batch 5.1)
       const result = await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,

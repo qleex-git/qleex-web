@@ -49,6 +49,7 @@ export type TelegramLoginIntentResponse = components['schemas']['TelegramLoginIn
 
 export type PaymentStatus = NonNullable<components['schemas']['BookingDto']['paymentStatus']>
 export type BookingStatus = components['schemas']['BookingDto']['status']
+export type PaymentMode = NonNullable<components['schemas']['BookingDto']['paymentMode']>
 
 // ─── Vanity URLs ────────────────────────────────────────────────────────────
 

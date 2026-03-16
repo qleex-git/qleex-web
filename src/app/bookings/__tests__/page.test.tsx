@@ -14,6 +14,7 @@ vi.mock('@/hooks/useBookings', () => ({
   useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
+  useArriveBooking: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 vi.mock('@/hooks/usePayment', () => ({
@@ -88,5 +89,28 @@ describe('BookingsPage', () => {
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
     render(<BookingsPage />, { wrapper })
     expect(screen.getByText('Мои записи')).toBeInTheDocument()
+  })
+
+  it('shows CLIENT_ARRIVED booking in upcoming tab', () => {
+    mockUseBookings.mockReturnValue({
+      data: [
+        {
+          id: 'b2',
+          masterId: 'm1',
+          masterName: 'Елена',
+          clientId: 'c1',
+          serviceId: 's1',
+          serviceTitle: 'Стрижка',
+          startsAt: '2099-03-15T10:00:00Z',
+          endsAt: '2099-03-15T11:00:00Z',
+          status: 'CLIENT_ARRIVED',
+          createdAt: '2024-01-01T00:00:00Z',
+        },
+      ],
+      isLoading: false,
+    } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Елена')).toBeInTheDocument()
+    expect(screen.getByText('Стрижка')).toBeInTheDocument()
   })
 })

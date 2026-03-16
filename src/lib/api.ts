@@ -204,6 +204,9 @@ export const bookingsApi = {
   masterCancel: (id: string, reason?: string) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${id}/cancel`, { reason }),
 
+  arrive: (id: string) =>
+    api.post<ApiResponse<Booking>>(`/app/bookings/${id}/arrive`),
+
   complete: (id: string) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${id}/complete`),
 

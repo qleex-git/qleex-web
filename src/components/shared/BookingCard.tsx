@@ -19,48 +19,13 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useBookingLock } from '@/hooks/useBookingLock'
 import { cardEnter, statusHighlight } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import type { Booking, PaymentStatus } from '@/types/api'
+import { BOOKING_STATUS_META, PAYMENT_STATUS_META } from '@/features/bookings/statusMeta'
+import type { Booking } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { AlertTriangle, CalendarDays, Clock, Loader2 } from 'lucide-react'
 
-const STATUS_LABELS: Record<Booking['status'], string> = {
-  PENDING: 'Ожидает подтверждения',
-  CONFIRMED: 'Подтверждена',
-  COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена',
-  NO_SHOW: 'Клиент не пришёл',
-}
-
-const STATUS_VARIANTS: Record<
-  Booking['status'],
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  PENDING: 'secondary',
-  CONFIRMED: 'default',
-  COMPLETED: 'outline',
-  CANCELLED: 'destructive',
-  NO_SHOW: 'destructive',
-}
-
-const PAYMENT_LABELS: Partial<Record<PaymentStatus, string>> = {
-  CREATING: 'Создаётся...',
-  PENDING:  'Ожидает оплаты',
-  CAPTURED: 'Оплачено',
-  REFUNDED: 'Возврат',
-  FAILED:   'Ошибка оплаты',
-  CANCELED: 'Отменена',
-}
-
-const PAYMENT_VARIANTS: Partial<Record<PaymentStatus, 'default' | 'secondary' | 'destructive' | 'outline'>> = {
-  CREATING: 'secondary',
-  PENDING:  'secondary',
-  CAPTURED: 'default',
-  REFUNDED: 'outline',
-  FAILED:   'destructive',
-  CANCELED: 'destructive',
-}
 
 // Module-level status tracking for highlight detection (no ref in render, no setState in effect)
 const prevStatuses = new Map<string, string>()
@@ -173,17 +138,17 @@ export function BookingCard({
               Синхронизация
             </span>
           )}
-          <Badge data-testid="booking-card-status" variant={STATUS_VARIANTS[booking.status]} className="text-xs">
-            {STATUS_LABELS[booking.status]}
+          <Badge data-testid="booking-card-status" variant={BOOKING_STATUS_META[booking.status].variant} className="text-xs">
+            {BOOKING_STATUS_META[booking.status].label}
           </Badge>
           {booking.status === 'CANCELLED' && booking.lateCancellation && (
             <Badge variant="destructive" className="text-xs">
               Поздняя отмена
             </Badge>
           )}
-          {booking.paymentStatus && PAYMENT_LABELS[booking.paymentStatus] && (
-            <Badge variant={PAYMENT_VARIANTS[booking.paymentStatus] ?? 'secondary'} className="text-xs">
-              {PAYMENT_LABELS[booking.paymentStatus]}
+          {booking.paymentStatus && PAYMENT_STATUS_META[booking.paymentStatus] && (
+            <Badge variant={PAYMENT_STATUS_META[booking.paymentStatus]!.variant} className="text-xs">
+              {PAYMENT_STATUS_META[booking.paymentStatus]!.label}
             </Badge>
           )}
         </div>

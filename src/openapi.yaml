@@ -3107,6 +3107,7 @@ components:
           enum:
           - PENDING
           - CONFIRMED
+          - CLIENT_ARRIVED
           - CANCELLED
           - COMPLETED
           - NO_SHOW
@@ -3329,6 +3330,11 @@ components:
           type: boolean
         deviceId:
           type: string
+        paymentMode:
+          type: string
+          enum:
+          - FULL_CARD
+          - DEPOSIT_PLUS_CASH
       required:
       - masterId
       - serviceId
@@ -3410,9 +3416,15 @@ components:
           enum:
           - PENDING
           - CONFIRMED
+          - CLIENT_ARRIVED
           - CANCELLED
           - COMPLETED
           - NO_SHOW
+        paymentMode:
+          type: string
+          enum:
+          - FULL_CARD
+          - DEPOSIT_PLUS_CASH
         cancelledBy:
           type: string
           enum:

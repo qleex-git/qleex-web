@@ -285,6 +285,18 @@ describe('BookingCard', () => {
     expect(screen.getByTestId('booking-card-signal')).toHaveTextContent('Постоянный клиент')
   })
 
+  it('renders CLIENT_ARRIVED status badge', () => {
+    const arrived: Booking = { ...baseBooking, status: 'CLIENT_ARRIVED' }
+    render(<BookingCard booking={arrived} />, { wrapper })
+    expect(screen.getByText('Клиент на месте')).toBeInTheDocument()
+  })
+
+  it('shows AUTHORIZED payment badge as "Заблокировано"', () => {
+    const booking: Booking = { ...baseBooking, status: 'CONFIRMED', paymentStatus: 'AUTHORIZED' }
+    render(<BookingCard booking={booking} />, { wrapper })
+    expect(screen.getByText('Заблокировано')).toBeInTheDocument()
+  })
+
   it('shows warning icon colored by risk level', () => {
     const booking: Booking = {
       ...baseBooking,

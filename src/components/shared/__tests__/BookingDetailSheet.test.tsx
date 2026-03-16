@@ -24,6 +24,7 @@ const mockCancelMutate = vi.fn()
 const mockConfirmMutate = vi.fn()
 const mockCompleteMutate = vi.fn()
 const mockNoShowMutate = vi.fn()
+const mockArriveMutate = vi.fn()
 
 vi.mock('@/hooks/useBookings', () => ({
   useCancelBooking: () => ({
@@ -40,6 +41,10 @@ vi.mock('@/hooks/useBookings', () => ({
   }),
   useNoShow: () => ({
     mutate: mockNoShowMutate,
+    isPending: false,
+  }),
+  useArriveBooking: () => ({
+    mutate: mockArriveMutate,
     isPending: false,
   }),
 }))
@@ -106,6 +111,7 @@ describe('BookingDetailSheet', () => {
     mockConfirmMutate.mockClear()
     mockCompleteMutate.mockClear()
     mockNoShowMutate.mockClear()
+    mockArriveMutate.mockClear()
   })
 
   it('renders master info for CLIENT role', () => {
@@ -186,14 +192,16 @@ describe('BookingDetailSheet', () => {
     expect(screen.getByTestId('detail-master-cancel-btn')).toBeInTheDocument()
   })
 
-  it('renders complete/noshow for master CONFIRMED booking', () => {
+  it('renders arrive/noshow/cancel for master CONFIRMED booking', () => {
     const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', canCancel: false }
     render(
       <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} role="MASTER" />,
       { wrapper }
     )
-    expect(screen.getByTestId('detail-complete-btn')).toHaveTextContent('Завершить визит')
-    expect(screen.getByTestId('detail-noshow-btn')).toHaveTextContent('Отметить неявку')
+    expect(screen.getByTestId('detail-arrive-btn')).toHaveTextContent('Клиент пришёл')
+    expect(screen.getByTestId('detail-noshow-btn')).toHaveTextContent('Не пришёл')
+    expect(screen.getByTestId('detail-master-cancel-btn')).toBeInTheDocument()
+    expect(screen.queryByTestId('detail-complete-btn')).not.toBeInTheDocument()
   })
 
   it('calls cancel mutation when cancel button clicked', () => {
@@ -429,5 +437,50 @@ describe('BookingDetailSheet', () => {
     )
     expect(screen.getByTestId('detail-action-hint')).toHaveTextContent('Рекомендуем предоплату')
     expect(screen.getByTestId('risk-level')).toHaveTextContent('Высокий риск')
+  })
+
+  // --- CLIENT_ARRIVED ---
+
+  it('renders complete only for master CLIENT_ARRIVED booking', () => {
+    const arrived: Booking = { ...baseBooking, status: 'CLIENT_ARRIVED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={arrived} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-complete-btn')).toHaveTextContent('Завершить визит')
+    expect(screen.queryByTestId('detail-arrive-btn')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('detail-noshow-btn')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('detail-master-cancel-btn')).not.toBeInTheDocument()
+  })
+
+  it('renders CLIENT_ARRIVED status explain for client', () => {
+    const arrived: Booking = { ...baseBooking, status: 'CLIENT_ARRIVED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={arrived} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-status-explain')).toHaveTextContent('Клиент на месте, услуга оказывается')
+  })
+
+  it('hides cancel button for CLIENT_ARRIVED booking (canCancel=false)', () => {
+    const arrived: Booking = { ...baseBooking, status: 'CLIENT_ARRIVED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={arrived} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-cancel-btn')).not.toBeInTheDocument()
+  })
+
+  it('calls arrive mutation when arrive button clicked', () => {
+    const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', canCancel: false }
+    render(
+      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    fireEvent.click(screen.getByTestId('detail-arrive-btn'))
+    expect(mockArriveMutate).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ onSuccess: expect.any(Function) })
+    )
   })
 })

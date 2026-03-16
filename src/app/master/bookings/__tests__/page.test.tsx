@@ -6,9 +6,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 vi.mock('@/hooks/useBookings', () => ({
   useBookings: vi.fn(),
   useCancelBooking: () => ({ mutate: vi.fn(), isPending: false }),
-  useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
-  useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
-  useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
+  useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useNoShow: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+  useArriveBooking: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
 }))
 
 vi.mock('@/hooks/usePayment', () => ({
