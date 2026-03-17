@@ -900,6 +900,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payouts/masters/{masterId}/payout-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPayoutSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/masters/{masterId}/payout-settings/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyPayoutSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/masters/{masterId}/payout-settings/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectPayoutSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payouts/stats": {
         parameters: {
             query?: never;
@@ -2897,6 +2945,24 @@ export interface components {
             /** Format: double */
             successRate: number;
         };
+        PayoutSettingsDto: {
+            /** @enum {string} */
+            method: "CARD" | "BANK_ACCOUNT" | "SBP";
+            maskedCard?: string;
+            maskedAccount?: string;
+            maskedPhone?: string;
+            maskedInn?: string;
+            bik?: string;
+            isSelfEmployed: boolean;
+            /** @enum {string} */
+            verificationStatus: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            verifiedAt?: string;
+            verificationError?: string;
+        };
+        RejectPayoutSettingsDto: {
+            reason: string;
+        };
         RetryPayoutDto: {
             reason: string;
         };
@@ -2928,6 +2994,13 @@ export interface components {
         ApiResponseString: {
             success: boolean;
             data?: string;
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponsePayoutSettingsDto: {
+            success: boolean;
+            data?: components["schemas"]["PayoutSettingsDto"];
             message?: string;
             error?: string;
             errorCode?: string;
@@ -4576,6 +4649,76 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePayoutDto"];
+                };
+            };
+        };
+    };
+    getPayoutSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayoutSettingsDto"];
+                };
+            };
+        };
+    };
+    verifyPayoutSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    rejectPayoutSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectPayoutSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
                 };
             };
         };

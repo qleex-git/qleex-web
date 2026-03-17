@@ -10,6 +10,9 @@ vi.mock('@/lib/admin-api', () => ({
     changeStatus: vi.fn(),
     toggleFeatured: vi.fn(),
     changePlatformFee: vi.fn(),
+    getPayoutSettings: vi.fn().mockResolvedValue({ data: { success: true, data: null } }),
+    verifyPayoutSettings: vi.fn(),
+    rejectPayoutSettings: vi.fn(),
   },
   handleStaffError: vi.fn(),
 }))
@@ -154,6 +157,29 @@ describe('AdminUserDetailPage', () => {
       expect(screen.getByTestId('featured-section')).toBeInTheDocument()
       expect(screen.getByText('Рекомендуем')).toBeInTheDocument()
       expect(screen.getByText('Обычный')).toBeInTheDocument()
+    })
+  })
+
+  it('no payout settings section for CLIENT user', async () => {
+    await renderPage()
+    await waitFor(() => {
+      expect(screen.getByText('u1-abcdef12-3456-7890')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('payout-settings-section')).not.toBeInTheDocument()
+  })
+
+  it('payout settings section rendered for MASTER user', async () => {
+    mockGetUser.mockResolvedValue({
+      data: {
+        success: true,
+        data: { ...user, role: 'MASTER', masterProfileId: 'mp-1' },
+      },
+    } as never)
+    await act(async () => {
+      render(<AdminUserDetailPage params={Promise.resolve({ id: 'u1' })} />, { wrapper })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('payout-settings-section')).toBeInTheDocument()
     })
   })
 

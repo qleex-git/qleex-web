@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
@@ -10,14 +10,58 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
+import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { useDateRange } from '@/hooks/admin/useDateRange'
 import { useAuthStore } from '@/stores/auth'
 import { hasPermission } from '@/lib/permissions'
 import { formatKopecks, formatDateTime } from '@/lib/format'
 import { PAYOUT_STATUS_META, PAYOUT_FLOW_LABELS, type PayoutStatus } from '@/lib/payoutMeta'
 import { toast } from 'sonner'
+import { Download } from 'lucide-react'
 import type { PayoutDto } from '@/types/admin'
 
 const STATUS_KEYS: PayoutStatus[] = ['PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED']
+
+function sanitizeCell(val: string): string {
+  if (/^[=+\-@]/.test(val)) return '\t' + val
+  return val
+}
+
+function serializePayoutToCsvRow(p: PayoutDto): string[] {
+  return [
+    p.id,
+    p.paymentId,
+    (p.grossAmountKopecks / 100).toFixed(2),
+    (p.platformFeeKopecks / 100).toFixed(2),
+    (p.netAmountKopecks / 100).toFixed(2),
+    PAYOUT_STATUS_META[p.status as PayoutStatus]?.label ?? p.status,
+    PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType,
+    String(p.attemptNo),
+    formatDateTime(p.createdAt, true),
+  ].map(sanitizeCell)
+}
+
+function escapeCsvField(field: string): string {
+  if (field.includes('"') || field.includes(',') || field.includes('\n')) {
+    return '"' + field.replace(/"/g, '""') + '"'
+  }
+  return field
+}
+
+function downloadPayoutsCSV(payouts: PayoutDto[], from: string, to: string) {
+  const BOM = '\uFEFF'
+  const headers = ['ID', 'Payment ID', 'Брутто ₽', 'Комиссия ₽', 'Нетто ₽', 'Статус', 'Тип', 'Попытка', 'Дата']
+  const rows = payouts.map(p => serializePayoutToCsvRow(p).map(escapeCsvField).join(','))
+  const csv = BOM + headers.map(escapeCsvField).join(',') + '\n' + rows.join('\n')
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `payouts-${from}_to_${to}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
 
 export default function AdminPayoutsPage() {
   const router = useRouter()
@@ -35,6 +79,8 @@ export default function AdminPayoutsPage() {
   const canRetry = hasPermission(actorRole, 'RETRY_PAYOUT')
   const canViewStats = hasPermission(actorRole, 'VIEW_PAYOUT_STATS')
 
+  const range = useDateRange('30d')
+
   function setParams(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString())
     for (const [k, v] of Object.entries(updates)) {
@@ -44,6 +90,12 @@ export default function AdminPayoutsPage() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
+  // Reset page on date change
+  useEffect(() => {
+    if (page !== 0) setParams({ page: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range.from, range.to])
+
   const { data: stats } = useQuery({
     queryKey: ['admin', 'payout-stats'],
     queryFn: () => adminApi.payoutStats().then((r) => r.data.data!),
@@ -51,9 +103,9 @@ export default function AdminPayoutsPage() {
   })
 
   const { data: payoutsPage, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'payouts', status, page],
+    queryKey: ['admin', 'payouts', status, page, range.from, range.to],
     queryFn: () =>
-      adminApi.listPayouts({ status: status || undefined, page, size: 20 }).then((r) => r.data.data!),
+      adminApi.listPayouts({ status: status || undefined, page, size: 20, from: range.from, to: range.to }).then((r) => r.data.data!),
     enabled: allowed,
   })
 
@@ -75,7 +127,24 @@ export default function AdminPayoutsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Выплаты</h1>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="text-2xl font-bold">Выплаты</h1>
+        {payouts.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-xl gap-1.5"
+            onClick={() => downloadPayoutsCSV(payouts, range.from, range.to)}
+            data-testid="csv-download"
+          >
+            <Download size={14} />
+            Скачать CSV (стр. {page + 1})
+          </Button>
+        )}
+      </div>
+
+      {/* Date range */}
+      <DateRangePicker {...range} />
 
       {/* Stats */}
       {canViewStats && stats && (

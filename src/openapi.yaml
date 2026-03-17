@@ -1443,6 +1443,69 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePayoutDto"
+  /api/v1/admin/payouts/masters/{masterId}/payout-settings:
+    get:
+      tags:
+      - payout-admin-controller
+      operationId: getPayoutSettings
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePayoutSettingsDto"
+  /api/v1/admin/payouts/masters/{masterId}/payout-settings/verify:
+    post:
+      tags:
+      - payout-admin-controller
+      operationId: verifyPayoutSettings
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseString"
+  /api/v1/admin/payouts/masters/{masterId}/payout-settings/reject:
+    post:
+      tags:
+      - payout-admin-controller
+      operationId: rejectPayoutSettings
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectPayoutSettingsDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseString"
   /api/v1/admin/payouts/stats:
     get:
       tags:
@@ -5475,6 +5538,50 @@ components:
       - totalPaidKopecks
       - totalPaid
       - successRate
+    PayoutSettingsDto:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+          - CARD
+          - BANK_ACCOUNT
+          - SBP
+        maskedCard:
+          type: string
+        maskedAccount:
+          type: string
+        maskedPhone:
+          type: string
+        maskedInn:
+          type: string
+        bik:
+          type: string
+        isSelfEmployed:
+          type: boolean
+        verificationStatus:
+          type: string
+          enum:
+          - UNVERIFIED
+          - PENDING_REVIEW
+          - VERIFIED
+          - REJECTED
+        verifiedAt:
+          type: string
+          format: date-time
+        verificationError:
+          type: string
+      required:
+      - method
+      - isSelfEmployed
+      - verificationStatus
+    RejectPayoutSettingsDto:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
     RetryPayoutDto:
       type: object
       properties:
@@ -5546,6 +5653,21 @@ components:
           type: boolean
         data:
           type: string
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponsePayoutSettingsDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PayoutSettingsDto"
         message:
           type: string
         error:

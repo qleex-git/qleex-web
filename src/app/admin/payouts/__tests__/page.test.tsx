@@ -13,6 +13,19 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+vi.mock('@/hooks/admin/useDateRange', () => ({
+  useDateRange: () => ({
+    from: '2025-01-01',
+    to: '2025-01-31',
+    preset: '30d' as const,
+    setPreset: vi.fn(),
+    customFrom: '2025-01-01',
+    customTo: '2025-01-31',
+    setCustomFrom: vi.fn(),
+    setCustomTo: vi.fn(),
+  }),
+}))
+
 vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     listPayouts: vi.fn(),
@@ -153,6 +166,73 @@ describe('AdminPayoutsPage', () => {
     render(<AdminPayoutsPage />, { wrapper })
     await waitFor(() => expect(screen.getByText('Банковский перевод')).toBeInTheDocument())
     expect(screen.queryByText('Повторить')).not.toBeInTheDocument()
+  })
+
+  it('DateRangePicker renders', async () => {
+    mockPayoutStats.mockResolvedValue({ data: { success: true, data: stats } } as never)
+    mockListPayouts.mockResolvedValue({
+      data: { success: true, data: { content: [], totalPages: 0, totalElements: 0, number: 0, size: 20 } },
+    } as never)
+    render(<AdminPayoutsPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('7 дней')).toBeInTheDocument()
+    })
+  })
+
+  it('from/to passed to listPayouts', async () => {
+    mockPayoutStats.mockResolvedValue({ data: { success: true, data: stats } } as never)
+    mockListPayouts.mockResolvedValue({
+      data: { success: true, data: { content: [], totalPages: 0, totalElements: 0, number: 0, size: 20 } },
+    } as never)
+    render(<AdminPayoutsPage />, { wrapper })
+    await waitFor(() => {
+      expect(mockListPayouts).toHaveBeenCalledWith(
+        expect.objectContaining({ from: '2025-01-01', to: '2025-01-31' })
+      )
+    })
+  })
+
+  it('CSV button renders when payouts exist', async () => {
+    mockPayoutStats.mockResolvedValue({ data: { success: true, data: stats } } as never)
+    mockListPayouts.mockResolvedValue({
+      data: { success: true, data: { content: [payout], totalPages: 1, totalElements: 1, number: 0, size: 20 } },
+    } as never)
+    render(<AdminPayoutsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByTestId('csv-download')).toBeInTheDocument())
+  })
+
+  it('CSV button hidden when empty', async () => {
+    mockPayoutStats.mockResolvedValue({ data: { success: true, data: stats } } as never)
+    mockListPayouts.mockResolvedValue({
+      data: { success: true, data: { content: [], totalPages: 0, totalElements: 0, number: 0, size: 20 } },
+    } as never)
+    render(<AdminPayoutsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('Выплаты')).toBeInTheDocument())
+    expect(screen.queryByTestId('csv-download')).not.toBeInTheDocument()
+  })
+
+  it('CSV download creates blob link', async () => {
+    mockPayoutStats.mockResolvedValue({ data: { success: true, data: stats } } as never)
+    mockListPayouts.mockResolvedValue({
+      data: { success: true, data: { content: [payout], totalPages: 1, totalElements: 1, number: 0, size: 20 } },
+    } as never)
+    const createObjectURL = vi.fn().mockReturnValue('blob:test')
+    const revokeObjectURL = vi.fn()
+    globalThis.URL.createObjectURL = createObjectURL
+    globalThis.URL.revokeObjectURL = revokeObjectURL
+    const clickSpy = vi.fn()
+    const origCreateElement = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'a') {
+        return { href: '', download: '', click: clickSpy } as unknown as HTMLAnchorElement
+      }
+      return origCreateElement(tag)
+    })
+    render(<AdminPayoutsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByTestId('csv-download')).toBeInTheDocument())
+    fireEvent.click(screen.getByTestId('csv-download'))
+    expect(createObjectURL).toHaveBeenCalled()
+    vi.restoreAllMocks()
   })
 
   it('pagination buttons', async () => {

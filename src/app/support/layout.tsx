@@ -7,6 +7,7 @@ import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminBottomNav } from '@/components/admin/AdminBottomNav'
 import { canAccessSupport } from '@/lib/permissions'
+import { AccessDenied } from '@/components/admin/AccessDenied'
 
 export default function SupportLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuthStore()
@@ -20,7 +21,8 @@ export default function SupportLayout({ children }: { children: React.ReactNode 
     if (user && !canAccessSupport(user.role)) { router.replace('/'); return }
   }, [accessToken, user, router, pathname, search])
 
-  if (!accessToken || (user && !canAccessSupport(user.role))) return null
+  if (!accessToken) return null
+  if (user && !canAccessSupport(user.role)) return <AccessDenied />
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">

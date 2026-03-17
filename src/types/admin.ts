@@ -34,6 +34,7 @@ export type StuckPayment  = components['schemas']['StuckPaymentDto']
 export type ProviderState = Record<string, unknown>
 export type PayoutDto     = components['schemas']['PayoutDto']
 export type PayoutStats   = components['schemas']['PayoutStatsDto']
+export type PayoutSettingsDto = components['schemas']['PayoutSettingsDto']
 export type PagePayout    = components['schemas']['PagePayoutDto']
 
 // ─── Analytics ─────────────────────────────────────────────────────────────────

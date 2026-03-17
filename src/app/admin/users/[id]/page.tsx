@@ -17,7 +17,9 @@ import {
   canChangeUserStatus,
   canChangePlatformFee,
   canToggleFeatured,
+  hasPermission,
 } from '@/lib/permissions'
+import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
 import { isStaffRole } from '@/lib/staff'
 
 const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
@@ -188,6 +190,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           feeReasonOpen={feeReasonOpen}
           setFeeReasonOpen={setFeeReasonOpen}
         />
+      )}
+
+      {/* Payout settings — only for masters with verify permission */}
+      {hasPermission(actorRole, 'VERIFY_PAYOUT_SETTINGS') && user.role === 'MASTER' && (
+        <PayoutSettingsSection masterId={user.id} actorRole={actorRole} />
       )}
 
       {/* Role change dialog */}

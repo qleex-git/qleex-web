@@ -12,6 +12,7 @@ import type {
   OverviewAnalytics,
   PagePayout,
   PayoutDto,
+  PayoutSettingsDto,
   PayoutStats,
   RealtimeAnalytics,
   ServiceAnalytics,
@@ -82,6 +83,14 @@ export const adminApi = {
     api.get<ApiResponse<PayoutStats>>('/admin/payouts/stats'),
   retryPayout: (id: string, reason: string) =>
     api.post<ApiResponse<PayoutDto>>(`/admin/payouts/${id}/retry`, { reason }),
+
+  // Payout settings
+  getPayoutSettings: (masterId: string) =>
+    api.get<ApiResponse<PayoutSettingsDto | null>>(`/admin/payouts/masters/${masterId}/payout-settings`),
+  verifyPayoutSettings: (masterId: string) =>
+    api.post<ApiResponse<string>>(`/admin/payouts/masters/${masterId}/payout-settings/verify`),
+  rejectPayoutSettings: (masterId: string, reason: string) =>
+    api.post<ApiResponse<string>>(`/admin/payouts/masters/${masterId}/payout-settings/reject`, { reason }),
 }
 
 // --- Analytics ---

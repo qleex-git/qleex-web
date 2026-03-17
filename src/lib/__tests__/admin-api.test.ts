@@ -160,6 +160,44 @@ describe('adminApi payments/payouts', () => {
   })
 })
 
+describe('adminApi payout settings', () => {
+  it('getPayoutSettings passes masterId in URL', async () => {
+    let url = ''
+    server.use(
+      http.get(`${API_BASE}/admin/payouts/masters/m1/payout-settings`, ({ request }) => {
+        url = request.url
+        return ok({ method: 'CARD' })
+      })
+    )
+    await adminApi.getPayoutSettings('m1')
+    expect(url).toContain('/masters/m1/payout-settings')
+  })
+
+  it('verifyPayoutSettings calls POST', async () => {
+    let called = false
+    server.use(
+      http.post(`${API_BASE}/admin/payouts/masters/m1/payout-settings/verify`, () => {
+        called = true
+        return ok('ok')
+      })
+    )
+    await adminApi.verifyPayoutSettings('m1')
+    expect(called).toBe(true)
+  })
+
+  it('rejectPayoutSettings sends reason in body', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/admin/payouts/masters/m1/payout-settings/reject`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok('ok')
+      })
+    )
+    await adminApi.rejectPayoutSettings('m1', 'bad data')
+    expect(body.reason).toBe('bad data')
+  })
+})
+
 describe('supportApi', () => {
   it('searchUsers passes q param', async () => {
     let url = ''
