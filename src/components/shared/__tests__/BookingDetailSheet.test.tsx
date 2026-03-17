@@ -517,7 +517,7 @@ describe('BookingDetailSheet', () => {
     expect(breakdown).toHaveTextContent('после визита')
   })
 
-  it('hides payment breakdown for COMPLETED booking', () => {
+  it('shows payment breakdown for COMPLETED booking', () => {
     const booking: Booking = {
       ...baseBooking,
       status: 'COMPLETED',
@@ -528,7 +528,9 @@ describe('BookingDetailSheet', () => {
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
       { wrapper }
     )
-    expect(screen.queryByTestId('detail-payment-breakdown')).not.toBeInTheDocument()
+    const breakdown = screen.getByTestId('detail-payment-breakdown')
+    expect(breakdown).toHaveTextContent('400')
+    expect(breakdown).toHaveTextContent('предоплата')
   })
 
   it('shows default deposit breakdown when paymentMode is undefined', () => {
@@ -558,5 +560,78 @@ describe('BookingDetailSheet', () => {
       { wrapper }
     )
     expect(screen.queryByTestId('detail-payment-status')).not.toBeInTheDocument()
+  })
+
+  it('shows breakdown for CANCELLED booking', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CANCELLED',
+      canCancel: false,
+      paymentMode: 'DEPOSIT_PLUS_CASH',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    const breakdown = screen.getByTestId('detail-payment-breakdown')
+    expect(breakdown).toHaveTextContent('400')
+    expect(breakdown).toHaveTextContent('предоплата')
+  })
+
+  it('shows payment mode label for FULL_CARD', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      paymentMode: 'FULL_CARD',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-payment-mode')).toHaveTextContent('Картой целиком')
+  })
+
+  it('shows payment mode label for DEPOSIT_PLUS_CASH', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      status: 'CONFIRMED',
+      paymentMode: 'DEPOSIT_PLUS_CASH',
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-payment-mode')).toHaveTextContent('Предоплата + наличные')
+  })
+
+  it('no payment mode label when paymentMode is undefined', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-payment-mode')).not.toBeInTheDocument()
+  })
+
+  it('no payment info when service.price is 0', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      service: { id: 's1', title: 'Консультация', durationMinutes: 30, price: 0 },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-payment-breakdown')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('detail-payment-mode')).not.toBeInTheDocument()
+  })
+
+  it('no payment info when service is missing', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const booking: Booking = { ...baseBooking, service: undefined as any }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-payment-breakdown')).not.toBeInTheDocument()
   })
 })

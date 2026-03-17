@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   getPaymentBreakdown,
   getPaymentBreakdownLabel,
+  getPaymentModeLabel,
   DEFAULT_DEPOSIT_PERCENT_FALLBACK,
 } from '../paymentBreakdown'
 
@@ -78,5 +79,27 @@ describe('getPaymentBreakdownLabel', () => {
     expect(label).toContain('предоплата')
     expect(label).toContain('1600')
     expect(label).toContain('мастеру')
+  })
+})
+
+describe('getPaymentModeLabel', () => {
+  it('FULL_CARD returns "Картой целиком"', () => {
+    expect(getPaymentModeLabel('FULL_CARD')).toBe('Картой целиком')
+  })
+
+  it('DEPOSIT_PLUS_CASH returns "Предоплата + наличные"', () => {
+    expect(getPaymentModeLabel('DEPOSIT_PLUS_CASH')).toBe('Предоплата + наличные')
+  })
+
+  it('null returns null', () => {
+    expect(getPaymentModeLabel(null)).toBeNull()
+  })
+
+  it('undefined returns null', () => {
+    expect(getPaymentModeLabel(undefined)).toBeNull()
+  })
+
+  it('unknown string returns null', () => {
+    expect(getPaymentModeLabel('CRYPTO')).toBeNull()
   })
 })

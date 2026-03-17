@@ -53,3 +53,13 @@ export function getPaymentBreakdownLabel(breakdown: PaymentBreakdown): string {
   }
   return `${breakdown.cardNow} \u20BD предоплата \u00B7 ${breakdown.cashToMaster} \u20BD мастеру наличными`
 }
+
+const PAYMENT_MODE_LABELS: Record<string, string> = {
+  FULL_CARD: 'Картой целиком',
+  DEPOSIT_PLUS_CASH: 'Предоплата + наличные',
+}
+
+export function getPaymentModeLabel(mode?: string | null): string | null {
+  if (!mode) return null
+  return PAYMENT_MODE_LABELS[mode] ?? null
+}
