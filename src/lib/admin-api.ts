@@ -10,9 +10,13 @@ import type {
   MasterAnalytics,
   ModerationStatus,
   OverviewAnalytics,
+  PagePayout,
+  PayoutDto,
+  PayoutStats,
   RealtimeAnalytics,
   ServiceAnalytics,
   Stats,
+  StuckPayment,
   UserAnalytics,
 } from '@/types/admin'
 import { toast } from 'sonner'
@@ -58,6 +62,26 @@ export const adminApi = {
 
   moderatePhoto: (photoId: string, status: ModerationStatus, reason: string) =>
     api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, { status, reason }),
+
+  // Stuck payments
+  listStuckPayments: (hours = 6) =>
+    api.get<ApiResponse<StuckPayment[]>>('/admin/payments/stuck', { params: { hours } }),
+  getProviderState: (id: string) =>
+    api.get<ApiResponse<Record<string, unknown>>>(`/admin/payments/${id}/provider-state`),
+  forceCapture: (id: string, reason: string) =>
+    api.post<ApiResponse<string>>(`/admin/payments/${id}/force-capture`, { reason }),
+  forceCancel: (id: string, reason: string) =>
+    api.post<ApiResponse<string>>(`/admin/payments/${id}/force-cancel`, { reason }),
+
+  // Payouts
+  listPayouts: (params?: { status?: string; masterId?: string; from?: string; to?: string; page?: number; size?: number }) =>
+    api.get<ApiResponse<PagePayout>>('/admin/payouts', { params }),
+  getPayout: (id: string) =>
+    api.get<ApiResponse<PayoutDto>>(`/admin/payouts/${id}`),
+  payoutStats: () =>
+    api.get<ApiResponse<PayoutStats>>('/admin/payouts/stats'),
+  retryPayout: (id: string, reason: string) =>
+    api.post<ApiResponse<PayoutDto>>(`/admin/payouts/${id}/retry`, { reason }),
 }
 
 // --- Analytics ---
@@ -88,6 +112,9 @@ export const analyticsApi = {
 // --- Support ---
 
 export const supportApi = {
+  listPayouts: (params?: { masterId?: string; bookingId?: string; page?: number; size?: number }) =>
+    api.get<ApiResponse<PagePayout>>('/support/payouts', { params }),
+
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/support/bookings', { params: { page } }),
 

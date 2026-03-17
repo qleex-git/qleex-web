@@ -50,6 +50,8 @@ describe('AdminBottomNav', () => {
 
     await user.click(screen.getByText('Ещё'))
 
+    expect(screen.getByText('Платежи')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.getByText('Аудит')).toBeInTheDocument()
     expect(screen.getByText('Поддержка')).toBeInTheDocument()
     expect(screen.getByText('Сессия')).toBeInTheDocument()
@@ -76,6 +78,7 @@ describe('AdminBottomNav', () => {
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Юзеры')).toBeInTheDocument()
     expect(screen.getByText('Тикеты')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.queryByText('Ещё')).not.toBeInTheDocument()
   })
 })

@@ -14,6 +14,8 @@ import {
   LogOut,
   ChevronRight,
   MessageSquare,
+  CreditCard,
+  Banknote,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -34,6 +36,8 @@ const ADMIN_NAV: NavItem[] = [
   { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика', permission: 'VIEW_ANALYTICS' },
   { shortPath: '/users', icon: Users, label: 'Пользователи', permission: 'VIEW_USERS' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
+  { shortPath: '/payments', icon: CreditCard, label: 'Платежи', permission: 'VIEW_PAYMENTS' },
+  { shortPath: '/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио', permission: 'MODERATE_PORTFOLIO' },
   { shortPath: '/audit', icon: ScrollText, label: 'Аудит', permission: 'VIEW_AUDIT_LOG' },
 ]
@@ -43,6 +47,7 @@ const SUPPORT_NAV: NavItem[] = [
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
   { shortPath: '/users', icon: Users, label: 'Пользователи', permission: 'VIEW_USERS' },
   { shortPath: '/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },
+  { shortPath: '/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS' },
 ]
 
 export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'support' }) {

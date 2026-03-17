@@ -28,6 +28,14 @@ export interface AdminPortfolioPhoto {
   createdAt: string
 }
 
+// ─── Payments / Payouts ───────────────────────────────────────────────────────
+
+export type StuckPayment  = components['schemas']['StuckPaymentDto']
+export type ProviderState = Record<string, unknown>
+export type PayoutDto     = components['schemas']['PayoutDto']
+export type PayoutStats   = components['schemas']['PayoutStatsDto']
+export type PagePayout    = components['schemas']['PagePayoutDto']
+
 // ─── Analytics ─────────────────────────────────────────────────────────────────
 
 export type OverviewAnalytics  = components['schemas']['OverviewDto']

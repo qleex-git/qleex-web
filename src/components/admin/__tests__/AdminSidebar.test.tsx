@@ -37,28 +37,34 @@ beforeEach(() => {
 })
 
 describe('AdminSidebar', () => {
-  it('ADMIN sees all 6 nav items for admin variant', () => {
+  it('ADMIN sees all 8 nav items for admin variant', () => {
     renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Платежи')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Аудит')).toBeInTheDocument()
   })
 
-  it('SUPER_ADMIN sees all 6 nav items', () => {
+  it('SUPER_ADMIN sees all 8 nav items', () => {
     mockUserRole = 'SUPER_ADMIN'
     renderWithCtx('admin')
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
+    expect(screen.getByText('Платежи')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.getByText('Аудит')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
   })
 
-  it('FINANCE does not see Analytics, Users, Bookings, Portfolio, Audit', () => {
+  it('FINANCE sees Платежи+Выплаты but not Analytics, Users, Bookings, Portfolio, Audit', () => {
     mockUserRole = 'FINANCE'
     renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
+    expect(screen.getByText('Платежи')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
     expect(screen.queryByText('Пользователи')).not.toBeInTheDocument()
     expect(screen.queryByText('Записи')).not.toBeInTheDocument()
@@ -66,24 +72,27 @@ describe('AdminSidebar', () => {
     expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
   })
 
-  it('SUPPORT does not see Analytics and Audit', () => {
+  it('SUPPORT sees Платежи+Выплаты but not Analytics and Audit', () => {
     mockUserRole = 'SUPPORT'
     renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Платежи')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
     expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
   })
 
-  it('renders support variant nav items', () => {
+  it('renders support variant nav items with Выплаты', () => {
     mockUserRole = 'SUPPORT'
     renderWithCtx('support')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
     expect(screen.getByText('Тикеты')).toBeInTheDocument()
+    expect(screen.getByText('Выплаты')).toBeInTheDocument()
     expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
     expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
   })

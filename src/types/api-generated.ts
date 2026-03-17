@@ -804,6 +804,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payments/stuck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStuckPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/provider-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProviderState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/force-capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forceCapture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/force-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forceCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdminPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPayoutStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retryPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSupportPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/bookings": {
         parameters: {
             query?: never;
@@ -2681,6 +2825,134 @@ export interface components {
             status: "APPROVED" | "REJECTED";
             reason: string;
         };
+        StuckPaymentDto: {
+            /** Format: uuid */
+            paymentId: string;
+            /** Format: uuid */
+            bookingId: string;
+            externalId?: string;
+            provider: string;
+            /** Format: int32 */
+            amountKopecks: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            holdExpiresAt?: string;
+            providerRawStatus?: string;
+            /** Format: int64 */
+            ageHours: number;
+        };
+        ProviderStateDto: {
+            [key: string]: unknown;
+        };
+        ForcePaymentActionDto: {
+            reason: string;
+        };
+        PayoutDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            paymentId: string;
+            /** Format: int32 */
+            grossAmountKopecks: number;
+            /** Format: int32 */
+            grossAmount: number;
+            /** Format: int32 */
+            platformFeeKopecks: number;
+            /** Format: int32 */
+            platformFee: number;
+            /** Format: int32 */
+            netAmountKopecks: number;
+            /** Format: int32 */
+            netAmount: number;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+            /** @enum {string} */
+            flowType: "BANK_TRANSFER" | "SELF_EMPLOYED_REGISTRY";
+            /** Format: date-time */
+            availableAt: string;
+            /** Format: date-time */
+            scheduledAt?: string;
+            /** Format: date-time */
+            processedAt?: string;
+            /** Format: int32 */
+            attemptNo: number;
+            errorMessage?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PayoutStatsDto: {
+            /** Format: int64 */
+            succeededCount: number;
+            /** Format: int64 */
+            failedCount: number;
+            /** Format: int64 */
+            processingCount: number;
+            /** Format: int64 */
+            pendingCount: number;
+            /** Format: int64 */
+            totalPaidKopecks: number;
+            /** Format: int64 */
+            totalPaid: number;
+            /** Format: double */
+            successRate: number;
+        };
+        RetryPayoutDto: {
+            reason: string;
+        };
+        PagePayoutDto: {
+            content: components["schemas"]["PayoutDto"][];
+            /** Format: int32 */
+            totalPages: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            number: number;
+            /** Format: int32 */
+            size: number;
+        };
+        ApiResponseListStuckPaymentDto: {
+            success: boolean;
+            data?: components["schemas"]["StuckPaymentDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseProviderStateDto: {
+            success: boolean;
+            data?: components["schemas"]["ProviderStateDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseString: {
+            success: boolean;
+            data?: string;
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponsePagePayoutDto: {
+            success: boolean;
+            data?: components["schemas"]["PagePayoutDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponsePayoutDto: {
+            success: boolean;
+            data?: components["schemas"]["PayoutDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponsePayoutStatsDto: {
+            success: boolean;
+            data?: components["schemas"]["PayoutStatsDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -4159,6 +4431,222 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTicketDetailDto"];
+                };
+            };
+        };
+    };
+    listStuckPayments: {
+        parameters: {
+            query?: {
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStuckPaymentDto"];
+                };
+            };
+        };
+    };
+    getProviderState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProviderStateDto"];
+                };
+            };
+        };
+    };
+    forceCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForcePaymentActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    forceCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForcePaymentActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    listAdminPayouts: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+                masterId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePagePayoutDto"];
+                };
+            };
+        };
+    };
+    getAdminPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayoutDto"];
+                };
+            };
+        };
+    };
+    getPayoutStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayoutStatsDto"];
+                };
+            };
+        };
+    };
+    retryPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryPayoutDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayoutDto"];
+                };
+            };
+        };
+    };
+    listSupportPayouts: {
+        parameters: {
+            query?: {
+                masterId?: string;
+                bookingId?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePagePayoutDto"];
                 };
             };
         };

@@ -1,0 +1,215 @@
+'use client'
+
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { adminApi, handleStaffError } from '@/lib/admin-api'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { AccessDenied } from '@/components/admin/AccessDenied'
+import { CopyIdButton } from '@/components/admin/CopyIdButton'
+import { useAuthStore } from '@/stores/auth'
+import { hasPermission } from '@/lib/permissions'
+import { formatKopecks, formatAgeHours, formatDateTime } from '@/lib/format'
+import { STUCK_HOURS_OPTIONS, isTerminalProviderStatus } from '@/lib/payoutMeta'
+import { toast } from 'sonner'
+import type { StuckPayment } from '@/types/admin'
+
+type ActionType = 'capture' | 'cancel'
+
+export default function AdminPaymentsPage() {
+  const [hours, setHours] = useState(6)
+  const [actionTarget, setActionTarget] = useState<{ id: string; type: ActionType } | null>(null)
+  const [providerSheetId, setProviderSheetId] = useState<string | null>(null)
+  const qc = useQueryClient()
+  const actor = useAuthStore((s) => s.user)
+  const actorRole = actor?.role ?? ''
+
+  const allowed = hasPermission(actorRole, 'VIEW_PAYMENTS')
+  const canCapture = hasPermission(actorRole, 'FORCE_CAPTURE')
+  const canCancel = hasPermission(actorRole, 'FORCE_CANCEL')
+  const showActions = canCapture || canCancel
+
+  const { data: payments, isLoading, isError, refetch } = useQuery({
+    queryKey: ['admin', 'stuck-payments', hours],
+    queryFn: () => adminApi.listStuckPayments(hours).then((r) => r.data.data ?? []),
+    enabled: allowed,
+  })
+
+  const forceAction = useMutation({
+    mutationFn: ({ id, type, reason }: { id: string; type: ActionType; reason: string }) =>
+      type === 'capture' ? adminApi.forceCapture(id, reason) : adminApi.forceCancel(id, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'stuck-payments'] })
+      toast.success(actionTarget?.type === 'capture' ? 'Платёж захвачен' : 'Платёж отменён')
+      setActionTarget(null)
+    },
+    onError: (err) => handleStaffError(err),
+  })
+
+  const { data: providerState, isLoading: providerLoading, isError: providerError } = useQuery({
+    queryKey: ['admin', 'provider-state', providerSheetId],
+    queryFn: () => adminApi.getProviderState(providerSheetId!).then((r) => r.data.data ?? {}),
+    enabled: !!providerSheetId,
+  })
+
+  if (!allowed) return <AccessDenied />
+  if (isError && !payments) return <QueryErrorCard onRetry={() => void refetch()} />
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">Застрявшие платежи</h1>
+
+      {/* Hours selector */}
+      <div className="flex gap-1">
+        {STUCK_HOURS_OPTIONS.map((h) => (
+          <Button
+            key={h}
+            variant={hours === h ? 'default' : 'outline'}
+            size="sm"
+            className="rounded-xl h-9"
+            onClick={() => setHours(h)}
+          >
+            {h}ч
+          </Button>
+        ))}
+      </div>
+
+      {/* Table */}
+      <div className="rounded-2xl border overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                {[
+                  'Payment ID', 'Booking ID', 'Провайдер', 'Сумма',
+                  'Возраст', 'Статус провайдера', 'Холд до',
+                  ...(showActions ? ['Действия'] : []),
+                ].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground whitespace-nowrap">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {isLoading && Array.from({ length: 5 }).map((_, i) => (
+                <tr key={i}>
+                  {Array.from({ length: showActions ? 8 : 7 }).map((_, j) => (
+                    <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
+                  ))}
+                </tr>
+              ))}
+              {payments?.map((p: StuckPayment) => (
+                <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-3"><CopyIdButton id={p.paymentId} /></td>
+                  <td className="px-4 py-3"><CopyIdButton id={p.bookingId} /></td>
+                  <td className="px-4 py-3">{p.provider}</td>
+                  <td className="px-4 py-3">{formatKopecks(p.amountKopecks)}</td>
+                  <td className="px-4 py-3">{formatAgeHours(Number(p.ageHours))}</td>
+                  <td className="px-4 py-3">
+                    {p.providerRawStatus ? (
+                      <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-muted">
+                        {p.providerRawStatus}
+                      </span>
+                    ) : '—'}
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                    {p.holdExpiresAt ? formatDateTime(p.holdExpiresAt) : '—'}
+                  </td>
+                  {showActions && (
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="rounded-lg h-7 text-xs"
+                          onClick={() => setProviderSheetId(p.paymentId)}
+                        >
+                          Детали
+                        </Button>
+                        {canCapture && !isTerminalProviderStatus(p.providerRawStatus) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="rounded-lg h-7 text-xs text-green-600 border-green-200"
+                            onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })}
+                            disabled={forceAction.isPending}
+                          >
+                            Захватить
+                          </Button>
+                        )}
+                        {canCancel && !isTerminalProviderStatus(p.providerRawStatus) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="rounded-lg h-7 text-xs text-red-600 border-red-200"
+                            onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })}
+                            disabled={forceAction.isPending}
+                          >
+                            Отменить
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!isLoading && payments?.length === 0 && (
+          <div className="py-12 text-center text-muted-foreground">Застрявших платежей нет</div>
+        )}
+      </div>
+
+      {/* Provider State Sheet */}
+      {providerSheetId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setProviderSheetId(null)}>
+          <div className="bg-background rounded-2xl border shadow-lg w-full max-w-lg mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold">Статус провайдера</h3>
+              <Button variant="ghost" size="sm" className="rounded-lg" onClick={() => setProviderSheetId(null)}>
+                Закрыть
+              </Button>
+            </div>
+            {providerLoading && <div className="py-8 text-center text-muted-foreground">Загрузка...</div>}
+            {providerError && <div className="py-8 text-center text-destructive">Ошибка загрузки</div>}
+            {providerState && !providerLoading && (
+              <>
+                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-muted/50 rounded-xl p-4">
+                  {JSON.stringify(providerState, null, 2)}
+                </pre>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl"
+                  onClick={() => {
+                    navigator.clipboard.writeText(JSON.stringify(providerState, null, 2))
+                    toast.success('Скопировано')
+                  }}
+                >
+                  Скопировать
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <ReasonDialog
+        open={actionTarget !== null}
+        onOpenChange={(v) => { if (!v) setActionTarget(null) }}
+        title={actionTarget?.type === 'capture' ? 'Захватить платёж вручную?' : 'Отменить платёж вручную?'}
+        description="Это ручное действие будет записано в аудит. Укажите причину."
+        actionLabel={actionTarget?.type === 'capture' ? 'Захватить' : 'Отменить'}
+        actionVariant={actionTarget?.type === 'cancel' ? 'destructive' : 'default'}
+        isPending={forceAction.isPending}
+        onConfirm={(reason) => {
+          if (actionTarget) forceAction.mutate({ id: actionTarget.id, type: actionTarget.type, reason })
+        }}
+      />
+    </div>
+  )
+}

@@ -1279,6 +1279,246 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseTicketDetailDto"
+  /api/v1/admin/payments/stuck:
+    get:
+      tags:
+      - payment-ops-controller
+      operationId: listStuckPayments
+      parameters:
+      - name: hours
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 6
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListStuckPaymentDto"
+  /api/v1/admin/payments/{id}/provider-state:
+    get:
+      tags:
+      - payment-ops-controller
+      operationId: getProviderState
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseProviderStateDto"
+  /api/v1/admin/payments/{id}/force-capture:
+    post:
+      tags:
+      - payment-ops-controller
+      operationId: forceCapture
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForcePaymentActionDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseString"
+  /api/v1/admin/payments/{id}/force-cancel:
+    post:
+      tags:
+      - payment-ops-controller
+      operationId: forceCancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForcePaymentActionDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseString"
+  /api/v1/admin/payouts:
+    get:
+      tags:
+      - payout-admin-controller
+      operationId: listAdminPayouts
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - PROCESSING
+          - SUCCEEDED
+          - FAILED
+          - CANCELLED
+      - name: masterId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePagePayoutDto"
+  /api/v1/admin/payouts/{id}:
+    get:
+      tags:
+      - payout-admin-controller
+      operationId: getAdminPayout
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePayoutDto"
+  /api/v1/admin/payouts/stats:
+    get:
+      tags:
+      - payout-admin-controller
+      operationId: getPayoutStats
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePayoutStatsDto"
+  /api/v1/admin/payouts/{id}/retry:
+    post:
+      tags:
+      - payout-admin-controller
+      operationId: retryPayout
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetryPayoutDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePayoutDto"
+  /api/v1/support/payouts:
+    get:
+      tags:
+      - payout-support-controller
+      operationId: listSupportPayouts
+      parameters:
+      - name: masterId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: bookingId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePagePayoutDto"
   /api/v1/support/bookings:
     get:
       tags:
@@ -5088,6 +5328,277 @@ components:
       required:
       - status
       - reason
+    StuckPaymentDto:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        externalId:
+          type: string
+        provider:
+          type: string
+        amountKopecks:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        holdExpiresAt:
+          type: string
+          format: date-time
+        providerRawStatus:
+          type: string
+        ageHours:
+          type: integer
+          format: int64
+      required:
+      - paymentId
+      - bookingId
+      - provider
+      - amountKopecks
+      - createdAt
+      - ageHours
+    ProviderStateDto:
+      type: object
+      additionalProperties: true
+    ForcePaymentActionDto:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
+    PayoutDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        grossAmountKopecks:
+          type: integer
+          format: int32
+        grossAmount:
+          type: integer
+          format: int32
+        platformFeeKopecks:
+          type: integer
+          format: int32
+        platformFee:
+          type: integer
+          format: int32
+        netAmountKopecks:
+          type: integer
+          format: int32
+        netAmount:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PROCESSING
+          - SUCCEEDED
+          - FAILED
+          - CANCELLED
+        flowType:
+          type: string
+          enum:
+          - BANK_TRANSFER
+          - SELF_EMPLOYED_REGISTRY
+        availableAt:
+          type: string
+          format: date-time
+        scheduledAt:
+          type: string
+          format: date-time
+        processedAt:
+          type: string
+          format: date-time
+        attemptNo:
+          type: integer
+          format: int32
+        errorMessage:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - paymentId
+      - grossAmountKopecks
+      - grossAmount
+      - platformFeeKopecks
+      - platformFee
+      - netAmountKopecks
+      - netAmount
+      - status
+      - flowType
+      - availableAt
+      - attemptNo
+      - createdAt
+    PayoutStatsDto:
+      type: object
+      properties:
+        succeededCount:
+          type: integer
+          format: int64
+        failedCount:
+          type: integer
+          format: int64
+        processingCount:
+          type: integer
+          format: int64
+        pendingCount:
+          type: integer
+          format: int64
+        totalPaidKopecks:
+          type: integer
+          format: int64
+        totalPaid:
+          type: integer
+          format: int64
+        successRate:
+          type: number
+          format: double
+      required:
+      - succeededCount
+      - failedCount
+      - processingCount
+      - pendingCount
+      - totalPaidKopecks
+      - totalPaid
+      - successRate
+    RetryPayoutDto:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
+    PagePayoutDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutDto"
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+      required:
+      - content
+      - totalPages
+      - totalElements
+      - number
+      - size
+    ApiResponseListStuckPaymentDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/StuckPaymentDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseProviderStateDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ProviderStateDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseString:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: string
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponsePagePayoutDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PagePayoutDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponsePayoutDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PayoutDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponsePayoutStatsDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PayoutStatsDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
   securitySchemes:
     bearerAuth:
       type: http

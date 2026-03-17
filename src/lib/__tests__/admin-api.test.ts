@@ -109,6 +109,57 @@ describe('analyticsApi', () => {
   })
 })
 
+describe('adminApi payments/payouts', () => {
+  it('listStuckPayments passes hours param', async () => {
+    let url = ''
+    server.use(
+      http.get(`${API_BASE}/admin/payments/stuck`, ({ request }) => {
+        url = request.url
+        return ok([])
+      })
+    )
+    await adminApi.listStuckPayments(24)
+    expect(url).toContain('hours=24')
+  })
+
+  it('forceCapture sends reason in body', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/admin/payments/p1/force-capture`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok('ok')
+      })
+    )
+    await adminApi.forceCapture('p1', 'test reason')
+    expect(body.reason).toBe('test reason')
+  })
+
+  it('listPayouts passes params', async () => {
+    let url = ''
+    server.use(
+      http.get(`${API_BASE}/admin/payouts`, ({ request }) => {
+        url = request.url
+        return ok({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 20 })
+      })
+    )
+    await adminApi.listPayouts({ status: 'FAILED', page: 2 })
+    expect(url).toContain('status=FAILED')
+    expect(url).toContain('page=2')
+  })
+
+  it('retryPayout sends reason in body', async () => {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(`${API_BASE}/admin/payouts/p1/retry`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
+        return ok({ id: 'p1' })
+      })
+    )
+    await adminApi.retryPayout('p1', 'duplicate check done')
+    expect(body.reason).toBe('duplicate check done')
+  })
+})
+
 describe('supportApi', () => {
   it('searchUsers passes q param', async () => {
     let url = ''

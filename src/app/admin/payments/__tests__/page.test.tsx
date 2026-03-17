@@ -1,0 +1,120 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+let mockUserRole = 'SUPER_ADMIN'
+
+vi.mock('@/lib/admin-api', () => ({
+  adminApi: {
+    listStuckPayments: vi.fn(),
+    getProviderState: vi.fn(),
+    forceCapture: vi.fn(),
+    forceCancel: vi.fn(),
+  },
+  handleStaffError: vi.fn(),
+}))
+
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: (selector?: (s: unknown) => unknown) => {
+    const state = { user: { id: 'actor-id', role: mockUserRole } }
+    return selector ? selector(state) : state
+  },
+}))
+
+import AdminPaymentsPage from '../page'
+import { adminApi } from '@/lib/admin-api'
+
+const mockListStuck = vi.mocked(adminApi.listStuckPayments)
+const mockGetProviderState = vi.mocked(adminApi.getProviderState)
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+const stuckPayment = {
+  paymentId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  bookingId: 'b1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  provider: 'TBANK',
+  amountKopecks: 500000,
+  createdAt: '2025-01-10T10:00:00Z',
+  holdExpiresAt: '2025-01-17T10:00:00Z',
+  providerRawStatus: 'authorized',
+  ageHours: 12,
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockUserRole = 'SUPER_ADMIN'
+})
+
+describe('AdminPaymentsPage', () => {
+  it('renders stuck table with data', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('TBANK')).toBeInTheDocument()
+      expect(screen.getByText('authorized')).toBeInTheDocument()
+    })
+  })
+
+  it('hours selector changes query', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    fireEvent.click(screen.getByText('24ч'))
+    await waitFor(() => {
+      expect(mockListStuck).toHaveBeenCalledWith(24)
+    })
+  })
+
+  it('force-capture opens ReasonDialog', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('Захватить')).toBeInTheDocument())
+    fireEvent.click(screen.getByText('Захватить'))
+    expect(screen.getByText('Захватить платёж вручную?')).toBeInTheDocument()
+  })
+
+  it('force-cancel shows destructive variant', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('Отменить')).toBeInTheDocument())
+    fireEvent.click(screen.getByText('Отменить'))
+    expect(screen.getByText('Отменить платёж вручную?')).toBeInTheDocument()
+  })
+
+  it('empty state', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('Застрявших платежей нет')).toBeInTheDocument()
+    })
+  })
+
+  it('Детали opens provider state sheet', async () => {
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
+    mockGetProviderState.mockResolvedValue({ data: { success: true, data: { status: 'authorized' } } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('Детали')).toBeInTheDocument())
+    fireEvent.click(screen.getByText('Детали'))
+    expect(screen.getByText('Закрыть')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Скопировать')).toBeInTheDocument())
+  })
+
+  it('role without FORCE_CAPTURE hides capture button', async () => {
+    mockUserRole = 'SUPPORT'
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('TBANK')).toBeInTheDocument())
+    expect(screen.queryByText('Захватить')).not.toBeInTheDocument()
+    expect(screen.queryByText('Отменить')).not.toBeInTheDocument()
+  })
+
+  it('role without VIEW_PAYMENTS shows AccessDenied', () => {
+    mockUserRole = 'CLIENT'
+    mockListStuck.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<AdminPaymentsPage />, { wrapper })
+    expect(screen.getByText('Нет доступа')).toBeInTheDocument()
+  })
+})
