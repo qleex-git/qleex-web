@@ -45,6 +45,23 @@ describe('isAllowedPaymentUrl', () => {
   it('rejects empty string', () => {
     expect(isAllowedPaymentUrl('')).toBe(false)
   })
+
+  // T-Bank domains
+  it('allows securepay.tinkoff.ru', () => {
+    expect(isAllowedPaymentUrl('https://securepay.tinkoff.ru/v2/Pay/12345')).toBe(true)
+  })
+
+  it('allows rest-api-test.tinkoff.ru (sandbox)', () => {
+    expect(isAllowedPaymentUrl('https://rest-api-test.tinkoff.ru/v2/Pay/12345')).toBe(true)
+  })
+
+  it('rejects plain tinkoff.ru (not securepay subdomain)', () => {
+    expect(isAllowedPaymentUrl('https://tinkoff.ru/pay')).toBe(false)
+  })
+
+  it('rejects evil-securepay.tinkoff.ru lookalike', () => {
+    expect(isAllowedPaymentUrl('https://evil-securepay.tinkoff.ru/pay')).toBe(false)
+  })
 })
 
 // ─── usePayment ─────────────────────────────────────────────────────────────
