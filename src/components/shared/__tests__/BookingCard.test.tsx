@@ -18,7 +18,7 @@ vi.mock('@/hooks/usePayment', () => ({
     state: 'idle',
     redirectToPayment: mockRedirectToPayment,
   }),
-  isAllowedPaymentUrl: (url: string) => url.startsWith('https://yoomoney.ru') || url.startsWith('https://yookassa.ru'),
+  isAllowedPaymentUrl: (url: string) => url.startsWith('https://securepay.tinkoff.ru'),
 }))
 
 vi.mock('@/hooks/useMediaQuery', () => ({
@@ -218,7 +218,7 @@ describe('BookingCard', () => {
     const booking: Booking = {
       ...baseBooking,
       paymentStatus: 'PENDING',
-      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+      depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
     render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
     expect(screen.getByText('Оплатить')).toBeInTheDocument()
@@ -234,7 +234,7 @@ describe('BookingCard', () => {
     const booking: Booking = {
       ...baseBooking,
       paymentStatus: 'PENDING',
-      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+      depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
     render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
@@ -245,7 +245,7 @@ describe('BookingCard', () => {
       ...baseBooking,
       status: 'CONFIRMED',
       paymentStatus: 'CAPTURED',
-      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+      depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
     render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
@@ -262,7 +262,7 @@ describe('BookingCard', () => {
     const booking: Booking = {
       ...baseBooking,
       paymentStatus: 'PENDING',
-      depositConfirmationUrl: 'https://yoomoney.ru/api-pages/pay',
+      depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
     render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
     const payBtn = screen.getByText('Оплатить').closest('button')!

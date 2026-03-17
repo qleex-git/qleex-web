@@ -222,24 +222,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponse"
-  /api/v1/webhooks/yookassa:
-    post:
-      tags:
-      - webhook-controller
-      operationId: handleYooKassa
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: string
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseObject"
   /api/v1/support/tickets/{id}/replies:
     post:
       tags:

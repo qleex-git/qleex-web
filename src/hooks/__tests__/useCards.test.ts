@@ -80,7 +80,7 @@ describe('useCards', () => {
 
 describe('useBindCard', () => {
   it('calls cardsApi.bind and invalidates cards query on success', async () => {
-    const bindResponse: BindCardResponse = { intentId: 'intent-1', confirmationUrl: 'https://yookassa.ru/pay' }
+    const bindResponse: BindCardResponse = { intentId: 'intent-1', confirmationUrl: 'https://securepay.tinkoff.ru/pay' }
     mockedCardsApi.bind.mockResolvedValue({ data: { success: true, data: bindResponse } } as never)
     mockedCardsApi.list.mockResolvedValue({ data: { success: true, data: [] } } as never)
 

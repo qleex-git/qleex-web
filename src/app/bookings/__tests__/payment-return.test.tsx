@@ -104,7 +104,7 @@ describe('PaymentReturnPage', () => {
         data: {
           id: 'b1',
           paymentStatus: 'FAILED',
-          depositConfirmationUrl: 'https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId=abc',
+          depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay/12345',
         },
       },
     })
@@ -123,7 +123,7 @@ describe('PaymentReturnPage', () => {
         data: {
           id: 'b1',
           paymentStatus: 'FAILED',
-          depositConfirmationUrl: 'https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId=abc',
+          depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay/12345',
         },
       },
     })
@@ -168,7 +168,7 @@ describe('PaymentReturnPage', () => {
           masterName: 'Секретный мастер',
           serviceTitle: 'Секретная услуга',
           clientId: 'client-secret-123',
-          depositConfirmationUrl: 'https://yoomoney.ru/pay',
+          depositConfirmationUrl: 'https://securepay.tinkoff.ru/pay',
         },
       },
     })

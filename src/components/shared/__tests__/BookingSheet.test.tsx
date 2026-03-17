@@ -266,7 +266,7 @@ describe('BookingSheet', () => {
   })
 
   it('calls redirectToPayment when booking has depositConfirmationUrl', async () => {
-    mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://yoomoney.ru/pay' } } })
+    mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://securepay.tinkoff.ru/pay' } } })
     mockRedirectToPayment.mockReturnValue(true)
     const user = userEvent.setup()
     render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })

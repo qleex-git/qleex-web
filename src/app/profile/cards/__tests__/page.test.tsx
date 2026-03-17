@@ -83,7 +83,7 @@ describe('CardsPage', () => {
 
   it('"Add card" button triggers bind flow', async () => {
     mockUseCards.mockReturnValue({ data: [card1], isLoading: false } as never)
-    mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://yoomoney.ru/pay' })
+    mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://securepay.tinkoff.ru/pay' })
 
     render(<CardsPage />)
 
@@ -104,7 +104,7 @@ describe('CardsPage', () => {
 
   it('"Add card" button in empty state triggers bind flow', async () => {
     mockUseCards.mockReturnValue({ data: [], isLoading: false } as never)
-    mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://yoomoney.ru/pay' })
+    mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://securepay.tinkoff.ru/pay' })
 
     render(<CardsPage />)
 

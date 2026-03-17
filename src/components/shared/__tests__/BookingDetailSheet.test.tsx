@@ -54,7 +54,7 @@ vi.mock('@/hooks/usePayment', () => ({
     state: 'idle',
     redirectToPayment: vi.fn(),
   }),
-  isAllowedPaymentUrl: (url: string) => url.startsWith('https://yoomoney.ru') || url.startsWith('https://yookassa.ru'),
+  isAllowedPaymentUrl: (url: string) => url.startsWith('https://securepay.tinkoff.ru'),
 }))
 
 vi.mock('@/hooks/useMediaQuery', () => ({

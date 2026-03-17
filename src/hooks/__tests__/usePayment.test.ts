@@ -6,24 +6,8 @@ import type { Booking } from '@/types/api'
 // ─── isAllowedPaymentUrl ────────────────────────────────────────────────────
 
 describe('isAllowedPaymentUrl', () => {
-  it('allows yookassa.ru', () => {
-    expect(isAllowedPaymentUrl('https://yookassa.ru/checkout/payments/abc')).toBe(true)
-  })
-
-  it('allows subdomains of yookassa.ru', () => {
-    expect(isAllowedPaymentUrl('https://sub.yookassa.ru/pay')).toBe(true)
-  })
-
-  it('allows yoomoney.ru', () => {
-    expect(isAllowedPaymentUrl('https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId=abc')).toBe(true)
-  })
-
-  it('allows subdomains of yoomoney.ru', () => {
-    expect(isAllowedPaymentUrl('https://api-pages.yoomoney.ru/pay')).toBe(true)
-  })
-
   it('rejects http:// (not https)', () => {
-    expect(isAllowedPaymentUrl('http://yookassa.ru/pay')).toBe(false)
+    expect(isAllowedPaymentUrl('http://securepay.tinkoff.ru/pay')).toBe(false)
   })
 
   it('rejects javascript: protocol', () => {
@@ -36,10 +20,6 @@ describe('isAllowedPaymentUrl', () => {
 
   it('rejects unknown domain', () => {
     expect(isAllowedPaymentUrl('https://evil.com/steal')).toBe(false)
-  })
-
-  it('rejects domain that contains yookassa.ru but is not a subdomain', () => {
-    expect(isAllowedPaymentUrl('https://evil-yookassa.ru/pay')).toBe(false)
   })
 
   it('rejects empty string', () => {
@@ -142,7 +122,7 @@ describe('usePayment', () => {
 
     it('returns false on second call (double-click guard)', () => {
       const { result } = renderHook(() => usePayment())
-      const booking = makeBooking({ depositConfirmationUrl: 'https://yoomoney.ru/pay' })
+      const booking = makeBooking({ depositConfirmationUrl: 'https://securepay.tinkoff.ru/pay' })
       let first = false, second = true
       act(() => {
         first = result.current.redirectToPayment(booking)
@@ -156,7 +136,7 @@ describe('usePayment', () => {
 
     it('returns false and does not write sessionStorage for http url', () => {
       const { result } = renderHook(() => usePayment())
-      const booking = makeBooking({ depositConfirmationUrl: 'http://yookassa.ru/pay' })
+      const booking = makeBooking({ depositConfirmationUrl: 'http://securepay.tinkoff.ru/pay' })
       let returned: boolean = true
       act(() => { returned = result.current.redirectToPayment(booking) })
       expect(returned).toBe(false)
@@ -174,7 +154,7 @@ describe('usePayment', () => {
 
     it('writes sessionStorage with bookingId + createdAt + nonce and sets state=redirecting for valid url', () => {
       const { result } = renderHook(() => usePayment())
-      const booking = makeBooking({ depositConfirmationUrl: 'https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId=abc' })
+      const booking = makeBooking({ depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay/12345' })
 
       act(() => { result.current.redirectToPayment(booking) })
 
@@ -186,7 +166,7 @@ describe('usePayment', () => {
       expect(typeof entry.createdAt).toBe('number')
       expect(typeof entry.nonce).toBe('string')
       expect(entry.nonce.length).toBeGreaterThan(0)
-      expect(assignSpy).toHaveBeenCalledWith('https://yoomoney.ru/api-pages/v2/payment-confirm/epl?orderId=abc')
+      expect(assignSpy).toHaveBeenCalledWith('https://securepay.tinkoff.ru/v2/Pay/12345')
     })
   })
 

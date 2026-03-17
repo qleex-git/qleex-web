@@ -202,7 +202,7 @@ describe('BookingSheet — saved cards integration', () => {
   it('passes savePaymentMethod when checkbox checked with new card', async () => {
     returnCards = []
     mockCreateBooking.mockResolvedValue({
-      data: { data: { id: 'b1', depositConfirmationUrl: 'https://yoomoney.ru/pay' } },
+      data: { data: { id: 'b1', depositConfirmationUrl: 'https://securepay.tinkoff.ru/pay' } },
     })
     await navigateToConfirm()
 

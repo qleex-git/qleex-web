@@ -286,7 +286,7 @@ Rate limit: 10 req/min на `/verify`, 20 req/min на остальные auth.
   "cancelReason": "string?",
   "lateCancellation": "boolean",           // true если отмена позже cancellationWindowHours
   "paymentStatus": "CREATING | PENDING | AUTHORIZED | CAPTURED | REFUNDED | FAILED | CANCELED | null",
-  "depositConfirmationUrl": "string?",     // URL страницы оплаты YooKassa (только для PENDING)
+  "depositConfirmationUrl": "string?",     // URL страницы оплаты (только для PENDING)
   "createdAt": "ISO-8601"
 }
 ```
@@ -377,7 +377,7 @@ CONFIRMED → CANCELLED
 
 | Метод | Путь | Описание |
 |-------|------|----------|
-| `POST` | `/webhooks/yookassa` | Входящий webhook от YooKassa. Только с разрешённых IP. Content-Type: application/json |
+| `POST` | `/webhooks/tbank` | Входящий webhook от T-Bank. Token signature verification. Content-Type: application/json |
 
 ---
 
