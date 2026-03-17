@@ -8,18 +8,31 @@ vi.mock('@/lib/admin-api', () => ({
     listPortfolio: vi.fn(),
     moderatePhoto: vi.fn(),
   },
+  handleStaffError: vi.fn(),
+}))
+
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: (selector?: (s: unknown) => unknown) => {
+    const state = { user: { id: 'actor-id', role: 'SUPER_ADMIN' } }
+    return selector ? selector(state) : state
+  },
 }))
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
+// ResizeObserver needed for AlertDialog
+globalThis.ResizeObserver = globalThis.ResizeObserver || class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver
+
 import AdminPortfolioPage from '../page'
 import { adminApi } from '@/lib/admin-api'
-import { toast } from 'sonner'
 
 const mockListPortfolio = vi.mocked(adminApi.listPortfolio)
-const mockModeratePhoto = vi.mocked(adminApi.moderatePhoto)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -93,19 +106,18 @@ describe('AdminPortfolioPage', () => {
     })
   })
 
-  it('moderate button triggers mutation and shows toast', async () => {
+  it('moderate button opens ReasonDialog', async () => {
     mockListPortfolio.mockResolvedValue({
       data: { success: true, data: [approvedPhoto] },
     } as never)
-    mockModeratePhoto.mockResolvedValue({ data: { success: true } } as never)
 
     render(<AdminPortfolioPage />, { wrapper })
     await waitFor(() => expect(screen.getByText('Отклонить')).toBeInTheDocument())
 
     fireEvent.click(screen.getByText('Отклонить'))
     await waitFor(() => {
-      expect(mockModeratePhoto).toHaveBeenCalledWith('p1', 'REJECTED')
-      expect(toast.success).toHaveBeenCalledWith('Статус обновлён')
+      expect(screen.getByText('Отклонить фото')).toBeInTheDocument()
+      expect(screen.getByTestId('reason-textarea')).toBeInTheDocument()
     })
   })
 

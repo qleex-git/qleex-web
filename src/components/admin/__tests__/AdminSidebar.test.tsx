@@ -11,8 +11,14 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin',
 }))
 
+let mockUserRole = 'ADMIN'
+
 vi.mock('@/stores/auth', () => ({
-  useAuthStore: () => ({ logout: mockLogout }),
+  useAuthStore: (...args: unknown[]) => {
+    const state = { user: { role: mockUserRole }, logout: mockLogout }
+    const selector = args[0] as ((s: typeof state) => unknown) | undefined
+    return selector ? selector(state) : state
+  },
 }))
 
 import { AdminSidebar } from '../AdminSidebar'
@@ -25,10 +31,13 @@ function renderWithCtx(variant: 'admin' | 'support' = 'admin', ctx = 'dev') {
   )
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockUserRole = 'ADMIN'
+})
 
 describe('AdminSidebar', () => {
-  it('renders 6 nav items for admin variant', () => {
+  it('ADMIN sees all 6 nav items for admin variant', () => {
     renderWithCtx('admin')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
@@ -38,11 +47,43 @@ describe('AdminSidebar', () => {
     expect(screen.getByText('Аудит')).toBeInTheDocument()
   })
 
-  it('renders 3 nav items for support variant', () => {
+  it('SUPER_ADMIN sees all 6 nav items', () => {
+    mockUserRole = 'SUPER_ADMIN'
+    renderWithCtx('admin')
+    expect(screen.getByText('Аналитика')).toBeInTheDocument()
+    expect(screen.getByText('Аудит')).toBeInTheDocument()
+    expect(screen.getByText('Портфолио')).toBeInTheDocument()
+  })
+
+  it('FINANCE does not see Analytics, Users, Bookings, Portfolio, Audit', () => {
+    mockUserRole = 'FINANCE'
+    renderWithCtx('admin')
+    expect(screen.getByText('Дашборд')).toBeInTheDocument()
+    expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
+    expect(screen.queryByText('Пользователи')).not.toBeInTheDocument()
+    expect(screen.queryByText('Записи')).not.toBeInTheDocument()
+    expect(screen.queryByText('Портфолио')).not.toBeInTheDocument()
+    expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
+  })
+
+  it('SUPPORT does not see Analytics and Audit', () => {
+    mockUserRole = 'SUPPORT'
+    renderWithCtx('admin')
+    expect(screen.getByText('Дашборд')).toBeInTheDocument()
+    expect(screen.getByText('Пользователи')).toBeInTheDocument()
+    expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Портфолио')).toBeInTheDocument()
+    expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
+    expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
+  })
+
+  it('renders support variant nav items', () => {
+    mockUserRole = 'SUPPORT'
     renderWithCtx('support')
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
+    expect(screen.getByText('Тикеты')).toBeInTheDocument()
     expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
     expect(screen.queryByText('Аудит')).not.toBeInTheDocument()
   })

@@ -1454,7 +1454,7 @@ export interface components {
             id: string;
             name?: string;
             /** @enum {string} */
-            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
             phone?: string;
@@ -1615,7 +1615,7 @@ export interface components {
             authorId: string;
             authorName?: string;
             /** @enum {string} */
-            authorRole: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            authorRole: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             message: string;
             isInternal: boolean;
             /** Format: date-time */
@@ -1772,7 +1772,7 @@ export interface components {
             authorId: string;
             authorName?: string;
             /** @enum {string} */
-            authorRole: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            authorRole: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             /** Format: uuid */
             bookingId?: string;
             /** @enum {string} */
@@ -1792,7 +1792,7 @@ export interface components {
             lastReplyAt?: string;
             lastReplyPreview?: string;
             /** @enum {string} */
-            lastReplyByRole?: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            lastReplyByRole?: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             /** @enum {string} */
             waitingFor: "SUPPORT" | "USER" | "NONE";
             hasUnreadStaffReply: boolean;
@@ -2074,12 +2074,13 @@ export interface components {
         ChangeStatusDto: {
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+            reason: string;
         };
         AdminUserDto: {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
             /** Format: int64 */
@@ -2109,10 +2110,12 @@ export interface components {
         };
         ChangeRoleDto: {
             /** @enum {string} */
-            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT";
+            role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
+            reason: string;
         };
         ChangePlatformFeeDto: {
             platformFeePercent: number;
+            reason: string;
         };
         ToggleFeaturedDto: {
             featured: boolean;
@@ -2452,6 +2455,8 @@ export interface components {
             entityId?: string;
             metadata?: string;
             ipAddress?: string;
+            reason?: string;
+            requestId?: string;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2670,6 +2675,11 @@ export interface components {
             hour: number;
             /** Format: int64 */
             count: number;
+        };
+        ModeratePortfolioDto: {
+            /** @enum {string} */
+            status: "APPROVED" | "REJECTED";
+            reason: string;
         };
     };
     responses: never;
@@ -4030,16 +4040,18 @@ export interface operations {
     };
     moderatePortfolioPhoto: {
         parameters: {
-            query: {
-                status: "APPROVED" | "REJECTED";
-            };
+            query?: never;
             header?: never;
             path: {
                 photoId: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeratePortfolioDto"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

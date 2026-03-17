@@ -2,22 +2,27 @@
 
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi } from '@/lib/admin-api'
+import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth'
+import { canChangeUserStatus } from '@/lib/permissions'
 
-const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
+const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700',
   MASTER: 'bg-violet-100 text-violet-700',
   ADMIN: 'bg-red-100 text-red-700',
   SUPPORT: 'bg-blue-100 text-blue-700',
+  FINANCE: 'bg-amber-100 text-amber-700',
+  SUPER_ADMIN: 'bg-red-100 text-red-800',
 }
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'bg-green-100 text-green-700',
@@ -28,7 +33,10 @@ const STATUS_COLORS: Record<string, string> = {
 export default function AdminUsersPage() {
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('all')
+  const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
   const qc = useQueryClient()
+  const actor = useAuthStore((s) => s.user)
+  const actorRole = actor?.role ?? ''
 
   const { data: users, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'users'],
@@ -36,10 +44,14 @@ export default function AdminUsersPage() {
   })
 
   const changeStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      adminApi.changeStatus(id, status),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'users'] }); toast.success('Статус обновлён') },
-    onError: () => toast.error('Ошибка'),
+    mutationFn: ({ id, status, reason }: { id: string; status: string; reason: string }) =>
+      adminApi.changeStatus(id, status, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('Статус обновлён')
+      setStatusTarget(null)
+    },
+    onError: (err) => { handleStaffError(err); setStatusTarget(null) },
   })
 
   const filtered = useMemo(() => {
@@ -123,12 +135,12 @@ export default function AdminUsersPage() {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role]}`}>
+                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role] ?? 'bg-gray-100 text-gray-700'}`}>
                     {u.role}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status]}`}>
+                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status] ?? 'bg-gray-100 text-gray-700'}`}>
                     {u.status}
                   </span>
                 </td>
@@ -142,27 +154,28 @@ export default function AdminUsersPage() {
                         Открыть
                       </Button>
                     </Link>
-                    {u.status === 'ACTIVE' ? (
+                    {canChangeUserStatus(actorRole) && u.status === 'ACTIVE' && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="rounded-lg h-7 text-xs text-orange-600 border-orange-200"
-                        onClick={() => changeStatus.mutate({ id: u.id, status: 'SUSPENDED' })}
+                        onClick={() => setStatusTarget({ id: u.id, status: 'SUSPENDED' })}
                         disabled={changeStatus.isPending}
                       >
                         Заблокировать
                       </Button>
-                    ) : u.status === 'SUSPENDED' ? (
+                    )}
+                    {canChangeUserStatus(actorRole) && u.status === 'SUSPENDED' && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="rounded-lg h-7 text-xs text-green-600 border-green-200"
-                        onClick={() => changeStatus.mutate({ id: u.id, status: 'ACTIVE' })}
+                        onClick={() => setStatusTarget({ id: u.id, status: 'ACTIVE' })}
                         disabled={changeStatus.isPending}
                       >
                         Разблокировать
                       </Button>
-                    ) : null}
+                    )}
                   </div>
                 </td>
               </tr>
@@ -173,6 +186,19 @@ export default function AdminUsersPage() {
           <div className="py-12 text-center text-muted-foreground">Пользователи не найдены</div>
         )}
       </div>
+
+      <ReasonDialog
+        open={statusTarget !== null}
+        onOpenChange={(v) => { if (!v) setStatusTarget(null) }}
+        title={statusTarget?.status === 'SUSPENDED' ? 'Заблокировать пользователя' : 'Разблокировать пользователя'}
+        description="Укажите причину. Это действие будет записано в аудит."
+        actionLabel={statusTarget?.status === 'SUSPENDED' ? 'Заблокировать' : 'Разблокировать'}
+        actionVariant="destructive"
+        isPending={changeStatus.isPending}
+        onConfirm={(reason) => {
+          if (statusTarget) changeStatus.mutate({ id: statusTarget.id, status: statusTarget.status, reason })
+        }}
+      />
     </div>
   )
 }

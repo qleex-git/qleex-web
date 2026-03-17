@@ -59,7 +59,7 @@ export default function MasterDashboardPage() {
 
   if (!auth) return null
 
-  if (user?.role !== 'MASTER' && user?.role !== 'ADMIN') {
+  if (user?.role !== 'MASTER' && user?.role !== 'ADMIN' && user?.role !== 'SUPER_ADMIN') {
     return (
       <div className="mx-auto max-w-lg px-4 pt-8 text-center text-muted-foreground">
         <p>Доступ только для мастеров</p>

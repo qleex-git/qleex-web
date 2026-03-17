@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminBottomNav } from '@/components/admin/AdminBottomNav'
+import { canAccessAdmin } from '@/lib/permissions'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuthStore()
@@ -16,10 +17,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (!accessToken) { router.replace(buildLocalAuthUrl(buildFullPath(pathname, search))); return }
-    if (user && user.role !== 'ADMIN') { router.replace('/'); return }
+    if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
   }, [accessToken, user, router, pathname, search])
 
-  if (!accessToken || (user && user.role !== 'ADMIN')) return null
+  if (!accessToken || (user && !canAccessAdmin(user.role))) return null
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">

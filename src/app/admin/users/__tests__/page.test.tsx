@@ -8,6 +8,14 @@ vi.mock('@/lib/admin-api', () => ({
     listUsers: vi.fn(),
     changeStatus: vi.fn(),
   },
+  handleStaffError: vi.fn(),
+}))
+
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: (selector?: (s: unknown) => unknown) => {
+    const state = { user: { id: 'actor-id', role: 'SUPER_ADMIN' } }
+    return selector ? selector(state) : state
+  },
 }))
 
 import AdminUsersPage from '../page'
@@ -67,6 +75,8 @@ describe('AdminUsersPage', () => {
     expect(labels).toContain('MASTER')
     expect(labels).toContain('ADMIN')
     expect(labels).toContain('SUPPORT')
+    expect(labels).toContain('FINANCE')
+    expect(labels).toContain('SUPER_ADMIN')
   })
 
   it('filters users by role', async () => {

@@ -19,12 +19,12 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (!hydrated) return
     if (!accessToken) { router.replace(buildLocalAuthUrl(buildFullPath(pathname, search))); return }
-    if (user && user.role !== 'MASTER' && user.role !== 'ADMIN') {
+    if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
   }, [hydrated, accessToken, user, router, pathname, search])
 
-  if (!hydrated || !accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN')) return null
+  if (!hydrated || !accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-background">

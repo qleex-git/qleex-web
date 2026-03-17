@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 let mockPathname = '/admin'
+let mockUserRole = 'ADMIN'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
@@ -11,17 +12,22 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('@/stores/auth', () => ({
-  useAuthStore: () => ({ logout: vi.fn() }),
+  useAuthStore: (...args: unknown[]) => {
+    const state = { user: { role: mockUserRole }, logout: vi.fn() }
+    const selector = args[0] as ((s: typeof state) => unknown) | undefined
+    return selector ? selector(state) : state
+  },
 }))
 
 import { AdminBottomNav } from '../AdminBottomNav'
 
 beforeEach(() => {
   mockPathname = '/admin'
+  mockUserRole = 'ADMIN'
 })
 
 describe('AdminBottomNav', () => {
-  it('admin variant: 4 primary tabs + "Ещё"', () => {
+  it('ADMIN variant: 4 primary tabs + "Ещё"', () => {
     render(<AdminBottomNav variant="admin" />)
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
@@ -30,7 +36,15 @@ describe('AdminBottomNav', () => {
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
-  it('Sheet has grouped sections: items + separator + "Сессия" + Выйти', async () => {
+  it('FINANCE variant: only Dashboard + "Ещё" absent (no permitted more items)', () => {
+    mockUserRole = 'FINANCE'
+    render(<AdminBottomNav variant="admin" />)
+    expect(screen.getByText('Дашборд')).toBeInTheDocument()
+    expect(screen.queryByText('Аналитика')).not.toBeInTheDocument()
+    expect(screen.queryByText('Юзеры')).not.toBeInTheDocument()
+  })
+
+  it('Sheet has grouped sections for ADMIN: items + separator + "Сессия" + Выйти', async () => {
     const user = userEvent.setup()
     render(<AdminBottomNav variant="admin" />)
 
@@ -53,13 +67,15 @@ describe('AdminBottomNav', () => {
     expect(dashboardLink).not.toHaveAttribute('aria-current')
   })
 
-  it('support variant: 3 primary tabs, no "Ещё"', () => {
+  it('SUPPORT variant: primary tabs filtered by permission, no "Ещё"', () => {
     mockPathname = '/support'
+    mockUserRole = 'SUPPORT'
     render(<AdminBottomNav variant="support" />)
 
     expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
     expect(screen.getByText('Юзеры')).toBeInTheDocument()
+    expect(screen.getByText('Тикеты')).toBeInTheDocument()
     expect(screen.queryByText('Ещё')).not.toBeInTheDocument()
   })
 })

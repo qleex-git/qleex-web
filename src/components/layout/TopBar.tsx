@@ -153,7 +153,7 @@ export function TopBar() {
                     )
                   })}
 
-                  {(user?.role === 'MASTER' || user?.role === 'ADMIN') && (
+                  {(user?.role === 'MASTER' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
                     <CrossDomainLink
                       targetCtx="master"
                       path="/dashboard"

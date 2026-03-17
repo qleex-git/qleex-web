@@ -39,8 +39,9 @@ describe('adminApi', () => {
         return ok({ id: 'u1', role: 'MASTER' })
       })
     )
-    await adminApi.changeRole('u1', 'MASTER')
+    await adminApi.changeRole('u1', 'MASTER', 'test reason')
     expect(body.role).toBe('MASTER')
+    expect(body.reason).toBe('test reason')
   })
 
   it('listPortfolio passes page, size, and status params', async () => {
@@ -69,16 +70,17 @@ describe('adminApi', () => {
     expect(url).not.toContain('status=')
   })
 
-  it('moderatePhoto calls PATCH with status param', async () => {
-    let url = ''
+  it('moderatePhoto calls PATCH with body', async () => {
+    let body: Record<string, unknown> = {}
     server.use(
-      http.patch(`${API_BASE}/admin/portfolio/photo1/moderate`, ({ request }) => {
-        url = request.url
+      http.patch(`${API_BASE}/admin/portfolio/photo1/moderate`, async ({ request }) => {
+        body = await request.json() as Record<string, unknown>
         return ok(null)
       })
     )
-    await adminApi.moderatePhoto('photo1', 'REJECTED')
-    expect(url).toContain('status=REJECTED')
+    await adminApi.moderatePhoto('photo1', 'REJECTED', 'inappropriate content')
+    expect(body.status).toBe('REJECTED')
+    expect(body.reason).toBe('inappropriate content')
   })
 })
 

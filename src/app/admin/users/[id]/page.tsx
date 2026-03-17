@@ -2,16 +2,25 @@
 
 import { use, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi } from '@/lib/admin-api'
+import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth'
+import {
+  canChangeUserRole,
+  canChangeUserStatus,
+  canChangePlatformFee,
+  canToggleFeatured,
+} from '@/lib/permissions'
+import { isStaffRole } from '@/lib/staff'
 
-const ROLES = ['CLIENT', 'MASTER', 'ADMIN', 'SUPPORT'] as const
+const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
 
 const ROLE_COLORS: Record<string, string> = {
@@ -19,11 +28,19 @@ const ROLE_COLORS: Record<string, string> = {
   MASTER: 'bg-violet-100 text-violet-700',
   ADMIN: 'bg-red-100 text-red-700',
   SUPPORT: 'bg-blue-100 text-blue-700',
+  FINANCE: 'bg-amber-100 text-amber-700',
+  SUPER_ADMIN: 'bg-red-100 text-red-800',
 }
 
 export default function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const qc = useQueryClient()
+  const actor = useAuthStore((s) => s.user)
+  const actorRole = actor?.role ?? ''
+
+  const [pendingRole, setPendingRole] = useState<string | null>(null)
+  const [pendingStatus, setPendingStatus] = useState<string | null>(null)
+  const [feeReasonOpen, setFeeReasonOpen] = useState(false)
 
   const { data: user, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'user', id],
@@ -31,23 +48,27 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   })
 
   const changeRole = useMutation({
-    mutationFn: (role: string) => adminApi.changeRole(id, role),
+    mutationFn: ({ role, reason }: { role: string; reason: string }) =>
+      adminApi.changeRole(id, role, reason),
     onSuccess: (res) => {
       qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
       qc.invalidateQueries({ queryKey: ['admin', 'users'] })
       toast.success('Роль обновлена')
+      setPendingRole(null)
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => { handleStaffError(err); setPendingRole(null) },
   })
 
   const changeStatus = useMutation({
-    mutationFn: (status: string) => adminApi.changeStatus(id, status),
+    mutationFn: ({ status, reason }: { status: string; reason: string }) =>
+      adminApi.changeStatus(id, status, reason),
     onSuccess: (res) => {
       qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
       qc.invalidateQueries({ queryKey: ['admin', 'users'] })
       toast.success('Статус обновлён')
+      setPendingStatus(null)
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => { handleStaffError(err); setPendingStatus(null) },
   })
 
   if (isLoading) {
@@ -64,6 +85,14 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   if (isError && !user) return <QueryErrorCard onRetry={() => void refetch()} />
 
   if (!user) return <p className="text-muted-foreground">Пользователь не найден</p>
+
+  const isSelf = actor?.id === user.id
+  const canGrantStaff = actorRole === 'SUPER_ADMIN'
+
+  const visibleRoles = ROLES.filter((r) => {
+    if (!canGrantStaff && isStaffRole(r)) return false
+    return true
+  })
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -101,65 +130,120 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       </div>
 
       {/* Change role */}
-      <div className="rounded-2xl border bg-card p-5 space-y-3">
-        <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
-        <div className="flex flex-wrap gap-2">
-          {ROLES.map((r) => (
-            <Button
-              key={r}
-              variant={user.role === r ? 'default' : 'outline'}
-              size="sm"
-              className="rounded-xl"
-              disabled={user.role === r || changeRole.isPending}
-              onClick={() => changeRole.mutate(r)}
-            >
-              {r}
-            </Button>
-          ))}
+      {canChangeUserRole(actorRole) && !isSelf && (
+        <div className="rounded-2xl border bg-card p-5 space-y-3">
+          <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
+          <div className="flex flex-wrap gap-2">
+            {visibleRoles.map((r) => (
+              <Button
+                key={r}
+                variant={user.role === r ? 'default' : 'outline'}
+                size="sm"
+                className="rounded-xl"
+                disabled={
+                  user.role === r ||
+                  changeRole.isPending ||
+                  (user.role === 'SUPER_ADMIN' && actorRole !== 'SUPER_ADMIN')
+                }
+                onClick={() => setPendingRole(r)}
+              >
+                {r}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Change status */}
-      <div className="rounded-2xl border bg-card p-5 space-y-3">
-        <p className="font-semibold">Статус: <span className="text-primary">{user.status}</span></p>
-        <div className="flex flex-wrap gap-2">
-          {STATUSES.map((s) => (
-            <Button
-              key={s}
-              variant={user.status === s ? 'default' : 'outline'}
-              size="sm"
-              className="rounded-xl"
-              disabled={user.status === s || changeStatus.isPending}
-              onClick={() => changeStatus.mutate(s)}
-            >
-              {s}
-            </Button>
-          ))}
+      {canChangeUserStatus(actorRole) && (
+        <div className="rounded-2xl border bg-card p-5 space-y-3">
+          <p className="font-semibold">Статус: <span className="text-primary">{user.status}</span></p>
+          <div className="flex flex-wrap gap-2">
+            {STATUSES.map((s) => (
+              <Button
+                key={s}
+                variant={user.status === s ? 'default' : 'outline'}
+                size="sm"
+                className="rounded-xl"
+                disabled={user.status === s || changeStatus.isPending}
+                onClick={() => setPendingStatus(s)}
+              >
+                {s}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Featured toggle — only for masters with a profile */}
-      {user.role === 'MASTER' && user.masterProfileId && (
+      {canToggleFeatured(actorRole) && user.role === 'MASTER' && user.masterProfileId && (
         <FeaturedSection masterProfileId={user.masterProfileId} featured={user.featured ?? false} />
       )}
 
       {/* Platform fee — only for masters */}
-      {user.role === 'MASTER' && <PlatformFeeSection userId={id} currentFee={user.platformFeePercent ?? 0} />}
+      {canChangePlatformFee(actorRole) && user.role === 'MASTER' && (
+        <PlatformFeeSection
+          userId={id}
+          currentFee={user.platformFeePercent ?? 0}
+          feeReasonOpen={feeReasonOpen}
+          setFeeReasonOpen={setFeeReasonOpen}
+        />
+      )}
+
+      {/* Role change dialog */}
+      <ReasonDialog
+        open={pendingRole !== null}
+        onOpenChange={(v) => { if (!v) setPendingRole(null) }}
+        title={`Сменить роль на ${pendingRole}`}
+        description="Укажите причину смены роли. Это действие будет записано в аудит."
+        actionLabel="Сменить роль"
+        actionVariant="destructive"
+        isPending={changeRole.isPending}
+        onConfirm={(reason) => {
+          if (pendingRole) changeRole.mutate({ role: pendingRole, reason })
+        }}
+      />
+
+      {/* Status change dialog */}
+      <ReasonDialog
+        open={pendingStatus !== null}
+        onOpenChange={(v) => { if (!v) setPendingStatus(null) }}
+        title={`Сменить статус на ${pendingStatus}`}
+        description="Укажите причину смены статуса. Это действие будет записано в аудит."
+        actionLabel="Сменить статус"
+        actionVariant="destructive"
+        isPending={changeStatus.isPending}
+        onConfirm={(reason) => {
+          if (pendingStatus) changeStatus.mutate({ status: pendingStatus, reason })
+        }}
+      />
     </div>
   )
 }
 
-function PlatformFeeSection({ userId, currentFee }: { userId: string; currentFee: number }) {
+function PlatformFeeSection({
+  userId,
+  currentFee,
+  feeReasonOpen,
+  setFeeReasonOpen,
+}: {
+  userId: string
+  currentFee: number
+  feeReasonOpen: boolean
+  setFeeReasonOpen: (v: boolean) => void
+}) {
   const [fee, setFee] = useState(String(currentFee))
   const qc = useQueryClient()
 
   const changeFee = useMutation({
-    mutationFn: (value: number) => adminApi.changePlatformFee(userId, value),
+    mutationFn: ({ value, reason }: { value: number; reason: string }) =>
+      adminApi.changePlatformFee(userId, value, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin', 'user', userId] })
       toast.success('Комиссия обновлена')
+      setFeeReasonOpen(false)
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => { handleStaffError(err); setFeeReasonOpen(false) },
   })
 
   const numericFee = parseFloat(fee)
@@ -167,33 +251,44 @@ function PlatformFeeSection({ userId, currentFee }: { userId: string; currentFee
   const isChanged = isValid && numericFee !== currentFee
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
-      <p className="font-semibold">Комиссия платформы</p>
-      <div className="flex items-center gap-3">
-        <Input
-          type="number"
-          min={0}
-          max={100}
-          step={0.01}
-          value={fee}
-          onChange={(e) => setFee(e.target.value)}
-          className="w-28 rounded-xl"
-          placeholder="0"
-        />
-        <span className="text-sm text-muted-foreground">%</span>
-        <Button
-          size="sm"
-          className="rounded-xl"
-          disabled={!isChanged || changeFee.isPending}
-          onClick={() => changeFee.mutate(numericFee)}
-        >
-          Сохранить
-        </Button>
+    <>
+      <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <p className="font-semibold">Комиссия платформы</p>
+        <div className="flex items-center gap-3">
+          <Input
+            type="number"
+            min={0}
+            max={100}
+            step={0.01}
+            value={fee}
+            onChange={(e) => setFee(e.target.value)}
+            className="w-28 rounded-xl"
+            placeholder="0"
+          />
+          <span className="text-sm text-muted-foreground">%</span>
+          <Button
+            size="sm"
+            className="rounded-xl"
+            disabled={!isChanged || changeFee.isPending}
+            onClick={() => setFeeReasonOpen(true)}
+          >
+            Сохранить
+          </Button>
+        </div>
+        {!isValid && fee !== '' && (
+          <p className="text-xs text-destructive">Значение от 0 до 100</p>
+        )}
       </div>
-      {!isValid && fee !== '' && (
-        <p className="text-xs text-destructive">Значение от 0 до 100</p>
-      )}
-    </div>
+      <ReasonDialog
+        open={feeReasonOpen}
+        onOpenChange={setFeeReasonOpen}
+        title="Изменить комиссию"
+        description="Укажите причину изменения комиссии. Это действие будет записано в аудит."
+        actionLabel="Сохранить"
+        isPending={changeFee.isPending}
+        onConfirm={(reason) => changeFee.mutate({ value: numericFee, reason })}
+      />
+    </>
   )
 }
 

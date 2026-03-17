@@ -15,6 +15,18 @@ import type {
   Stats,
   UserAnalytics,
 } from '@/types/admin'
+import { toast } from 'sonner'
+
+// --- Error handling for staff actions ---
+
+export function handleStaffError(err: unknown) {
+  const status = (err as { response?: { status?: number; data?: { error?: string } } })?.response?.status
+  const message = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
+  if (status === 400) toast.error(message || 'Укажите осмысленную причину')
+  else if (status === 403) toast.error('Недостаточно прав')
+  else if (status === 409) toast.error(message || 'Конфликт')
+  else toast.error('Ошибка')
+}
 
 // --- Admin ---
 
@@ -23,12 +35,12 @@ export const adminApi = {
 
   listUsers: () => api.get<ApiResponse<AdminUser[]>>('/admin/users'),
   getUser: (id: string) => api.get<ApiResponse<AdminUser>>(`/admin/users/${id}`),
-  changeRole: (id: string, role: string) =>
-    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role }),
-  changeStatus: (id: string, status: string) =>
-    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/status`, { status }),
-  changePlatformFee: (id: string, platformFeePercent: number) =>
-    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/platform-fee`, { platformFeePercent }),
+  changeRole: (id: string, role: string, reason: string) =>
+    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role, reason }),
+  changeStatus: (id: string, status: string, reason: string) =>
+    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/status`, { status, reason }),
+  changePlatformFee: (id: string, platformFeePercent: number, reason: string) =>
+    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/platform-fee`, { platformFeePercent, reason }),
 
   toggleFeatured: (masterId: string, featured: boolean) =>
     api.patch<ApiResponse<FeaturedMasterDto>>(`/admin/masters/${masterId}/featured`, { featured }),
@@ -44,10 +56,8 @@ export const adminApi = {
       params: { page, size, ...(status ? { status } : {}) },
     }),
 
-  moderatePhoto: (photoId: string, status: ModerationStatus) =>
-    api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, null, {
-      params: { status },
-    }),
+  moderatePhoto: (photoId: string, status: ModerationStatus, reason: string) =>
+    api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, { status, reason }),
 }
 
 // --- Analytics ---

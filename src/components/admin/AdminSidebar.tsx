@@ -20,35 +20,40 @@ import { useRouter } from 'next/navigation'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { hasPermission, type FrontendPermission } from '@/lib/permissions'
 
 interface NavItem {
   shortPath: string
   icon: React.ElementType
   label: string
+  permission?: FrontendPermission
 }
 
-const ADMIN_SHORT: NavItem[] = [
+const ADMIN_NAV: NavItem[] = [
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика' },
-  { shortPath: '/users', icon: Users, label: 'Пользователи' },
-  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { shortPath: '/audit', icon: ScrollText, label: 'Аудит' },
+  { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика', permission: 'VIEW_ANALYTICS' },
+  { shortPath: '/users', icon: Users, label: 'Пользователи', permission: 'VIEW_USERS' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
+  { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио', permission: 'MODERATE_PORTFOLIO' },
+  { shortPath: '/audit', icon: ScrollText, label: 'Аудит', permission: 'VIEW_AUDIT_LOG' },
 ]
 
-const SUPPORT_SHORT: NavItem[] = [
+const SUPPORT_NAV: NavItem[] = [
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { shortPath: '/users', icon: Users, label: 'Пользователи' },
-  { shortPath: '/tickets', icon: MessageSquare, label: 'Тикеты' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
+  { shortPath: '/users', icon: Users, label: 'Пользователи', permission: 'VIEW_USERS' },
+  { shortPath: '/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },
 ]
 
 export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'support' }) {
   const pathname = usePathname()
-  const { logout } = useAuthStore()
+  const { user, logout } = useAuthStore()
   const router = useRouter()
   const ctx = useHostContext()
-  const shortItems = variant === 'admin' ? ADMIN_SHORT : SUPPORT_SHORT
+  const userRole = user?.role ?? ''
+
+  const allItems = variant === 'admin' ? ADMIN_NAV : SUPPORT_NAV
+  const shortItems = allItems.filter(i => !i.permission || hasPermission(userRole, i.permission))
   const title = variant === 'admin' ? 'Admin' : 'Support'
   const accent = variant === 'admin' ? 'text-purple-600' : 'text-blue-600'
 
@@ -57,7 +62,7 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
     href: toCtxPath(variant, item.shortPath, ctx),
   }))
 
-  const dashboardHref = nav[0].href
+  const dashboardHref = nav[0]?.href
 
   function handleLogout() {
     logout()

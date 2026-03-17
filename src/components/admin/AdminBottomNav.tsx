@@ -14,26 +14,35 @@ import {
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
+import { hasPermission, type FrontendPermission } from '@/lib/permissions'
 
-const adminPrimary: NavItem[] = [
+type PermNavItem = NavItem & { permission?: FrontendPermission }
+
+const adminAllPrimary: PermNavItem[] = [
   { href: '/admin', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Аналитика' },
-  { href: '/admin/users', icon: Users, label: 'Юзеры' },
-  { href: '/admin/bookings', icon: CalendarDays, label: 'Записи' },
+  { href: '/admin/analytics', icon: BarChart3, label: 'Аналитика', permission: 'VIEW_ANALYTICS' },
+  { href: '/admin/users', icon: Users, label: 'Юзеры', permission: 'VIEW_USERS' },
+  { href: '/admin/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
 ]
 
-const adminMore: NavItem[] = [
-  { href: '/admin/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { href: '/admin/audit', icon: ScrollText, label: 'Аудит' },
+const adminAllMore: PermNavItem[] = [
+  { href: '/admin/portfolio', icon: ImageIcon, label: 'Портфолио', permission: 'MODERATE_PORTFOLIO' },
+  { href: '/admin/audit', icon: ScrollText, label: 'Аудит', permission: 'VIEW_AUDIT_LOG' },
   { href: '/support', icon: HeadphonesIcon, label: 'Поддержка' },
 ]
 
-const supportPrimary: NavItem[] = [
+const supportAllPrimary: PermNavItem[] = [
   { href: '/support', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/support/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/support/users', icon: Users, label: 'Юзеры' },
-  { href: '/support/tickets', icon: MessageSquare, label: 'Тикеты' },
+  { href: '/support/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
+  { href: '/support/users', icon: Users, label: 'Юзеры', permission: 'VIEW_USERS' },
+  { href: '/support/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },
 ]
+
+function filterByPerm(items: PermNavItem[], role: string): NavItem[] {
+  return items
+    .filter(i => !i.permission || hasPermission(role, i.permission))
+    .map((i): NavItem => ({ href: i.href, icon: i.icon, label: i.label }))
+}
 
 function isActive(pathname: string, href: string) {
   return href === '/admin' || href === '/support'
@@ -42,21 +51,27 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AdminBottomNav({ variant = 'admin' }: { variant?: 'admin' | 'support' }) {
-  const { logout } = useAuthStore()
+  const { user, logout } = useAuthStore()
   const router = useRouter()
+  const userRole = user?.role ?? ''
 
   function handleLogout() {
     logout()
     router.replace('/')
   }
 
-  const primary = variant === 'admin' ? adminPrimary : supportPrimary
-  const more = variant === 'admin' ? adminMore : undefined
+  const primary = variant === 'admin'
+    ? filterByPerm(adminAllPrimary, userRole)
+    : filterByPerm(supportAllPrimary, userRole)
+
+  const more = variant === 'admin'
+    ? filterByPerm(adminAllMore, userRole)
+    : undefined
 
   return (
     <BottomNavShell
       items={primary}
-      moreItems={more}
+      moreItems={more && more.length > 0 ? more : undefined}
       moreExtra={
         variant === 'admin' ? (
           <>

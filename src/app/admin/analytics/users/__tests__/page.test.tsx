@@ -38,7 +38,7 @@ const mockData = {
   newUsersTimeline: [{ date: '2024-01-01', value: 10 }],
   activeUsersTimeline: [{ date: '2024-01-01', value: 50 }],
   usersByProvider: { PHONE: 800, TELEGRAM: 300, EMAIL: 100 },
-  usersByRole: { CLIENT: 1000, MASTER: 150, ADMIN: 5, SUPPORT: 10 },
+  usersByRole: { CLIENT: 1000, MASTER: 150, ADMIN: 5, SUPPORT: 10, FINANCE: 3, SUPER_ADMIN: 1 },
   retentionCohorts: [
     { cohortWeek: '2024-W01', cohortSize: 100, retentionByWeek: [100, 60, 40] },
   ],

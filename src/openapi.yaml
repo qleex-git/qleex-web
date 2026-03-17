@@ -1133,14 +1133,12 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: status
-        in: query
+      requestBody:
         required: true
-        schema:
-          type: string
-          enum:
-          - APPROVED
-          - REJECTED
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModeratePortfolioDto"
       responses:
         "200":
           description: OK
@@ -2190,6 +2188,8 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
         status:
           type: string
           enum:
@@ -2591,6 +2591,8 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
         message:
           type: string
         isInternal:
@@ -2986,6 +2988,8 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
         bookingId:
           type: string
           format: uuid
@@ -3041,6 +3045,8 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
         waitingFor:
           type: string
           enum:
@@ -3720,8 +3726,11 @@ components:
           - BANNED
           - PENDING_DELETION
           - DELETED
+        reason:
+          type: string
       required:
       - status
+      - reason
     AdminUserDto:
       type: object
       properties:
@@ -3735,6 +3744,8 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
         status:
           type: string
           enum:
@@ -3810,15 +3821,23 @@ components:
           - MASTER
           - ADMIN
           - SUPPORT
+          - FINANCE
+          - SUPER_ADMIN
+        reason:
+          type: string
       required:
       - role
+      - reason
     ChangePlatformFeeDto:
       type: object
       properties:
         platformFeePercent:
           type: number
+        reason:
+          type: string
       required:
       - platformFeePercent
+      - reason
     ToggleFeaturedDto:
       type: object
       properties:
@@ -4576,6 +4595,10 @@ components:
           type: string
         ipAddress:
           type: string
+        reason:
+          type: string
+        requestId:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -5052,6 +5075,19 @@ components:
       required:
       - count
       - hour
+    ModeratePortfolioDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+        reason:
+          type: string
+      required:
+      - status
+      - reason
   securitySchemes:
     bearerAuth:
       type: http

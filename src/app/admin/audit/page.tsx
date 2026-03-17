@@ -22,7 +22,7 @@ export default function AdminAuditPage() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
-              {['Действие', 'Объект', 'Actor ID', 'IP', 'Время'].map((h) => (
+              {['Действие', 'Объект', 'Actor ID', 'IP', 'Причина', 'Время'].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground">{h}</th>
               ))}
             </tr>
@@ -30,7 +30,7 @@ export default function AdminAuditPage() {
           <tbody className="divide-y">
             {isLoading && Array.from({ length: 10 }).map((_, i) => (
               <tr key={i}>
-                {Array.from({ length: 5 }).map((_, j) => (
+                {Array.from({ length: 6 }).map((_, j) => (
                   <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
                 ))}
               </tr>
@@ -50,10 +50,22 @@ export default function AdminAuditPage() {
                   {e.actorId ? e.actorId.slice(0, 8) + '…' : '—'}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{e.ipAddress ?? '—'}</td>
+                <td className="px-4 py-3 text-muted-foreground max-w-48">
+                  {e.reason ? (
+                    <span className="whitespace-pre-wrap line-clamp-2">{e.reason}</span>
+                  ) : '—'}
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {new Date(e.createdAt).toLocaleString('ru-RU', {
-                    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
-                  })}
+                  <div>
+                    {new Date(e.createdAt).toLocaleString('ru-RU', {
+                      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    })}
+                    {e.requestId && (
+                      <p className="font-mono text-[10px] text-muted-foreground/60 mt-0.5 select-all">
+                        {e.requestId}
+                      </p>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

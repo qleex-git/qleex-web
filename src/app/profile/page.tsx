@@ -84,7 +84,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Master dashboard link */}
-      {(user.role === 'MASTER' || user.role === 'ADMIN') && (
+      {(user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
         <Link href="/master/dashboard">
           <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
             <div className="flex items-center gap-3">

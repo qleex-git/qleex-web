@@ -2,11 +2,14 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi } from '@/lib/admin-api'
+import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth'
+import { canModeratePortfolio } from '@/lib/permissions'
 import type { ModerationStatus } from '@/types/admin'
 
 const STATUS_COLORS: Record<string, string> = {
@@ -19,7 +22,11 @@ type StatusFilter = 'all' | ModerationStatus
 export default function AdminPortfolioPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [page, setPage] = useState(0)
+  const [moderateTarget, setModerateTarget] = useState<{ photoId: string; status: ModerationStatus } | null>(null)
   const qc = useQueryClient()
+  const actor = useAuthStore((s) => s.user)
+  const actorRole = actor?.role ?? ''
+  const canModerate = canModeratePortfolio(actorRole)
 
   const { data: photos, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'portfolio', page, statusFilter],
@@ -30,13 +37,14 @@ export default function AdminPortfolioPage() {
   })
 
   const moderate = useMutation({
-    mutationFn: ({ photoId, status }: { photoId: string; status: ModerationStatus }) =>
-      adminApi.moderatePhoto(photoId, status),
+    mutationFn: ({ photoId, status, reason }: { photoId: string; status: ModerationStatus; reason: string }) =>
+      adminApi.moderatePhoto(photoId, status, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin', 'portfolio'] })
       toast.success('Статус обновлён')
+      setModerateTarget(null)
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => { handleStaffError(err); setModerateTarget(null) },
   })
 
   function handleFilterChange(f: StatusFilter) {
@@ -100,22 +108,23 @@ export default function AdminPortfolioPage() {
                   >
                     {photo.moderationStatus}
                   </span>
-                  {photo.moderationStatus === 'APPROVED' ? (
+                  {canModerate && photo.moderationStatus === 'APPROVED' && (
                     <Button
                       variant="outline"
                       size="sm"
                       className="rounded-lg h-7 text-xs text-red-600 border-red-200"
-                      onClick={() => moderate.mutate({ photoId: photo.id, status: 'REJECTED' })}
+                      onClick={() => setModerateTarget({ photoId: photo.id, status: 'REJECTED' })}
                       disabled={moderate.isPending}
                     >
                       Отклонить
                     </Button>
-                  ) : (
+                  )}
+                  {canModerate && photo.moderationStatus !== 'APPROVED' && (
                     <Button
                       variant="outline"
                       size="sm"
                       className="rounded-lg h-7 text-xs text-green-600 border-green-200"
-                      onClick={() => moderate.mutate({ photoId: photo.id, status: 'APPROVED' })}
+                      onClick={() => setModerateTarget({ photoId: photo.id, status: 'APPROVED' })}
                       disabled={moderate.isPending}
                     >
                       Восстановить
@@ -154,6 +163,19 @@ export default function AdminPortfolioPage() {
           </Button>
         </div>
       )}
+
+      <ReasonDialog
+        open={moderateTarget !== null}
+        onOpenChange={(v) => { if (!v) setModerateTarget(null) }}
+        title={moderateTarget?.status === 'REJECTED' ? 'Отклонить фото' : 'Восстановить фото'}
+        description="Укажите причину. Это действие будет записано в аудит."
+        actionLabel={moderateTarget?.status === 'REJECTED' ? 'Отклонить' : 'Восстановить'}
+        actionVariant={moderateTarget?.status === 'REJECTED' ? 'destructive' : 'default'}
+        isPending={moderate.isPending}
+        onConfirm={(reason) => {
+          if (moderateTarget) moderate.mutate({ ...moderateTarget, reason })
+        }}
+      />
     </div>
   )
 }
