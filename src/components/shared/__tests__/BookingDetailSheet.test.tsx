@@ -540,4 +540,23 @@ describe('BookingDetailSheet', () => {
     expect(breakdown).toHaveTextContent('400')
     expect(breakdown).toHaveTextContent('предоплата')
   })
+
+  // --- Payment status badge ---
+
+  it('shows payment status badge for AUTHORIZED', () => {
+    const booking: Booking = { ...baseBooking, status: 'CONFIRMED', paymentStatus: 'AUTHORIZED' }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('detail-payment-status')).toHaveTextContent('Средства зарезервированы')
+  })
+
+  it('does not show payment status badge when paymentStatus is undefined', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('detail-payment-status')).not.toBeInTheDocument()
+  })
 })

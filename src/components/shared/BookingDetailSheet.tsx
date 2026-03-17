@@ -25,7 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
-import { BOOKING_STATUS_META, getMasterActions, ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
+import { BOOKING_STATUS_META, PAYMENT_STATUS_META, getMasterActions, ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
@@ -256,9 +256,16 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
 
           {/* Status section */}
           <div data-testid="detail-status-section" className="space-y-1">
-            <Badge variant={BOOKING_STATUS_META[booking.status].variant} className="text-xs">
-              {BOOKING_STATUS_META[booking.status].label}
-            </Badge>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Badge variant={BOOKING_STATUS_META[booking.status].variant} className="text-xs">
+                {BOOKING_STATUS_META[booking.status].label}
+              </Badge>
+              {booking.paymentStatus && PAYMENT_STATUS_META[booking.paymentStatus] && (
+                <Badge data-testid="detail-payment-status" variant={PAYMENT_STATUS_META[booking.paymentStatus]!.variant} className="text-xs">
+                  {PAYMENT_STATUS_META[booking.paymentStatus]!.label}
+                </Badge>
+              )}
+            </div>
             <p data-testid="detail-status-explain" className="text-sm text-muted-foreground">
               {BOOKING_STATUS_META[booking.status].explain}
             </p>
