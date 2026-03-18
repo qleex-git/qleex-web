@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { DataExportButton } from '@/components/shared/DataExportButton'
 import { Trash2, HelpCircle, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
@@ -179,6 +180,8 @@ export default function MasterProfilePage() {
           <ChevronRight size={16} className="text-muted-foreground" />
         </div>
       </Link>
+
+      <DataExportButton />
 
       {user?.status === 'ACTIVE' && (
         <DeleteAccountDialog

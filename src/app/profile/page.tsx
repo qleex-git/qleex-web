@@ -11,6 +11,7 @@ import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, 
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { DataExportButton } from '@/components/shared/DataExportButton'
 
 const ROLE_LABEL: Record<string, string> = {
   CLIENT: 'Клиент',
@@ -164,6 +165,9 @@ export default function ProfilePage() {
           <ChevronRight size={16} className="text-muted-foreground" />
         </div>
       </Link>
+
+      {/* Data export */}
+      <DataExportButton />
 
       {/* Logout */}
       <Button

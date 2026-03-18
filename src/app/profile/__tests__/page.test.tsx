@@ -13,6 +13,9 @@ vi.mock('@/components/shared/PendingDeletionBanner', () => ({
       ? <div data-testid="pending-deletion-banner">Баннер удаления</div>
       : null,
 }))
+vi.mock('@/components/shared/DataExportButton', () => ({
+  DataExportButton: () => <button data-testid="data-export-trigger">Скачать мои данные</button>,
+}))
 
 import ProfilePage from '../page'
 import { useRequireAuth } from '@/hooks/useRequireAuth'

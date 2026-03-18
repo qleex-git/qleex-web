@@ -113,6 +113,8 @@ export const authApi = {
   deleteAccount: () => api.delete<ApiResponse<User>>('/app/me'),
 
   restoreAccount: () => api.post<ApiResponse<User>>('/app/me/restore'),
+
+  exportMyData: () => api.post('/app/me/data-export', null, { responseType: 'blob' }),
 }
 
 // ─── Masters ─────────────────────────────────────────────────────────────────
