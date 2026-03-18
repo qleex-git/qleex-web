@@ -9,6 +9,7 @@ import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'
 import { NotificationItemSkeleton } from '@/components/shared/NotificationItemSkeleton'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
+import { handleNotificationClick } from '@/lib/notification-targets'
 import type { InboxNotification } from '@/types/api'
 
 function groupByDate(items: InboxNotification[]) {
@@ -52,16 +53,7 @@ export default function NotificationsPage() {
   }, [isReady, notifications, hasUnread, markRead])
 
   function handleClick(n: InboxNotification) {
-    markRead([n.id])
-    if (n.entityType === 'BOOKING') {
-      router.push('/bookings')
-    } else if (n.entityType === 'TICKET' && n.entityId) {
-      router.push(`/tickets/${n.entityId}`)
-    } else if (n.entityType === 'REVIEW') {
-      router.push('/bookings')
-    } else if (n.entityType === 'PAYMENT') {
-      router.push('/bookings')
-    }
+    handleNotificationClick(n, 'client', (ids) => markRead(ids), router)
   }
 
   if (!isReady) return null

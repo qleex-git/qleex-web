@@ -113,4 +113,10 @@ describe('BookingsPage', () => {
     expect(screen.getByText('Елена')).toBeInTheDocument()
     expect(screen.getByText('Стрижка')).toBeInTheDocument()
   })
+
+  it('renders without error when no ?open param', () => {
+    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+    render(<BookingsPage />, { wrapper })
+    expect(screen.getByText('Мои записи')).toBeInTheDocument()
+  })
 })

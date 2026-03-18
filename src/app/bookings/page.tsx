@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useBookings, useCancelBooking } from '@/hooks/useBookings'
 import { useAuthStore } from '@/stores/auth'
@@ -13,16 +13,26 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import type { Booking } from '@/types/api'
 import { ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
+import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
 
 const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 export default function BookingsPage() {
+  return (
+    <Suspense>
+      <BookingsPageInner />
+    </Suspense>
+  )
+}
+
+function BookingsPageInner() {
   const hydrated = useAuthStore((s) => s.hydrated)
   const auth = useRequireAuth()
   const { data: bookings, isLoading, refetch } = useBookings(auth)
   const cancelMutation = useCancelBooking()
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [activeTab, setActiveTab] = useState('upcoming')
 
   const upcoming = useMemo(
     () =>
@@ -40,6 +50,14 @@ export default function BookingsPage() {
     [bookings]
   )
 
+  useOpenBookingFromQuery({
+    bookings,
+    isLoading,
+    setSelectedBooking,
+    setActiveTab,
+    activeStatuses: ACTIVE,
+  })
+
   if (!hydrated || !auth) {
     return (
       <div className="mx-auto max-w-lg px-4 pt-4">
@@ -56,7 +74,7 @@ export default function BookingsPage() {
     <div className="mx-auto max-w-lg px-4 pt-4">
       <h1 data-testid="bookings-heading" className="text-xl font-bold mb-4">Мои записи</h1>
 
-      <Tabs defaultValue="upcoming">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full rounded-2xl mb-4">
           <TabsTrigger data-testid="bookings-upcoming-tab" value="upcoming" className="flex-1 rounded-xl">
             Предстоящие

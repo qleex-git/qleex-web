@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { BOOKING_STATUS_META } from '@/features/bookings/statusMeta'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
+import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
 
 const STATUS_LABELS = Object.fromEntries(
   Object.entries(BOOKING_STATUS_META).map(([k, v]) => [k, v.shortLabel])
@@ -19,6 +20,14 @@ const STATUS_COLORS = Object.fromEntries(
 ) as Record<string, string>
 
 export default function MasterBookingsPage() {
+  return (
+    <Suspense>
+      <MasterBookingsPageInner />
+    </Suspense>
+  )
+}
+
+function MasterBookingsPageInner() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const { data: bookings, isLoading, refetch } = useBookings()
@@ -26,6 +35,13 @@ export default function MasterBookingsPage() {
   const complete = useCompleteBooking()
   const noShow = useNoShow()
   const arrive = useArriveBooking()
+
+  useOpenBookingFromQuery({
+    bookings,
+    isLoading,
+    setSelectedBooking,
+    activeStatuses: [],
+  })
 
   const filtered = (bookings ?? []).filter((b) =>
     statusFilter === 'all' || b.status === statusFilter

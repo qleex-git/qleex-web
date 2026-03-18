@@ -105,4 +105,16 @@ describe('Master Bookings Page', () => {
       expect(screen.getAllByText('Маникюр').length).toBeGreaterThanOrEqual(1)
     })
   })
+
+  it('renders without error when no ?open param', async () => {
+    mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
+
+    await act(async () => {
+      render(<BookingsPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Записи' })).toBeInTheDocument()
+    })
+  })
 })

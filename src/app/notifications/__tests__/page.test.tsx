@@ -100,7 +100,7 @@ describe('NotificationsPage', () => {
     } as never)
     render(<NotificationsPage />, { wrapper })
     await user.click(screen.getByText('Новая запись'))
-    expect(mockPush).toHaveBeenCalledWith('/bookings')
+    expect(mockPush).toHaveBeenCalledWith('/bookings?open=b1')
   })
 
   it('renders mark-all-read button when unread exist', () => {

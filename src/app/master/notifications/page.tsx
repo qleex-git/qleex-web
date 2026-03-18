@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'
+import { handleNotificationClick } from '@/lib/notification-targets'
 import type { InboxNotification } from '@/types/api'
 
 function groupByDate(items: InboxNotification[]) {
@@ -51,16 +52,7 @@ export default function MasterNotificationsPage() {
   }, [isReady, notifications, hasUnread, markRead])
 
   function handleClick(n: InboxNotification) {
-    markRead([n.id])
-    if (n.entityType === 'BOOKING') {
-      router.push('/master/bookings')
-    } else if (n.entityType === 'TICKET' && n.entityId) {
-      router.push(`/master/tickets/${n.entityId}`)
-    } else if (n.entityType === 'REVIEW') {
-      router.push('/master/reviews')
-    } else if (n.entityType === 'PAYMENT') {
-      router.push('/master/dashboard')
-    }
+    handleNotificationClick(n, 'master', (ids) => markRead(ids), router)
   }
 
   if (!isReady) return null

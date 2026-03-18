@@ -1,0 +1,70 @@
+import type { InboxNotification } from '@/types/api'
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
+
+export type NotificationTarget =
+  | { type: 'booking-detail'; bookingId: string }
+  | { type: 'ticket-detail'; ticketId: string }
+  | { type: 'booking-list' }
+  | { type: 'review-list' }
+  | { type: 'dashboard' }
+
+export function resolveNotificationTarget(
+  notification: Pick<InboxNotification, 'entityType' | 'entityId'>,
+  context?: 'client' | 'master',
+): NotificationTarget | null {
+  const { entityType, entityId } = notification
+
+  switch (entityType) {
+    case 'BOOKING':
+      return entityId
+        ? { type: 'booking-detail', bookingId: entityId }
+        : { type: 'booking-list' }
+    case 'TICKET':
+      return entityId ? { type: 'ticket-detail', ticketId: entityId } : null
+    case 'REVIEW':
+      return context === 'master' ? { type: 'review-list' } : { type: 'booking-list' }
+    case 'PAYMENT':
+      return entityId
+        ? { type: 'booking-detail', bookingId: entityId }
+        : context === 'master'
+          ? { type: 'dashboard' }
+          : { type: 'booking-list' }
+    default:
+      return null
+  }
+}
+
+export function targetToPath(
+  target: NotificationTarget,
+  context: 'client' | 'master',
+): string {
+  switch (target.type) {
+    case 'booking-detail':
+      return context === 'master'
+        ? `/master/bookings?open=${target.bookingId}`
+        : `/bookings?open=${target.bookingId}`
+    case 'ticket-detail':
+      return context === 'master'
+        ? `/master/tickets/${target.ticketId}`
+        : `/tickets/${target.ticketId}`
+    case 'booking-list':
+      return context === 'master' ? '/master/bookings' : '/bookings'
+    case 'review-list':
+      return context === 'master' ? '/master/reviews' : '/bookings'
+    case 'dashboard':
+      return context === 'master' ? '/master/dashboard' : '/bookings'
+  }
+}
+
+export function handleNotificationClick(
+  notification: InboxNotification,
+  context: 'client' | 'master',
+  markRead: (ids: string[]) => void,
+  router: AppRouterInstance,
+) {
+  const target = resolveNotificationTarget(notification, context)
+  if (!target) return
+  const path = targetToPath(target, context)
+  router.push(path)
+  markRead([notification.id])
+}
