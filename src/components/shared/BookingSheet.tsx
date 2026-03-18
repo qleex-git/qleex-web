@@ -25,6 +25,7 @@ import { getDeviceId } from '@/lib/device-id'
 import { canSelectPaymentMode, getDefaultPaymentMode } from '@/lib/features'
 import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
 import { PaymentModeSelector } from '@/features/bookings/PaymentModeSelector'
+import { PromoCodeInput } from '@/features/bookings/PromoCodeInput'
 import { useAuthStore } from '@/stores/auth'
 import type { PaymentMode } from '@/types/api'
 import { stepEnter } from '@/lib/motion'
@@ -67,6 +68,8 @@ export function BookingSheet({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [saveNewCard, setSaveNewCard] = useState(false)
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
+  const [promoCode, setPromoCode] = useState<string | null>(null)
+  const [promoDiscount, setPromoDiscount] = useState(0)
   const showModeSelector = canSelectPaymentMode()
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -113,6 +116,8 @@ export function BookingSheet({
     setSelectedCardId(null)
     setSaveNewCard(false)
     setPaymentMode(getDefaultPaymentMode())
+    setPromoCode(null)
+    setPromoDiscount(0)
     setPrefillApplied(false)
   }
 
@@ -148,6 +153,7 @@ export function BookingSheet({
         serviceId: service.id,
         startsAt: slot.startsAt,
         ...(showModeSelector ? { paymentMode } : {}),
+        ...(promoCode ? { promoCode } : {}),
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
         ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
       })
@@ -379,14 +385,45 @@ export function BookingSheet({
               {service.price > 0 && showModeSelector && (
                 <PaymentModeSelector
                   value={paymentMode}
-                  onChange={setPaymentMode}
+                  onChange={(mode) => {
+                    setPaymentMode(mode)
+                    if (mode !== 'FULL_CARD') {
+                      setPromoCode(null)
+                      setPromoDiscount(0)
+                    }
+                  }}
                   servicePrice={service.price}
                 />
               )}
 
+              {service.price > 0 && paymentMode === 'FULL_CARD' && (
+                <PromoCodeInput
+                  serviceId={service.id}
+                  masterId={master.id}
+                  paymentMode={paymentMode}
+                  onApply={(code, discount) => {
+                    setPromoCode(code)
+                    setPromoDiscount(discount)
+                  }}
+                  onClear={() => {
+                    setPromoCode(null)
+                    setPromoDiscount(0)
+                  }}
+                />
+              )}
+
+              {service.price > 0 && paymentMode !== 'FULL_CARD' && showModeSelector && (
+                <p data-testid="promo-deposit-hint" className="text-xs text-muted-foreground text-center">
+                  Промокод не действует при оплате наличными
+                </p>
+              )}
+
               {service.price > 0 && (
                 <p data-testid="payment-breakdown" className="text-sm font-medium text-center">
-                  {getPaymentBreakdownLabel(getPaymentBreakdown(service.price, showModeSelector ? paymentMode : null))}
+                  {getPaymentBreakdownLabel(
+                    getPaymentBreakdown(service.price, showModeSelector ? paymentMode : null),
+                    promoDiscount > 0 ? promoDiscount : undefined,
+                  )}
                 </p>
               )}
 

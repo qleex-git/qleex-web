@@ -46,9 +46,15 @@ export function getPaymentBreakdown(
 /**
  * Returns localized label for the payment breakdown.
  * Used in BookingSheet confirm step and BookingDetailSheet.
+ *
+ * @param discountRub - promo discount in rubles (FULL_CARD only, ignored for DEPOSIT_PLUS_CASH)
  */
-export function getPaymentBreakdownLabel(breakdown: PaymentBreakdown): string {
+export function getPaymentBreakdownLabel(breakdown: PaymentBreakdown, discountRub?: number): string {
   if (breakdown.mode === 'FULL_CARD') {
+    if (discountRub && discountRub > 0) {
+      const charged = breakdown.total - discountRub
+      return `${charged} \u20BD \u00B7 Скидка ${discountRub} \u20BD \u00B7 Списание после визита`
+    }
     return `${breakdown.total} \u20BD \u00B7 Списание после визита`
   }
   return `${breakdown.cardNow} \u20BD предоплата \u00B7 ${breakdown.cashToMaster} \u20BD мастеру наличными`

@@ -93,6 +93,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   })
 
   const isActive = ACTIVE_STATUSES.includes(booking.status)
+  const bookingPromo = (booking as Record<string, unknown>).promo as { code: string; discountRubles: number; promoCodeId: string } | undefined
   const actions = getMasterActions(booking.status)
   const isMutating = arrive.isPending || confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending
 
@@ -299,6 +300,13 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </Button>
             )}
 
+          {/* Promo discount */}
+          {bookingPromo && (
+            <p data-testid="detail-promo-discount" className="text-sm text-green-600 dark:text-green-400 text-center font-medium">
+              Скидка {bookingPromo.discountRubles} ₽ · {bookingPromo.code}
+            </p>
+          )}
+
           {/* Payment info */}
           {booking.service && booking.service.price > 0 && (
             <>
@@ -308,7 +316,10 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
                 </p>
               )}
               <p data-testid="detail-payment-breakdown" className="text-xs text-muted-foreground text-center">
-                {getPaymentBreakdownLabel(getPaymentBreakdown(booking.service.price, booking.paymentMode))}
+                {getPaymentBreakdownLabel(
+                  getPaymentBreakdown(booking.service.price, booking.paymentMode),
+                  bookingPromo?.discountRubles,
+                )}
               </p>
             </>
           )}

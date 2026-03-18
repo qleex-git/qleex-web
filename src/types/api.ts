@@ -106,6 +106,38 @@ export type BindCardResponse     = components['schemas']['BindCardResponseDto']
 export type BindingStatus        = components['schemas']['BindingStatusDto']
 export type TrustedDevice        = components['schemas']['TrustedDeviceDto']
 
+// ─── Promo Codes (Batch 1) ──────────────────────────────────────────────────
+
+export interface PromoValidationResult {
+  valid: boolean
+  code: string
+  discountRubles: number
+  discountKopecks: number
+  reasonCode?: string
+  promoCodeId?: string
+  discountType?: string
+  discountLabel?: string
+}
+
+export interface UserPromoCode {
+  id: string
+  code: string
+  type: string
+  typeLabel: string
+  discountLabel: string
+  minOrderRubles: number
+  validUntil?: string
+  usedAt?: string
+  availability: string
+  canApplyNow: boolean
+}
+
+export interface BookingPromo {
+  code: string
+  discountRubles: number
+  promoCodeId: string
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

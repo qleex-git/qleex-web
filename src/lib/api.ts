@@ -34,6 +34,8 @@ import type {
   TrustedDevice,
   UnreadCount,
   User,
+  PromoValidationResult,
+  UserPromoCode,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -188,6 +190,7 @@ export const bookingsApi = {
   create: (data: {
     masterId: string; serviceId: string; startsAt: string;
     savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
+    paymentMode?: string; promoCode?: string;
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
@@ -332,6 +335,21 @@ export const cardsApi = {
 
   remove: (methodId: string) =>
     api.delete<ApiResponse<null>>(`/app/cards/${methodId}`),
+}
+
+// ─── Promo Codes ────────────────────────────────────────────────────────────
+
+export const promoCodesApi = {
+  validate: (data: { code: string; serviceId: string; masterId: string; paymentMode?: string }) =>
+    api.post<ApiResponse<PromoValidationResult>>('/app/promo-codes/validate', data),
+
+  best: (serviceId: string, masterId: string, paymentMode?: string) =>
+    api.get<ApiResponse<PromoValidationResult | null>>('/app/promo-codes/best', {
+      params: { serviceId, masterId, ...(paymentMode ? { paymentMode } : {}) },
+    }),
+
+  mine: () =>
+    api.get<ApiResponse<UserPromoCode[]>>('/app/promo-codes/mine'),
 }
 
 // ─── Trusted Devices ─────────────────────────────────────────────────────────
