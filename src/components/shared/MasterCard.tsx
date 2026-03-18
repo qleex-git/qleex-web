@@ -85,6 +85,11 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
                   Рекомендуем
                 </Badge>
               )}
+              {master.onVacation && (
+                <Badge className="shrink-0 rounded-md bg-orange-500/15 text-orange-600 border-orange-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                  В отпуске
+                </Badge>
+              )}
               {master.badges?.map((badge) => {
                 const cfg = BADGE_CONFIG[badge]
                 if (!cfg) return null

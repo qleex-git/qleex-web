@@ -36,6 +36,11 @@ import type {
   User,
   PromoValidationResult,
   UserPromoCode,
+  ScheduleException,
+  CreateScheduleExceptionRequest,
+  SetVacationRequest,
+  SetVacationResult,
+  DayAvailability,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -138,7 +143,7 @@ export const mastersApi = {
   createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   addService: (data: { title: string; price: number; durationMinutes: number }) =>
@@ -182,6 +187,26 @@ export const mastersApi = {
 
   cancelSubscription: () =>
     api.delete<ApiResponse<Subscription>>('/app/masters/me/subscription'),
+
+  // Schedule exceptions
+  getScheduleExceptions: () =>
+    api.get<ApiResponse<ScheduleException[]>>('/app/masters/me/schedule-exceptions'),
+
+  addScheduleException: (data: CreateScheduleExceptionRequest) =>
+    api.post<ApiResponse<ScheduleException>>('/app/masters/me/schedule-exceptions', data),
+
+  deleteScheduleException: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/schedule-exceptions/${id}`),
+
+  // Vacation
+  setVacation: (data: SetVacationRequest) =>
+    api.put<ApiResponse<SetVacationResult>>('/app/masters/me/vacation', data),
+
+  // Public availability
+  getPublicAvailability: (masterId: string, from: string, to: string) =>
+    api.get<ApiResponse<DayAvailability[]>>(`/public/masters/${masterId}/availability`, {
+      params: { from, to },
+    }),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────

@@ -1705,6 +1705,13 @@ export interface components {
             /** Format: int32 */
             profileCompleteness: number;
             trust?: components["schemas"]["MasterTrustDto"];
+            /** Format: int32 */
+            bufferMinutes: number;
+            /** Format: date */
+            vacationStart?: string;
+            /** Format: date */
+            vacationEnd?: string;
+            onVacation?: boolean;
         };
         MasterScheduleDto: {
             /** Format: uuid */
@@ -2371,6 +2378,7 @@ export interface components {
             salonId?: string;
             salonName?: string;
             badges: string[];
+            onVacation?: boolean;
         };
         ApiResponseListSlotDto: {
             success: boolean;

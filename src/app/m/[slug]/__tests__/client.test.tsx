@@ -71,6 +71,7 @@ const masterData = {
   slug: 'anna-nails',
   badges: [],
   profileCompleteness: 80,
+  bufferMinutes: 0,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

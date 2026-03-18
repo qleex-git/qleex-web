@@ -84,6 +84,7 @@ const master: MasterProfile = {
   createdAt: '2024-01-01T00:00:00Z',
   badges: [],
   profileCompleteness: 80,
+  bufferMinutes: 0,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

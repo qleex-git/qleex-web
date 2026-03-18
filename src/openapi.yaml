@@ -2629,9 +2629,21 @@ components:
           format: int32
         trust:
           $ref: "#/components/schemas/MasterTrustDto"
+        bufferMinutes:
+          type: integer
+          format: int32
+        vacationStart:
+          type: string
+          format: date
+        vacationEnd:
+          type: string
+          format: date
+        onVacation:
+          type: boolean
       required:
       - active
       - badges
+      - bufferMinutes
       - cancellationWindowHours
       - city
       - createdAt
@@ -4281,6 +4293,8 @@ components:
           type: array
           items:
             type: string
+        onVacation:
+          type: boolean
       required:
       - badges
       - city

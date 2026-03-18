@@ -138,6 +138,43 @@ export interface BookingPromo {
   promoCodeId: string
 }
 
+// ─── Schedule Exceptions (T1-1) ──────────────────────────────────────────
+
+export type ScheduleExceptionType = 'DAY_OFF' | 'CUSTOM_HOURS'
+export type DayAvailabilityStatus = 'OPEN' | 'CLOSED'
+
+export interface ScheduleException {
+  id: string
+  date: string
+  type: ScheduleExceptionType
+  startTime?: string
+  endTime?: string
+  note?: string
+}
+
+export interface CreateScheduleExceptionRequest {
+  date: string
+  type: ScheduleExceptionType
+  startTime?: string
+  endTime?: string
+  note?: string
+}
+
+export interface SetVacationRequest {
+  vacationStart?: string
+  vacationEnd?: string
+}
+
+export interface SetVacationResult {
+  profile: MasterProfile
+  affectedBookingsCount: number
+}
+
+export interface DayAvailability {
+  date: string
+  status: DayAvailabilityStatus
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

@@ -106,6 +106,7 @@ const master: MasterProfile = {
   premium: false,
   createdAt: '2024-01-01T00:00:00Z',
   profileCompleteness: 50,
+  bufferMinutes: 0,
 }
 
 function renderSheet() {
