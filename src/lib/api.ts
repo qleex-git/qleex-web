@@ -138,6 +138,7 @@ export const mastersApi = {
     city?: string; salonId?: string; q?: string; sort?: string;
     category?: string; priceMin?: number; priceMax?: number;
     minRating?: number; availableToday?: boolean;
+    latitude?: number; longitude?: number; radiusKm?: number;
   } = {}) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
       params: cleanParams({
@@ -150,6 +151,9 @@ export const mastersApi = {
         priceMax: params.priceMax,
         minRating: params.minRating,
         availableToday: params.availableToday || undefined,
+        latitude: params.latitude,
+        longitude: params.longitude,
+        radiusKm: params.radiusKm,
       }),
     }),
 

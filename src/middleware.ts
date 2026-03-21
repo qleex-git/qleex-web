@@ -66,7 +66,7 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string):
     case 'dev':
       res.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
       res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
-      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)')
       break
 
     case 'master':

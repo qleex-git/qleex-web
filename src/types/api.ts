@@ -29,6 +29,7 @@ export type Salon                = components['schemas']['SalonDto']
 export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & {
   nextSlotAt?: string
   timezone?: string
+  distanceKm?: number
 }
 export type MasterProfile        = components['schemas']['MasterProfileDto']
 export type MasterService        = components['schemas']['MasterServiceDto']
@@ -73,7 +74,7 @@ export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING
 
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
 
-export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'
+export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
 export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
 
 export type SubscriptionPlan   = NonNullable<components['schemas']['SubscriptionDto']['plan']>

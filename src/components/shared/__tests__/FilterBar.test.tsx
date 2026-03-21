@@ -12,7 +12,7 @@ vi.mock('@/components/shared/ResponsiveSheet', () => ({
 }))
 
 const defaultFilters: MasterFilters = {}
-let onChange: ReturnType<typeof vi.fn>
+let onChange: ReturnType<typeof vi.fn<(filters: MasterFilters) => void>>
 
 beforeEach(() => {
   onChange = vi.fn()
@@ -112,5 +112,25 @@ describe('FilterBar', () => {
     render(<FilterBar filters={{ category: 'HAIR' }} onChange={onChange} />)
     await user.click(screen.getByTestId('filter-clear'))
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ category: undefined }))
+  })
+
+  // --- Nearby toggle ---
+
+  it('renders Рядом pill when onNearbyToggle provided', () => {
+    render(<FilterBar filters={defaultFilters} onChange={onChange} onNearbyToggle={vi.fn()} />)
+    expect(screen.getByText('Рядом')).toBeInTheDocument()
+  })
+
+  it('calls onNearbyToggle when Рядом pill clicked', async () => {
+    const onNearbyToggle = vi.fn()
+    const user = userEvent.setup()
+    render(<FilterBar filters={defaultFilters} onChange={onChange} onNearbyToggle={onNearbyToggle} />)
+    await user.click(screen.getByText('Рядом'))
+    expect(onNearbyToggle).toHaveBeenCalled()
+  })
+
+  it('does not render Рядом pill when onNearbyToggle not provided', () => {
+    render(<FilterBar filters={defaultFilters} onChange={onChange} />)
+    expect(screen.queryByText('Рядом')).not.toBeInTheDocument()
   })
 })

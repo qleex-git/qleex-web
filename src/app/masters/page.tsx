@@ -12,13 +12,14 @@ import { useMastersList, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
-import { Search } from 'lucide-react'
+import { MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
 
 function parseFiltersFromParams(params: URLSearchParams): {
   sort: MasterSort; category?: ServiceCategory; priceMin?: number; priceMax?: number
   minRating?: number; availableToday?: boolean
+  latitude?: number; longitude?: number; radiusKm?: number
 } {
   return {
     sort: (params.get('sort') as MasterSort) || 'DEFAULT',
@@ -27,6 +28,9 @@ function parseFiltersFromParams(params: URLSearchParams): {
     priceMax: params.get('priceMax') ? Number(params.get('priceMax')) : undefined,
     minRating: params.get('minRating') ? Number(params.get('minRating')) : undefined,
     availableToday: params.get('availableToday') === 'true' || undefined,
+    latitude: params.get('latitude') ? Number(params.get('latitude')) : undefined,
+    longitude: params.get('longitude') ? Number(params.get('longitude')) : undefined,
+    radiusKm: params.get('radiusKm') ? Number(params.get('radiusKm')) : undefined,
   }
 }
 
@@ -41,6 +45,9 @@ export default function MastersPage() {
 
   const urlFilters = parseFiltersFromParams(searchParams)
   const sort = urlFilters.sort
+  const nearbyActive = urlFilters.latitude != null && urlFilters.longitude != null
+  const [geoError, setGeoError] = useState<string | null>(null)
+  const prevSortRef = useRef<MasterSort>('DEFAULT')
 
   const masterFilters: MasterFilters = {
     city: selectedCity.name,
@@ -51,11 +58,14 @@ export default function MastersPage() {
     priceMax: urlFilters.priceMax,
     minRating: urlFilters.minRating,
     availableToday: urlFilters.availableToday,
+    latitude: urlFilters.latitude,
+    longitude: urlFilters.longitude,
+    radiusKm: urlFilters.radiusKm,
   }
 
   const { data: masters, isLoading, error, refetch } = useMastersList(masterFilters)
 
-  const hasActiveFilters = !!(urlFilters.category || urlFilters.priceMin != null || urlFilters.priceMax != null || urlFilters.minRating != null || urlFilters.availableToday)
+  const hasActiveFilters = !!(urlFilters.category || urlFilters.priceMin != null || urlFilters.priceMax != null || urlFilters.minRating != null || urlFilters.availableToday || nearbyActive)
 
   const updateUrl = useCallback((updates: Record<string, string | undefined>) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -84,8 +94,45 @@ export default function MastersPage() {
     })
   }
 
+  const handleNearbyToggle = useCallback(() => {
+    if (nearbyActive) {
+      // Disable nearby — restore previous sort
+      const restoredSort = prevSortRef.current
+      updateUrl({
+        latitude: undefined,
+        longitude: undefined,
+        radiusKm: undefined,
+        sort: restoredSort !== 'DISTANCE' ? restoredSort : undefined,
+      })
+      setGeoError(null)
+    } else {
+      // Enable nearby — request geolocation
+      if (!navigator.geolocation) {
+        setGeoError('Геолокация не поддерживается')
+        return
+      }
+      prevSortRef.current = sort !== 'DISTANCE' ? sort : 'DEFAULT'
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setGeoError(null)
+          updateUrl({
+            latitude: pos.coords.latitude.toFixed(4),
+            longitude: pos.coords.longitude.toFixed(4),
+            radiusKm: '10',
+            sort: 'DISTANCE',
+          })
+        },
+        () => {
+          setGeoError('Не удалось определить местоположение')
+        },
+        { enableHighAccuracy: false, timeout: 10000 },
+      )
+    }
+  }, [nearbyActive, sort, updateUrl])
+
   function resetFilters() {
     setQuery('')
+    setGeoError(null)
     router.replace('?', { scroll: false })
   }
 
@@ -147,12 +194,25 @@ export default function MastersPage() {
         </div>
 
         {/* Sort */}
-        <SortChips value={sort} onChange={handleSortChange} />
+        <SortChips value={sort} onChange={handleSortChange} hasGeoOrigin={nearbyActive} />
 
         {/* Filters */}
         <div className="mt-2">
-          <FilterBar filters={masterFilters} onChange={handleFilterChange} />
+          <FilterBar
+            filters={masterFilters}
+            onChange={handleFilterChange}
+            nearbyActive={nearbyActive}
+            onNearbyToggle={handleNearbyToggle}
+          />
         </div>
+        {geoError && (
+          <p data-testid="geo-error" className="text-xs text-destructive mt-1">{geoError}</p>
+        )}
+        {nearbyActive && !geoError && (
+          <p data-testid="geo-active" className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+            <MapPin size={11} /> Используется ваше местоположение
+          </p>
+        )}
       </div>
 
       {/* List */}

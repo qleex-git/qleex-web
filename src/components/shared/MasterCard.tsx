@@ -10,8 +10,9 @@ import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { Shield, ShieldCheck, Star } from 'lucide-react'
+import { Clock, MapPin, Shield, ShieldCheck, Star } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { formatNextSlot } from '@/lib/format'
 import type { MasterProfileSummary } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
@@ -107,12 +108,22 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
             )}
           </div>
 
-          {master.averageRating != null && master.reviewCount > 0 && (
-            <div className="flex items-center gap-1 mt-0.5">
-              <StarRating value={master.averageRating} size="sm" readonly />
-              <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+            {master.averageRating != null && master.reviewCount > 0 && (
+              <div className="flex items-center gap-1">
+                <StarRating value={master.averageRating} size="sm" readonly />
+                <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
+              </div>
+            )}
+            {master.distanceKm != null && (
+              <span data-testid="distance-badge" className="text-xs text-muted-foreground flex items-center gap-0.5">
+                <MapPin size={11} />
+                {master.distanceKm < 1
+                  ? `${Math.round(master.distanceKm * 1000)} м`
+                  : `${master.distanceKm} км`}
+              </span>
+            )}
+          </div>
           {master.bio && (
             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{master.bio}</p>
           )}
@@ -133,6 +144,13 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
           )}
         </div>
       </div>
+
+      {master.nextSlotAt && (
+        <p data-testid="next-slot" className="text-xs text-emerald-600 flex items-center gap-1 mt-2">
+          <Clock size={12} />
+          {formatNextSlot(master.nextSlotAt, master.timezone)}
+        </p>
+      )}
 
       <Button
         size="lg"

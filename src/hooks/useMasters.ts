@@ -11,6 +11,9 @@ export interface MasterFilters {
   priceMax?: number
   minRating?: number
   availableToday?: boolean
+  latitude?: number
+  longitude?: number
+  radiusKm?: number
 }
 
 function normalizeFilters(f: MasterFilters): Record<string, unknown> {
@@ -23,6 +26,9 @@ function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   if (f.priceMax != null) result.priceMax = f.priceMax
   if (f.minRating != null) result.minRating = f.minRating
   if (f.availableToday) result.availableToday = true
+  if (f.latitude != null) result.latitude = f.latitude
+  if (f.longitude != null) result.longitude = f.longitude
+  if (f.radiusKm != null) result.radiusKm = f.radiusKm
   return result
 }
 
@@ -58,5 +64,14 @@ export function useMasterSlots(masterId: string, date: string, serviceId: string
     queryKey: ['slots', masterId, date, serviceId],
     queryFn: () => mastersApi.getSlots(masterId, date, serviceId).then((r) => r.data.data ?? []),
     enabled: !!masterId && !!date && !!serviceId,
+  })
+}
+
+export function useNextSlot(masterId: string, serviceId?: string) {
+  return useQuery({
+    queryKey: ['next-slot', masterId, serviceId],
+    queryFn: () => mastersApi.getNextSlot(masterId, serviceId).then((r) => r.data.data ?? null),
+    enabled: !!masterId,
+    staleTime: 2 * 60_000,
   })
 }

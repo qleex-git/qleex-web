@@ -63,4 +63,20 @@ describe('SortChips', () => {
     const ratingRadio = screen.getByText('По рейтингу')
     expect(ratingRadio).toHaveAttribute('aria-checked', 'false')
   })
+
+  // --- DISTANCE sort ---
+
+  it('shows DISTANCE option only when hasGeoOrigin is true', () => {
+    render(<SortChips value="DISTANCE" onChange={vi.fn()} hasGeoOrigin />)
+    expect(screen.getByText('По расстоянию')).toBeInTheDocument()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.length).toBe(5)
+  })
+
+  it('does not show DISTANCE option when hasGeoOrigin is false', () => {
+    render(<SortChips value="DEFAULT" onChange={vi.fn()} hasGeoOrigin={false} />)
+    expect(screen.queryByText('По расстоянию')).not.toBeInTheDocument()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.length).toBe(4)
+  })
 })

@@ -184,4 +184,46 @@ describe('MasterCard', () => {
     expect(screen.getByTestId('badge-phone_verified')).toBeInTheDocument()
     expect(screen.getByText('Телефон подтверждён')).toBeInTheDocument()
   })
+
+  it('shows next slot text when nextSlotAt is present', () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    tomorrow.setHours(10, 0, 0, 0)
+    render(<MasterCard master={{ ...master, nextSlotAt: tomorrow.toISOString() }} />)
+    expect(screen.getByTestId('next-slot')).toBeInTheDocument()
+    expect(screen.getByTestId('next-slot').textContent).toContain('Завтра')
+  })
+
+  it('does not show next slot when nextSlotAt is absent', () => {
+    render(<MasterCard master={master} />)
+    expect(screen.queryByTestId('next-slot')).not.toBeInTheDocument()
+  })
+
+  it('does not show next slot when nextSlotAt is null', () => {
+    render(<MasterCard master={{ ...master, nextSlotAt: undefined }} />)
+    expect(screen.queryByTestId('next-slot')).not.toBeInTheDocument()
+  })
+
+  // --- Distance badge ---
+
+  it('renders distance badge when distanceKm is present', () => {
+    render(<MasterCard master={{ ...master, distanceKm: 1.5 }} />)
+    expect(screen.getByTestId('distance-badge')).toBeInTheDocument()
+    expect(screen.getByTestId('distance-badge')).toHaveTextContent('1.5 км')
+  })
+
+  it('does not render distance badge when distanceKm is absent', () => {
+    render(<MasterCard master={master} />)
+    expect(screen.queryByTestId('distance-badge')).not.toBeInTheDocument()
+  })
+
+  it('renders distance in meters when < 1km', () => {
+    render(<MasterCard master={{ ...master, distanceKm: 0.85 }} />)
+    expect(screen.getByTestId('distance-badge')).toHaveTextContent('850 м')
+  })
+
+  it('renders distance in km when >= 1km', () => {
+    render(<MasterCard master={{ ...master, distanceKm: 2.3 }} />)
+    expect(screen.getByTestId('distance-badge')).toHaveTextContent('2.3 км')
+  })
 })

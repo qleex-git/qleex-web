@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { X } from 'lucide-react'
+import { MapPin, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import {
@@ -17,9 +17,11 @@ import type { ServiceCategory } from '@/types/api'
 interface FilterBarProps {
   filters: MasterFilters
   onChange: (filters: MasterFilters) => void
+  nearbyActive?: boolean
+  onNearbyToggle?: () => void
 }
 
-export function FilterBar({ filters, onChange }: FilterBarProps) {
+export function FilterBar({ filters, onChange, nearbyActive, onNearbyToggle }: FilterBarProps) {
   const [openSheet, setOpenSheet] = useState<'category' | 'price' | 'rating' | null>(null)
   const categoryRef = useRef<HTMLButtonElement>(null)
   const priceRef = useRef<HTMLButtonElement>(null)
@@ -71,6 +73,17 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           onClick={() => update({ availableToday: !filters.availableToday })}
           onClear={hasAvailableToday ? () => update({ availableToday: undefined }) : undefined}
         />
+
+        {/* Nearby */}
+        {onNearbyToggle && (
+          <FilterPill
+            active={!!nearbyActive}
+            label="Рядом"
+            icon={<MapPin size={14} />}
+            onClick={onNearbyToggle}
+            onClear={nearbyActive ? onNearbyToggle : undefined}
+          />
+        )}
       </div>
 
       {/* Category Sheet */}
@@ -137,10 +150,11 @@ interface FilterPillProps {
   label: string
   onClick: () => void
   onClear?: () => void
+  icon?: React.ReactNode
 }
 
 const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
-  function FilterPill({ active, label, onClick, onClear }, ref) {
+  function FilterPill({ active, label, onClick, onClear, icon }, ref) {
     return (
       <button
         ref={ref}
@@ -154,6 +168,7 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
             : 'bg-muted text-muted-foreground hover:bg-muted/80',
         )}
       >
+        {icon}
         {label}
         {active && onClear && (
           <span
