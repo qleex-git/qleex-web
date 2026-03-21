@@ -24,7 +24,7 @@ import type { Booking } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { AlertTriangle, CalendarDays, Clock, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, Loader2, MessageCircle } from 'lucide-react'
 
 
 // Module-level status tracking for highlight detection (no ref in render, no setState in effect)
@@ -150,6 +150,12 @@ export function BookingCard({
             <Badge variant={PAYMENT_STATUS_META[booking.paymentStatus]!.variant} className="text-xs">
               {PAYMENT_STATUS_META[booking.paymentStatus]!.label}
             </Badge>
+          )}
+          {(booking.unreadChatCount ?? 0) > 0 && (
+            <span data-testid="chat-unread-dot" className="flex items-center gap-1 text-xs text-primary">
+              <MessageCircle size={12} />
+              <span>{booking.unreadChatCount}</span>
+            </span>
           )}
         </div>
       </div>

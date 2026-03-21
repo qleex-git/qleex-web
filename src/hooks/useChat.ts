@@ -1,0 +1,114 @@
+'use client'
+
+import { useState, useCallback, useRef, useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { chatApi } from '@/lib/api'
+import type { ChatMessage, ChatMessagesResponse } from '@/types/api'
+import { toast } from 'sonner'
+
+const CHAT_KEY = (bookingId: string) => ['chat', bookingId] as const
+const BOOKINGS_KEY = ['bookings'] as const
+
+interface PendingMessage {
+  tempId: string
+  message: string
+  status: 'pending' | 'failed'
+}
+
+export function useChat(bookingId: string, enabled: boolean) {
+  const qc = useQueryClient()
+  const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([])
+  const lastMessageIdRef = useRef<string | null>(null)
+  const initialLoadDone = useRef(false)
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: CHAT_KEY(bookingId),
+    queryFn: async () => {
+      const afterMessageId = initialLoadDone.current ? lastMessageIdRef.current : undefined
+      const res = await chatApi.list(bookingId, {
+        afterMessageId: afterMessageId ?? undefined,
+        limit: 50,
+      })
+      const response = res.data.data as ChatMessagesResponse | undefined
+      if (!response) return null
+
+      if (!initialLoadDone.current) {
+        initialLoadDone.current = true
+      }
+
+      return response
+    },
+    enabled,
+    refetchInterval: enabled ? 5000 : false,
+  })
+
+  // Track last message id for cursor
+  useEffect(() => {
+    if (data?.messages?.length) {
+      lastMessageIdRef.current = data.messages[data.messages.length - 1].id
+    }
+  }, [data?.messages])
+
+  const sendMutation = useMutation({
+    mutationFn: async ({ message, clientMessageId }: { message: string; clientMessageId: string }) => {
+      const res = await chatApi.send(bookingId, { message, clientMessageId })
+      return res.data.data as ChatMessage
+    },
+    onMutate: ({ message, clientMessageId }) => {
+      setPendingMessages((prev) => [
+        ...prev,
+        { tempId: clientMessageId, message, status: 'pending' },
+      ])
+    },
+    onSuccess: (_data, { clientMessageId }) => {
+      setPendingMessages((prev) => prev.filter((m) => m.tempId !== clientMessageId))
+      qc.invalidateQueries({ queryKey: CHAT_KEY(bookingId) })
+    },
+    onError: (_err, { clientMessageId }) => {
+      setPendingMessages((prev) =>
+        prev.map((m) => (m.tempId === clientMessageId ? { ...m, status: 'failed' as const } : m)),
+      )
+      toast.error('Не удалось отправить сообщение')
+    },
+  })
+
+  const send = useCallback(
+    (message: string) => {
+      const clientMessageId = crypto.randomUUID()
+      sendMutation.mutate({ message, clientMessageId })
+    },
+    [sendMutation],
+  )
+
+  const retry = useCallback(
+    (tempId: string) => {
+      const msg = pendingMessages.find((m) => m.tempId === tempId)
+      if (!msg) return
+      setPendingMessages((prev) => prev.filter((m) => m.tempId !== tempId))
+      send(msg.message)
+    },
+    [pendingMessages, send],
+  )
+
+  const markReadMutation = useMutation({
+    mutationFn: () => chatApi.markRead(bookingId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    },
+  })
+
+  const markRead = useCallback(() => {
+    markReadMutation.mutate()
+  }, [markReadMutation])
+
+  return {
+    messages: data?.messages ?? [],
+    threadInfo: data?.threadInfo ?? null,
+    pendingMessages,
+    send,
+    markRead,
+    retry,
+    isLoading,
+    refetch,
+  }
+}

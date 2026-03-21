@@ -17,7 +17,12 @@ import type { components } from './api-generated'
 
 export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
-export type Booking              = components['schemas']['BookingDto']
+export type Booking              = components['schemas']['BookingDto'] & {
+  unreadChatCount?: number
+  chatAvailable?: boolean
+  chatWritable?: boolean
+  chatWritableUntil?: string | null
+}
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
 export type Subscription         = components['schemas']['SubscriptionDto']
@@ -233,6 +238,34 @@ export interface RegisterPushEndpoint {
   endpoint: string
   keys?: { p256dh: string; auth: string }
   deviceLabel?: string
+}
+
+// ─── Chat (T3-3) ──────────────────────────────────────────────────────────────
+
+export interface ChatMessage {
+  id: string
+  senderId: string
+  senderName: string | null
+  senderRole: string
+  isMe: boolean
+  message: string
+  messageType: string
+  createdAt: string
+}
+
+export interface ChatThreadInfo {
+  threadId: string
+  bookingId: string
+  chatAvailable: boolean
+  chatWritable: boolean
+  chatWritableUntil: string | null
+  chatClosed: boolean
+  unreadCount: number
+}
+
+export interface ChatMessagesResponse {
+  messages: ChatMessage[]
+  threadInfo: ChatThreadInfo
 }
 
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────

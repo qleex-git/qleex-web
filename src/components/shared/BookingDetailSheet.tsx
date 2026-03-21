@@ -25,6 +25,10 @@ const ClientCardSheet = dynamic(
   () => import('@/components/master/ClientCardSheet').then(m => ({ default: m.ClientCardSheet })),
   { ssr: false }
 )
+const ChatSheet = dynamic(
+  () => import('@/components/shared/ChatSheet').then(m => ({ default: m.ChatSheet })),
+  { ssr: false }
+)
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,7 +39,7 @@ import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { usePayment } from '@/hooks/usePayment'
-import { AlertTriangle, CalendarDays, Clock, MapPin, Shield, Star, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, MapPin, MessageCircle, Shield, Star, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SEGMENT_META } from '@/lib/crm'
 import { useUpdateBookingNote } from '@/hooks/useClientCrm'
@@ -87,6 +91,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const [tipOpen, setTipOpen] = useState(false)
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [clientCardOpen, setClientCardOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
   const toggleFavorite = useToggleFavorite()
@@ -414,6 +419,26 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </p>
             )}
 
+            {booking.chatAvailable && (
+              <Button
+                data-testid="detail-chat-btn"
+                variant="outline"
+                className="w-full rounded-xl relative"
+                onClick={() => {
+                  setChatOpen(true)
+                  track('chat_opened_from_detail', { bookingId: booking.id })
+                }}
+              >
+                <MessageCircle className="size-4 mr-1.5" />
+                Написать
+                {(booking.unreadChatCount ?? 0) > 0 && (
+                  <Badge variant="destructive" className="ml-2 rounded-full text-xs px-1.5 min-w-[20px]">
+                    {booking.unreadChatCount}
+                  </Badge>
+                )}
+              </Button>
+            )}
+
             {role === 'CLIENT' && booking.canReview && (
               <Button
                 ref={reviewBtnRef}
@@ -640,6 +665,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
           clientId={booking.clientId}
           open={clientCardOpen}
           onOpenChange={setClientCardOpen}
+        />
+      )}
+
+      {booking.chatAvailable && (
+        <ChatSheet
+          booking={booking}
+          open={chatOpen}
+          onOpenChange={setChatOpen}
         />
       )}
     </>

@@ -48,6 +48,9 @@ import type {
   SetVacationRequest,
   SetVacationResult,
   DayAvailability,
+  ChatMessage,
+  ChatMessagesResponse,
+  ChatThreadInfo,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -504,5 +507,24 @@ export const crmApi = {
   // Booking note
   updateBookingNote: (bookingId: string, data: { note: string | null }) =>
     api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/note`, data),
+}
+
+// ─── Chat ──────────────────────────────────────────────────────────────────
+
+export const chatApi = {
+  send: (bookingId: string, data: { message: string; clientMessageId?: string }) =>
+    api.post<ApiResponse<ChatMessage>>(`/app/bookings/${bookingId}/chat`, data),
+
+  list: (bookingId: string, params?: { afterMessageId?: string; limit?: number }) =>
+    api.get<ApiResponse<ChatMessagesResponse>>(`/app/bookings/${bookingId}/chat`, { params }),
+
+  markRead: (bookingId: string) =>
+    api.post<ApiResponse<{ count: number }>>(`/app/bookings/${bookingId}/chat/read`),
+
+  info: (bookingId: string) =>
+    api.get<ApiResponse<ChatThreadInfo>>(`/app/bookings/${bookingId}/chat/info`),
+
+  report: (bookingId: string, messageId: string) =>
+    api.post<ApiResponse<null>>(`/app/bookings/${bookingId}/chat/${messageId}/report`),
 }
 
