@@ -3682,6 +3682,26 @@ components:
             type: string
         actionHint:
           type: string
+        note:
+          type: string
+        alert:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmTagDto"
+        segment:
+          type: string
+          enum:
+          - NEW
+          - RETURNING
+          - LOYAL
+          - LAPSED
+        internalRating:
+          type: integer
+          format: int32
+        lastVisitNotes:
+          type: string
       required:
       - completedBookings
       - lateCancellationCount
@@ -3778,6 +3798,8 @@ components:
           type: boolean
         reschedule:
           $ref: "#/components/schemas/RescheduleInfoDto"
+        masterNote:
+          type: string
         client:
           $ref: "#/components/schemas/BookingClientDto"
         autopayCompleted:
@@ -5727,6 +5749,277 @@ components:
           type: boolean
         data:
           $ref: "#/components/schemas/PayoutStatsDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    CrmTagDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        color:
+          type: string
+      required:
+      - id
+      - name
+    ClientNoteDto:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        note:
+          type: string
+        alert:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmTagDto"
+        birthday:
+          type: string
+          format: date
+        internalRating:
+          type: integer
+          format: int32
+        referralSource:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - clientId
+      - note
+      - tags
+      - updatedAt
+    UpsertClientNoteDto:
+      type: object
+      properties:
+        note:
+          type: string
+        alert:
+          type: string
+        birthday:
+          type: string
+          format: date
+        internalRating:
+          type: integer
+          format: int32
+        referralSource:
+          type: string
+        clearAlert:
+          type: boolean
+        clearBirthday:
+          type: boolean
+        clearInternalRating:
+          type: boolean
+        clearReferralSource:
+          type: boolean
+    CreateTagDto:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+      required:
+      - name
+    UpdateTagDto:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+    UpdateBookingNoteDto:
+      type: object
+      properties:
+        note:
+          type: string
+    MasterClientDto:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        note:
+          type: string
+        noteExcerpt:
+          type: string
+        alert:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmTagDto"
+        internalRating:
+          type: integer
+          format: int32
+        birthday:
+          type: string
+          format: date
+        referralSource:
+          type: string
+        segment:
+          type: string
+          enum:
+          - NEW
+          - RETURNING
+          - LOYAL
+          - LAPSED
+        riskLevel:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+        totalVisits:
+          type: integer
+          format: int32
+        totalSpendRubles:
+          type: integer
+          format: int32
+        avgSpendRubles:
+          type: integer
+          format: int32
+        avgVisitIntervalDays:
+          type: integer
+          format: int32
+        predictedNextVisit:
+          type: string
+          format: date
+        overdueByDays:
+          type: integer
+          format: int32
+        lastVisitAt:
+          type: string
+          format: date-time
+        lastVisitNotes:
+          type: string
+      required:
+      - clientId
+      - segment
+      - riskLevel
+      - totalVisits
+      - totalSpendRubles
+      - avgSpendRubles
+      - tags
+    BirthdayDto:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        birthday:
+          type: string
+          format: date
+        daysUntil:
+          type: integer
+          format: int32
+      required:
+      - clientId
+      - birthday
+      - daysUntil
+    ApiResponseClientNoteDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ClientNoteDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseListCrmTagDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrmTagDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseCrmTagDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/CrmTagDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponsePageMasterClientDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: "#/components/schemas/MasterClientDto"
+            totalElements:
+              type: integer
+              format: int64
+            totalPages:
+              type: integer
+              format: int32
+            number:
+              type: integer
+              format: int32
+            size:
+              type: integer
+              format: int32
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ApiResponseListBirthdayDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/BirthdayDto"
         message:
           type: string
         error:

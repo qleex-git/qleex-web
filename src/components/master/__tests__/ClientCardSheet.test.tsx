@@ -1,0 +1,111 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}))
+
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false,
+}))
+vi.mock('@/lib/focus', () => ({
+  restoreFocus: vi.fn(),
+}))
+
+import type { MasterClient } from '@/types/api'
+
+const mockClient: MasterClient = {
+  clientId: 'c1',
+  name: 'Анна Иванова',
+  segment: 'LOYAL' as const,
+  riskLevel: 'MEDIUM' as const,
+  totalVisits: 12,
+  totalSpendRubles: 14400,
+  avgSpendRubles: 1200,
+  avgVisitIntervalDays: 28,
+  predictedNextVisit: '2025-07-01',
+  lastVisitAt: '2025-06-01T10:00:00Z',
+  tags: [{ id: 't1', name: 'VIP', color: '#EF4444' }],
+  internalRating: 4,
+  birthday: '1990-06-03',
+  referralSource: 'Instagram',
+  note: 'Prefers short hair',
+  noteExcerpt: 'Prefers short hair',
+  alert: undefined,
+}
+
+vi.mock('@/hooks/useClientCrm', () => ({
+  useClientNote: () => ({
+    data: { clientId: 'c1', note: 'Prefers short hair', alert: null, tags: [{ id: 't1', name: 'VIP', color: '#EF4444' }], birthday: '1990-06-03', internalRating: 4, referralSource: 'Instagram', updatedAt: '2025-06-01T10:00:00Z' },
+  }),
+  useUpsertClientNote: () => ({ mutate: vi.fn(), isPending: false }),
+  useTags: () => ({ data: [{ id: 't1', name: 'VIP', color: '#EF4444' }, { id: 't2', name: 'Аллергик', color: '#F59E0B' }] }),
+  useAssignTag: () => ({ mutate: vi.fn(), isPending: false }),
+  useRemoveTag: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+
+import { ClientCardSheet } from '../ClientCardSheet'
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient()
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+describe('ClientCardSheet', () => {
+  it('renders name and segment badge', () => {
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.getByTestId('client-card-name')).toHaveTextContent('Анна Иванова')
+    expect(screen.getByTestId('client-card-segment')).toHaveTextContent('Постоянный')
+  })
+
+  it('renders risk badge', () => {
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.getByTestId('client-card-risk')).toBeInTheDocument()
+  })
+
+  it('renders tabs', () => {
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.getByRole('tablist')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Обзор' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Заметки' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Визиты' })).toBeInTheDocument()
+  })
+
+  it('renders referral source', () => {
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.getByTestId('client-card-referral')).toHaveTextContent('Instagram')
+  })
+
+  it('renders star rating', () => {
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    const ratings = screen.getAllByTestId('star-rating-input')
+    expect(ratings.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('returns null when closed', () => {
+    const { container } = render(
+      <ClientCardSheet clientId="c1" open={false} onOpenChange={vi.fn()} />,
+      { wrapper },
+    )
+    expect(container.querySelector('[data-testid="client-card-name"]')).not.toBeInTheDocument()
+  })
+})

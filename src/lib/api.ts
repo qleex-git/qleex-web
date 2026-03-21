@@ -4,8 +4,14 @@ import type { AccountContext } from './account-context'
 import type {
   ApiResponse,
   Booking,
+  BirthdayItem,
+  ClientNote,
+  ClientSort,
+  ClientSegment,
+  CrmTag,
   Earnings,
   InboxNotification,
+  MasterClient,
   MasterProfile,
   MasterProfileSummary,
   MasterSchedule,
@@ -387,5 +393,62 @@ export const devicesApi = {
 
   revoke: (deviceId: string) =>
     api.delete<ApiResponse<null>>(`/app/cards/devices/${deviceId}`),
+}
+
+// ─── CRM ────────────────────────────────────────────────────────────────────
+
+interface PageResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+}
+
+export const crmApi = {
+  // Client list
+  getClients: (params?: { tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
+    api.get<ApiResponse<PageResponse<MasterClient>>>('/app/masters/me/clients', { params }),
+
+  getBirthdays: (days?: number) =>
+    api.get<ApiResponse<BirthdayItem[]>>('/app/masters/me/clients/birthdays', { params: { days: days ?? 7 } }),
+
+  // Client notes
+  getClientNote: (clientId: string) =>
+    api.get<ApiResponse<ClientNote | null>>(`/app/masters/me/client-notes/${clientId}`),
+
+  upsertClientNote: (clientId: string, data: {
+    note?: string; alert?: string; birthday?: string;
+    internalRating?: number; referralSource?: string;
+    clearAlert?: boolean; clearBirthday?: boolean;
+    clearInternalRating?: boolean; clearReferralSource?: boolean;
+  }) =>
+    api.put<ApiResponse<ClientNote>>(`/app/masters/me/client-notes/${clientId}`, data),
+
+  deleteClientNote: (clientId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/client-notes/${clientId}`),
+
+  // Tags
+  getTags: () =>
+    api.get<ApiResponse<CrmTag[]>>('/app/masters/me/tags'),
+
+  createTag: (data: { name: string; color?: string }) =>
+    api.post<ApiResponse<CrmTag>>('/app/masters/me/tags', data),
+
+  updateTag: (tagId: string, data: { name?: string; color?: string }) =>
+    api.put<ApiResponse<CrmTag>>(`/app/masters/me/tags/${tagId}`, data),
+
+  deleteTag: (tagId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/tags/${tagId}`),
+
+  assignTag: (clientId: string, tagId: string) =>
+    api.post<ApiResponse<CrmTag>>(`/app/masters/me/client-tags/${clientId}/${tagId}`),
+
+  removeTag: (clientId: string, tagId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/client-tags/${clientId}/${tagId}`),
+
+  // Booking note
+  updateBookingNote: (bookingId: string, data: { note: string | null }) =>
+    api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/note`, data),
 }
 

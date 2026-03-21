@@ -69,6 +69,13 @@ vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('@/hooks/useClientCrm', () => ({
+  useUpdateBookingNote: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+}))
+
 import { BookingDetailSheet } from '../BookingDetailSheet'
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -633,5 +640,126 @@ describe('BookingDetailSheet', () => {
       { wrapper }
     )
     expect(screen.queryByTestId('detail-payment-breakdown')).not.toBeInTheDocument()
+  })
+
+  // --- CRM Summary tests ---
+
+  it('shows CRM alert banner for MASTER', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, alert: 'АЛЛЕРГИЯ НА АММИАК', completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('crm-alert')).toHaveTextContent('АЛЛЕРГИЯ НА АММИАК')
+  })
+
+  it('hides CRM alert when null', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, completedBookings: 1, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()
+  })
+
+  it('shows CRM segment badge', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, segment: 'LOYAL', completedBookings: 5, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('crm-segment')).toHaveTextContent('Постоянный')
+  })
+
+  it('shows CRM tags as badges', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, completedBookings: 1, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [{ id: 't1', name: 'VIP', color: '#EF4444' }, { id: 't2', name: 'Аллергик' }] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    const tagBadges = screen.getAllByTestId('crm-tag')
+    expect(tagBadges).toHaveLength(2)
+    expect(tagBadges[0]).toHaveTextContent('VIP')
+    expect(tagBadges[1]).toHaveTextContent('Аллергик')
+  })
+
+  it('shows star rating', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, internalRating: 4, completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('crm-rating')).toBeInTheDocument()
+  })
+
+  it('shows last visit notes', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, lastVisitNotes: '8% оксид, тон 7.1', completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('crm-last-notes')).toHaveTextContent('8% оксид, тон 7.1')
+  })
+
+  it('hides last visit notes when null', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('crm-last-notes')).not.toBeInTheDocument()
+  })
+
+  it('shows master note textarea for MASTER role', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.getByTestId('master-note-input')).toBeInTheDocument()
+  })
+
+  it('hides CRM for CLIENT role', () => {
+    const booking: Booking = {
+      ...baseBooking,
+      client: { ...baseBooking.client!, alert: 'SECRET ALERT', segment: 'LOYAL', completedBookings: 5, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [{ id: 't1', name: 'VIP' }] },
+    }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="CLIENT" />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('crm-segment')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('master-note-input')).not.toBeInTheDocument()
+  })
+
+  it('hides CRM when client is null', () => {
+    const booking: Booking = { ...baseBooking, client: undefined }
+    render(
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('crm-badges')).not.toBeInTheDocument()
   })
 })

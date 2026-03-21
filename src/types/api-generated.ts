@@ -2129,6 +2129,14 @@ export interface components {
             riskLevel: string;
             signals: string[];
             actionHint?: string;
+            note?: string;
+            alert?: string;
+            tags?: components["schemas"]["CrmTagDto"][];
+            /** @enum {string} */
+            segment?: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
+            /** Format: int32 */
+            internalRating?: number;
+            lastVisitNotes?: string;
         };
         BookingDto: {
             /** Format: uuid */
@@ -2171,6 +2179,7 @@ export interface components {
             tipWindowEndsAt?: string;
             canReschedule: boolean;
             reschedule: components["schemas"]["RescheduleInfoDto"];
+            masterNote?: string;
             client?: components["schemas"]["BookingClientDto"];
             autopayCompleted: boolean;
             requiresReconfirmation: boolean;
@@ -3030,6 +3039,137 @@ export interface components {
         ApiResponsePayoutStatsDto: {
             success: boolean;
             data?: components["schemas"]["PayoutStatsDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        CrmTagDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color?: string;
+        };
+        ClientNoteDto: {
+            /** Format: uuid */
+            clientId: string;
+            note: string;
+            alert?: string;
+            tags: components["schemas"]["CrmTagDto"][];
+            /** Format: date */
+            birthday?: string;
+            /** Format: int32 */
+            internalRating?: number;
+            referralSource?: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        UpsertClientNoteDto: {
+            note?: string;
+            alert?: string;
+            /** Format: date */
+            birthday?: string;
+            /** Format: int32 */
+            internalRating?: number;
+            referralSource?: string;
+            clearAlert?: boolean;
+            clearBirthday?: boolean;
+            clearInternalRating?: boolean;
+            clearReferralSource?: boolean;
+        };
+        CreateTagDto: {
+            name: string;
+            color?: string;
+        };
+        UpdateTagDto: {
+            name?: string;
+            color?: string;
+        };
+        UpdateBookingNoteDto: {
+            note?: string;
+        };
+        MasterClientDto: {
+            /** Format: uuid */
+            clientId: string;
+            name?: string;
+            note?: string;
+            noteExcerpt?: string;
+            alert?: string;
+            tags: components["schemas"]["CrmTagDto"][];
+            /** Format: int32 */
+            internalRating?: number;
+            /** Format: date */
+            birthday?: string;
+            referralSource?: string;
+            /** @enum {string} */
+            segment: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
+            /** @enum {string} */
+            riskLevel: "LOW" | "MEDIUM" | "HIGH";
+            /** Format: int32 */
+            totalVisits: number;
+            /** Format: int32 */
+            totalSpendRubles: number;
+            /** Format: int32 */
+            avgSpendRubles: number;
+            /** Format: int32 */
+            avgVisitIntervalDays?: number;
+            /** Format: date */
+            predictedNextVisit?: string;
+            /** Format: int32 */
+            overdueByDays?: number;
+            /** Format: date-time */
+            lastVisitAt?: string;
+            lastVisitNotes?: string;
+        };
+        BirthdayDto: {
+            /** Format: uuid */
+            clientId: string;
+            name?: string;
+            /** Format: date */
+            birthday: string;
+            /** Format: int32 */
+            daysUntil: number;
+        };
+        ApiResponseClientNoteDto: {
+            success: boolean;
+            data?: components["schemas"]["ClientNoteDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseListCrmTagDto: {
+            success: boolean;
+            data?: components["schemas"]["CrmTagDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseCrmTagDto: {
+            success: boolean;
+            data?: components["schemas"]["CrmTagDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponsePageMasterClientDto: {
+            success: boolean;
+            data?: {
+                content?: components["schemas"]["MasterClientDto"][];
+                /** Format: int64 */
+                totalElements?: number;
+                /** Format: int32 */
+                totalPages?: number;
+                /** Format: int32 */
+                number?: number;
+                /** Format: int32 */
+                size?: number;
+            };
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
+        ApiResponseListBirthdayDto: {
+            success: boolean;
+            data?: components["schemas"]["BirthdayDto"][];
             message?: string;
             error?: string;
             errorCode?: string;

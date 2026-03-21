@@ -16,6 +16,7 @@ import {
   Building2,
   Search,
   Star,
+  Users,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -32,6 +33,7 @@ interface NavItem {
 const MASTER_SHORT_PATHS: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
   { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { href: '/clients', icon: Users, label: 'Клиенты' },
   { href: '/profile', icon: User, label: 'Профиль' },
   { href: '/services', icon: Briefcase, label: 'Услуги' },
   { href: '/schedule', icon: Clock, label: 'Расписание' },

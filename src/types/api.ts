@@ -55,6 +55,17 @@ export type PaymentMode = NonNullable<components['schemas']['BookingDto']['payme
 
 export type SlugCheck            = components['schemas']['SlugCheckDto']
 
+// ─── CRM (T2-4) ────────────────────────────────────────────────────────────────
+
+export type ClientNote           = components['schemas']['ClientNoteDto']
+export type CrmTag               = components['schemas']['CrmTagDto']
+export type MasterClient         = components['schemas']['MasterClientDto']
+export type BirthdayItem         = components['schemas']['BirthdayDto']
+
+export type ClientSegment = 'NEW' | 'RETURNING' | 'LOYAL' | 'LAPSED'
+export type ClientRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH'
+export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING_DESC'
+
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'

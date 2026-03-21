@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import dynamic from 'next/dynamic'
@@ -21,6 +21,10 @@ const RescheduleSheet = dynamic(
   () => import('@/components/shared/RescheduleSheet').then(m => ({ default: m.RescheduleSheet })),
   { ssr: false }
 )
+const ClientCardSheet = dynamic(
+  () => import('@/components/master/ClientCardSheet').then(m => ({ default: m.ClientCardSheet })),
+  { ssr: false }
+)
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,9 +35,11 @@ import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { usePayment } from '@/hooks/usePayment'
-import { CalendarDays, Clock, MapPin, Shield, Star, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, MapPin, Shield, Star, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { Booking } from '@/types/api'
+import { SEGMENT_META } from '@/lib/crm'
+import { useUpdateBookingNote } from '@/hooks/useClientCrm'
+import type { Booking, ClientSegment } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
   experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
@@ -80,6 +86,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const [reviewOpen, setReviewOpen] = useState(false)
   const [tipOpen, setTipOpen] = useState(false)
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
+  const [clientCardOpen, setClientCardOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
   const toggleFavorite = useToggleFavorite()
@@ -225,6 +232,49 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
                   {booking.client.actionHint}
                 </p>
               )}
+
+              {/* CRM Summary */}
+              {booking.client?.alert && (
+                <div data-testid="crm-alert" className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
+                  <AlertTriangle size={14} className="text-amber-600 mt-0.5 shrink-0" />
+                  <p className="text-xs text-amber-700 dark:text-amber-400">{booking.client.alert}</p>
+                </div>
+              )}
+
+              {(booking.client?.segment || (booking.client?.tags && booking.client.tags.length > 0)) && (
+                <div data-testid="crm-badges" className="flex flex-wrap gap-1">
+                  {booking.client?.segment && SEGMENT_META[booking.client.segment as ClientSegment] && (
+                    <Badge data-testid="crm-segment" className={cn('text-[10px] px-1.5 py-0 rounded-md', SEGMENT_META[booking.client.segment as ClientSegment].className)}>
+                      {SEGMENT_META[booking.client.segment as ClientSegment].label}
+                    </Badge>
+                  )}
+                  {booking.client?.tags?.map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      data-testid="crm-tag"
+                      className="text-[10px] px-1.5 py-0 rounded-md"
+                      style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}
+                    >
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {booking.client?.internalRating != null && (
+                <div data-testid="crm-rating" className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/30')} />
+                  ))}
+                </div>
+              )}
+
+              {booking.client?.lastVisitNotes && (
+                <details data-testid="crm-last-notes" className="text-xs">
+                  <summary className="text-muted-foreground cursor-pointer">Прошлый визит</summary>
+                  <p className="mt-1 text-muted-foreground italic">&laquo;{booking.client.lastVisitNotes}&raquo;</p>
+                </details>
+              )}
             </div>
           )}
 
@@ -254,6 +304,9 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </p>
             )}
           </div>
+
+          {/* Master note autosave */}
+          {role === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
 
           {/* Status section */}
           <div data-testid="detail-status-section" className="space-y-1">
@@ -477,6 +530,17 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               </Button>
             )}
 
+            {role === 'MASTER' && booking.client && (
+              <Button
+                data-testid="detail-client-card-btn"
+                variant="ghost"
+                className="w-full text-sm"
+                onClick={() => setClientCardOpen(true)}
+              >
+                Карточка клиента &rarr;
+              </Button>
+            )}
+
             <Button
               data-testid="detail-help-btn"
               variant="ghost"
@@ -570,6 +634,71 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
           />
         </ResponsiveSheet>
       )}
+
+      {role === 'MASTER' && booking.client && (
+        <ClientCardSheet
+          clientId={booking.clientId}
+          open={clientCardOpen}
+          onOpenChange={setClientCardOpen}
+        />
+      )}
     </>
+  )
+}
+
+function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initialValue: string }) {
+  const [value, setValue] = useState(initialValue)
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const updateNote = useUpdateBookingNote()
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const savingRef = useRef(false)
+
+  const save = useCallback((text: string) => {
+    if (savingRef.current) return
+    savingRef.current = true
+    setSaveState('saving')
+    updateNote.mutate({ bookingId, note: text || null }, {
+      onSuccess: () => {
+        setSaveState('saved')
+        setTimeout(() => setSaveState('idle'), 2000)
+      },
+      onError: () => setSaveState('error'),
+      onSettled: () => { savingRef.current = false },
+    })
+  }, [bookingId, updateNote])
+
+  const debouncedSave = useCallback((text: string) => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(text), 1500)
+  }, [save])
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  return (
+    <div data-testid="master-note" className="space-y-1">
+      <label className="text-xs font-medium text-muted-foreground">Заметка к записи</label>
+      <textarea
+        data-testid="master-note-input"
+        className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+        rows={2}
+        maxLength={500}
+        placeholder="Для себя — клиент не увидит"
+        value={value}
+        onChange={(e) => { setValue(e.target.value); debouncedSave(e.target.value) }}
+        onBlur={() => {
+          if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+          if (value !== initialValue) save(value)
+        }}
+      />
+      <p className="text-[10px] text-muted-foreground text-right">
+        {saveState === 'saving' && 'Сохранение...'}
+        {saveState === 'saved' && 'Сохранено'}
+        {saveState === 'error' && 'Ошибка сохранения'}
+      </p>
+    </div>
   )
 }
