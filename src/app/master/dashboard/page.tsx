@@ -13,7 +13,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import Link from 'next/link'
-import { CalendarDays, Settings, User, TrendingUp, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { CalendarDays, Settings, User, TrendingUp, Star, Download } from 'lucide-react'
+import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
+import { PeriodSelector, usePeriodSelector } from '@/components/master/PeriodSelector'
+import { EarningsChart } from '@/components/master/EarningsChart'
 import type { Booking } from '@/types/api'
 
 export default function MasterDashboardPage() {
@@ -184,26 +187,20 @@ export default function MasterDashboardPage() {
   )
 }
 
-function getMonthRange(offset: number) {
-  const now = new Date()
-  const d = new Date(now.getFullYear(), now.getMonth() + offset, 1)
-  const from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
-  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-  const to = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}-${String(last.getDate()).padStart(2, '0')}`
-  const label = d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
-  return { from, to, label }
-}
-
 function EarningsSection() {
-  const [monthOffset, setMonthOffset] = useState(0)
-  const { from, to, label } = useMemo(() => getMonthRange(monthOffset), [monthOffset])
+  const { period, onChangePreset, preset } = usePeriodSelector('month')
+  const [currentPeriod, setCurrentPeriod] = useState(period)
 
-  const { data: earnings, isLoading } = useQuery({
-    queryKey: ['master', 'earnings', from, to],
-    queryFn: () => mastersApi.getEarnings(from, to).then((r) => r.data.data),
-  })
+  const { from, to } = currentPeriod
+  const { data: earnings, isLoading } = useEarnings(from, to)
+  const { data: daily, isLoading: dailyLoading, isError: dailyError } = useEarningsDaily(from, to)
+  const exportMutation = useExportEarnings()
 
-  const isCurrentMonth = monthOffset === 0
+  // Sync period when preset changes
+  const handlePeriodChange = (p: typeof period, newPreset: typeof preset) => {
+    setCurrentPeriod(p)
+    onChangePreset(newPreset)
+  }
 
   return (
     <section className="rounded-2xl border bg-card p-4 space-y-3">
@@ -214,39 +211,22 @@ function EarningsSection() {
           </div>
           <h2 className="font-semibold text-sm">Заработок</h2>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setMonthOffset((p) => p - 1)}
-            aria-label="Предыдущий месяц"
-            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors"
-          >
-            <ChevronLeft size={16} className="text-muted-foreground" />
-          </button>
-          <span className="text-xs text-muted-foreground min-w-[110px] text-center capitalize">
-            {label}
-          </span>
-          <button
-            onClick={() => setMonthOffset((p) => p + 1)}
-            disabled={isCurrentMonth}
-            aria-label="Следующий месяц"
-            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
-          >
-            <ChevronRight size={16} className="text-muted-foreground" />
-          </button>
-        </div>
       </div>
 
+      <PeriodSelector value={currentPeriod} onChange={handlePeriodChange} />
+
       {isLoading ? (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          {Array.from({ length: 3 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-14 rounded-xl" />
           ))}
         </div>
       ) : earnings ? (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           <EarningStat label="Общая сумма" value={earnings.total} />
           <EarningStat label="Комиссия" value={earnings.platformFee} muted />
           <EarningStat label="К выплате" value={earnings.payout} accent />
+          <EarningStat label="Средний чек" value={earnings.avgCheckRubles} />
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">Нет данных</p>
@@ -257,6 +237,26 @@ function EarningsSection() {
           {earnings.bookingsCount} {earnings.bookingsCount === 1 ? 'запись' : earnings.bookingsCount < 5 ? 'записи' : 'записей'}
         </p>
       )}
+
+      {dailyLoading ? (
+        <Skeleton className="h-[200px] rounded-xl" />
+      ) : dailyError ? (
+        <p className="text-sm text-muted-foreground text-center py-4">Не удалось загрузить график</p>
+      ) : daily ? (
+        <EarningsChart data={daily} />
+      ) : null}
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full rounded-xl gap-2"
+        onClick={() => exportMutation.mutate({ from, to })}
+        disabled={exportMutation.isPending}
+        data-testid="earnings-export-btn"
+      >
+        <Download size={14} />
+        {exportMutation.isPending ? 'Экспорт...' : 'Экспорт'}
+      </Button>
     </section>
   )
 }

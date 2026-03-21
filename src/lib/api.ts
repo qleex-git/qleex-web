@@ -10,6 +10,7 @@ import type {
   ClientSegment,
   CrmTag,
   Earnings,
+  RevenueByDay,
   InboxNotification,
   MasterClient,
   MasterProfile,
@@ -160,6 +161,11 @@ export const mastersApi = {
       params: { date, serviceId },
     }),
 
+  getNextSlot: (id: string, serviceId?: string) =>
+    api.get<ApiResponse<SlotDto | null>>(`/public/masters/${id}/next-slot`, {
+      params: cleanParams({ serviceId }),
+    }),
+
   getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
 
   getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
@@ -202,6 +208,12 @@ export const mastersApi = {
 
   getEarnings: (from: string, to: string) =>
     api.get<ApiResponse<Earnings>>('/app/masters/me/earnings', { params: { from, to } }),
+
+  getEarningsDaily: (from: string, to: string) =>
+    api.get<ApiResponse<RevenueByDay[]>>('/app/masters/me/earnings/daily', { params: { from, to } }),
+
+  exportEarningsCsv: (from: string, to: string) =>
+    api.get('/app/masters/me/earnings/export', { params: { from, to }, responseType: 'blob' }),
 
   getSubscription: () =>
     api.get<ApiResponse<Subscription | null>>('/app/masters/me/subscription'),

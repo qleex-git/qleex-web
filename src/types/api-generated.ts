@@ -1236,6 +1236,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/earnings/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEarningsDaily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/favorites": {
         parameters: {
             query?: never;
@@ -2523,6 +2539,23 @@ export interface components {
             payout: number;
             /** Format: int32 */
             bookingsCount: number;
+            /** Format: int64 */
+            avgCheckRubles: number;
+        };
+        RevenueByDayDto: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            totalRubles: number;
+            /** Format: int32 */
+            paidBookingsCount: number;
+        };
+        ApiResponseListRevenueByDayDto: {
+            success: boolean;
+            data?: components["schemas"]["RevenueByDayDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
         };
         ApiResponseSetUUID: {
             success: boolean;
@@ -5274,6 +5307,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseEarningsDto"];
+                };
+            };
+        };
+    };
+    getEarningsDaily: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRevenueByDayDto"];
                 };
             };
         };

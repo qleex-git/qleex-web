@@ -18,7 +18,23 @@ vi.mock('@/components/master/ProfileCompleteness', () => ({
     React.createElement('div', { 'data-testid': 'profile-completeness' }, `${completeness}%`),
 }))
 vi.mock('@/lib/api', () => ({
-  mastersApi: { getEarnings: vi.fn(), getMyProfile: vi.fn() },
+  mastersApi: { getEarnings: vi.fn(), getEarningsDaily: vi.fn(), exportEarningsCsv: vi.fn(), getMyProfile: vi.fn() },
+}))
+vi.mock('@/components/master/EarningsChart', () => ({
+  EarningsChart: ({ data }: { data: unknown[] }) =>
+    React.createElement('div', { 'data-testid': 'earnings-chart' }, `${data.length} bars`),
+}))
+vi.mock('@/components/master/PeriodSelector', () => ({
+  PeriodSelector: ({ value }: { value: { label: string } }) =>
+    React.createElement('div', { 'data-testid': 'period-selector' }, value.label),
+  usePeriodSelector: () => ({
+    preset: 'month' as const,
+    period: { from: '2026-03-01', to: '2026-03-31', label: 'март 2026' },
+    onChangePreset: vi.fn(),
+    prev: vi.fn(),
+    next: vi.fn(),
+    isCurrentPeriod: true,
+  }),
 }))
 
 import DashboardPage from '../page'
@@ -41,12 +57,20 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => vi.clearAllMocks())
 
+const mockGetEarnings = vi.mocked(mastersApi.getEarnings)
+const mockGetEarningsDaily = vi.mocked(mastersApi.getEarningsDaily)
+
 function setupMasterMocks() {
   mockUseRequireAuth.mockReturnValue(true as never)
   mockUseAuthStore.mockReturnValue({ user: { role: 'MASTER', name: 'Анна' } } as never)
   mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
   mockUseMasterStats.mockReturnValue({ data: undefined } as never)
   mockGetMyProfile.mockResolvedValue({ data: { success: true, data: undefined } } as never)
+  mockGetEarnings.mockResolvedValue({ data: { success: true, data: {
+    total: 5000, totalKopecks: 500000, platformFee: 500, platformFeeKopecks: 50000,
+    payout: 4500, payoutKopecks: 450000, bookingsCount: 3, avgCheckRubles: 1666,
+  } } } as never)
+  mockGetEarningsDaily.mockResolvedValue({ data: { success: true, data: [] } } as never)
 }
 
 describe('Master Dashboard Page', () => {
@@ -140,6 +164,42 @@ describe('Master Dashboard Page', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('profile-completeness')).toBeInTheDocument()
+    })
+  })
+
+  it('shows avg check stat card', async () => {
+    setupMasterMocks()
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Средний чек')).toBeInTheDocument()
+    })
+  })
+
+  it('renders export button', async () => {
+    setupMasterMocks()
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('earnings-export-btn')).toBeInTheDocument()
+    })
+  })
+
+  it('renders period selector', async () => {
+    setupMasterMocks()
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('period-selector')).toBeInTheDocument()
     })
   })
 })

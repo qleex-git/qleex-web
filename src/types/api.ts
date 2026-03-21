@@ -25,7 +25,11 @@ export type Salon                = components['schemas']['SalonDto']
 
 // ─── Master profile ───────────────────────────────────────────────────────────
 
-export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto']
+// Extend generated type with volatile enrichment fields (Springdoc Kotlin nullable gotcha)
+export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & {
+  nextSlotAt?: string
+  timezone?: string
+}
 export type MasterProfile        = components['schemas']['MasterProfileDto']
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
@@ -39,6 +43,7 @@ export type MasterStats          = components['schemas']['MasterStatsDto']
 // ─── Payments & earnings ──────────────────────────────────────────────────────
 
 export type Earnings             = components['schemas']['EarningsDto']
+export type RevenueByDay         = components['schemas']['RevenueByDayDto']
 
 // ─── Uploads ─────────────────────────────────────────────────────────────────
 
