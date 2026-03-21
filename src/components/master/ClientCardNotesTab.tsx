@@ -8,28 +8,25 @@ interface ClientCardNotesTabProps {
 }
 
 export function ClientCardNotesTab({ clientId }: ClientCardNotesTabProps) {
+  return <ClientCardNotesInner key={clientId} clientId={clientId} />
+}
+
+function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   const { data: note, isLoading } = useClientNote(clientId)
   const upsert = useUpsertClientNote()
+  const serverNote = note?.note ?? ''
+
+  // Sync server value into local state without effects (React-approved pattern)
+  const [prevServerNote, setPrevServerNote] = useState(serverNote)
   const [value, setValue] = useState('')
+  if (serverNote !== prevServerNote) {
+    setPrevServerNote(serverNote)
+    setValue(serverNote)
+  }
+
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savingRef = useRef(false)
-  const initialized = useRef(false)
-
-  // Sync from server on load
-  useEffect(() => {
-    if (note && !initialized.current) {
-      setValue(note.note ?? '')
-      initialized.current = true
-    }
-  }, [note])
-
-  // Reset when clientId changes
-  useEffect(() => {
-    initialized.current = false
-    setValue('')
-    setSaveState('idle')
-  }, [clientId])
 
   const save = useCallback(
     (text: string) => {
@@ -96,7 +93,6 @@ export function ClientCardNotesTab({ clientId }: ClientCardNotesTabProps) {
             clearTimeout(timerRef.current)
             timerRef.current = null
           }
-          const serverNote = note?.note ?? ''
           if (value !== serverNote) save(value)
         }}
       />

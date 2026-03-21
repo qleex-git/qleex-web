@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatKopecks, shortId, formatAgeHours, isValidUUID } from '../format'
+import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot } from '../format'
 import { isTerminalProviderStatus } from '../payoutMeta'
 
 describe('formatKopecks', () => {
@@ -63,6 +63,46 @@ describe('isValidUUID', () => {
 
   it('partial UUID returns false', () => {
     expect(isValidUUID('a1b2c3d4-e5f6')).toBe(false)
+  })
+})
+
+describe('formatNextSlot', () => {
+  it('same day shows Сегодня', () => {
+    // Use a time slot for today
+    const now = new Date()
+    const slot = new Date(now)
+    slot.setHours(14, 0, 0, 0)
+    // Only test if it's before 14:00 in local time (otherwise slot is "past")
+    if (now.getHours() < 14) {
+      const result = formatNextSlot(slot.toISOString())
+      expect(result).toContain('Сегодня')
+      expect(result).toContain('14:00')
+    }
+  })
+
+  it('next day shows Завтра', () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    tomorrow.setHours(10, 0, 0, 0)
+    const result = formatNextSlot(tomorrow.toISOString())
+    expect(result).toContain('Завтра')
+    expect(result).toContain('10:00')
+  })
+
+  it('future date shows weekday and date', () => {
+    const future = new Date()
+    future.setDate(future.getDate() + 5)
+    future.setHours(9, 0, 0, 0)
+    const result = formatNextSlot(future.toISOString())
+    expect(result).not.toContain('Сегодня')
+    expect(result).not.toContain('Завтра')
+    expect(result).toContain('в 09:00')
+  })
+
+  it('respects timezone param', () => {
+    // Midnight UTC = 03:00 in Europe/Moscow
+    const result = formatNextSlot('2099-06-15T00:00:00Z', 'Europe/Moscow')
+    expect(result).toContain('03:00')
   })
 })
 

@@ -8,15 +8,17 @@ vi.mock('@/lib/api', () => ({
     list: vi.fn(),
     getById: vi.fn(),
     getSlots: vi.fn(),
+    getNextSlot: vi.fn(),
   },
 }))
 
-import { useMastersList, useMaster, useMasterSlots } from '../useMasters'
+import { useMastersList, useMaster, useMasterSlots, useNextSlot } from '../useMasters'
 import { mastersApi } from '@/lib/api'
 
 const mockList = vi.mocked(mastersApi.list)
 const mockGetById = vi.mocked(mastersApi.getById)
 const mockGetSlots = vi.mocked(mastersApi.getSlots)
+const mockGetNextSlot = vi.mocked(mastersApi.getNextSlot)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({
@@ -116,6 +118,24 @@ describe('useMasterSlots', () => {
 
   it('is disabled when params are missing', () => {
     const { result } = renderHook(() => useMasterSlots('m1', '', 's1'), { wrapper })
+    expect(result.current.fetchStatus).toBe('idle')
+  })
+})
+
+describe('useNextSlot', () => {
+  it('returns data when masterId provided', async () => {
+    mockGetNextSlot.mockResolvedValue({
+      data: { success: true, data: { startsAt: '2099-01-15T10:00:00Z', endsAt: '2099-01-15T11:00:00Z' } },
+    } as never)
+
+    const { result } = renderHook(() => useNextSlot('m1'), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toEqual({ startsAt: '2099-01-15T10:00:00Z', endsAt: '2099-01-15T11:00:00Z' })
+    expect(mockGetNextSlot).toHaveBeenCalledWith('m1', undefined)
+  })
+
+  it('is disabled without masterId', () => {
+    const { result } = renderHook(() => useNextSlot(''), { wrapper })
     expect(result.current.fetchStatus).toBe('idle')
   })
 })

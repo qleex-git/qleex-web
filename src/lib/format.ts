@@ -50,6 +50,38 @@ export function formatAgeHours(hours: number): string {
   return `${h} ч ${m} мин`
 }
 
+/** Format next available slot in master-local timezone.
+ * Same day: "Сегодня в 14:00" / Next day: "Завтра в 10:00" / Other: "ср, 26 мар в 09:00" */
+export function formatNextSlot(isoString: string, timezone?: string): string {
+  const date = new Date(isoString)
+  const opts: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false }
+  if (timezone) opts.timeZone = timezone
+
+  const now = new Date()
+  const dayFmt: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' }
+  if (timezone) dayFmt.timeZone = timezone
+
+  const slotDay = new Intl.DateTimeFormat('sv-SE', dayFmt).format(date) // YYYY-MM-DD
+  const todayDay = new Intl.DateTimeFormat('sv-SE', dayFmt).format(now)
+  const tomorrowDate = new Date(now)
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1)
+  const tomorrowDay = new Intl.DateTimeFormat('sv-SE', dayFmt).format(tomorrowDate)
+
+  const time = new Intl.DateTimeFormat('ru-RU', opts).format(date)
+
+  if (slotDay === todayDay) return `Сегодня в ${time}`
+  if (slotDay === tomorrowDay) return `Завтра в ${time}`
+
+  const datePart = new Intl.DateTimeFormat('ru-RU', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(timezone ? { timeZone: timezone } : {}),
+  }).format(date)
+
+  return `${datePart} в ${time}`
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** UUID v4 regex validation */

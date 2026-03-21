@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StarRatingInput } from '@/components/master/StarRatingInput'
 import { PredictedRebookingCard } from '@/components/master/PredictedRebookingCard'
-import { useClientNote, useUpsertClientNote, useTags, useAssignTag, useRemoveTag } from '@/hooks/useClientCrm'
+import { useUpsertClientNote, useTags, useAssignTag, useRemoveTag } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META, formatRubles } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { Plus, X, AlertTriangle } from 'lucide-react'
@@ -17,19 +17,20 @@ interface ClientCardOverviewTabProps {
 }
 
 export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTabProps) {
-  const { data: note } = useClientNote(clientId)
   const upsert = useUpsertClientNote()
   const { data: allTags } = useTags()
   const assignTag = useAssignTag()
   const removeTag = useRemoveTag()
 
-  // Alert autosave
-  const [alert, setAlert] = useState(client.alert ?? '')
+  // Alert autosave — sync from props without effect
+  const serverAlert = client.alert ?? ''
+  const [prevAlert, setPrevAlert] = useState(serverAlert)
+  const [alert, setAlert] = useState(serverAlert)
+  if (serverAlert !== prevAlert) {
+    setPrevAlert(serverAlert)
+    setAlert(serverAlert)
+  }
   const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    setAlert(client.alert ?? '')
-  }, [client.alert])
 
   const saveAlert = useCallback(
     (text: string) => {
