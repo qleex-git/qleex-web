@@ -10,6 +10,7 @@ import { NotificationItem } from '@/components/shared/NotificationItem'
 import { NotificationItemSkeleton } from '@/components/shared/NotificationItemSkeleton'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { handleNotificationClick } from '@/lib/notification-targets'
+import { PushNotificationPrompt } from '@/components/shared/PushNotificationPrompt'
 import type { InboxNotification } from '@/types/api'
 
 function groupByDate(items: InboxNotification[]) {
@@ -60,6 +61,7 @@ export default function NotificationsPage() {
 
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="notifications">
+      <PushNotificationPrompt />
       {isLoading && (
         <div className="mx-auto max-w-lg space-y-3 px-4 pt-6">
           <div className="h-6 w-32" />

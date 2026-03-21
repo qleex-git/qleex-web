@@ -193,6 +193,48 @@ export interface DayAvailability {
   status: DayAvailabilityStatus
 }
 
+// ─── Push Notifications (T3-2) ──────────────────────────────────────────────
+
+export interface ChannelPreference {
+  enabled: boolean
+  available: boolean
+  editable: boolean
+  contactMasked: string | null
+}
+
+export interface NotificationPreferences {
+  telegram: ChannelPreference
+  email: ChannelPreference
+  sms: ChannelPreference
+  push: ChannelPreference
+}
+
+export interface UpdateNotificationPreferences {
+  email?: boolean
+  sms?: boolean
+  push?: boolean
+}
+
+export interface VapidPublicKey {
+  publicKey: string
+}
+
+export interface PushEndpointInfo {
+  id: string
+  platform: string
+  deviceLabel: string | null
+  userAgent: string | null
+  status: string
+  createdAt: string
+  isCurrentBrowser: boolean
+}
+
+export interface RegisterPushEndpoint {
+  endpoint: string
+  keys?: { p256dh: string; auth: string }
+  deviceLabel?: string
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

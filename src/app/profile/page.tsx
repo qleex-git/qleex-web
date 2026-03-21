@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
@@ -144,6 +144,22 @@ export default function ProfilePage() {
             <div>
               <p className="font-medium">Сохранённые карты</p>
               <p className="text-xs text-muted-foreground">Управление способами оплаты</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground" />
+        </div>
+      </Link>
+
+      {/* Notifications */}
+      <Link href="/profile/notifications">
+        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <Bell size={18} className="text-primary" />
+            </div>
+            <div>
+              <p className="font-medium">Уведомления</p>
+              <p className="text-xs text-muted-foreground">Push, email, SMS — настройки каналов</p>
             </div>
           </div>
           <ChevronRight size={16} className="text-muted-foreground" />

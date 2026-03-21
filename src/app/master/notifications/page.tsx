@@ -9,6 +9,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'
 import { handleNotificationClick } from '@/lib/notification-targets'
+import { PushNotificationPrompt } from '@/components/shared/PushNotificationPrompt'
 import type { InboxNotification } from '@/types/api'
 
 function groupByDate(items: InboxNotification[]) {
@@ -91,6 +92,7 @@ export default function MasterNotificationsPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4 pb-6">
+      <PushNotificationPrompt />
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-lg font-semibold">Уведомления</h1>
         {hasUnread && (
