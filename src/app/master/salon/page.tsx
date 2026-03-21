@@ -100,7 +100,7 @@ function SalonDashboard({ salonId, salon }: { salonId: string; salon: { id: stri
 
   const { data: masters, isLoading: mastersLoading } = useQuery({
     queryKey: ['masters', 'salon', salonId],
-    queryFn: () => mastersApi.list(undefined, salonId).then((r) => r.data.data ?? []),
+    queryFn: () => mastersApi.list({ salonId }).then((r) => r.data.data ?? []),
   })
 
   const invite = useMutation({

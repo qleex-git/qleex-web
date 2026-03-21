@@ -35,31 +35,53 @@ describe('useMastersList', () => {
       data: { success: true, data: [{ id: '1', displayName: 'Alice' }] },
     } as never)
 
-    const { result } = renderHook(() => useMastersList('ekb'), { wrapper })
+    const { result } = renderHook(() => useMastersList({ city: 'ekb' }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toEqual([{ id: '1', displayName: 'Alice' }])
-    expect(mockList).toHaveBeenCalledWith('ekb', undefined, undefined, undefined)
+    expect(mockList).toHaveBeenCalledWith({ city: 'ekb' })
   })
 
   it('uses correct queryKey with city', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
-    const { result } = renderHook(() => useMastersList('moscow'), { wrapper })
+    const { result } = renderHook(() => useMastersList({ city: 'moscow' }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockList).toHaveBeenCalledWith('moscow', undefined, undefined, undefined)
+    expect(mockList).toHaveBeenCalledWith({ city: 'moscow' })
   })
 
   it('passes q and sort params to API', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
-    const { result } = renderHook(() => useMastersList('ekb', 'маник', 'RATING'), { wrapper })
+    const { result } = renderHook(() => useMastersList({ city: 'ekb', q: 'маник', sort: 'RATING' }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockList).toHaveBeenCalledWith('ekb', undefined, 'маник', 'RATING')
+    expect(mockList).toHaveBeenCalledWith({ city: 'ekb', q: 'маник', sort: 'RATING' })
   })
 
   it('returns empty array when data is null', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: null } } as never)
-    const { result } = renderHook(() => useMastersList(), { wrapper })
+    const { result } = renderHook(() => useMastersList({}), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toEqual([])
+  })
+
+  it('passes category and price filters to API', async () => {
+    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    const { result } = renderHook(() => useMastersList({
+      city: 'ekb', category: 'HAIR', priceMin: 1000, priceMax: 3000,
+    }), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockList).toHaveBeenCalledWith({
+      city: 'ekb', category: 'HAIR', priceMin: 1000, priceMax: 3000,
+    })
+  })
+
+  it('passes minRating and availableToday to API', async () => {
+    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    const { result } = renderHook(() => useMastersList({
+      city: 'ekb', minRating: 4.0, availableToday: true,
+    }), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockList).toHaveBeenCalledWith({
+      city: 'ekb', minRating: 4.0, availableToday: true,
+    })
   })
 })
 

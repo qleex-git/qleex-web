@@ -1,11 +1,36 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import type { MasterProfile } from '@/types/api'
+import type { MasterProfile, ServiceCategory } from '@/types/api'
 
-export function useMastersList(city?: string, q?: string, sort?: string) {
+export interface MasterFilters {
+  city?: string
+  q?: string
+  sort?: string
+  category?: ServiceCategory
+  priceMin?: number
+  priceMax?: number
+  minRating?: number
+  availableToday?: boolean
+}
+
+function normalizeFilters(f: MasterFilters): Record<string, unknown> {
+  const result: Record<string, unknown> = {}
+  if (f.city) result.city = f.city
+  if (f.q) result.q = f.q
+  if (f.sort && f.sort !== 'DEFAULT') result.sort = f.sort
+  if (f.category) result.category = f.category
+  if (f.priceMin != null) result.priceMin = f.priceMin
+  if (f.priceMax != null) result.priceMax = f.priceMax
+  if (f.minRating != null) result.minRating = f.minRating
+  if (f.availableToday) result.availableToday = true
+  return result
+}
+
+export function useMastersList(filters: MasterFilters) {
+  const normalized = normalizeFilters(filters)
   return useQuery({
-    queryKey: ['masters', city, q, sort],
-    queryFn: () => mastersApi.list(city, undefined, q, sort).then((r) => r.data.data ?? []),
+    queryKey: ['masters', normalized],
+    queryFn: () => mastersApi.list(filters).then((r) => r.data.data ?? []),
     placeholderData: keepPreviousData,
   })
 }

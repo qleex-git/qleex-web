@@ -1,32 +1,93 @@
 'use client'
 
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { Input } from '@/components/ui/input'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { SortChips } from '@/components/shared/SortChips'
+import { FilterBar } from '@/components/shared/FilterBar'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { ScrollToTopButton } from '@/components/shared/ScrollToTopButton'
-import { useMastersList } from '@/hooks/useMasters'
+import { useMastersList, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
 import { Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { MasterSort, MasterProfileSummary } from '@/types/api'
+import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
+
+function parseFiltersFromParams(params: URLSearchParams): {
+  sort: MasterSort; category?: ServiceCategory; priceMin?: number; priceMax?: number
+  minRating?: number; availableToday?: boolean
+} {
+  return {
+    sort: (params.get('sort') as MasterSort) || 'DEFAULT',
+    category: (params.get('category') as ServiceCategory) || undefined,
+    priceMin: params.get('priceMin') ? Number(params.get('priceMin')) : undefined,
+    priceMax: params.get('priceMax') ? Number(params.get('priceMax')) : undefined,
+    minRating: params.get('minRating') ? Number(params.get('minRating')) : undefined,
+    availableToday: params.get('availableToday') === 'true' || undefined,
+  }
+}
 
 export default function MastersPage() {
   const { selectedCity } = useCityStore()
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<MasterSort>('DEFAULT')
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const debouncedQuery = useDebounce(query.trim(), 300)
   const [isStuck, setIsStuck] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
-  const { data: masters, isLoading, error, refetch } = useMastersList(
-    selectedCity.name,
-    debouncedQuery || undefined,
+  const urlFilters = parseFiltersFromParams(searchParams)
+  const sort = urlFilters.sort
+
+  const masterFilters: MasterFilters = {
+    city: selectedCity.name,
+    q: debouncedQuery || undefined,
     sort,
-  )
+    category: urlFilters.category,
+    priceMin: urlFilters.priceMin,
+    priceMax: urlFilters.priceMax,
+    minRating: urlFilters.minRating,
+    availableToday: urlFilters.availableToday,
+  }
+
+  const { data: masters, isLoading, error, refetch } = useMastersList(masterFilters)
+
+  const hasActiveFilters = !!(urlFilters.category || urlFilters.priceMin != null || urlFilters.priceMax != null || urlFilters.minRating != null || urlFilters.availableToday)
+
+  const updateUrl = useCallback((updates: Record<string, string | undefined>) => {
+    const params = new URLSearchParams(searchParams.toString())
+    for (const [key, value] of Object.entries(updates)) {
+      if (value == null || value === '' || value === 'DEFAULT' || value === 'false') {
+        params.delete(key)
+      } else {
+        params.set(key, value)
+      }
+    }
+    const qs = params.toString()
+    router.replace(qs ? `?${qs}` : '?', { scroll: false })
+  }, [searchParams, router])
+
+  function handleSortChange(newSort: MasterSort) {
+    updateUrl({ sort: newSort })
+  }
+
+  function handleFilterChange(newFilters: MasterFilters) {
+    updateUrl({
+      category: newFilters.category,
+      priceMin: newFilters.priceMin?.toString(),
+      priceMax: newFilters.priceMax?.toString(),
+      minRating: newFilters.minRating?.toString(),
+      availableToday: newFilters.availableToday ? 'true' : undefined,
+    })
+  }
+
+  function resetFilters() {
+    setQuery('')
+    router.replace('?', { scroll: false })
+  }
 
   const featured = useMemo(
     () => (!debouncedQuery && masters ? masters.filter((m) => m.featured) : []),
@@ -86,7 +147,12 @@ export default function MastersPage() {
         </div>
 
         {/* Sort */}
-        <SortChips value={sort} onChange={setSort} />
+        <SortChips value={sort} onChange={handleSortChange} />
+
+        {/* Filters */}
+        <div className="mt-2">
+          <FilterBar filters={masterFilters} onChange={handleFilterChange} />
+        </div>
       </div>
 
       {/* List */}
@@ -106,9 +172,21 @@ export default function MastersPage() {
 
         {!isLoading && !error && featured.length === 0 && rest.length === 0 && (
           <div data-testid="masters-empty" className="text-center py-12 text-muted-foreground">
-            {query
-              ? 'Мастера не найдены. Попробуйте другой запрос.'
-              : 'В этом городе пока нет мастеров'}
+            {query || hasActiveFilters ? (
+              <>
+                <p>Мастера не найдены. Попробуйте изменить фильтры</p>
+                <button
+                  type="button"
+                  data-testid="reset-filters"
+                  onClick={resetFilters}
+                  className="mt-2 text-sm text-primary font-medium hover:underline"
+                >
+                  Сбросить фильтры
+                </button>
+              </>
+            ) : (
+              'В этом городе пока нет мастеров'
+            )}
           </div>
         )}
 

@@ -69,6 +69,7 @@ export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST'
+export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
 
 export type SubscriptionPlan   = NonNullable<components['schemas']['SubscriptionDto']['plan']>
 export type SubscriptionStatus = NonNullable<components['schemas']['SubscriptionDto']['status']>

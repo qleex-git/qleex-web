@@ -246,7 +246,7 @@ describe('mastersApi', () => {
         return ok([])
       })
     )
-    await mastersApi.list('ekaterinburg')
+    await mastersApi.list({ city: 'ekaterinburg' })
     expect(url).toContain('city=ekaterinburg')
   })
 

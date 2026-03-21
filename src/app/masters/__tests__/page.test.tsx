@@ -16,6 +16,14 @@ vi.mock('@/stores/city', () => ({
   useCityStore: () => ({ selectedCity: { slug: 'ekaterinburg', name: 'Екатеринбург' } }),
 }))
 
+const mockReplace = vi.fn()
+const mockSearchParams = new URLSearchParams()
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => mockSearchParams,
+  useRouter: () => ({ replace: mockReplace, push: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/masters',
+}))
+
 import MastersPage from '../page'
 import { useMastersList } from '@/hooks/useMasters'
 
@@ -124,7 +132,9 @@ describe('MastersPage', () => {
     render(<MastersPage />, { wrapper })
 
     await user.type(screen.getByPlaceholderText('Поиск по имени или услуге'), 'Мария')
-    expect(mockUseMastersList).toHaveBeenCalledWith('Екатеринбург', 'Мария', 'DEFAULT')
+    expect(mockUseMastersList).toHaveBeenCalledWith(
+      expect.objectContaining({ city: 'Екатеринбург', q: 'Мария', sort: 'DEFAULT' }),
+    )
   })
 
   it('passes sort to hook when changed', async () => {
@@ -138,7 +148,7 @@ describe('MastersPage', () => {
     render(<MastersPage />, { wrapper })
 
     await user.click(screen.getByText('По рейтингу'))
-    expect(mockUseMastersList).toHaveBeenCalledWith('Екатеринбург', undefined, 'RATING')
+    expect(mockReplace).toHaveBeenCalledWith(expect.stringContaining('sort=RATING'), expect.anything())
   })
 
   // M3 tests

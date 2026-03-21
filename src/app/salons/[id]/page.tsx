@@ -20,7 +20,7 @@ export default function SalonPublicPage({ params }: { params: Promise<{ id: stri
 
   const { data: masters, isLoading: mastersLoading } = useQuery({
     queryKey: ['masters', 'salon', id],
-    queryFn: () => mastersApi.list(undefined, id).then((r) => r.data.data ?? []),
+    queryFn: () => mastersApi.list({ salonId: id }).then((r) => r.data.data ?? []),
     enabled: !!id,
   })
 

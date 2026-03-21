@@ -123,17 +123,33 @@ export const authApi = {
   exportMyData: () => api.post('/app/me/data-export', null, { responseType: 'blob' }),
 }
 
+/** Remove undefined/null/empty-string values for stable cache keys */
+function cleanParams(obj: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+  )
+}
+
 // ─── Masters ─────────────────────────────────────────────────────────────────
 
 export const mastersApi = {
-  list: (city?: string, salonId?: string, q?: string, sort?: string) =>
+  list: (params: {
+    city?: string; salonId?: string; q?: string; sort?: string;
+    category?: string; priceMin?: number; priceMax?: number;
+    minRating?: number; availableToday?: boolean;
+  } = {}) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
-      params: {
-        ...(city ? { city } : {}),
-        ...(salonId ? { salonId } : {}),
-        ...(q ? { q } : {}),
-        ...(sort && sort !== 'DEFAULT' ? { sort } : {}),
-      },
+      params: cleanParams({
+        city: params.city,
+        salonId: params.salonId,
+        q: params.q,
+        sort: params.sort && params.sort !== 'DEFAULT' ? params.sort : undefined,
+        category: params.category,
+        priceMin: params.priceMin,
+        priceMax: params.priceMax,
+        minRating: params.minRating,
+        availableToday: params.availableToday || undefined,
+      }),
     }),
 
   getById: (id: string) =>
