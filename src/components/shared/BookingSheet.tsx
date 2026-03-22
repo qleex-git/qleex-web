@@ -33,6 +33,7 @@ import type { PaymentMode } from '@/types/api'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
+import { useBookingIntent } from '@/hooks/useBookingIntent'
 import { VariantSelector } from '@/components/shared/VariantSelector'
 import type { MasterProfile, MasterService, ServiceVariant } from '@/types/api'
 import { giftCardsApi, packagesApi } from '@/lib/api'
@@ -93,6 +94,8 @@ export function BookingSheet({
   const { state: payState, redirectToPayment } = usePayment()
   const { data: savedCards = [] } = useCards()
 
+  const { trackIntent, dismissIntent, clearRef } = useBookingIntent()
+
   const activeServices = master.services.filter((s) => s.active)
 
   // One-shot rebook prefill: when sheet opens with initialServiceId, auto-select service + jump to date
@@ -118,6 +121,18 @@ export function BookingSheet({
 
   // Haptic on done
   useEffect(() => { if (step === 'done') hapticSuccess() }, [step])
+
+  // Track booking intent when user reaches confirm step
+  useEffect(() => {
+    if (step === 'confirm' && service && slot) {
+      trackIntent({
+        masterId: master.id,
+        serviceId: service.id,
+        variantId: selectedVariant?.id,
+        desiredStart: slot.startsAt,
+      })
+    }
+  }, [step, service, slot, selectedVariant, master.id, trackIntent])
 
   function reset() {
     setStep('service')
@@ -145,13 +160,17 @@ export function BookingSheet({
         track('close_confirmation_shown', { step })
         return
       }
-      if (step !== 'done') track('booking_abandoned', { step, masterId: master.id })
+      if (step !== 'done') {
+        dismissIntent()
+        track('booking_abandoned', { step, masterId: master.id })
+      }
       reset()
     }
     onOpenChange(v)
   }
 
   function confirmClose() {
+    dismissIntent()
     track('booking_abandoned', { step, masterId: master.id })
     reset()
     setShowCloseAlert(false)
@@ -178,6 +197,7 @@ export function BookingSheet({
         ...(selectedPackageId ? { clientPackageId: selectedPackageId } : {}),
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
+      clearRef()
       const booking = result.data?.data
       if (booking?.autopayCompleted) {
         // Autopay succeeded server-side — no redirect needed

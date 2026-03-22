@@ -1125,6 +1125,60 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseBookingDto"
+  /api/v1/app/booking-intents:
+    post:
+      tags:
+      - booking-intent-controller
+      operationId: createBookingIntent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                masterId:
+                  type: string
+                  format: uuid
+                serviceId:
+                  type: string
+                  format: uuid
+                variantId:
+                  type: string
+                  format: uuid
+                desiredStart:
+                  type: string
+                  format: date-time
+              required:
+              - masterId
+              - serviceId
+              - desiredStart
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseBookingIntentDto"
+      security:
+      - bearerAuth: []
+  /api/v1/app/booking-intents/{id}:
+    delete:
+      tags:
+      - booking-intent-controller
+      operationId: dismissBookingIntent
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
   /api/v1/support/tickets/{id}/status:
     patch:
       tags:
@@ -4659,6 +4713,21 @@ components:
           type: string
       required:
       - success
+    BookingIntentDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    ApiResponseBookingIntentDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/BookingIntentDto"
     BookingClientDto:
       type: object
       properties:

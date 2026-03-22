@@ -724,6 +724,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/booking-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createBookingIntent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/booking-intents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["dismissBookingIntent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/tickets/{id}/status": {
         parameters: {
             query?: never;
@@ -2694,6 +2726,14 @@ export interface components {
             message?: string;
             error?: string;
             errorCode?: string;
+        };
+        BookingIntentDto: {
+            /** Format: uuid */
+            id: string;
+        };
+        ApiResponseBookingIntentDto: {
+            success?: boolean;
+            data?: components["schemas"]["BookingIntentDto"];
         };
         BookingClientDto: {
             name?: string;
@@ -5424,6 +5464,59 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ApiResponseBookingDto"];
                 };
+            };
+        };
+    };
+    createBookingIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    masterId: string;
+                    /** Format: uuid */
+                    serviceId: string;
+                    /** Format: uuid */
+                    variantId?: string;
+                    /** Format: date-time */
+                    desiredStart: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseBookingIntentDto"];
+                };
+            };
+        };
+    };
+    dismissBookingIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

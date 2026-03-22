@@ -457,6 +457,16 @@ export const waitlistApi = {
     api.delete<ApiResponse<null>>(`/app/waitlist/${id}`),
 }
 
+// ─── Booking Intents ───────────────────────────────────────────────────────
+
+export const bookingIntentsApi = {
+  create: (data: { masterId: string; serviceId: string; variantId?: string; desiredStart: string }) =>
+    api.post<ApiResponse<{ id: string }>>('/app/booking-intents', data),
+
+  dismiss: (id: string) =>
+    api.delete('/app/booking-intents/' + id),
+}
+
 // ─── Notifications ──────────────────────────────────────────────────────────
 
 export const notificationsApi = {
