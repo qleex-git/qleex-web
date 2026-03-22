@@ -1844,6 +1844,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/gift-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPurchasedGiftCards"];
+        put?: never;
+        post: operations["purchaseGiftCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/gift-cards/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myReceivedGiftCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/gift-cards/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["redeemGiftCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/gift-cards/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkGiftCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myMasterPackages"];
+        put?: never;
+        post: operations["createPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updatePackage"];
+        post?: never;
+        delete: operations["deletePackage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/packages/{packageId}/purchase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["purchasePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPackages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPackage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/masters/{masterId}/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publicPackages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2391,6 +2551,9 @@ export interface components {
             /** Format: uuid */
             variantId?: string;
             additionalVariantIds?: (string | null)[];
+            giftCardCode?: string;
+            /** Format: uuid */
+            clientPackageId?: string;
         };
         ApiResponseBookingDto: {
             success: boolean;
@@ -3593,6 +3756,122 @@ export interface components {
         ApiResponseListAnyMasterSlotDto: {
             success?: boolean;
             data?: components["schemas"]["AnyMasterSlotDto"][];
+        };
+        /** @enum {string} */
+        GiftCardStatus: "PENDING" | "ACTIVE" | "PARTIALLY_USED" | "FULLY_USED" | "EXPIRED" | "CANCELLED";
+        GiftCardDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: int32 */
+            amount: number;
+            /** Format: int32 */
+            balance: number;
+            status: components["schemas"]["GiftCardStatus"];
+            recipientName?: string;
+            message?: string;
+            masterName?: string;
+            /** Format: date-time */
+            purchasedAt?: string;
+            /** Format: date-time */
+            expiresAt: string;
+            isRedeemed: boolean;
+        };
+        PurchaseGiftCardDto: {
+            /** Format: int32 */
+            amount: number;
+            recipientEmail?: string;
+            recipientPhone?: string;
+            recipientName?: string;
+            message?: string;
+            /** Format: uuid */
+            masterId?: string;
+            deviceId?: string;
+        };
+        GiftCardCheckResultDto: {
+            /** Format: int32 */
+            balance: number;
+            status: components["schemas"]["GiftCardStatus"];
+            /** Format: date-time */
+            expiresAt: string;
+            masterName?: string;
+            isRedeemed: boolean;
+        };
+        /** @enum {string} */
+        ClientPackageStatus: "ACTIVE" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+        ServicePackageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            serviceId: string;
+            serviceTitle: string;
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            sessionsTotal: number;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            pricePerSession: number;
+            /** Format: int32 */
+            validDays: number;
+            active: boolean;
+        };
+        ClientPackageDto: {
+            /** Format: uuid */
+            id: string;
+            packageName: string;
+            serviceTitle: string;
+            masterName: string;
+            /** Format: int32 */
+            sessionsTotal: number;
+            /** Format: int32 */
+            sessionsRemaining: number;
+            status: components["schemas"]["ClientPackageStatus"];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            purchasedAt: string;
+        };
+        CreateServicePackageDto: {
+            /** Format: uuid */
+            serviceId: string;
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            sessionsTotal: number;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            validDays: number;
+        };
+        ApiResponseGiftCardDto: {
+            success?: boolean;
+            data?: components["schemas"]["GiftCardDto"];
+        };
+        ApiResponseListGiftCardDto: {
+            success?: boolean;
+            data?: components["schemas"]["GiftCardDto"][];
+        };
+        ApiResponseGiftCardCheckResultDto: {
+            success?: boolean;
+            data?: components["schemas"]["GiftCardCheckResultDto"];
+        };
+        ApiResponseServicePackageDto: {
+            success?: boolean;
+            data?: components["schemas"]["ServicePackageDto"];
+        };
+        ApiResponseListServicePackageDto: {
+            success?: boolean;
+            data?: components["schemas"]["ServicePackageDto"][];
+        };
+        ApiResponseClientPackageDto: {
+            success?: boolean;
+            data?: components["schemas"]["ClientPackageDto"];
+        };
+        ApiResponseListClientPackageDto: {
+            success?: boolean;
+            data?: components["schemas"]["ClientPackageDto"][];
         };
     };
     responses: never;
@@ -6616,6 +6895,286 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseListAnyMasterSlotDto"];
+                };
+            };
+        };
+    };
+    myPurchasedGiftCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListGiftCardDto"];
+                };
+            };
+        };
+    };
+    purchaseGiftCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseGiftCardDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGiftCardDto"];
+                };
+            };
+        };
+    };
+    myReceivedGiftCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListGiftCardDto"];
+                };
+            };
+        };
+    };
+    redeemGiftCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGiftCardDto"];
+                };
+            };
+        };
+    };
+    checkGiftCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGiftCardCheckResultDto"];
+                };
+            };
+        };
+    };
+    myMasterPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListServicePackageDto"];
+                };
+            };
+        };
+    };
+    createPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServicePackageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseServicePackageDto"];
+                };
+            };
+        };
+    };
+    updatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServicePackageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseServicePackageDto"];
+                };
+            };
+        };
+    };
+    deletePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseClientPackageDto"];
+                };
+            };
+        };
+    };
+    myPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListClientPackageDto"];
+                };
+            };
+        };
+    };
+    getPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseClientPackageDto"];
+                };
+            };
+        };
+    };
+    publicPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListServicePackageDto"];
                 };
             };
         };

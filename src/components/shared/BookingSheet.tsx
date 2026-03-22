@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMasterSlots } from '@/hooks/useMasters'
@@ -34,7 +35,9 @@ import { hapticSuccess } from '@/lib/haptics'
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
 import { VariantSelector } from '@/components/shared/VariantSelector'
 import type { MasterProfile, MasterService, ServiceVariant } from '@/types/api'
-import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
+import { giftCardsApi, packagesApi } from '@/lib/api'
+import type { ClientPackage } from '@/types/api'
+import { ChevronLeft, Clock, CheckCircle2, Gift, Package } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
@@ -73,6 +76,9 @@ export function BookingSheet({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [promoDiscount, setPromoDiscount] = useState(0)
+  const [giftCardCode, setGiftCardCode] = useState<string | null>(null)
+  const [giftCardDeduction, setGiftCardDeduction] = useState(0)
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null)
   const [clientRequest, setClientRequest] = useState('')
   const showModeSelector = canSelectPaymentMode()
   const contentRef = useRef<HTMLDivElement>(null)
@@ -124,6 +130,9 @@ export function BookingSheet({
     setPaymentMode(getDefaultPaymentMode())
     setPromoCode(null)
     setPromoDiscount(0)
+    setGiftCardCode(null)
+    setGiftCardDeduction(0)
+    setSelectedPackageId(null)
     setClientRequest('')
     setPrefillApplied(false)
   }
@@ -165,6 +174,8 @@ export function BookingSheet({
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
         ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
         ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
+        ...(giftCardCode ? { giftCardCode } : {}),
+        ...(selectedPackageId ? { clientPackageId: selectedPackageId } : {}),
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
       const booking = result.data?.data
@@ -449,6 +460,33 @@ export function BookingSheet({
                 </p>
               )}
 
+              {/* Gift Card / Package — mutually exclusive */}
+              {effectivePrice > 0 && !selectedPackageId && (
+                <GiftCardInput
+                  applied={giftCardCode}
+                  deduction={giftCardDeduction}
+                  onApply={(code, deduction) => {
+                    setGiftCardCode(code)
+                    setGiftCardDeduction(deduction)
+                  }}
+                  onClear={() => {
+                    setGiftCardCode(null)
+                    setGiftCardDeduction(0)
+                  }}
+                  disabled={createBooking.isPending}
+                />
+              )}
+
+              {effectivePrice > 0 && !giftCardCode && (
+                <PackageSelector
+                  masterId={master.id}
+                  serviceId={service.id}
+                  selectedPackageId={selectedPackageId}
+                  onSelect={(id) => setSelectedPackageId(id)}
+                  onClear={() => setSelectedPackageId(null)}
+                />
+              )}
+
               {effectivePrice > 0 && (
                 <p data-testid="payment-breakdown" className="text-sm font-medium text-center">
                   {getPaymentBreakdownLabel(
@@ -552,6 +590,186 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex items-start justify-between text-sm">
       <span className="text-muted-foreground shrink-0">{label}</span>
       <span className="font-medium text-right max-w-[70%] break-words">{value}</span>
+    </div>
+  )
+}
+
+function GiftCardInput({
+  applied,
+  deduction,
+  onApply,
+  onClear,
+  disabled,
+}: {
+  applied: string | null
+  deduction: number
+  onApply: (code: string, deduction: number) => void
+  onClear: () => void
+  disabled?: boolean
+}) {
+  const [code, setCode] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleCheck() {
+    if (!code.trim()) return
+    setChecking(true)
+    setError(null)
+    try {
+      const res = await giftCardsApi.check(code.trim())
+      const result = res.data?.data
+      if (!result || result.balance <= 0) {
+        setError('Сертификат недействителен или израсходован')
+        return
+      }
+      if (result.isRedeemed === false) {
+        setError('Сертификат ещё не активирован')
+        return
+      }
+      onApply(code.trim(), result.balance)
+      track('gift_card_applied', { balance: result.balance })
+    } catch {
+      setError('Не удалось проверить сертификат')
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  if (applied) {
+    return (
+      <div data-testid="gift-card-applied" className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 space-y-1">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-sm font-medium">
+            <Gift size={14} className="text-primary" />
+            Сертификат применён
+          </span>
+          <button
+            onClick={onClear}
+            className="text-xs text-muted-foreground hover:text-foreground"
+            disabled={disabled}
+          >
+            Убрать
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Будет списано до {deduction} &#8381; с баланса сертификата
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Gift size={12} />
+        Сертификат
+      </label>
+      <div className="flex gap-2">
+        <Input
+          data-testid="gift-card-input"
+          value={code}
+          onChange={(e) => { setCode(e.target.value); setError(null) }}
+          placeholder="Код сертификата"
+          className="rounded-xl text-sm h-9"
+          disabled={disabled || checking}
+        />
+        <Button
+          data-testid="gift-card-apply-btn"
+          variant="outline"
+          size="sm"
+          className="rounded-xl h-9 shrink-0"
+          onClick={handleCheck}
+          disabled={!code.trim() || checking || disabled}
+        >
+          {checking ? '...' : 'Применить'}
+        </Button>
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+function PackageSelector({
+  masterId,
+  serviceId,
+  selectedPackageId,
+  onSelect,
+  onClear,
+}: {
+  masterId: string
+  serviceId: string
+  selectedPackageId: string | null
+  onSelect: (id: string) => void
+  onClear: () => void
+}) {
+  const [packages, setPackages] = useState<ClientPackage[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    packagesApi.myPackages().then((res) => {
+      if (cancelled) return
+      const eligible = (res.data?.data ?? []).filter(
+        (p) => p.status === 'ACTIVE' && p.sessionsRemaining > 0,
+      )
+      setPackages(eligible)
+      setLoaded(true)
+    }).catch(() => {
+      if (!cancelled) setLoaded(true)
+    })
+    return () => { cancelled = true }
+  }, [masterId, serviceId])
+
+  if (!loaded || packages.length === 0) return null
+
+  if (selectedPackageId) {
+    const pkg = packages.find((p) => p.id === selectedPackageId)
+    if (!pkg) return null
+    return (
+      <div data-testid="package-applied" className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 space-y-1">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-sm font-medium">
+            <Package size={14} className="text-primary" />
+            {pkg.packageName}
+          </span>
+          <button
+            onClick={onClear}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Убрать
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Осталось {pkg.sessionsRemaining} из {pkg.sessionsTotal} сеансов
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Package size={12} />
+        Мои пакеты
+      </label>
+      <div className="flex flex-wrap gap-1.5">
+        {packages.map((p) => (
+          <button
+            key={p.id}
+            data-testid={`package-chip-${p.id}`}
+            onClick={() => {
+              onSelect(p.id)
+              track('package_selected', { packageId: p.id, packageName: p.packageName })
+            }}
+            className={cn(
+              'rounded-lg border px-3 py-1.5 text-xs font-medium transition-all',
+              'hover:border-primary/60 hover:bg-muted/50',
+            )}
+          >
+            {p.packageName} ({p.sessionsRemaining}/{p.sessionsTotal})
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

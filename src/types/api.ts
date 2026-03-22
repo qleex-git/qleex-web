@@ -164,6 +164,15 @@ export interface BookingPromo {
   promoCodeId: string
 }
 
+// ─── Gift Cards & Packages (T4-6) ────────────────────────────────────────
+
+export type GiftCard = components['schemas']['GiftCardDto']
+export type GiftCardStatus = components['schemas']['GiftCardStatus']
+export type GiftCardCheckResult = components['schemas']['GiftCardCheckResultDto']
+export type ServicePackage = components['schemas']['ServicePackageDto']
+export type ClientPackage = components['schemas']['ClientPackageDto']
+export type ClientPackageStatus = components['schemas']['ClientPackageStatus']
+
 // ─── Visit Photos (T4-4) ────────────────────────────────────────────────
 
 export type VisitPhoto = components['schemas']['VisitPhotoDto']

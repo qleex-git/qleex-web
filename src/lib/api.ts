@@ -8,8 +8,11 @@ import type {
   ClientNote,
   ClientSort,
   ClientSegment,
+  ClientPackage,
   CrmTag,
   Earnings,
+  GiftCard,
+  GiftCardCheckResult,
   RevenueByDay,
   InboxNotification,
   MasterClient,
@@ -22,6 +25,7 @@ import type {
   PresignedUrlResponse,
   Review,
   Salon,
+  ServicePackage,
   SlotDto,
   SlugCheck,
   SupportTicket,
@@ -307,6 +311,7 @@ export const bookingsApi = {
     masterId: string; serviceId: string; startsAt: string;
     savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
     paymentMode?: string; promoCode?: string; variantId?: string;
+    giftCardCode?: string; clientPackageId?: string;
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
@@ -507,6 +512,56 @@ export const promoCodesApi = {
 
   mine: () =>
     api.get<ApiResponse<UserPromoCode[]>>('/app/promo-codes/mine'),
+}
+
+// ─── Gift Cards ─────────────────────────────────────────────────────────────
+
+export const giftCardsApi = {
+  purchase: (data: { amount: number; recipientEmail?: string; recipientPhone?: string; recipientName?: string; message?: string; masterId?: string }) =>
+    api.post<ApiResponse<GiftCard>>('/app/gift-cards', data),
+
+  myPurchased: () =>
+    api.get<ApiResponse<GiftCard[]>>('/app/gift-cards'),
+
+  myReceived: () =>
+    api.get<ApiResponse<GiftCard[]>>('/app/gift-cards/received'),
+
+  redeem: (code: string) =>
+    api.post<ApiResponse<GiftCard>>('/app/gift-cards/redeem', { code }),
+
+  check: (code: string) =>
+    api.post<ApiResponse<GiftCardCheckResult>>('/app/gift-cards/check', { code }),
+}
+
+// ─── Packages ───────────────────────────────────────────────────────────────
+
+export const packagesApi = {
+  // Master
+  create: (data: { serviceId: string; name: string; description?: string; sessionsTotal: number; price: number; validDays: number }) =>
+    api.post<ApiResponse<ServicePackage>>('/app/masters/me/packages', data),
+
+  update: (id: string, data: { serviceId: string; name: string; description?: string; sessionsTotal: number; price: number; validDays: number }) =>
+    api.put<ApiResponse<ServicePackage>>(`/app/masters/me/packages/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete('/app/masters/me/packages/' + id),
+
+  myMasterPackages: () =>
+    api.get<ApiResponse<ServicePackage[]>>('/app/masters/me/packages'),
+
+  // Client
+  purchase: (packageId: string) =>
+    api.post<ApiResponse<ClientPackage>>(`/app/packages/${packageId}/purchase`),
+
+  myPackages: () =>
+    api.get<ApiResponse<ClientPackage[]>>('/app/packages'),
+
+  getPackage: (id: string) =>
+    api.get<ApiResponse<ClientPackage>>(`/app/packages/${id}`),
+
+  // Public
+  publicPackages: (masterId: string) =>
+    api.get<ApiResponse<ServicePackage[]>>(`/public/masters/${masterId}/packages`),
 }
 
 // ─── Trusted Devices ─────────────────────────────────────────────────────────

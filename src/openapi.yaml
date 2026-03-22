@@ -2817,6 +2817,213 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseListAnyMasterSlotDto"
+  /api/v1/app/gift-cards:
+    post:
+      tags: [gift-card-controller]
+      operationId: purchaseGiftCard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseGiftCardDto"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseGiftCardDto"
+      security: [bearerAuth: []]
+    get:
+      tags: [gift-card-controller]
+      operationId: myPurchasedGiftCards
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListGiftCardDto"
+      security: [bearerAuth: []]
+  /api/v1/app/gift-cards/received:
+    get:
+      tags: [gift-card-controller]
+      operationId: myReceivedGiftCards
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListGiftCardDto"
+      security: [bearerAuth: []]
+  /api/v1/app/gift-cards/redeem:
+    post:
+      tags: [gift-card-controller]
+      operationId: redeemGiftCard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+              required: [code]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseGiftCardDto"
+      security: [bearerAuth: []]
+  /api/v1/app/gift-cards/check:
+    post:
+      tags: [gift-card-controller]
+      operationId: checkGiftCard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+              required: [code]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseGiftCardCheckResultDto"
+      security: [bearerAuth: []]
+  /api/v1/app/masters/me/packages:
+    post:
+      tags: [package-controller]
+      operationId: createPackage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServicePackageDto"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseServicePackageDto"
+      security: [bearerAuth: []]
+    get:
+      tags: [package-controller]
+      operationId: myMasterPackages
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListServicePackageDto"
+      security: [bearerAuth: []]
+  /api/v1/app/masters/me/packages/{id}:
+    put:
+      tags: [package-controller]
+      operationId: updatePackage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServicePackageDto"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseServicePackageDto"
+      security: [bearerAuth: []]
+    delete:
+      tags: [package-controller]
+      operationId: deletePackage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      security: [bearerAuth: []]
+  /api/v1/app/packages/{packageId}/purchase:
+    post:
+      tags: [package-controller]
+      operationId: purchasePackage
+      parameters:
+      - name: packageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseClientPackageDto"
+      security: [bearerAuth: []]
+  /api/v1/app/packages:
+    get:
+      tags: [package-controller]
+      operationId: myPackages
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListClientPackageDto"
+      security: [bearerAuth: []]
+  /api/v1/app/packages/{id}:
+    get:
+      tags: [package-controller]
+      operationId: getPackage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseClientPackageDto"
+      security: [bearerAuth: []]
+  /api/v1/public/masters/{masterId}/packages:
+    get:
+      tags: [package-controller]
+      operationId: publicPackages
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListServicePackageDto"
 components:
   schemas:
     UpdateSalonDto:
@@ -4170,6 +4377,11 @@ components:
             type: string
             format: uuid
             nullable: true
+        giftCardCode:
+          type: string
+        clientPackageId:
+          type: string
+          format: uuid
       required:
       - masterId
       - serviceId
@@ -6857,6 +7069,267 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnyMasterSlotDto"
+    GiftCardStatus:
+      type: string
+      enum:
+      - PENDING
+      - ACTIVE
+      - PARTIALLY_USED
+      - FULLY_USED
+      - EXPIRED
+      - CANCELLED
+    GiftCardDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        amount:
+          type: integer
+          format: int32
+        balance:
+          type: integer
+          format: int32
+        status:
+          $ref: "#/components/schemas/GiftCardStatus"
+        recipientName:
+          type: string
+        message:
+          type: string
+        masterName:
+          type: string
+        purchasedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        isRedeemed:
+          type: boolean
+      required:
+      - id
+      - code
+      - amount
+      - balance
+      - status
+      - expiresAt
+      - isRedeemed
+    PurchaseGiftCardDto:
+      type: object
+      properties:
+        amount:
+          type: integer
+          format: int32
+          minimum: 1000
+          maximum: 50000
+        recipientEmail:
+          type: string
+        recipientPhone:
+          type: string
+        recipientName:
+          type: string
+          maxLength: 100
+        message:
+          type: string
+          maxLength: 500
+        masterId:
+          type: string
+          format: uuid
+        deviceId:
+          type: string
+      required:
+      - amount
+    GiftCardCheckResultDto:
+      type: object
+      properties:
+        balance:
+          type: integer
+          format: int32
+        status:
+          $ref: "#/components/schemas/GiftCardStatus"
+        expiresAt:
+          type: string
+          format: date-time
+        masterName:
+          type: string
+        isRedeemed:
+          type: boolean
+      required:
+      - balance
+      - status
+      - expiresAt
+      - isRedeemed
+    ClientPackageStatus:
+      type: string
+      enum:
+      - ACTIVE
+      - COMPLETED
+      - EXPIRED
+      - CANCELLED
+    ServicePackageDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceId:
+          type: string
+          format: uuid
+        serviceTitle:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        sessionsTotal:
+          type: integer
+          format: int32
+        price:
+          type: integer
+          format: int32
+        pricePerSession:
+          type: integer
+          format: int32
+        validDays:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+      required:
+      - id
+      - serviceId
+      - serviceTitle
+      - name
+      - sessionsTotal
+      - price
+      - pricePerSession
+      - validDays
+      - active
+    ClientPackageDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        packageName:
+          type: string
+        serviceTitle:
+          type: string
+        masterName:
+          type: string
+        sessionsTotal:
+          type: integer
+          format: int32
+        sessionsRemaining:
+          type: integer
+          format: int32
+        status:
+          $ref: "#/components/schemas/ClientPackageStatus"
+        expiresAt:
+          type: string
+          format: date-time
+        purchasedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - packageName
+      - serviceTitle
+      - masterName
+      - sessionsTotal
+      - sessionsRemaining
+      - status
+      - expiresAt
+      - purchasedAt
+    CreateServicePackageDto:
+      type: object
+      properties:
+        serviceId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        sessionsTotal:
+          type: integer
+          format: int32
+          minimum: 2
+          maximum: 50
+        price:
+          type: integer
+          format: int32
+          minimum: 1
+        validDays:
+          type: integer
+          format: int32
+          minimum: 7
+          maximum: 365
+      required:
+      - serviceId
+      - name
+      - sessionsTotal
+      - price
+      - validDays
+    ApiResponseGiftCardDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/GiftCardDto"
+    ApiResponseListGiftCardDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/GiftCardDto"
+    ApiResponseGiftCardCheckResultDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/GiftCardCheckResultDto"
+    ApiResponseServicePackageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ServicePackageDto"
+    ApiResponseListServicePackageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServicePackageDto"
+    ApiResponseClientPackageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ClientPackageDto"
+    ApiResponseListClientPackageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientPackageDto"
   securitySchemes:
     bearerAuth:
       type: http
