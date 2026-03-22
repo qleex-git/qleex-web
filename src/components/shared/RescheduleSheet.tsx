@@ -8,8 +8,9 @@ import { usePayment } from '@/hooks/usePayment'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2, AlertCircle, Sparkles } from 'lucide-react'
 import axios from 'axios'
+import { useRescheduleSuggestions } from '@/hooks/useRescheduleSuggestions'
 import type { Booking } from '@/types/api'
 
 type Step = 'date' | 'slot' | 'confirm'
@@ -53,6 +54,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
 
   const reschedule = useRescheduleBooking()
   const { redirectToPayment } = usePayment()
+  const { data: suggestions = [] } = useRescheduleSuggestions(booking.id)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     booking.masterId,
@@ -68,6 +70,13 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
     setConflictMessage(null)
     setStep('slot')
     track('reschedule_date_selected', { date })
+  }
+
+  function handleSuggestionSelect(startsAt: string) {
+    setSlot(startsAt)
+    setConflictMessage(null)
+    setStep('confirm')
+    track('reschedule_suggestion_selected', { startsAt, bookingId: booking.id })
   }
 
   function handleSlotSelect(startsAt: string) {
@@ -122,6 +131,39 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
           <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             Текущая запись сохранена до подтверждения нового времени
           </div>
+
+          {suggestions.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                <Sparkles size={14} className="text-primary" />
+                <span>Рекомендуемые слоты</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.slice(0, 6).map((s) => (
+                  <button
+                    key={s.startsAt}
+                    onClick={() => handleSuggestionSelect(s.startsAt)}
+                    className={cn(
+                      'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'bg-primary/5 border-primary/20 hover:bg-primary/10',
+                    )}
+                  >
+                    <span className="block">{formatDate(s.startsAt)}</span>
+                    <span className="block text-primary">{formatSlotTime(s.startsAt)}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">или выберите дату</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           <input
             data-testid="reschedule-date-input"
             type="date"

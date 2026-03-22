@@ -161,6 +161,10 @@ export interface BookingPromo {
   promoCodeId: string
 }
 
+// ─── Time Blocks (T4-3) ─────────────────────────────────────────────────
+
+export type TimeBlock = components['schemas']['TimeBlockDto']
+
 // ─── Schedule Exceptions (T1-1) ──────────────────────────────────────────
 
 export type ScheduleExceptionType = 'DAY_OFF' | 'CUSTOM_HOURS'

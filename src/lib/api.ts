@@ -51,6 +51,7 @@ import type {
   ChatMessage,
   ChatMessagesResponse,
   ChatThreadInfo,
+  TimeBlock,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -253,6 +254,16 @@ export const mastersApi = {
     api.get<ApiResponse<DayAvailability[]>>(`/public/masters/${masterId}/availability`, {
       params: { from, to },
     }),
+
+  // Time blocks
+  createTimeBlock: (data: { startsAt: string; endsAt: string; reason?: string }) =>
+    api.post<ApiResponse<TimeBlock>>('/app/masters/me/time-blocks', data),
+
+  listTimeBlocks: (from: string, to: string) =>
+    api.get<ApiResponse<TimeBlock[]>>('/app/masters/me/time-blocks', { params: { from, to } }),
+
+  deleteTimeBlock: (id: string) =>
+    api.delete('/app/masters/me/time-blocks/' + id),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
@@ -295,6 +306,9 @@ export const bookingsApi = {
 
   getCalendar: (bookingId: string) =>
     api.get<ArrayBuffer>(`/app/bookings/${bookingId}/calendar`, { responseType: 'arraybuffer' }),
+
+  getRescheduleSuggestions: (bookingId: string) =>
+    api.get<ApiResponse<SlotDto[]>>(`/app/bookings/${bookingId}/reschedule-suggestions`),
 }
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────
