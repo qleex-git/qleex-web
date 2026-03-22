@@ -313,6 +313,11 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
           {/* Master note autosave */}
           {role === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
 
+          {/* Booking number */}
+          {booking.bookingNumber && (
+            <p data-testid="detail-booking-number" className="text-xs text-muted-foreground font-mono">Запись {booking.bookingNumber}</p>
+          )}
+
           {/* Status section */}
           <div data-testid="detail-status-section" className="space-y-1">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -342,6 +347,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
             <Badge variant="destructive" className="text-xs">
               Поздняя отмена
             </Badge>
+          )}
+
+          {/* Client request */}
+          {booking.clientRequest && (
+            <div data-testid="detail-client-request" className="rounded-lg bg-muted/50 px-3 py-2">
+              <p className="text-xs font-medium text-muted-foreground mb-0.5">Пожелания клиента</p>
+              <p className="text-sm">{booking.clientRequest}</p>
+            </div>
           )}
 
           {/* Payment */}

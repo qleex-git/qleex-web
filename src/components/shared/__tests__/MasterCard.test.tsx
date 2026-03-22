@@ -53,11 +53,11 @@ const master: MasterProfileSummary = {
   featured: false,
   badges: [],
   services: [
-    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
-    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },
-    { id: 's3', title: 'Наращивание', price: 3000, durationMinutes: 120, active: true },
-    { id: 's4', title: 'Дизайн', price: 500, durationMinutes: 30, active: true },
-    { id: 's5', title: 'Скрытая', price: 1000, durationMinutes: 45, active: false },
+    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false },
+    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false },
+    { id: 's3', title: 'Наращивание', price: 3000, durationMinutes: 120, active: true, sortOrder: 2, autoConfirm: false },
+    { id: 's4', title: 'Дизайн', price: 500, durationMinutes: 30, active: true, sortOrder: 3, autoConfirm: false },
+    { id: 's5', title: 'Скрытая', price: 1000, durationMinutes: 45, active: false, sortOrder: 4, autoConfirm: false },
   ],
 }
 

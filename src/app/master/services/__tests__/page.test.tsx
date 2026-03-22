@@ -28,7 +28,7 @@ const profileWithServices = {
   avatarUrl: null,
   cancellationWindowHours: 24,
   services: [
-    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
+    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false },
   ],
   schedule: [],
   portfolio: [],

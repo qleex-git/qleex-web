@@ -65,6 +65,7 @@ const baseBooking: Booking = {
   reschedule: { canRescheduleFree: false, message: '' },
   autopayCompleted: false,
   requiresReconfirmation: false,
+  bookingNumber: 'Q-00001',
 }
 
 describe('BookingCard', () => {

@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { DataExportButton } from '@/components/shared/DataExportButton'
+import { normalizeSocialHandle } from '@/lib/social'
 import { Trash2, HelpCircle, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
@@ -28,6 +29,16 @@ const schema = z.object({
   city: z.string().min(1, 'Выберите город'),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
   cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
+  socialInstagram: z.string().max(100).optional().or(z.literal('')),
+  socialTiktok: z.string().max(100).optional().or(z.literal('')),
+  minAdvanceMinutes: z.union([
+    z.number().int().min(0, 'Минимум 0').max(10080, 'Максимум 10080'),
+    z.nan().transform(() => undefined),
+  ]).optional(),
+  maxAdvanceDays: z.union([
+    z.number().int().min(1, 'Минимум 1').max(365, 'Максимум 365'),
+    z.nan().transform(() => undefined),
+  ]).optional(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -54,6 +65,10 @@ export default function MasterProfilePage() {
         city: profile.city,
         avatarUrl: profile.avatarUrl ?? '',
         cancellationWindowHours: profile.cancellationWindowHours ?? 24,
+        socialInstagram: profile.socialInstagram ?? '',
+        socialTiktok: profile.socialTiktok ?? '',
+        minAdvanceMinutes: profile.minAdvanceMinutes ?? 120,
+        maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
     }
   }, [profile, reset])
@@ -66,6 +81,10 @@ export default function MasterProfilePage() {
         city: data.city,
         avatarUrl: data.avatarUrl || undefined,
         cancellationWindowHours: data.cancellationWindowHours,
+        socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
+        socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
+        minAdvanceMinutes: data.minAdvanceMinutes ?? undefined,
+        maxAdvanceDays: data.maxAdvanceDays ?? undefined,
         timezone: getTimezoneByCity(data.city),
       }
       return profile
@@ -144,6 +163,32 @@ export default function MasterProfilePage() {
             0 — клиент может отменить в любое время без штрафа
           </p>
         </Field>
+
+        <div className="pt-4 border-t">
+          <h3 className="text-sm font-semibold mb-3">Социальные сети</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Instagram" error={errors.socialInstagram?.message}>
+              <Input {...register('socialInstagram')} placeholder="@username" className="rounded-xl" />
+            </Field>
+            <Field label="TikTok" error={errors.socialTiktok?.message}>
+              <Input {...register('socialTiktok')} placeholder="@username" className="rounded-xl" />
+            </Field>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t">
+          <h3 className="text-sm font-semibold mb-3">Параметры записи</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Мин. время до записи (мин)" error={errors.minAdvanceMinutes?.message}>
+              <Input {...register('minAdvanceMinutes', { valueAsNumber: true })} type="number" min={0} max={10080} placeholder="120" className="rounded-xl" />
+              <p className="text-xs text-muted-foreground mt-0.5">Клиенты не смогут записаться менее чем за это время</p>
+            </Field>
+            <Field label="Макс. горизонт (дней)" error={errors.maxAdvanceDays?.message}>
+              <Input {...register('maxAdvanceDays', { valueAsNumber: true })} type="number" min={1} max={365} placeholder="90" className="rounded-xl" />
+              <p className="text-xs text-muted-foreground mt-0.5">Максимальный горизонт записи вперёд</p>
+            </Field>
+          </div>
+        </div>
 
         <Button
           type="submit"

@@ -185,6 +185,26 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/masters/me/services/reorder:
+    put:
+      tags:
+      - master-controller
+      operationId: reorderServices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderServicesDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListMasterServiceDto"
+      security:
+      - bearerAuth: []
   /api/v1/app/masters/me/schedule:
     put:
       tags:
@@ -2578,6 +2598,44 @@ components:
           type: string
           maxLength: 50
           minLength: 0
+        bufferMinutes:
+          type: integer
+          format: int32
+          maximum: 120
+          minimum: 0
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        geoSource:
+          type: string
+          enum:
+          - MANUAL
+          - GEOCODED
+        socialInstagram:
+          type: string
+          maxLength: 100
+          minLength: 0
+        socialTiktok:
+          type: string
+          maxLength: 100
+          minLength: 0
+        minAdvanceMinutes:
+          type: integer
+          format: int32
+          maximum: 10080
+          minimum: 0
+        maxAdvanceDays:
+          type: integer
+          format: int32
+          maximum: 365
+          minimum: 1
       required:
       - city
       - displayName
@@ -2665,6 +2723,22 @@ components:
           format: date
         onVacation:
           type: boolean
+        socialInstagram:
+          type: string
+        socialTiktok:
+          type: string
+        minAdvanceMinutes:
+          type: integer
+          format: int32
+        maxAdvanceDays:
+          type: integer
+          format: int32
+        avgResponseMinutes:
+          type: number
+          format: double
+        lastActiveAt:
+          type: string
+          format: date-time
       required:
       - active
       - badges
@@ -2723,11 +2797,31 @@ components:
           format: int32
         active:
           type: boolean
+        category:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+        description:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+        autoConfirm:
+          type: boolean
       required:
       - active
+      - autoConfirm
       - durationMinutes
       - id
       - price
+      - sortOrder
       - title
     MasterTrustDto:
       type: object
@@ -2789,6 +2883,23 @@ components:
           type: integer
           format: int32
           maximum: 1440
+        category:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        autoConfirm:
+          type: boolean
       required:
       - durationMinutes
       - price
@@ -3663,6 +3774,12 @@ components:
           enum:
           - FULL_CARD
           - DEPOSIT_PLUS_CASH
+        promoCode:
+          type: string
+        clientRequest:
+          type: string
+          maxLength: 500
+          minLength: 0
       required:
       - masterId
       - serviceId
@@ -3726,6 +3843,10 @@ components:
           type: integer
           format: int32
         lastVisitNotes:
+          type: string
+        maskedPhone:
+          type: string
+        maskedEmail:
           type: string
       required:
       - completedBookings
@@ -3834,8 +3955,13 @@ components:
         reconfirmationIntentId:
           type: string
           format: uuid
+        clientRequest:
+          type: string
+        bookingNumber:
+          type: string
       required:
       - autopayCompleted
+      - bookingNumber
       - canBookAgain
       - canCancel
       - canReschedule
@@ -6082,6 +6208,33 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BirthdayDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - success
+    ReorderServicesDto:
+      type: object
+      properties:
+        serviceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - serviceIds
+    ApiResponseListMasterServiceDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MasterServiceDto"
         message:
           type: string
         error:

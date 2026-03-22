@@ -63,7 +63,7 @@ describe('SalonPublicPage', () => {
       data: {
         success: true,
         data: [
-          { id: 'm1', displayName: 'Анна', city: 'Moscow', services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }], averageRating: null, reviewCount: 0 },
+          { id: 'm1', displayName: 'Анна', city: 'Moscow', services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }], averageRating: null, reviewCount: 0 },
         ],
       },
     } as never)

@@ -75,9 +75,9 @@ const master: MasterProfile = {
   reviewCount: 0,
   premium: false,
   services: [
-    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true },
-    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true },
-    { id: 's3', title: 'Скрытая', price: 500, durationMinutes: 30, active: false },
+    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false },
+    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false },
+    { id: 's3', title: 'Скрытая', price: 500, durationMinutes: 30, active: false, sortOrder: 2, autoConfirm: false },
   ],
   schedule: [],
   portfolio: [],

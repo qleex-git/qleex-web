@@ -183,14 +183,17 @@ export const mastersApi = {
   updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  addService: (data: { title: string; price: number; durationMinutes: number }) =>
+  addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
-  updateService: (id: string, data: { title: string; price: number; durationMinutes: number }) =>
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean }) =>
     api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
 
   deleteService: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/services/${id}`),
+
+  reorderServices: (serviceIds: string[]) =>
+    api.put<ApiResponse<MasterService[]>>(`/app/masters/me/services/reorder`, { serviceIds }),
 
   replaceSchedule: (slots: Array<{ dayOfWeek: string; startTime: string; endTime: string }>) =>
     api.put<ApiResponse<MasterSchedule[]>>('/app/masters/me/schedule', { slots }),

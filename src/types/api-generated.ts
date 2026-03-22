@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/services/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderServices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/schedule": {
         parameters: {
             query?: never;
@@ -1685,6 +1701,21 @@ export interface components {
             /** Format: int32 */
             cancellationWindowHours?: number;
             timezone?: string;
+            /** Format: int32 */
+            bufferMinutes?: number;
+            address?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            /** @enum {string} */
+            geoSource?: "MANUAL" | "GEOCODED";
+            socialInstagram?: string;
+            socialTiktok?: string;
+            /** Format: int32 */
+            minAdvanceMinutes?: number;
+            /** Format: int32 */
+            maxAdvanceDays?: number;
         };
         ApiResponseMasterProfileDto: {
             success: boolean;
@@ -1728,6 +1759,16 @@ export interface components {
             /** Format: date */
             vacationEnd?: string;
             onVacation?: boolean;
+            socialInstagram?: string;
+            socialTiktok?: string;
+            /** Format: int32 */
+            minAdvanceMinutes?: number;
+            /** Format: int32 */
+            maxAdvanceDays?: number;
+            /** Format: double */
+            avgResponseMinutes?: number;
+            /** Format: date-time */
+            lastActiveAt?: string;
         };
         MasterScheduleDto: {
             /** Format: uuid */
@@ -1746,6 +1787,12 @@ export interface components {
             /** Format: int32 */
             durationMinutes: number;
             active: boolean;
+            /** @enum {string} */
+            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            description?: string;
+            /** Format: int32 */
+            sortOrder: number;
+            autoConfirm: boolean;
         };
         MasterTrustDto: {
             /** Format: int64 */
@@ -1773,6 +1820,10 @@ export interface components {
             price: number;
             /** Format: int32 */
             durationMinutes: number;
+            /** @enum {string} */
+            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            description?: string;
+            autoConfirm?: boolean;
         };
         ApiResponseMasterServiceDto: {
             success: boolean;
@@ -2124,6 +2175,8 @@ export interface components {
             deviceId?: string;
             /** @enum {string} */
             paymentMode?: "FULL_CARD" | "DEPOSIT_PLUS_CASH";
+            promoCode?: string;
+            clientRequest?: string;
         };
         ApiResponseBookingDto: {
             success: boolean;
@@ -2153,6 +2206,8 @@ export interface components {
             /** Format: int32 */
             internalRating?: number;
             lastVisitNotes?: string;
+            maskedPhone?: string;
+            maskedEmail?: string;
         };
         BookingDto: {
             /** Format: uuid */
@@ -2201,6 +2256,8 @@ export interface components {
             requiresReconfirmation: boolean;
             /** Format: uuid */
             reconfirmationIntentId?: string;
+            clientRequest?: string;
+            bookingNumber: string;
         };
         BookingMasterDto: {
             /** Format: uuid */
@@ -3207,6 +3264,16 @@ export interface components {
             error?: string;
             errorCode?: string;
         };
+        ReorderServicesDto: {
+            serviceIds: string[];
+        };
+        ApiResponseListMasterServiceDto: {
+            success: boolean;
+            data?: components["schemas"]["MasterServiceDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3460,6 +3527,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    reorderServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderServicesDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListMasterServiceDto"];
                 };
             };
         };

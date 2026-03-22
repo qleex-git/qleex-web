@@ -98,7 +98,7 @@ const master: MasterProfile = {
   active: true,
   badges: [],
   services: [
-    { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000, active: true },
+    { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000, active: true, sortOrder: 0, autoConfirm: false },
   ],
   schedule: [],
   portfolio: [],

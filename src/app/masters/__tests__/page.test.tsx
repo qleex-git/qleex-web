@@ -38,7 +38,7 @@ beforeEach(() => vi.clearAllMocks())
 
 const baseMaster = {
   city: 'Екатеринбург',
-  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }],
   cancellationWindowHours: 24,
   reviewCount: 0,
 }

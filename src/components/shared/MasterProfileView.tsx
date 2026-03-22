@@ -27,11 +27,12 @@ const PortfolioCarousel = dynamic(
     </div>
   </div> }
 )
-import { Clock, MapPin, ChevronLeft, Shield, ShieldCheck, Star } from 'lucide-react'
+import { Clock, Instagram, MapPin, Music2, ChevronLeft, Shield, ShieldCheck, Star } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { TrustSignals } from '@/components/shared/TrustSignals'
+import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { useViewerContext } from '@/hooks/useViewerContext'
 import type { MasterProfile, Review } from '@/types/api'
@@ -198,6 +199,23 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                 <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{master.bio}</p>
               )}
 
+              {(master.socialInstagram || master.socialTiktok) && (
+                <div className="flex items-center gap-3 mt-2">
+                  {master.socialInstagram && (
+                    <a href={instagramUrl(master.socialInstagram)} target="_blank" rel="noopener noreferrer"
+                       className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                      <Instagram size={16} /> {master.socialInstagram}
+                    </a>
+                  )}
+                  {master.socialTiktok && (
+                    <a href={tiktokUrl(master.socialTiktok)} target="_blank" rel="noopener noreferrer"
+                       className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                      <Music2 size={16} /> {master.socialTiktok}
+                    </a>
+                  )}
+                </div>
+              )}
+
               {viewerCtx?.lastBookedServiceTitle && viewerCtx.canBookAgain && (
                 <button
                   data-testid="viewer-rebook-link"
@@ -270,6 +288,9 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
                       <p className="font-medium">{s.title}</p>
+                      {s.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{s.description}</p>
+                      )}
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1.5">
                         <Clock size={11} /> {s.durationMinutes} мин
                       </p>

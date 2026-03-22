@@ -47,7 +47,7 @@ const masterData = {
   isActive: true,
   cancellationWindowHours: 24,
   timezone: 'Europe/Moscow',
-  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true }],
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }],
   schedule: [{ dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
   portfolio: [],
   averageRating: 4.5,

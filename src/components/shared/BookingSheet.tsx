@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMasterSlots } from '@/hooks/useMasters'
 import { useCreateBooking } from '@/hooks/useBookings'
@@ -70,6 +71,7 @@ export function BookingSheet({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [promoDiscount, setPromoDiscount] = useState(0)
+  const [clientRequest, setClientRequest] = useState('')
   const showModeSelector = canSelectPaymentMode()
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -118,6 +120,7 @@ export function BookingSheet({
     setPaymentMode(getDefaultPaymentMode())
     setPromoCode(null)
     setPromoDiscount(0)
+    setClientRequest('')
     setPrefillApplied(false)
   }
 
@@ -154,6 +157,7 @@ export function BookingSheet({
         startsAt: slot.startsAt,
         ...(showModeSelector ? { paymentMode } : {}),
         ...(promoCode ? { promoCode } : {}),
+        ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
         ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
       })
@@ -426,6 +430,20 @@ export function BookingSheet({
                   )}
                 </p>
               )}
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-muted-foreground">Пожелания <span className="text-muted-foreground/60">(необязательно)</span></label>
+                <Textarea
+                  data-testid="booking-client-request"
+                  value={clientRequest}
+                  onChange={(e) => setClientRequest(e.target.value)}
+                  placeholder="Расскажите о ваших пожеланиях"
+                  rows={2}
+                  maxLength={500}
+                  className="rounded-xl resize-none text-sm"
+                  disabled={createBooking.isPending}
+                />
+              </div>
 
               <p className="text-xs text-muted-foreground text-center">
                 {master.cancellationWindowHours === 0
