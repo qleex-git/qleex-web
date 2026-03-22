@@ -371,6 +371,19 @@ export const viewerContextApi = {
     api.get<ApiResponse<import('@/types/api').ViewerContext>>(`/app/masters/${masterId}/viewer-context`),
 }
 
+// ─── Waitlist ───────────────────────────────────────────────────────────────
+
+export const waitlistApi = {
+  add: (data: import('@/types/api').AddToWaitlistRequest) =>
+    api.post<ApiResponse<import('@/types/api').WaitlistEntry>>('/app/waitlist', data),
+
+  list: () =>
+    api.get<ApiResponse<import('@/types/api').WaitlistEntry[]>>('/app/waitlist'),
+
+  remove: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/waitlist/${id}`),
+}
+
 // ─── Notifications ──────────────────────────────────────────────────────────
 
 export const notificationsApi = {

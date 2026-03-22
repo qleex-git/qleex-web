@@ -60,6 +60,16 @@ describe('resolveNotificationTarget', () => {
     const result = resolveNotificationTarget({ entityType: 'MASTER' as const, entityId: undefined })
     expect(result).toEqual({ type: 'booking-list' })
   })
+
+  it('WAITLIST with entityId → master-profile', () => {
+    const result = resolveNotificationTarget({ entityType: 'WAITLIST' as const, entityId: 'm1' })
+    expect(result).toEqual({ type: 'master-profile', masterId: 'm1' })
+  })
+
+  it('WAITLIST without entityId → booking-list', () => {
+    const result = resolveNotificationTarget({ entityType: 'WAITLIST' as const, entityId: undefined })
+    expect(result).toEqual({ type: 'booking-list' })
+  })
 })
 
 describe('targetToPath', () => {

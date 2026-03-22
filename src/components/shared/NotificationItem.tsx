@@ -1,4 +1,4 @@
-import { Banknote, CalendarDays, CalendarPlus, Clock, Star, HelpCircle } from 'lucide-react'
+import { Banknote, BellRing, CalendarDays, CalendarPlus, Clock, Star, HelpCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { InboxNotification } from '@/types/api'
 
@@ -8,6 +8,7 @@ interface NotificationItemProps {
 }
 
 function renderIcon(type: string) {
+  if (type === 'WAITLIST_AVAILABLE') return <BellRing size={18} />
   if (type === 'TIP_RECEIVED') return <Banknote size={18} />
   if (type === 'REBOOK_REMINDER') return <CalendarPlus size={18} />
   if (type.startsWith('BOOKING_') || type === 'AUTO_NO_SHOW') return <CalendarDays size={18} />
@@ -17,6 +18,7 @@ function renderIcon(type: string) {
 }
 
 function getIconBg(type: string) {
+  if (type === 'WAITLIST_AVAILABLE') return 'bg-teal-500/10 text-teal-600'
   if (type === 'TIP_RECEIVED') return 'bg-green-500/10 text-green-600'
   if (type === 'REBOOK_REMINDER') return 'bg-violet-500/10 text-violet-600'
   if (type.startsWith('BOOKING_') || type === 'AUTO_NO_SHOW') return 'bg-primary/10 text-primary'

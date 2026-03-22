@@ -34,6 +34,10 @@ export function resolveNotificationTarget(
       return entityId
         ? { type: 'master-profile', masterId: entityId }
         : { type: 'booking-list' }
+    case 'WAITLIST':
+      return entityId
+        ? { type: 'master-profile', masterId: entityId }
+        : { type: 'booking-list' }
     default:
       return null
   }

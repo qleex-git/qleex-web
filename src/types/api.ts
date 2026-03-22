@@ -104,8 +104,8 @@ export type WaitingFor     = NonNullable<SupportTicket['waitingFor']>
 export type InboxNotification    = components['schemas']['InboxNotificationDto']
 export type UnreadCount          = components['schemas']['UnreadCountDto']
 
-export type NotificationType     = NonNullable<InboxNotification['type']> | 'REBOOK_REMINDER'
-export type NotificationEntityType = NonNullable<InboxNotification['entityType']> | 'MASTER'
+export type NotificationType     = NonNullable<InboxNotification['type']> | 'REBOOK_REMINDER' | 'WAITLIST_AVAILABLE'
+export type NotificationEntityType = NonNullable<InboxNotification['entityType']> | 'MASTER' | 'WAITLIST'
 
 // ─── Favorites (Batch 8) ─────────────────────────────────────────────────────
 
@@ -196,6 +196,32 @@ export interface SetVacationResult {
 export interface DayAvailability {
   date: string
   status: DayAvailabilityStatus
+}
+
+// ─── Waitlist (T3-5) ─────────────────────────────────────────────────────────
+
+export type WaitlistEntryStatus = 'ACTIVE' | 'OFFERED' | 'BOOKED' | 'EXPIRED' | 'CANCELLED'
+
+export interface WaitlistEntry {
+  id: string
+  masterId: string
+  masterDisplayName: string
+  serviceId: string
+  serviceName: string
+  desiredDate: string
+  desiredTimeFrom?: string
+  desiredTimeTo?: string
+  status: WaitlistEntryStatus
+  offerExpiresAt?: string
+  createdAt: string
+}
+
+export interface AddToWaitlistRequest {
+  masterId: string
+  serviceId: string
+  desiredDate: string
+  desiredTimeFrom?: string
+  desiredTimeTo?: string
 }
 
 // ─── Push Notifications (T3-2) ──────────────────────────────────────────────

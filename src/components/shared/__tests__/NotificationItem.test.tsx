@@ -90,4 +90,19 @@ describe('NotificationItem', () => {
     expect(iconWrapper).toBeInTheDocument()
     expect(screen.getByText('Давно не были у Мастер!')).toBeInTheDocument()
   })
+
+  it('WAITLIST_AVAILABLE renders teal bell icon', () => {
+    const waitlistNotif = {
+      ...base,
+      type: 'WAITLIST_AVAILABLE' as InboxNotification['type'],
+      title: 'Появился свободный слот!',
+      body: 'Маникюр у Мастер Анна, 2026-03-25',
+      entityType: 'WAITLIST' as InboxNotification['entityType'],
+      entityId: 'm1',
+    }
+    const { container } = render(<NotificationItem notification={waitlistNotif} onClick={vi.fn()} />)
+    const iconWrapper = container.querySelector('[class*="bg-teal"]')
+    expect(iconWrapper).toBeInTheDocument()
+    expect(screen.getByText('Появился свободный слот!')).toBeInTheDocument()
+  })
 })
