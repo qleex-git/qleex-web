@@ -201,8 +201,8 @@ export const mastersApi = {
   updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
 
-  deleteService: (id: string) =>
-    api.delete<ApiResponse<null>>(`/app/masters/me/services/${id}`),
+  deleteService: (id: string, force = false) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/services/${id}`, { params: force ? { force: true } : {} }),
 
   reorderServices: (serviceIds: string[]) =>
     api.put<ApiResponse<MasterService[]>>(`/app/masters/me/services/reorder`, { serviceIds }),

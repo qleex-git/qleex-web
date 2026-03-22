@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -13,6 +13,16 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, X, Clock, BadgeRussianRuble, Scissors, GripVertical } from 'lucide-react'
 import { EmptyState } from '@/components/shared/EmptyState'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -79,14 +89,31 @@ export default function MasterServicesPage() {
     onError: () => toast.error('Ошибка сохранения'),
   })
 
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; message: string } | null>(null)
+
   const remove = useMutation({
-    mutationFn: (id: string) => mastersApi.deleteService(id),
+    mutationFn: ({ id, force }: { id: string; force: boolean }) => mastersApi.deleteService(id, force),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       toast.success('Услуга скрыта')
+      setDeleteConfirm(null)
     },
     onError: () => toast.error('Ошибка'),
   })
+
+  function handleDelete(id: string) {
+    mastersApi.deleteService(id, false).then(() => {
+      qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      toast.success('Услуга скрыта')
+    }).catch((err) => {
+      if (err?.response?.status === 409) {
+        const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Есть предстоящие записи'
+        setDeleteConfirm({ id, message: msg })
+      } else {
+        toast.error('Ошибка')
+      }
+    })
+  }
 
   const reorder = useMutation({
     mutationFn: (ids: string[]) => mastersApi.reorderServices(ids),
@@ -207,12 +234,33 @@ export default function MasterServicesPage() {
           <SortableContext items={services.map(s => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-2">
               {services.map((s) => (
-                <SortableServiceCard key={s.id} s={s} onEdit={openEdit} onDelete={(id) => remove.mutate(id)} isDeleting={remove.isPending} showHandle={!showForm} />
+                <SortableServiceCard key={s.id} s={s} onEdit={openEdit} onDelete={handleDelete} isDeleting={remove.isPending} showHandle={!showForm} />
               ))}
             </div>
           </SortableContext>
         </DndContext>
       )}
+
+      <AlertDialog open={!!deleteConfirm} onOpenChange={(open) => { if (!open) setDeleteConfirm(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Удалить услугу?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteConfirm?.message} Все предстоящие записи будут отменены, клиенты получат уведомление.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteConfirm && remove.mutate({ id: deleteConfirm.id, force: true })}
+              disabled={remove.isPending}
+            >
+              {remove.isPending ? 'Удаляем...' : 'Удалить и отменить записи'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
