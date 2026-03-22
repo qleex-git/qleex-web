@@ -50,6 +50,16 @@ describe('resolveNotificationTarget', () => {
     const result = resolveNotificationTarget({ entityType: 'PAYMENT', entityId: undefined }, 'client')
     expect(result).toEqual({ type: 'booking-list' })
   })
+
+  it('MASTER with entityId → master-profile', () => {
+    const result = resolveNotificationTarget({ entityType: 'MASTER' as const, entityId: 'm1' })
+    expect(result).toEqual({ type: 'master-profile', masterId: 'm1' })
+  })
+
+  it('MASTER without entityId → booking-list', () => {
+    const result = resolveNotificationTarget({ entityType: 'MASTER' as const, entityId: undefined })
+    expect(result).toEqual({ type: 'booking-list' })
+  })
 })
 
 describe('targetToPath', () => {
@@ -91,6 +101,10 @@ describe('targetToPath', () => {
 
   it('dashboard client', () => {
     expect(targetToPath({ type: 'dashboard' }, 'client')).toBe('/bookings')
+  })
+
+  it('master-profile path', () => {
+    expect(targetToPath({ type: 'master-profile', masterId: 'm1' }, 'client')).toBe('/masters/m1')
   })
 })
 

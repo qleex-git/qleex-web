@@ -12,6 +12,7 @@ const defaultPrefs: NotificationPreferences = {
   email: { enabled: true, available: true, editable: true, contactMasked: 'u***@example.com' },
   sms: { enabled: false, available: true, editable: true, contactMasked: '+7***4567' },
   push: { enabled: false, available: false, editable: false, contactMasked: null },
+  rebookReminders: true,
 }
 
 vi.mock('@/hooks/useNotificationPreferences', () => ({

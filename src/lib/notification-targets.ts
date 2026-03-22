@@ -1,15 +1,16 @@
-import type { InboxNotification } from '@/types/api'
+import type { InboxNotification, NotificationEntityType } from '@/types/api'
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 
 export type NotificationTarget =
   | { type: 'booking-detail'; bookingId: string }
   | { type: 'ticket-detail'; ticketId: string }
+  | { type: 'master-profile'; masterId: string }
   | { type: 'booking-list' }
   | { type: 'review-list' }
   | { type: 'dashboard' }
 
 export function resolveNotificationTarget(
-  notification: Pick<InboxNotification, 'entityType' | 'entityId'>,
+  notification: { entityType?: NotificationEntityType; entityId?: string },
   context?: 'client' | 'master',
 ): NotificationTarget | null {
   const { entityType, entityId } = notification
@@ -29,6 +30,10 @@ export function resolveNotificationTarget(
         : context === 'master'
           ? { type: 'dashboard' }
           : { type: 'booking-list' }
+    case 'MASTER':
+      return entityId
+        ? { type: 'master-profile', masterId: entityId }
+        : { type: 'booking-list' }
     default:
       return null
   }
@@ -47,6 +52,8 @@ export function targetToPath(
       return context === 'master'
         ? `/master/tickets/${target.ticketId}`
         : `/tickets/${target.ticketId}`
+    case 'master-profile':
+      return `/masters/${target.masterId}`
     case 'booking-list':
       return context === 'master' ? '/master/bookings' : '/bookings'
     case 'review-list':

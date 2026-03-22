@@ -104,8 +104,8 @@ export type WaitingFor     = NonNullable<SupportTicket['waitingFor']>
 export type InboxNotification    = components['schemas']['InboxNotificationDto']
 export type UnreadCount          = components['schemas']['UnreadCountDto']
 
-export type NotificationType     = NonNullable<InboxNotification['type']>
-export type NotificationEntityType = NonNullable<InboxNotification['entityType']>
+export type NotificationType     = NonNullable<InboxNotification['type']> | 'REBOOK_REMINDER'
+export type NotificationEntityType = NonNullable<InboxNotification['entityType']> | 'MASTER'
 
 // ─── Favorites (Batch 8) ─────────────────────────────────────────────────────
 
@@ -212,12 +212,14 @@ export interface NotificationPreferences {
   email: ChannelPreference
   sms: ChannelPreference
   push: ChannelPreference
+  rebookReminders: boolean
 }
 
 export interface UpdateNotificationPreferences {
   email?: boolean
   sms?: boolean
   push?: boolean
+  rebookReminders?: boolean
 }
 
 export interface VapidPublicKey {

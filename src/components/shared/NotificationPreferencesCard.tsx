@@ -1,6 +1,6 @@
 'use client'
 
-import { Send, Mail, MessageSquare, Bell } from 'lucide-react'
+import { Send, Mail, MessageSquare, Bell, CalendarPlus } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '@/hooks/useNotificationPreferences'
@@ -104,6 +104,16 @@ export function NotificationPreferencesCard() {
         onToggle={handlePushToggle}
         disabled={permission === 'denied'}
         tooltip={pushTooltip}
+      />
+      <div className="px-4 py-2">
+        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Категории</p>
+      </div>
+      <ChannelRow
+        icon={<CalendarPlus size={16} className="text-muted-foreground" />}
+        label="Напоминания о записи"
+        detail="Когда пора записаться снова"
+        preference={{ enabled: prefs.rebookReminders, available: true, editable: true, contactMasked: null }}
+        onToggle={(v) => updatePrefs({ rebookReminders: v })}
       />
     </div>
   )

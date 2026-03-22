@@ -75,4 +75,19 @@ describe('NotificationItem', () => {
     const iconWrapper = container.querySelector('[class*="bg-green"]')
     expect(iconWrapper).toBeInTheDocument()
   })
+
+  it('REBOOK_REMINDER renders violet icon background', () => {
+    const rebookNotif = {
+      ...base,
+      type: 'REBOOK_REMINDER' as InboxNotification['type'],
+      title: 'Давно не были у Мастер!',
+      body: 'Маникюр. Записаться?',
+      entityType: 'MASTER' as InboxNotification['entityType'],
+      entityId: 'm1',
+    }
+    const { container } = render(<NotificationItem notification={rebookNotif} onClick={vi.fn()} />)
+    const iconWrapper = container.querySelector('[class*="bg-violet"]')
+    expect(iconWrapper).toBeInTheDocument()
+    expect(screen.getByText('Давно не были у Мастер!')).toBeInTheDocument()
+  })
 })
