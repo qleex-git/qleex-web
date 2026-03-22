@@ -1,8 +1,14 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
+
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
+
 import { ProfileCompleteness } from '../ProfileCompleteness'
+import { track } from '@/lib/analytics'
 import type { MasterProfile } from '@/types/api'
+
+const mockTrack = vi.mocked(track)
 
 const fullProfile: MasterProfile = {
   id: 'm1',
@@ -34,6 +40,8 @@ const emptyProfile: MasterProfile = {
   schedule: [],
   portfolio: [],
 }
+
+beforeEach(() => vi.clearAllMocks())
 
 describe('ProfileCompleteness', () => {
   it('renders nothing when completeness is 100', () => {
@@ -71,5 +79,24 @@ describe('ProfileCompleteness', () => {
     fireEvent.click(screen.getByTestId('completeness-toggle'))
 
     expect(screen.getByTestId('completeness-checklist')).toBeInTheDocument()
+  })
+
+  it('tracks onboarding_checklist_viewed on mount', () => {
+    render(<ProfileCompleteness completeness={55} profile={emptyProfile} source="dashboard" />)
+    expect(mockTrack).toHaveBeenCalledWith('onboarding_checklist_viewed', {
+      source: 'dashboard',
+      completeness: 55,
+    })
+  })
+
+  it('tracks onboarding_step_clicked on CTA click', () => {
+    render(<ProfileCompleteness completeness={20} profile={emptyProfile} source="dashboard" />)
+    const link = screen.getByTestId('completeness-cta').closest('a')!
+    fireEvent.click(link)
+    expect(mockTrack).toHaveBeenCalledWith('onboarding_step_clicked', {
+      source: 'dashboard',
+      step: 'services',
+      completeness: 20,
+    })
   })
 })

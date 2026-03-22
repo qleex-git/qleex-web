@@ -11,6 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
+import { EmptyState } from '@/components/shared/EmptyState'
+import { CalendarDays } from 'lucide-react'
 
 const STATUS_LABELS = Object.fromEntries(
   Object.entries(BOOKING_STATUS_META).map(([k, v]) => [k, v.shortLabel])
@@ -82,7 +84,13 @@ function MasterBookingsPageInner() {
           />
         ))}
         {!isLoading && filtered.length === 0 && (
-          <div data-testid="master-bookings-empty" className="py-12 text-center text-muted-foreground">Записей нет</div>
+          <EmptyState
+            icon={<CalendarDays size={24} />}
+            title="Записей пока нет"
+            description="Заполните профиль и добавьте услуги — клиенты смогут к вам записаться"
+            page="master_bookings"
+            data-testid="master-bookings-empty"
+          />
         )}
       </div>
 
@@ -150,7 +158,13 @@ function MasterBookingsPageInner() {
           </table>
         </div>
         {!isLoading && filtered.length === 0 && (
-          <div data-testid="master-bookings-empty" className="py-12 text-center text-muted-foreground">Записей нет</div>
+          <EmptyState
+            icon={<CalendarDays size={24} />}
+            title="Записей пока нет"
+            description="Заполните профиль и добавьте услуги — клиенты смогут к вам записаться"
+            page="master_bookings"
+            data-testid="master-bookings-empty"
+          />
         )}
       </div>
 

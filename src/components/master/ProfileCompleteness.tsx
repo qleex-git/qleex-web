@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { ChevronDown, Check, X } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 import type { MasterProfile } from '@/types/api'
 
 interface MissingItem {
@@ -76,10 +77,19 @@ function getProgressColor(completeness: number): string {
 interface ProfileCompletenessProps {
   completeness: number
   profile: MasterProfile
+  source?: 'dashboard' | 'profile'
 }
 
-export function ProfileCompleteness({ completeness, profile }: ProfileCompletenessProps) {
+export function ProfileCompleteness({ completeness, profile, source }: ProfileCompletenessProps) {
   const [expanded, setExpanded] = useState(false)
+  const viewedRef = useRef(false)
+
+  useEffect(() => {
+    if (!viewedRef.current) {
+      viewedRef.current = true
+      track('onboarding_checklist_viewed', { source, completeness })
+    }
+  }, [source, completeness])
 
   if (completeness >= 100) return null
 
@@ -104,7 +114,10 @@ export function ProfileCompleteness({ completeness, profile }: ProfileCompletene
       {nextAction && (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">{nextAction.hint}</p>
-          <Link href={nextAction.href}>
+          <Link
+            href={nextAction.href}
+            onClick={() => track('onboarding_step_clicked', { source, step: nextAction.key, completeness })}
+          >
             <Button
               size="sm"
               variant="outline"

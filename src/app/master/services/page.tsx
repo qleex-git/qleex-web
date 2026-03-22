@@ -10,7 +10,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, X, Clock, BadgeRussianRuble } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Clock, BadgeRussianRuble, Scissors } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { MasterService } from '@/types/api'
 
 const schema = z.object({
@@ -127,9 +128,13 @@ export default function MasterServicesPage() {
           {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
         </div>
       ) : services.length === 0 ? (
-        <div data-testid="master-services-empty" className="py-16 text-center text-muted-foreground">
-          <p>Нет услуг. Добавьте первую!</p>
-        </div>
+        <EmptyState
+          icon={<Scissors size={24} />}
+          title="Нет услуг"
+          description="Добавьте первую услугу, чтобы клиенты могли записываться"
+          page="master_services"
+          data-testid="master-services-empty"
+        />
       ) : (
         <div className="space-y-2">
           {services.map((s) => (

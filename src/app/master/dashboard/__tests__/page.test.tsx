@@ -17,6 +17,13 @@ vi.mock('@/components/master/ProfileCompleteness', () => ({
   ProfileCompleteness: ({ completeness }: { completeness: number }) =>
     React.createElement('div', { 'data-testid': 'profile-completeness' }, `${completeness}%`),
 }))
+vi.mock('@/components/master/ProfileCompleteCelebration', () => ({
+  ProfileCompleteCelebration: ({ onDismiss }: { visible: boolean; onDismiss: () => void }) =>
+    React.createElement('div', { 'data-testid': 'profile-complete-celebration', onClick: onDismiss }, 'Celebration'),
+}))
+vi.mock('@/hooks/useOnboardingCelebration', () => ({
+  useOnboardingCelebration: vi.fn(),
+}))
 vi.mock('@/lib/api', () => ({
   mastersApi: { getEarnings: vi.fn(), getEarningsDaily: vi.fn(), exportEarningsCsv: vi.fn(), getMyProfile: vi.fn() },
 }))
@@ -43,12 +50,14 @@ import { useAuthStore } from '@/stores/auth'
 import { useBookings } from '@/hooks/useBookings'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { mastersApi } from '@/lib/api'
+import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 
 const mockUseRequireAuth = vi.mocked(useRequireAuth)
 const mockUseAuthStore = vi.mocked(useAuthStore)
 const mockUseBookings = vi.mocked(useBookings)
 const mockUseMasterStats = vi.mocked(useMasterStats)
 const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
+const mockUseOnboardingCelebration = vi.mocked(useOnboardingCelebration)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -62,9 +71,10 @@ const mockGetEarningsDaily = vi.mocked(mastersApi.getEarningsDaily)
 
 function setupMasterMocks() {
   mockUseRequireAuth.mockReturnValue(true as never)
-  mockUseAuthStore.mockReturnValue({ user: { role: 'MASTER', name: 'Анна' } } as never)
+  mockUseAuthStore.mockReturnValue({ user: { id: 'u1', role: 'MASTER', name: 'Анна' } } as never)
   mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
   mockUseMasterStats.mockReturnValue({ data: undefined } as never)
+  mockUseOnboardingCelebration.mockReturnValue({ visible: false, dismiss: vi.fn() })
   mockGetMyProfile.mockResolvedValue({ data: { success: true, data: undefined } } as never)
   mockGetEarnings.mockResolvedValue({ data: { success: true, data: {
     total: 5000, totalKopecks: 500000, platformFee: 500, platformFeeKopecks: 50000,
@@ -79,6 +89,7 @@ describe('Master Dashboard Page', () => {
     mockUseAuthStore.mockReturnValue({ user: null } as never)
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
     mockUseMasterStats.mockReturnValue({ data: undefined } as never)
+    mockUseOnboardingCelebration.mockReturnValue({ visible: false, dismiss: vi.fn() })
 
     const { container } = await act(async () =>
       render(<DashboardPage />, { wrapper })
@@ -92,6 +103,7 @@ describe('Master Dashboard Page', () => {
     mockUseAuthStore.mockReturnValue({ user: { role: 'CLIENT' } } as never)
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
     mockUseMasterStats.mockReturnValue({ data: undefined } as never)
+    mockUseOnboardingCelebration.mockReturnValue({ visible: false, dismiss: vi.fn() })
 
     await act(async () => {
       render(<DashboardPage />, { wrapper })
@@ -201,5 +213,22 @@ describe('Master Dashboard Page', () => {
     await waitFor(() => {
       expect(screen.getByTestId('period-selector')).toBeInTheDocument()
     })
+  })
+
+  it('shows celebration instead of completeness when visible', async () => {
+    setupMasterMocks()
+    mockUseOnboardingCelebration.mockReturnValue({ visible: true, dismiss: vi.fn() })
+    mockUseMasterStats.mockReturnValue({
+      data: { profileCompleteness: 100, completedBookings: 0, averageRating: null, reviewCount: 0 },
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-complete-celebration')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('profile-completeness')).not.toBeInTheDocument()
   })
 })

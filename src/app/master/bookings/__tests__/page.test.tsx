@@ -66,7 +66,7 @@ describe('Master Bookings Page', () => {
     })
   })
 
-  it('shows "Записей нет" when empty', async () => {
+  it('shows "Записей пока нет" when empty', async () => {
     mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
 
     await act(async () => {
@@ -75,7 +75,7 @@ describe('Master Bookings Page', () => {
 
     await waitFor(() => {
       // Both mobile and desktop empty states render in jsdom (no CSS media query)
-      expect(screen.getAllByText(/Записей нет/i).length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText(/Записей пока нет/i).length).toBeGreaterThanOrEqual(1)
     })
   })
 

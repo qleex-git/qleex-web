@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
-import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp } from 'lucide-react'
+import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
@@ -141,9 +142,13 @@ export default function ClientsPage() {
       )}
 
       {!isLoading && clients.length === 0 && (
-        <p data-testid="empty-state" className="text-center text-sm text-muted-foreground py-8">
-          Нет клиентов
-        </p>
+        <EmptyState
+          icon={<Users size={24} />}
+          title="Пока нет клиентов"
+          description="Клиенты появятся после первых завершённых записей"
+          page="master_clients"
+          data-testid="empty-state"
+        />
       )}
 
       <div className="space-y-2">

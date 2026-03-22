@@ -12,6 +12,8 @@ import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
+import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 import Link from 'next/link'
 import { CalendarDays, Settings, User, TrendingUp, Star, Download } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
@@ -32,6 +34,10 @@ export default function MasterDashboardPage() {
 
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
+
+  const { visible: showCelebration, dismiss: dismissCelebration } = useOnboardingCelebration(
+    user?.id, stats?.profileCompleteness,
+  )
 
   const today = new Date().toDateString()
 
@@ -93,9 +99,10 @@ export default function MasterDashboardPage() {
         </div>
       </div>
 
-      {/* Profile completeness */}
-      {myProfile && stats != null && stats.profileCompleteness < 100 && (
-        <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} />
+      {/* Profile completeness / celebration */}
+      {showCelebration && <ProfileCompleteCelebration visible onDismiss={dismissCelebration} />}
+      {!showCelebration && myProfile && stats != null && stats.profileCompleteness < 100 && (
+        <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} source="dashboard" />
       )}
 
       {/* Stats */}
