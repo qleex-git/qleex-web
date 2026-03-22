@@ -295,13 +295,19 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                         <Clock size={11} /> {s.durationMinutes} мин
                       </p>
                     </div>
-                    {s.price > 0 && (
+                    {s.variants && s.variants.length > 0 ? (
+                      <div className="text-right shrink-0">
+                        <Badge variant="secondary" className="rounded-xl text-sm font-semibold px-2.5">
+                          от {Math.min(...s.variants.map(v => v.price))} ₽
+                        </Badge>
+                      </div>
+                    ) : s.price > 0 ? (
                       <div className="text-right shrink-0">
                         <Badge variant="secondary" className="rounded-xl text-sm font-semibold px-2.5">
                           {s.price} ₽
                         </Badge>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ))}

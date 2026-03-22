@@ -53,6 +53,8 @@ import type {
   ChatThreadInfo,
   TimeBlock,
   VisitPhoto,
+  ServiceVariant,
+  AnyMasterSlot,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -165,9 +167,9 @@ export const mastersApi = {
   getById: (id: string) =>
     api.get<ApiResponse<MasterProfile>>(`/public/masters/${id}`),
 
-  getSlots: (id: string, date: string, serviceId: string) =>
+  getSlots: (id: string, date: string, serviceId: string, variantId?: string) =>
     api.get<ApiResponse<SlotDto[]>>(`/public/masters/${id}/slots`, {
-      params: { date, serviceId },
+      params: cleanParams({ date, serviceId, variantId }),
     }),
 
   getNextSlot: (id: string, serviceId?: string) =>
@@ -282,6 +284,20 @@ export const mastersApi = {
   // Client export
   exportClients: () =>
     api.get<ArrayBuffer>('/app/masters/me/clients/export', { responseType: 'arraybuffer' }),
+
+  // Service variants
+  createVariant: (serviceId: string, data: { name: string; price: number; durationMinutes: number }) =>
+    api.post<ApiResponse<ServiceVariant>>(`/app/masters/me/services/${serviceId}/variants`, data),
+
+  updateVariant: (serviceId: string, variantId: string, data: { name: string; price: number; durationMinutes: number }) =>
+    api.put<ApiResponse<ServiceVariant>>(`/app/masters/me/services/${serviceId}/variants/${variantId}`, data),
+
+  deleteVariant: (serviceId: string, variantId: string) =>
+    api.delete(`/app/masters/me/services/${serviceId}/variants/${variantId}`),
+
+  // Any-master slots
+  getAnyMasterSlots: (category: string, date: string, city?: string) =>
+    api.get<ApiResponse<AnyMasterSlot[]>>('/public/slots/any-master', { params: cleanParams({ category, date, city }) }),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
@@ -290,7 +306,7 @@ export const bookingsApi = {
   create: (data: {
     masterId: string; serviceId: string; startsAt: string;
     savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
-    paymentMode?: string; promoCode?: string;
+    paymentMode?: string; promoCode?: string; variantId?: string;
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 

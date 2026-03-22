@@ -40,6 +40,7 @@ export type MasterProfile        = components['schemas']['MasterProfileDto']
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
+export type ServiceVariant       = components['schemas']['ServiceVariantDto']
 
 // ─── Trust & Stats ───────────────────────────────────────────────────────────
 
@@ -78,6 +79,8 @@ export type ClientRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH'
 export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING_DESC'
 
 // ─── Frontend-only (not in backend schema) ────────────────────────────────────
+
+export type AnyMasterSlot = components['schemas']['AnyMasterSlotDto']
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
 export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'

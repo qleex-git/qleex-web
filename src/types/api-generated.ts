@@ -1796,6 +1796,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/services/{serviceId}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createVariant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/services/{serviceId}/variants/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateVariant"];
+        post?: never;
+        delete: operations["deleteVariant"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/slots/any-master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAnyMasterSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1954,6 +2002,7 @@ export interface components {
             sortOrder: number;
             autoConfirm: boolean;
             aftercareText?: string;
+            variants?: components["schemas"]["ServiceVariantDto"][];
         };
         MasterTrustDto: {
             /** Format: int64 */
@@ -2339,6 +2388,9 @@ export interface components {
             paymentMode?: "FULL_CARD" | "DEPOSIT_PLUS_CASH";
             promoCode?: string;
             clientRequest?: string;
+            /** Format: uuid */
+            variantId?: string;
+            additionalVariantIds?: (string | null)[];
         };
         ApiResponseBookingDto: {
             success: boolean;
@@ -3494,6 +3546,53 @@ export interface components {
         ApiResponseListVisitPhotoDto: {
             success?: boolean;
             data?: components["schemas"]["VisitPhotoDto"][];
+        };
+        ServiceVariantDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        CreateServiceVariantDto: {
+            name: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            durationMinutes: number;
+        };
+        ApiResponseServiceVariantDto: {
+            success?: boolean;
+            data?: components["schemas"]["ServiceVariantDto"];
+        };
+        AnyMasterSlotDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            masterId: string;
+            masterName: string;
+            masterSlug?: string;
+            masterAvatarUrl?: string;
+            /** Format: double */
+            masterRating?: number;
+            /** Format: uuid */
+            serviceId: string;
+            serviceTitle: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: uuid */
+            variantId?: string;
+            variantName?: string;
+        };
+        ApiResponseListAnyMasterSlotDto: {
+            success?: boolean;
+            data?: components["schemas"]["AnyMasterSlotDto"][];
         };
     };
     responses: never;
@@ -5473,6 +5572,7 @@ export interface operations {
             query: {
                 date: string;
                 serviceId: string;
+                variantId?: string;
             };
             header?: never;
             path: {
@@ -6418,6 +6518,104 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    createVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceVariantDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseServiceVariantDto"];
+                };
+            };
+        };
+    };
+    updateVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceVariantDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseServiceVariantDto"];
+                };
+            };
+        };
+    };
+    deleteVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAnyMasterSlots: {
+        parameters: {
+            query: {
+                category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+                date: string;
+                city?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListAnyMasterSlotDto"];
                 };
             };
         };

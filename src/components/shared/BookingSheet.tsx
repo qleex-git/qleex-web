@@ -32,14 +32,15 @@ import type { PaymentMode } from '@/types/api'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
-import type { MasterProfile, MasterService } from '@/types/api'
+import { VariantSelector } from '@/components/shared/VariantSelector'
+import type { MasterProfile, MasterService, ServiceVariant } from '@/types/api'
 import { ChevronLeft, Clock, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import type { RefObject } from 'react'
 
-type Step = 'service' | 'date' | 'slot' | 'confirm' | 'done'
+type Step = 'service' | 'variant' | 'date' | 'slot' | 'confirm' | 'done'
 
 function today() {
   return new Date().toISOString().split('T')[0]
@@ -63,6 +64,7 @@ export function BookingSheet({
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [step, setStep] = useState<Step>('service')
   const [service, setService] = useState<MasterService | null>(null)
+  const [selectedVariant, setSelectedVariant] = useState<ServiceVariant | null>(null)
   const [date, setDate] = useState(today())
   const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
   const [showCloseAlert, setShowCloseAlert] = useState(false)
@@ -78,7 +80,8 @@ export function BookingSheet({
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     master.id,
     date,
-    service?.id ?? ''
+    service?.id ?? '',
+    selectedVariant?.id,
   )
   const createBooking = useCreateBooking()
   const { state: payState, redirectToPayment } = usePayment()
@@ -96,7 +99,7 @@ export function BookingSheet({
     const matched = activeServices.find((s) => s.id === initialServiceId)
     if (matched && isAuthenticated) {
       setService(matched)
-      setStep('date')
+      setStep(matched.variants && matched.variants.length > 0 ? 'variant' : 'date')
       track('rebook_service_prefilled', { serviceId: initialServiceId, masterId: master.id })
     } else if (!matched) {
       track('rebook_service_unavailable', { serviceId: initialServiceId, masterId: master.id })
@@ -113,6 +116,7 @@ export function BookingSheet({
   function reset() {
     setStep('service')
     setService(null)
+    setSelectedVariant(null)
     setDate(today())
     setSlot(null)
     setSelectedCardId(null)
@@ -160,6 +164,7 @@ export function BookingSheet({
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
         ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
+        ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
       const booking = result.data?.data
@@ -188,8 +193,11 @@ export function BookingSheet({
     })
   }
 
+  const effectivePrice = selectedVariant ? selectedVariant.price : (service?.price ?? 0)
+
   const titles: Record<Step, string> = {
     service: 'Выберите услугу',
+    variant: 'Выберите вариант',
     date: 'Выберите дату',
     slot: 'Выберите время',
     confirm: 'Подтверждение',
@@ -212,7 +220,8 @@ export function BookingSheet({
             <div className="pb-2">
               <button
                 onClick={() => {
-                  if (step === 'date') setStep('service')
+                  if (step === 'variant') setStep('service')
+                  else if (step === 'date') setStep(service?.variants && service.variants.length > 0 ? 'variant' : 'service')
                   else if (step === 'slot') setStep('date')
                   else if (step === 'confirm') setStep('slot')
                 }}
@@ -238,6 +247,7 @@ export function BookingSheet({
                   data-testid={`booking-service-${s.id}`}
                   onClick={() => {
                     setService(s)
+                    setSelectedVariant(null)
                     track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
                     if (!isAuthenticated) {
                       handleOpenChange(false)
@@ -245,7 +255,7 @@ export function BookingSheet({
                       return
                     }
                     track('booking_started', { masterId: master.id })
-                    setStep('date')
+                    setStep(s.variants && s.variants.length > 0 ? 'variant' : 'date')
                   }}
                   className={cn(
                     'w-full text-left rounded-2xl border p-4 transition-all',
@@ -259,9 +269,11 @@ export function BookingSheet({
                       <p className="font-medium">{s.title}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      {s.price > 0 && (
+                      {s.variants && s.variants.length > 0 ? (
+                        <p className="text-sm font-semibold text-primary">от {Math.min(...s.variants.map(v => v.price))} &#8381;</p>
+                      ) : s.price > 0 ? (
                         <p className="text-sm font-semibold text-primary">{s.price} &#8381;</p>
-                      )}
+                      ) : null}
                       <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
                         <Clock size={11} />
                         {s.durationMinutes} мин
@@ -270,6 +282,21 @@ export function BookingSheet({
                   </div>
                 </button>
               ))}
+            </div>
+          )}
+
+          {/* Step 1.5: Variant (only if service has variants) */}
+          {step === 'variant' && service?.variants && service.variants.length > 0 && (
+            <div key="variant" className={cn('space-y-4', stepMotion.className)}>
+              <VariantSelector
+                variants={service.variants}
+                selected={selectedVariant}
+                onSelect={(v) => {
+                  setSelectedVariant(v)
+                  track('variant_selected', { variantId: v.id, variantName: v.name, serviceId: service.id, masterId: master.id })
+                  setStep('date')
+                }}
+              />
             </div>
           )}
 
@@ -343,7 +370,7 @@ export function BookingSheet({
             <div key="confirm" className={cn('space-y-4', stepMotion.className)}>
               <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
                 <Row label="Мастер" value={master.displayName} />
-                <Row label="Услуга" value={service.title} />
+                <Row label="Услуга" value={selectedVariant ? `${service.title} — ${selectedVariant.name}` : service.title} />
                 <Row
                   label="Дата"
                   value={new Date(slot.startsAt).toLocaleDateString('ru-RU', {
@@ -357,12 +384,12 @@ export function BookingSheet({
                   label="Время"
                   value={`${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`}
                 />
-                {service.price > 0 && (
-                  <Row label="Стоимость" value={`${service.price} ₽`} />
+                {(selectedVariant ? selectedVariant.price : service.price) > 0 && (
+                  <Row label="Стоимость" value={`${selectedVariant ? selectedVariant.price : service.price} ₽`} />
                 )}
               </div>
 
-              {service.price > 0 && savedCards.length > 0 && (
+              {effectivePrice > 0 && savedCards.length > 0 && (
                 <CardSelector
                   cards={savedCards}
                   selectedCardId={selectedCardId}
@@ -372,7 +399,7 @@ export function BookingSheet({
                 />
               )}
 
-              {service.price > 0 && savedCards.length === 0 && (
+              {effectivePrice > 0 && savedCards.length === 0 && (
                 <label className="flex items-center gap-2 px-1">
                   <input
                     type="checkbox"
@@ -386,7 +413,7 @@ export function BookingSheet({
                 </label>
               )}
 
-              {service.price > 0 && showModeSelector && (
+              {effectivePrice > 0 && showModeSelector && (
                 <PaymentModeSelector
                   value={paymentMode}
                   onChange={(mode) => {
@@ -396,11 +423,11 @@ export function BookingSheet({
                       setPromoDiscount(0)
                     }
                   }}
-                  servicePrice={service.price}
+                  servicePrice={effectivePrice}
                 />
               )}
 
-              {service.price > 0 && paymentMode === 'FULL_CARD' && (
+              {effectivePrice > 0 && paymentMode === 'FULL_CARD' && (
                 <PromoCodeInput
                   serviceId={service.id}
                   masterId={master.id}
@@ -416,16 +443,16 @@ export function BookingSheet({
                 />
               )}
 
-              {service.price > 0 && paymentMode !== 'FULL_CARD' && showModeSelector && (
+              {effectivePrice > 0 && paymentMode !== 'FULL_CARD' && showModeSelector && (
                 <p data-testid="promo-deposit-hint" className="text-xs text-muted-foreground text-center">
                   Промокод не действует при оплате наличными
                 </p>
               )}
 
-              {service.price > 0 && (
+              {effectivePrice > 0 && (
                 <p data-testid="payment-breakdown" className="text-sm font-medium text-center">
                   {getPaymentBreakdownLabel(
-                    getPaymentBreakdown(service.price, showModeSelector ? paymentMode : null),
+                    getPaymentBreakdown(effectivePrice, showModeSelector ? paymentMode : null),
                     promoDiscount > 0 ? promoDiscount : undefined,
                   )}
                 </p>

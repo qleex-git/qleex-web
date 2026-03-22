@@ -1815,6 +1815,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: variantId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -2691,6 +2697,126 @@ paths:
                 format: binary
       security:
       - bearerAuth: []
+  /api/v1/app/masters/me/services/{serviceId}/variants:
+    post:
+      tags:
+      - master-controller
+      operationId: createVariant
+      parameters:
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceVariantDto"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseServiceVariantDto"
+      security:
+      - bearerAuth: []
+  /api/v1/app/masters/me/services/{serviceId}/variants/{variantId}:
+    put:
+      tags:
+      - master-controller
+      operationId: updateVariant
+      parameters:
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: variantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceVariantDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseServiceVariantDto"
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - master-controller
+      operationId: deleteVariant
+      parameters:
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: variantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /api/v1/public/slots/any-master:
+    get:
+      tags:
+      - master-controller
+      operationId: getAnyMasterSlots
+      parameters:
+      - name: category
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAnyMasterSlotDto"
 components:
   schemas:
     UpdateSalonDto:
@@ -3062,6 +3188,10 @@ components:
           type: boolean
         aftercareText:
           type: string
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceVariantDto"
       required:
       - active
       - autoConfirm
@@ -4031,6 +4161,15 @@ components:
           type: string
           maxLength: 500
           minLength: 0
+        variantId:
+          type: string
+          format: uuid
+        additionalVariantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+            nullable: true
       required:
       - masterId
       - serviceId
@@ -6617,6 +6756,107 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/VisitPhotoDto"
+    ServiceVariantDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price:
+          type: integer
+          format: int32
+        durationMinutes:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+      required:
+      - id
+      - name
+      - price
+      - durationMinutes
+      - sortOrder
+    CreateServiceVariantDto:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+        price:
+          type: integer
+          format: int32
+          minimum: 1
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 480
+      required:
+      - name
+      - price
+      - durationMinutes
+    ApiResponseServiceVariantDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ServiceVariantDto"
+    AnyMasterSlotDto:
+      type: object
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        masterId:
+          type: string
+          format: uuid
+        masterName:
+          type: string
+        masterSlug:
+          type: string
+        masterAvatarUrl:
+          type: string
+        masterRating:
+          type: number
+          format: double
+        serviceId:
+          type: string
+          format: uuid
+        serviceTitle:
+          type: string
+        price:
+          type: integer
+          format: int32
+        variantId:
+          type: string
+          format: uuid
+        variantName:
+          type: string
+      required:
+      - startsAt
+      - endsAt
+      - masterId
+      - masterName
+      - serviceId
+      - serviceTitle
+      - price
+    ApiResponseListAnyMasterSlotDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnyMasterSlotDto"
   securitySchemes:
     bearerAuth:
       type: http

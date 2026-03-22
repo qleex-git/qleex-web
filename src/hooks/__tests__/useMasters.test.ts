@@ -113,7 +113,7 @@ describe('useMasterSlots', () => {
     const { result } = renderHook(() => useMasterSlots('m1', '2099-01-15', 's1'), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toHaveLength(1)
-    expect(mockGetSlots).toHaveBeenCalledWith('m1', '2099-01-15', 's1')
+    expect(mockGetSlots).toHaveBeenCalledWith('m1', '2099-01-15', 's1', undefined)
   })
 
   it('is disabled when params are missing', () => {
