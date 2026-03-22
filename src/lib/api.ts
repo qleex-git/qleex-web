@@ -15,6 +15,10 @@ import type {
   GiftCardCheckResult,
   RevenueByDay,
   InboxNotification,
+  IntakeAnswer,
+  IntakeForm,
+  IntakeQuestion,
+  IntakeResponse,
   MasterClient,
   MasterProfile,
   MasterProfileSummary,
@@ -302,6 +306,13 @@ export const mastersApi = {
   // Any-master slots
   getAnyMasterSlots: (category: string, date: string, city?: string) =>
     api.get<ApiResponse<AnyMasterSlot[]>>('/public/slots/any-master', { params: cleanParams({ category, date, city }) }),
+
+  // Portfolio (public + update)
+  getPortfolio: (masterId: string, serviceId?: string) =>
+    api.get<ApiResponse<PortfolioPhoto[]>>(`/public/masters/${masterId}/portfolio`, { params: serviceId ? { serviceId } : {} }),
+
+  updatePortfolioPhoto: (photoId: string, serviceId?: string) =>
+    api.put<ApiResponse<PortfolioPhoto>>(`/app/masters/me/portfolio/${photoId}`, { serviceId }),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
@@ -353,7 +364,7 @@ export const bookingsApi = {
 // ─── Reviews ─────────────────────────────────────────────────────────────────
 
 export const reviewsApi = {
-  create: (bookingId: string, data: { rating: number; text?: string }) =>
+  create: (bookingId: string, data: { rating: number; text?: string; photoStorageKeys?: string[] }) =>
     api.post<ApiResponse<Review>>(`/app/bookings/${bookingId}/review`, data),
 
   getForMaster: (masterId: string) =>
@@ -364,6 +375,9 @@ export const reviewsApi = {
 
   getMyReviews: (params?: { page?: number; size?: number }) =>
     api.get<ApiResponse<Review[]>>('/app/masters/me/reviews', { params }),
+
+  getUploadUrl: (contentType: string) =>
+    api.post<ApiResponse<{ uploadUrl: string; storageKey: string }>>('/app/reviews/upload-url', { contentType }),
 }
 
 // ─── Salons ──────────────────────────────────────────────────────────────────
@@ -648,5 +662,30 @@ export const chatApi = {
 
   report: (bookingId: string, messageId: string) =>
     api.post<ApiResponse<null>>(`/app/bookings/${bookingId}/chat/${messageId}/report`),
+}
+
+// ─── Intake Forms ──────────────────────────────────────────────────────
+
+export const intakeApi = {
+  // Master
+  create: (data: { serviceId: string; name: string; questions: IntakeQuestion[] }) =>
+    api.post<ApiResponse<IntakeForm>>('/app/masters/me/intake-forms', data),
+
+  update: (id: string, data: { serviceId: string; name: string; questions: IntakeQuestion[] }) =>
+    api.put<ApiResponse<IntakeForm>>(`/app/masters/me/intake-forms/${id}`, data),
+
+  delete: (id: string) => api.delete(`/app/masters/me/intake-forms/${id}`),
+
+  list: () => api.get<ApiResponse<IntakeForm[]>>('/app/masters/me/intake-forms'),
+
+  getResponse: (bookingId: string) =>
+    api.get<ApiResponse<IntakeResponse>>(`/app/masters/me/bookings/${bookingId}/intake`),
+
+  // Client
+  getForm: (bookingId: string) =>
+    api.get<ApiResponse<IntakeForm | null>>(`/app/bookings/${bookingId}/intake-form`),
+
+  submitResponse: (bookingId: string, answers: IntakeAnswer[]) =>
+    api.post<ApiResponse<IntakeResponse>>(`/app/bookings/${bookingId}/intake-response`, { answers }),
 }
 

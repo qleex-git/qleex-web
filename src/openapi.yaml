@@ -3024,6 +3024,253 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseListServicePackageDto"
+  /api/v1/app/masters/me/intake-forms:
+    post:
+      tags: [intake-form-controller]
+      operationId: createIntakeForm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                serviceId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                questions:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/IntakeQuestionDto"
+              required: [serviceId, name, questions]
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseIntakeFormDto"
+      security: [bearerAuth: []]
+    get:
+      tags: [intake-form-controller]
+      operationId: listIntakeForms
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListIntakeFormDto"
+      security: [bearerAuth: []]
+  /api/v1/app/masters/me/intake-forms/{id}:
+    put:
+      tags: [intake-form-controller]
+      operationId: updateIntakeForm
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                serviceId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                questions:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/IntakeQuestionDto"
+              required: [serviceId, name, questions]
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseIntakeFormDto"
+      security: [bearerAuth: []]
+    delete:
+      tags: [intake-form-controller]
+      operationId: deleteIntakeForm
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      security: [bearerAuth: []]
+  /api/v1/app/bookings/{bookingId}/intake-form:
+    get:
+      tags: [intake-form-controller]
+      operationId: getIntakeForm
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseIntakeFormDto"
+      security: [bearerAuth: []]
+  /api/v1/app/bookings/{bookingId}/intake-response:
+    post:
+      tags: [intake-form-controller]
+      operationId: submitIntakeResponse
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/IntakeAnswerDto"
+              required: [answers]
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseIntakeResponseDto"
+      security: [bearerAuth: []]
+  /api/v1/app/masters/me/bookings/{bookingId}/intake:
+    get:
+      tags: [intake-form-controller]
+      operationId: getIntakeResponse
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseIntakeResponseDto"
+      security: [bearerAuth: []]
+  /api/v1/app/reviews/upload-url:
+    post:
+      tags: [review-controller]
+      operationId: getReviewUploadUrl
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contentType:
+                  type: string
+              required: [contentType]
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      uploadUrl:
+                        type: string
+                      storageKey:
+                        type: string
+      security: [bearerAuth: []]
+  /api/v1/public/masters/{masterId}/portfolio:
+    get:
+      tags: [master-controller]
+      operationId: getPortfolio
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: serviceId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PortfolioPhotoDto"
+  /api/v1/app/masters/me/portfolio/{id}:
+    put:
+      tags: [master-controller]
+      operationId: updatePortfolioPhoto
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                serviceId:
+                  type: string
+                  format: uuid
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PortfolioPhotoDto"
+      security: [bearerAuth: []]
 components:
   schemas:
     UpdateSalonDto:
@@ -3399,6 +3646,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ServiceVariantDto"
+        hasIntakeForm:
+          type: boolean
       required:
       - active
       - autoConfirm
@@ -3438,6 +3687,11 @@ components:
           type: integer
           format: int32
         moderationStatus:
+          type: string
+        serviceId:
+          type: string
+          format: uuid
+        serviceTitle:
           type: string
       required:
       - id
@@ -4277,6 +4531,10 @@ components:
         createdAt:
           type: string
           format: date-time
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewPhotoDto"
       required:
       - clientId
       - createdAt
@@ -4561,6 +4819,10 @@ components:
           type: string
         bookingNumber:
           type: string
+        hasIntakeForm:
+          type: boolean
+        intakeResponseSubmitted:
+          type: boolean
       required:
       - autopayCompleted
       - bookingNumber
@@ -4725,6 +4987,10 @@ components:
           type: string
           maxLength: 2000
           minLength: 0
+        photoStorageKeys:
+          type: array
+          items:
+            type: string
       required:
       - rating
     RescheduleBookingDto:
@@ -7330,6 +7596,129 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ClientPackageDto"
+    IntakeQuestionType:
+      type: string
+      enum:
+      - TEXT
+      - BOOLEAN
+      - CHOICE
+    IntakeQuestionDto:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        type:
+          $ref: "#/components/schemas/IntakeQuestionType"
+        required:
+          type: boolean
+        maxLength:
+          type: integer
+          format: int32
+        options:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - text
+      - type
+      - required
+    IntakeFormDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntakeQuestionDto"
+        active:
+          type: boolean
+      required:
+      - id
+      - serviceId
+      - name
+      - questions
+      - active
+    IntakeAnswerDto:
+      type: object
+      properties:
+        questionId:
+          type: string
+        textValue:
+          type: string
+        booleanValue:
+          type: boolean
+      required:
+      - questionId
+    IntakeResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntakeQuestionDto"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntakeAnswerDto"
+        submittedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - questions
+      - answers
+      - submittedAt
+    ReviewPhotoDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        photoUrl:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+      required:
+      - id
+      - photoUrl
+      - sortOrder
+    ApiResponseIntakeFormDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/IntakeFormDto"
+    ApiResponseListIntakeFormDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntakeFormDto"
+    ApiResponseIntakeResponseDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/IntakeResponseDto"
   securitySchemes:
     bearerAuth:
       type: http

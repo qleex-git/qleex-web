@@ -164,6 +164,15 @@ export interface BookingPromo {
   promoCodeId: string
 }
 
+// ─── Intake Forms (T4-7) ────────────────────────────────────────────────
+
+export type IntakeForm = components['schemas']['IntakeFormDto']
+export type IntakeQuestion = components['schemas']['IntakeQuestionDto']
+export type IntakeQuestionType = components['schemas']['IntakeQuestionType']
+export type IntakeAnswer = components['schemas']['IntakeAnswerDto']
+export type IntakeResponse = components['schemas']['IntakeResponseDto']
+export type ReviewPhoto = components['schemas']['ReviewPhotoDto']
+
 // ─── Gift Cards & Packages (T4-6) ────────────────────────────────────────
 
 export type GiftCard = components['schemas']['GiftCardDto']
