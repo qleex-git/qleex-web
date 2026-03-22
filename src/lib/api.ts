@@ -52,6 +52,7 @@ import type {
   ChatMessagesResponse,
   ChatThreadInfo,
   TimeBlock,
+  VisitPhoto,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -184,10 +185,10 @@ export const mastersApi = {
   updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean }) =>
+  addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
-  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean }) =>
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
 
   deleteService: (id: string) =>
@@ -264,6 +265,23 @@ export const mastersApi = {
 
   deleteTimeBlock: (id: string) =>
     api.delete('/app/masters/me/time-blocks/' + id),
+
+  // Visit photos
+  requestPhotoUpload: (clientId: string, data: { bookingId: string; type: 'BEFORE' | 'AFTER'; contentType: string }) =>
+    api.post<ApiResponse<{ uploadUrl: string; photoId: string }>>(`/app/masters/me/clients/${clientId}/photos/upload-url`, data),
+
+  confirmPhotoUpload: (clientId: string, photoId: string) =>
+    api.post<ApiResponse<VisitPhoto>>(`/app/masters/me/clients/${clientId}/photos/${photoId}/confirm`),
+
+  listVisitPhotos: (clientId: string, bookingId?: string) =>
+    api.get<ApiResponse<VisitPhoto[]>>(`/app/masters/me/clients/${clientId}/photos`, { params: bookingId ? { bookingId } : {} }),
+
+  deleteVisitPhoto: (clientId: string, photoId: string) =>
+    api.delete(`/app/masters/me/clients/${clientId}/photos/${photoId}`),
+
+  // Client export
+  exportClients: () =>
+    api.get<ArrayBuffer>('/app/masters/me/clients/export', { responseType: 'arraybuffer' }),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────

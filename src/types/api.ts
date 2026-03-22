@@ -161,6 +161,11 @@ export interface BookingPromo {
   promoCodeId: string
 }
 
+// ─── Visit Photos (T4-4) ────────────────────────────────────────────────
+
+export type VisitPhoto = components['schemas']['VisitPhotoDto']
+export type VisitPhotoType = components['schemas']['VisitPhotoType']
+
 // ─── Time Blocks (T4-3) ─────────────────────────────────────────────────
 
 export type TimeBlock = components['schemas']['TimeBlockDto']

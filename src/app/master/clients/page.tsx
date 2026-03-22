@@ -9,9 +9,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
-import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users } from 'lucide-react'
+import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download } from 'lucide-react'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
+import { mastersApi } from '@/lib/api'
+import { toast } from 'sonner'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
@@ -44,6 +46,7 @@ export default function ClientsPage() {
   )
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
+  const [exporting, setExporting] = useState(false)
 
   const debouncedSearch = useDebounce(search, 300)
 
@@ -65,13 +68,42 @@ export default function ClientsPage() {
     router.replace(`?${sp.toString()}`, { scroll: false })
   }, [searchParams, router])
 
+  async function handleExport() {
+    setExporting(true)
+    try {
+      const res = await mastersApi.exportClients()
+      const blob = new Blob([res.data], { type: 'text/csv' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+      toast.success('Экспорт загружен')
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number } }
+      if (axiosErr?.response?.status === 409) {
+        toast.error('Экспорт доступен раз в час')
+      } else {
+        toast.error('Ошибка экспорта')
+      }
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="space-y-4" data-testid="clients-page">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Клиенты</h1>
-        <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="tags-btn">
-          <Settings size={16} />
-        </Button>
+        <div className="flex gap-1">
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} className="rounded-xl gap-1.5" data-testid="export-btn">
+            <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="tags-btn">
+            <Settings size={16} />
+          </Button>
+        </div>
       </div>
 
       {/* Search */}

@@ -24,6 +24,7 @@ const schema = z.object({
   durationMinutes: z.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
   description: z.string().max(500, 'Максимум 500 символов').optional().or(z.literal('')),
   autoConfirm: z.boolean().optional(),
+  aftercareText: z.string().max(1000, 'Максимум 1000 символов').optional().or(z.literal('')),
 })
 
 type FormData = z.infer<typeof schema>
@@ -44,13 +45,13 @@ export default function MasterServicesPage() {
 
   function openAdd() {
     setEditing(null)
-    reset({ title: '', price: 0, durationMinutes: 60, description: '', autoConfirm: false })
+    reset({ title: '', price: 0, durationMinutes: 60, description: '', autoConfirm: false, aftercareText: '' })
     setShowForm(true)
   }
 
   function openEdit(s: MasterService) {
     setEditing(s)
-    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', autoConfirm: s.autoConfirm })
+    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
     setShowForm(true)
   }
 
@@ -64,6 +65,7 @@ export default function MasterServicesPage() {
       const payload = {
         ...data,
         description: data.description?.trim() || undefined,
+        aftercareText: data.aftercareText?.trim() || undefined,
       }
       return editing
         ? mastersApi.updateService(editing.id, payload)
@@ -164,6 +166,17 @@ export default function MasterServicesPage() {
               <input type="checkbox" {...register('autoConfirm')} className="h-4 w-4 rounded border-muted-foreground/30" />
               <span className="text-sm text-muted-foreground">Автоподтверждение записей на эту услугу</span>
             </label>
+            <Field label="Рекомендации после визита" error={errors.aftercareText?.message}>
+              <Textarea
+                {...register('aftercareText')}
+                placeholder="Инструкции для клиента после завершения визита"
+                rows={3}
+                maxLength={1000}
+                className="rounded-xl resize-none"
+              />
+              <p className="text-xs text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
+            </Field>
+            <p className="text-xs text-muted-foreground -mt-2">Клиент получит это сообщение через 30 мин после завершения записи</p>
             <div className="flex gap-2 pt-1">
               <Button data-testid="master-services-save-btn" type="submit" className="flex-1 rounded-xl" disabled={save.isPending}>
                 {save.isPending ? 'Сохраняем...' : 'Сохранить'}

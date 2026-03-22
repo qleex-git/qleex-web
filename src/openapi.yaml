@@ -2572,6 +2572,125 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/masters/me/clients/{clientId}/photos/upload-url:
+    post:
+      tags:
+      - visit-photo-controller
+      operationId: requestUpload
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVisitPhotoDto"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUploadUrlResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/app/masters/me/clients/{clientId}/photos/{photoId}/confirm:
+    post:
+      tags:
+      - visit-photo-controller
+      operationId: confirmUpload
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVisitPhotoDto"
+      security:
+      - bearerAuth: []
+  /api/v1/app/masters/me/clients/{clientId}/photos:
+    get:
+      tags:
+      - visit-photo-controller
+      operationId: listVisitPhotos
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: bookingId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListVisitPhotoDto"
+      security:
+      - bearerAuth: []
+  /api/v1/app/masters/me/clients/{clientId}/photos/{photoId}:
+    delete:
+      tags:
+      - visit-photo-controller
+      operationId: deleteVisitPhoto
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /api/v1/app/masters/me/clients/export:
+    get:
+      tags:
+      - client-note-controller
+      operationId: exportClients
+      responses:
+        "200":
+          description: OK
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+      security:
+      - bearerAuth: []
 components:
   schemas:
     UpdateSalonDto:
@@ -2941,6 +3060,8 @@ components:
           format: int32
         autoConfirm:
           type: boolean
+        aftercareText:
+          type: string
       required:
       - active
       - autoConfirm
@@ -3026,6 +3147,10 @@ components:
           minLength: 0
         autoConfirm:
           type: boolean
+        aftercareText:
+          type: string
+          maxLength: 1000
+          minLength: 0
       required:
       - durationMinutes
       - price
@@ -6418,6 +6543,80 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TimeBlockDto"
+    VisitPhotoType:
+      type: string
+      enum:
+      - BEFORE
+      - AFTER
+    VisitPhotoDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/VisitPhotoType"
+        photoUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - bookingId
+      - type
+      - createdAt
+    CreateVisitPhotoDto:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/VisitPhotoType"
+        contentType:
+          type: string
+      required:
+      - bookingId
+      - type
+      - contentType
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadUrl:
+          type: string
+        photoId:
+          type: string
+          format: uuid
+      required:
+      - uploadUrl
+      - photoId
+    ApiResponseUploadUrlResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/UploadUrlResponse"
+    ApiResponseVisitPhotoDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/VisitPhotoDto"
+    ApiResponseListVisitPhotoDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/VisitPhotoDto"
   securitySchemes:
     bearerAuth:
       type: http
