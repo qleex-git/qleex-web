@@ -1775,6 +1775,26 @@ paths:
             '*/*':
               schema:
                 type: object
+  /api/v1/public/masters/{masterId}/qr:
+    get:
+      tags:
+      - master-controller
+      operationId: getMasterQr
+      parameters:
+      - name: masterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
   /api/v1/app/tickets/{id}:
     get:
       tags:
@@ -2080,6 +2100,28 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseBookingDto"
+  /api/v1/app/bookings/{bookingId}/calendar:
+    get:
+      tags:
+      - booking-controller
+      operationId: getBookingCalendar
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+      security:
+      - bearerAuth: []
   /api/v1/admin/users:
     get:
       tags:

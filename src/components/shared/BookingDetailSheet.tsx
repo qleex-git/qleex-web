@@ -39,7 +39,8 @@ import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { usePayment } from '@/hooks/usePayment'
-import { AlertTriangle, CalendarDays, Clock, MapPin, MessageCircle, Shield, Star, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, CalendarPlus, Clock, MapPin, MessageCircle, Shield, Star, Loader2 } from 'lucide-react'
+import { bookingsApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { SEGMENT_META } from '@/lib/crm'
 import { useUpdateBookingNote } from '@/hooks/useClientCrm'
@@ -92,6 +93,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [clientCardOpen, setClientCardOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [calLoading, setCalLoading] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
   const toggleFavorite = useToggleFavorite()
@@ -137,6 +139,27 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
     noShow.mutate(booking!.id, {
       onSuccess: () => onOpenChange(false),
     })
+  }
+
+  async function downloadCalendar() {
+    setCalLoading(true)
+    try {
+      const res = await bookingsApi.getCalendar(booking!.id)
+      const disposition = (res.headers?.['content-disposition'] as string) ?? ''
+      const match = disposition.match(/filename="(.+)"/)
+      const filename = match?.[1] ?? `booking-${booking!.bookingNumber ?? booking!.id}.ics`
+      const blob = new Blob([res.data], { type: 'text/calendar' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Ошибка загрузки')
+    } finally {
+      setCalLoading(false)
+    }
   }
 
   return (
@@ -355,6 +378,19 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
               <p className="text-xs font-medium text-muted-foreground mb-0.5">Пожелания клиента</p>
               <p className="text-sm">{booking.clientRequest}</p>
             </div>
+          )}
+
+          {/* Calendar download */}
+          {booking.status !== 'CANCELLED' && (
+            <button
+              data-testid="detail-calendar-btn"
+              onClick={downloadCalendar}
+              disabled={calLoading}
+              className="flex items-center justify-center gap-2 w-full rounded-xl border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
+            >
+              <CalendarPlus size={16} />
+              {calLoading ? 'Загрузка...' : 'Добавить в календарь'}
+            </button>
           )}
 
           {/* Payment */}

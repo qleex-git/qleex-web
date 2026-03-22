@@ -292,6 +292,9 @@ export const bookingsApi = {
 
   reschedule: (bookingId: string, data: { startsAt: string }) =>
     api.post<ApiResponse<import('@/types/api').RescheduleResult>>(`/app/bookings/${bookingId}/reschedule`, data),
+
+  getCalendar: (bookingId: string) =>
+    api.get<ArrayBuffer>(`/app/bookings/${bookingId}/calendar`, { responseType: 'arraybuffer' }),
 }
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────

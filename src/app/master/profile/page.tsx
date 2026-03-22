@@ -18,7 +18,7 @@ import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { DataExportButton } from '@/components/shared/DataExportButton'
 import { normalizeSocialHandle } from '@/lib/social'
-import { Trash2, HelpCircle, ChevronRight } from 'lucide-react'
+import { Download, Trash2, HelpCircle, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
 const cityNames = CITIES.map((c) => c.name)
@@ -189,6 +189,28 @@ export default function MasterProfilePage() {
             </Field>
           </div>
         </div>
+
+        {profile && (
+          <div className="pt-4 border-t">
+            <h3 className="text-sm font-semibold mb-1">QR-код</h3>
+            <p className="text-xs text-muted-foreground mb-3">Распечатайте для визитки или разместите в салоне</p>
+            <div className="flex items-center gap-4">
+              <img
+                src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+                alt="QR-код профиля"
+                className="size-32 rounded-lg border bg-white"
+                loading="lazy"
+              />
+              <a
+                href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+                download="qleex-qr.png"
+                className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors"
+              >
+                <Download size={16} /> Скачать
+              </a>
+            </div>
+          </div>
+        )}
 
         <Button
           type="submit"
