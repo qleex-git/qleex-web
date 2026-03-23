@@ -1,5 +1,6 @@
 import { Banknote, BellRing, CalendarDays, CalendarPlus, Clock, Star, HelpCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 import type { InboxNotification } from '@/types/api'
 
 interface NotificationItemProps {
@@ -45,7 +46,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
   return (
     <button
       type="button"
-      onClick={() => onClick(notification)}
+      onClick={() => { track('notification_opened', { notificationId: notification.id, type: notification.type }); onClick(notification) }}
       className={cn(
         'flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors',
         isUnread ? 'bg-primary/5' : 'hover:bg-muted',

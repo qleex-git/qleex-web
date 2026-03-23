@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { StarRating } from '@/components/shared/StarRating'
 import { reviewsApi } from '@/lib/api'
 import { hapticSuccess } from '@/lib/haptics'
+import { track } from '@/lib/analytics'
 
 export function ReviewForm({
   bookingId,
@@ -18,6 +19,14 @@ export function ReviewForm({
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
   const qc = useQueryClient()
+  const reviewTrackedRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (bookingId && reviewTrackedRef.current !== bookingId) {
+      reviewTrackedRef.current = bookingId
+      track('review_started', { bookingId })
+    }
+  }, [bookingId])
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -25,6 +34,7 @@ export function ReviewForm({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
       hapticSuccess()
+      track('review_submitted', { bookingId, rating })
       toast.success('Отзыв отправлен')
       onSuccess(rating)
     },

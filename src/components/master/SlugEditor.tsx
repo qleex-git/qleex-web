@@ -64,11 +64,11 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Мой профиль на Qleex', url: fullUrl })
-        track('slug_shared', { slug })
+        track('profile_shared', { slug, method: 'native-share' })
       } else {
         await navigator.clipboard.writeText(fullUrl)
         toast.success('Ссылка скопирована')
-        track('slug_shared', { slug })
+        track('profile_shared', { slug, method: 'clipboard' })
       }
     } catch {
       // user cancelled share dialog

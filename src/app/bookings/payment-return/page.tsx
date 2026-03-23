@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Clock, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { bookingsApi } from '@/lib/api'
 import { usePayment, isAllowedPaymentUrl } from '@/hooks/usePayment'
+import { track } from '@/lib/analytics'
 
 const POLLING_TIMEOUT_MS = 30_000
 const FAST_INTERVAL_MS = 2_000    // 0–10s
@@ -17,6 +18,7 @@ export default function PaymentReturnPage() {
   const router = useRouter()
   const { state, initPolling, handlePollingResult, handleTimeout } = usePayment()
   const bookingIdRef = useRef<string | null>(null)
+  const paymentTrackedRef = useRef(false)
   const [retryClicked, setRetryClicked] = useState(false)
   const pollingStartRef = useRef<number>(0)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -56,6 +58,14 @@ export default function PaymentReturnPage() {
     if (!paymentStatus) return
     if (['CAPTURED', 'AUTHORIZED', 'FAILED', 'CANCELED'].includes(paymentStatus)) {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      if (!paymentTrackedRef.current) {
+        paymentTrackedRef.current = true
+        if (['CAPTURED', 'AUTHORIZED'].includes(paymentStatus)) {
+          track('payment_completed', { bookingId: bookingIdRef.current, status: paymentStatus })
+        } else {
+          track('payment_failed', { bookingId: bookingIdRef.current, errorType: paymentStatus })
+        }
+      }
       handlePollingResult(paymentStatus)
     }
   }, [paymentStatus]) // eslint-disable-line react-hooks/exhaustive-deps

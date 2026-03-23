@@ -14,6 +14,7 @@ import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
 import { MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/analytics'
 import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
 
 function parseFiltersFromParams(params: URLSearchParams): {
@@ -151,6 +152,24 @@ export default function MastersPage() {
     enabled: !isLoading,
   })
 
+  // Search analytics
+  const lastSearchKeyRef = useRef('')
+  useEffect(() => {
+    if (!masters || !debouncedQuery) return
+    const key = `${debouncedQuery}:${masters.length}`
+    if (key === lastSearchKeyRef.current) return
+    lastSearchKeyRef.current = key
+    if (masters.length === 0) {
+      track('search_no_results', { query: debouncedQuery })
+    } else {
+      track('search_performed', { query: debouncedQuery, resultCount: masters.length, city: selectedCity.name })
+    }
+  }, [masters, debouncedQuery, selectedCity.name])
+
+  const handleSearchResultClick = useCallback((masterId: string, position: number) => {
+    track('search_result_clicked', { masterId, position, query: debouncedQuery || '' })
+  }, [debouncedQuery])
+
   // Sticky search shadow via IntersectionObserver
   useEffect(() => {
     const el = sentinelRef.current
@@ -256,7 +275,9 @@ export default function MastersPage() {
             <p className="text-sm font-semibold text-muted-foreground">Рекомендуемые</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {featured.map((master, i) => (
-                <MasterCard key={master.id} master={master} featured index={i} />
+                <div key={master.id} onClick={() => handleSearchResultClick(master.id, i)}>
+                  <MasterCard master={master} featured index={i} />
+                </div>
               ))}
             </div>
           </>
@@ -287,13 +308,17 @@ export default function MastersPage() {
                         transform: `translateY(${vRow.start}px)`,
                       }}
                     >
-                      {rowItems.map((master, ci) => (
-                        <MasterCard
-                          key={master.id}
-                          master={master}
-                          index={featured.length + vRow.index * grid.columnCount + ci}
-                        />
-                      ))}
+                      {rowItems.map((master, ci) => {
+                        const globalIndex = featured.length + vRow.index * grid.columnCount + ci
+                        return (
+                          <div key={master.id} onClick={() => handleSearchResultClick(master.id, globalIndex)}>
+                            <MasterCard
+                              master={master}
+                              index={globalIndex}
+                            />
+                          </div>
+                        )
+                      })}
                     </div>
                   )
                 })}
@@ -301,7 +326,9 @@ export default function MastersPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {rest.map((master, i) => (
-                  <MasterCard key={master.id} master={master} index={featured.length + i} />
+                  <div key={master.id} onClick={() => handleSearchResultClick(master.id, featured.length + i)}>
+                    <MasterCard master={master} index={featured.length + i} />
+                  </div>
                 ))}
               </div>
             )}

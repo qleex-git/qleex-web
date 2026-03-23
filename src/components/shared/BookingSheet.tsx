@@ -181,6 +181,8 @@ export function BookingSheet({
     if (!service || !slot) return
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
+      // Track payment_started before any redirect
+      track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
       // paymentMode sent only when selector is visible (feature-flagged)
       // Otherwise backend defaults to DEPOSIT_PLUS_CASH
       const result = await createBooking.mutateAsync({
@@ -449,6 +451,7 @@ export function BookingSheet({
                   value={paymentMode}
                   onChange={(mode) => {
                     setPaymentMode(mode)
+                    track('payment_method_selected', { method: mode, masterId: master.id, serviceId: service.id })
                     if (mode !== 'FULL_CARD') {
                       setPromoCode(null)
                       setPromoDiscount(0)
