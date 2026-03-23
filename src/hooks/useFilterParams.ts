@@ -132,8 +132,9 @@ export function useFilterParams<T extends Record<string, unknown>>(config: UseFi
 
   // Cleanup debounce timers
   useEffect(() => {
+    const timers = timerRef.current
     return () => {
-      for (const timer of Object.values(timerRef.current)) {
+      for (const timer of Object.values(timers)) {
         clearTimeout(timer)
       }
     }

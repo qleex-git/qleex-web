@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useFilterParams, numberCodec } from '@/hooks/useFilterParams'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
@@ -23,7 +24,10 @@ import type { StuckPayment } from '@/types/admin'
 type ActionType = 'capture' | 'cancel'
 
 export default function AdminPaymentsPage() {
-  const [hours, setHours] = useState(6)
+  const { filters: { hours }, setFilter: setPaymentFilter } = useFilterParams({
+    codecs: { hours: numberCodec(6) },
+  })
+  const setHours = (h: number) => setPaymentFilter('hours', h)
   const [actionTarget, setActionTarget] = useState<{ id: string; type: ActionType } | null>(null)
   const [providerSheetId, setProviderSheetId] = useState<string | null>(null)
   const qc = useQueryClient()

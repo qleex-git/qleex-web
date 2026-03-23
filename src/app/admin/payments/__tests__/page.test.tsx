@@ -5,6 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 let mockUserRole = 'SUPER_ADMIN'
 
+const mockReplace = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
+  usePathname: () => '/admin/payments',
+  useSearchParams: () => new URLSearchParams(),
+}))
+
 vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     listStuckPayments: vi.fn(),
@@ -63,8 +70,12 @@ describe('AdminPaymentsPage', () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
     fireEvent.click(screen.getByText('24ч'))
+    // useFilterParams writes hours to URL via router.replace
     await waitFor(() => {
-      expect(mockListStuck).toHaveBeenCalledWith(24)
+      expect(mockReplace).toHaveBeenCalledWith(
+        expect.stringContaining('hours=24'),
+        expect.anything(),
+      )
     })
   })
 

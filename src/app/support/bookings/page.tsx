@@ -9,7 +9,10 @@ import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Search, Calendar } from 'lucide-react'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { Badge } from '@/components/ui/badge'
+import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams'
+import { Search, Calendar, Clock, User } from 'lucide-react'
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
@@ -25,9 +28,18 @@ const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructiv
   CANCELLED: 'destructive', NO_SHOW: 'outline',
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Booking = any
+
 export default function SupportBookingsPage() {
-  const [query, setQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const { filters, setFilter, activeCount } = useFilterParams({
+    codecs: {
+      status: enumCodec(['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'] as const, 'all'),
+      q: stringCodec(''),
+    },
+    debounceKeys: ['q'],
+  })
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
 
   const { data: bookings, isLoading } = useQuery({
     queryKey: ['support', 'bookings', 0],
@@ -35,15 +47,13 @@ export default function SupportBookingsPage() {
   })
 
   const filtered = (bookings ?? []).filter((b) => {
-    if (statusFilter !== 'all' && b.status !== statusFilter) return false
-    if (query.trim()) {
-      const q = query.toLowerCase()
+    if (filters.status !== 'all' && b.status !== filters.status) return false
+    if (filters.q.trim()) {
+      const q = filters.q.toLowerCase()
       return b.masterName.toLowerCase().includes(q) || b.serviceTitle.toLowerCase().includes(q)
     }
     return true
   })
-
-  const activeFilterCount = (statusFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0)
 
   return (
     <div className="space-y-4">
@@ -56,16 +66,16 @@ export default function SupportBookingsPage() {
         density="compact"
         ariaLabel="Записи"
         toolbar={
-          <FilterDrawer activeCount={activeFilterCount}>
+          <FilterDrawer activeCount={activeCount}>
             <div className="relative flex-1 min-w-48">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)}
+              <Input value={filters.q} onChange={(e) => setFilter('q', e.target.value)}
                 placeholder="Поиск по мастеру, услуге..." className="pl-8 rounded-xl h-9" />
             </div>
             <div className="flex flex-wrap gap-1">
               {['all', ...Object.keys(STATUS_LABELS)].map((s) => (
-                <Button key={s} variant={statusFilter === s ? 'default' : 'outline'}
-                  size="sm" className="rounded-xl h-9" onClick={() => setStatusFilter(s)}>
+                <Button key={s} variant={filters.status === s ? 'default' : 'outline'}
+                  size="sm" className="rounded-xl h-9" onClick={() => setFilter('status', s as typeof filters.status)}>
                   {s === 'all' ? 'Все' : STATUS_LABELS[s]}
                 </Button>
               ))}
@@ -84,6 +94,7 @@ export default function SupportBookingsPage() {
                 day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
               }),
             }]}
+            onClick={() => setSelectedBooking(b)}
           />
         )}
         renderTable={() => (
@@ -118,6 +129,48 @@ export default function SupportBookingsPage() {
           </div>
         )}
       />
+
+      {/* Booking detail sheet */}
+      <ResponsiveSheet
+        open={!!selectedBooking}
+        onOpenChange={(open) => { if (!open) setSelectedBooking(null) }}
+        title={selectedBooking?.masterName ?? 'Запись'}
+        context="support-booking-detail"
+      >
+        {selectedBooking && (() => {
+          const dur = Math.round((new Date(selectedBooking.endsAt).getTime() - new Date(selectedBooking.startsAt).getTime()) / 60000)
+          return (
+            <div className="space-y-4 px-1">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">{selectedBooking.masterName}</h3>
+                <Badge variant={STATUS_BADGE_VARIANT[selectedBooking.status] ?? 'outline'}>
+                  {STATUS_LABELS[selectedBooking.status]}
+                </Badge>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <User className="h-4 w-4 shrink-0" /> {selectedBooking.serviceTitle}
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Calendar className="h-4 w-4 shrink-0" />
+                  {new Date(selectedBooking.startsAt).toLocaleString('ru-RU', {
+                    weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+                  })}
+                  {' — '}
+                  {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Clock className="h-4 w-4 shrink-0" /> {dur} мин
+                </div>
+              </div>
+              <div className="text-xs text-muted-foreground pt-2 border-t">
+                <p>Создана: {new Date(selectedBooking.createdAt).toLocaleDateString('ru-RU')}</p>
+                <p className="font-mono mt-1">ID: {selectedBooking.id}</p>
+              </div>
+            </div>
+          )
+        })()}
+      </ResponsiveSheet>
     </div>
   )
 }

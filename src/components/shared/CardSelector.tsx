@@ -1,5 +1,4 @@
 'use client'
-import { useState } from 'react'
 import { CreditCard, Plus } from 'lucide-react'
 import type { SavedPaymentMethod } from '@/types/api'
 

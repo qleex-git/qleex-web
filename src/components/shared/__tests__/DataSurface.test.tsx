@@ -95,7 +95,7 @@ describe('DataSurface', () => {
 
   // --- Toolbar ---
   it('renders toolbar in sticky region', () => {
-    const { container } = render(
+    render(
       <DataSurface
         items={items}
         toolbar={<div data-testid="toolbar">Filters</div>}

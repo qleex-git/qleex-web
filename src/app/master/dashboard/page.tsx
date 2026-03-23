@@ -17,7 +17,7 @@ import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 import Link from 'next/link'
 import { CalendarDays, Settings, User, TrendingUp, Star, Download } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
-import { PeriodSelector, usePeriodSelector } from '@/components/master/PeriodSelector'
+import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
 import { EarningsChart } from '@/components/master/EarningsChart'
 import type { Booking } from '@/types/api'
 
@@ -195,7 +195,7 @@ export default function MasterDashboardPage() {
 }
 
 function EarningsSection() {
-  const { period, onChangePreset, preset } = usePeriodSelector('month')
+  const { period, onChangePreset } = usePeriodSelector('month')
   const [currentPeriod, setCurrentPeriod] = useState(period)
 
   const { from, to } = currentPeriod
@@ -204,7 +204,7 @@ function EarningsSection() {
   const exportMutation = useExportEarnings()
 
   // Sync period when preset changes
-  const handlePeriodChange = (p: typeof period, newPreset: typeof preset) => {
+  const handlePeriodChange = (p: typeof period, newPreset: PeriodPreset) => {
     setCurrentPeriod(p)
     onChangePreset(newPreset)
   }

@@ -411,29 +411,31 @@ export default function MasterSchedulePage() {
         <p className="text-sm text-muted-foreground">
           Нажмите — выходной. Долгое нажатие — особые часы.
         </p>
-        <div className="grid grid-cols-7 gap-1">
-          {calendarDays.map((dateStr) => {
-            const exc = exceptionMap.get(dateStr)
-            const isDayOff = exc?.type === 'DAY_OFF'
-            const isCustom = exc?.type === 'CUSTOM_HOURS'
-            return (
-              <button
-                key={dateStr}
-                onClick={() => toggleDayOff(dateStr)}
-                onContextMenu={(e) => { e.preventDefault(); openCustomHours(dateStr) }}
-                className={cn(
-                  'flex flex-col items-center rounded-xl p-1.5 text-xs transition-colors border',
-                  isDayOff && 'bg-destructive/10 border-destructive/30 line-through text-muted-foreground',
-                  isCustom && 'bg-amber-500/10 border-amber-500/30 text-amber-700',
-                  !exc && 'border-transparent hover:bg-muted/50',
-                )}
-                title={isDayOff ? 'Выходной' : isCustom ? `Особые часы: ${exc.startTime}–${exc.endTime}` : 'Рабочий день'}
-              >
-                <span className="font-medium">{formatDate(dateStr)}</span>
-                <span className="text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
-              </button>
-            )
-          })}
+        <div className="overflow-x-auto -mx-1 px-1 sm:overflow-visible sm:mx-0 sm:px-0">
+          <div className="grid grid-cols-7 gap-1 min-w-[280px]">
+            {calendarDays.map((dateStr) => {
+              const exc = exceptionMap.get(dateStr)
+              const isDayOff = exc?.type === 'DAY_OFF'
+              const isCustom = exc?.type === 'CUSTOM_HOURS'
+              return (
+                <button
+                  key={dateStr}
+                  onClick={() => toggleDayOff(dateStr)}
+                  onContextMenu={(e) => { e.preventDefault(); openCustomHours(dateStr) }}
+                  className={cn(
+                    'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-[11px] sm:text-xs transition-colors border',
+                    isDayOff && 'bg-destructive/10 border-destructive/30 line-through text-muted-foreground',
+                    isCustom && 'bg-amber-500/10 border-amber-500/30 text-amber-700',
+                    !exc && 'border-transparent hover:bg-muted/50',
+                  )}
+                  title={isDayOff ? 'Выходной' : isCustom ? `Особые часы: ${exc.startTime}–${exc.endTime}` : 'Рабочий день'}
+                >
+                  <span className="font-medium">{formatDate(dateStr)}</span>
+                  <span className="hidden sm:inline text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {/* Custom hours inline form */}
@@ -447,19 +449,19 @@ export default function MasterSchedulePage() {
                 <X size={16} />
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
                 type="time"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="rounded-lg border border-input bg-background px-2 h-10 text-sm flex-1"
+                className="rounded-lg border border-input bg-background px-2 h-10 text-base flex-1"
               />
-              <span className="text-muted-foreground">—</span>
+              <span className="text-muted-foreground hidden sm:inline">—</span>
               <input
                 type="time"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="rounded-lg border border-input bg-background px-2 h-10 text-sm flex-1"
+                className="rounded-lg border border-input bg-background px-2 h-10 text-base flex-1"
               />
             </div>
             <Button
@@ -497,7 +499,7 @@ export default function MasterSchedulePage() {
           </div>
         ) : (
           <div className="rounded-2xl border p-4 space-y-3 bg-card">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <div className="flex-1 space-y-1">
                 <label className="text-xs text-muted-foreground">С</label>
                 <input
@@ -505,7 +507,7 @@ export default function MasterSchedulePage() {
                   value={vacStart}
                   min={todayStr()}
                   onChange={(e) => setVacStart(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
                 />
               </div>
               <div className="flex-1 space-y-1">
@@ -515,7 +517,7 @@ export default function MasterSchedulePage() {
                   value={vacEnd}
                   min={vacStart || todayStr()}
                   onChange={(e) => setVacEnd(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
                 />
               </div>
             </div>

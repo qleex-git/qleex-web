@@ -92,6 +92,7 @@ export default function AdminPortfolioPage() {
           {photos.map((photo) => (
             <div key={photo.id} className="rounded-2xl border overflow-hidden bg-card">
               <div className="aspect-square overflow-hidden bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.thumbnailUrl || photo.url}
                   alt={`Фото мастера ${photo.masterDisplayName}`}

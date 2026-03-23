@@ -9,7 +9,9 @@ import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Download, Shield, Clock } from 'lucide-react'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { CopyIdButton } from '@/components/admin/CopyIdButton'
+import { Download, Shield, Clock, Globe } from 'lucide-react'
 
 const ACTIONS = [
   'CHANGE_USER_ROLE', 'CHANGE_USER_STATUS', 'CHANGE_PLATFORM_FEE',
@@ -18,11 +20,15 @@ const ACTIONS = [
 ]
 const ENTITY_TYPES = ['USER', 'BOOKING', 'PAYMENT', 'TICKET', 'MASTER', 'REVIEW']
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AuditEvent = any
+
 export default function AdminAuditPage() {
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(50)
   const [action, setAction] = useState('')
   const [actorId, setActorId] = useState('')
+  const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null)
   const [entityType, setEntityType] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -64,28 +70,28 @@ export default function AdminAuditPage() {
   if (isError && !events) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const filterContent = (
-    <>
+    <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-3">
       <select value={action} onChange={(e) => { setAction(e.target.value); setPage(0) }}
-        className="rounded-lg border bg-background px-3 py-1.5 text-sm">
+        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-sm">
         <option value="">Все действия</option>
         {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
       </select>
       <select value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(0) }}
-        className="rounded-lg border bg-background px-3 py-1.5 text-sm">
+        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-sm">
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
       <input type="text" placeholder="Actor ID" value={actorId}
         onChange={(e) => { setActorId(e.target.value); setPage(0) }}
-        className="rounded-lg border bg-background px-3 py-1.5 text-sm w-36" />
+        className="w-full md:w-36 rounded-lg border bg-background px-3 py-1.5 text-sm" />
       <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
-        className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
+        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-base" />
       <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
-        className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
+        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-base" />
       {activeFilterCount > 0 && (
         <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground px-2 py-1.5">Сбросить</button>
       )}
-    </>
+    </div>
   )
 
   const pagination = (events && events.length > 0) ? (
@@ -138,6 +144,7 @@ export default function AdminAuditPage() {
               { icon: Clock, label: new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
               ...(e.reason ? [{ label: e.reason.slice(0, 40) }] : []),
             ]}
+            onClick={() => setSelectedEvent(e)}
           />
         )}
         renderTable={() => (
@@ -170,6 +177,67 @@ export default function AdminAuditPage() {
           </div>
         )}
       />
+
+      {/* Audit event detail sheet */}
+      <ResponsiveSheet
+        open={!!selectedEvent}
+        onOpenChange={(open) => { if (!open) setSelectedEvent(null) }}
+        title={selectedEvent?.action ?? 'Событие'}
+        context="audit-detail"
+      >
+        {selectedEvent && (
+          <div className="space-y-4 px-1">
+            {selectedEvent.entityType && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Объект</p>
+                <p className="text-sm font-medium">{selectedEvent.entityType}</p>
+                {selectedEvent.entityId && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <code className="text-xs font-mono text-muted-foreground break-all">{selectedEvent.entityId}</code>
+                    <CopyIdButton id={selectedEvent.entityId} />
+                  </div>
+                )}
+              </div>
+            )}
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Кто выполнил</p>
+              {selectedEvent.actorId ? (
+                <div className="flex items-center gap-2">
+                  <code className="text-xs font-mono text-muted-foreground break-all">{selectedEvent.actorId}</code>
+                  <CopyIdButton id={selectedEvent.actorId} />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">System</p>
+              )}
+              {selectedEvent.ipAddress && (
+                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                  <Globe className="h-3 w-3" /> {selectedEvent.ipAddress}
+                </p>
+              )}
+            </div>
+            {selectedEvent.reason && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Причина</p>
+                <p className="text-sm whitespace-pre-wrap">{selectedEvent.reason}</p>
+              </div>
+            )}
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Время</p>
+              <p className="text-sm">
+                {new Date(selectedEvent.createdAt).toLocaleString('ru-RU', {
+                  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
+                })}
+              </p>
+              {selectedEvent.requestId && (
+                <div className="flex items-center gap-2 mt-1">
+                  <code className="text-[10px] font-mono text-muted-foreground break-all">{selectedEvent.requestId}</code>
+                  <CopyIdButton id={selectedEvent.requestId} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </ResponsiveSheet>
     </div>
   )
 }

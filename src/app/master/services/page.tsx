@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -179,6 +179,7 @@ export default function MasterServicesPage() {
                 maxLength={500}
                 className="rounded-xl resize-none"
               />
+              {/* eslint-disable-next-line react-hooks/incompatible-library */}
               <p className="text-xs text-muted-foreground text-right">{(watch('description') ?? '').length}/500</p>
             </Field>
             <div className="grid grid-cols-2 gap-3">

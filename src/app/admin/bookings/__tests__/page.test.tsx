@@ -3,8 +3,9 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+const mockReplace = vi.fn()
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
   usePathname: () => '/admin/bookings',
   useSearchParams: () => new URLSearchParams(),
 }))
@@ -80,8 +81,11 @@ describe('AdminBookingsPage', () => {
     // Find filter button (not status badge)
     const btn = screen.getAllByText('Подтверждена').find((el) => el.tagName === 'BUTTON')!
     fireEvent.click(btn)
-    expect(screen.queryByText('Анна Иванова')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Мария').length).toBeGreaterThanOrEqual(1)
+    // useFilterParams writes status to URL via router.replace
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.stringContaining('status=CONFIRMED'),
+      expect.anything(),
+    )
   })
 
   it('renders empty state', async () => {

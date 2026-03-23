@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { adminApi } from '@/lib/admin-api'
+import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -36,8 +37,13 @@ export default function AdminBookingsPage() {
   const searchParams = useSearchParams()
   const selectedId = searchParams.get('selected')
 
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [query, setQuery] = useState('')
+  const { filters, setFilter, activeCount } = useFilterParams({
+    codecs: {
+      status: enumCodec(['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'] as const, 'all'),
+      q: stringCodec(''),
+    },
+    debounceKeys: ['q'],
+  })
 
   const { data: bookings, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'bookings', 0],
@@ -45,9 +51,9 @@ export default function AdminBookingsPage() {
   })
 
   const filtered = (bookings ?? []).filter((b) => {
-    if (statusFilter !== 'all' && b.status !== statusFilter) return false
-    if (query.trim()) {
-      const q = query.toLowerCase()
+    if (filters.status !== 'all' && b.status !== filters.status) return false
+    if (filters.q.trim()) {
+      const q = filters.q.toLowerCase()
       return b.masterName.toLowerCase().includes(q) || b.serviceTitle.toLowerCase().includes(q)
     }
     return true
@@ -64,21 +70,21 @@ export default function AdminBookingsPage() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  const activeFilterCount = (statusFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0)
+  // activeCount comes from useFilterParams
 
   if (isError && !bookings) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const filterBar = (
-    <FilterDrawer activeCount={activeFilterCount}>
+    <FilterDrawer activeCount={activeCount}>
       <div className="relative flex-1 min-w-48">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)}
+        <Input value={filters.q} onChange={(e) => setFilter('q', e.target.value)}
           placeholder="Поиск по мастеру, услуге..." className="pl-8 rounded-xl h-9" />
       </div>
       <div className="flex flex-wrap gap-1">
         {STATUSES.map((s) => (
-          <Button key={s} variant={statusFilter === s ? 'default' : 'outline'} size="sm"
-            className="rounded-xl h-9" onClick={() => setStatusFilter(s)}>
+          <Button key={s} variant={filters.status === s ? 'default' : 'outline'} size="sm"
+            className="rounded-xl h-9" onClick={() => setFilter('status', s as typeof filters.status)}>
             {s === 'all' ? 'Все' : STATUS_LABELS[s]}
           </Button>
         ))}
@@ -153,34 +159,52 @@ export default function AdminBookingsPage() {
 
   const detail = selectedBooking ? (
     <div className="p-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-lg">{selectedBooking.masterName}</h2>
-        <Badge variant={STATUS_BADGE_VARIANT[selectedBooking.status] ?? 'outline'}>
+      {/* Header: name + prominent status */}
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold text-lg truncate">{selectedBooking.masterName}</h2>
+        <Badge variant={STATUS_BADGE_VARIANT[selectedBooking.status] ?? 'outline'} className="shrink-0 text-xs">
           {STATUS_LABELS[selectedBooking.status]}
         </Badge>
       </div>
-      <div className="space-y-2 text-sm">
+
+      {/* Service + datetime */}
+      <div className="space-y-2 text-sm border-b pb-3">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <User className="h-4 w-4" /> {selectedBooking.serviceTitle}
+          <User className="h-4 w-4 shrink-0" /> {selectedBooking.serviceTitle}
         </div>
         <div className="flex items-center gap-2 text-muted-foreground">
-          <Calendar className="h-4 w-4" />
+          <Calendar className="h-4 w-4 shrink-0" />
           {new Date(selectedBooking.startsAt).toLocaleString('ru-RU', {
             weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
           })}
+          {' — '}
+          {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
         </div>
         <div className="flex items-center gap-2 text-muted-foreground">
-          <Clock className="h-4 w-4" /> {dur(selectedBooking)} мин
+          <Clock className="h-4 w-4 shrink-0" /> {dur(selectedBooking)} мин
         </div>
-        {selectedBooking.paymentStatus && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <CreditCard className="h-4 w-4" /> Оплата: {selectedBooking.paymentStatus}
-          </div>
-        )}
       </div>
-      <div className="text-xs text-muted-foreground pt-2 border-t">
-        <p>ID: {selectedBooking.id}</p>
-        <p>Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU')}</p>
+
+      {/* Payment */}
+      {(selectedBooking.paymentStatus || selectedBooking.paymentMode) && (
+        <div className="space-y-1 text-sm border-b pb-3">
+          {selectedBooking.paymentStatus && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <CreditCard className="h-4 w-4 shrink-0" /> Оплата: {selectedBooking.paymentStatus}
+            </div>
+          )}
+          {selectedBooking.paymentMode && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <CreditCard className="h-4 w-4 shrink-0" /> Режим: {selectedBooking.paymentMode}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Meta */}
+      <div className="text-xs text-muted-foreground">
+        <p className="font-mono select-all">ID: {selectedBooking.id}</p>
+        <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU')}</p>
       </div>
     </div>
   ) : null

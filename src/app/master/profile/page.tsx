@@ -195,6 +195,7 @@ export default function MasterProfilePage() {
             <h3 className="text-sm font-semibold mb-1">QR-код</h3>
             <p className="text-xs text-muted-foreground mb-3">Распечатайте для визитки или разместите в салоне</p>
             <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
                 alt="QR-код профиля"

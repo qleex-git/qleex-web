@@ -29,7 +29,6 @@ export default function CardsPage() {
   }
 
   const handleRemove = (id: string) => {
-    const card = cards.find(c => c.id === id)
     removeCard.mutate(id, {
       onSuccess: () => {
         toast('Карта удалена', {

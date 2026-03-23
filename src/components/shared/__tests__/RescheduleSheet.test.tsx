@@ -16,6 +16,7 @@ vi.mock('@/hooks/useBookings', () => ({
 }))
 
 vi.mock('@/hooks/useMasters', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   useMasterSlots: (_masterId: string, date: string, _serviceId?: string) => {
     if (!date) return { data: undefined, isLoading: false }
     return {
