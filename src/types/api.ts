@@ -326,6 +326,46 @@ export interface ChatMessagesResponse {
   threadInfo: ChatThreadInfo
 }
 
+// ─── Master Analytics ────────────────────────────────────────────────────────
+
+export interface MasterAnalyticsDashboard {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string }
+  totalBookings: number
+  completedBookings: number
+  completionRate: number | null
+  deltaBookings: number | null
+  deltaCompletionRate: number | null
+  gmvKopecks: number
+  deltaGmvPercent: number | null
+  uniqueClients: number
+  avgRating: number | null
+  reviewCount: number
+  deltaAvgRating: number | null
+  bookingTimeline: Array<{ date: string; value: number }>
+  revenueTimeline: Array<{ date: string; value: number }>
+  lifetimeRepeatClientRate: number | null
+}
+
+export interface MasterServiceBreakdown {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string }
+  services: Array<{
+    serviceId: string
+    name: string
+    bookings: number
+    completed: number
+    cancelled: number
+    revenueKopecks: number
+    avgRating: number | null
+    completionRate: number | null
+  }>
+}
+
+export interface MasterPeakTimes {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string }
+  peakHours: Array<{ hour: number; count: number }>
+  peakDays: Array<{ day: string; count: number }>
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

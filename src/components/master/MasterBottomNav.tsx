@@ -11,6 +11,7 @@ import {
   Star,
   Crown,
   Building2,
+  TrendingUp,
 } from 'lucide-react'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useHostContext } from '@/hooks/useHostContext'
@@ -30,6 +31,7 @@ const MORE_SHORT = [
   { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
+  { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
   { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
   { shortPath: '/salon', icon: Building2, label: 'Салон' },
 ]

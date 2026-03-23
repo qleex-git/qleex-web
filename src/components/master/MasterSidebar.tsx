@@ -16,6 +16,7 @@ import {
   Building2,
   Search,
   Star,
+  TrendingUp,
   Users,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
@@ -39,6 +40,7 @@ const MASTER_SHORT_PATHS: NavItem[] = [
   { href: '/schedule', icon: Clock, label: 'Расписание' },
   { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { href: '/reviews', icon: Star, label: 'Отзывы' },
+  { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
   { href: '/subscription', icon: Crown, label: 'Подписка' },
   { href: '/salon', icon: Building2, label: 'Салон' },
 ]

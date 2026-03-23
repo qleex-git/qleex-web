@@ -63,6 +63,9 @@ import type {
   VisitPhoto,
   ServiceVariant,
   AnyMasterSlot,
+  MasterAnalyticsDashboard,
+  MasterServiceBreakdown,
+  MasterPeakTimes,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -313,6 +316,16 @@ export const mastersApi = {
 
   updatePortfolioPhoto: (photoId: string, serviceId?: string) =>
     api.put<ApiResponse<PortfolioPhoto>>(`/app/masters/me/portfolio/${photoId}`, { serviceId }),
+
+  // Analytics
+  getAnalyticsDashboard: (from: string, to: string) =>
+    api.get<ApiResponse<MasterAnalyticsDashboard>>('/app/masters/me/analytics/dashboard', { params: { from, to } }).then(r => r.data.data),
+
+  getAnalyticsServices: (from: string, to: string) =>
+    api.get<ApiResponse<MasterServiceBreakdown>>('/app/masters/me/analytics/services', { params: { from, to } }).then(r => r.data.data),
+
+  getAnalyticsPeakTimes: (from: string, to: string) =>
+    api.get<ApiResponse<MasterPeakTimes>>('/app/masters/me/analytics/peak-times', { params: { from, to } }).then(r => r.data.data),
 }
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
