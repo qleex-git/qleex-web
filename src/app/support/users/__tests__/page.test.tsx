@@ -41,14 +41,15 @@ describe('SupportUsersPage', () => {
     expect(screen.getByText('Найти')).toBeInTheDocument()
   })
 
-  it('renders search results in table', async () => {
+  it('renders search results', async () => {
     mockSearchUsers.mockResolvedValue({ data: { success: true, data: [user] } } as never)
     render(<SupportUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('+79001234567')).toBeInTheDocument()
-      expect(screen.getByText('CLIENT')).toBeInTheDocument()
-      expect(screen.getByText('ACTIVE')).toBeInTheDocument()
-      expect(screen.getByText('12345')).toBeInTheDocument()
+      // DataSurface renders both mobile cards and desktop table
+      expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('CLIENT').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('12345').length).toBeGreaterThanOrEqual(1)
     })
   })
 

@@ -5,7 +5,9 @@ import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Search } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
 
@@ -16,6 +18,9 @@ const ROLE_COLORS: Record<string, string> = {
 const STATUS_COLORS: Record<string, string> = {
   ACTIVE: 'bg-green-100 text-green-700', SUSPENDED: 'bg-orange-100 text-orange-700',
   BANNED: 'bg-red-100 text-red-700',
+}
+const ROLE_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  CLIENT: 'outline', MASTER: 'secondary', ADMIN: 'destructive', SUPPORT: 'default',
 }
 
 export default function SupportUsersPage() {
@@ -32,80 +37,96 @@ export default function SupportUsersPage() {
       u.identifiers[0]?.value ?? '—'
   }
 
+  const searchBar = (
+    <div className="flex gap-2">
+      <div className="relative flex-1">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && setSearch(input)}
+          placeholder="Поиск по телефону или email..."
+          className="pl-8 rounded-xl h-10"
+        />
+      </div>
+      <Button className="rounded-xl h-10" onClick={() => setSearch(input)}>Найти</Button>
+      {search && (
+        <Button variant="outline" className="rounded-xl h-10" onClick={() => { setInput(''); setSearch('') }}>
+          Сбросить
+        </Button>
+      )}
+    </div>
+  )
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Пользователи</h1>
+      <PageHeader title="Пользователи" />
 
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0 flex gap-2">
-        <div className="relative flex-1">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && setSearch(input)}
-            placeholder="Поиск по телефону или email..."
-            className="pl-8 rounded-xl h-10"
-          />
-        </div>
-        <Button className="rounded-xl h-10" onClick={() => setSearch(input)}>
-          Найти
-        </Button>
-        {search && (
-          <Button variant="outline" className="rounded-xl h-10" onClick={() => { setInput(''); setSearch('') }}>
-            Сбросить
-          </Button>
-        )}
-      </div>
-
-      <div className="rounded-2xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50">
-            <tr>
-              {['Идентификатор', 'Роль', 'Статус', 'Telegram', 'Дата'].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {isLoading && Array.from({ length: 5 }).map((_, i) => (
-              <tr key={i}>{Array.from({ length: 5 }).map((_, j) => (
-                <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
-              ))}</tr>
-            ))}
-            {users?.map((u) => (
-              <tr key={u.id} className="hover:bg-muted/30 transition-colors">
-                <td className="px-4 py-3">
-                  <div>
-                    <p className="font-medium">{primaryIdentifier(u)}</p>
-                    <p className="text-xs text-muted-foreground font-mono">{u.id.slice(0, 8)}…</p>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role]}`}>
-                    {u.role}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status]}`}>
-                    {u.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {u.telegramClientChatId ?? '—'}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {new Date(u.createdAt).toLocaleDateString('ru-RU')}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!isLoading && users?.length === 0 && (
+      <DataSurface
+        items={users ?? []}
+        isLoading={isLoading}
+        isEmpty={users?.length === 0}
+        emptyState={
           <div className="py-12 text-center text-muted-foreground">
             {search ? 'Пользователи не найдены' : 'Введите запрос для поиска'}
           </div>
+        }
+        toolbar={searchBar}
+        density="compact"
+        ariaLabel="Пользователи"
+        renderCard={(u) => (
+          <MobileDataCard
+            key={u.id}
+            title={primaryIdentifier(u)}
+            subtitle={u.id.slice(0, 8) + '…'}
+            status={{ label: u.role, variant: ROLE_BADGE_VARIANT[u.role] ?? 'outline' }}
+            metadata={[
+              { label: u.status },
+              { label: String(u.telegramClientChatId ?? '—') },
+              { label: new Date(u.createdAt).toLocaleDateString('ru-RU') },
+            ]}
+          />
         )}
-      </div>
+        renderTable={() => (
+          <div className="rounded-2xl border overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  {['Идентификатор', 'Роль', 'Статус', 'Telegram', 'Дата'].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {users?.map((u) => (
+                  <tr key={u.id} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-3 py-2">
+                      <div>
+                        <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{u.id.slice(0, 8)}…</p>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role]}`}>
+                        {u.role}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status]}`}>
+                        {u.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">{u.telegramClientChatId ?? '—'}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                      {new Date(u.createdAt).toLocaleDateString('ru-RU')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      />
     </div>
   )
 }

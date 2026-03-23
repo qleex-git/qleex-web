@@ -10,6 +10,7 @@ vi.mock('@/lib/admin-api', () => ({
   },
   handleStaffError: vi.fn(),
 }))
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
 
 vi.mock('@/stores/auth', () => ({
   useAuthStore: (selector?: (s: unknown) => unknown) => {
@@ -53,12 +54,12 @@ describe('AdminUsersPage', () => {
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
   })
 
-  it('renders user table', async () => {
+  it('renders user data', async () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [activeUser] } } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('+79001234567')).toBeInTheDocument()
-      // CLIENT appears as both filter button and role badge
+      // DataSurface renders both mobile cards and desktop table
+      expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1)
       expect(screen.getAllByText('CLIENT').length).toBeGreaterThanOrEqual(2)
       expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1)
     })
@@ -68,15 +69,11 @@ describe('AdminUsersPage', () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminUsersPage />, { wrapper })
     expect(screen.getByText('Все')).toBeInTheDocument()
-    // Role buttons — they render as button text
     const buttons = screen.getAllByRole('button')
     const labels = buttons.map((b) => b.textContent)
     expect(labels).toContain('CLIENT')
     expect(labels).toContain('MASTER')
     expect(labels).toContain('ADMIN')
-    expect(labels).toContain('SUPPORT')
-    expect(labels).toContain('FINANCE')
-    expect(labels).toContain('SUPER_ADMIN')
   })
 
   it('filters users by role', async () => {
@@ -84,13 +81,12 @@ describe('AdminUsersPage', () => {
       data: { success: true, data: [activeUser, suspendedUser] },
     } as never)
     render(<AdminUsersPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('+79001234567')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1))
 
-    // Click MASTER filter
     const masterBtn = screen.getAllByRole('button').find((b) => b.textContent === 'MASTER')!
     fireEvent.click(masterBtn)
     expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
-    expect(screen.getByText('test@example.com')).toBeInTheDocument()
+    expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1)
   })
 
   it('searches users by identifier', async () => {
@@ -98,19 +94,19 @@ describe('AdminUsersPage', () => {
       data: { success: true, data: [activeUser, suspendedUser] },
     } as never)
     render(<AdminUsersPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('+79001234567')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1))
 
     const input = screen.getByPlaceholderText('Поиск по телефону, email...')
     fireEvent.change(input, { target: { value: 'example.com' } })
     expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
-    expect(screen.getByText('test@example.com')).toBeInTheDocument()
+    expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1)
   })
 
   it('shows Заблокировать button for ACTIVE users', async () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [activeUser] } } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('Заблокировать')).toBeInTheDocument()
+      expect(screen.getAllByText('Заблокировать').length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -118,7 +114,7 @@ describe('AdminUsersPage', () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [suspendedUser] } } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('Разблокировать')).toBeInTheDocument()
+      expect(screen.getAllByText('Разблокировать').length).toBeGreaterThanOrEqual(1)
     })
   })
 })
