@@ -33,11 +33,10 @@ describe('DataSurface', () => {
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
 
-  it('renders empty state', () => {
+  it('renders empty state when items array is empty and not loading', () => {
     render(
       <DataSurface
         items={[]}
-        isEmpty
         emptyState={<div>No data found</div>}
         renderCard={() => <div />}
         renderTable={() => <div />}

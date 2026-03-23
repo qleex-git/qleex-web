@@ -28,7 +28,7 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <Tag
-      id={id}
+      id={id ?? (Tag === 'main' ? 'main-content' : undefined)}
       className={cn('mx-auto w-full px-4 py-4 md:px-6 md:py-6', variants[variant], className)}
     >
       {children}

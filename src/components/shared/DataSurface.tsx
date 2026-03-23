@@ -2,11 +2,11 @@
 
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Loader2 } from 'lucide-react'
 
 interface DataSurfaceProps<T> {
   items: T[]
   isLoading?: boolean
-  isEmpty?: boolean
   emptyState?: React.ReactNode
   errorState?: React.ReactNode
   toolbar?: React.ReactNode
@@ -18,10 +18,16 @@ interface DataSurfaceProps<T> {
   className?: string
 }
 
+/**
+ * Canonical data-list surface for admin/support queues.
+ *
+ * State priority: Error > Loading (empty) > Stale refetch > Empty > Content
+ * Owns: loading/empty/error, dual render (cards/table), toolbar sticky, pagination, density.
+ * Does NOT own: filter state, item selection, navigation, row data shape.
+ */
 export function DataSurface<T>({
   items,
   isLoading = false,
-  isEmpty = false,
   emptyState,
   errorState,
   toolbar,
@@ -33,7 +39,10 @@ export function DataSurface<T>({
   className,
 }: DataSurfaceProps<T>) {
   const isCompact = density === 'compact'
+  const isEmpty = items.length === 0
+  const isStaleRefetch = isLoading && !isEmpty
 
+  // State priority: Error > Loading (empty) > Stale refetch > Empty > Content
   if (errorState) {
     return (
       <div role="region" aria-label={ariaLabel} className={className}>
@@ -50,17 +59,15 @@ export function DataSurface<T>({
       aria-busy={isLoading}
       className={cn(isCompact ? 'space-y-3' : 'space-y-4', className)}
     >
-      {/* Toolbar: filters, search, sort */}
       {toolbar && (
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm pb-3">
           {toolbar}
         </div>
       )}
 
-      {/* Loading */}
-      {isLoading && (
+      {/* Loading (empty list) → skeletons */}
+      {isLoading && isEmpty && (
         <>
-          {/* Mobile: skeleton cards */}
           <div className="space-y-3 md:hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="rounded-2xl border bg-card p-4 space-y-3">
@@ -70,7 +77,6 @@ export function DataSurface<T>({
               </div>
             ))}
           </div>
-          {/* Desktop: skeleton rows */}
           <div className="hidden md:block">
             <div className="rounded-2xl border overflow-hidden">
               <div className="divide-y">
@@ -88,26 +94,30 @@ export function DataSurface<T>({
         </>
       )}
 
-      {/* Empty */}
+      {/* Empty (not loading) */}
       {!isLoading && isEmpty && emptyState && (
         <div role="status">{emptyState}</div>
       )}
 
-      {/* Content */}
-      {!isLoading && !isEmpty && items.length > 0 && (
-        <>
-          {/* Mobile: cards */}
-          <div className="space-y-3 md:hidden">
-            {items.map((item, i) => renderCard(item, i))}
+      {/* Content (with optional stale refetch overlay) */}
+      {!isEmpty && (
+        <div className="relative">
+          {isStaleRefetch && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 rounded-2xl">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          )}
+          <div className={cn(isStaleRefetch && 'opacity-50 pointer-events-none')}>
+            <div className="space-y-3 md:hidden">
+              {items.map((item, i) => renderCard(item, i))}
+            </div>
+            <div className="hidden md:block">
+              {renderTable()}
+            </div>
           </div>
-          {/* Desktop: table */}
-          <div className="hidden md:block">
-            {renderTable()}
-          </div>
-        </>
+        </div>
       )}
 
-      {/* Pagination */}
       {!isLoading && pagination && (
         <div className="flex justify-center pt-2">
           {pagination}

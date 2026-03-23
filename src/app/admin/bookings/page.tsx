@@ -91,7 +91,6 @@ export default function AdminBookingsPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        isEmpty={filtered.length === 0}
         emptyState={<div className="py-12 text-center text-muted-foreground">Записи не найдены</div>}
         toolbar={filterBar}
         density="compact"

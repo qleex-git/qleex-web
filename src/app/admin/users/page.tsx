@@ -12,6 +12,7 @@ import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Search, ExternalLink, ShieldBan, ShieldCheck } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
@@ -42,6 +43,7 @@ const ROLE_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'
 }
 
 export default function AdminUsersPage() {
+  const router = useRouter()
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('all')
   const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
@@ -123,7 +125,6 @@ export default function AdminUsersPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        isEmpty={filtered.length === 0}
         emptyState={<div className="py-12 text-center text-muted-foreground">Пользователи не найдены</div>}
         toolbar={filterBar}
         density="compact"
@@ -144,7 +145,7 @@ export default function AdminUsersPage() {
             actions={[
               {
                 label: 'Открыть',
-                onClick: () => { window.location.href = `/admin/users/${u.id}` },
+                onClick: () => { router.push(`/admin/users/${u.id}`) },
                 icon: ExternalLink,
               },
               ...(canChangeUserStatus(actorRole) && u.status === 'ACTIVE'

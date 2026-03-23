@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
 interface BreadcrumbItem {
@@ -29,21 +29,23 @@ export function PageHeader({
   return (
     <div className={cn('mb-4 space-y-1 md:mb-6', className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
-          {breadcrumbs.map((crumb, i) => (
-            <span key={i} className="flex items-center gap-1.5">
-              {i > 0 && <span aria-hidden>/</span>}
-              {crumb.href && i < breadcrumbs.length - 1 ? (
-                <Link href={crumb.href} className="hover:text-foreground transition-colors">
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span aria-current={i === breadcrumbs.length - 1 ? 'page' : undefined}>
-                  {crumb.label}
-                </span>
-              )}
-            </span>
-          ))}
+        <nav aria-label="Breadcrumb" className="hidden md:block mb-2">
+          <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {breadcrumbs.map((crumb, i) => (
+              <li key={crumb.href ?? crumb.label} className="flex items-center gap-1.5">
+                {i > 0 && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />}
+                {crumb.href && i < breadcrumbs.length - 1 ? (
+                  <Link href={crumb.href} className="hover:text-foreground transition-colors">
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span aria-current={i === breadcrumbs.length - 1 ? 'page' : undefined}>
+                    {crumb.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
         </nav>
       )}
 

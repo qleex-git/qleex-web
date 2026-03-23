@@ -8,20 +8,31 @@ import { SlidersHorizontal } from 'lucide-react'
 
 interface FilterDrawerProps {
   activeCount?: number
+  mode?: 'instant' | 'draft'
   onApply?: () => void
   onReset?: () => void
   children: React.ReactNode
   className?: string
 }
 
+/**
+ * Desktop: render children inline. Mobile: trigger button → sheet.
+ *
+ * mode="instant" (default): Apply/Reset hidden. Filters take effect immediately.
+ * mode="draft": Apply/Reset shown. Filters committed only on Apply.
+ *
+ * Does NOT own filter state or URL sync — page responsibility.
+ */
 export function FilterDrawer({
   activeCount = 0,
+  mode = 'instant',
   onApply,
   onReset,
   children,
   className,
 }: FilterDrawerProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const isDraft = mode === 'draft'
 
   const handleApply = useCallback(() => {
     onApply?.()
@@ -35,9 +46,15 @@ export function FilterDrawer({
 
   return (
     <>
-      {/* Desktop: render children inline */}
+      {/* Desktop: inline */}
       <div className={cn('hidden md:flex items-center gap-3 flex-wrap', className)}>
         {children}
+        {isDraft && (
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleReset}>Сбросить</Button>
+            <Button size="sm" onClick={handleApply}>Применить</Button>
+          </div>
+        )}
       </div>
 
       {/* Mobile: trigger + sheet */}
@@ -66,14 +83,16 @@ export function FilterDrawer({
           <div className="space-y-4 px-1">
             {children}
 
-            <div className="flex gap-2 pt-2">
-              <Button variant="outline" className="flex-1" onClick={handleReset}>
-                Сбросить
-              </Button>
-              <Button className="flex-1" onClick={handleApply}>
-                Применить
-              </Button>
-            </div>
+            {isDraft && (
+              <div className="flex gap-2 pt-2">
+                <Button variant="outline" className="flex-1" onClick={handleReset}>
+                  Сбросить
+                </Button>
+                <Button className="flex-1" onClick={handleApply}>
+                  Применить
+                </Button>
+              </div>
+            )}
           </div>
         </ResponsiveSheet>
       </div>

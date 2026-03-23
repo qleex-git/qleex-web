@@ -41,39 +41,48 @@ describe('FilterDrawer', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
-  it('opens sheet when trigger is clicked', () => {
+  it('instant mode: no Apply/Reset buttons in sheet', () => {
     render(
-      <FilterDrawer>
-        <div data-testid="filter-content">Content</div>
-      </FilterDrawer>,
-    )
-    fireEvent.click(screen.getByText('Фильтры'))
-    // Sheet opens — apply/reset buttons should appear
-    expect(screen.getByText('Применить')).toBeInTheDocument()
-    expect(screen.getByText('Сбросить')).toBeInTheDocument()
-  })
-
-  it('calls onApply when apply is clicked', () => {
-    const onApply = vi.fn()
-    render(
-      <FilterDrawer onApply={onApply}>
+      <FilterDrawer mode="instant">
         <div>Content</div>
       </FilterDrawer>,
     )
     fireEvent.click(screen.getByText('Фильтры'))
-    fireEvent.click(screen.getByText('Применить'))
+    expect(screen.queryByText('Применить')).not.toBeInTheDocument()
+    expect(screen.queryByText('Сбросить')).not.toBeInTheDocument()
+  })
+
+  it('draft mode: shows Apply/Reset buttons', () => {
+    render(
+      <FilterDrawer mode="draft">
+        <div>Content</div>
+      </FilterDrawer>,
+    )
+    // Draft mode renders Apply/Reset in both desktop inline and mobile sheet regions
+    expect(screen.getAllByText('Применить').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('Сбросить').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('draft mode: calls onApply when apply is clicked', () => {
+    const onApply = vi.fn()
+    render(
+      <FilterDrawer mode="draft" onApply={onApply}>
+        <div>Content</div>
+      </FilterDrawer>,
+    )
+    // Click the first Apply button (desktop inline)
+    fireEvent.click(screen.getAllByText('Применить')[0])
     expect(onApply).toHaveBeenCalledTimes(1)
   })
 
-  it('calls onReset when reset is clicked', () => {
+  it('draft mode: calls onReset when reset is clicked', () => {
     const onReset = vi.fn()
     render(
-      <FilterDrawer onReset={onReset}>
+      <FilterDrawer mode="draft" onReset={onReset}>
         <div>Content</div>
       </FilterDrawer>,
     )
-    fireEvent.click(screen.getByText('Фильтры'))
-    fireEvent.click(screen.getByText('Сбросить'))
+    fireEvent.click(screen.getAllByText('Сбросить')[0])
     expect(onReset).toHaveBeenCalledTimes(1)
   })
 })

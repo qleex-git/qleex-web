@@ -65,7 +65,6 @@ export default function SupportUsersPage() {
       <DataSurface
         items={users ?? []}
         isLoading={isLoading}
-        isEmpty={users?.length === 0}
         emptyState={
           <div className="py-12 text-center text-muted-foreground">
             {search ? 'Пользователи не найдены' : 'Введите запрос для поиска'}
@@ -116,7 +115,7 @@ export default function SupportUsersPage() {
                         {u.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{u.telegramClientChatId ?? '—'}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">{String(u.telegramClientChatId ?? '—')}</td>
                     <td className="px-3 py-2 text-muted-foreground text-sm">
                       {new Date(u.createdAt).toLocaleDateString('ru-RU')}
                     </td>

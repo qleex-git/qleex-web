@@ -1,12 +1,13 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Badge, type badgeVariants } from '@/components/ui/badge'
+import { Button, type buttonVariants } from '@/components/ui/button'
 import type { LucideIcon } from 'lucide-react'
+import type { VariantProps } from 'class-variance-authority'
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
-type ButtonVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'ghost'
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>['variant']>
+type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
 
 interface MetadataItem {
   icon?: LucideIcon
@@ -30,6 +31,10 @@ interface MobileDataCardProps {
   className?: string
 }
 
+/**
+ * Card layout for mobile table rows. Render primitive only —
+ * does NOT own domain semantics, navigation, or data fetching.
+ */
 export function MobileDataCard({
   title,
   subtitle,
@@ -53,7 +58,6 @@ export function MobileDataCard({
       tabIndex={isClickable ? 0 : undefined}
       role={isClickable ? 'button' : undefined}
     >
-      {/* Row 1: Title + Status */}
       <div className="flex items-start justify-between gap-2">
         <span className="font-medium text-sm leading-tight truncate">{title}</span>
         {status && (
@@ -63,16 +67,14 @@ export function MobileDataCard({
         )}
       </div>
 
-      {/* Row 2: Subtitle */}
       {subtitle && (
         <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
       )}
 
-      {/* Row 3: Metadata */}
       {metadata && metadata.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {metadata.map((item, i) => (
-            <span key={i} className="flex items-center gap-1">
+          {metadata.map((item) => (
+            <span key={item.label} className="flex items-center gap-1">
               {item.icon && <item.icon className="h-3 w-3 shrink-0" />}
               <span className="truncate">{item.label}</span>
             </span>
@@ -80,18 +82,14 @@ export function MobileDataCard({
         </div>
       )}
 
-      {/* Row 4: Actions */}
       {actions && actions.length > 0 && (
-        <div
-          className="flex items-center gap-2 pt-1"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {actions.map((action, i) => (
+        <div className="flex items-center gap-2 pt-1">
+          {actions.map((action) => (
             <Button
-              key={i}
+              key={action.label}
               variant={action.variant ?? 'outline'}
               size="sm"
-              onClick={action.onClick}
+              onClick={(e) => { e.stopPropagation(); action.onClick() }}
               className="min-h-[var(--tap)]"
             >
               {action.icon && <action.icon className="h-3.5 w-3.5 mr-1" />}
