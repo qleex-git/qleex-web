@@ -28,17 +28,17 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: 'visual.spec.ts',
+      testIgnore: ['visual.spec.ts', 'visual-responsive.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'mobile-safari',
-      testIgnore: 'visual.spec.ts',
+      testIgnore: ['visual.spec.ts', 'visual-responsive.spec.ts'],
       use: { ...devices['iPhone 14'] },
     },
     {
       name: 'visual',
-      testMatch: 'visual.spec.ts',
+      testMatch: ['visual.spec.ts', 'visual-responsive.spec.ts'],
       retries: 0,
       use: {
         ...devices['Desktop Chrome'],
