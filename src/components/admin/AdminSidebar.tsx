@@ -44,6 +44,7 @@ const ADMIN_NAV: NavItem[] = [
 
 const SUPPORT_NAV: NavItem[] = [
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/analytics', icon: BarChart3, label: 'Аналитика', permission: 'VIEW_ANALYTICS' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
   { shortPath: '/users', icon: Users, label: 'Пользователи', permission: 'VIEW_USERS' },
   { shortPath: '/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },

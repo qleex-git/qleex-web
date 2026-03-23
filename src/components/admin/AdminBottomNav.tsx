@@ -37,6 +37,7 @@ const adminAllMore: PermNavItem[] = [
 
 const supportAllPrimary: PermNavItem[] = [
   { href: '/support', icon: LayoutDashboard, label: 'Дашборд' },
+  { href: '/support/analytics', icon: BarChart3, label: 'Аналитика', permission: 'VIEW_ANALYTICS' },
   { href: '/support/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
   { href: '/support/users', icon: Users, label: 'Юзеры', permission: 'VIEW_USERS' },
   { href: '/support/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },

@@ -24,6 +24,7 @@ import type {
   ServiceAnalytics,
   Stats,
   StuckPayment,
+  SupportAnalytics,
   UserAnalytics,
 } from '@/types/admin'
 import { toast } from 'sonner'
@@ -168,4 +169,11 @@ export const supportApi = {
 
   changeTicketStatus: (id: string, status: string) =>
     api.patch<ApiResponse<SupportTicket>>(`/support/tickets/${id}/status`, { status }),
+}
+
+// --- Support Analytics ---
+
+export const supportAnalyticsApi = {
+  getOverview: (from: string, to: string) =>
+    api.get<ApiResponse<SupportAnalytics>>('/admin/analytics/support', { params: { from, to } }).then(r => r.data.data),
 }

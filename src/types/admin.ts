@@ -148,3 +148,46 @@ export interface HealthIndicator {
   threshold: number
   severity: string
 }
+
+// ─── Support Analytics ──────────────────────────────────────────────────────────
+
+export interface AnalyticsResponseMeta {
+  from: string
+  to: string
+  generatedAt: string
+}
+
+export interface SupportAnalytics {
+  meta: AnalyticsResponseMeta
+  totalTickets: number
+  openTickets: number
+  avgFirstReplyMinutes: number | null
+  medianFirstReplyMinutes: number | null
+  p95FirstReplyMinutes: number | null
+  avgResolutionMinutes: number | null
+  medianResolutionMinutes: number | null
+  byStatus: Record<string, number>
+  byType: Record<string, number>
+  byCategory: Record<string, number>
+  bySeverity: Record<string, number>
+  timeline: Array<{ date: string; value: number }>
+  backlog: SupportBacklog
+  agentWorkload: AgentWorkload[]
+  backfilledDataIncluded: boolean
+}
+
+export interface SupportBacklog {
+  under24h: number
+  under48h: number
+  under7d: number
+  over7d: number
+  unassigned: number
+}
+
+export interface AgentWorkload {
+  agentId: string
+  agentName: string
+  assignedOpen: number
+  resolvedInPeriod: number
+  avgResolutionMinutes: number | null
+}
