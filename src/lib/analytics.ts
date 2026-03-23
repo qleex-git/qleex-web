@@ -10,6 +10,7 @@ interface TrackEvent {
   deviceType: string
   platform: string
   timestamp: number
+  event_version: number
 }
 
 const FLUSH_INTERVAL = 5000
@@ -99,6 +100,7 @@ export function track(eventName: string, properties?: Record<string, unknown>) {
     deviceType: getDeviceType(),
     platform: getPlatform(),
     timestamp: Date.now(),
+    event_version: 1,
   }
 
   queue.push(event)

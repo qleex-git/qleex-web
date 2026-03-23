@@ -118,6 +118,12 @@ describe('analytics', () => {
     expect(events[0].timestamp).toBeGreaterThan(0)
   })
 
+  it('track() includes event_version', () => {
+    for (let i = 0; i < 10; i++) track('test_' + i)
+    const events = (mockPost.mock.calls[0][1] as { events: Array<{ event_version: number }> }).events
+    expect(events[0].event_version).toBe(1)
+  })
+
   it('track() injects host_context into properties', () => {
     for (let i = 0; i < 10; i++) track('event_' + i, { page: '/' })
     const events = (mockPost.mock.calls[0][1] as { events: Array<{ properties: Record<string, unknown> }> }).events
