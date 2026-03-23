@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { HostContextProvider } from '@/hooks/useHostContext'
 
-let mockPathname = '/master/dashboard'
+let mockPathname = '/master/bookings'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
@@ -28,27 +28,28 @@ function renderWithCtx(ctx = 'dev') {
 }
 
 beforeEach(() => {
-  mockPathname = '/master/dashboard'
+  mockPathname = '/master/bookings'
 })
 
 describe('MasterBottomNav', () => {
   it('renders 4 primary tabs and "Ещё" button', () => {
     renderWithCtx()
-    expect(screen.getByText('Дашборд')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Расписание')).toBeInTheDocument()
+    expect(screen.getByText('Клиенты')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
-    expect(screen.getByText('Услуги')).toBeInTheDocument()
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
-  it('"Ещё" opens Sheet with 6 secondary items including notifications', async () => {
+  it('"Ещё" opens Sheet with 7 secondary items', async () => {
     const user = userEvent.setup()
     renderWithCtx()
 
     await user.click(screen.getByText('Ещё'))
 
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
-    expect(screen.getByText('Расписание')).toBeInTheDocument()
+    expect(screen.getByText('Дашборд')).toBeInTheDocument()
+    expect(screen.getByText('Услуги')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Отзывы')).toBeInTheDocument()
     expect(screen.getByText('Подписка')).toBeInTheDocument()
@@ -62,8 +63,8 @@ describe('MasterBottomNav', () => {
     const bookingsLink = screen.getByText('Записи').closest('a')
     expect(bookingsLink).toHaveAttribute('aria-current', 'page')
 
-    const dashboardLink = screen.getByText('Дашборд').closest('a')
-    expect(dashboardLink).not.toHaveAttribute('aria-current')
+    const scheduleLink = screen.getByText('Расписание').closest('a')
+    expect(scheduleLink).not.toHaveAttribute('aria-current')
   })
 
   it('clicking a Sheet item closes the Sheet', async () => {
@@ -71,23 +72,23 @@ describe('MasterBottomNav', () => {
     renderWithCtx()
 
     await user.click(screen.getByText('Ещё'))
-    expect(screen.getByText('Расписание')).toBeVisible()
+    expect(screen.getByText('Дашборд')).toBeVisible()
 
-    await user.click(screen.getByText('Расписание'))
+    await user.click(screen.getByText('Дашборд'))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('dev: items have /master/ prefix', () => {
     renderWithCtx('dev')
-    const dashLink = screen.getByText('Дашборд').closest('a')
-    expect(dashLink).toHaveAttribute('href', '/master/dashboard')
+    const bookingsLink = screen.getByText('Записи').closest('a')
+    expect(bookingsLink).toHaveAttribute('href', '/master/bookings')
   })
 
   it('master: items have short paths', () => {
-    mockPathname = '/dashboard'
+    mockPathname = '/bookings'
     renderWithCtx('master')
-    const dashLink = screen.getByText('Дашборд').closest('a')
-    expect(dashLink).toHaveAttribute('href', '/dashboard')
+    const bookingsLink = screen.getByText('Записи').closest('a')
+    expect(bookingsLink).toHaveAttribute('href', '/bookings')
   })
 })

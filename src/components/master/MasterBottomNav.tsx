@@ -18,15 +18,16 @@ import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 
 const PRIMARY_SHORT = [
-  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { shortPath: '/profile', icon: User, label: 'Профиль' },
-  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
+  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+  { shortPath: '/clients', icon: User, label: 'Клиенты' },
+  { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
 const MORE_SHORT = [
   { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
-  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
