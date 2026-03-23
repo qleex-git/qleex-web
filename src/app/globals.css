@@ -48,10 +48,24 @@
 }
 
 :root {
+  /* Safe area insets — set by viewport-fit=cover on notched/gestural devices */
   --sai-top: env(safe-area-inset-top, 0px);
   --sai-bottom: env(safe-area-inset-bottom, 0px);
   --bottom-nav-h: 3.5rem;
   --tap: 2.75rem; /* 44px — Apple HIG / WCAG 2.5.5 minimum */
+
+  /*
+   * Z-index stacking order (see RESPONSIVE_CONTRACTS.md § 11):
+   *   10 — DataSurface toolbar, page sticky headers
+   *   20 — StickyActionBar (mobile fixed CTA)
+   *   40 — TopBar, ScrollToTopButton
+   *   50 — BottomNav, sheet/drawer/dialog overlays
+   *
+   * Viewport-unit policy:
+   *   svh — stable overlays/sheets/pickers (no resize on browser chrome toggle)
+   *   dvh — full-height app containers (adapt to dynamic viewport)
+   *   vh  — PROHIBITED on mobile overlay/panel surfaces
+   */
   --radius: 0.875rem;
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.13 0 0);

@@ -149,3 +149,35 @@ Built into primitives. NOT patched after migration.
 3. SplitView pages deploy last — highest state complexity.
 4. Every migrated page must pass: `npm run lint`, `npx tsc --noEmit`, `npx vitest run`.
 5. No horizontal scroll at 375px — testable invariant per page.
+
+---
+
+## 11. Safe Area, Viewport Units, and Stacking
+
+### Safe-area policy
+
+| Surface | Top | Bottom |
+|---------|-----|--------|
+| App layouts (root) | `pt-[var(--sai-top)]` on TopBar | Managed by BottomNav |
+| Sticky action bars | N/A | `bottom-[calc(var(--bottom-nav-h)+var(--sai-bottom))]` |
+| Bottom sheets/drawers | N/A | `pb-[calc(1rem+var(--sai-bottom))]` on scrollable content |
+| Full-height overlays | Respect top inset if content reaches top | Respect bottom inset |
+
+### Viewport-unit rules
+
+| Unit | Use | Prohibited |
+|------|-----|-----------|
+| `svh` | Stable overlays, sheets, pickers — must not resize with browser chrome/keyboard | — |
+| `dvh` | Full-height app containers — must adapt to dynamic viewport | — |
+| `vh` | — | **Prohibited** on mobile overlays and panels |
+
+### Stacking order
+
+| z-index | Layer | Examples |
+|---------|-------|---------|
+| 10 | Data toolbar, sticky headers | DataSurface toolbar, page section headers |
+| 20 | Sticky action bar | StickyActionBar (mobile fixed CTA) |
+| 40 | App chrome | TopBar, ScrollToTopButton |
+| 50 | Navigation + overlays | BottomNav, Sheet, Drawer, Dialog |
+
+**Rule**: No component may exceed z-50 except portal-based overlays. Sticky elements within scrollable regions use z-10.
