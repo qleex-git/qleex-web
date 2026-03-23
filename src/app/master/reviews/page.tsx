@@ -6,6 +6,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useMyReviews } from '@/hooks/useReviews'
 import { MasterReviewCard } from '@/components/master/MasterReviewCard'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function MasterReviewsPage() {
   const isReady = useRequireAuth()
@@ -40,10 +41,7 @@ export default function MasterReviewsPage() {
 
       {!isLoading && reviews && reviews.length > 0 && (
         <div className="mx-auto max-w-lg px-4 pt-4 pb-6">
-          <h1 className="mb-1 text-lg font-semibold">Отзывы</h1>
-          <p className="mb-4 text-xs text-muted-foreground">
-            Ответы публикуются под отзывами и видны клиентам
-          </p>
+          <PageHeader title="Отзывы" description="Ответы публикуются под отзывами и видны клиентам" />
           <div className="space-y-3">
             {reviews.map((review) => (
               <MasterReviewCard key={review.id} review={review} />

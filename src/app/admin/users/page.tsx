@@ -19,28 +19,10 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canChangeUserStatus } from '@/lib/permissions'
 
-const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
-const ROLE_COLORS: Record<string, string> = {
-  CLIENT: 'bg-gray-100 text-gray-700',
-  MASTER: 'bg-violet-100 text-violet-700',
-  ADMIN: 'bg-red-100 text-red-700',
-  SUPPORT: 'bg-blue-100 text-blue-700',
-  FINANCE: 'bg-amber-100 text-amber-700',
-  SUPER_ADMIN: 'bg-red-100 text-red-800',
-}
-const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-green-100 text-green-700',
-  SUSPENDED: 'bg-orange-100 text-orange-700',
-  BANNED: 'bg-red-100 text-red-700',
-}
-const ROLE_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  CLIENT: 'outline',
-  MASTER: 'secondary',
-  ADMIN: 'destructive',
-  SUPPORT: 'default',
-  FINANCE: 'outline',
-  SUPER_ADMIN: 'destructive',
-}
+import { getRoleMeta, KNOWN_ROLES } from '@/lib/userRoleMeta'
+import { getUserStatusMeta } from '@/lib/userStatusMeta'
+
+const ROLES = KNOWN_ROLES
 
 export default function AdminUsersPage() {
   const router = useRouter()
@@ -136,7 +118,7 @@ export default function AdminUsersPage() {
             subtitle={u.id.slice(0, 8) + '…'}
             status={{
               label: u.role,
-              variant: ROLE_BADGE_VARIANT[u.role] ?? 'outline',
+              variant: getRoleMeta(u.role).badgeVariant,
             }}
             metadata={[
               { label: u.status },
@@ -186,12 +168,12 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role] ?? 'bg-gray-100 text-gray-700'}`}>
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getRoleMeta(u.role).colorClass}`}>
                         {u.role}
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[u.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getUserStatusMeta(u.status).colorClass}`}>
                         {u.status}
                       </span>
                     </td>

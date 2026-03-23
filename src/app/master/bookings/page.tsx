@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react'
 import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { BOOKING_STATUS_META } from '@/features/bookings/statusMeta'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -52,7 +53,7 @@ function MasterBookingsPageInner() {
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="master_bookings">
     <div className="space-y-4">
-      <h1 data-testid="master-bookings-heading" className="text-2xl font-bold">Записи</h1>
+      <PageHeader title="Записи" />
 
       <div className="flex flex-wrap gap-1">
         {['all', ...Object.keys(STATUS_LABELS)].map((s) => (

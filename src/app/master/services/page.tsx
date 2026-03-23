@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { mastersApi } from '@/lib/api'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -147,15 +148,15 @@ export default function MasterServicesPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 data-testid="master-services-heading" className="text-2xl font-bold">Услуги</h1>
-          <p className="text-sm text-muted-foreground mt-1">{services.length} услуг</p>
-        </div>
-        <Button data-testid="master-services-add-btn" onClick={openAdd} className="rounded-xl gap-1.5">
-          <Plus size={16} /> Добавить
-        </Button>
-      </div>
+      <PageHeader
+        title="Услуги"
+        description={`${services.length} услуг`}
+        actions={
+          <Button data-testid="master-services-add-btn" onClick={openAdd} className="rounded-xl gap-1.5">
+            <Plus size={16} /> Добавить
+          </Button>
+        }
+      />
 
       {/* Form */}
       {showForm && (

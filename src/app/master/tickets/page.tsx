@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRouter } from 'next/navigation'
 import { HelpCircle } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function MasterTicketsPage() {
   const router = useRouter()
@@ -13,18 +14,16 @@ export default function MasterTicketsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Мои обращения</h1>
-        <Button
-          data-testid="new-ticket-btn"
-          size="sm"
-          className="rounded-xl"
-          onClick={() => router.push('/master/tickets/new')}
-        >
-          <HelpCircle size={14} className="mr-1.5" />
-          Нужна помощь?
-        </Button>
-      </div>
+      <PageHeader
+        title="Мои обращения"
+        actions={
+          <Button data-testid="new-ticket-btn" size="sm" className="rounded-xl"
+            onClick={() => router.push('/master/tickets/new')}>
+            <HelpCircle size={14} className="mr-1.5" />
+            Нужна помощь?
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="space-y-3">

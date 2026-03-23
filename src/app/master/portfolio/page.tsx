@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { ImageUpload } from '@/components/ui/ImageUpload'
@@ -49,10 +50,7 @@ export default function MasterPortfolioPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Портфолио</h1>
-        <p className="text-sm text-muted-foreground mt-1">{photos.length} / 20 фото</p>
-      </div>
+      <PageHeader title="Портфолио" description={`${photos.length} / 20 фото`} />
 
       {/* Upload area */}
       {canAdd && (

@@ -15,20 +15,8 @@ import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Search, Calendar, Clock, User, CreditCard } from 'lucide-react'
+import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
 
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена', NO_SHOW: 'Неявка', CLIENT_ARRIVED: 'Клиент пришёл',
-}
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-700', CONFIRMED: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-blue-100 text-blue-700', CANCELLED: 'bg-red-100 text-red-700',
-  NO_SHOW: 'bg-gray-100 text-gray-700', CLIENT_ARRIVED: 'bg-emerald-100 text-emerald-700',
-}
-const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  PENDING: 'outline', CONFIRMED: 'default', COMPLETED: 'secondary',
-  CANCELLED: 'destructive', NO_SHOW: 'outline', CLIENT_ARRIVED: 'default',
-}
 const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 export default function AdminBookingsPage() {
@@ -85,7 +73,7 @@ export default function AdminBookingsPage() {
         {STATUSES.map((s) => (
           <Button key={s} variant={filters.status === s ? 'default' : 'outline'} size="sm"
             className="rounded-xl h-9" onClick={() => setFilter('status', s as typeof filters.status)}>
-            {s === 'all' ? 'Все' : STATUS_LABELS[s]}
+            {s === 'all' ? 'Все' : getBookingStatusMeta(s).shortLabel}
           </Button>
         ))}
       </div>
@@ -111,7 +99,7 @@ export default function AdminBookingsPage() {
             key={b.id}
             title={b.masterName}
             subtitle={b.serviceTitle}
-            status={{ label: STATUS_LABELS[b.status], variant: STATUS_BADGE_VARIANT[b.status] ?? 'outline' }}
+            status={{ label: getBookingStatusMeta(b.status).shortLabel, variant: getBookingStatusMeta(b.status).variant }}
             metadata={[
               { icon: Calendar, label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
               { icon: Clock, label: `${dur(b)} мин` },
@@ -142,8 +130,8 @@ export default function AdminBookingsPage() {
                     </td>
                     <td className="px-3 py-2 text-muted-foreground text-sm">{dur(b)} мин</td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
-                        {STATUS_LABELS[b.status]}
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getBookingStatusMeta(b.status).colorClass}`}>
+                        {getBookingStatusMeta(b.status).shortLabel}
                       </span>
                     </td>
                     <td className="px-3 py-2 text-muted-foreground text-sm">{new Date(b.createdAt).toLocaleDateString('ru-RU')}</td>
@@ -162,8 +150,8 @@ export default function AdminBookingsPage() {
       {/* Header: name + prominent status */}
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold text-lg truncate">{selectedBooking.masterName}</h2>
-        <Badge variant={STATUS_BADGE_VARIANT[selectedBooking.status] ?? 'outline'} className="shrink-0 text-xs">
-          {STATUS_LABELS[selectedBooking.status]}
+        <Badge variant={getBookingStatusMeta(selectedBooking.status).variant} className="shrink-0 text-xs">
+          {getBookingStatusMeta(selectedBooking.status).shortLabel}
         </Badge>
       </div>
 

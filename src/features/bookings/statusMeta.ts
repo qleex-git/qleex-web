@@ -75,3 +75,16 @@ export function getMasterActions(status: BookingStatus): MasterAction[] {
 }
 
 export const ACTIVE_STATUSES: BookingStatus[] = ['PENDING', 'CONFIRMED', 'CLIENT_ARRIVED']
+
+const FALLBACK_STATUS_META: BookingStatusMeta = {
+  label: 'Неизвестный статус',
+  shortLabel: 'Неизвестно',
+  variant: 'outline',
+  colorClass: 'bg-gray-100 text-gray-700',
+  explain: '',
+}
+
+/** Returns meta for a booking status with safe fallback for unknown values */
+export function getBookingStatusMeta(status: string): BookingStatusMeta {
+  return BOOKING_STATUS_META[status as BookingStatus] ?? { ...FALLBACK_STATUS_META, label: status, shortLabel: status }
+}

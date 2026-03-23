@@ -13,6 +13,7 @@ import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Dow
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import { mastersApi } from '@/lib/api'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
@@ -94,17 +95,19 @@ export default function ClientsPage() {
 
   return (
     <div className="space-y-4" data-testid="clients-page">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Клиенты</h1>
-        <div className="flex gap-1">
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} className="rounded-xl gap-1.5" data-testid="export-btn">
-            <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="tags-btn">
-            <Settings size={16} />
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Клиенты"
+        actions={
+          <div className="flex gap-1">
+            <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} className="rounded-xl gap-1.5" data-testid="export-btn">
+              <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="tags-btn">
+              <Settings size={16} />
+            </Button>
+          </div>
+        }
+      />
 
       {/* Search */}
       <div className="relative">

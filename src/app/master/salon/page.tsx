@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi, mastersApi } from '@/lib/api'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -50,12 +51,7 @@ function CreateSalonForm({ onCreated }: { onCreated: () => void }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold">Создать салон</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Объедините мастеров под одним брендом
-        </p>
-      </div>
+      <PageHeader title="Создать салон" description="Объедините мастеров под одним брендом" />
 
       <div className="rounded-2xl border bg-card p-6 space-y-4 max-w-md">
         <div className="space-y-2">

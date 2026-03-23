@@ -73,4 +73,12 @@ describe('SupportUsersPage', () => {
       expect(screen.getByText('Пользователи не найдены')).toBeInTheDocument()
     })
   })
+
+  it('renders error card on initial load error', async () => {
+    mockSearchUsers.mockRejectedValue(new Error('Network error'))
+    render(<SupportUsersPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('Повторить')).toBeInTheDocument()
+    })
+  })
 })

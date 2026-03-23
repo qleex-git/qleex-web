@@ -81,4 +81,12 @@ describe('SupportBookingsPage', () => {
       expect(screen.getByText('Записи не найдены')).toBeInTheDocument()
     })
   })
+
+  it('renders error card on initial load error', async () => {
+    mockListBookings.mockRejectedValue(new Error('Network error'))
+    render(<SupportBookingsPage />, { wrapper })
+    await waitFor(() => {
+      expect(screen.getByText('Повторить')).toBeInTheDocument()
+    })
+  })
 })

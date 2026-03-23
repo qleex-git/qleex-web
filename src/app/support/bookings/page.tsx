@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
@@ -13,20 +14,9 @@ import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Badge } from '@/components/ui/badge'
 import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams'
 import { Search, Calendar, Clock, User } from 'lucide-react'
+import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
 
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена', NO_SHOW: 'Неявка',
-}
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-700', CONFIRMED: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-blue-100 text-blue-700', CANCELLED: 'bg-red-100 text-red-700',
-  NO_SHOW: 'bg-gray-100 text-gray-700',
-}
-const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  PENDING: 'outline', CONFIRMED: 'default', COMPLETED: 'secondary',
-  CANCELLED: 'destructive', NO_SHOW: 'outline',
-}
+const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Booking = any
@@ -41,10 +31,12 @@ export default function SupportBookingsPage() {
   })
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
 
-  const { data: bookings, isLoading } = useQuery({
+  const { data: bookings, isLoading, isError, refetch } = useQuery({
     queryKey: ['support', 'bookings', 0],
     queryFn: () => supportApi.listBookings(0).then((r) => r.data.data ?? []),
   })
+
+  if (isError && !bookings) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const filtered = (bookings ?? []).filter((b) => {
     if (filters.status !== 'all' && b.status !== filters.status) return false
@@ -73,10 +65,10 @@ export default function SupportBookingsPage() {
                 placeholder="Поиск по мастеру, услуге..." className="pl-8 rounded-xl h-9" />
             </div>
             <div className="flex flex-wrap gap-1">
-              {['all', ...Object.keys(STATUS_LABELS)].map((s) => (
+              {STATUSES.map((s) => (
                 <Button key={s} variant={filters.status === s ? 'default' : 'outline'}
                   size="sm" className="rounded-xl h-9" onClick={() => setFilter('status', s as typeof filters.status)}>
-                  {s === 'all' ? 'Все' : STATUS_LABELS[s]}
+                  {s === 'all' ? 'Все' : getBookingStatusMeta(s).shortLabel}
                 </Button>
               ))}
             </div>
@@ -87,7 +79,7 @@ export default function SupportBookingsPage() {
             key={b.id}
             title={b.masterName}
             subtitle={b.serviceTitle}
-            status={{ label: STATUS_LABELS[b.status], variant: STATUS_BADGE_VARIANT[b.status] ?? 'outline' }}
+            status={{ label: getBookingStatusMeta(b.status).shortLabel, variant: getBookingStatusMeta(b.status).variant }}
             metadata={[{
               icon: Calendar,
               label: new Date(b.startsAt).toLocaleString('ru-RU', {
@@ -118,8 +110,8 @@ export default function SupportBookingsPage() {
                       })}
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
-                        {STATUS_LABELS[b.status]}
+                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getBookingStatusMeta(b.status).colorClass}`}>
+                        {getBookingStatusMeta(b.status).shortLabel}
                       </span>
                     </td>
                   </tr>
@@ -143,8 +135,8 @@ export default function SupportBookingsPage() {
             <div className="space-y-4 px-1">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold">{selectedBooking.masterName}</h3>
-                <Badge variant={STATUS_BADGE_VARIANT[selectedBooking.status] ?? 'outline'}>
-                  {STATUS_LABELS[selectedBooking.status]}
+                <Badge variant={getBookingStatusMeta(selectedBooking.status).variant}>
+                  {getBookingStatusMeta(selectedBooking.status).shortLabel}
                 </Badge>
               </div>
               <div className="space-y-2 text-sm">

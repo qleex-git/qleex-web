@@ -85,4 +85,15 @@ describe('FilterDrawer', () => {
     fireEvent.click(screen.getAllByText('Сбросить')[0])
     expect(onReset).toHaveBeenCalledTimes(1)
   })
+
+  it('desktop wrapper has role="group" and aria-label', () => {
+    render(
+      <FilterDrawer>
+        <div data-testid="filter">Status</div>
+      </FilterDrawer>,
+    )
+    const group = screen.getByRole('group', { name: 'Фильтры' })
+    expect(group).toBeInTheDocument()
+    expect(group).toContainElement(screen.getByTestId('filter'))
+  })
 })

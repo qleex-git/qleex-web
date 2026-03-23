@@ -47,7 +47,7 @@ export function FilterDrawer({
   return (
     <>
       {/* Desktop: inline */}
-      <div className={cn('hidden md:flex items-center gap-3 flex-wrap', className)}>
+      <div role="group" aria-label="Фильтры" className={cn('hidden md:flex items-center gap-3 flex-wrap', className)}>
         {children}
         {isDraft && (
           <div className="flex gap-2">

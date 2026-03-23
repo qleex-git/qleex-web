@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -65,12 +66,7 @@ export default function SubscriptionPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Подписка</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Выберите план для вашего профиля
-        </p>
-      </div>
+      <PageHeader title="Подписка" description="Выберите план для вашего профиля" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* FREE */}
