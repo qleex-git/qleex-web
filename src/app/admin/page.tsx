@@ -2,9 +2,55 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
+import { useAnalyticsHealth } from '@/hooks/admin/useAnalytics'
 import { Skeleton } from '@/components/ui/skeleton'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { Users, Briefcase, CalendarDays, Clock } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+function HealthBanner() {
+  const { data } = useAnalyticsHealth()
+  if (!data) return null
+
+  const statusColors: Record<string, string> = {
+    healthy: 'border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800',
+    warning: 'border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800',
+    critical: 'border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-800',
+  }
+  const statusDot: Record<string, string> = {
+    healthy: 'bg-emerald-500',
+    warning: 'bg-amber-500',
+    critical: 'bg-red-500',
+  }
+  const statusLabel: Record<string, string> = {
+    healthy: 'Все системы работают',
+    warning: 'Есть предупреждения',
+    critical: 'Критические проблемы',
+  }
+
+  const alerts = data.indicators.filter((i) => i.severity !== 'healthy')
+
+  return (
+    <div className={cn('rounded-2xl border p-4', statusColors[data.status] ?? statusColors.healthy)}>
+      <div className="flex items-center gap-2 mb-2">
+        <div className={cn('h-2.5 w-2.5 rounded-full', statusDot[data.status] ?? statusDot.healthy)} />
+        <span className="text-sm font-semibold">{statusLabel[data.status] ?? data.status}</span>
+      </div>
+      {alerts.length > 0 && (
+        <div className="space-y-1">
+          {alerts.map((a) => (
+            <p key={a.name} className="text-xs text-muted-foreground">
+              <span className={a.severity === 'critical' ? 'text-red-600 font-medium' : 'text-amber-600 font-medium'}>
+                {a.severity.toUpperCase()}
+              </span>
+              {' '}{a.name.replaceAll('_', ' ')}: {a.value}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function AdminDashboardPage() {
   const { data: stats, isLoading, isError: statsError, refetch: refetchStats } = useQuery({
@@ -27,6 +73,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Дашборд</h1>
+
+      <HealthBanner />
 
       {/* Stats */}
       {statsError && !stats ? (

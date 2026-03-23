@@ -58,3 +58,93 @@ export type EventCount           = components['schemas']['EventCount']
 export type FunnelStep           = components['schemas']['FunnelStep']
 export type MasterRanking        = components['schemas']['MasterRankingDto']
 export type ServiceRanking       = components['schemas']['ServiceRankingDto']
+
+// ─── Analytics Batch 2-8 types (manual until codegen re-run) ──────────────────
+
+export interface PerMasterAnalytics {
+  masterId: string
+  displayName: string
+  city: string | null
+  isActive: boolean
+  phoneMasked: string | null
+  emailMasked: string | null
+  totalBookings: number
+  pendingBookings: number
+  confirmedBookings: number
+  completedBookings: number
+  cancelledByClient: number
+  cancelledByMaster: number
+  noShowBookings: number
+  completionRate: number | null
+  avgResponseMinutes: number | null
+  uniqueClients: number
+  gmvKopecks: number
+  bookingTimeline: TimelinePoint[]
+  deltaBookings: number | null
+  avgRating: number | null
+  reviewCount: number
+}
+
+export interface RevenueDashboard {
+  gmvKopecks: number
+  platformFeesKopecks: number
+  refundsKopecks: number
+  netRevenueKopecks: number
+  transactionCount: number
+  avgTransactionKopecks: number
+  deltaGmv: number | null
+  revenueTimeline: { date: string; gmvKopecks: number }[]
+  paymentMethodBreakdown: { method: string; count: number; amountKopecks: number }[]
+  topMastersByRevenue: MasterRevenue[]
+}
+
+export interface MasterRevenue {
+  masterId: string
+  displayName: string
+  city: string
+  gmvKopecks: number
+  feesKopecks: number
+  transactionsCount: number
+}
+
+export interface OnboardingFunnel {
+  steps: { name: string; count: number; conversionFromPrevious: number | null; conversionFromFirst: number | null }[]
+}
+
+export interface ClientInsights {
+  totalClients: number
+  newClients: number
+  deltaNewClients: number | null
+  bookingClients: number
+  repeatClientRate: number
+  avgBookingsPerClient: number
+  churnedClients: number | null
+  churnRate: number | null
+  registrationTimeline: TimelinePoint[]
+  clientsBySource: Record<string, number>
+}
+
+export interface NotificationAnalytics {
+  totalSent: number
+  totalFailed: number
+  totalPending: number
+  deliveryRate: number
+  byChannel: Record<string, { sent: number; failed: number; pending: number; deliveryRate: number }>
+  byEventType: { eventType: string; total: number; sent: number; failed: number }[]
+  failureBreakdown: Record<string, number>
+  timeline: { date: string; sent: number; failed: number }[]
+}
+
+export interface OperationalHealth {
+  status: string
+  indicators: HealthIndicator[]
+  outboxOldestMinutes: number | null
+  generatedAt: string
+}
+
+export interface HealthIndicator {
+  name: string
+  value: number
+  threshold: number
+  severity: string
+}

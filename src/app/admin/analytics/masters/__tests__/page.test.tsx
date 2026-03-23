@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/admin/useAnalytics', () => ({
   useAnalyticsMasters: vi.fn(),
+  useAnalyticsOnboarding: vi.fn().mockReturnValue({ data: null }),
 }))
 
 vi.mock('@/hooks/admin/useDateRange', () => ({

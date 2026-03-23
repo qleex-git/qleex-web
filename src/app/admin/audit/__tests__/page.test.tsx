@@ -4,7 +4,7 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/lib/admin-api', () => ({
-  adminApi: { listAudit: vi.fn() },
+  adminApi: { listAudit: vi.fn(), exportAuditCsv: vi.fn() },
 }))
 
 import AdminAuditPage from '../page'

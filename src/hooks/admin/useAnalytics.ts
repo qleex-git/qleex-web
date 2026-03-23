@@ -52,3 +52,47 @@ export function useAnalyticsRealtime() {
     refetchInterval: 30_000,
   })
 }
+
+export function useAdminMasterDetail(id: string, from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'master-detail', id, from, to],
+    queryFn: async () => (await analyticsApi.masterDetail(id, from, to)).data.data!,
+    enabled: !!id,
+  })
+}
+
+export function useAnalyticsRevenue(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'revenue', from, to],
+    queryFn: async () => (await analyticsApi.revenue(from, to)).data.data!,
+  })
+}
+
+export function useAnalyticsOnboarding(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'onboarding', from, to],
+    queryFn: async () => (await analyticsApi.onboarding(from, to)).data.data!,
+  })
+}
+
+export function useAnalyticsClients(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'clients', from, to],
+    queryFn: async () => (await analyticsApi.clients(from, to)).data.data!,
+  })
+}
+
+export function useAnalyticsNotifications(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'notifications', from, to],
+    queryFn: async () => (await analyticsApi.notifications(from, to)).data.data!,
+  })
+}
+
+export function useAnalyticsHealth() {
+  return useQuery({
+    queryKey: ['analytics', 'health'],
+    queryFn: async () => (await analyticsApi.health()).data.data!,
+    refetchInterval: 60_000,
+  })
+}

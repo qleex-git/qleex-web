@@ -34,7 +34,7 @@ export function AnalyticsLineChart({ data, xKey, lines, height = 300 }: Analytic
             return v
           }}
         />
-        <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" width={40} />
+        <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" width={60} />
         <Tooltip
           contentStyle={{
             borderRadius: 12,

@@ -5,16 +5,22 @@ import type {
   AdminUser,
   AuditEvent,
   BookingAnalytics,
+  ClientInsights,
   FeaturedMasterDto,
   FunnelAnalytics,
   MasterAnalytics,
   ModerationStatus,
+  NotificationAnalytics,
+  OnboardingFunnel,
+  OperationalHealth,
   OverviewAnalytics,
   PagePayout,
   PayoutDto,
   PayoutSettingsDto,
   PayoutStats,
+  PerMasterAnalytics,
   RealtimeAnalytics,
+  RevenueDashboard,
   ServiceAnalytics,
   Stats,
   StuckPayment,
@@ -53,8 +59,11 @@ export const adminApi = {
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { page } }),
 
-  listAudit: (page = 0) =>
-    api.get<ApiResponse<AuditEvent[]>>('/admin/audit', { params: { page } }),
+  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
+    api.get<ApiResponse<AuditEvent[]>>('/admin/audit', { params }),
+
+  exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
+    api.get('/admin/audit/export', { params, responseType: 'blob' }),
 
   listPortfolio: (page = 0, size = 50, status?: ModerationStatus) =>
     api.get<ApiResponse<AdminPortfolioPhoto[]>>('/admin/portfolio', {
@@ -116,6 +125,24 @@ export const analyticsApi = {
 
   realtime: () =>
     api.get<ApiResponse<RealtimeAnalytics>>('/admin/analytics/realtime'),
+
+  masterDetail: (id: string, from: string, to: string) =>
+    api.get<ApiResponse<PerMasterAnalytics>>(`/admin/analytics/masters/${id}`, { params: { from, to } }),
+
+  revenue: (from: string, to: string) =>
+    api.get<ApiResponse<RevenueDashboard>>('/admin/analytics/revenue', { params: { from, to } }),
+
+  onboarding: (from: string, to: string) =>
+    api.get<ApiResponse<OnboardingFunnel>>('/admin/analytics/onboarding', { params: { from, to } }),
+
+  clients: (from: string, to: string) =>
+    api.get<ApiResponse<ClientInsights>>('/admin/analytics/clients', { params: { from, to } }),
+
+  notifications: (from: string, to: string) =>
+    api.get<ApiResponse<NotificationAnalytics>>('/admin/analytics/notifications', { params: { from, to } }),
+
+  health: () =>
+    api.get<ApiResponse<OperationalHealth>>('/admin/analytics/health'),
 }
 
 // --- Support ---

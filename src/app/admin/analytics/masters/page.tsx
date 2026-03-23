@@ -4,12 +4,20 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
-import { useAnalyticsMasters } from '@/hooks/admin/useAnalytics'
+import { useAnalyticsMasters, useAnalyticsOnboarding } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import Link from 'next/link'
+import dynamic from 'next/dynamic'
+
+const FunnelChart = dynamic(
+  () => import('@/components/admin/analytics/FunnelChart').then((m) => m.FunnelChart),
+  { ssr: false },
+)
 
 export default function MastersAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsMasters(range.from, range.to)
+  const { data: onboarding } = useAnalyticsOnboarding(range.from, range.to)
 
   if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
@@ -45,24 +53,49 @@ export default function MastersAnalyticsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.topMasters.map((m, i) => (
-                  <tr key={i} className="border-b last:border-0">
+                {data.topMasters.map((m, i) => {
+                  const mid = (m as { masterId?: string }).masterId
+                  return (
+                  <tr key={mid ?? i} className="border-b last:border-0">
                     <td className="py-2.5 pr-3 text-muted-foreground">{i + 1}</td>
-                    <td className="py-2.5 pr-3 font-medium">{m.displayName}</td>
+                    <td className="py-2.5 pr-3 font-medium">
+                      {mid ? (
+                        <Link href={`/admin/analytics/masters/${mid}`} className="hover:underline">
+                          {m.displayName}
+                        </Link>
+                      ) : (
+                        m.displayName
+                      )}
+                    </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">{m.city}</td>
                     <td className="py-2.5 px-2 text-right">{m.totalBookings}</td>
                     <td className="py-2.5 px-2 text-right">{m.completedBookings}</td>
-                    <td className="py-2.5 px-2 text-right">{m.completionRate.toFixed(0)}%</td>
+                    <td className="py-2.5 px-2 text-right">
+                      {(m.completionRate as number | null) != null ? `${m.completionRate.toFixed(0)}%` : '—'}
+                    </td>
                     <td className="py-2.5 pl-2 text-right text-muted-foreground">
                       {m.avgResponseMinutes != null ? `${m.avgResponseMinutes.toFixed(0)} мин` : '—'}
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
+
+      {/* Onboarding funnel */}
+      {onboarding && onboarding.steps.length > 0 && (
+        <div className="rounded-2xl border bg-card p-5">
+          <h2 className="text-sm font-semibold mb-4">Воронка онбординга мастеров</h2>
+          <FunnelChart steps={onboarding.steps.map((s) => ({
+            ...s,
+            conversionFromPrevious: s.conversionFromPrevious ?? undefined,
+            conversionFromFirst: s.conversionFromFirst ?? undefined,
+          }))} />
+        </div>
+      )}
     </div>
   )
 }

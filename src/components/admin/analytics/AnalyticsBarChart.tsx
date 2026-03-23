@@ -23,7 +23,7 @@ export function AnalyticsBarChart({ data, xKey, bars, height = 300 }: AnalyticsB
       <BarChart data={data} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
         <XAxis dataKey={xKey} tick={{ fontSize: 11 }} className="text-muted-foreground" />
-        <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" width={40} />
+        <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" width={60} />
         <Tooltip
           contentStyle={{
             borderRadius: 12,
