@@ -8,6 +8,7 @@ const items = [
 ]
 
 describe('DataSurface', () => {
+  // --- Dual render ---
   it('renders cards on mobile and table on desktop', () => {
     render(
       <DataSurface
@@ -21,7 +22,24 @@ describe('DataSurface', () => {
     expect(screen.getByTestId('table')).toBeInTheDocument()
   })
 
-  it('renders loading skeletons', () => {
+  // --- State priority: Error > Loading (empty) > Stale refetch > Empty > Content ---
+  it('error state takes precedence over all', () => {
+    render(
+      <DataSurface
+        items={items}
+        isLoading
+        errorState={<div>Error</div>}
+        emptyState={<div>Empty</div>}
+        renderCard={() => <div />}
+        renderTable={() => <div />}
+      />,
+    )
+    expect(screen.getByText('Error')).toBeInTheDocument()
+    expect(screen.queryByText('Empty')).not.toBeInTheDocument()
+    expect(screen.queryByText('Item 1')).not.toBeInTheDocument()
+  })
+
+  it('loading with empty items shows skeletons', () => {
     const { container } = render(
       <DataSurface
         items={[]}
@@ -33,7 +51,24 @@ describe('DataSurface', () => {
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
 
-  it('renders empty state when items array is empty and not loading', () => {
+  it('stale refetch: loading with existing items shows overlay, not skeletons', () => {
+    const { container } = render(
+      <DataSurface
+        items={items}
+        isLoading
+        renderCard={(item) => <div key={item.id}>{item.name}</div>}
+        renderTable={() => <div>Table</div>}
+      />,
+    )
+    // Items still visible (stale data)
+    expect(screen.getAllByText('Item 1').length).toBeGreaterThanOrEqual(1)
+    // Overlay spinner present
+    expect(container.querySelector('.animate-spin')).toBeInTheDocument()
+    // Opacity applied
+    expect(container.querySelector('.opacity-50')).toBeInTheDocument()
+  })
+
+  it('empty state when items empty and not loading', () => {
     render(
       <DataSurface
         items={[]}
@@ -45,8 +80,22 @@ describe('DataSurface', () => {
     expect(screen.getByText('No data found')).toBeInTheDocument()
   })
 
-  it('renders toolbar', () => {
+  it('does not show empty state while loading', () => {
     render(
+      <DataSurface
+        items={[]}
+        isLoading
+        emptyState={<div>No data</div>}
+        renderCard={() => <div />}
+        renderTable={() => <div />}
+      />,
+    )
+    expect(screen.queryByText('No data')).not.toBeInTheDocument()
+  })
+
+  // --- Toolbar ---
+  it('renders toolbar in sticky region', () => {
+    const { container } = render(
       <DataSurface
         items={items}
         toolbar={<div data-testid="toolbar">Filters</div>}
@@ -55,9 +104,12 @@ describe('DataSurface', () => {
       />,
     )
     expect(screen.getByTestId('toolbar')).toBeInTheDocument()
+    const stickyWrapper = screen.getByTestId('toolbar').parentElement
+    expect(stickyWrapper?.className).toContain('sticky')
   })
 
-  it('renders pagination', () => {
+  // --- Pagination ---
+  it('renders pagination when not loading', () => {
     render(
       <DataSurface
         items={items}
@@ -69,7 +121,21 @@ describe('DataSurface', () => {
     expect(screen.getByTestId('pagination')).toBeInTheDocument()
   })
 
-  it('applies compact density', () => {
+  it('hides pagination while loading', () => {
+    render(
+      <DataSurface
+        items={[]}
+        isLoading
+        pagination={<div data-testid="pagination">Pages</div>}
+        renderCard={() => <div />}
+        renderTable={() => <div />}
+      />,
+    )
+    expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+  })
+
+  // --- Density ---
+  it('compact density uses space-y-3', () => {
     const { container } = render(
       <DataSurface
         items={items}
@@ -81,19 +147,20 @@ describe('DataSurface', () => {
     expect(container.querySelector('[aria-label="Data"]')).toHaveClass('space-y-3')
   })
 
-  it('renders error state', () => {
-    render(
+  it('comfortable density uses space-y-4', () => {
+    const { container } = render(
       <DataSurface
-        items={[]}
-        errorState={<div>Error occurred</div>}
-        renderCard={() => <div />}
-        renderTable={() => <div />}
+        items={items}
+        density="comfortable"
+        renderCard={(item) => <div key={item.id}>{item.name}</div>}
+        renderTable={() => <div>Table</div>}
       />,
     )
-    expect(screen.getByText('Error occurred')).toBeInTheDocument()
+    expect(container.querySelector('[aria-label="Data"]')).toHaveClass('space-y-4')
   })
 
-  it('has region role with aria-label', () => {
+  // --- A11y ---
+  it('has region role with custom aria-label', () => {
     render(
       <DataSurface
         items={items}
@@ -103,5 +170,19 @@ describe('DataSurface', () => {
       />,
     )
     expect(screen.getByRole('region', { name: 'Bookings' })).toBeInTheDocument()
+  })
+
+  it('aria-busy true during loading', () => {
+    const { container } = render(
+      <DataSurface items={[]} isLoading renderCard={() => <div />} renderTable={() => <div />} />,
+    )
+    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
+  })
+
+  it('aria-busy false when not loading', () => {
+    const { container } = render(
+      <DataSurface items={items} renderCard={(i) => <div key={i.id} />} renderTable={() => <div />} />,
+    )
+    expect(container.querySelector('[aria-busy="false"]')).toBeInTheDocument()
   })
 })

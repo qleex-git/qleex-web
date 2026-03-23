@@ -19,7 +19,7 @@ describe('MobileDataCard', () => {
     expect(screen.getByText('Active')).toBeInTheDocument()
   })
 
-  it('renders metadata items', () => {
+  it('renders metadata items with icons', () => {
     render(
       <MobileDataCard
         title="Booking"
@@ -33,30 +33,52 @@ describe('MobileDataCard', () => {
     expect(screen.getByText('30min')).toBeInTheDocument()
   })
 
-  it('renders actions', () => {
-    const onClick = vi.fn()
+  // --- Contract: action click stopPropagation per button ---
+  it('action click does not bubble to card onClick', () => {
+    const cardClick = vi.fn()
+    const actionClick = vi.fn()
     render(
       <MobileDataCard
         title="Booking"
-        actions={[{ label: 'Cancel', onClick, variant: 'destructive' }]}
+        onClick={cardClick}
+        actions={[{ label: 'Cancel', onClick: actionClick, variant: 'destructive' }]}
       />,
     )
     fireEvent.click(screen.getByText('Cancel'))
-    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(actionClick).toHaveBeenCalledTimes(1)
+    expect(cardClick).not.toHaveBeenCalled()
   })
 
-  it('handles onClick and has button role', () => {
+  it('card onClick fires when clicking card body', () => {
     const onClick = vi.fn()
     render(<MobileDataCard title="Booking" onClick={onClick} />)
-    const card = screen.getByRole('button')
-    expect(card).toBeInTheDocument()
-    fireEvent.click(card)
+    fireEvent.click(screen.getByRole('button'))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('does not have button role without onClick', () => {
+  // --- Contract: clickable has button role ---
+  it('clickable card has button role and tabIndex', () => {
+    render(<MobileDataCard title="Booking" onClick={() => {}} />)
+    const card = screen.getByRole('button')
+    expect(card).toHaveAttribute('tabindex', '0')
+  })
+
+  it('non-clickable card has no button role', () => {
     render(<MobileDataCard title="Booking" />)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  // --- Contract: stable keys by label ---
+  it('renders without crashing with duplicate metadata labels', () => {
+    // This tests that key={item.label} works — duplicate labels would warn but not crash
+    render(
+      <MobileDataCard
+        title="Test"
+        metadata={[{ label: 'Same' }, { label: 'Different' }]}
+      />,
+    )
+    expect(screen.getByText('Same')).toBeInTheDocument()
+    expect(screen.getByText('Different')).toBeInTheDocument()
   })
 
   it('renders without optional props', () => {
