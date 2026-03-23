@@ -38,7 +38,7 @@ describe('SupportTicketsPage', () => {
   it('renders ticket list from support API', async () => {
     mockListTickets.mockResolvedValue({ data: { success: true, data: [ticket] } } as never)
     render(<SupportTicketsPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('Help needed')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('Help needed').length).toBeGreaterThanOrEqual(1))
   })
 
   it('filters by status', async () => {

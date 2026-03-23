@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModeratePortfolio } from '@/lib/permissions'
@@ -56,10 +57,7 @@ export default function AdminPortfolioPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Портфолио</h1>
-        <p className="text-sm text-muted-foreground">Просмотр и модерация портфолио мастеров</p>
-      </div>
+      <PageHeader title="Портфолио" description="Просмотр и модерация портфолио мастеров" />
 
       {/* Filters */}
       <div className="flex gap-1">

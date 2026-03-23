@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { TicketList } from '@/components/shared/TicketList'
-import { Skeleton } from '@/components/ui/skeleton'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { FilterDrawer } from '@/components/shared/FilterDrawer'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useRouter } from 'next/navigation'
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
@@ -34,39 +36,56 @@ export default function SupportTicketsPage() {
     }).then((r) => r.data.data ?? []),
   })
 
+  const activeFilterCount = [status, type].filter(Boolean).length
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Тикеты</h1>
+      <PageHeader title="Тикеты" />
 
-      <div className="flex gap-3">
-        <select
-          data-testid="status-filter"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
-        >
-          {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-        <select
-          data-testid="type-filter"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
-        >
-          {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      </div>
-
-      {isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
-        </div>
-      ) : (
-        <TicketList
-          tickets={tickets ?? []}
-          onSelect={(id) => router.push(`/support/tickets/${id}`)}
-        />
-      )}
+      <DataSurface
+        items={tickets ?? []}
+        isLoading={isLoading}
+        emptyState={
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <p className="text-muted-foreground">Тикетов не найдено</p>
+          </div>
+        }
+        toolbar={
+          <FilterDrawer activeCount={activeFilterCount}>
+            <select
+              data-testid="status-filter"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
+            >
+              {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            <select
+              data-testid="type-filter"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
+            >
+              {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </FilterDrawer>
+        }
+        density="compact"
+        ariaLabel="Тикеты"
+        renderCard={(ticket) => (
+          <TicketList
+            key={ticket.id}
+            tickets={[ticket]}
+            onSelect={(id) => router.push(`/support/tickets/${id}`)}
+          />
+        )}
+        renderTable={() => (
+          <TicketList
+            tickets={tickets ?? []}
+            onSelect={(id) => router.push(`/support/tickets/${id}`)}
+          />
+        )}
+      />
     </div>
   )
 }

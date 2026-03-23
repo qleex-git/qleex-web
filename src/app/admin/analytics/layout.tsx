@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 const tabs = [
   { href: '/admin/analytics', label: 'Обзор' },
@@ -22,7 +23,7 @@ export default function AnalyticsLayout({ children }: { children: React.ReactNod
   return (
     <div>
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0 mb-3">
-        <h1 className="text-xl font-bold">Аналитика</h1>
+        <PageHeader title="Аналитика" className="mb-0" />
         <nav className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">
           {tabs.map((tab) => {
             const active = tab.href === '/admin/analytics'
