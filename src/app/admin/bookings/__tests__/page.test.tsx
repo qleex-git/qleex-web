@@ -3,6 +3,11 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/admin/bookings',
+  useSearchParams: () => new URLSearchParams(),
+}))
 vi.mock('@/lib/admin-api', () => ({
   adminApi: { listBookings: vi.fn() },
 }))
@@ -37,7 +42,8 @@ describe('AdminBookingsPage', () => {
   it('renders heading', () => {
     mockListBookings.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminBookingsPage />, { wrapper })
-    expect(screen.getByText('Записи')).toBeInTheDocument()
+    // SplitView renders list in both desktop and mobile regions
+    expect(screen.getAllByText('Записи').length).toBeGreaterThanOrEqual(1)
   })
 
   it('renders bookings in both card and table views', async () => {
@@ -53,7 +59,7 @@ describe('AdminBookingsPage', () => {
   it('renders status filter buttons', () => {
     mockListBookings.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminBookingsPage />, { wrapper })
-    expect(screen.getByText('Все')).toBeInTheDocument()
+    expect(screen.getAllByText('Все').length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText('Ожидает').length).toBeGreaterThanOrEqual(1)
   })
 
@@ -82,7 +88,7 @@ describe('AdminBookingsPage', () => {
     mockListBookings.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminBookingsPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('Записи не найдены')).toBeInTheDocument()
+      expect(screen.getAllByText('Записи не найдены').length).toBeGreaterThanOrEqual(1)
     })
   })
 })

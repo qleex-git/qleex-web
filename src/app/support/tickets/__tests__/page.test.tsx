@@ -10,8 +10,9 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('@/lib/admin-api', () => ({
-  supportApi: { listTickets: vi.fn() },
+  supportApi: { listTickets: vi.fn(), getTicket: vi.fn(), replyToTicket: vi.fn(), changeTicketStatus: vi.fn() },
 }))
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
 
 import SupportTicketsPage from '../page'
 import { supportApi } from '@/lib/admin-api'
@@ -45,7 +46,7 @@ describe('SupportTicketsPage', () => {
     mockListTickets.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<SupportTicketsPage />, { wrapper })
 
-    fireEvent.change(screen.getByTestId('status-filter'), { target: { value: 'OPEN' } })
+    fireEvent.change(screen.getAllByTestId('status-filter')[0], { target: { value: 'OPEN' } })
 
     await waitFor(() => {
       expect(mockListTickets).toHaveBeenCalledWith(
@@ -57,6 +58,6 @@ describe('SupportTicketsPage', () => {
   it('renders heading', () => {
     mockListTickets.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<SupportTicketsPage />, { wrapper })
-    expect(screen.getByText('Тикеты')).toBeInTheDocument()
+    expect(screen.getAllByText('Тикеты').length).toBeGreaterThanOrEqual(1)
   })
 })

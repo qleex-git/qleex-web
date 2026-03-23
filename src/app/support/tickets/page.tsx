@@ -1,13 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { supportApi } from '@/lib/admin-api'
 import { TicketList } from '@/components/shared/TicketList'
+import { TicketDetail } from '@/components/shared/TicketDetail'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
+import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { useRouter } from 'next/navigation'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: '', label: 'Все статусы' },
@@ -25,8 +30,13 @@ const TYPE_OPTIONS: Array<{ value: string; label: string }> = [
 
 export default function SupportTicketsPage() {
   const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const selectedId = searchParams.get('selected')
+
   const [status, setStatus] = useState('')
   const [type, setType] = useState('')
+  const qc = useQueryClient()
 
   const { data: tickets, isLoading } = useQuery({
     queryKey: ['support', 'tickets', { status, type }],
@@ -36,36 +46,54 @@ export default function SupportTicketsPage() {
     }).then((r) => r.data.data ?? []),
   })
 
+  const { data: ticketDetail, isLoading: detailLoading } = useQuery({
+    queryKey: ['support', 'ticket', selectedId],
+    queryFn: () => supportApi.getTicket(selectedId!).then((r) => r.data.data!),
+    enabled: !!selectedId,
+  })
+
+  const reply = useMutation({
+    mutationFn: (message: string) => supportApi.replyToTicket(selectedId!, message),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['support', 'ticket', selectedId] })
+      qc.invalidateQueries({ queryKey: ['support', 'tickets'] })
+    },
+    onError: () => toast.error('Не удалось отправить ответ'),
+  })
+
+  const changeStatus = useMutation({
+    mutationFn: (newStatus: string) => supportApi.changeTicketStatus(selectedId!, newStatus),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['support', 'ticket', selectedId] })
+      qc.invalidateQueries({ queryKey: ['support', 'tickets'] })
+      toast.success('Статус изменён')
+    },
+    onError: () => toast.error('Не удалось изменить статус'),
+  })
+
+  function selectTicket(id: string | null) {
+    const params = new URLSearchParams(searchParams.toString())
+    if (id) params.set('selected', id); else params.delete('selected')
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+  }
+
   const activeFilterCount = [status, type].filter(Boolean).length
 
-  return (
+  const list = (
     <div className="space-y-4">
       <PageHeader title="Тикеты" />
-
       <DataSurface
         items={tickets ?? []}
         isLoading={isLoading}
-        emptyState={
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <p className="text-muted-foreground">Тикетов не найдено</p>
-          </div>
-        }
+        emptyState={<div className="py-16 text-center text-muted-foreground">Тикетов не найдено</div>}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
-            <select
-              data-testid="status-filter"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
-            >
+            <select data-testid="status-filter" value={status} onChange={(e) => setStatus(e.target.value)}
+              className="rounded-xl border border-input bg-background px-3 h-10 text-sm">
               {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
-            <select
-              data-testid="type-filter"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="rounded-xl border border-input bg-background px-3 h-10 text-sm"
-            >
+            <select data-testid="type-filter" value={type} onChange={(e) => setType(e.target.value)}
+              className="rounded-xl border border-input bg-background px-3 h-10 text-sm">
               {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </FilterDrawer>
@@ -73,19 +101,63 @@ export default function SupportTicketsPage() {
         density="compact"
         ariaLabel="Тикеты"
         renderCard={(ticket) => (
-          <TicketList
-            key={ticket.id}
-            tickets={[ticket]}
-            onSelect={(id) => router.push(`/support/tickets/${id}`)}
-          />
+          <TicketList key={ticket.id} tickets={[ticket]} onSelect={selectTicket} />
         )}
         renderTable={() => (
-          <TicketList
-            tickets={tickets ?? []}
-            onSelect={(id) => router.push(`/support/tickets/${id}`)}
-          />
+          <TicketList tickets={tickets ?? []} onSelect={selectTicket} />
         )}
       />
     </div>
+  )
+
+  const detail = selectedId ? (
+    <div className="p-4 space-y-4">
+      {detailLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
+      ) : ticketDetail ? (
+        <>
+          <div className="flex gap-2 flex-wrap">
+            {ticketDetail.ticket.status !== 'IN_PROGRESS' && ticketDetail.ticket.status !== 'CLOSED' && (
+              <Button size="sm" variant="outline" onClick={() => changeStatus.mutate('IN_PROGRESS')}
+                disabled={changeStatus.isPending}>В работу</Button>
+            )}
+            {ticketDetail.ticket.status !== 'RESOLVED' && ticketDetail.ticket.status !== 'CLOSED' && (
+              <Button size="sm" variant="outline" onClick={() => changeStatus.mutate('RESOLVED')}
+                disabled={changeStatus.isPending}>Решён</Button>
+            )}
+            {ticketDetail.ticket.status !== 'CLOSED' && (
+              <Button size="sm" variant="outline" onClick={() => changeStatus.mutate('CLOSED')}
+                disabled={changeStatus.isPending}>Закрыть</Button>
+            )}
+          </div>
+          <TicketDetail
+            detail={ticketDetail}
+            onReply={(msg) => reply.mutate(msg)}
+            isReplying={reply.isPending}
+            isStaff
+          />
+        </>
+      ) : null}
+    </div>
+  ) : null
+
+  return (
+    <SplitViewLayout
+      list={list}
+      detail={detail}
+      selectedId={selectedId}
+      onSelect={selectTicket}
+      detailOpen={!!selectedId}
+      onDetailClose={() => selectTicket(null)}
+      detailTitle="Тикет"
+      emptyDetail={
+        <div className="text-center text-sm text-muted-foreground py-12">
+          Выберите тикет для просмотра
+        </div>
+      }
+    />
   )
 }
