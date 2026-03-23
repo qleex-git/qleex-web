@@ -44,7 +44,7 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
 
   return (
     <Sheet open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) setQuery('') }}>
-      <SheetContent side="bottom" className="rounded-t-3xl h-[85dvh] flex flex-col p-0">
+      <SheetContent side="bottom" className="rounded-t-3xl h-[85svh] flex flex-col p-0">
         <SheetHeader className="px-4 pt-5 pb-3 shrink-0">
           <SheetTitle>Выберите страну</SheetTitle>
           {/* Search */}

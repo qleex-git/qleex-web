@@ -380,7 +380,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
       {/* All reviews Sheet */}
       <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
-        <SheetContent side="bottom" className="rounded-t-3xl max-h-[85dvh] overflow-y-auto">
+        <SheetContent side="bottom" className="rounded-t-3xl max-h-[85svh] overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Отзывы ({reviews?.length ?? 0})</SheetTitle>
           </SheetHeader>

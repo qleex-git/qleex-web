@@ -225,7 +225,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
 
       {/* Country picker Sheet */}
       <Sheet open={pickerOpen} onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}>
-        <SheetContent side="bottom" className="rounded-t-3xl max-h-[70dvh]" showCloseButton={false}>
+        <SheetContent side="bottom" className="rounded-t-3xl max-h-[70svh]" showCloseButton={false}>
           <SheetHeader>
             <SheetTitle>Выберите страну</SheetTitle>
           </SheetHeader>
