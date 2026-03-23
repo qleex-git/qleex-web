@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 
@@ -19,25 +20,39 @@ interface SplitViewLayoutProps {
 /**
  * Desktop (lg+): side-by-side grid. Mobile: list + detail sheet.
  *
- * Owns: grid split, mobile sheet, empty placeholder.
+ * Owns: grid split, mobile sheet, empty placeholder, Escape-to-close, focus-to-detail.
  * Does NOT own: selected item state (page manages via URL ?selected=),
- * route sync, list scroll preservation.
- *
- * selectedId + onSelect are state-contract props — SplitView does not
- * manage selection, but the page wires them for list aria-selected and
- * clear-on-filter logic.
+ * route sync, list scroll preservation, focus restore target (parent via onDetailClose).
  */
 export function SplitViewLayout({
   list,
   detail,
   detailWidthPx = 420,
   emptyDetail,
+  onSelect,
   detailOpen = false,
   onDetailClose,
   detailTitle,
   className,
 }: SplitViewLayoutProps) {
   const hasDetail = !!detail
+  const detailRef = useRef<HTMLDivElement>(null)
+
+  // Focus detail panel when selection appears
+  useEffect(() => {
+    if (hasDetail) {
+      setTimeout(() => detailRef.current?.focus(), 0)
+    }
+  }, [hasDetail])
+
+  // Scoped Escape handler on the container
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Escape' && hasDetail) {
+      e.stopPropagation()
+      onSelect?.(null)
+      onDetailClose?.()
+    }
+  }
 
   return (
     <>
@@ -45,10 +60,16 @@ export function SplitViewLayout({
       <div
         className={cn('hidden lg:grid gap-0', className)}
         style={{ gridTemplateColumns: hasDetail ? `1fr ${detailWidthPx}px` : '1fr' }}
+        onKeyDown={handleKeyDown}
       >
         <div className="overflow-y-auto">{list}</div>
         {hasDetail ? (
-          <div className="border-l overflow-y-auto" aria-live="polite">
+          <div
+            ref={detailRef}
+            tabIndex={-1}
+            className="border-l overflow-y-auto outline-none"
+            aria-live="polite"
+          >
             {detail}
           </div>
         ) : (

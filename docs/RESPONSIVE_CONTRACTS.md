@@ -86,6 +86,17 @@ FilterDrawer accepts `mode?: 'instant' | 'draft'`.
 | Toolbar | DataSurface owns sticky: `sticky top-0 z-10 bg-background/95 backdrop-blur`. |
 | Metadata | Every metadata item SHOULD have icon or label prefix for operator context. |
 
+### Mobile Detail Affordance
+
+| Rule | Specification |
+|------|---------------|
+| Tappable entity cards | Cards representing entities with available detail MUST have `onClick` OR expose a visible primary action CTA. |
+| Dead-end prohibition | Forbidden. If no detail exists, card must explain why or offer alternate action. |
+| Sheet minimum fields | Mobile detail sheet MUST show enough info for operator's next decision: |
+| - Booking | master, service, date, duration, status, payment status |
+| - Audit event | action, actor, entity type+id, reason (full), timestamp, IP |
+| - Payment | amount, provider, status, age, hold expiry |
+
 ---
 
 ## 6. Density & Operator Efficiency

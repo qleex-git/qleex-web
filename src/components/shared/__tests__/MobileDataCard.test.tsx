@@ -85,4 +85,21 @@ describe('MobileDataCard', () => {
     render(<MobileDataCard title="Minimal" />)
     expect(screen.getByText('Minimal')).toBeInTheDocument()
   })
+
+  // --- Mobile detail affordance contract ---
+  it('card with onClick has button role (detail affordance)', () => {
+    render(<MobileDataCard title="Entity" onClick={() => {}} />)
+    expect(screen.getByRole('button')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '0')
+  })
+
+  it('card without onClick but with actions has visible action button', () => {
+    render(
+      <MobileDataCard
+        title="Entity"
+        actions={[{ label: 'View', onClick: () => {} }]}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'View' })).toBeInTheDocument()
+  })
 })

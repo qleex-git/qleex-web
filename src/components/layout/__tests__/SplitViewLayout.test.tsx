@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { SplitViewLayout } from '../SplitViewLayout'
 
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
@@ -74,7 +74,63 @@ describe('SplitViewLayout', () => {
         onSelect={onSelect}
       />,
     )
-    // No crash — props accepted (state managed by page)
     expect(screen.getAllByText('List').length).toBeGreaterThanOrEqual(1)
+  })
+
+  // --- Contract: Escape + focus (H-0.3) ---
+  it('Escape with detail calls onSelect(null) and onDetailClose', () => {
+    const onSelect = vi.fn()
+    const onDetailClose = vi.fn()
+    const { container } = render(
+      <SplitViewLayout
+        list={<div>List</div>}
+        detail={<div>Detail</div>}
+        onSelect={onSelect}
+        onDetailClose={onDetailClose}
+      />,
+    )
+    // Find the desktop grid container and fire Escape
+    const grid = container.querySelector('[style*="420px"]')
+    if (grid) {
+      fireEvent.keyDown(grid, { key: 'Escape' })
+    }
+    expect(onSelect).toHaveBeenCalledWith(null)
+    expect(onDetailClose).toHaveBeenCalled()
+  })
+
+  it('Escape without detail does nothing', () => {
+    const onSelect = vi.fn()
+    const { container } = render(
+      <SplitViewLayout list={<div>List</div>} onSelect={onSelect} />,
+    )
+    const grid = container.querySelector('.hidden')
+    if (grid) {
+      fireEvent.keyDown(grid, { key: 'Escape' })
+    }
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('detail panel has tabIndex for focus', () => {
+    const { container } = render(
+      <SplitViewLayout list={<div>List</div>} detail={<div>Detail</div>} />,
+    )
+    const detailPanel = container.querySelector('[tabindex="-1"]')
+    expect(detailPanel).toBeInTheDocument()
+  })
+
+  it('onDetailClose called on Escape (parent can restore focus)', () => {
+    const onDetailClose = vi.fn()
+    const { container } = render(
+      <SplitViewLayout
+        list={<div>List</div>}
+        detail={<div>Detail</div>}
+        onDetailClose={onDetailClose}
+      />,
+    )
+    const grid = container.querySelector('[style*="420px"]')
+    if (grid) {
+      fireEvent.keyDown(grid, { key: 'Escape' })
+    }
+    expect(onDetailClose).toHaveBeenCalledTimes(1)
   })
 })
