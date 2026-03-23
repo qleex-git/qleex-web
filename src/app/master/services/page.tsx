@@ -146,7 +146,7 @@ export default function MasterServicesPage() {
   const services = profile?.services ?? []
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-lg space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 data-testid="master-services-heading" className="text-2xl font-bold">Услуги</h1>
@@ -183,10 +183,10 @@ export default function MasterServicesPage() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Цена (₽)" error={errors.price?.message}>
-                <Input data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" min={0} placeholder="1500" className="rounded-xl" />
+                <Input data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} placeholder="1500" className="rounded-xl" />
               </Field>
               <Field label="Длительность (мин)" error={errors.durationMinutes?.message}>
-                <Input data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" min={5} placeholder="60" className="rounded-xl" />
+                <Input data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={5} placeholder="60" className="rounded-xl" />
               </Field>
             </div>
             <label className="flex items-center gap-2 px-1">

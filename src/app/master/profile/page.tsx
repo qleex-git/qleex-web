@@ -152,7 +152,7 @@ export default function MasterProfilePage() {
 
         <Field label="Окно бесплатной отмены (часы)" error={errors.cancellationWindowHours?.message}>
           <Input
-            type="number"
+            type="number" inputMode="numeric"
             {...register('cancellationWindowHours', { valueAsNumber: true })}
             min={0}
             max={168}
@@ -180,11 +180,11 @@ export default function MasterProfilePage() {
           <h3 className="text-sm font-semibold mb-3">Параметры записи</h3>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Мин. время до записи (мин)" error={errors.minAdvanceMinutes?.message}>
-              <Input {...register('minAdvanceMinutes', { valueAsNumber: true })} type="number" min={0} max={10080} placeholder="120" className="rounded-xl" />
+              <Input {...register('minAdvanceMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} max={10080} placeholder="120" className="rounded-xl" />
               <p className="text-xs text-muted-foreground mt-0.5">Клиенты не смогут записаться менее чем за это время</p>
             </Field>
             <Field label="Макс. горизонт (дней)" error={errors.maxAdvanceDays?.message}>
-              <Input {...register('maxAdvanceDays', { valueAsNumber: true })} type="number" min={1} max={365} placeholder="90" className="rounded-xl" />
+              <Input {...register('maxAdvanceDays', { valueAsNumber: true })} type="number" inputMode="numeric" min={1} max={365} placeholder="90" className="rounded-xl" />
               <p className="text-xs text-muted-foreground mt-0.5">Максимальный горизонт записи вперёд</p>
             </Field>
           </div>

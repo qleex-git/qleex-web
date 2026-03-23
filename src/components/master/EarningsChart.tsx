@@ -23,7 +23,7 @@ function formatDate(dateStr: string): string {
 export function EarningsChart({ data }: EarningsChartProps) {
   if (data.length === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground" data-testid="earnings-chart-empty">
+      <div className="flex aspect-[16/7] min-h-[160px] items-center justify-center text-sm text-muted-foreground" data-testid="earnings-chart-empty">
         Нет данных за период
       </div>
     )
@@ -40,7 +40,7 @@ export function EarningsChart({ data }: EarningsChartProps) {
 
   return (
     <div data-testid="earnings-chart">
-      <ResponsiveContainer width="100%" height={200}>
+      <ResponsiveContainer width="100%" aspect={16 / 7} minHeight={160}>
         <BarChart data={chartData} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
           <XAxis

@@ -295,7 +295,7 @@ function PricePicker({
       <div className="flex gap-2 items-center">
         <Input
           data-testid="price-min-input"
-          type="number"
+          type="number" inputMode="numeric"
           placeholder="От"
           value={customMin}
           onChange={(e) => { setCustomMin(e.target.value); setError('') }}
@@ -305,7 +305,7 @@ function PricePicker({
         <span className="text-muted-foreground">—</span>
         <Input
           data-testid="price-max-input"
-          type="number"
+          type="number" inputMode="numeric"
           placeholder="До"
           value={customMax}
           onChange={(e) => { setCustomMax(e.target.value); setError('') }}

@@ -520,6 +520,7 @@ function AuthInner() {
                   <form id="email-form" noValidate onSubmit={emailForm.handleSubmit(submitEmail, () => setEmailErrorKey(k => k + 1))}>
                     <input
                       type="email"
+                      inputMode="email"
                       placeholder="you@example.com"
                       autoFocus
                       data-testid="auth-email-input"

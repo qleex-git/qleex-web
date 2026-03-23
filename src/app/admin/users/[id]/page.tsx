@@ -263,7 +263,7 @@ function PlatformFeeSection({
         <p className="font-semibold">Комиссия платформы</p>
         <div className="flex items-center gap-3">
           <Input
-            type="number"
+            type="number" inputMode="numeric"
             min={0}
             max={100}
             step={0.01}
