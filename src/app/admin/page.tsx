@@ -5,8 +5,25 @@ import { adminApi } from '@/lib/admin-api'
 import { useAnalyticsHealth } from '@/hooks/admin/useAnalytics'
 import { Skeleton } from '@/components/ui/skeleton'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
-import { Users, Briefcase, CalendarDays, Clock } from 'lucide-react'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Users, Briefcase, CalendarDays, Clock, Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
+  CANCELLED: 'Отменена', NO_SHOW: 'Неявка',
+}
+const STATUS_COLORS: Record<string, string> = {
+  PENDING: 'bg-yellow-100 text-yellow-700', CONFIRMED: 'bg-green-100 text-green-700',
+  COMPLETED: 'bg-blue-100 text-blue-700', CANCELLED: 'bg-red-100 text-red-700',
+  NO_SHOW: 'bg-gray-100 text-gray-700',
+}
+const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  PENDING: 'outline', CONFIRMED: 'default', COMPLETED: 'secondary',
+  CANCELLED: 'destructive', NO_SHOW: 'outline',
+}
 
 function HealthBanner() {
   const { data } = useAnalyticsHealth()
@@ -17,17 +34,8 @@ function HealthBanner() {
     warning: 'border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800',
     critical: 'border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-800',
   }
-  const statusDot: Record<string, string> = {
-    healthy: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    critical: 'bg-red-500',
-  }
-  const statusLabel: Record<string, string> = {
-    healthy: 'Все системы работают',
-    warning: 'Есть предупреждения',
-    critical: 'Критические проблемы',
-  }
-
+  const statusDot: Record<string, string> = { healthy: 'bg-emerald-500', warning: 'bg-amber-500', critical: 'bg-red-500' }
+  const statusLabel: Record<string, string> = { healthy: 'Все системы работают', warning: 'Есть предупреждения', critical: 'Критические проблемы' }
   const alerts = data.indicators.filter((i) => i.severity !== 'healthy')
 
   return (
@@ -42,8 +50,7 @@ function HealthBanner() {
             <p key={a.name} className="text-xs text-muted-foreground">
               <span className={a.severity === 'critical' ? 'text-red-600 font-medium' : 'text-amber-600 font-medium'}>
                 {a.severity.toUpperCase()}
-              </span>
-              {' '}{a.name.replaceAll('_', ' ')}: {a.value}
+              </span>{' '}{a.name.replaceAll('_', ' ')}: {a.value}
             </p>
           ))}
         </div>
@@ -70,13 +77,13 @@ export default function AdminDashboardPage() {
     { label: 'Ожидают подтверждения', value: stats?.pendingBookings, icon: Clock, color: 'text-orange-500' },
   ]
 
+  const recentBookings = bookings?.slice(0, 10) ?? []
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Дашборд</h1>
-
+      <PageHeader title="Дашборд" />
       <HealthBanner />
 
-      {/* Stats */}
       {statsError && !stats ? (
         <QueryErrorCard onRetry={() => void refetchStats()} />
       ) : (
@@ -87,88 +94,64 @@ export default function AdminDashboardPage() {
                 <Icon size={18} className={color} />
                 <span className="text-sm text-muted-foreground">{label}</span>
               </div>
-              {isLoading ? (
-                <Skeleton className="h-8 w-16" />
-              ) : (
-                <p className="text-3xl font-bold">{value ?? '—'}</p>
-              )}
+              {isLoading ? <Skeleton className="h-8 w-16" /> : <p className="text-3xl font-bold">{value ?? '—'}</p>}
             </div>
           ))}
         </div>
       )}
 
-      {/* Recent bookings */}
       <div>
         <h2 className="text-lg font-semibold mb-3">Последние записи</h2>
         {bookingsError && !bookings ? (
           <QueryErrorCard onRetry={() => void refetchBookings()} />
         ) : (
-        <div className="rounded-2xl border overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                {['Мастер', 'Услуга', 'Дата', 'Статус'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {bookingsLoading &&
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
-                    {Array.from({ length: 4 }).map((_, j) => (
-                      <td key={j} className="px-4 py-3">
-                        <Skeleton className="h-4 w-24" />
-                      </td>
+          <DataSurface
+            items={recentBookings}
+            isLoading={bookingsLoading}
+            emptyState={<div className="py-8 text-center text-muted-foreground">Записей пока нет</div>}
+            density="compact"
+            ariaLabel="Последние записи"
+            renderCard={(b) => (
+              <MobileDataCard
+                key={b.id}
+                title={b.masterName}
+                subtitle={b.serviceTitle}
+                status={{ label: STATUS_LABELS[b.status] ?? b.status, variant: STATUS_BADGE_VARIANT[b.status] ?? 'outline' }}
+                metadata={[{ icon: Calendar, label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }]}
+              />
+            )}
+            renderTable={() => (
+              <div className="rounded-2xl border overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      {['Мастер', 'Услуга', 'Дата', 'Статус'].map((h) => (
+                        <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {recentBookings.map((b) => (
+                      <tr key={b.id} className="hover:bg-muted/30 transition-colors">
+                        <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>
+                        <td className="px-3 py-2 text-muted-foreground text-sm">{b.serviceTitle}</td>
+                        <td className="px-3 py-2 text-muted-foreground text-sm">
+                          {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                        </td>
+                        <td className="px-3 py-2">
+                          <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status] ?? 'bg-muted text-muted-foreground'}`}>
+                            {STATUS_LABELS[b.status] ?? b.status}
+                          </span>
+                        </td>
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              {bookings?.slice(0, 10).map((b) => (
-                <tr key={b.id} className="hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-3 font-medium">{b.masterName}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{b.serviceTitle}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {new Date(b.startsAt).toLocaleString('ru-RU', {
-                      day: 'numeric',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={b.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          />
         )}
       </div>
     </div>
-  )
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, string> = {
-    PENDING: 'bg-yellow-100 text-yellow-700',
-    CONFIRMED: 'bg-green-100 text-green-700',
-    COMPLETED: 'bg-blue-100 text-blue-700',
-    CANCELLED: 'bg-red-100 text-red-700',
-    NO_SHOW: 'bg-gray-100 text-gray-700',
-  }
-  const labels: Record<string, string> = {
-    PENDING: 'Ожидает',
-    CONFIRMED: 'Подтверждена',
-    COMPLETED: 'Завершена',
-    CANCELLED: 'Отменена',
-    NO_SHOW: 'Неявка',
-  }
-  return (
-    <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${map[status] ?? 'bg-muted text-muted-foreground'}`}>
-      {labels[status] ?? status}
-    </span>
   )
 }

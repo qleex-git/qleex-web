@@ -58,7 +58,7 @@ describe('SupportDashboardPage', () => {
     render(<SupportDashboardPage />, { wrapper })
     await waitFor(() => {
       expect(screen.getByText('Требуют внимания')).toBeInTheDocument()
-      expect(screen.getByText('Анна')).toBeInTheDocument()
+      expect(screen.getAllByText('Анна').length).toBeGreaterThanOrEqual(1)
     })
   })
 
