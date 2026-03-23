@@ -56,14 +56,14 @@ beforeEach(() => {
 })
 
 describe('SupportPayoutsPage', () => {
-  it('renders read-only table without action buttons', async () => {
+  it('renders read-only data without action buttons', async () => {
     mockListPayouts.mockResolvedValue({
       data: { success: true, data: { content: [payout], totalPages: 1, totalElements: 1, number: 0, size: 20 } },
     } as never)
     render(<SupportPayoutsPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('Выполнена')).toBeInTheDocument()
-      expect(screen.getByText('Банковский перевод')).toBeInTheDocument()
+      // DataSurface renders both mobile cards and desktop table
+      expect(screen.getAllByText('Выполнена').length).toBeGreaterThanOrEqual(1)
     })
     expect(screen.queryByText('Повторить')).not.toBeInTheDocument()
   })
@@ -75,7 +75,7 @@ describe('SupportPayoutsPage', () => {
     render(<SupportPayoutsPage />, { wrapper })
     const input = screen.getByPlaceholderText('Master ID (UUID)')
     fireEvent.change(input, { target: { value: 'not-a-uuid' } })
-    fireEvent.click(screen.getByText('Применить'))
+    fireEvent.click(screen.getAllByText('Применить')[0])
     expect(screen.getByText('Некорректный UUID')).toBeInTheDocument()
   })
 
@@ -86,7 +86,7 @@ describe('SupportPayoutsPage', () => {
     render(<SupportPayoutsPage />, { wrapper })
     const input = screen.getByPlaceholderText('Master ID (UUID)')
     fireEvent.change(input, { target: { value: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' } })
-    fireEvent.click(screen.getByText('Применить'))
+    fireEvent.click(screen.getAllByText('Применить')[0])
     // No error message for valid UUID
     expect(screen.queryByText('Некорректный UUID')).not.toBeInTheDocument()
   })

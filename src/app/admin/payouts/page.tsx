@@ -4,20 +4,23 @@ import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { FilterDrawer } from '@/components/shared/FilterDrawer'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { useAuthStore } from '@/stores/auth'
 import { hasPermission } from '@/lib/permissions'
 import { formatKopecks, formatDateTime } from '@/lib/format'
 import { PAYOUT_STATUS_META, PAYOUT_FLOW_LABELS, type PayoutStatus } from '@/lib/payoutMeta'
 import { toast } from 'sonner'
-import { Download } from 'lucide-react'
+import { Download, RefreshCw, Banknote, Calendar } from 'lucide-react'
 import type { PayoutDto } from '@/types/admin'
 
 const STATUS_KEYS: PayoutStatus[] = ['PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'CANCELLED']
@@ -29,8 +32,7 @@ function sanitizeCell(val: string): string {
 
 function serializePayoutToCsvRow(p: PayoutDto): string[] {
   return [
-    p.id,
-    p.paymentId,
+    p.id, p.paymentId,
     (p.grossAmountKopecks / 100).toFixed(2),
     (p.platformFeeKopecks / 100).toFixed(2),
     (p.netAmountKopecks / 100).toFixed(2),
@@ -42,9 +44,7 @@ function serializePayoutToCsvRow(p: PayoutDto): string[] {
 }
 
 function escapeCsvField(field: string): string {
-  if (field.includes('"') || field.includes(',') || field.includes('\n')) {
-    return '"' + field.replace(/"/g, '""') + '"'
-  }
+  if (field.includes('"') || field.includes(',') || field.includes('\n')) return '"' + field.replace(/"/g, '""') + '"'
   return field
 }
 
@@ -53,7 +53,6 @@ function downloadPayoutsCSV(payouts: PayoutDto[], from: string, to: string) {
   const headers = ['ID', 'Payment ID', 'Брутто ₽', 'Комиссия ₽', 'Нетто ₽', 'Статус', 'Тип', 'Попытка', 'Дата']
   const rows = payouts.map(p => serializePayoutToCsvRow(p).map(escapeCsvField).join(','))
   const csv = BOM + headers.map(escapeCsvField).join(',') + '\n' + rows.join('\n')
-
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -84,13 +83,11 @@ export default function AdminPayoutsPage() {
   function setParams(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString())
     for (const [k, v] of Object.entries(updates)) {
-      if (v) params.set(k, v)
-      else params.delete(k)
+      if (v) params.set(k, v); else params.delete(k)
     }
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  // Reset page on date change
   useEffect(() => {
     if (page !== 0) setParams({ page: undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,8 +101,7 @@ export default function AdminPayoutsPage() {
 
   const { data: payoutsPage, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'payouts', status, page, range.from, range.to],
-    queryFn: () =>
-      adminApi.listPayouts({ status: status || undefined, page, size: 20, from: range.from, to: range.to }).then((r) => r.data.data!),
+    queryFn: () => adminApi.listPayouts({ status: status || undefined, page, size: 20, from: range.from, to: range.to }).then((r) => r.data.data!),
     enabled: allowed,
   })
 
@@ -124,29 +120,32 @@ export default function AdminPayoutsPage() {
   if (isError && !payoutsPage) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const payouts = payoutsPage?.content ?? []
+  const activeFilterCount = (status ? 1 : 0)
+
+  const pagination = payoutsPage && payoutsPage.totalPages > 1 ? (
+    <div className="flex items-center gap-3">
+      <Button variant="outline" size="sm" className="rounded-xl" disabled={page === 0}
+        onClick={() => setParams({ page: String(page - 1) })}>Назад</Button>
+      <span className="text-sm text-muted-foreground">{page + 1} / {payoutsPage.totalPages}</span>
+      <Button variant="outline" size="sm" className="rounded-xl" disabled={page + 1 >= payoutsPage.totalPages}
+        onClick={() => setParams({ page: String(page + 1) })}>Далее</Button>
+    </div>
+  ) : undefined
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="text-2xl font-bold">Выплаты</h1>
-        {payouts.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-xl gap-1.5"
-            onClick={() => downloadPayoutsCSV(payouts, range.from, range.to)}
-            data-testid="csv-download"
-          >
-            <Download size={14} />
-            Скачать CSV (стр. {page + 1})
+      <PageHeader
+        title="Выплаты"
+        actions={payouts.length > 0 ? (
+          <Button variant="outline" size="sm" className="rounded-xl gap-1.5" data-testid="csv-download"
+            onClick={() => downloadPayoutsCSV(payouts, range.from, range.to)}>
+            <Download size={14} /> Скачать CSV (стр. {page + 1})
           </Button>
-        )}
-      </div>
+        ) : undefined}
+      />
 
-      {/* Date range */}
       <DateRangePicker {...range} />
 
-      {/* Stats */}
       {canViewStats && stats && (
         <div className="space-y-2">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -169,127 +168,95 @@ export default function AdminPayoutsPage() {
         </div>
       )}
 
-      {/* Status filter */}
-      <div className="flex gap-1 flex-wrap">
-        <Button
-          variant={!status ? 'default' : 'outline'}
-          size="sm"
-          className="rounded-xl h-9"
-          onClick={() => setParams({ status: undefined, page: undefined })}
-        >
-          Все
-        </Button>
-        {STATUS_KEYS.map((s) => (
-          <Button
-            key={s}
-            variant={status === s ? 'default' : 'outline'}
-            size="sm"
-            className="rounded-xl h-9"
-            onClick={() => setParams({ status: s, page: undefined })}
-          >
-            {PAYOUT_STATUS_META[s].label}
-          </Button>
-        ))}
-      </div>
-
-      {/* Table */}
-      <div className="rounded-2xl border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                {[
-                  'ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто',
-                  'Статус', 'Тип', 'Попытка', 'Дата',
-                  ...(canRetry ? ['Действия'] : []),
-                ].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground whitespace-nowrap">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {isLoading && Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i}>
-                  {Array.from({ length: canRetry ? 10 : 9 }).map((_, j) => (
-                    <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
+      <DataSurface
+        items={payouts}
+        isLoading={isLoading}
+        emptyState={<div className="py-12 text-center text-muted-foreground">Выплаты не найдены</div>}
+        toolbar={
+          <FilterDrawer activeCount={activeFilterCount}>
+            <Button variant={!status ? 'default' : 'outline'} size="sm" className="rounded-xl h-9"
+              onClick={() => setParams({ status: undefined, page: undefined })}>Все</Button>
+            {STATUS_KEYS.map((s) => (
+              <Button key={s} variant={status === s ? 'default' : 'outline'} size="sm" className="rounded-xl h-9"
+                onClick={() => setParams({ status: s, page: undefined })}>
+                {PAYOUT_STATUS_META[s].label}
+              </Button>
+            ))}
+          </FilterDrawer>
+        }
+        density="compact"
+        ariaLabel="Выплаты"
+        pagination={pagination}
+        renderCard={(p: PayoutDto) => {
+          const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
+          return (
+            <MobileDataCard
+              key={p.id}
+              title={formatKopecks(p.netAmountKopecks)}
+              subtitle={`${PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType} · Попытка ${p.attemptNo}`}
+              status={{ label: meta?.label ?? p.status, variant: p.status === 'SUCCEEDED' ? 'default' : p.status === 'FAILED' ? 'destructive' : 'outline' }}
+              metadata={[
+                { icon: Banknote, label: `Брутто ${formatKopecks(p.grossAmountKopecks)}` },
+                { icon: Calendar, label: formatDateTime(p.createdAt) },
+              ]}
+              onClick={() => router.push(`/admin/payouts/${p.id}`)}
+              actions={canRetry && p.status === 'FAILED' ? [{
+                label: 'Повторить',
+                onClick: () => setRetryTarget(p.id),
+                icon: RefreshCw,
+              }] : undefined}
+            />
+          )
+        }}
+        renderTable={() => (
+          <div className="rounded-2xl border overflow-hidden overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  {['ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто', 'Статус', 'Тип', 'Попытка', 'Дата',
+                    ...(canRetry ? ['Действия'] : [])].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
-              ))}
-              {payouts.map((p: PayoutDto) => {
-                const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
-                return (
-                  <tr
-                    key={p.id}
-                    className="hover:bg-muted/30 transition-colors cursor-pointer"
-                    onClick={() => router.push(`/admin/payouts/${p.id}`)}
-                  >
-                    <td className="px-4 py-3"><CopyIdButton id={p.id} /></td>
-                    <td className="px-4 py-3"><CopyIdButton id={p.paymentId} /></td>
-                    <td className="px-4 py-3">{formatKopecks(p.grossAmountKopecks)}</td>
-                    <td className="px-4 py-3">{formatKopecks(p.platformFeeKopecks)}</td>
-                    <td className="px-4 py-3">{formatKopecks(p.netAmountKopecks)}</td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
-                        {meta?.label ?? p.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">{PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType}</td>
-                    <td className="px-4 py-3">{p.attemptNo}</td>
-                    <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
-                    {canRetry && (
-                      <td className="px-4 py-3">
-                        {p.status === 'FAILED' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="rounded-lg h-7 text-xs"
-                            disabled={retryPayout.isPending}
-                            onClick={(e) => { e.stopPropagation(); setRetryTarget(p.id) }}
-                          >
-                            Повторить
-                          </Button>
-                        )}
+              </thead>
+              <tbody className="divide-y">
+                {payouts.map((p: PayoutDto) => {
+                  const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
+                  return (
+                    <tr key={p.id} className="hover:bg-muted/30 transition-colors cursor-pointer"
+                      onClick={() => router.push(`/admin/payouts/${p.id}`)}>
+                      <td className="px-3 py-2"><CopyIdButton id={p.id} /></td>
+                      <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
+                      <td className="px-3 py-2">{formatKopecks(p.grossAmountKopecks)}</td>
+                      <td className="px-3 py-2">{formatKopecks(p.platformFeeKopecks)}</td>
+                      <td className="px-3 py-2">{formatKopecks(p.netAmountKopecks)}</td>
+                      <td className="px-3 py-2">
+                        <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
+                          {meta?.label ?? p.status}
+                        </span>
                       </td>
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-        {!isLoading && payouts.length === 0 && (
-          <div className="py-12 text-center text-muted-foreground">Выплаты не найдены</div>
+                      <td className="px-3 py-2">{PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType}</td>
+                      <td className="px-3 py-2">{p.attemptNo}</td>
+                      <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
+                      {canRetry && (
+                        <td className="px-3 py-2">
+                          {p.status === 'FAILED' && (
+                            <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs"
+                              disabled={retryPayout.isPending}
+                              onClick={(e) => { e.stopPropagation(); setRetryTarget(p.id) }}>
+                              Повторить
+                            </Button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
-
-      {/* Pagination */}
-      {payoutsPage && payoutsPage.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-xl"
-            disabled={page === 0}
-            onClick={() => setParams({ page: String(page - 1) })}
-          >
-            Назад
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            {page + 1} / {payoutsPage.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-xl"
-            disabled={page + 1 >= payoutsPage.totalPages}
-            onClick={() => setParams({ page: String(page + 1) })}
-          >
-            Далее
-          </Button>
-        </div>
-      )}
+      />
 
       <ReasonDialog
         open={retryTarget !== null}
