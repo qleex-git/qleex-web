@@ -3,17 +3,21 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { FilterDrawer } from '@/components/shared/FilterDrawer'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useAuthStore } from '@/stores/auth'
 import { hasPermission } from '@/lib/permissions'
 import { formatKopecks, formatAgeHours, formatDateTime } from '@/lib/format'
 import { STUCK_HOURS_OPTIONS, isTerminalProviderStatus } from '@/lib/payoutMeta'
 import { toast } from 'sonner'
+import { Clock, CreditCard, Info } from 'lucide-react'
 import type { StuckPayment } from '@/types/admin'
 
 type ActionType = 'capture' | 'cancel'
@@ -57,122 +61,106 @@ export default function AdminPaymentsPage() {
   if (!allowed) return <AccessDenied />
   if (isError && !payments) return <QueryErrorCard onRetry={() => void refetch()} />
 
+  function buildActions(p: StuckPayment) {
+    const actions: { label: string; onClick: () => void; variant?: 'destructive'; icon?: typeof Info }[] = [
+      { label: 'Детали', onClick: () => setProviderSheetId(p.paymentId), icon: Info },
+    ]
+    if (canCapture && !isTerminalProviderStatus(p.providerRawStatus)) {
+      actions.push({ label: 'Захватить', onClick: () => setActionTarget({ id: p.paymentId, type: 'capture' }) })
+    }
+    if (canCancel && !isTerminalProviderStatus(p.providerRawStatus)) {
+      actions.push({ label: 'Отменить', onClick: () => setActionTarget({ id: p.paymentId, type: 'cancel' }), variant: 'destructive' })
+    }
+    return actions
+  }
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Застрявшие платежи</h1>
+      <PageHeader title="Застрявшие платежи" />
 
-      {/* Hours selector */}
-      <div className="flex gap-1">
-        {STUCK_HOURS_OPTIONS.map((h) => (
-          <Button
-            key={h}
-            variant={hours === h ? 'default' : 'outline'}
-            size="sm"
-            className="rounded-xl h-9"
-            onClick={() => setHours(h)}
-          >
-            {h}ч
-          </Button>
-        ))}
-      </div>
-
-      {/* Table */}
-      <div className="rounded-2xl border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                {[
-                  'Payment ID', 'Booking ID', 'Провайдер', 'Сумма',
-                  'Возраст', 'Статус провайдера', 'Холд до',
-                  ...(showActions ? ['Действия'] : []),
-                ].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground whitespace-nowrap">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {isLoading && Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i}>
-                  {Array.from({ length: showActions ? 8 : 7 }).map((_, j) => (
-                    <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
+      <DataSurface
+        items={payments ?? []}
+        isLoading={isLoading}
+        emptyState={<div className="py-12 text-center text-muted-foreground">Застрявших платежей нет</div>}
+        toolbar={
+          <FilterDrawer activeCount={hours !== 6 ? 1 : 0}>
+            <div className="flex gap-1">
+              {STUCK_HOURS_OPTIONS.map((h) => (
+                <Button key={h} variant={hours === h ? 'default' : 'outline'} size="sm"
+                  className="rounded-xl h-9" onClick={() => setHours(h)}>
+                  {h}ч
+                </Button>
+              ))}
+            </div>
+          </FilterDrawer>
+        }
+        density="compact"
+        ariaLabel="Застрявшие платежи"
+        renderCard={(p: StuckPayment) => (
+          <MobileDataCard
+            key={p.paymentId}
+            title={formatKopecks(p.amountKopecks)}
+            subtitle={`${p.provider} · ${p.providerRawStatus ?? '—'}`}
+            status={{ label: formatAgeHours(Number(p.ageHours)), variant: 'outline' }}
+            metadata={[
+              { icon: CreditCard, label: p.paymentId.slice(0, 8) + '…' },
+              ...(p.holdExpiresAt ? [{ icon: Clock, label: `Холд до ${formatDateTime(p.holdExpiresAt)}` }] : []),
+            ]}
+            actions={showActions ? buildActions(p) : undefined}
+          />
+        )}
+        renderTable={() => (
+          <div className="rounded-2xl border overflow-hidden overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  {['Payment ID', 'Booking ID', 'Провайдер', 'Сумма', 'Возраст', 'Статус провайдера', 'Холд до',
+                    ...(showActions ? ['Действия'] : [])].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
-              ))}
-              {payments?.map((p: StuckPayment) => (
-                <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-3"><CopyIdButton id={p.paymentId} /></td>
-                  <td className="px-4 py-3"><CopyIdButton id={p.bookingId} /></td>
-                  <td className="px-4 py-3">{p.provider}</td>
-                  <td className="px-4 py-3">{formatKopecks(p.amountKopecks)}</td>
-                  <td className="px-4 py-3">{formatAgeHours(Number(p.ageHours))}</td>
-                  <td className="px-4 py-3">
-                    {p.providerRawStatus ? (
-                      <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-muted">
-                        {p.providerRawStatus}
-                      </span>
-                    ) : '—'}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                    {p.holdExpiresAt ? formatDateTime(p.holdExpiresAt) : '—'}
-                  </td>
-                  {showActions && (
-                    <td className="px-4 py-3">
-                      <div className="flex gap-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="rounded-lg h-7 text-xs"
-                          onClick={() => setProviderSheetId(p.paymentId)}
-                        >
-                          Детали
-                        </Button>
-                        {canCapture && !isTerminalProviderStatus(p.providerRawStatus) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="rounded-lg h-7 text-xs text-green-600 border-green-200"
-                            onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })}
-                            disabled={forceAction.isPending}
-                          >
-                            Захватить
-                          </Button>
-                        )}
-                        {canCancel && !isTerminalProviderStatus(p.providerRawStatus) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="rounded-lg h-7 text-xs text-red-600 border-red-200"
-                            onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })}
-                            disabled={forceAction.isPending}
-                          >
-                            Отменить
-                          </Button>
-                        )}
-                      </div>
+              </thead>
+              <tbody className="divide-y">
+                {(payments ?? []).map((p: StuckPayment) => (
+                  <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
+                    <td className="px-3 py-2"><CopyIdButton id={p.bookingId} /></td>
+                    <td className="px-3 py-2">{p.provider}</td>
+                    <td className="px-3 py-2">{formatKopecks(p.amountKopecks)}</td>
+                    <td className="px-3 py-2">{formatAgeHours(Number(p.ageHours))}</td>
+                    <td className="px-3 py-2">
+                      {p.providerRawStatus ? <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-muted">{p.providerRawStatus}</span> : '—'}
                     </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!isLoading && payments?.length === 0 && (
-          <div className="py-12 text-center text-muted-foreground">Застрявших платежей нет</div>
+                    <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{p.holdExpiresAt ? formatDateTime(p.holdExpiresAt) : '—'}</td>
+                    {showActions && (
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs" onClick={() => setProviderSheetId(p.paymentId)}>Детали</Button>
+                          {canCapture && !isTerminalProviderStatus(p.providerRawStatus) && (
+                            <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-green-600 border-green-200"
+                              onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
+                          )}
+                          {canCancel && !isTerminalProviderStatus(p.providerRawStatus) && (
+                            <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-red-600 border-red-200"
+                              onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
+      />
 
-      {/* Provider State Sheet */}
       {providerSheetId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setProviderSheetId(null)}>
           <div className="bg-background rounded-2xl border shadow-lg w-full max-w-lg mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Статус провайдера</h3>
-              <Button variant="ghost" size="sm" className="rounded-lg" onClick={() => setProviderSheetId(null)}>
-                Закрыть
-              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setProviderSheetId(null)}>Закрыть</Button>
             </div>
             {providerLoading && <div className="py-8 text-center text-muted-foreground">Загрузка...</div>}
             {providerError && <div className="py-8 text-center text-destructive">Ошибка загрузки</div>}
@@ -181,15 +169,8 @@ export default function AdminPaymentsPage() {
                 <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-muted/50 rounded-xl p-4">
                   {JSON.stringify(providerState, null, 2)}
                 </pre>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl"
-                  onClick={() => {
-                    navigator.clipboard.writeText(JSON.stringify(providerState, null, 2))
-                    toast.success('Скопировано')
-                  }}
-                >
+                <Button variant="outline" size="sm" className="rounded-xl"
+                  onClick={() => { navigator.clipboard.writeText(JSON.stringify(providerState, null, 2)); toast.success('Скопировано') }}>
                   Скопировать
                 </Button>
               </>

@@ -3,8 +3,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { DataSurface } from '@/components/shared/DataSurface'
+import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { FilterDrawer } from '@/components/shared/FilterDrawer'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Download, Shield, Clock } from 'lucide-react'
 
 const ACTIONS = [
   'CHANGE_USER_ROLE', 'CHANGE_USER_STATUS', 'CHANGE_PLATFORM_FEE',
@@ -31,6 +36,8 @@ export default function AdminAuditPage() {
     ...(to ? { to } : {}),
   }
 
+  const activeFilterCount = [action, actorId, entityType, from, to].filter(Boolean).length
+
   const { data: events, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit', params],
     queryFn: () => adminApi.listAudit(params).then((r) => r.data.data ?? []),
@@ -56,119 +63,113 @@ export default function AdminAuditPage() {
 
   if (isError && !events) return <QueryErrorCard onRetry={() => void refetch()} />
 
+  const filterContent = (
+    <>
+      <select value={action} onChange={(e) => { setAction(e.target.value); setPage(0) }}
+        className="rounded-lg border bg-background px-3 py-1.5 text-sm">
+        <option value="">Все действия</option>
+        {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
+      </select>
+      <select value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(0) }}
+        className="rounded-lg border bg-background px-3 py-1.5 text-sm">
+        <option value="">Все типы</option>
+        {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+      </select>
+      <input type="text" placeholder="Actor ID" value={actorId}
+        onChange={(e) => { setActorId(e.target.value); setPage(0) }}
+        className="rounded-lg border bg-background px-3 py-1.5 text-sm w-36" />
+      <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
+        className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
+      <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
+        className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
+      {activeFilterCount > 0 && (
+        <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground px-2 py-1.5">Сбросить</button>
+      )}
+    </>
+  )
+
+  const pagination = (events && events.length > 0) ? (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Размер:</span>
+        {[25, 50, 100].map((s) => (
+          <button key={s} onClick={() => { setSize(s); setPage(0) }}
+            className={`px-2 py-0.5 rounded ${size === s ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 text-sm">
+        <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">←</button>
+        <span className="text-muted-foreground">Стр. {page + 1}</span>
+        <button onClick={() => setPage((p) => p + 1)} disabled={!events || events.length < size}
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">→</button>
+      </div>
+    </div>
+  ) : undefined
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Аудит</h1>
-        <button onClick={handleExport} className="text-sm px-3 py-1.5 rounded-lg border hover:bg-muted transition-colors">
-          Экспорт CSV
-        </button>
-      </div>
+      <PageHeader
+        title="Аудит"
+        actions={
+          <Button variant="outline" size="sm" className="rounded-xl gap-1.5" onClick={handleExport}>
+            <Download size={14} /> Экспорт CSV
+          </Button>
+        }
+      />
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2 items-end">
-        <select value={action} onChange={(e) => { setAction(e.target.value); setPage(0) }}
-          className="rounded-lg border bg-background px-3 py-1.5 text-sm">
-          <option value="">Все действия</option>
-          {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <select value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(0) }}
-          className="rounded-lg border bg-background px-3 py-1.5 text-sm">
-          <option value="">Все типы</option>
-          {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <input type="text" placeholder="Actor ID" value={actorId}
-          onChange={(e) => { setActorId(e.target.value); setPage(0) }}
-          className="rounded-lg border bg-background px-3 py-1.5 text-sm w-36" />
-        <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
-          className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
-        <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
-          className="rounded-lg border bg-background px-3 py-1.5 text-sm" />
-        <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground px-2 py-1.5">
-          Сбросить
-        </button>
-      </div>
-
-      <div className="rounded-2xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50">
-            <tr>
-              {['Действие', 'Объект', 'Actor ID', 'IP', 'Причина', 'Время'].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {isLoading && Array.from({ length: 10 }).map((_, i) => (
-              <tr key={i}>
-                {Array.from({ length: 6 }).map((_, j) => (
-                  <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
-                ))}
-              </tr>
-            ))}
-            {events?.map((e) => (
-              <tr key={e.id} className="hover:bg-muted/30 transition-colors">
-                <td className="px-4 py-3 font-medium">{e.action}</td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {e.entityType && (
-                    <span>
-                      <span className="font-medium text-foreground">{e.entityType}</span>
-                      {e.entityId && <span className="ml-1 font-mono text-xs">{e.entityId.slice(0, 8)}…</span>}
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                  {e.actorId ? e.actorId.slice(0, 8) + '…' : '—'}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">{e.ipAddress ?? '—'}</td>
-                <td className="px-4 py-3 text-muted-foreground max-w-48">
-                  {e.reason ? <span className="whitespace-pre-wrap line-clamp-2">{e.reason}</span> : '—'}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  <div>
-                    {new Date(e.createdAt).toLocaleString('ru-RU', {
-                      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
-                    })}
-                    {e.requestId && (
-                      <p className="font-mono text-[10px] text-muted-foreground/60 mt-0.5 select-all">
-                        {e.requestId}
-                      </p>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!isLoading && events?.length === 0 && (
-          <div className="py-12 text-center text-muted-foreground">Событий пока нет</div>
+      <DataSurface
+        items={events ?? []}
+        isLoading={isLoading}
+        emptyState={<div className="py-12 text-center text-muted-foreground">Событий пока нет</div>}
+        toolbar={<FilterDrawer activeCount={activeFilterCount} onReset={resetFilters}>{filterContent}</FilterDrawer>}
+        density="compact"
+        ariaLabel="Аудит"
+        pagination={pagination}
+        renderCard={(e) => (
+          <MobileDataCard
+            key={e.id}
+            title={e.action}
+            subtitle={e.entityType ? `${e.entityType} ${e.entityId?.slice(0, 8) ?? ''}…` : undefined}
+            metadata={[
+              { icon: Shield, label: e.actorId ? e.actorId.slice(0, 8) + '…' : 'System' },
+              { icon: Clock, label: new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
+              ...(e.reason ? [{ label: e.reason.slice(0, 40) }] : []),
+            ]}
+          />
         )}
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Размер:</span>
-          {[25, 50, 100].map((s) => (
-            <button key={s} onClick={() => { setSize(s); setPage(0) }}
-              className={`px-2 py-0.5 rounded ${size === s ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
-              {s}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
-            className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">
-            ←
-          </button>
-          <span className="text-muted-foreground">Стр. {page + 1}</span>
-          <button onClick={() => setPage((p) => p + 1)}
-            disabled={!events || events.length < size}
-            className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">
-            →
-          </button>
-        </div>
-      </div>
+        renderTable={() => (
+          <div className="rounded-2xl border overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  {['Действие', 'Объект', 'Actor ID', 'IP', 'Причина', 'Время'].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {(events ?? []).map((e) => (
+                  <tr key={e.id} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-3 py-2 font-medium text-sm">{e.action}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                      {e.entityType && <><span className="font-medium text-foreground">{e.entityType}</span>{e.entityId && <span className="ml-1 font-mono text-xs">{e.entityId.slice(0, 8)}…</span>}</>}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{e.actorId ? e.actorId.slice(0, 8) + '…' : '—'}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">{e.ipAddress ?? '—'}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm max-w-48">{e.reason ? <span className="line-clamp-2">{e.reason}</span> : '—'}</td>
+                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                      {new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      />
     </div>
   )
 }

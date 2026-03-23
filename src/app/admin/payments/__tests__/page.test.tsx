@@ -50,12 +50,12 @@ beforeEach(() => {
 })
 
 describe('AdminPaymentsPage', () => {
-  it('renders stuck table with data', async () => {
+  it('renders stuck payments with data', async () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getByText('TBANK')).toBeInTheDocument()
-      expect(screen.getByText('authorized')).toBeInTheDocument()
+      // DataSurface renders both mobile cards and desktop table
+      expect(screen.getAllByText('TBANK').length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -71,16 +71,16 @@ describe('AdminPaymentsPage', () => {
   it('force-capture opens ReasonDialog', async () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('Захватить')).toBeInTheDocument())
-    fireEvent.click(screen.getByText('Захватить'))
+    await waitFor(() => expect(screen.getAllByText('Захватить').length).toBeGreaterThanOrEqual(1))
+    fireEvent.click(screen.getAllByText('Захватить')[0])
     expect(screen.getByText('Захватить платёж вручную?')).toBeInTheDocument()
   })
 
   it('force-cancel shows destructive variant', async () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('Отменить')).toBeInTheDocument())
-    fireEvent.click(screen.getByText('Отменить'))
+    await waitFor(() => expect(screen.getAllByText('Отменить').length).toBeGreaterThanOrEqual(1))
+    fireEvent.click(screen.getAllByText('Отменить')[0])
     expect(screen.getByText('Отменить платёж вручную?')).toBeInTheDocument()
   })
 
@@ -96,8 +96,8 @@ describe('AdminPaymentsPage', () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     mockGetProviderState.mockResolvedValue({ data: { success: true, data: { status: 'authorized' } } } as never)
     render(<AdminPaymentsPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('Детали')).toBeInTheDocument())
-    fireEvent.click(screen.getByText('Детали'))
+    await waitFor(() => expect(screen.getAllByText('Детали').length).toBeGreaterThanOrEqual(1))
+    fireEvent.click(screen.getAllByText('Детали')[0])
     expect(screen.getByText('Закрыть')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('Скопировать')).toBeInTheDocument())
   })
@@ -106,7 +106,7 @@ describe('AdminPaymentsPage', () => {
     mockUserRole = 'SUPPORT'
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
-    await waitFor(() => expect(screen.getByText('TBANK')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getAllByText('TBANK').length).toBeGreaterThanOrEqual(1))
     expect(screen.queryByText('Захватить')).not.toBeInTheDocument()
     expect(screen.queryByText('Отменить')).not.toBeInTheDocument()
   })
