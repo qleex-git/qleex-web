@@ -8,6 +8,7 @@ import type {
   ClientInsights,
   FeaturedMasterDto,
   FunnelAnalytics,
+  GeographicAnalytics,
   MasterAnalytics,
   ModerationStatus,
   NotificationAnalytics,
@@ -21,9 +22,11 @@ import type {
   PerMasterAnalytics,
   RealtimeAnalytics,
   RevenueDashboard,
+  SearchAnalytics,
   ServiceAnalytics,
   Stats,
   StuckPayment,
+  SubscriptionAnalytics,
   SupportAnalytics,
   UserAnalytics,
 } from '@/types/admin'
@@ -144,6 +147,15 @@ export const analyticsApi = {
 
   health: () =>
     api.get<ApiResponse<OperationalHealth>>('/admin/analytics/health'),
+
+  geographic: (from: string, to: string) =>
+    api.get<ApiResponse<GeographicAnalytics>>('/admin/analytics/geographic', { params: { from, to } }),
+
+  subscriptions: (from: string, to: string) =>
+    api.get<ApiResponse<SubscriptionAnalytics>>('/admin/analytics/subscriptions', { params: { from, to } }),
+
+  search: (from: string, to: string) =>
+    api.get<ApiResponse<SearchAnalytics>>('/admin/analytics/search', { params: { from, to } }),
 }
 
 // --- Support ---

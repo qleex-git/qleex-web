@@ -96,3 +96,24 @@ export function useAnalyticsHealth() {
     refetchInterval: 60_000,
   })
 }
+
+export function useGeographicAnalytics(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'geographic', from, to],
+    queryFn: async () => (await analyticsApi.geographic(from, to)).data.data!,
+  })
+}
+
+export function useSubscriptionAnalytics(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'subscriptions', from, to],
+    queryFn: async () => (await analyticsApi.subscriptions(from, to)).data.data!,
+  })
+}
+
+export function useSearchAnalytics(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'search', from, to],
+    queryFn: async () => (await analyticsApi.search(from, to)).data.data!,
+  })
+}

@@ -366,6 +366,19 @@ export interface MasterPeakTimes {
   peakDays: Array<{ day: string; count: number }>
 }
 
+// ─── Client Self Stats ──────────────────────────────────────────────────────
+
+export interface ClientSelfStats {
+  totalBookings: number
+  completedBookings: number
+  totalSpentKopecks: number
+  uniqueMasters: number
+  reviewsWritten: number
+  favoriteCount: number
+  memberSinceDays: number
+  topServiceName: string | null
+}
+
 // ─── ApiResponse<T> ──────────────────────────────────────────────────────────
 // Springdoc expands generics into concrete types (ApiResponseBookingDto etc).
 // We keep this as a generic wrapper for API client typing.

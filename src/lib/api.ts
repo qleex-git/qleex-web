@@ -9,6 +9,7 @@ import type {
   ClientSort,
   ClientSegment,
   ClientPackage,
+  ClientSelfStats,
   CrmTag,
   Earnings,
   GiftCard,
@@ -140,6 +141,8 @@ export const authApi = {
   restoreAccount: () => api.post<ApiResponse<User>>('/app/me/restore'),
 
   exportMyData: () => api.post('/app/me/data-export', null, { responseType: 'blob' }),
+
+  getMyStats: () => api.get<ApiResponse<ClientSelfStats>>('/app/me/stats').then(r => r.data.data),
 }
 
 /** Remove undefined/null/empty-string values for stable cache keys */

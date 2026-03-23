@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
@@ -101,6 +101,22 @@ export default function ProfilePage() {
           </div>
         </Link>
       )}
+
+      {/* Stats */}
+      <Link href="/profile/stats">
+        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <BarChart3 size={18} className="text-primary" />
+            </div>
+            <div>
+              <p className="font-medium">Моя статистика</p>
+              <p className="text-xs text-muted-foreground">Визиты, расходы, избранное</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground" />
+        </div>
+      </Link>
 
       {/* Help */}
       <Link href="/tickets">

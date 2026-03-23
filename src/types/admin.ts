@@ -149,6 +149,33 @@ export interface HealthIndicator {
   severity: string
 }
 
+// ─── Geographic Analytics ────────────────────────────────────────────────────────
+
+export interface GeographicAnalytics {
+  meta: AnalyticsResponseMeta
+  cities: Array<{ city: string; bookings: number; revenueKopecks: number; masters: number; growthPercent: number | null }>
+}
+
+// ─── Subscription Analytics ──────────────────────────────────────────────────────
+
+export interface SubscriptionAnalytics {
+  meta: AnalyticsResponseMeta
+  planDistribution: Record<string, number>
+  commissionRevenueKopecks: number
+  avgRevenuePerPlanKopecks: Record<string, number>
+}
+
+// ─── Search Analytics ────────────────────────────────────────────────────────────
+
+export interface SearchAnalytics {
+  meta: AnalyticsResponseMeta
+  topQueries: Array<{ query: string; count: number }>
+  noResultQueries: Array<{ query: string; count: number }>
+  totalSearches: number
+  ready: boolean
+  readinessDetail: { ready: boolean; requiredEventsPresent: boolean; maxMissingPropRate: number; searchCategoryCoverage: number } | null
+}
+
 // ─── Support Analytics ──────────────────────────────────────────────────────────
 
 export interface AnalyticsResponseMeta {

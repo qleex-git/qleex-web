@@ -15,6 +15,9 @@ const tabs = [
   { href: '/admin/analytics/revenue', label: 'Выручка' },
   { href: '/admin/analytics/clients', label: 'Клиенты' },
   { href: '/admin/analytics/notifications', label: 'Уведомления' },
+  { href: '/admin/analytics/geographic', label: 'География' },
+  { href: '/admin/analytics/subscriptions', label: 'Подписки' },
+  { href: '/admin/analytics/search', label: 'Поиск' },
 ]
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {
