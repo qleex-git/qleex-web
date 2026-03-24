@@ -1,0 +1,155 @@
+'use client'
+
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { AlertTriangle, MapPin, Star } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { SEGMENT_META } from '@/lib/crm'
+import { BADGE_CONFIG, initials, pluralize } from './utils'
+import type { Booking, ClientSegment } from '@/types/api'
+
+interface BookingInfoSectionProps {
+  booking: Booking
+  role: 'CLIENT' | 'MASTER'
+}
+
+export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
+  if (role === 'CLIENT' && booking.master) {
+    return (
+      <div data-testid="detail-master-section" className="flex items-center gap-3">
+        <Avatar className="h-12 w-12 shrink-0">
+          <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+            {initials(booking.masterName)}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <p data-testid="detail-master-name" className="font-semibold truncate">{booking.masterName}</p>
+            {booking.master.badges?.map((badge) => {
+              const cfg = BADGE_CONFIG[badge]
+              if (!cfg) return null
+              const Icon = cfg.icon
+              return (
+                <Badge key={badge} className={cn('rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
+                  <Icon size={10} />
+                  {cfg.label}
+                </Badge>
+              )
+            })}
+          </div>
+          {booking.master.city && (
+            <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-muted-foreground">
+              <MapPin size={12} /> {booking.master.city}
+            </p>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  if (role === 'MASTER') {
+    return (
+      <div data-testid="detail-client-section" className="space-y-2">
+        <div className="flex items-start justify-between">
+          <div>
+            <p data-testid="detail-client-name" className="font-semibold">
+              {booking.client?.name || 'Клиент'}
+            </p>
+            {!booking.client?.name && (
+              <p className="text-xs text-muted-foreground">ID {booking.clientId.slice(0, 6)}</p>
+            )}
+          </div>
+          {booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
+            <Badge
+              data-testid="risk-level"
+              variant={booking.client.riskLevel === 'HIGH' ? 'destructive' : 'secondary'}
+              className={cn('text-xs', booking.client.riskLevel === 'MEDIUM' && 'bg-amber-500/10 text-amber-600 border-amber-500/20')}
+            >
+              {booking.client.riskLevel === 'HIGH' ? 'Высокий риск' : 'Есть замечания'}
+            </Badge>
+          )}
+        </div>
+
+        {booking.client && booking.client.completedBookings > 0 && (
+          <p data-testid="detail-client-local" className="text-sm text-muted-foreground">
+            У вас: {booking.client.completedBookings} {pluralize(booking.client.completedBookings, 'визит', 'визита', 'визитов')}
+          </p>
+        )}
+
+        {booking.client?.signals?.includes('trusted_regular') && (
+          <Badge data-testid="signal-trusted" className="text-xs bg-green-500/10 text-green-600 border-green-500/20">
+            Постоянный клиент
+          </Badge>
+        )}
+        {booking.client?.signals?.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && (
+          <Badge data-testid="signal-returning" className="text-xs bg-blue-500/10 text-blue-600 border-blue-500/20">
+            Уже был у вас
+          </Badge>
+        )}
+
+        {booking.client && (booking.client.recentNoShowCount > 0 || booking.client.lateCancellationCount > 0) && (
+          <div data-testid="detail-client-global" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2 space-y-0.5">
+            <p className="font-medium">На платформе:</p>
+            {booking.client.recentNoShowCount > 0 && (
+              <p data-testid="stat-no-show">{booking.client.recentNoShowCount} {pluralize(booking.client.recentNoShowCount, 'неявка', 'неявки', 'неявок')} за год</p>
+            )}
+            {booking.client.lateCancellationCount > 0 && (
+              <p data-testid="stat-late-cancel">{booking.client.lateCancellationCount} {pluralize(booking.client.lateCancellationCount, 'поздняя отмена', 'поздние отмены', 'поздних отмен')} за 90 дней</p>
+            )}
+          </div>
+        )}
+
+        {booking.client?.actionHint && (
+          <p data-testid="detail-action-hint" className="text-xs text-amber-600 font-medium">
+            {booking.client.actionHint}
+          </p>
+        )}
+
+        {booking.client?.alert && (
+          <div data-testid="crm-alert" className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
+            <AlertTriangle size={14} className="text-amber-600 mt-0.5 shrink-0" />
+            <p className="text-xs text-amber-700 dark:text-amber-400">{booking.client.alert}</p>
+          </div>
+        )}
+
+        {(booking.client?.segment || (booking.client?.tags && booking.client.tags.length > 0)) && (
+          <div data-testid="crm-badges" className="flex flex-wrap gap-1">
+            {booking.client?.segment && SEGMENT_META[booking.client.segment as ClientSegment] && (
+              <Badge data-testid="crm-segment" className={cn('text-[10px] px-1.5 py-0 rounded-md', SEGMENT_META[booking.client.segment as ClientSegment].className)}>
+                {SEGMENT_META[booking.client.segment as ClientSegment].label}
+              </Badge>
+            )}
+            {booking.client?.tags?.map((tag) => (
+              <Badge
+                key={tag.id}
+                data-testid="crm-tag"
+                className="text-[10px] px-1.5 py-0 rounded-md"
+                style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}
+              >
+                {tag.name}
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        {booking.client?.internalRating != null && (
+          <div data-testid="crm-rating" className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/30')} />
+            ))}
+          </div>
+        )}
+
+        {booking.client?.lastVisitNotes && (
+          <details data-testid="crm-last-notes" className="text-xs">
+            <summary className="text-muted-foreground cursor-pointer">Прошлый визит</summary>
+            <p className="mt-1 text-muted-foreground italic">&laquo;{booking.client.lastVisitNotes}&raquo;</p>
+          </details>
+        )}
+      </div>
+    )
+  }
+
+  return null
+}
