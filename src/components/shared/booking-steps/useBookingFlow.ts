@@ -1,0 +1,336 @@
+import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useMotion } from '@/components/shared/MotionProvider'
+import { useMasterSlots } from '@/hooks/useMasters'
+import { useCreateBooking } from '@/hooks/useBookings'
+import { usePayment } from '@/hooks/usePayment'
+import { useCards } from '@/hooks/useCards'
+import { getDeviceId } from '@/lib/device-id'
+import { canSelectPaymentMode, getDefaultPaymentMode } from '@/lib/features'
+import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
+import { useAuthStore } from '@/stores/auth'
+import { stepEnter } from '@/lib/motion'
+import { hapticSuccess } from '@/lib/haptics'
+import { useBookingIntent } from '@/hooks/useBookingIntent'
+import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
+import type { MasterProfile, MasterService, ServiceVariant, PaymentMode } from '@/types/api'
+import type { Step, BookingFlowReturn } from './types'
+
+function today() {
+  return new Date().toISOString().split('T')[0]
+}
+
+export function useBookingFlow({
+  master,
+  open,
+  onOpenChange,
+  initialServiceId,
+}: {
+  master: MasterProfile
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  initialServiceId?: string
+}): BookingFlowReturn {
+  const router = useRouter()
+  const { motionOK } = useMotion()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+
+  // ── State + step transitions ────────────────────────────────────────────
+
+  const [step, setStep] = useState<Step>('service')
+  const [service, setService] = useState<MasterService | null>(null)
+  const [selectedVariant, setSelectedVariant] = useState<ServiceVariant | null>(null)
+  const [date, setDate] = useState(today())
+  const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
+  const [showCloseAlert, setShowCloseAlert] = useState(false)
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
+  const [saveNewCard, setSaveNewCard] = useState(false)
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
+  const [promoCode, setPromoCode] = useState<string | null>(null)
+  const [promoDiscount, setPromoDiscount] = useState(0)
+  const [giftCardCode, setGiftCardCode] = useState<string | null>(null)
+  const [giftCardDeduction, setGiftCardDeduction] = useState(0)
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null)
+  const [clientRequest, setClientRequest] = useState('')
+  const [prefillApplied, setPrefillApplied] = useState(false)
+
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  const { data: slots, isLoading: slotsLoading } = useMasterSlots(
+    master.id, date, service?.id ?? '', selectedVariant?.id,
+  )
+  const createBooking = useCreateBooking()
+  const { state: payState, redirectToPayment } = usePayment()
+  const { data: savedCards = [] } = useCards()
+  const { trackIntent, dismissIntent, clearRef } = useBookingIntent()
+
+  function reset() {
+    setStep('service')
+    setService(null)
+    setSelectedVariant(null)
+    setDate(today())
+    setSlot(null)
+    setSelectedCardId(null)
+    setSaveNewCard(false)
+    setPaymentMode(getDefaultPaymentMode())
+    setPromoCode(null)
+    setPromoDiscount(0)
+    setGiftCardCode(null)
+    setGiftCardDeduction(0)
+    setSelectedPackageId(null)
+    setClientRequest('')
+    setPrefillApplied(false)
+  }
+
+  function handleBack() {
+    if (step === 'variant') setStep('service')
+    else if (step === 'date') setStep(service?.variants && service.variants.length > 0 ? 'variant' : 'service')
+    else if (step === 'slot') setStep('date')
+    else if (step === 'confirm') setStep('slot')
+  }
+
+  // ── Derived selectors ───────────────────────────────────────────────────
+
+  const showModeSelector = canSelectPaymentMode()
+  const activeServices = master.services.filter((s) => s.active)
+  const serviceUnavailable = !!(initialServiceId && prefillApplied && !activeServices.some((s) => s.id === initialServiceId))
+  const effectivePrice = selectedVariant ? selectedVariant.price : (service?.price ?? 0)
+
+  function formatTime(iso: string) {
+    return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: master.timezone })
+  }
+
+  const titles: Record<Step, string> = {
+    service: 'Выберите услугу',
+    variant: 'Выберите вариант',
+    date: 'Выберите дату',
+    slot: 'Выберите время',
+    confirm: 'Подтверждение',
+    done: 'Запись создана!',
+  }
+
+  // ── Handlers (user intents → state + side effects) ──────────────────────
+
+  function handleOpenChange(v: boolean) {
+    if (!v) {
+      if (step !== 'service' && step !== 'done') {
+        setShowCloseAlert(true)
+        track('close_confirmation_shown', { step })
+        return
+      }
+      if (step !== 'done') {
+        dismissIntent()
+        track('booking_abandoned', { step, masterId: master.id })
+      }
+      reset()
+    }
+    onOpenChange(v)
+  }
+
+  function confirmClose() {
+    dismissIntent()
+    track('booking_abandoned', { step, masterId: master.id })
+    reset()
+    setShowCloseAlert(false)
+    onOpenChange(false)
+  }
+
+  function handleSelectService(s: MasterService) {
+    setService(s)
+    setSelectedVariant(null)
+    track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
+    if (!isAuthenticated) {
+      handleOpenChange(false)
+      router.push('/auth')
+      return
+    }
+    track('booking_started', { masterId: master.id })
+    setStep(s.variants && s.variants.length > 0 ? 'variant' : 'date')
+  }
+
+  function handleSelectVariant(v: ServiceVariant) {
+    setSelectedVariant(v)
+    track('variant_selected', { variantId: v.id, variantName: v.name, serviceId: service!.id, masterId: master.id })
+    setStep('date')
+  }
+
+  function handleSelectDate(d: string) {
+    setDate(d)
+  }
+
+  function handleDateNext() {
+    track('date_selected', { date, masterId: master.id })
+    setStep('slot')
+  }
+
+  function handleSelectSlot(s: { startsAt: string; endsAt: string }) {
+    setSlot(s)
+    track('slot_selected', { startsAt: s.startsAt, masterId: master.id })
+    setStep('confirm')
+  }
+
+  function handlePaymentModeChange(mode: PaymentMode) {
+    setPaymentMode(mode)
+    track('payment_method_selected', { method: mode, masterId: master.id, serviceId: service!.id })
+    if (mode !== 'FULL_CARD') {
+      setPromoCode(null)
+      setPromoDiscount(0)
+    }
+  }
+
+  async function handleConfirm() {
+    if (!service || !slot) return
+    track('booking_confirmed', { masterId: master.id, serviceId: service.id })
+    try {
+      track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
+      const result = await createBooking.mutateAsync({
+        masterId: master.id,
+        serviceId: service.id,
+        startsAt: slot.startsAt,
+        ...(showModeSelector ? { paymentMode } : {}),
+        ...(promoCode ? { promoCode } : {}),
+        ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
+        ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
+        ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
+        ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
+        ...(giftCardCode ? { giftCardCode } : {}),
+        ...(selectedPackageId ? { clientPackageId: selectedPackageId } : {}),
+      })
+      track('booking_success', { masterId: master.id, serviceId: service.id })
+      clearRef()
+      const booking = result.data?.data
+      if (booking?.autopayCompleted) {
+        setStep('done')
+      } else if (booking?.depositConfirmationUrl) {
+        const redirected = redirectToPayment(booking)
+        if (!redirected) {
+          toast.error('Ошибка платёжного шлюза. Обратитесь в поддержку.')
+          setStep('done')
+        }
+      } else {
+        setStep('done')
+      }
+    } catch {
+      // error handled in hook's onError
+    }
+  }
+
+  // ── Side effects ────────────────────────────────────────────────────────
+
+  // Rebook prefill — only on first open, does not fight manual changes
+  useEffect(() => {
+    if (!open || prefillApplied || !initialServiceId) return
+    setPrefillApplied(true)
+    const matched = activeServices.find((s) => s.id === initialServiceId)
+    if (matched && isAuthenticated) {
+      setService(matched)
+      setStep(matched.variants && matched.variants.length > 0 ? 'variant' : 'date')
+      track('rebook_service_prefilled', { serviceId: initialServiceId, masterId: master.id })
+    } else if (!matched) {
+      track('rebook_service_unavailable', { serviceId: initialServiceId, masterId: master.id })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  useEffect(() => { contentRef.current?.scrollTo({ top: 0 }) }, [step])
+  useEffect(() => { if (step === 'done') hapticSuccess() }, [step])
+
+  useEffect(() => {
+    if (step === 'confirm' && service && slot) {
+      trackIntent({ masterId: master.id, serviceId: service.id, variantId: selectedVariant?.id, desiredStart: slot.startsAt })
+    }
+  }, [step, service, slot, selectedVariant, master.id, trackIntent])
+
+  // ── Return: step-scoped view models ─────────────────────────────────────
+
+  const breakdownLabel = getPaymentBreakdownLabel(
+    getPaymentBreakdown(effectivePrice, showModeSelector ? paymentMode : null),
+    promoDiscount > 0 ? promoDiscount : undefined,
+  )
+
+  return {
+    currentStep: step,
+    stepMotion: stepEnter(motionOK),
+    titles,
+    contentRef,
+
+    servicesStep: {
+      services: activeServices,
+      selectedServiceId: service?.id,
+      serviceUnavailable,
+      onSelectService: handleSelectService,
+    },
+    variantStep: {
+      variants: service?.variants ?? [],
+      hasVariants: !!(service?.variants && service.variants.length > 0),
+      selected: selectedVariant,
+      onSelectVariant: handleSelectVariant,
+    },
+    dateStep: {
+      date,
+      minDate: today(),
+      onDateChange: handleSelectDate,
+      onNext: handleDateNext,
+    },
+    slotStep: {
+      slots,
+      isLoading: slotsLoading,
+      selectedSlot: slot,
+      formatTime,
+      onSelectSlot: handleSelectSlot,
+      onBackToDate: () => setStep('date'),
+    },
+    confirmStep: {
+      viewModel: service && slot ? {
+        masterName: master.displayName,
+        serviceTitle: service.title,
+        variantName: selectedVariant?.name,
+        slotDate: new Date(slot.startsAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long', timeZone: master.timezone }),
+        slotTime: `${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
+        price: effectivePrice,
+        cancellationWindowHours: master.cancellationWindowHours,
+      } : null,
+      payment: {
+        savedCards,
+        selectedCardId,
+        saveNewCard,
+        paymentMode,
+        showModeSelector,
+        effectivePrice,
+        breakdownLabel,
+        promoState: { code: promoCode, discount: promoDiscount },
+        giftCardState: { code: giftCardCode, deduction: giftCardDeduction },
+        selectedPackageId,
+      },
+      paymentActions: {
+        onCardSelect: setSelectedCardId,
+        onSaveNewCardChange: setSaveNewCard,
+        onPaymentModeChange: handlePaymentModeChange,
+        onPromoApply: (code: string, discount: number) => { setPromoCode(code); setPromoDiscount(discount) },
+        onPromoClear: () => { setPromoCode(null); setPromoDiscount(0) },
+        onGiftCardApply: (code: string, deduction: number) => { setGiftCardCode(code); setGiftCardDeduction(deduction) },
+        onGiftCardClear: () => { setGiftCardCode(null); setGiftCardDeduction(0) },
+        onPackageSelect: setSelectedPackageId,
+      },
+      clientRequest,
+      isSubmitting: createBooking.isPending,
+      isRedirecting: payState === 'redirecting',
+      serviceId: service?.id ?? '',
+      masterId: master.id,
+      onClientRequestChange: setClientRequest,
+      onConfirm: handleConfirm,
+    },
+    doneStep: {
+      masterId: master.id,
+      onClose: () => { reset(); onOpenChange(false) },
+      onGoToBookings: () => { reset(); onOpenChange(false); router.push('/bookings') },
+    },
+
+    showCloseAlert,
+    onCloseAlertChange: setShowCloseAlert,
+    confirmClose,
+    handleOpenChange,
+    handleBack,
+  }
+}
