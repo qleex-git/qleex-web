@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SlugEditor } from '@/components/master/SlugEditor'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
-import { CITIES, getTimezoneByCity } from '@/stores/city'
+import { FALLBACK_CITIES } from '@/stores/city'
+import { useCities } from '@/hooks/useCities'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
@@ -21,7 +22,7 @@ import { normalizeSocialHandle } from '@/lib/social'
 import { Download, Trash2, HelpCircle, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
-const cityNames = CITIES.map((c) => c.name)
+// cityNames populated from useCities() in component body
 
 const schema = z.object({
   displayName: z.string().min(1, 'Введите имя'),
@@ -46,6 +47,8 @@ type FormData = z.infer<typeof schema>
 export default function MasterProfilePage() {
   const qc = useQueryClient()
   const { user } = useAuthStore()
+  const { data: cities = FALLBACK_CITIES } = useCities()
+  const cityNames = cities.map((c) => c.name)
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -75,17 +78,18 @@ export default function MasterProfilePage() {
 
   const save = useMutation({
     mutationFn: (data: FormData) => {
+      const matchedCity = cities.find((c) => c.name === data.city)
       const payload = {
         displayName: data.displayName,
         bio: data.bio || undefined,
         city: data.city,
+        cityId: matchedCity?.id,
         avatarUrl: data.avatarUrl || undefined,
         cancellationWindowHours: data.cancellationWindowHours,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
         minAdvanceMinutes: data.minAdvanceMinutes ?? undefined,
         maxAdvanceDays: data.maxAdvanceDays ?? undefined,
-        timezone: getTimezoneByCity(data.city),
       }
       return profile
         ? mastersApi.updateProfile(payload)

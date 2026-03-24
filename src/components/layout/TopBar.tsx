@@ -4,7 +4,8 @@ import {
   MapPin, ChevronDown, Sparkles, CalendarDays,
   User, LogOut, LayoutDashboard, Briefcase, X,
 } from 'lucide-react'
-import { useCityStore } from '@/stores/city'
+import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
+import { useCities } from '@/hooks/useCities'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
 
 export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
+  const { data: cities = FALLBACK_CITIES } = useCities()
   const { isAuthenticated, user, logout } = useAuthStore()
   const pathname = usePathname()
   const router = useRouter()
@@ -66,6 +68,7 @@ export function TopBar() {
             onOpenChange={setCityOpen}
             selected={selectedCity}
             onSelect={setCity}
+            cities={cities}
           >
             <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
               <MapPin size={16} className="text-primary" />

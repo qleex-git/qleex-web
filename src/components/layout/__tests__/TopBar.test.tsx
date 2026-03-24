@@ -3,12 +3,16 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { useAuthStore } from '@/stores/auth'
-import { useCityStore, CITIES } from '@/stores/city'
+import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
 import { HostContextProvider } from '@/hooks/useHostContext'
 
 // Override the global next/navigation mock for this file
 const mockReplace = vi.fn()
 let mockSearchParams = new URLSearchParams()
+vi.mock('@/hooks/useCities', () => ({
+  useCities: () => ({ data: undefined, isLoading: false }),
+}))
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
   usePathname: () => '/masters',
@@ -27,7 +31,7 @@ function renderWithCtx(ctx = 'dev') {
 
 beforeEach(() => {
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
-  useCityStore.setState({ selectedCity: CITIES.find((c) => c.id === 'ekaterinburg')! })
+  useCityStore.setState({ selectedCity: FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
   mockSearchParams = new URLSearchParams()
 })

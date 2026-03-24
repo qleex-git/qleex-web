@@ -14,8 +14,13 @@ vi.mock('@/lib/api', () => ({
 }))
 
 vi.mock('@/stores/city', () => ({
-  CITIES: [{ slug: 'moscow', name: 'Москва', timezone: 'Europe/Moscow' }],
+  FALLBACK_CITIES: [{ id: 'moscow', slug: 'moscow', name: 'Москва', timezone: 'Europe/Moscow' }],
   getTimezoneByCity: () => 'Europe/Moscow',
+  cityLabel: (c: { name: string; region?: string | null }) => c.region ? `${c.name}, ${c.region}` : c.name,
+}))
+
+vi.mock('@/hooks/useCities', () => ({
+  useCities: () => ({ data: [{ id: 'moscow', slug: 'moscow', name: 'Москва', timezone: 'Europe/Moscow' }], isLoading: false }),
 }))
 
 vi.mock('@/stores/auth', () => ({

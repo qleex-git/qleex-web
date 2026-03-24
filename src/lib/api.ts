@@ -152,6 +152,23 @@ function cleanParams(obj: Record<string, unknown>): Record<string, unknown> {
   )
 }
 
+// ─── Cities ──────────────────────────────────────────────────────────────────
+
+export interface CityDto {
+  id: string
+  name: string
+  slug: string
+  timezone: string
+  region?: string | null
+  isPopular: boolean
+  activeMasterCount: number
+  availability: 'SUPPORTED_WITH_SUPPLY' | 'SUPPORTED_NO_SUPPLY'
+}
+
+export const citiesApi = {
+  list: () => api.get<ApiResponse<CityDto[]>>('/public/cities'),
+}
+
 // ─── Masters ─────────────────────────────────────────────────────────────────
 
 export const mastersApi = {
@@ -195,10 +212,10 @@ export const mastersApi = {
 
   getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
 
-  createProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
+  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: { displayName: string; bio?: string; city: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>

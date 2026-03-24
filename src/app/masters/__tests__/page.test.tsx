@@ -13,7 +13,7 @@ vi.mock('@/hooks/useDebounce', () => ({
 }))
 
 vi.mock('@/stores/city', () => ({
-  useCityStore: () => ({ selectedCity: { slug: 'ekaterinburg', name: 'Екатеринбург' } }),
+  useCityStore: () => ({ selectedCity: { id: 'ekaterinburg', slug: 'ekaterinburg', name: 'Екатеринбург', timezone: 'Asia/Yekaterinburg' } }),
 }))
 
 const mockReplace = vi.fn()

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { useCityStore, CITIES, getTimezoneByCity } from '../city'
+import { useCityStore, FALLBACK_CITIES, getTimezoneByCity, cityLabel } from '../city'
 
 describe('useCityStore', () => {
   beforeEach(() => {
-    const ekb = CITIES.find((c) => c.id === 'ekaterinburg')!
+    const ekb = FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')!
     useCityStore.setState({ selectedCity: ekb })
   })
 
@@ -12,18 +12,16 @@ describe('useCityStore', () => {
     expect(useCityStore.getState().selectedCity.slug).toBe('ekaterinburg')
   })
 
-  // TODO: uncomment when more cities are enabled
-  // it('setCity changes selected city', () => {
-  //   const moscow = CITIES.find((c) => c.id === 'moscow')!
-  //   useCityStore.getState().setCity(moscow)
-  //   expect(useCityStore.getState().selectedCity.name).toBe('Москва')
-  //   expect(useCityStore.getState().selectedCity.timezone).toBe('Europe/Moscow')
-  // })
+  it('setCity changes selected city', () => {
+    const moscow = FALLBACK_CITIES.find((c) => c.id === 'moscow')!
+    useCityStore.getState().setCity(moscow)
+    expect(useCityStore.getState().selectedCity.name).toBe('Москва')
+    expect(useCityStore.getState().selectedCity.timezone).toBe('Europe/Moscow')
+  })
 
-  it('CITIES has timezone for every entry', () => {
-    // TODO: restore to >= 10 when more cities are enabled
-    expect(CITIES.length).toBeGreaterThanOrEqual(1)
-    for (const city of CITIES) {
+  it('FALLBACK_CITIES has timezone for every entry', () => {
+    expect(FALLBACK_CITIES.length).toBeGreaterThanOrEqual(3)
+    for (const city of FALLBACK_CITIES) {
       expect(city).toHaveProperty('id')
       expect(city).toHaveProperty('name')
       expect(city).toHaveProperty('slug')
@@ -36,12 +34,25 @@ describe('useCityStore', () => {
 describe('getTimezoneByCity', () => {
   it('returns timezone for known city', () => {
     expect(getTimezoneByCity('Екатеринбург')).toBe('Asia/Yekaterinburg')
-    // TODO: uncomment when more cities are enabled
-    // expect(getTimezoneByCity('Москва')).toBe('Europe/Moscow')
-    // expect(getTimezoneByCity('Владивосток')).toBe('Asia/Vladivostok')
+    expect(getTimezoneByCity('Москва')).toBe('Europe/Moscow')
   })
 
   it('returns Europe/Moscow for unknown city', () => {
     expect(getTimezoneByCity('Неизвестный')).toBe('Europe/Moscow')
+  })
+
+  it('accepts custom cities list', () => {
+    const custom = [{ id: 'x', name: 'TestCity', slug: 'x', timezone: 'Asia/Tokyo' }]
+    expect(getTimezoneByCity('TestCity', custom)).toBe('Asia/Tokyo')
+  })
+})
+
+describe('cityLabel', () => {
+  it('shows only name when no region', () => {
+    expect(cityLabel({ id: 'x', name: 'Москва', slug: 'x', timezone: 'Europe/Moscow' })).toBe('Москва')
+  })
+
+  it('shows name + region when region present', () => {
+    expect(cityLabel({ id: 'x', name: 'Кировск', slug: 'x', timezone: 'Europe/Moscow', region: 'Мурманская обл.' })).toBe('Кировск, Мурманская обл.')
   })
 })

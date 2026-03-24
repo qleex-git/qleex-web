@@ -8,7 +8,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
-import { CITIES, type City } from '@/stores/city'
+import { cityLabel, type City } from '@/stores/city'
 import { cn } from '@/lib/utils'
 
 interface CityPickerProps {
@@ -16,20 +16,33 @@ interface CityPickerProps {
   onOpenChange: (open: boolean) => void
   selected: City
   onSelect: (city: City) => void
+  cities: City[]
   children: React.ReactNode
 }
 
-export function CityPicker({ open, onOpenChange, selected, onSelect, children }: CityPickerProps) {
+export function CityPicker({ open, onOpenChange, selected, onSelect, cities, children }: CityPickerProps) {
   const [query, setQuery] = useState('')
 
   const searched = query.trim()
-    ? CITIES.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase()))
-    : CITIES
+    ? cities.filter((c) => {
+        const q = query.trim().toLowerCase()
+        return c.name.toLowerCase().includes(q) || (c.region?.toLowerCase().includes(q) ?? false)
+      })
+    : cities
 
-  // Pin selected city to top (only when it's in the filtered results)
-  const filtered = !searched.some((c) => c.id === selected.id) || searched[0]?.id === selected.id
+  // Without search: popular first, then all alphabetically
+  const sorted = query.trim()
     ? searched
-    : [selected, ...searched.filter((c) => c.id !== selected.id)]
+    : (() => {
+        const popular = searched.filter((c) => c.isPopular)
+        const rest = searched.filter((c) => !c.isPopular)
+        return [...popular, ...rest]
+      })()
+
+  // Pin selected city to top
+  const filtered = !sorted.some((c) => c.id === selected.id) || sorted[0]?.id === selected.id
+    ? sorted
+    : [selected, ...sorted.filter((c) => c.id !== selected.id)]
 
   function handleSelect(city: City) {
     onSelect(city)
@@ -41,6 +54,9 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
     onOpenChange(v)
     if (!v) setQuery('')
   }
+
+  const showPopularDivider = !query.trim() && filtered.some((c) => c.isPopular) && filtered.some((c) => !c.isPopular)
+  const popularEndIdx = showPopularDivider ? filtered.findIndex((c) => !c.isPopular && c.id !== selected.id) : -1
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -74,24 +90,31 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, children }:
             </div>
           ) : (
             <div className="space-y-0.5">
-              {filtered.map((city) => {
+              {filtered.map((city, idx) => {
                 const isSelected = selected.id === city.id
+                const showDivider = showPopularDivider && idx === popularEndIdx
                 return (
-                  <button
-                    key={city.id}
-                    data-testid={`city-option-${city.id}`}
-                    onClick={() => handleSelect(city)}
-                    className={cn(
-                      'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
-                      isSelected
-                        ? 'bg-primary/10 text-primary font-semibold'
-                        : 'hover:bg-muted'
+                  <div key={city.id}>
+                    {showDivider && (
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-2.5 pt-2 pb-1">
+                        Все города
+                      </p>
                     )}
-                  >
-                    <MapPin size={14} className={cn(isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                    <span className="flex-1 text-sm tracking-wide">{city.name}</span>
-                    {isSelected && <Check size={14} className="text-primary shrink-0" />}
-                  </button>
+                    <button
+                      data-testid={`city-option-${city.id}`}
+                      onClick={() => handleSelect(city)}
+                      className={cn(
+                        'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
+                        isSelected
+                          ? 'bg-primary/10 text-primary font-semibold'
+                          : 'hover:bg-muted',
+                      )}
+                    >
+                      <MapPin size={14} className={cn(isSelected ? 'text-primary' : 'text-muted-foreground')} />
+                      <span className="flex-1 text-sm tracking-wide">{cityLabel(city)}</span>
+                      {isSelected && <Check size={14} className="text-primary shrink-0" />}
+                    </button>
+                  </div>
                 )
               })}
             </div>

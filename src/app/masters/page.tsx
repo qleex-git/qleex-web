@@ -12,6 +12,7 @@ import { useMastersList, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
+import { CityEmptyState } from '@/components/shared/CityEmptyState'
 import { MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
@@ -250,21 +251,31 @@ export default function MastersPage() {
         )}
 
         {!isLoading && !error && featured.length === 0 && rest.length === 0 && (
-          <div data-testid="masters-empty" className="text-center py-12 text-muted-foreground">
+          <div data-testid="masters-empty">
             {query || hasActiveFilters ? (
-              <>
-                <p>Мастера не найдены. Попробуйте изменить фильтры</p>
+              <CityEmptyState
+                reason="no_filter_results"
+                cityName={selectedCity.name}
+                cityId={selectedCity.id}
+              />
+            ) : (
+              <CityEmptyState
+                reason="no_supply"
+                cityName={selectedCity.name}
+                cityId={selectedCity.id}
+              />
+            )}
+            {(query || hasActiveFilters) && (
+              <div className="text-center -mt-8 pb-4">
                 <button
                   type="button"
                   data-testid="reset-filters"
                   onClick={resetFilters}
-                  className="mt-2 text-sm text-primary font-medium hover:underline"
+                  className="text-sm text-primary font-medium hover:underline"
                 >
                   Сбросить фильтры
                 </button>
-              </>
-            ) : (
-              'В этом городе пока нет мастеров'
+              </div>
             )}
           </div>
         )}

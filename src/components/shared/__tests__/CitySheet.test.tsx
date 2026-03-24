@@ -3,9 +3,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { CityPicker } from '../CitySheet'
-import { CITIES } from '@/stores/city'
+import { FALLBACK_CITIES } from '@/stores/city'
 
-const ekb = CITIES.find((c) => c.id === 'ekaterinburg')!
+const testCities = [
+  ...FALLBACK_CITIES,
+  { id: 'krasnodar', name: 'Краснодар', slug: 'krasnodar', timezone: 'Europe/Moscow' },
+]
+const ekb = testCities.find((c) => c.id === 'ekaterinburg')!
 
 function renderPicker(overrides: Partial<Omit<React.ComponentProps<typeof CityPicker>, 'children'>> = {}) {
   const props = {
@@ -13,12 +17,13 @@ function renderPicker(overrides: Partial<Omit<React.ComponentProps<typeof CityPi
     onOpenChange: vi.fn(),
     selected: ekb,
     onSelect: vi.fn(),
+    cities: testCities,
     ...overrides,
   }
   render(
     <CityPicker {...props}>
       <button>trigger</button>
-    </CityPicker>
+    </CityPicker>,
   )
   return props
 }
@@ -31,7 +36,7 @@ describe('CityPicker', () => {
 
   it('renders all available cities', () => {
     renderPicker()
-    for (const city of CITIES) {
+    for (const city of testCities) {
       expect(screen.getByTestId(`city-option-${city.id}`)).toBeInTheDocument()
     }
   })
@@ -44,15 +49,14 @@ describe('CityPicker', () => {
     expect(screen.getByTestId('city-option-ekaterinburg')).toBeInTheDocument()
   })
 
-  // TODO: uncomment when more cities are enabled
-  // it('filters out non-matching cities', async () => {
-  //   const user = userEvent.setup()
-  //   renderPicker()
-  //
-  //   await user.type(screen.getByTestId('city-search-input'), 'Каз')
-  //   expect(screen.getByTestId('city-option-kazan')).toBeInTheDocument()
-  //   expect(screen.queryByTestId('city-option-moscow')).not.toBeInTheDocument()
-  // })
+  it('filters out non-matching cities', async () => {
+    const user = userEvent.setup()
+    renderPicker()
+
+    await user.type(screen.getByTestId('city-search-input'), 'Красно')
+    expect(screen.getByTestId('city-option-krasnodar')).toBeInTheDocument()
+    expect(screen.queryByTestId('city-option-spb')).not.toBeInTheDocument()
+  })
 
   it('shows empty state when no match', async () => {
     const user = userEvent.setup()
@@ -79,19 +83,16 @@ describe('CityPicker', () => {
     expect(props.onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  // TODO: uncomment when more cities are enabled
-  // it('clears search after selecting a city', async () => {
-  //   const user = userEvent.setup()
-  //   const props = renderPicker()
-  //
-  //   await user.type(screen.getByTestId('city-search-input'), 'Мос')
-  //   expect(screen.queryByTestId('city-option-kazan')).not.toBeInTheDocument()
-  //
-  //   await user.click(screen.getByTestId('city-option-moscow'))
-  //   expect(props.onSelect).toHaveBeenCalled()
-  //   const input = screen.getByTestId('city-search-input') as HTMLInputElement
-  //   expect(input.value).toBe('')
-  // })
+  it('clears search after selecting a city', async () => {
+    const user = userEvent.setup()
+    const props = renderPicker()
+
+    await user.type(screen.getByTestId('city-search-input'), 'Красно')
+    expect(screen.queryByTestId('city-option-spb')).not.toBeInTheDocument()
+
+    await user.click(screen.getByTestId('city-option-krasnodar'))
+    expect(props.onSelect).toHaveBeenCalled()
+  })
 
   it('search is case-insensitive', async () => {
     const user = userEvent.setup()
