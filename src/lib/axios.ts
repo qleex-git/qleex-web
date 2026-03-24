@@ -41,11 +41,15 @@ function forceLogout() {
   window.location.href = '/auth'
 }
 
-// Attach access token to every request
+// Attach access token + device ID to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+  const deviceId = getDeviceId()
+  if (deviceId) {
+    config.headers['X-Device-Id'] = deviceId
   }
   return config
 })
