@@ -106,7 +106,7 @@ export function ConsentBanner() {
           </Button>
           <button
             type="button"
-            className="ml-auto text-sm text-primary underline-offset-4 hover:underline md:ml-0 md:text-center md:text-xs md:text-muted-foreground"
+            className="ml-auto rounded-md px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:ml-0 md:text-center md:text-xs"
             onClick={openPreferences}
           >
             Настроить
