@@ -6,7 +6,6 @@ import { Toaster } from '@/components/ui/sonner'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytics'
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
-import { ConsentPreferencesSheet } from '@/components/consent/ConsentPreferencesSheet'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
@@ -53,7 +52,6 @@ export function Providers({
                 </ConsentProvider>
               </MotionProvider>
             </Suspense>
-            <ConsentPreferencesSheet />
             <ConsentBanner />
             <Toaster richColors position="top-center" />
           </ThemeProvider>
