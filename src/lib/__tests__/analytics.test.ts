@@ -35,6 +35,10 @@ beforeEach(async () => {
   mockPost = vi.mocked(axiosModule.api.post)
   mockPost.mockClear()
   mockPost.mockResolvedValue({ data: { success: true } })
+
+  // Set consent to GRANTED so track() doesn't drop events
+  const { useConsentStore } = await import('@/stores/consent')
+  useConsentStore.setState({ analytics: 'GRANTED', analyticsMode: 'FULL', marketing: 'GRANTED' })
 })
 
 afterEach(() => {
@@ -87,18 +91,18 @@ describe('analytics', () => {
     expect(['mobile', 'tablet', 'desktop']).toContain(events[0].deviceType)
   })
 
-  it('track() forwards GA4 conversion events', () => {
-    const gtagSpy = vi.fn()
-    window.gtag = gtagSpy
+  it('track() forwards GA4 conversion events via marketing sinks', async () => {
+    const { MARKETING_SINKS } = await import('../marketing-sinks')
+    const conversionSpy = vi.spyOn(MARKETING_SINKS[0], 'trackConversion')
 
     track('auth_success', { method: 'phone' })
-    expect(gtagSpy).toHaveBeenCalledWith('event', 'auth_success', { method: 'phone' })
+    expect(conversionSpy).toHaveBeenCalledWith('auth_success', { method: 'phone' })
 
-    gtagSpy.mockClear()
+    conversionSpy.mockClear()
     track('page_view')
-    expect(gtagSpy).not.toHaveBeenCalled()
+    expect(conversionSpy).not.toHaveBeenCalled()
 
-    delete window.gtag
+    conversionSpy.mockRestore()
   })
 
   it('initAnalytics() sets up periodic flush', () => {

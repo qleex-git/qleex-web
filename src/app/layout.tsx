@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import { Inter } from 'next/font/google'
-import Script from 'next/script'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
@@ -65,17 +64,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
       </head>
-      {GA4_ID && (
-        <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" nonce={nonce} />
-          <Script id="ga4-init" strategy="afterInteractive" nonce={nonce}>{`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA4_ID}');
-          `}</Script>
-        </>
-      )}
       <body className={`${inter.className} antialiased bg-background text-foreground`}>
         <a
           href="#main-content"
@@ -83,7 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Перейти к содержимому
         </a>
-        <Providers hostContext={hostContext}>
+        <Providers hostContext={hostContext} gaId={GA4_ID} nonce={nonce}>
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
               <DevChromeGate>

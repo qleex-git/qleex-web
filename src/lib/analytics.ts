@@ -1,5 +1,7 @@
 import { api } from './axios'
 import { getCurrentHostContext } from './urls'
+import { useConsentStore } from '@/stores/consent'
+import { MARKETING_SINKS } from './marketing-sinks'
 
 interface TrackEvent {
   eventName: string
@@ -16,6 +18,7 @@ interface TrackEvent {
 const FLUSH_INTERVAL = 5000
 const FLUSH_SIZE = 10
 const SESSION_KEY = 'qleex_session_id'
+const CONVERSION_EVENTS = ['auth_success', 'booking_confirmed', 'booking_success']
 
 const queue: TrackEvent[] = []
 let timer: ReturnType<typeof setInterval> | null = null
@@ -58,8 +61,20 @@ function getAccessToken(): string | null {
   }
 }
 
+function extractOrigin(url: string): string {
+  try {
+    const u = new URL(url)
+    return `${u.protocol}//${u.host}`
+  } catch {
+    return ''
+  }
+}
+
 async function flush() {
   if (queue.length === 0) return
+  // Pause flush during consent sync to avoid sending events with stale consent state
+  if (useConsentStore.getState().syncing) return
+
   const batch = queue.splice(0, 50)
 
   const token = getAccessToken()
@@ -86,17 +101,30 @@ function warnPii(properties: Record<string, unknown> | undefined): void {
   }
 }
 
+/**
+ * Event emission gate. Consent-gated:
+ * - analytics !== GRANTED → drop
+ * - REDUCED mode → strip sessionId, pageUrl query, referrer to origin
+ * - Marketing conversion forwarding → only when marketing === GRANTED
+ */
 export function track(eventName: string, properties?: Record<string, unknown>) {
   if (typeof window === 'undefined') return
 
+  const consent = useConsentStore.getState()
+  if (consent.analytics !== 'GRANTED') return
+
   warnPii(properties)
+
+  const isReduced = consent.analyticsMode === 'REDUCED'
 
   const event: TrackEvent = {
     eventName,
-    sessionId: getSessionId(),
+    sessionId: isReduced ? null : getSessionId(),
     properties: { host_context: getCurrentHostContext(), ...properties },
-    pageUrl: window.location.pathname + window.location.search,
-    referrer: document.referrer,
+    pageUrl: isReduced
+      ? window.location.pathname
+      : window.location.pathname + window.location.search,
+    referrer: isReduced ? extractOrigin(document.referrer) : document.referrer,
     deviceType: getDeviceType(),
     platform: getPlatform(),
     timestamp: Date.now(),
@@ -105,12 +133,9 @@ export function track(eventName: string, properties?: Record<string, unknown>) {
 
   queue.push(event)
 
-  // Forward conversion events to GA4
-  if (typeof window.gtag === 'function') {
-    const conversionEvents = ['auth_success', 'booking_confirmed', 'booking_success']
-    if (conversionEvents.includes(eventName)) {
-      window.gtag('event', eventName, properties ?? {})
-    }
+  // Marketing conversion forwarding — separate from analytics consent
+  if (consent.marketing === 'GRANTED' && CONVERSION_EVENTS.includes(eventName)) {
+    MARKETING_SINKS.forEach((sink) => sink.trackConversion(eventName, properties ?? {}))
   }
 
   if (queue.length >= FLUSH_SIZE) {

@@ -7,11 +7,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3 } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { DataExportButton } from '@/components/shared/DataExportButton'
+import { useConsentUiStore } from '@/stores/consent-ui'
 
 const ROLE_LABEL: Record<string, string> = {
   CLIENT: 'Клиент',
@@ -197,6 +198,26 @@ export default function ProfilePage() {
           <ChevronRight size={16} className="text-muted-foreground" />
         </div>
       </Link>
+
+      {/* Privacy & consent */}
+      <button
+        type="button"
+        onClick={() => useConsentUiStore.getState().openPreferences()}
+        className="w-full"
+      >
+        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <Shield size={18} className="text-primary" />
+            </div>
+            <div className="text-left">
+              <p className="font-medium">Конфиденциальность</p>
+              <p className="text-xs text-muted-foreground">Аналитика, маркетинг, cookie</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-muted-foreground" />
+        </div>
+      </button>
 
       {/* Data export */}
       <DataExportButton />

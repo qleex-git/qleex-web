@@ -3,7 +3,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
-import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider'
+import { ConsentProvider } from '@/components/consent/ConsentProvider'
+import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytics'
+import { ConsentBanner } from '@/components/consent/ConsentBanner'
+import { ConsentPreferencesSheet } from '@/components/consent/ConsentPreferencesSheet'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
@@ -14,9 +17,13 @@ import type { HostContext } from '@/lib/routes'
 export function Providers({
   children,
   hostContext = 'dev',
+  gaId,
+  nonce,
 }: {
   children: React.ReactNode
   hostContext?: HostContext
+  gaId?: string
+  nonce?: string
 }) {
   useEffect(() => { registerServiceWorker() }, [])
 
@@ -39,11 +46,15 @@ export function Providers({
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
             <Suspense>
               <MotionProvider>
-                <AnalyticsProvider>
-                  {children}
-                </AnalyticsProvider>
+                <ConsentProvider>
+                  <ConsentGatedAnalytics gaId={gaId} nonce={nonce}>
+                    {children}
+                  </ConsentGatedAnalytics>
+                </ConsentProvider>
               </MotionProvider>
             </Suspense>
+            <ConsentPreferencesSheet />
+            <ConsentBanner />
             <Toaster richColors position="top-center" />
           </ThemeProvider>
         </QueryClientProvider>
