@@ -68,21 +68,14 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
   const store = useConsentStore()
   const closePreferences = useConsentUiStore((s) => s.closePreferences)
 
-  const [functional, setFunctional] = useState<ConsentDecision>(store.functional)
-  const [analytics, setAnalytics] = useState<ConsentDecision>(store.analytics)
+  // UI defaults: toggles start ON so users opt-out; store stays UNDECIDED until Save
+  const decided = store.functional !== 'UNDECIDED'
+  const [functional, setFunctional] = useState<ConsentDecision>(decided ? store.functional : 'GRANTED')
+  const [analytics, setAnalytics] = useState<ConsentDecision>(decided ? store.analytics : 'GRANTED')
   const [analyticsMode, setAnalyticsMode] = useState<AnalyticsConsentMode>(
-    store.analyticsMode === 'OFF' ? 'REDUCED' : store.analyticsMode,
+    decided ? (store.analyticsMode === 'OFF' ? 'REDUCED' : store.analyticsMode) : 'FULL',
   )
-  const [marketing, setMarketing] = useState<ConsentDecision>(store.marketing)
-
-  // Sync local state with store on mount
-  useEffect(() => {
-    setFunctional(store.functional)
-    setAnalytics(store.analytics)
-    setAnalyticsMode(store.analyticsMode === 'OFF' ? 'REDUCED' : store.analyticsMode)
-    setMarketing(store.marketing)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const [marketing, setMarketing] = useState<ConsentDecision>(decided ? store.marketing : 'GRANTED')
 
   function handleSave() {
     const effectiveMode: AnalyticsConsentMode = analytics === 'GRANTED' ? analyticsMode : 'OFF'
