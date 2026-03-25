@@ -14,6 +14,7 @@ import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
 import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
@@ -99,7 +100,7 @@ export default function MasterProfilePage() {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       toast.success('Профиль сохранён')
     },
-    onError: () => toast.error('Ошибка сохранения'),
+    onError: (err) => handleMutationError(err),
   })
 
   if (isLoading) {

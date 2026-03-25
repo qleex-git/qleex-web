@@ -11,6 +11,7 @@ import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import { useAuthStore } from '@/stores/auth'
 import {
   canChangeUserRole,
@@ -309,7 +310,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
       qc.invalidateQueries({ queryKey: ['admin', 'users'] })
       toast.success(featured ? 'Мастер убран из рекомендованных' : 'Мастер добавлен в рекомендованные')
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => handleMutationError(err),
   })
 
   return (

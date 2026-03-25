@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Building2, Plus, UserMinus, Users, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import type { MasterProfileSummary } from '@/types/api'
 
 export default function SalonPage() {
@@ -46,7 +47,7 @@ function CreateSalonForm({ onCreated }: { onCreated: () => void }) {
       toast.success('Салон создан')
       onCreated()
     },
-    onError: () => toast.error('Не удалось создать салон'),
+    onError: (err) => handleMutationError(err),
   })
 
   return (

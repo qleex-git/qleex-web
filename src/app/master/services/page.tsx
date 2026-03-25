@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import { Plus, Pencil, Trash2, X, Clock, BadgeRussianRuble, Scissors, GripVertical } from 'lucide-react'
 import { EmptyState } from '@/components/shared/EmptyState'
 import {
@@ -87,7 +88,7 @@ export default function MasterServicesPage() {
       toast.success(editing ? 'Услуга обновлена' : 'Услуга добавлена')
       closeForm()
     },
-    onError: () => toast.error('Ошибка сохранения'),
+    onError: (err) => handleMutationError(err),
   })
 
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; message: string } | null>(null)
@@ -99,7 +100,7 @@ export default function MasterServicesPage() {
       toast.success('Услуга скрыта')
       setDeleteConfirm(null)
     },
-    onError: () => toast.error('Ошибка'),
+    onError: (err) => handleMutationError(err),
   })
 
   function handleDelete(id: string) {

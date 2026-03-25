@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import { Trash2, ImageIcon, ShieldX } from 'lucide-react'
 import Image from 'next/image'
 import { useUpload } from '@/hooks/useUpload'
@@ -33,7 +34,7 @@ export default function MasterPortfolioPage() {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       toast.success('Фото добавлено — обработка займёт несколько секунд')
     },
-    onError: () => toast.error('Ошибка загрузки фото'),
+    onError: (err) => handleMutationError(err),
   })
 
   const remove = useMutation({
@@ -42,7 +43,7 @@ export default function MasterPortfolioPage() {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       toast.success('Фото удалено')
     },
-    onError: () => toast.error('Ошибка удаления'),
+    onError: (err) => handleMutationError(err),
   })
 
   const photos = profile?.portfolio ?? []

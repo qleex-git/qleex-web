@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from 'react'
 import { Loader2, ArrowDown, ArrowUp } from 'lucide-react'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { track } from '@/lib/analytics'
-import { toast } from 'sonner'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 
 interface PullToRefreshWrapperProps {
   onRefresh: () => Promise<void>
@@ -30,7 +30,7 @@ export function PullToRefreshWrapper({
           await onRefresh()
         } catch (err) {
           track('pull_refresh_failed', { page })
-          toast.error('Не удалось обновить')
+          handleMutationError(err, 'Не удалось обновить')
           throw err
         }
       },

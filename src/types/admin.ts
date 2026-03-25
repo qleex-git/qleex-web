@@ -17,16 +17,7 @@ export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 // ─── Portfolio moderation ───────────────────────────────────────────────────────
 
 export type ModerationStatus = 'APPROVED' | 'REJECTED'
-
-export interface AdminPortfolioPhoto {
-  id: string
-  url: string
-  thumbnailUrl: string | null
-  moderationStatus: string
-  masterDisplayName: string
-  masterId: string
-  createdAt: string
-}
+export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto']
 
 // ─── Payments / Payouts ───────────────────────────────────────────────────────
 
@@ -59,7 +50,11 @@ export type FunnelStep           = components['schemas']['FunnelStep']
 export type MasterRanking        = components['schemas']['MasterRankingDto']
 export type ServiceRanking       = components['schemas']['ServiceRankingDto']
 
-// ─── Analytics Batch 2-8 types (manual until codegen re-run) ──────────────────
+// ─── Analytics Batch 2-8 types ────────────────────────────────────────────────
+// INTENTIONALLY MANUAL: These are UI-shaped analytics types from observability-v2.
+// Backend springdoc does not expose them via OpenAPI (analytics query endpoints
+// return raw maps/custom DTOs not annotated for codegen). Keep manual until
+// backend analytics DTOs are added to OpenAPI spec.
 
 export interface PerMasterAnalytics {
   masterId: string
