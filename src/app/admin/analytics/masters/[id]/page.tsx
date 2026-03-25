@@ -6,6 +6,7 @@ import { KPICard } from '@/components/admin/analytics/KPICard'
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAdminMasterDetail } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import Link from 'next/link'
@@ -55,8 +56,7 @@ export default function PerMasterDetailPage() {
         <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-2">Разбивка бронирований</h2>
+      <AnalyticsCard title="Разбивка бронирований">
         <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 text-sm">
           <div><span className="text-muted-foreground">Ожидание:</span> {data.pendingBookings}</div>
           <div><span className="text-muted-foreground">Подтв.:</span> {data.confirmedBookings}</div>
@@ -65,16 +65,15 @@ export default function PerMasterDetailPage() {
           <div><span className="text-muted-foreground">Отмена мастер:</span> {data.cancelledByMaster}</div>
           <div><span className="text-muted-foreground">Неявка:</span> {data.noShowBookings}</div>
         </div>
-      </div>
+      </AnalyticsCard>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Записи по дням</h2>
+      <AnalyticsCard title="Записи по дням">
         <AnalyticsLineChart
           data={data.bookingTimeline}
           xKey="date"
           lines={[{ dataKey: 'value', color: '#8b5cf6', name: 'Записи' }]}
         />
-      </div>
+      </AnalyticsCard>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <KPICard title="Уникальных клиентов" value={data.uniqueClients} />

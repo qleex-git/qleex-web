@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useGeographicAnalytics } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
@@ -36,19 +37,17 @@ export default function GeographicPage() {
       </div>
 
       {data.cities.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Записи по городам</h2>
+        <AnalyticsCard title="Записи по городам">
           <AnalyticsBarChart
             data={data.cities}
             xKey="city"
             bars={[{ dataKey: 'bookings', color: '#6366f1', name: 'Записи' }]}
           />
-        </div>
+        </AnalyticsCard>
       )}
 
       {data.cities.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">Города</h2>
+        <AnalyticsCard title="Города">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -81,7 +80,7 @@ export default function GeographicPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

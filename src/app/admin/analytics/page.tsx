@@ -7,6 +7,7 @@ import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { useAnalyticsOverview, useAnalyticsRealtime } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { Users, CalendarDays, CheckCircle2, Sparkles, Activity } from 'lucide-react'
 
 export default function AnalyticsOverviewPage() {
@@ -79,10 +80,9 @@ export default function AnalyticsOverviewPage() {
 
       {/* Funnel */}
       {data.funnelSummary && data.funnelSummary.steps.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Воронка записи</h2>
+        <AnalyticsCard title="Воронка записи">
           <FunnelChart steps={data.funnelSummary.steps} />
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

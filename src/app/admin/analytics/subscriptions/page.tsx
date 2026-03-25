@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useSubscriptionAnalytics } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
@@ -32,17 +33,15 @@ export default function SubscriptionsPage() {
       <MoneyKPICard title="Комиссионный доход" kopecks={data.commissionRevenueKopecks} />
 
       {planDistEntries.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Распределение по планам</h2>
+        <AnalyticsCard title="Распределение по планам">
           <AnalyticsPieChart
             data={planDistEntries.map(([name, value]) => ({ name, value }))}
           />
-        </div>
+        </AnalyticsCard>
       )}
 
       {avgEntries.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">Средняя выручка по плану</h2>
+        <AnalyticsCard title="Средняя выручка по плану">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -61,7 +60,7 @@ export default function SubscriptionsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsNotifications } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import dynamic from 'next/dynamic'
@@ -36,8 +37,7 @@ export default function NotificationAnalyticsPage() {
         <KPICard title="В ожидании" value={data.totalPending} />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Timeline</h2>
+      <AnalyticsCard title="Timeline">
         <AnalyticsLineChart
           data={data.timeline}
           xKey="date"
@@ -46,20 +46,18 @@ export default function NotificationAnalyticsPage() {
             { dataKey: 'failed', color: '#ef4444', name: 'Failed' },
           ]}
         />
-      </div>
+      </AnalyticsCard>
 
       {Object.keys(data.failureBreakdown).length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Причины ошибок</h2>
+        <AnalyticsCard title="Причины ошибок">
           <AnalyticsPieChart
             data={Object.entries(data.failureBreakdown).map(([name, value]) => ({ name, value }))}
           />
-        </div>
+        </AnalyticsCard>
       )}
 
       {data.byEventType.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">По типу события</h2>
+        <AnalyticsCard title="По типу события">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -82,7 +80,7 @@ export default function NotificationAnalyticsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
 
       <p className="text-xs text-muted-foreground">

@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsServices } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
@@ -24,8 +25,7 @@ export default function ServicesAnalyticsPage() {
         <KPICard title="Avg длительность" value={`${data.avgDurationMinutes} мин`} />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Популярные услуги</h2>
+      <AnalyticsCard title="Популярные услуги">
         {data.topServices.length === 0 ? (
           <p className="text-sm text-muted-foreground">Нет данных</p>
         ) : (
@@ -56,7 +56,7 @@ export default function ServicesAnalyticsPage() {
             </table>
           </div>
         )}
-      </div>
+      </AnalyticsCard>
     </div>
   )
 }

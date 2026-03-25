@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsClients } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import dynamic from 'next/dynamic'
@@ -45,18 +46,16 @@ export default function ClientInsightsPage() {
         />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Регистрации клиентов</h2>
+      <AnalyticsCard title="Регистрации клиентов">
         <AnalyticsLineChart
           data={data.registrationTimeline}
           xKey="date"
           lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Новые клиенты' }]}
         />
-      </div>
+      </AnalyticsCard>
 
       {Object.keys(data.clientsBySource).length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">Источник регистрации</h2>
+        <AnalyticsCard title="Источник регистрации">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
             {Object.entries(data.clientsBySource).map(([source, count]) => (
               <div key={source}>
@@ -64,7 +63,7 @@ export default function ClientInsightsPage() {
               </div>
             ))}
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

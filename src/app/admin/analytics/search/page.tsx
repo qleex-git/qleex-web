@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useSearchAnalytics } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
@@ -43,8 +44,7 @@ export default function SearchAnalyticsPage() {
       <KPICard title="Всего поисков" value={data.totalSearches} />
 
       {data.topQueries.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">Топ запросов</h2>
+        <AnalyticsCard title="Топ запросов">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -65,12 +65,11 @@ export default function SearchAnalyticsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
 
       {data.noResultQueries.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-3">Запросы без результатов</h2>
+        <AnalyticsCard title="Запросы без результатов">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -91,7 +90,7 @@ export default function SearchAnalyticsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

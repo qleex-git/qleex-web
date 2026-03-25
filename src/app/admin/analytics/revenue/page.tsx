@@ -5,6 +5,7 @@ import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsRevenue } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
@@ -40,27 +41,24 @@ export default function RevenuePage() {
         <MoneyKPICard title="Avg Check" kopecks={data.avgTransactionKopecks} />
       </div>
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Выручка по дням</h2>
+      <AnalyticsCard title="Выручка по дням">
         <AnalyticsLineChart
           data={data.revenueTimeline}
           xKey="date"
           lines={[{ dataKey: 'gmvKopecks', color: '#10b981', name: 'GMV' }]}
         />
-      </div>
+      </AnalyticsCard>
 
       {data.paymentMethodBreakdown.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Способы оплаты</h2>
+        <AnalyticsCard title="Способы оплаты">
           <AnalyticsPieChart
             data={data.paymentMethodBreakdown.map((p) => ({ name: p.method, value: p.count }))}
           />
-        </div>
+        </AnalyticsCard>
       )}
 
       {data.topMastersByRevenue.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Топ мастеров по выручке</h2>
+        <AnalyticsCard title="Топ мастеров по выручке">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -91,7 +89,7 @@ export default function RevenuePage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
 
       <KPICard title="Транзакций" value={data.transactionCount} />

@@ -6,6 +6,7 @@ import { KPICard } from '@/components/admin/analytics/KPICard'
 import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsUsers } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
@@ -43,50 +44,45 @@ export default function UsersAnalyticsPage() {
       </div>
 
       {/* New users timeline */}
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Новые пользователи</h2>
+      <AnalyticsCard title="Новые пользователи">
         <AnalyticsLineChart
           data={data.newUsersTimeline}
           xKey="date"
           lines={[{ dataKey: 'value', color: '#8b5cf6', name: 'Новые' }]}
         />
-      </div>
+      </AnalyticsCard>
 
       {/* Active users timeline */}
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Активные пользователи</h2>
+      <AnalyticsCard title="Активные пользователи">
         <AnalyticsLineChart
           data={data.activeUsersTimeline}
           xKey="date"
           lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Активные' }]}
         />
-      </div>
+      </AnalyticsCard>
 
       {/* By provider */}
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">По провайдерам</h2>
+      <AnalyticsCard title="По провайдерам">
         <AnalyticsBarChart
           data={providerData}
           xKey="name"
           bars={[{ dataKey: 'count', color: '#8b5cf6', name: 'Пользователи' }]}
           height={250}
         />
-      </div>
+      </AnalyticsCard>
 
       {/* By role */}
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">По ролям</h2>
+      <AnalyticsCard title="По ролям">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {Object.entries(data.usersByRole).map(([role, count]) => (
             <KPICard key={role} title={role} value={count} />
           ))}
         </div>
-      </div>
+      </AnalyticsCard>
 
       {/* Retention cohorts */}
       {data.retentionCohorts.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Retention когорты</h2>
+        <AnalyticsCard title="Retention когорты">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -119,7 +115,7 @@ export default function UsersAnalyticsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

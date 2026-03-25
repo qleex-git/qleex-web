@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsMasters, useAnalyticsOnboarding } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import Link from 'next/link'
@@ -34,8 +35,7 @@ export default function MastersAnalyticsPage() {
       </div>
 
       {/* Top masters table */}
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Рейтинг мастеров</h2>
+      <AnalyticsCard title="Рейтинг мастеров">
         {data.topMasters.length === 0 ? (
           <p className="text-sm text-muted-foreground">Нет данных</p>
         ) : (
@@ -83,18 +83,17 @@ export default function MastersAnalyticsPage() {
             </table>
           </div>
         )}
-      </div>
+      </AnalyticsCard>
 
       {/* Onboarding funnel */}
       {onboarding && onboarding.steps.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Воронка онбординга мастеров</h2>
+        <AnalyticsCard title="Воронка онбординга мастеров">
           <FunnelChart steps={onboarding.steps.map((s) => ({
             ...s,
             conversionFromPrevious: s.conversionFromPrevious ?? undefined,
             conversionFromFirst: s.conversionFromFirst ?? undefined,
           }))} />
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )

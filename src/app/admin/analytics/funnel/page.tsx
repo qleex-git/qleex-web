@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsFunnel } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 
@@ -19,19 +20,17 @@ export default function FunnelAnalyticsPage() {
     <div className="space-y-6">
       <DateRangePicker {...range} />
 
-      <div className="rounded-2xl border bg-card p-5">
-        <h2 className="text-sm font-semibold mb-4">Воронка записи</h2>
+      <AnalyticsCard title="Воронка записи">
         {data.steps.length === 0 ? (
           <p className="text-sm text-muted-foreground">Нет данных о воронке. Начните собирать события.</p>
         ) : (
           <FunnelChart steps={data.steps} />
         )}
-      </div>
+      </AnalyticsCard>
 
       {/* Drop-off analysis */}
       {data.steps.length > 1 && (
-        <div className="rounded-2xl border bg-card p-5">
-          <h2 className="text-sm font-semibold mb-4">Анализ потерь</h2>
+        <AnalyticsCard title="Анализ потерь">
           <div className="space-y-3">
             {data.steps.slice(1).map((step, i) => {
               const prev = data.steps[i]
@@ -49,7 +48,7 @@ export default function FunnelAnalyticsPage() {
               )
             })}
           </div>
-        </div>
+        </AnalyticsCard>
       )}
     </div>
   )
