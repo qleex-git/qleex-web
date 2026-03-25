@@ -16,7 +16,7 @@ export interface MasterFilters {
   radiusKm?: number
 }
 
-function normalizeFilters(f: MasterFilters): Record<string, unknown> {
+export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   const result: Record<string, unknown> = {}
   if (f.city) result.city = f.city
   if (f.q) result.q = f.q
@@ -41,11 +41,13 @@ export function useMastersList(filters: MasterFilters) {
   })
 }
 
-export function useMaster(id: string) {
+export function useMaster(id: string, initialData?: MasterProfile) {
   return useQuery({
     queryKey: ['master', id],
     queryFn: () => mastersApi.getById(id).then((r) => r.data.data!),
     enabled: !!id,
+    initialData,
+    staleTime: initialData ? 30_000 : 0,
   })
 }
 

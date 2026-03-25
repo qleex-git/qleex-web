@@ -1,20 +1,25 @@
-'use client'
+import { notFound } from 'next/navigation'
+import { publicFetch } from '@/lib/server/public-api'
+import { masterMetadata } from '@/lib/server/metadata'
+import { MasterDetailClient } from './client'
+import type { MasterProfile } from '@/types/api'
+import type { Metadata } from 'next'
 
-import { use } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { useMaster } from '@/hooks/useMasters'
-import { useMasterReviews } from '@/hooks/useReviews'
-import { MasterProfileView, MasterProfileSkeleton, MasterNotFound } from '@/components/shared/MasterProfileView'
+export async function generateMetadata(
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Metadata> {
+  const { id } = await params
+  const master = await publicFetch<MasterProfile>(`/masters/${id}`)
+  if (!master) return { title: 'Мастер не найден — Qleex', robots: 'noindex, nofollow' }
+  return masterMetadata(master, `/masters/${id}`)
+}
 
-export default function MasterProfilePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
-  const searchParams = useSearchParams()
-  const initialServiceId = searchParams.get('serviceId') ?? undefined
-  const { data: master, isLoading, error } = useMaster(id)
-  const { data: reviews } = useMasterReviews(id)
-
-  if (isLoading) return <MasterProfileSkeleton />
-  if (error || !master) return <MasterNotFound />
-
-  return <MasterProfileView master={master} reviews={reviews} masterId={id} source="id" initialServiceId={initialServiceId} />
+export default async function MasterProfilePage(
+  { params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> },
+) {
+  const { id } = await params
+  const sp = await searchParams
+  const master = await publicFetch<MasterProfile>(`/masters/${id}`)
+  if (!master) notFound()
+  return <MasterDetailClient id={id} initialData={master} initialServiceId={sp.serviceId} />
 }

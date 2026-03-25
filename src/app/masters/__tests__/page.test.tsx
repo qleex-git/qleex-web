@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/useMasters', () => ({
   useMastersList: vi.fn(),
+  normalizeFilters: vi.fn((f: Record<string, unknown>) => f),
 }))
 
 vi.mock('@/hooks/useDebounce', () => ({
@@ -24,7 +25,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/masters',
 }))
 
-import MastersPage from '../page'
+import { MastersCatalogClient } from '../client'
 import { useMastersList } from '@/hooks/useMasters'
 
 const mockUseMastersList = vi.mocked(useMastersList)
@@ -32,6 +33,11 @@ const mockUseMastersList = vi.mocked(useMastersList)
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+const defaultProps = {
+  initialQuery: {},
+  initialData: null,
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -43,14 +49,14 @@ const baseMaster = {
   reviewCount: 0,
 }
 
-describe('MastersPage', () => {
+describe('MastersCatalogClient', () => {
   it('renders page title with city', () => {
     mockUseMastersList.mockReturnValue({
       data: [],
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText(/Мастера · Екатеринбург/)).toBeInTheDocument()
   })
 
@@ -60,7 +66,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByPlaceholderText('Поиск по имени или услуге')).toBeInTheDocument()
   })
 
@@ -70,7 +76,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText('Лучшие')).toBeInTheDocument()
     expect(screen.getByText('По рейтингу')).toBeInTheDocument()
   })
@@ -81,7 +87,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText('Мария')).toBeInTheDocument()
   })
 
@@ -91,7 +97,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: new Error('fetch failed'),
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText('Не удалось загрузить мастеров')).toBeInTheDocument()
   })
 
@@ -104,7 +110,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText('Рекомендуемые')).toBeInTheDocument()
     expect(screen.getByText('Все мастера')).toBeInTheDocument()
     expect(screen.getByText('Анна')).toBeInTheDocument()
@@ -117,7 +123,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.queryByText('Рекомендуемые')).not.toBeInTheDocument()
   })
 
@@ -129,7 +135,7 @@ describe('MastersPage', () => {
     } as never)
 
     const user = userEvent.setup()
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
 
     await user.type(screen.getByPlaceholderText('Поиск по имени или услуге'), 'Мария')
     expect(mockUseMastersList).toHaveBeenCalledWith(
@@ -145,7 +151,7 @@ describe('MastersPage', () => {
     } as never)
 
     const user = userEvent.setup()
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
 
     await user.click(screen.getByText('По рейтингу'))
     expect(mockReplace).toHaveBeenCalledWith(expect.stringContaining('sort=RATING'), expect.anything())
@@ -158,7 +164,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    const { container } = render(<MastersPage />, { wrapper })
+    const { container } = render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     const stickyEl = container.querySelector('.sticky.top-0')
     expect(stickyEl).toBeInTheDocument()
   })
@@ -169,7 +175,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    const { container } = render(<MastersPage />, { wrapper })
+    const { container } = render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     const sentinel = container.querySelector('.h-px')
     expect(sentinel).toBeInTheDocument()
   })
@@ -180,7 +186,7 @@ describe('MastersPage', () => {
       isLoading: false,
       error: null,
     } as never)
-    render(<MastersPage />, { wrapper })
+    render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     const chip = screen.getByText('Лучшие')
     expect(chip.className).toContain('h-11')
   })

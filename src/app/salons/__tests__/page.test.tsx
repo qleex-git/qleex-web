@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -12,10 +12,9 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
-import SalonPublicPage from '../[id]/page'
-import { salonsApi, mastersApi } from '@/lib/api'
+import { SalonDetailClient } from '../[id]/client'
+import { mastersApi } from '@/lib/api'
 
-const mockGetById = vi.mocked(salonsApi.getById)
 const mockList = vi.mocked(mastersApi.list)
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -25,26 +24,22 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => vi.clearAllMocks())
 
-describe('SalonPublicPage', () => {
-  it('renders salon name and master count', async () => {
-    mockGetById.mockResolvedValue({
-      data: {
-        success: true,
-        data: { id: 's1', name: 'Luxe Studio', logoUrl: null, primaryColor: '#FF0000', masterCount: 3, createdAt: '2025-01-01' },
-      },
-    } as never)
-    mockList.mockResolvedValue({
-      data: { success: true, data: [] },
-    } as never)
+const salonData = {
+  id: 's1',
+  name: 'Luxe Studio',
+  description: null,
+  city: null,
+  logoUrl: null,
+  primaryColor: '#FF0000',
+  masterCount: 3,
+  createdAt: '2025-01-01',
+}
 
-    await act(async () => {
-      render(
-        <React.Suspense fallback={null}>
-          <SalonPublicPage params={Promise.resolve({ id: 's1' })} />
-        </React.Suspense>,
-        { wrapper },
-      )
-    })
+describe('SalonDetailClient', () => {
+  it('renders salon name and master count', async () => {
+    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+
+    render(<SalonDetailClient salonId="s1" initialSalon={salonData as never} />, { wrapper })
 
     await waitFor(() => {
       expect(screen.getByText('Luxe Studio')).toBeInTheDocument()
@@ -53,12 +48,6 @@ describe('SalonPublicPage', () => {
   })
 
   it('renders masters list', async () => {
-    mockGetById.mockResolvedValue({
-      data: {
-        success: true,
-        data: { id: 's1', name: 'Studio', logoUrl: null, primaryColor: '#000', masterCount: 1, createdAt: '2025-01-01' },
-      },
-    } as never)
     mockList.mockResolvedValue({
       data: {
         success: true,
@@ -68,14 +57,7 @@ describe('SalonPublicPage', () => {
       },
     } as never)
 
-    await act(async () => {
-      render(
-        <React.Suspense fallback={null}>
-          <SalonPublicPage params={Promise.resolve({ id: 's1' })} />
-        </React.Suspense>,
-        { wrapper },
-      )
-    })
+    render(<SalonDetailClient salonId="s1" initialSalon={salonData as never} />, { wrapper })
 
     await waitFor(() => {
       expect(screen.getByText('Анна')).toBeInTheDocument()
@@ -83,43 +65,13 @@ describe('SalonPublicPage', () => {
     expect(screen.getByText('Маникюр')).toBeInTheDocument()
   })
 
-  it('shows error when salon not found', async () => {
-    mockGetById.mockRejectedValue(new Error('Not found'))
+  it('shows empty state when no masters', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
 
-    await act(async () => {
-      render(
-        <React.Suspense fallback={null}>
-          <SalonPublicPage params={Promise.resolve({ id: 'bad' })} />
-        </React.Suspense>,
-        { wrapper },
-      )
-    })
-
-    await waitFor(() => {
-      expect(screen.getByText('Салон не найден')).toBeInTheDocument()
-    })
-  })
-
-  it('shows empty state when no masters', async () => {
-    mockGetById.mockResolvedValue({
-      data: {
-        success: true,
-        data: { id: 's1', name: 'Empty Salon', logoUrl: null, primaryColor: '#000', masterCount: 0, createdAt: '2025-01-01' },
-      },
-    } as never)
-    mockList.mockResolvedValue({
-      data: { success: true, data: [] },
-    } as never)
-
-    await act(async () => {
-      render(
-        <React.Suspense fallback={null}>
-          <SalonPublicPage params={Promise.resolve({ id: 's1' })} />
-        </React.Suspense>,
-        { wrapper },
-      )
-    })
+    render(
+      <SalonDetailClient salonId="s1" initialSalon={{ ...salonData, masterCount: 0 } as never} />,
+      { wrapper },
+    )
 
     await waitFor(() => {
       expect(screen.getByText('В салоне пока нет мастеров')).toBeInTheDocument()

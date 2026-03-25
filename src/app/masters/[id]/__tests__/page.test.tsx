@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
-import React, { Suspense } from 'react'
+import { render, screen, waitFor } from '@testing-library/react'
+import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/useMasters', () => ({
@@ -23,7 +23,7 @@ vi.mock('@/lib/haptics', () => ({
   hapticSuccess: vi.fn(),
 }))
 
-import MasterProfilePage from '../page'
+import { MasterDetailClient } from '../client'
 import { useMaster } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
 
@@ -58,34 +58,12 @@ const masterData = {
   createdAt: '2025-01-01T00:00:00Z',
 }
 
-async function renderPage() {
-  await act(async () => {
-    render(
-      <Suspense fallback={<div>Loading...</div>}>
-        <MasterProfilePage params={Promise.resolve({ id: 'm1' })} />
-      </Suspense>,
-      { wrapper }
-    )
-  })
-}
-
-describe('MasterProfilePage', () => {
-  it('shows "Мастер не найден" when master not found', async () => {
-    mockUseMaster.mockReturnValue({ data: undefined, isLoading: false, error: new Error('not found') } as never)
-    mockUseMasterReviews.mockReturnValue({ data: [] } as never)
-
-    await renderPage()
-
-    await waitFor(() => {
-      expect(screen.getByText('Мастер не найден')).toBeInTheDocument()
-    })
-  })
-
-  it('renders master name', async () => {
+describe('MasterDetailClient', () => {
+  it('renders master name from initialData', async () => {
     mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
     mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
-    await renderPage()
+    render(<MasterDetailClient id="m1" initialData={masterData as never} />, { wrapper })
 
     await waitFor(() => {
       expect(screen.getByText('Мария')).toBeInTheDocument()
@@ -96,18 +74,18 @@ describe('MasterProfilePage', () => {
     mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
     mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
-    await renderPage()
+    render(<MasterDetailClient id="m1" initialData={masterData as never} />, { wrapper })
 
     await waitFor(() => {
       expect(screen.getByText('Записаться')).toBeInTheDocument()
     })
   })
 
-  it('renders service title "Маникюр"', async () => {
+  it('renders service title', async () => {
     mockUseMaster.mockReturnValue({ data: masterData, isLoading: false, error: null } as never)
     mockUseMasterReviews.mockReturnValue({ data: [] } as never)
 
-    await renderPage()
+    render(<MasterDetailClient id="m1" initialData={masterData as never} />, { wrapper })
 
     await waitFor(() => {
       expect(screen.getByText('Маникюр')).toBeInTheDocument()
