@@ -1,0 +1,79 @@
+'use client'
+
+import { useState } from 'react'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { Button } from '@/components/ui/button'
+import { MapPin } from 'lucide-react'
+
+interface LocationPrePromptProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onLocationGranted: (coords: { lat: number; lng: number }) => void
+  onDismiss: () => void
+}
+
+export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDismiss }: LocationPrePromptProps) {
+  const [requesting, setRequesting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  function handleAllow() {
+    setRequesting(true)
+    setError(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setRequesting(false)
+        onLocationGranted({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        })
+        onOpenChange(false)
+      },
+      () => {
+        setRequesting(false)
+        setError('Не удалось получить доступ к геолокации')
+      },
+      { enableHighAccuracy: false, timeout: 10000 },
+    )
+  }
+
+  function handleDismiss() {
+    onDismiss()
+    onOpenChange(false)
+  }
+
+  return (
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange} context="location-pre-prompt" title="Поиск мастеров рядом">
+      <div className="space-y-4 p-1">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
+            <MapPin className="h-6 w-6 text-primary" />
+          </div>
+          <div>
+            <h3 className="font-semibold">Поиск мастеров рядом</h3>
+            <p className="text-sm text-muted-foreground">
+              Покажем мастеров поблизости от вас
+            </p>
+          </div>
+        </div>
+
+        <p className="text-sm text-muted-foreground">
+          Чтобы показать мастеров поблизости, нам нужен доступ к вашей геолокации.
+          Мы не храним координаты — они используются только для сортировки.
+        </p>
+
+        {error && (
+          <p className="text-sm text-destructive">{error}</p>
+        )}
+
+        <div className="flex gap-2">
+          <Button onClick={handleAllow} disabled={requesting} className="flex-1">
+            {requesting ? 'Определяем...' : 'Разрешить доступ'}
+          </Button>
+          <Button variant="ghost" onClick={handleDismiss} disabled={requesting}>
+            Не сейчас
+          </Button>
+        </div>
+      </div>
+    </ResponsiveSheet>
+  )
+}

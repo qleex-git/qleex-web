@@ -13,6 +13,8 @@ import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
 import { CityEmptyState } from '@/components/shared/CityEmptyState'
+import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
+import { usePermission } from '@/hooks/usePermission'
 import { MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
@@ -49,7 +51,9 @@ export default function MastersPage() {
   const sort = urlFilters.sort
   const nearbyActive = urlFilters.latitude != null && urlFilters.longitude != null
   const [geoError, setGeoError] = useState<string | null>(null)
+  const [showGeoPrompt, setShowGeoPrompt] = useState(false)
   const prevSortRef = useRef<MasterSort>('DEFAULT')
+  const geoPermission = usePermission('geolocation')
 
   const masterFilters: MasterFilters = {
     city: selectedCity.name,
@@ -96,6 +100,16 @@ export default function MastersPage() {
     })
   }
 
+  const applyGeoLocation = useCallback((coords: { lat: number; lng: number }) => {
+    setGeoError(null)
+    updateUrl({
+      latitude: coords.lat.toFixed(4),
+      longitude: coords.lng.toFixed(4),
+      radiusKm: '10',
+      sort: 'DISTANCE',
+    })
+  }, [updateUrl])
+
   const handleNearbyToggle = useCallback(() => {
     if (nearbyActive) {
       // Disable nearby — restore previous sort
@@ -108,29 +122,28 @@ export default function MastersPage() {
       })
       setGeoError(null)
     } else {
-      // Enable nearby — request geolocation
+      // Enable nearby — use pre-prompt flow
       if (!navigator.geolocation) {
         setGeoError('Геолокация не поддерживается')
         return
       }
       prevSortRef.current = sort !== 'DISTANCE' ? sort : 'DEFAULT'
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setGeoError(null)
-          updateUrl({
-            latitude: pos.coords.latitude.toFixed(4),
-            longitude: pos.coords.longitude.toFixed(4),
-            radiusKm: '10',
-            sort: 'DISTANCE',
-          })
-        },
-        () => {
-          setGeoError('Не удалось определить местоположение')
-        },
-        { enableHighAccuracy: false, timeout: 10000 },
-      )
+
+      if (geoPermission.isGranted) {
+        // Already granted — skip pre-prompt
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyGeoLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => setGeoError('Не удалось определить местоположение'),
+          { enableHighAccuracy: false, timeout: 10000 },
+        )
+      } else if (geoPermission.isDenied) {
+        setGeoError('Геолокация отключена. Включите в настройках браузера.')
+      } else {
+        // prompt/unknown — show pre-prompt sheet
+        setShowGeoPrompt(true)
+      }
     }
-  }, [nearbyActive, sort, updateUrl])
+  }, [nearbyActive, sort, updateUrl, geoPermission, applyGeoLocation])
 
   function resetFilters() {
     setQuery('')
@@ -228,6 +241,12 @@ export default function MastersPage() {
         {geoError && (
           <p data-testid="geo-error" className="text-xs text-destructive mt-1">{geoError}</p>
         )}
+        <LocationPrePrompt
+          open={showGeoPrompt}
+          onOpenChange={setShowGeoPrompt}
+          onLocationGranted={applyGeoLocation}
+          onDismiss={() => setGeoError(null)}
+        />
         {nearbyActive && !geoError && (
           <p data-testid="geo-active" className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
             <MapPin size={11} /> Используется ваше местоположение
