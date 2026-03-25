@@ -1,5 +1,6 @@
 export { BookingInfoSection } from './BookingInfoSection'
 export { BookingStatusSection } from './BookingStatusSection'
 export { BookingActionsSection } from './BookingActionsSection'
+export { BookingReviewSection } from './BookingReviewSection'
 export { resolveStatusModel, resolvePaymentModel, resolveActionsModel } from './bookingPolicy'
 export type { StatusModel, PaymentModel, ActionsModel } from './bookingPolicy'

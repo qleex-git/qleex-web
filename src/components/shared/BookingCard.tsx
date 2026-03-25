@@ -24,7 +24,7 @@ import type { Booking } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { AlertTriangle, CalendarDays, Clock, Loader2, MessageCircle } from 'lucide-react'
+import { AlertTriangle, CalendarDays, Clock, Loader2, MessageCircle, Star } from 'lucide-react'
 
 
 // Module-level status tracking for highlight detection (no ref in render, no setState in effect)
@@ -228,6 +228,18 @@ export function BookingCard({
             </div>
           </ResponsiveSheet>
         </>
+      )}
+
+      {role === 'CLIENT' && booking.review && (
+        <div data-testid="booking-card-review" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <Star key={s} size={10} className={cn(s <= booking.review!.rating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/30')} />
+            ))}
+          </div>
+          <span>Ваш отзыв</span>
+          {booking.review.masterReply && <span className="text-primary">· есть ответ</span>}
+        </div>
       )}
     </div>
   )

@@ -2810,6 +2810,18 @@ export interface components {
             bookingNumber: string;
             hasIntakeForm?: boolean;
             intakeResponseSubmitted?: boolean;
+            review?: components["schemas"]["BookingReviewDto"];
+        };
+        BookingReviewDto: {
+            /** Format: uuid */
+            id: string;
+            rating: number;
+            text?: string;
+            masterReply?: string;
+            /** Format: date-time */
+            masterReplyAt?: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         BookingMasterDto: {
             /** Format: uuid */

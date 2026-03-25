@@ -43,6 +43,7 @@ import {
   BookingInfoSection,
   BookingStatusSection,
   BookingActionsSection,
+  BookingReviewSection,
   resolveStatusModel,
   resolvePaymentModel,
   resolveActionsModel,
@@ -141,6 +142,8 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
             onDownloadCalendar={downloadCalendar}
             onPayment={() => redirectToPayment(booking)}
           />
+
+          {role === 'CLIENT' && booking.review && <BookingReviewSection booking={booking} />}
 
           {/* Master note autosave */}
           {role === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}

@@ -4892,6 +4892,8 @@ components:
           type: boolean
         intakeResponseSubmitted:
           type: boolean
+        review:
+          $ref: "#/components/schemas/BookingReviewDto"
       required:
       - autopayCompleted
       - bookingNumber
@@ -4918,6 +4920,28 @@ components:
       - serviceTitle
       - startsAt
       - status
+    BookingReviewDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+        text:
+          type: string
+        masterReply:
+          type: string
+        masterReplyAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - rating
+      - createdAt
     BookingMasterDto:
       type: object
       properties:
