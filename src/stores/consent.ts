@@ -54,6 +54,7 @@ export const useConsentStore = create<ConsentState>()(
           analytics: p.analytics!,
           analyticsMode: normalize(p.analytics!, p.analyticsMode!),
           marketing: p.marketing!,
+          consentVersion: get().policyVersion,
         })
       },
 
@@ -66,6 +67,7 @@ export const useConsentStore = create<ConsentState>()(
           ...(partial.analytics !== undefined && { analytics: partial.analytics }),
           analyticsMode: normalize(nextAnalytics, nextMode),
           ...(partial.marketing !== undefined && { marketing: partial.marketing }),
+          consentVersion: state.policyVersion,
         })
       },
 
