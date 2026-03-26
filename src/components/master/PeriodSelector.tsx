@@ -127,7 +127,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           <button
             key={p.key}
             onClick={() => handlePreset(p.key)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-[--duration-micro] ${
               preset === p.key
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-muted'
@@ -141,7 +141,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <button
           onClick={handlePrev}
           aria-label="Предыдущий период"
-          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors duration-[--duration-micro]"
         >
           <ChevronLeft size={16} className="text-muted-foreground" />
         </button>
@@ -150,7 +150,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           onClick={handleNext}
           disabled={offset >= 0}
           aria-label="Следующий период"
-          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
+          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors duration-[--duration-micro] disabled:opacity-30"
         >
           <ChevronRight size={16} className="text-muted-foreground" />
         </button>

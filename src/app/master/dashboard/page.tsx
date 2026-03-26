@@ -302,7 +302,7 @@ function StatCard({
 function QuickAction({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <Link href={href}>
-      <div className="rounded-2xl border bg-card px-4 py-3 flex items-center gap-2.5 hover:bg-muted/40 transition-colors">
+      <div className="rounded-2xl border border-border bg-card px-4 py-3 flex items-center gap-2.5 hover:bg-muted/40 transition-colors duration-[--duration-micro]">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
           {icon}
         </div>

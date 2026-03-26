@@ -113,7 +113,7 @@ function MasterBookingsPageInner() {
                 ))}</tr>
               ))}
               {filtered.map((b) => (
-                <tr key={b.id} data-testid={`master-bookings-row-${b.id}`} className="hover:bg-muted/30 transition-colors">
+                <tr key={b.id} data-testid={`master-bookings-row-${b.id}`} className="hover:bg-muted/30 transition-colors duration-[--duration-micro]">
                   <td data-testid="master-bookings-row-service" className="px-4 py-3 font-medium">{b.serviceTitle}</td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {new Date(b.startsAt).toLocaleString('ru-RU', {

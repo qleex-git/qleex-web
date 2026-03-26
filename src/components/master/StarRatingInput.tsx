@@ -19,7 +19,7 @@ export function StarRatingInput({ value, onChange, readOnly = false }: StarRatin
           data-testid={`star-${star}`}
           disabled={readOnly}
           className={cn(
-            'p-0.5 transition-colors',
+            'p-0.5 transition-colors duration-[--duration-micro]',
             readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110',
           )}
           onClick={() => !readOnly && onChange(star)}
@@ -39,7 +39,7 @@ export function StarRatingInput({ value, onChange, readOnly = false }: StarRatin
         <button
           type="button"
           data-testid="star-clear"
-          className="p-0.5 ml-1 text-muted-foreground hover:text-foreground transition-colors"
+          className="p-0.5 ml-1 text-muted-foreground hover:text-foreground transition-colors duration-[--duration-micro]"
           onClick={() => onChange(null)}
           aria-label="Сбросить рейтинг"
         >

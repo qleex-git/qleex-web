@@ -164,7 +164,7 @@ export default function MasterServicesPage() {
         <div data-testid="master-services-form" className="rounded-2xl border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
-            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-[--duration-micro]">
               <X size={18} />
             </button>
           </div>
