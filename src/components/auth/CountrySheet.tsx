@@ -73,7 +73,7 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
                 key={c.iso}
                 onClick={() => handleSelect(c)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-[--duration-micro]',
                   selected?.iso === c.iso
                     ? 'bg-primary/10 text-primary'
                     : 'hover:bg-muted'

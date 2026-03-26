@@ -22,7 +22,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
         <button
           onClick={onBack}
           aria-label="Назад"
-          className="flex size-11 items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground"
+          className="flex size-11 items-center justify-center rounded-xl hover:bg-muted transition-colors duration-[--duration-micro] text-muted-foreground"
         >
           <ChevronLeft size={18} />
         </button>
@@ -42,7 +42,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label="Код подтверждения"
-            className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-1"
+            className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             autoFocus
             {...otpForm.register('code')}
           />

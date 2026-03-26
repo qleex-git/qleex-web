@@ -145,8 +145,8 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
     <div className="relative">
       <div
         className={cn(
-          'flex items-center h-14 rounded-2xl bg-muted/40 border-2 border-transparent transition-all cursor-text',
-          'focus-within:border-primary focus-within:bg-background hover:border-border'
+          'flex items-center h-14 rounded-2xl bg-muted/40 border-2 border-transparent transition-colors duration-[--duration-micro] cursor-text',
+          'focus-within:border-ring focus-within:bg-background hover:border-ring/30'
         )}
       >
         {/* Country button */}
@@ -155,7 +155,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
           data-testid="auth-country-picker-btn"
           onClick={() => setPickerOpen(true)}
           disabled={disabled}
-          className="flex items-center gap-1.5 pl-4 pr-3 h-full border-r border-border/60 shrink-0 hover:opacity-70 transition-opacity"
+          className="flex items-center gap-1.5 pl-4 pr-3 h-full border-r border-border/60 shrink-0 hover:opacity-70 transition-opacity duration-[--duration-micro]"
         >
           {country ? (
             <span className="text-xl leading-none">{country.flag}</span>
@@ -165,7 +165,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
           <ChevronDown
             size={14}
             className={cn(
-              'text-muted-foreground transition-transform',
+              'text-muted-foreground transition-transform duration-[--duration-micro]',
               pickerOpen && 'rotate-180'
             )}
           />
@@ -216,7 +216,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
             disabled={disabled}
             className="mr-4 flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center rounded-full"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors duration-[--duration-micro]">
               <X size={12} />
             </span>
           </button>
@@ -238,7 +238,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
                 onChange={(e) => setPickerQuery(e.target.value)}
                 placeholder="Поиск страны..."
                 aria-label="Поиск страны"
-                className="w-full h-11 rounded-xl bg-muted/50 pl-8 pr-3 text-sm outline-none focus:ring-1 focus:ring-ring"
+                className="w-full h-11 rounded-xl bg-muted/50 pl-8 pr-3 text-sm outline-none focus:ring-[3px] focus:ring-ring/50"
               />
             </div>
           </div>
@@ -255,7 +255,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
                     setPickerOpen(false)
                   }}
                   className={cn(
-                    'flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors rounded-xl',
+                    'flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors duration-[--duration-micro] rounded-xl',
                     country?.iso === c.iso && 'bg-primary/10 text-primary'
                   )}
                 >

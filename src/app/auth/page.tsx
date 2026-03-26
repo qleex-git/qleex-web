@@ -273,8 +273,8 @@ function AuthInner() {
   if (isTMA === true && tmaLoginFailed && !isAuthenticated) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm text-center space-y-4">
-          <p className="text-lg font-semibold">Не удалось войти</p>
+        <div className="w-full max-w-sm text-center space-y-4 rounded-3xl bg-card border border-border shadow-xl p-7">
+          <p className="text-lg font-semibold font-display">Не удалось войти</p>
           <p className="text-sm text-muted-foreground">Сессия Telegram устарела. Закройте и откройте Mini App заново.</p>
           <Button
             className="w-full rounded-2xl h-12 text-base font-semibold"
@@ -293,7 +293,7 @@ function AuthInner() {
     <div className="fixed inset-0 overflow-y-auto bg-background">
       <div className="flex min-h-full items-center justify-center px-4 pt-[calc(1rem+var(--sai-top))] pb-[calc(1rem+var(--sai-bottom))]">
         <div className="w-full max-w-sm">
-          <div ref={cardRef} className="rounded-3xl bg-card border shadow-xl p-7 space-y-5">
+          <div ref={cardRef} className="rounded-3xl bg-card border border-border shadow-xl p-7 space-y-5">
 
             {step === 'identifier' && (
               <AuthIdentifierStep
