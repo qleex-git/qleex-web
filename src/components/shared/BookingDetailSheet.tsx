@@ -320,7 +320,7 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
       <label className="text-xs font-medium text-muted-foreground">Заметка к записи</label>
       <textarea
         data-testid="master-note-input"
-        className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+        className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         rows={2}
         maxLength={500}
         placeholder="Для себя — клиент не увидит"

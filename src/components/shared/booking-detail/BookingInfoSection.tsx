@@ -89,7 +89,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
         )}
 
         {booking.client && (booking.client.recentNoShowCount > 0 || booking.client.lateCancellationCount > 0) && (
-          <div data-testid="detail-client-global" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2 space-y-0.5">
+          <div data-testid="detail-client-global" className="text-xs text-muted-foreground rounded-lg bg-secondary/50 px-3 py-2 space-y-0.5">
             <p className="font-medium">На платформе:</p>
             {booking.client.recentNoShowCount > 0 && (
               <p data-testid="stat-no-show">{booking.client.recentNoShowCount} {pluralize(booking.client.recentNoShowCount, 'неявка', 'неявки', 'неявок')} за год</p>

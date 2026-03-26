@@ -61,7 +61,7 @@ function BookingsPageInner() {
   if (!hydrated || !auth) {
     return (
       <div className="mx-auto max-w-lg px-4 pt-4">
-        <h1 className="text-xl font-bold mb-4">Мои записи</h1>
+        <h1 className="text-xl font-bold font-display mb-4">Мои записи</h1>
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => <BookingCardSkeleton key={i} />)}
         </div>
@@ -72,7 +72,7 @@ function BookingsPageInner() {
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="bookings">
     <div className="mx-auto max-w-lg px-4 pt-4">
-      <h1 data-testid="bookings-heading" className="text-xl font-bold mb-4">Мои записи</h1>
+      <h1 data-testid="bookings-heading" className="text-xl font-bold font-display mb-4">Мои записи</h1>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full rounded-2xl mb-4">

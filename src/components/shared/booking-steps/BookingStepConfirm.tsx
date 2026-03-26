@@ -43,7 +43,7 @@ export function BookingStepConfirm({
   return (
     <div key="confirm" className={cn('space-y-4', className)}>
       {/* Summary */}
-      <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-3">
         <Row label="Мастер" value={viewModel.masterName} />
         <Row label="Услуга" value={viewModel.variantName ? `${viewModel.serviceTitle} — ${viewModel.variantName}` : viewModel.serviceTitle} />
         <Row label="Дата" value={viewModel.slotDate} />

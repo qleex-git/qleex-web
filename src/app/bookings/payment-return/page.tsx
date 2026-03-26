@@ -81,7 +81,7 @@ export default function PaymentReturnPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
         <AlertCircle size={48} className="text-muted-foreground" />
-        <h1 className="text-xl font-semibold">Не удалось определить платёж</h1>
+        <h1 className="text-xl font-semibold font-display">Не удалось определить платёж</h1>
         <p className="text-muted-foreground text-sm">Проверьте статус в разделе «Мои записи»</p>
         <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
       </div>
@@ -92,7 +92,7 @@ export default function PaymentReturnPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
         <Clock size={48} className="text-muted-foreground animate-pulse" />
-        <h1 className="text-xl font-semibold">Проверяем оплату...</h1>
+        <h1 className="text-xl font-semibold font-display">Проверяем оплату...</h1>
         <p className="text-muted-foreground text-sm">Это займёт несколько секунд</p>
       </div>
     )
@@ -102,7 +102,7 @@ export default function PaymentReturnPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
         <CheckCircle2 size={48} className="text-green-500" />
-        <h1 className="text-xl font-semibold">Оплата прошла!</h1>
+        <h1 className="text-xl font-semibold font-display">Оплата прошла!</h1>
         <p className="text-muted-foreground text-sm">Запись подтверждена</p>
         <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
       </div>
@@ -113,7 +113,7 @@ export default function PaymentReturnPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
         <XCircle size={48} className="text-destructive" />
-        <h1 className="text-xl font-semibold">Ошибка оплаты</h1>
+        <h1 className="text-xl font-semibold font-display">Ошибка оплаты</h1>
         <p className="text-muted-foreground text-sm">Платёж не прошёл</p>
         <div className="flex flex-col gap-2 w-full max-w-xs">
           {canRetry && (
@@ -140,7 +140,7 @@ export default function PaymentReturnPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
       <AlertCircle size={48} className="text-muted-foreground" />
-      <h1 className="text-xl font-semibold">Не удалось проверить</h1>
+      <h1 className="text-xl font-semibold font-display">Не удалось проверить</h1>
       <p className="text-muted-foreground text-sm">Проверьте статус в разделе «Мои записи»</p>
       <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>
     </div>

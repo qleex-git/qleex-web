@@ -29,7 +29,7 @@ export function BookingStatusSection({
   return (
     <>
       {/* Service card */}
-      <div data-testid="detail-service-section" className="rounded-xl border p-3 space-y-2">
+      <div data-testid="detail-service-section" className="rounded-xl border border-border p-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <p data-testid="detail-service-title" className="font-medium">{booking.serviceTitle}</p>
           {booking.service && booking.service.price > 0 && (
@@ -79,7 +79,7 @@ export function BookingStatusSection({
 
       {/* Cancellation info */}
       {sm.showCancellationInfo && (
-        <p data-testid="detail-cancellation-info" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2">
+        <p data-testid="detail-cancellation-info" className="text-xs text-muted-foreground rounded-lg bg-secondary/50 px-3 py-2">
           {sm.cancellationMessage}
         </p>
       )}
@@ -93,7 +93,7 @@ export function BookingStatusSection({
 
       {/* Client request */}
       {sm.clientRequest && (
-        <div data-testid="detail-client-request" className="rounded-lg bg-muted/50 px-3 py-2">
+        <div data-testid="detail-client-request" className="rounded-lg bg-secondary/50 px-3 py-2">
           <p className="text-xs font-medium text-muted-foreground mb-0.5">Пожелания клиента</p>
           <p className="text-sm">{sm.clientRequest}</p>
         </div>
@@ -105,7 +105,7 @@ export function BookingStatusSection({
           data-testid="detail-calendar-btn"
           onClick={onDownloadCalendar}
           disabled={calLoading}
-          className="flex items-center justify-center gap-2 w-full rounded-xl border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
+          className="flex items-center justify-center gap-2 w-full rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors duration-[--duration-micro] disabled:opacity-50"
         >
           <CalendarPlus size={16} />
           {calLoading ? 'Загрузка...' : 'Добавить в календарь'}

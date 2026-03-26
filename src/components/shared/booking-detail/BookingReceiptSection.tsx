@@ -62,7 +62,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
       {open && (
         <div
           data-testid="receipt-details"
-          className="mx-1 mt-1 rounded-xl border bg-card px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
+          className="mx-1 mt-1 rounded-xl border border-border bg-card px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
         >
           {/* Line items */}
           <div className="space-y-1.5">
@@ -82,7 +82,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
           </div>
 
           {/* Divider + Total */}
-          <div className="border-t pt-2 flex justify-between font-semibold text-sm">
+          <div className="border-t border-border pt-2 flex justify-between font-semibold text-sm">
             <span>Итого</span>
             <span className="tabular-nums">{formatPrice(receipt.total)}</span>
           </div>
