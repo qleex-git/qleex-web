@@ -108,6 +108,14 @@ export function BookingCard({
               </AvatarFallback>
             </Avatar>
           )}
+          {role === 'MASTER' && (
+            <Avatar data-testid="booking-card-avatar" className="h-10 w-10 shrink-0">
+              {booking.client?.avatarUrl && <AvatarImage src={booking.client.avatarUrl} alt={booking.client?.name ?? 'Клиент'} />}
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                {initials(booking.client?.name ?? 'К')}
+              </AvatarFallback>
+            </Avatar>
+          )}
           <div className="min-w-0">
             <div className="flex items-center gap-1">
               <p data-testid="booking-card-master" className="font-semibold truncate">

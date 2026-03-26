@@ -8,7 +8,7 @@ import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   Popover,
   PopoverContent,
@@ -83,6 +83,7 @@ export function TopBar() {
               <PopoverTrigger asChild>
                 <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
+                    {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                     <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                       {initials ?? <User size={16} />}
                     </AvatarFallback>
@@ -104,6 +105,7 @@ export function TopBar() {
                       className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-muted -m-1 p-1"
                     >
                       <Avatar className="h-14 w-14 shrink-0">
+                        {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                         <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
                           {initials ?? <User size={22} />}
                         </AvatarFallback>

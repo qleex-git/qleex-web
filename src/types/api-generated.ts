@@ -2193,6 +2193,7 @@ export interface components {
         };
         UpdateUserDto: {
             name: string;
+            avatarUrl?: string;
         };
         ApiResponseUserDto: {
             success: boolean;
@@ -2205,6 +2206,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name?: string;
+            avatarUrl?: string;
             /** @enum {string} */
             role: "CLIENT" | "MASTER" | "ADMIN" | "SUPPORT" | "FINANCE" | "SUPER_ADMIN";
             /** @enum {string} */
@@ -2737,6 +2739,7 @@ export interface components {
         };
         BookingClientDto: {
             name?: string;
+            avatarUrl?: string;
             /** Format: int32 */
             completedBookings: number;
             /** Format: int32 */
@@ -3760,6 +3763,7 @@ export interface components {
             /** Format: uuid */
             clientId: string;
             name?: string;
+            avatarUrl?: string;
             note?: string;
             noteExcerpt?: string;
             alert?: string;

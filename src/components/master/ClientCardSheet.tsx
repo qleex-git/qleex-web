@@ -2,6 +2,7 @@
 
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { StarRatingInput } from '@/components/master/StarRatingInput'
 import { ClientCardOverviewTab } from '@/components/master/ClientCardOverviewTab'
@@ -51,9 +52,17 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
         {/* Header */}
         <div data-testid="client-card-header" className="space-y-2">
           <div className="flex items-center justify-between">
-            <p data-testid="client-card-name" className="text-lg font-semibold">
-              {client.name || 'Клиент'}
-            </p>
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10 shrink-0">
+                {client.avatarUrl && <AvatarImage src={client.avatarUrl} alt={client.name ?? 'Клиент'} />}
+                <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                  {(client.name ?? 'К').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <p data-testid="client-card-name" className="text-lg font-semibold">
+                {client.name || 'Клиент'}
+              </p>
+            </div>
             <StarRatingInput
               value={client.internalRating ?? null}
               onChange={handleRatingChange}

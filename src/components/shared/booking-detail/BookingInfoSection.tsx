@@ -52,13 +52,21 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
     return (
       <div data-testid="detail-client-section" className="space-y-2">
         <div className="flex items-start justify-between">
-          <div>
-            <p data-testid="detail-client-name" className="font-semibold">
-              {booking.client?.name || 'Клиент'}
-            </p>
+          <div className="flex items-center gap-3">
+            <Avatar className="h-10 w-10 shrink-0">
+              {booking.client?.avatarUrl && <AvatarImage src={booking.client.avatarUrl} alt={booking.client?.name ?? 'Клиент'} />}
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                {initials(booking.client?.name ?? 'К')}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <p data-testid="detail-client-name" className="font-semibold">
+                {booking.client?.name || 'Клиент'}
+              </p>
             {!booking.client?.name && (
               <p className="text-xs text-muted-foreground">ID {booking.clientId.slice(0, 6)}</p>
             )}
+            </div>
           </div>
           {booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
             <Badge

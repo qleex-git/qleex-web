@@ -3,7 +3,7 @@
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
@@ -66,6 +66,7 @@ export default function ProfilePage() {
       {/* User card */}
       <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
         <Avatar className="h-16 w-16">
+          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={displayName} />}
           <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
             {initials}
           </AvatarFallback>
