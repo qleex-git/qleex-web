@@ -18,6 +18,7 @@ const inter = Inter({
   display: 'swap',
   weight: ['400', '500', '600', '700'],
   variable: '--font-body',
+  adjustFontFallback: true,
 })
 
 const manrope = Manrope({
@@ -25,6 +26,7 @@ const manrope = Manrope({
   display: 'swap',
   weight: ['600', '700', '800'],
   variable: '--font-display-family',
+  adjustFontFallback: true,
 })
 
 export const metadata: Metadata = {
@@ -48,7 +50,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#5B2C6F',
+  themeColor: '#4E2563',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -74,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`${inter.variable} ${manrope.variable} font-sans antialiased bg-background text-foreground`}>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg focus:text-foreground focus:outline-none focus:ring-[3px] focus:ring-ring/50"
         >
           Перейти к содержимому
         </a>

@@ -4,17 +4,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ═══════════════════════════════════════════════════════════════════
-   Layer 3 — Consumption Aliases (Tailwind @theme mapping)
-   Components use Tailwind classes (bg-primary, text-foreground, shadow-md)
-   — never raw var(--brand-*).
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * QLEEX V2 — Deep Plum & Champagne Design Token System
+ *
+ * Three-layer architecture:
+ *   Layer 1 (--brand-*)  → raw palette, never consumed directly
+ *   Layer 2 (semantic)   → UI roles, consumed via Tailwind classes
+ *   Layer 3 (@theme)     → Tailwind aliases mapping to Layer 2
+ *
+ * Accent policy: gold is PREMIUM ONLY — ratings, subscriptions,
+ * revenue, celebrations. Never for default CTA.
+ * ═══════════════════════════════════════════════════════════════════
+ */
+
+/* ─── Layer 3: Tailwind Consumption Aliases ─── */
 @theme inline {
-  /* Typography */
   --font-sans: var(--font-body);
   --font-display: var(--font-display-family);
 
-  /* Colors — mapped from Layer 2 semantic tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -34,11 +42,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -48,7 +58,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radius scale (base 12px) */
+  /* Radius scale — 12px base */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -57,109 +67,136 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  /* Elevation → Tailwind shadow mapping */
+  /* Elevation → shadow mapping */
   --shadow-sm: var(--elevation-rest);
   --shadow-md: var(--elevation-raised);
   --shadow-lg: var(--elevation-floating);
   --shadow-xl: var(--elevation-modal);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Layer 1 + Layer 2 — Light Mode
-   Layer 1 (--brand-*): raw brand palette — NOT for direct component use
-   Layer 2 (semantic): what components consume via Tailwind classes
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Light Mode — Layer 1 (brand) + Layer 2 (semantic)
+ * ═══════════════════════════════════════════════════════════════════
+ */
 :root {
-  /* ─── Safe area & layout constants ─── */
+  /* ─── Layout & safe-area constants ─── */
   --sai-top: env(safe-area-inset-top, 0px);
   --sai-bottom: env(safe-area-inset-bottom, 0px);
-  --bottom-nav-h: 3.5rem;
-  --tap: 2.75rem; /* 44px — Apple HIG / WCAG 2.5.5 minimum */
+  --bottom-nav-h: 3.5rem;   /* 56px */
+  --tap: 2.75rem;            /* 44px — Apple HIG / WCAG 2.5.5 */
 
   /*
-   * Z-index stacking order (see RESPONSIVE_CONTRACTS.md § 11):
+   * Z-index stacking order:
    *   10 — DataSurface toolbar, page sticky headers
    *   20 — StickyActionBar (mobile fixed CTA)
    *   40 — TopBar, ScrollToTopButton
    *   50 — BottomNav, sheet/drawer/dialog overlays
    *
    * Viewport-unit policy:
-   *   svh — stable overlays/sheets/pickers (no resize on browser chrome toggle)
-   *   dvh — full-height app containers (adapt to dynamic viewport)
+   *   svh — stable overlays (no resize on browser chrome toggle)
+   *   dvh — full-height app containers
    *   vh  — PROHIBITED on mobile overlay/panel surfaces
    */
 
-  /* ─── Layer 1: Foundation Brand Tokens ───
-     Raw brand palette. Components NEVER consume these directly.
-     Only Layer 2 semantic tokens reference these. */
-  --brand-plum:        oklch(0.35 0.15 305);
-  --brand-plum-light:  oklch(0.65 0.15 305);
-  --brand-plum-dark:   oklch(0.27 0.12 305);
-  --brand-plum-deep:   oklch(0.20 0.05 305);
-  --brand-gold:        oklch(0.75 0.10 80);
-  --brand-gold-muted:  oklch(0.70 0.10 80);
-  --brand-parchment:   oklch(0.98 0.008 75);
-  --brand-cream:       oklch(0.95 0.01 60);
-  --brand-ink:         oklch(0.17 0.02 285);
-  --brand-warm-grey:   oklch(0.91 0.01 60);
-  --brand-warm-mid:    oklch(0.50 0.01 60);
-  --brand-warm-border: oklch(0.85 0.01 60);
-  --brand-red:         oklch(0.50 0.18 25);
-  --brand-red-light:   oklch(0.60 0.18 25);
+  /* ─── Layer 1: Brand Palette ───
+     Raw values. Components NEVER consume these directly.
+     Only Layer 2 references them via var(--brand-*). */
 
-  /* ─── Layer 2: Semantic Theme Tokens ───
-     Components consume these via Tailwind classes (bg-primary, text-foreground, etc.)
-     Accent (gold) policy: ONLY for premium moments — ratings, subscriptions,
-     revenue, celebration. NEVER for default CTA buttons. */
-  --radius: 0.75rem;
-  --background:            var(--brand-parchment);
-  --foreground:            var(--brand-ink);
-  --card:                  oklch(1 0 0);
-  --card-foreground:       var(--brand-ink);
-  --popover:               oklch(1 0 0);
-  --popover-foreground:    var(--brand-ink);
-  --primary:               var(--brand-plum);
-  --primary-foreground:    oklch(0.99 0 0);
-  --secondary:             var(--brand-cream);
-  --secondary-foreground:  var(--brand-plum);
-  --muted:                 var(--brand-warm-grey);
-  --muted-foreground:      var(--brand-warm-mid);
-  --accent:                var(--brand-gold);
-  --accent-foreground:     var(--brand-ink);
-  --destructive:           var(--brand-red);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border:                var(--brand-warm-border);
-  --input:                 var(--brand-warm-border);
-  --ring:                  var(--brand-plum);
+  /* Plum family — the signature */
+  --brand-plum:        oklch(0.33 0.16 303);  /* richer, slightly redder plum */
+  --brand-plum-light:  oklch(0.62 0.16 303);  /* dark mode primary */
+  --brand-plum-dark:   oklch(0.25 0.13 303);  /* pressed/hover depth */
+  --brand-plum-deep:   oklch(0.18 0.06 303);  /* sidebar, dramatic surfaces */
+  --brand-plum-wash:   oklch(0.96 0.02 303);  /* subtle plum tint for surfaces */
 
-  /* Charts — harmonious with plum/gold palette */
-  --chart-1: oklch(0.45 0.15 305);  /* plum */
-  --chart-2: oklch(0.75 0.10 80);   /* gold */
-  --chart-3: oklch(0.55 0.12 350);  /* rose */
-  --chart-4: oklch(0.60 0.10 155);  /* sage */
-  --chart-5: oklch(0.55 0.05 250);  /* slate */
+  /* Champagne gold — premium moments only */
+  --brand-gold:        oklch(0.78 0.11 78);   /* warm champagne, slightly brighter */
+  --brand-gold-muted:  oklch(0.72 0.09 78);   /* dark mode gold */
+
+  /* Warm neutrals */
+  --brand-parchment:   oklch(0.975 0.006 80);  /* barely warm off-white */
+  --brand-cream:       oklch(0.945 0.012 65);  /* warm cream, secondary surfaces */
+  --brand-ink:         oklch(0.16 0.025 290);  /* near-black with plum whisper */
+  --brand-warm-grey:   oklch(0.91 0.008 65);   /* muted backgrounds */
+  --brand-warm-mid:    oklch(0.52 0.008 65);   /* muted text — tuned for 4.5:1 on parchment */
+  --brand-warm-border: oklch(0.86 0.01 65);    /* subtle warm dividers */
+
+  /* Status */
+  --brand-red:         oklch(0.52 0.19 25);    /* deeper, more serious red */
+  --brand-red-light:   oklch(0.62 0.19 25);    /* dark mode destructive */
+
+  /* ─── Layer 2: Semantic Tokens ───
+     Components consume via Tailwind classes: bg-primary, text-foreground, etc. */
+
+  --radius: 0.75rem;  /* 12px base */
+
+  --background:             var(--brand-parchment);
+  --foreground:             var(--brand-ink);
+  --card:                   oklch(1 0 0);
+  --card-foreground:        var(--brand-ink);
+  --popover:                oklch(1 0 0);
+  --popover-foreground:     var(--brand-ink);
+  --primary:                var(--brand-plum);
+  --primary-foreground:     oklch(0.98 0 0);
+  --secondary:              var(--brand-cream);
+  --secondary-foreground:   var(--brand-plum);
+  --muted:                  var(--brand-warm-grey);
+  --muted-foreground:       var(--brand-warm-mid);
+  --accent:                 var(--brand-gold);
+  --accent-foreground:      var(--brand-ink);
+  --destructive:            var(--brand-red);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border:                 var(--brand-warm-border);
+  --input:                  var(--brand-warm-border);
+  --ring:                   var(--brand-plum);
+
+  /* Chart palette — perceptually distinct, colorblind-safe spread */
+  --chart-1: oklch(0.42 0.16 303);   /* plum (brand) */
+  --chart-2: oklch(0.78 0.11 78);    /* gold (accent) */
+  --chart-3: oklch(0.58 0.14 348);   /* dusty rose */
+  --chart-4: oklch(0.62 0.12 162);   /* eucalyptus */
+  --chart-5: oklch(0.55 0.08 240);   /* cool slate */
 
   /* Sidebar — dark plum for master/admin panels */
   --sidebar:                    var(--brand-plum-deep);
-  --sidebar-foreground:         oklch(0.92 0 0);
+  --sidebar-foreground:         oklch(0.90 0.01 303);
   --sidebar-primary:            var(--brand-gold);
   --sidebar-primary-foreground: var(--brand-ink);
-  --sidebar-accent:             oklch(0.25 0.06 305);
-  --sidebar-accent-foreground:  oklch(0.92 0 0);
-  --sidebar-border:             oklch(0.30 0.05 305);
+  --sidebar-accent:             oklch(0.24 0.07 303);
+  --sidebar-accent-foreground:  oklch(0.90 0.01 303);
+  --sidebar-border:             oklch(0.28 0.06 303);
   --sidebar-ring:               var(--brand-gold);
 
-  /* ─── Elevation System ───
-     Level 0: flat (no shadow) | Level 1: rest | Level 2: raised/hover
-     Level 3: floating (popover/sheet) | Level 4: modal/dialog */
-  --elevation-rest:     0 1px 3px oklch(0.20 0.05 305 / 0.06), 0 1px 2px oklch(0.20 0.05 305 / 0.04);
-  --elevation-raised:   0 4px 12px oklch(0.20 0.05 305 / 0.08), 0 2px 4px oklch(0.20 0.05 305 / 0.04);
-  --elevation-floating: 0 8px 24px oklch(0.20 0.05 305 / 0.12), 0 4px 8px oklch(0.20 0.05 305 / 0.06);
-  --elevation-modal:    0 16px 48px oklch(0.20 0.05 305 / 0.16), 0 8px 16px oklch(0.20 0.05 305 / 0.08);
+  /*
+   * ─── Elevation System ───
+   * Level 0: flat (no shadow)
+   * Level 1: rest — resting cards
+   * Level 2: raised — hover, interactive lift
+   * Level 3: floating — popovers, dropdowns, sheets
+   * Level 4: modal — dialogs, alert dialogs
+   *
+   * Shadow color uses plum hue for warmth.
+   */
+  --elevation-rest:
+    0 1px 2px oklch(0.20 0.06 303 / 0.05),
+    0 1px 3px oklch(0.20 0.06 303 / 0.07);
+  --elevation-raised:
+    0 2px 4px oklch(0.20 0.06 303 / 0.04),
+    0 4px 12px oklch(0.20 0.06 303 / 0.08);
+  --elevation-floating:
+    0 4px 8px oklch(0.20 0.06 303 / 0.06),
+    0 8px 24px oklch(0.20 0.06 303 / 0.12);
+  --elevation-modal:
+    0 8px 16px oklch(0.20 0.06 303 / 0.08),
+    0 20px 48px oklch(0.20 0.06 303 / 0.18);
 
-  /* ─── Motion System ───
-     Categories: micro (hover/focus) | standard (sheets/transitions)
-     dramatic (success/celebration) | loading (skeleton shimmer) */
+  /*
+   * ─── Motion System ───
+   * micro    → hover, focus, toggle (150ms)
+   * standard → sheets, overlays, tab switch (250ms)
+   * dramatic → success, celebration, page enter (400ms)
+   */
   --duration-micro: 150ms;
   --duration-standard: 250ms;
   --duration-dramatic: 400ms;
@@ -168,108 +205,122 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Dark Mode — plum-tinted darks, NOT pure black
-   Brand tokens (Layer 1) stay the same, semantic tokens remap.
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Dark Mode — plum-tinted atmosphere, never pure black
+ *
+ * Brand tokens (Layer 1) remain in :root, accessible everywhere.
+ * Only semantic tokens (Layer 2) remap here.
+ * ═══════════════════════════════════════════════════════════════════
+ */
 .dark {
-  --background:            oklch(0.15 0.03 305);
-  --foreground:            oklch(0.93 0.01 60);
-  --card:                  oklch(0.20 0.03 305);
-  --card-foreground:       oklch(0.93 0.01 60);
-  --popover:               oklch(0.20 0.03 305);
-  --popover-foreground:    oklch(0.93 0.01 60);
-  --primary:               var(--brand-plum-light);
-  --primary-foreground:    oklch(0.15 0.03 305);
-  --secondary:             oklch(0.25 0.03 305);
-  --secondary-foreground:  oklch(0.93 0.01 60);
-  --muted:                 oklch(0.25 0.02 305);
-  --muted-foreground:      oklch(0.60 0.01 60);
-  --accent:                var(--brand-gold-muted);
-  --accent-foreground:     oklch(0.15 0.03 305);
-  --destructive:           var(--brand-red-light);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border:                oklch(0.30 0.03 305);
-  --input:                 oklch(0.30 0.03 305);
-  --ring:                  var(--brand-plum-light);
+  --background:             oklch(0.14 0.03 303);
+  --foreground:             oklch(0.92 0.01 65);
+  --card:                   oklch(0.19 0.035 303);
+  --card-foreground:        oklch(0.92 0.01 65);
+  --popover:                oklch(0.19 0.035 303);
+  --popover-foreground:     oklch(0.92 0.01 65);
+  --primary:                var(--brand-plum-light);
+  --primary-foreground:     oklch(0.14 0.03 303);
+  --secondary:              oklch(0.23 0.04 303);
+  --secondary-foreground:   oklch(0.92 0.01 65);
+  --muted:                  oklch(0.23 0.025 303);
+  --muted-foreground:       oklch(0.62 0.01 65);
+  --accent:                 var(--brand-gold-muted);
+  --accent-foreground:      oklch(0.14 0.03 303);
+  --destructive:            var(--brand-red-light);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border:                 oklch(0.28 0.035 303);
+  --input:                  oklch(0.28 0.035 303);
+  --ring:                   var(--brand-plum-light);
 
-  /* Charts — adjusted lightness for dark backgrounds */
-  --chart-1: oklch(0.60 0.15 305);
-  --chart-2: oklch(0.75 0.10 80);
-  --chart-3: oklch(0.65 0.12 350);
-  --chart-4: oklch(0.65 0.10 155);
-  --chart-5: oklch(0.65 0.05 250);
+  /* Charts — lifted lightness for dark backgrounds */
+  --chart-1: oklch(0.58 0.16 303);
+  --chart-2: oklch(0.78 0.11 78);
+  --chart-3: oklch(0.65 0.13 348);
+  --chart-4: oklch(0.66 0.12 162);
+  --chart-5: oklch(0.62 0.07 240);
 
-  /* Sidebar — deeper plum in dark mode */
-  --sidebar:                    oklch(0.12 0.03 305);
-  --sidebar-foreground:         oklch(0.92 0 0);
+  /* Sidebar — deepest plum */
+  --sidebar:                    oklch(0.11 0.035 303);
+  --sidebar-foreground:         oklch(0.90 0.01 303);
   --sidebar-primary:            var(--brand-gold-muted);
-  --sidebar-primary-foreground: oklch(0.15 0.03 305);
-  --sidebar-accent:             oklch(0.18 0.04 305);
-  --sidebar-accent-foreground:  oklch(0.92 0 0);
-  --sidebar-border:             oklch(0.25 0.03 305);
+  --sidebar-primary-foreground: oklch(0.14 0.03 303);
+  --sidebar-accent:             oklch(0.17 0.045 303);
+  --sidebar-accent-foreground:  oklch(0.90 0.01 303);
+  --sidebar-border:             oklch(0.22 0.04 303);
   --sidebar-ring:               var(--brand-gold-muted);
 
-  /* Elevation — increased opacity for subtle depth cue on dark surfaces */
-  --elevation-rest:     0 1px 3px oklch(0.10 0.03 305 / 0.12), 0 1px 2px oklch(0.10 0.03 305 / 0.08);
-  --elevation-raised:   0 4px 12px oklch(0.10 0.03 305 / 0.16), 0 2px 4px oklch(0.10 0.03 305 / 0.08);
-  --elevation-floating: 0 8px 24px oklch(0.10 0.03 305 / 0.24), 0 4px 8px oklch(0.10 0.03 305 / 0.12);
-  --elevation-modal:    0 16px 48px oklch(0.10 0.03 305 / 0.32), 0 8px 16px oklch(0.10 0.03 305 / 0.16);
+  /* Elevation — 1.5× opacity for visible depth on dark surfaces */
+  --elevation-rest:
+    0 1px 2px oklch(0.08 0.03 303 / 0.10),
+    0 1px 3px oklch(0.08 0.03 303 / 0.14);
+  --elevation-raised:
+    0 2px 4px oklch(0.08 0.03 303 / 0.10),
+    0 4px 12px oklch(0.08 0.03 303 / 0.18);
+  --elevation-floating:
+    0 4px 8px oklch(0.08 0.03 303 / 0.14),
+    0 8px 24px oklch(0.08 0.03 303 / 0.26);
+  --elevation-modal:
+    0 8px 16px oklch(0.08 0.03 303 / 0.18),
+    0 20px 48px oklch(0.08 0.03 303 / 0.36);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Keyframes — Motion System
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Keyframes — Motion Primitives
+ * ═══════════════════════════════════════════════════════════════════
+ */
 
-/* Existing — preserved */
 @keyframes error-shake {
   0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-5px); }
-  40%       { transform: translateX(5px); }
-  60%       { transform: translateX(-4px); }
-  80%       { transform: translateX(3px); }
+  20%      { transform: translateX(-5px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(3px); }
 }
 
 @keyframes highlight-ring {
-  0% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0.3); }
-  50% { box-shadow: 0 0 0 3px oklch(from var(--primary) l c h / 0.15); }
+  0%   { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0.3); }
+  50%  { box-shadow: 0 0 0 3px oklch(from var(--primary) l c h / 0.15); }
   100% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0); }
 }
 
-/* New — foundation motion primitives */
 @keyframes fade-in {
   from { opacity: 0; }
-  to { opacity: 1; }
+  to   { opacity: 1; }
 }
 
 @keyframes fade-out {
   from { opacity: 1; }
-  to { opacity: 0; }
+  to   { opacity: 0; }
 }
 
 @keyframes slide-up {
   from { transform: translateY(8px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes slide-down {
   from { transform: translateY(-8px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes scale-in {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
 }
 
 @keyframes shimmer {
   from { background-position: -200% 0; }
-  to { background-position: 200% 0; }
+  to   { background-position: 200% 0; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Animation Utility Classes
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Animation Utility Classes
+ * ═══════════════════════════════════════════════════════════════════
+ */
 
 .animate-error-shake {
   animation: error-shake 0.4s ease-in-out;
@@ -304,9 +355,11 @@
   background-size: 200% 100%;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Global Styles
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Global Styles
+ * ═══════════════════════════════════════════════════════════════════
+ */
 
 html {
   -webkit-tap-highlight-color: transparent;
@@ -342,9 +395,11 @@ button, a, [role="button"] {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Accessibility — Reduced Motion
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * Accessibility — Reduced Motion
+ * ═══════════════════════════════════════════════════════════════════
+ */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -355,20 +410,27 @@ button, a, [role="button"] {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   TMA Theming Adapter
-   Precedence: foundation → semantic → dark mode → TMA override
-   TMA overrides a SUBSET of semantic tokens only.
-   Tokens NOT overridden: accent, secondary, muted, border, ring,
-   sidebar-*, chart-*. These remain app-controlled for consistency.
-   ═══════════════════════════════════════════════════════════════════ */
+/*
+ * ═══════════════════════════════════════════════════════════════════
+ * TMA Theming Adapter
+ *
+ * Precedence: foundation → semantic → dark mode → TMA override
+ *
+ * TMA overrides a SUBSET of semantic tokens only:
+ *   background, foreground, muted-foreground, primary,
+ *   primary-foreground, card, destructive
+ *
+ * NOT overridden (app-controlled for consistency):
+ *   accent, secondary, muted, border, ring, sidebar-*, chart-*
+ * ═══════════════════════════════════════════════════════════════════
+ */
 
 :root[data-tma="true"] {
   --background: var(--tg-theme-bg-color, var(--brand-parchment));
   --foreground: var(--tg-theme-text-color, var(--brand-ink));
   --muted-foreground: var(--tg-theme-hint-color, var(--brand-warm-mid));
   --primary: var(--tg-theme-button-color, var(--brand-plum));
-  --primary-foreground: var(--tg-theme-button-text-color, oklch(0.99 0 0));
+  --primary-foreground: var(--tg-theme-button-text-color, oklch(0.98 0 0));
   --card: var(--tg-theme-secondary-bg-color, oklch(1 0 0));
   --destructive: var(--tg-theme-destructive-text-color, var(--brand-red));
   --sai-top: var(--tg-viewport-content-safe-area-inset-top, env(safe-area-inset-top, 0px));
