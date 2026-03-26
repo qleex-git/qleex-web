@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import { Inter } from 'next/font/google'
+import { Inter, Manrope } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
@@ -17,7 +17,14 @@ const inter = Inter({
   subsets: ['latin', 'cyrillic'],
   display: 'swap',
   weight: ['400', '500', '600', '700'],
-  adjustFontFallback: true,
+  variable: '--font-body',
+})
+
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  weight: ['600', '700', '800'],
+  variable: '--font-display-family',
 })
 
 export const metadata: Metadata = {
@@ -41,7 +48,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  themeColor: '#5B2C6F',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -64,7 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
       </head>
-      <body className={`${inter.className} antialiased bg-background text-foreground`}>
+      <body className={`${inter.variable} ${manrope.variable} font-sans antialiased bg-background text-foreground`}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
