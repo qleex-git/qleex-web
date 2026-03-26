@@ -214,7 +214,7 @@ export function PromoCodeInput({
             }
           }}
           placeholder="Промокод"
-          className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
         <Button
           data-testid="promo-apply-btn"

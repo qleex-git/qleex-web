@@ -138,7 +138,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
         </div>
 
         {analytics === 'GRANTED' && (
-          <div className="ml-4 space-y-2 rounded-lg bg-muted/50 p-3">
+          <div className="ml-4 space-y-2 rounded-lg bg-secondary/50 p-3">
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="radio"

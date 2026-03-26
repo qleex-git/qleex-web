@@ -60,7 +60,7 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                       value={day.startTime}
                       aria-label={`Начало рабочего дня, ${label}`}
                       onChange={(e) => onSetTime(key, 'startTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <span className="text-muted-foreground text-sm">—</span>
                     <input
@@ -68,7 +68,7 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                       value={day.endTime}
                       aria-label={`Конец рабочего дня, ${label}`}
                       onChange={(e) => onSetTime(key, 'endTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                   </div>
                 )}

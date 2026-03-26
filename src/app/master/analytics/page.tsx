@@ -58,7 +58,7 @@ export default function MasterAnalyticsPage() {
           <h2 className="mb-3 font-semibold">Услуги</h2>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   <th className="p-3 text-left">Услуга</th>
                   <th className="p-3 text-right">Записи</th>

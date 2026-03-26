@@ -131,7 +131,7 @@ export default function MasterProfilePage() {
         <Field label="Город" error={errors.city?.message}>
           <select
             {...register('city')}
-            className="w-full rounded-xl border border-input bg-background px-3 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-xl border border-input bg-background px-3 h-11 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <option value="">Выберите город</option>
             {cityNames.map((name) => (
@@ -147,7 +147,7 @@ export default function MasterProfilePage() {
             {...register('bio')}
             placeholder="Расскажите о своём опыте и специализации..."
             rows={4}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 resize-none"
           />
         </Field>
 

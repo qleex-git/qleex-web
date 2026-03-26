@@ -99,7 +99,7 @@ function MasterBookingsPageInner() {
       <div className="hidden md:block rounded-2xl border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[600px]">
-            <thead className="bg-muted/50">
+            <thead className="bg-secondary/50">
               <tr>
                 {['Услуга', 'Дата и время', 'Статус', 'Действия'].map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 text-left font-medium text-muted-foreground">{h}</th>
