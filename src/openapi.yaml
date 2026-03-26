@@ -4894,6 +4894,8 @@ components:
           type: boolean
         review:
           $ref: "#/components/schemas/BookingReviewDto"
+        receipt:
+          $ref: "#/components/schemas/BookingReceiptDto"
       required:
       - autopayCompleted
       - bookingNumber
@@ -4920,6 +4922,38 @@ components:
       - serviceTitle
       - startsAt
       - status
+    BookingReceiptDto:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReceiptLineDto"
+        total:
+          type: integer
+        cardType:
+          type: string
+        cardLast4:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+      required:
+      - lines
+      - total
+    ReceiptLineDto:
+      type: object
+      properties:
+        label:
+          type: string
+        amount:
+          type: integer
+        type:
+          type: string
+      required:
+      - label
+      - amount
+      - type
     BookingReviewDto:
       type: object
       properties:

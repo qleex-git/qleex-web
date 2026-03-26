@@ -2811,6 +2811,20 @@ export interface components {
             hasIntakeForm?: boolean;
             intakeResponseSubmitted?: boolean;
             review?: components["schemas"]["BookingReviewDto"];
+            receipt?: components["schemas"]["BookingReceiptDto"];
+        };
+        BookingReceiptDto: {
+            lines: components["schemas"]["ReceiptLineDto"][];
+            total: number;
+            cardType?: string;
+            cardLast4?: string;
+            /** Format: date-time */
+            paidAt?: string;
+        };
+        ReceiptLineDto: {
+            label: string;
+            amount: number;
+            type: string;
         };
         BookingReviewDto: {
             /** Format: uuid */

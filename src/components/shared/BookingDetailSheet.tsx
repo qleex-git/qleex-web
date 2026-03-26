@@ -44,6 +44,7 @@ import {
   BookingStatusSection,
   BookingActionsSection,
   BookingReviewSection,
+  BookingReceiptSection,
   resolveStatusModel,
   resolvePaymentModel,
   resolveActionsModel,
@@ -142,6 +143,8 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
             onDownloadCalendar={downloadCalendar}
             onPayment={() => redirectToPayment(booking)}
           />
+
+          {booking.receipt && <BookingReceiptSection booking={booking} />}
 
           {role === 'CLIENT' && booking.review && <BookingReviewSection booking={booking} />}
 
