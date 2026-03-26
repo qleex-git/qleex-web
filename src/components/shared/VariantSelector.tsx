@@ -21,7 +21,7 @@ export function VariantSelector({ variants, selected, onSelect }: VariantSelecto
             key={v.id}
             onClick={() => onSelect(v)}
             className={cn(
-              'w-full rounded-xl border p-3 text-left transition-colors',
+              'w-full rounded-xl border p-3 text-left transition-colors duration-[--duration-micro]',
               selected?.id === v.id ? 'border-primary bg-primary/5' : 'hover:bg-muted'
             )}
           >

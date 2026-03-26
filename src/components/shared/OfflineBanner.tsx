@@ -51,7 +51,7 @@ export function OfflineBanner() {
       aria-live="polite"
       aria-atomic="true"
       className={cn(
-        'flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors',
+        'flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors duration-[--duration-micro]',
         online
           ? 'bg-green-500/10 text-green-700 dark:text-green-400'
           : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',

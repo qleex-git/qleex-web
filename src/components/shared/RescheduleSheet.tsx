@@ -128,7 +128,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
     <div className="space-y-4 py-2">
       {step === 'date' && (
         <>
-          <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <div className="rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
             Текущая запись сохранена до подтверждения нового времени
           </div>
 
@@ -144,7 +144,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
                     key={s.startsAt}
                     onClick={() => handleSuggestionSelect(s.startsAt)}
                     className={cn(
-                      'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors duration-[--duration-micro]',
                       'bg-primary/5 border-primary/20 hover:bg-primary/10',
                     )}
                   >
@@ -262,7 +262,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             </div>
           </div>
 
-          <div data-testid="reschedule-payment-info" className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground space-y-1">
+          <div data-testid="reschedule-payment-info" className="rounded-lg bg-secondary/50 px-3 py-2 text-xs text-muted-foreground space-y-1">
             {booking.reschedule?.canRescheduleFree ? (
               <>
                 <p>Депозит за текущую запись будет возвращён</p>

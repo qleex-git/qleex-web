@@ -68,7 +68,7 @@ export function BookingSheet({
         <div ref={contentRef}>
           {currentStep !== 'done' && currentStep !== 'service' && (
             <div className="pb-2">
-              <button onClick={handleBack} aria-label="Назад" className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors">
+              <button onClick={handleBack} aria-label="Назад" className="flex size-11 items-center justify-center rounded-lg hover:bg-muted transition-colors duration-[--duration-micro]">
                 <ChevronLeft size={18} />
               </button>
             </div>

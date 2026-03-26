@@ -77,7 +77,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
             type="button"
             data-testid={`preset-${p.percent}`}
             className={cn(
-              'rounded-xl border px-4 py-2 text-sm transition-colors',
+              'rounded-xl border px-4 py-2 text-sm transition-colors duration-[--duration-micro]',
               selected === p.amount
                 ? 'border-primary bg-primary/10 text-primary font-semibold'
                 : 'border-border hover:border-primary/50',
@@ -92,7 +92,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
           type="button"
           data-testid="preset-custom"
           className={cn(
-            'rounded-xl border px-4 py-2 text-sm transition-colors',
+            'rounded-xl border px-4 py-2 text-sm transition-colors duration-[--duration-micro]',
             selected === 'custom'
               ? 'border-primary bg-primary/10 text-primary font-semibold'
               : 'border-border hover:border-primary/50',
@@ -159,7 +159,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
       <button
         type="button"
         data-testid="tip-skip"
-        className="block w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="block w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors duration-[--duration-micro]"
         onClick={onSkip}
       >
         Пропустить

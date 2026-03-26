@@ -101,7 +101,7 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
       <div className="flex flex-col h-[70vh] max-h-[600px]">
         {/* Deadline banner */}
         {chatWritable && deadlineLabel && (
-          <div className="text-xs text-center text-muted-foreground bg-muted/50 py-1.5 px-3 rounded-lg mb-2" data-testid="chat-deadline-banner">
+          <div className="text-xs text-center text-muted-foreground bg-secondary/50 py-1.5 px-3 rounded-lg mb-2" data-testid="chat-deadline-banner">
             Чат доступен ещё {deadlineLabel}
           </div>
         )}

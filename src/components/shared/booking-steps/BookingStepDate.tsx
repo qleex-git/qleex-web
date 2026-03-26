@@ -20,7 +20,7 @@ export function BookingStepDate({ date, minDate, className, onDateChange, onNext
         value={date}
         min={minDate}
         onChange={(e) => onDateChange(e.target.value)}
-        className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
       <Button
         data-testid="booking-date-next-btn"

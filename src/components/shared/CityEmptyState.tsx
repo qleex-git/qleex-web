@@ -35,7 +35,7 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
 
   return (
     <div data-testid="empty-no-supply" className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted/50 mb-4">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/50 mb-4">
         <MapPin size={28} className="text-muted-foreground/50" />
       </div>
       <p className="text-base font-semibold text-foreground">
