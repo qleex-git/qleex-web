@@ -359,7 +359,8 @@ export const bookingsApi = {
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
-  list: () => api.get<ApiResponse<Booking[]>>('/app/bookings'),
+  list: (status?: string) =>
+    api.get<ApiResponse<Booking[]>>('/app/bookings', { params: status ? { status } : undefined }),
 
   getById: (id: string) => api.get<ApiResponse<Booking>>(`/app/bookings/${id}`),
 

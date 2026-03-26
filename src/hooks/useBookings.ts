@@ -14,10 +14,13 @@ function isConflictError(err: unknown): boolean {
   return axios.isAxiosError(err) && err.response?.status === 409
 }
 
-export function useBookings(enabled = true) {
+export function useBookings(enabledOrStatus?: boolean | string, maybeEnabled?: boolean) {
+  const status = typeof enabledOrStatus === 'string' ? enabledOrStatus : undefined
+  const enabled = typeof enabledOrStatus === 'boolean' ? enabledOrStatus : (maybeEnabled ?? true)
+
   return useQuery({
-    queryKey: BOOKINGS_KEY,
-    queryFn: () => bookingsApi.list().then((r) => r.data.data ?? []),
+    queryKey: status ? [...BOOKINGS_KEY, { status }] : [...BOOKINGS_KEY],
+    queryFn: () => bookingsApi.list(status).then((r) => r.data.data ?? []),
     enabled,
   })
 }

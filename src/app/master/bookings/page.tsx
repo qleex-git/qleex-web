@@ -33,7 +33,8 @@ export default function MasterBookingsPage() {
 function MasterBookingsPageInner() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
-  const { data: bookings, isLoading, refetch } = useBookings()
+  const apiStatus = statusFilter === 'all' ? undefined : statusFilter
+  const { data: bookings, isLoading, refetch } = useBookings(apiStatus ?? true)
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()
@@ -46,9 +47,8 @@ function MasterBookingsPageInner() {
     activeStatuses: [],
   })
 
-  const filtered = (bookings ?? []).filter((b) =>
-    statusFilter === 'all' || b.status === statusFilter
-  ).sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
+  const filtered = (bookings ?? [])
+    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
 
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="master_bookings">
