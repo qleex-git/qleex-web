@@ -26,7 +26,7 @@ export function MasterServicesList({ services }: MasterServicesListProps) {
   return (
     <div className="space-y-2 pb-4">
       {services.map((s) => (
-        <div key={s.id} data-testid="master-profile-service-item" className="rounded-2xl border bg-card p-4">
+        <div key={s.id} data-testid="master-profile-service-item" className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1">
               <p className="font-medium">{s.title}</p>

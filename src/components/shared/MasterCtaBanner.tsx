@@ -11,7 +11,7 @@ export function MasterCtaBanner() {
 
   return (
     <section className="pb-8">
-      <div className="rounded-2xl border bg-card p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10">
             <Briefcase size={20} className="text-orange-500" />

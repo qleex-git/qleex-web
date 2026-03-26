@@ -124,7 +124,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
     <>
       <div className="mx-auto max-w-lg">
         {/* Back */}
-        <div className="sticky top-0 z-10 bg-background/80 backdrop-blur px-4 py-2">
+        <div className="sticky top-0 z-10 bg-popover/80 backdrop-blur px-4 py-2">
           <div className="flex items-center justify-between">
             <Link
               href="/masters"
@@ -180,7 +180,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                 data-testid={tab.value === 'services' ? 'master-profile-services-tab' : undefined}
                 onClick={() => setActiveTab(tab.value)}
                 className={cn(
-                  'shrink-0 snap-start flex-1 rounded-xl py-2 px-3 text-sm font-medium transition-colors whitespace-nowrap',
+                  'shrink-0 snap-start flex-1 rounded-xl py-2 px-3 text-sm font-medium transition-colors duration-[--duration-micro] whitespace-nowrap',
                   activeTab === tab.value
                     ? 'bg-background text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -223,7 +223,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                 master.schedule.map((s) => (
                   <div
                     key={s.dayOfWeek}
-                    className="flex items-center justify-between rounded-xl border px-4 py-3"
+                    className="flex items-center justify-between rounded-xl border border-border px-4 py-3"
                   >
                     <span className="text-sm font-medium capitalize">
                       {DAY_NAMES[s.dayOfWeek] ?? s.dayOfWeek}

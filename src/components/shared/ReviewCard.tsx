@@ -11,7 +11,7 @@ function formatDate(iso: string) {
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-2">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />
@@ -27,7 +27,7 @@ export function ReviewCard({ review }: { review: Review }) {
         <p className="text-sm text-muted-foreground leading-relaxed">{review.text}</p>
       )}
       {review.masterReply && (
-        <div className="ml-4 mt-2 rounded-xl bg-muted/50 px-3 py-2 border-l-2 border-primary/30">
+        <div className="ml-4 mt-2 rounded-xl bg-secondary/50 px-3 py-2 border-l-2 border-primary/30">
           <p className="text-xs font-medium text-primary mb-1">Ответ мастера</p>
           <p className="text-sm text-muted-foreground leading-relaxed">{review.masterReply}</p>
           {review.masterReplyAt && (

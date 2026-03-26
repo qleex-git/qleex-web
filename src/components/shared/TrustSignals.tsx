@@ -59,7 +59,7 @@ export function TrustSignals({ trust, compact = false }: TrustSignalsProps) {
         <span
           key={key}
           data-testid={`trust-${key}`}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 rounded-lg px-2 py-1"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-secondary/50 rounded-lg px-2 py-1"
         >
           <Icon size={12} className="shrink-0" />
           {!compact && <span>{label}</span>}

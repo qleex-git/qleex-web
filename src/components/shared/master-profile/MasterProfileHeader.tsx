@@ -61,7 +61,7 @@ export function MasterProfileHeader({
         </Avatar>
         <div className="flex-1 min-w-0 pt-1">
           <div className="flex items-center gap-2">
-            <h1 data-testid="master-profile-name" className="text-xl font-bold">{displayName}</h1>
+            <h1 data-testid="master-profile-name" className="text-xl font-bold font-display">{displayName}</h1>
             {premium && (
               <Badge className="rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-xs px-2 py-0.5 font-semibold">
                 Premium
@@ -98,13 +98,13 @@ export function MasterProfileHeader({
             <div className="flex items-center gap-3 mt-2">
               {socialInstagram && (
                 <a href={instagramUrl(socialInstagram)} target="_blank" rel="noopener noreferrer"
-                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors duration-[--duration-micro]">
                   <Instagram size={16} /> {socialInstagram}
                 </a>
               )}
               {socialTiktok && (
                 <a href={tiktokUrl(socialTiktok)} target="_blank" rel="noopener noreferrer"
-                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors duration-[--duration-micro]">
                   <Music2 size={16} /> {socialTiktok}
                 </a>
               )}

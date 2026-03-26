@@ -8,7 +8,7 @@ export default function HomePage() {
     <div className="mx-auto max-w-lg px-4">
       {/* Hero */}
       <section className="pt-8 pb-6">
-        <h1 className="text-3xl font-bold leading-tight tracking-tight">
+        <h1 className="text-3xl font-bold font-display leading-tight tracking-tight">
           Запись к мастеру<br />
           <span className="text-primary">за 30 секунд</span>
         </h1>
@@ -29,7 +29,7 @@ export default function HomePage() {
           { icon: Clock, title: 'Мгновенная запись', desc: 'Выбери слот и запишись за секунды' },
           { icon: Star, title: 'Проверенные мастера', desc: 'Реальные отзывы и портфолио' },
         ].map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="rounded-2xl border bg-card p-4">
+          <div key={title} className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Icon size={20} className="text-primary" />
             </div>

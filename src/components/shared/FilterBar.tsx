@@ -162,10 +162,10 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
         data-testid="filter-pill"
         onClick={onClick}
         className={cn(
-          'shrink-0 rounded-full h-9 px-3 text-sm font-medium transition-colors inline-flex items-center gap-1.5',
+          'shrink-0 rounded-full h-9 px-3 text-sm font-medium transition-colors duration-[--duration-micro] inline-flex items-center gap-1.5',
           active
             ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-muted-foreground hover:bg-muted/80',
+            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         )}
       >
         {icon}
@@ -195,8 +195,8 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
         type="button"
         onClick={() => onSelect(undefined)}
         className={cn(
-          'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
-          !value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80',
+          'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-[--duration-micro] text-left',
+          !value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         )}
       >
         Все
@@ -207,10 +207,10 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
           type="button"
           onClick={() => onSelect(opt.value)}
           className={cn(
-            'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
+            'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-[--duration-micro] text-left',
             value === opt.value
               ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
           )}
         >
           {opt.label}
@@ -263,10 +263,10 @@ function PricePicker({
         type="button"
         onClick={() => onSelect(undefined, undefined)}
         className={cn(
-          'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
+          'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-[--duration-micro] text-left',
           min == null && max == null
             ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-muted-foreground hover:bg-muted/80',
+            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         )}
       >
         Любая цена
@@ -280,10 +280,10 @@ function PricePicker({
             type="button"
             onClick={() => selectPreset(preset)}
             className={cn(
-              'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
+              'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-[--duration-micro] text-left',
               isActivePreset(preset)
                 ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80',
+                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
             )}
           >
             {preset.label}
@@ -336,10 +336,10 @@ function RatingPicker({ value, onSelect }: { value?: number; onSelect: (v?: numb
           type="button"
           onClick={() => onSelect(opt.value)}
           className={cn(
-            'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
+            'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-[--duration-micro] text-left',
             value === opt.value
               ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
           )}
         >
           {opt.label}

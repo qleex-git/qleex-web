@@ -54,7 +54,7 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
       onPointerEnter={() => { if (!slowConnection) router.prefetch(`/masters/${master.id}`) }}
       onFocus={() => { if (!slowConnection) router.prefetch(`/masters/${master.id}`) }}
       className={cn(
-        'flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer',
+        'flex flex-col h-full rounded-2xl border border-border bg-card p-4 hover:shadow-md cursor-pointer transition-shadow duration-[--duration-micro]',
         pressable({ motionOK }),
         featured && 'border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20',
         motion.className,
@@ -166,7 +166,7 @@ export function MasterCard({ master, featured, index }: { master: MasterProfileS
 
 export function MasterCardSkeleton() {
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       <div className="flex items-start gap-3">
         <div className="h-14 w-14 rounded-full bg-muted animate-pulse shrink-0" />
         <div className="flex-1 space-y-2">
