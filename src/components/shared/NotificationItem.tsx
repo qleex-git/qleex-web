@@ -48,7 +48,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
       type="button"
       onClick={() => { track('notification_opened', { notificationId: notification.id, type: notification.type }); onClick(notification) }}
       className={cn(
-        'flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors',
+        'flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-[--duration-micro]',
         isUnread ? 'bg-primary/5' : 'hover:bg-muted',
       )}
     >

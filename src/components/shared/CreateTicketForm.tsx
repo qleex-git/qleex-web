@@ -75,7 +75,7 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
               key={s.category + s.type}
               data-testid="scenario-chip"
               onClick={() => setScenario(s)}
-              className="rounded-xl border bg-card px-4 py-2.5 text-sm font-medium hover:bg-muted/40 transition-colors"
+              className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium hover:bg-muted/40 transition-colors duration-[--duration-micro]"
             >
               {s.label}
             </button>
@@ -105,7 +105,7 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
         onChange={(e) => setMessage(e.target.value)}
         placeholder={scenario.placeholder}
         rows={5}
-        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 resize-none"
         required
       />
 

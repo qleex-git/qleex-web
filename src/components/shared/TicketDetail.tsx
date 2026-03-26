@@ -72,7 +72,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
 
         {/* Booking context */}
         {booking && (
-          <div data-testid="booking-context" className="rounded-xl border bg-muted/50 p-3 flex items-center gap-3 text-sm">
+          <div data-testid="booking-context" className="rounded-xl border border-border bg-secondary/50 p-3 flex items-center gap-3 text-sm">
             <CalendarDays size={16} className="text-muted-foreground shrink-0" />
             <div className="min-w-0">
               <p className="font-medium truncate">{booking.serviceTitle} — {booking.masterName}</p>
@@ -132,7 +132,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
 
       {/* Reply input */}
       {ticket.status !== 'CLOSED' && (
-        <form onSubmit={handleSubmit} className="border-t pt-3 space-y-2">
+        <form onSubmit={handleSubmit} className="border-t border-border pt-3 space-y-2">
           {isStaff && (
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input
@@ -151,7 +151,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Напишите сообщение..."
               rows={2}
-              className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 resize-none"
             />
             <Button
               type="submit"

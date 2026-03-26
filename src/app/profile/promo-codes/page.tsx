@@ -23,7 +23,7 @@ export default function PromoCodesPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
-      <h1 className="text-lg font-bold">Мои промокоды</h1>
+      <h1 className="text-lg font-bold font-display">Мои промокоды</h1>
 
       {isLoading && (
         <div className="space-y-3">
@@ -70,8 +70,8 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
   return (
     <div
       data-testid={`promo-card-${code.id}`}
-      className={`rounded-2xl border p-4 space-y-2 ${
-        isActive ? 'bg-card' : 'bg-muted/30 opacity-70'
+      className={`rounded-2xl border border-border p-4 space-y-2 ${
+        isActive ? 'bg-card' : 'bg-secondary/30 opacity-70'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -84,7 +84,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
         <button
           data-testid={`promo-copy-${code.id}`}
           onClick={handleCopy}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border hover:bg-muted transition-colors shrink-0"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-border hover:bg-muted transition-colors duration-[--duration-micro] shrink-0"
           aria-label="Скопировать код"
         >
           {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}

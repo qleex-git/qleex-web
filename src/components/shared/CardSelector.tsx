@@ -24,7 +24,7 @@ export function CardSelector({
       {cards.map((card) => (
         <label
           key={card.id}
-          className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
+          className={`flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer transition-colors duration-[--duration-micro] ${
             selectedCardId === card.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
           }`}
         >
@@ -54,7 +54,7 @@ export function CardSelector({
 
       {/* New card option */}
       <label
-        className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
+        className={`flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer transition-colors duration-[--duration-micro] ${
           selectedCardId === null ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
         }`}
       >

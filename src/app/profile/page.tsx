@@ -24,7 +24,7 @@ const ROLE_LABEL: Record<string, string> = {
 function ProfileSkeleton() {
   return (
     <div data-testid="profile-skeleton" className="mx-auto max-w-lg px-4 pt-4 space-y-4">
-      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-5 flex items-center gap-4">
         <Skeleton className="h-16 w-16 rounded-full shrink-0" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-5 w-40" />
@@ -64,14 +64,14 @@ export default function ProfilePage() {
       <PendingDeletionBanner user={user} />
 
       {/* User card */}
-      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-5 flex items-center gap-4">
         <Avatar className="h-16 w-16">
           <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
             {initials}
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-lg truncate">{displayName}</p>
+          <p className="font-bold font-display text-lg truncate">{displayName}</p>
           {user.phone && <p className="text-sm text-muted-foreground">{user.phone}</p>}
           {user.email && <p className="text-sm text-muted-foreground truncate">{user.email}</p>}
           <Badge variant="secondary" className="mt-1.5 text-xs rounded-lg">
@@ -88,7 +88,7 @@ export default function ProfilePage() {
       {/* Master dashboard link */}
       {(user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
         <Link href="/master/dashboard">
-          <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+          <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                 <LayoutDashboard size={18} className="text-primary" />
@@ -105,7 +105,7 @@ export default function ProfilePage() {
 
       {/* Stats */}
       <Link href="/profile/stats">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <BarChart3 size={18} className="text-primary" />
@@ -121,7 +121,7 @@ export default function ProfilePage() {
 
       {/* Help */}
       <Link href="/tickets">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <HelpCircle size={18} className="text-primary" />
@@ -137,7 +137,7 @@ export default function ProfilePage() {
 
       {/* Promo codes */}
       <Link href="/profile/promo-codes">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Tag size={18} className="text-primary" />
@@ -153,7 +153,7 @@ export default function ProfilePage() {
 
       {/* Saved cards */}
       <Link href="/profile/cards">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <CreditCard size={18} className="text-primary" />
@@ -169,7 +169,7 @@ export default function ProfilePage() {
 
       {/* Notifications */}
       <Link href="/profile/notifications">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Bell size={18} className="text-primary" />
@@ -185,7 +185,7 @@ export default function ProfilePage() {
 
       {/* Trusted devices */}
       <Link href="/profile/devices">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Smartphone size={18} className="text-primary" />
@@ -205,7 +205,7 @@ export default function ProfilePage() {
         onClick={() => useConsentUiStore.getState().openPreferences()}
         className="w-full"
       >
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
+        <div className="rounded-2xl border border-border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors duration-[--duration-micro] cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Shield size={18} className="text-primary" />

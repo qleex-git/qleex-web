@@ -50,8 +50,8 @@ export function MobileDataCard({
   return (
     <Tag
       className={cn(
-        'w-full rounded-2xl border bg-card p-4 space-y-2 text-left',
-        isClickable && 'cursor-pointer hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'w-full rounded-2xl border border-border bg-card p-4 space-y-2 text-left',
+        isClickable && 'cursor-pointer hover:bg-muted/50 transition-colors duration-[--duration-micro] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         className,
       )}
       onClick={isClickable ? onClick : undefined}
