@@ -74,9 +74,9 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
         onDrop={handleDrop}
         className={cn(
           'relative flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed',
-          'min-h-[140px] cursor-pointer transition-colors select-none',
-          dragOver && 'border-primary bg-primary/5',
-          !dragOver && 'border-border hover:border-primary/50 hover:bg-muted/40',
+          'min-h-[140px] cursor-pointer transition-colors duration-[--duration-micro] select-none',
+          dragOver && 'border-primary bg-primary/10',
+          !dragOver && 'border-border hover:border-primary/50 hover:bg-primary/5',
           (disabled || isUploading) && 'pointer-events-none opacity-60',
           displayError && 'border-destructive/60',
         )}

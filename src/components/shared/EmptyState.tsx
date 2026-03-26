@@ -55,7 +55,6 @@ export function EmptyState({
     const btn = (
       <Button
         variant={variant}
-        className="rounded-xl"
         onClick={action.href ? undefined : () => handleActionClick(action.label, action.onClick)}
       >
         {action.label}
@@ -83,7 +82,7 @@ export function EmptyState({
       )}
     >
       <div className={cn(
-        'flex items-center justify-center rounded-2xl bg-muted',
+        'flex items-center justify-center rounded-2xl bg-secondary',
         size === 'default' ? 'h-12 w-12' : 'h-10 w-10',
       )}>
         {icon}

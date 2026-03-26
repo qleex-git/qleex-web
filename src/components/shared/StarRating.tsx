@@ -60,7 +60,7 @@ export function StarRating({
               {/* Empty star (background) */}
               <Star
                 size={px}
-                className="absolute inset-0 text-muted-foreground/30 transition-colors duration-150"
+                className="absolute inset-0 text-muted-foreground/30 transition-colors duration-[--duration-micro]"
                 strokeWidth={1.5}
               />
               {/* Filled star (clipped) */}
@@ -72,8 +72,8 @@ export function StarRating({
                   <Star
                     size={px}
                     className={cn(
-                      'text-primary fill-primary transition-colors duration-150',
-                      interactive && hovered && 'text-primary/80 fill-primary/80',
+                      'text-accent fill-accent transition-colors duration-[--duration-micro]',
+                      interactive && hovered && 'text-accent/80 fill-accent/80',
                     )}
                     strokeWidth={1.5}
                   />
