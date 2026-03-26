@@ -107,10 +107,10 @@ export default function AdminAuditPage() {
       </div>
       <div className="flex items-center gap-2 text-sm">
         <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
-          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">←</button>
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors duration-[--duration-micro]">←</button>
         <span className="text-muted-foreground">Стр. {page + 1}</span>
         <button onClick={() => setPage((p) => p + 1)} disabled={!events || events.length < size}
-          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">→</button>
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors duration-[--duration-micro]">→</button>
       </div>
     </div>
   ) : undefined
@@ -150,7 +150,7 @@ export default function AdminAuditPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   {['Действие', 'Объект', 'Actor ID', 'IP', 'Причина', 'Время'].map((h) => (
                     <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
@@ -159,7 +159,7 @@ export default function AdminAuditPage() {
               </thead>
               <tbody className="divide-y">
                 {(events ?? []).map((e) => (
-                  <tr key={e.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={e.id} className="hover:bg-muted/30 transition-colors duration-[--duration-micro]">
                     <td className="px-3 py-2 font-medium text-sm">{e.action}</td>
                     <td className="px-3 py-2 text-muted-foreground text-sm">
                       {e.entityType && <><span className="font-medium text-foreground">{e.entityType}</span>{e.entityId && <span className="ml-1 font-mono text-xs">{e.entityId.slice(0, 8)}…</span>}</>}

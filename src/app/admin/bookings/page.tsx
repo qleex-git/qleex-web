@@ -110,7 +110,7 @@ export default function AdminBookingsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   {['Мастер', 'Услуга', 'Дата', 'Длит.', 'Статус', 'Создана'].map((h) => (
                     <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
@@ -120,7 +120,7 @@ export default function AdminBookingsPage() {
               <tbody className="divide-y">
                 {filtered.map((b) => (
                   <tr key={b.id}
-                    className={`hover:bg-muted/30 transition-colors cursor-pointer ${selectedId === b.id ? 'bg-primary/5' : ''}`}
+                    className={`hover:bg-muted/30 transition-colors duration-[--duration-micro] cursor-pointer ${selectedId === b.id ? 'bg-primary/5' : ''}`}
                     aria-selected={selectedId === b.id}
                     onClick={() => selectBooking(b.id)}>
                     <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>

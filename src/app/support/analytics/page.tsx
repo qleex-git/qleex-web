@@ -70,7 +70,7 @@ export default function SupportAnalyticsPage() {
           <h2 className="mb-3 text-sm font-semibold">Текущая нагрузка</h2>
           <div className="overflow-x-auto rounded-2xl border bg-card">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   <th className="p-3 text-left">Агент</th>
                   <th className="p-3 text-right">Открытых</th>

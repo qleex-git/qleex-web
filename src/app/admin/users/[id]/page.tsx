@@ -103,7 +103,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <ChevronLeft size={16} /> Пользователи
       </Link>
 
-      <h1 className="text-2xl font-bold">Пользователь</h1>
+      <h1 className="text-2xl font-bold font-display">Пользователь</h1>
 
       {/* Info */}
       <div className="rounded-2xl border bg-card divide-y">

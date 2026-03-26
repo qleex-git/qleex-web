@@ -123,7 +123,7 @@ export default function SupportPayoutsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   {['ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто', 'Статус', 'Тип', 'Попытка', 'Дата'].map((h) => (
                     <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
@@ -134,7 +134,7 @@ export default function SupportPayoutsPage() {
                 {payouts.map((p: PayoutDto) => {
                   const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
                   return (
-                    <tr key={p.id} className="hover:bg-muted/30 transition-colors">
+                    <tr key={p.id} className="hover:bg-muted/30 transition-colors duration-[--duration-micro]">
                       <td className="px-3 py-2"><CopyIdButton id={p.id} /></td>
                       <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
                       <td className="px-3 py-2">{formatKopecks(p.grossAmountKopecks)}</td>

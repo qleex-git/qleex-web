@@ -81,7 +81,7 @@ export default function AdminPayoutDetailPage() {
         Назад к выплатам
       </Link>
 
-      <h1 className="text-2xl font-bold">Выплата</h1>
+      <h1 className="text-2xl font-bold font-display">Выплата</h1>
 
       <div className="rounded-2xl border bg-card p-6 divide-y">
         <Row label="ID"><CopyIdButton id={payout.id} /></Row>

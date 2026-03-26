@@ -116,7 +116,7 @@ export default function AdminPaymentsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   {['Payment ID', 'Booking ID', 'Провайдер', 'Сумма', 'Возраст', 'Статус провайдера', 'Холд до',
                     ...(showActions ? ['Действия'] : [])].map((h) => (
@@ -126,7 +126,7 @@ export default function AdminPaymentsPage() {
               </thead>
               <tbody className="divide-y">
                 {(payments ?? []).map((p: StuckPayment) => (
-                  <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors">
+                  <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors duration-[--duration-micro]">
                     <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
                     <td className="px-3 py-2"><CopyIdButton id={p.bookingId} /></td>
                     <td className="px-3 py-2">{p.provider}</td>
@@ -170,7 +170,7 @@ export default function AdminPaymentsPage() {
             {providerError && <div className="py-8 text-center text-destructive">Ошибка загрузки</div>}
             {providerState && !providerLoading && (
               <>
-                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-muted/50 rounded-xl p-4">
+                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-secondary/50 rounded-xl p-4">
                   {JSON.stringify(providerState, null, 2)}
                 </pre>
                 <Button variant="outline" size="sm" className="rounded-xl"

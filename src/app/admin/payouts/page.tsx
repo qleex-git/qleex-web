@@ -211,7 +211,7 @@ export default function AdminPayoutsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-secondary/50">
                 <tr>
                   {['ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто', 'Статус', 'Тип', 'Попытка', 'Дата',
                     ...(canRetry ? ['Действия'] : [])].map((h) => (
@@ -223,7 +223,7 @@ export default function AdminPayoutsPage() {
                 {payouts.map((p: PayoutDto) => {
                   const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
                   return (
-                    <tr key={p.id} className="hover:bg-muted/30 transition-colors cursor-pointer"
+                    <tr key={p.id} className="hover:bg-muted/30 transition-colors duration-[--duration-micro] cursor-pointer"
                       onClick={() => router.push(`/admin/payouts/${p.id}`)}>
                       <td className="px-3 py-2"><CopyIdButton id={p.id} /></td>
                       <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
