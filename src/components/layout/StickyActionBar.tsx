@@ -19,9 +19,8 @@ export function StickyActionBar({ children, className }: StickyActionBarProps) {
         aria-label="Actions"
         className={cn(
           'fixed bottom-[calc(var(--bottom-nav-h)+var(--sai-bottom))] left-0 right-0 z-20',
-          'border-t bg-background/95 backdrop-blur-sm px-4 py-3',
+          'border-t border-border bg-popover/95 backdrop-blur px-4 py-3',
           'md:static md:border-t-0 md:bg-transparent md:backdrop-blur-none md:px-0 md:py-0 md:mt-4',
-          // Desktop: remove toolbar semantics via CSS (role stays for a11y tree but visually static)
           className,
         )}
       >

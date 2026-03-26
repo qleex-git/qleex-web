@@ -50,7 +50,7 @@ export function BottomNavShell({
     <>
       <div className="h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] pointer-events-none md:hidden" />
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] pb-[var(--sai-bottom)] pointer-events-auto md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-popover/95 backdrop-blur supports-[backdrop-filter]:bg-popover/80 h-[calc(var(--bottom-nav-h)+var(--sai-bottom))] pb-[var(--sai-bottom)] pointer-events-auto md:hidden"
         aria-label={ariaLabel}
       >
         <div className="flex h-full items-center justify-around px-2">
@@ -63,7 +63,7 @@ export function BottomNavShell({
                 href={resolvedHref}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors min-w-0',
+                  'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors duration-[--duration-micro] min-w-0',
                   active ? 'text-primary' : 'text-muted-foreground'
                 )}
               >
@@ -82,7 +82,7 @@ export function BottomNavShell({
               aria-label="Дополнительные разделы"
               aria-current={moreActive ? 'page' : undefined}
               className={cn(
-                'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors min-w-0',
+                'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors duration-[--duration-micro] min-w-0',
                 moreActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >
@@ -111,7 +111,7 @@ export function BottomNavShell({
                     href={href}
                     onClick={() => setMoreOpen(false)}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors',
+                      'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors duration-[--duration-micro]',
                       active
                         ? 'bg-primary/10 text-primary'
                         : 'text-foreground hover:bg-muted'

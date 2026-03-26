@@ -53,11 +53,11 @@ export function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 pt-[var(--sai-top)]">
+    <header className="sticky top-0 z-40 border-b border-border bg-popover/95 backdrop-blur supports-[backdrop-filter]:bg-popover/80 pt-[var(--sai-top)]">
       <div className="flex items-center justify-between px-4 py-3">
 
         {/* Логотип */}
-        <Link href="/" className="text-3xl font-bold tracking-tight text-primary">Qleex</Link>
+        <Link href="/" className="text-3xl font-bold tracking-tight text-primary font-display">Qleex</Link>
 
         {/* Правая сторона */}
         <div className="flex items-center gap-1">
@@ -73,7 +73,7 @@ export function TopBar() {
             <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
               <MapPin size={16} className="text-primary" />
               {selectedCity.name}
-              <ChevronDown size={15} className={cn('text-muted-foreground transition-transform', cityOpen && 'rotate-180')} />
+              <ChevronDown size={15} className={cn('text-muted-foreground transition-transform duration-[--duration-micro]', cityOpen && 'rotate-180')} />
             </Button>
           </CityPicker>
 
@@ -81,8 +81,8 @@ export function TopBar() {
           {isAuthenticated ? (
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
-                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
+                <button className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity duration-[--duration-micro]">
                     <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                       {initials ?? <User size={16} />}
                     </AvatarFallback>
@@ -93,7 +93,7 @@ export function TopBar() {
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border overflow-hidden max-h-[80vh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-border overflow-hidden max-h-[80vh] overflow-y-auto"
               >
                 {/* Шапка — карточка пользователя (ведёт в профиль) */}
                 <div className="p-4 pb-3">
@@ -101,7 +101,7 @@ export function TopBar() {
                     <Link
                       href="/profile"
                       onClick={() => setMenuOpen(false)}
-                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-muted -m-1 p-1"
+                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors duration-[--duration-micro] hover:bg-muted -m-1 p-1"
                     >
                       <Avatar className="h-14 w-14 shrink-0">
                         <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
@@ -121,7 +121,7 @@ export function TopBar() {
                     </Link>
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="shrink-0 rounded-full p-1.5 text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+                      className="shrink-0 rounded-full p-1.5 text-foreground/70 hover:text-foreground hover:bg-muted transition-colors duration-[--duration-micro]"
                     >
                       <X size={20} strokeWidth={2.5} />
                     </button>
@@ -129,7 +129,7 @@ export function TopBar() {
                 </div>
 
                 {/* Навигация */}
-                <nav className="border-t px-2 py-1 space-y-0.5">
+                <nav className="border-t border-border px-2 py-1 space-y-0.5">
                   {NAV_ITEMS.map(({ href, icon: Icon, label, auth }) => {
                     if (auth && !isAuthenticated) return null
                     const active = pathname.startsWith(href)
@@ -139,7 +139,7 @@ export function TopBar() {
                         href={href}
                         onClick={() => setMenuOpen(false)}
                         className={cn(
-                          'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
+                          'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors duration-[--duration-micro]',
                           active
                             ? 'bg-primary text-primary-foreground'
                             : 'text-foreground hover:bg-muted'
@@ -147,7 +147,7 @@ export function TopBar() {
                       >
                         <span className={cn(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                          active ? 'bg-white/20' : 'bg-muted'
+                          active ? 'bg-primary-foreground/20' : 'bg-muted'
                         )}>
                           <Icon size={18} />
                         </span>
@@ -161,7 +161,7 @@ export function TopBar() {
                       targetCtx="master"
                       path="/dashboard"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-foreground hover:bg-muted"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors duration-[--duration-micro] text-foreground hover:bg-muted"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
                         <LayoutDashboard size={18} />
@@ -175,7 +175,7 @@ export function TopBar() {
                       targetCtx="master"
                       path="/auth"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-950/30"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors duration-[--duration-micro] text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-950/30"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10">
                         <Briefcase size={18} />
@@ -189,10 +189,10 @@ export function TopBar() {
                 </nav>
 
                 {/* Выйти */}
-                <div className="border-t px-2 py-1">
+                <div className="border-t border-border px-2 py-1">
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors duration-[--duration-micro] hover:bg-destructive/10"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
                       <LogOut size={18} />
@@ -204,7 +204,7 @@ export function TopBar() {
             </Popover>
           ) : (
             <Link href={buildLocalAuthUrl(buildFullPath(pathname, search))}>
-              <Button className="ml-1 px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
+              <Button className="ml-1 px-6 h-10 text-base font-semibold shadow-sm">
                 Войти
               </Button>
             </Link>

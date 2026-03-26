@@ -35,7 +35,7 @@ export function PageHeader({
               <li key={crumb.href ?? crumb.label} className="flex items-center gap-1.5">
                 {i > 0 && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />}
                 {crumb.href && i < breadcrumbs.length - 1 ? (
-                  <Link href={crumb.href} className="hover:text-foreground transition-colors">
+                  <Link href={crumb.href} className="hover:text-foreground transition-colors duration-[--duration-micro]">
                     {crumb.label}
                   </Link>
                 ) : (
@@ -54,14 +54,14 @@ export function PageHeader({
           {backHref && (
             <Link
               href={backHref}
-              className="shrink-0 rounded-lg p-1.5 hover:bg-muted transition-colors md:hidden"
+              className="shrink-0 rounded-lg p-1.5 hover:bg-muted transition-colors duration-[--duration-micro] md:hidden"
               aria-label="Назад"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
           )}
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight truncate">{title}</h1>
+            <h1 className="text-xl font-bold font-display tracking-tight truncate">{title}</h1>
             {description && (
               <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
             )}

@@ -67,14 +67,14 @@ export function SplitViewLayout({
           <div
             ref={detailRef}
             tabIndex={-1}
-            className="border-l overflow-y-auto outline-none"
+            className="border-l border-border overflow-y-auto outline-none"
             aria-live="polite"
           >
             {detail}
           </div>
         ) : (
           emptyDetail && (
-            <div className="border-l flex items-center justify-center text-muted-foreground">
+            <div className="border-l border-border flex items-center justify-center text-muted-foreground">
               {emptyDetail}
             </div>
           )
