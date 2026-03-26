@@ -82,7 +82,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
       </label>
       <textarea
         data-testid="notes-textarea"
-        className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring min-h-[160px]"
+        className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 min-h-[160px]"
         rows={6}
         maxLength={2000}
         placeholder="Предпочтения, особенности, история..."

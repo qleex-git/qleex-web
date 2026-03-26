@@ -115,7 +115,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
         <input
           data-testid="alert-input"
           type="text"
-          className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           placeholder="Показывается при записи"
           maxLength={200}
           value={alert}
@@ -129,7 +129,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
         <input
           data-testid="birthday-input"
           type="date"
-          className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           value={client.birthday ?? ''}
           onChange={(e) => handleBirthdayChange(e.target.value)}
         />

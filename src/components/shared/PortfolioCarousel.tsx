@@ -115,7 +115,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
         aria-label={masterName ? `Портфолио ${masterName}` : 'Портфолио'}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className="relative outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
+        className="relative outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-xl"
       >
         {/* Embla viewport */}
         <div ref={emblaRef} className="overflow-hidden rounded-xl">

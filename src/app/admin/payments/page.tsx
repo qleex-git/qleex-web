@@ -160,7 +160,7 @@ export default function AdminPaymentsPage() {
       />
 
       {providerSheetId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setProviderSheetId(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setProviderSheetId(null)}>
           <div className="bg-background rounded-2xl border shadow-lg w-full max-w-lg mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Статус провайдера</h3>

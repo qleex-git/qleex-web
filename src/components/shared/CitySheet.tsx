@@ -77,7 +77,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
               placeholder="Поиск города..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-8 h-9 rounded-xl border-transparent bg-transparent text-sm tracking-wide shadow-none focus-visible:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-primary/20 transition-all duration-200"
+              className="pl-8 h-9 rounded-xl border-transparent bg-transparent text-sm tracking-wide shadow-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 transition-all duration-200"
             />
           </div>
         </div>
