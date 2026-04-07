@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { FunnelChart } from '@/components/admin/analytics/FunnelChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -12,9 +12,9 @@ export default function FunnelAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsFunnel(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -22,7 +22,7 @@ export default function FunnelAnalyticsPage() {
 
       <AnalyticsCard title="Воронка записи">
         {data.steps.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Нет данных о воронке. Начните собирать события.</p>
+          <p className="text-sm text-text-muted">Нет данных о воронке. Начните собирать события.</p>
         ) : (
           <FunnelChart steps={data.steps} />
         )}
@@ -38,7 +38,7 @@ export default function FunnelAnalyticsPage() {
               const dropOffPct = prev.count > 0 ? (dropOff / prev.count) * 100 : 0
               return (
                 <div key={step.name} className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">
+                  <span className="text-text-muted">
                     {prev.name} → {step.name}
                   </span>
                   <span className="font-medium text-red-500">

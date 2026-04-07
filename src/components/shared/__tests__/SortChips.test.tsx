@@ -16,9 +16,9 @@ describe('SortChips', () => {
   it('highlights active chip', () => {
     render(<SortChips value="RATING" onChange={vi.fn()} />)
     const ratingChip = screen.getByText('По рейтингу')
-    expect(ratingChip.className).toContain('bg-primary')
+    expect(ratingChip.className).toContain('bg-foreground')
     const defaultChip = screen.getByText('Лучшие')
-    expect(defaultChip.className).toContain('bg-muted')
+    expect(defaultChip.className).toContain('bg-white')
   })
 
   it('calls onChange with sort value on click', async () => {

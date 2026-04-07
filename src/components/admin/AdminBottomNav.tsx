@@ -82,10 +82,10 @@ export function AdminBottomNav({ variant = 'admin' }: { variant?: 'admin' | 'sup
         variant === 'admin' ? (
           <>
             <div className="border-t my-1" />
-            <p className="px-3 pt-2 pb-1 text-xs font-semibold text-muted-foreground">Сессия</p>
+            <p className="px-3 pt-2 pb-1 text-xs font-semibold text-text-muted">Сессия</p>
             <button
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-state-error hover:bg-state-error/10 transition-colors"
             >
               <LogOut size={18} />
               Выйти

@@ -72,24 +72,24 @@ export default function AdminAuditPage() {
   const filterContent = (
     <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-3">
       <select value={action} onChange={(e) => { setAction(e.target.value); setPage(0) }}
-        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-sm">
+        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
         <option value="">Все действия</option>
         {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
       </select>
       <select value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(0) }}
-        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-sm">
+        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
       <input type="text" placeholder="Actor ID" value={actorId}
         onChange={(e) => { setActorId(e.target.value); setPage(0) }}
-        className="w-full md:w-36 rounded-lg border bg-background px-3 py-1.5 text-sm" />
+        className="w-full md:w-36 rounded-lg border bg-surface-base px-3 py-1.5 text-sm" />
       <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
-        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-base" />
+        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
       <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
-        className="w-full md:w-auto rounded-lg border bg-background px-3 py-1.5 text-base" />
+        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
       {activeFilterCount > 0 && (
-        <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground px-2 py-1.5">Сбросить</button>
+        <button onClick={resetFilters} className="text-sm text-text-muted hover:text-foreground px-2 py-1.5">Сбросить</button>
       )}
     </div>
   )
@@ -97,20 +97,20 @@ export default function AdminAuditPage() {
   const pagination = (events && events.length > 0) ? (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-muted-foreground">Размер:</span>
+        <span className="text-text-muted">Размер:</span>
         {[25, 50, 100].map((s) => (
           <button key={s} onClick={() => { setSize(s); setPage(0) }}
-            className={`px-2 py-0.5 rounded ${size === s ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
+            className={`px-2 py-0.5 rounded ${size === s ? 'bg-foreground text-background' : 'text-text-muted hover:text-foreground'}`}>
             {s}
           </button>
         ))}
       </div>
       <div className="flex items-center gap-2 text-sm">
         <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
-          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">←</button>
-        <span className="text-muted-foreground">Стр. {page + 1}</span>
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-surface-tinted transition-colors">←</button>
+        <span className="text-text-muted">Стр. {page + 1}</span>
         <button onClick={() => setPage((p) => p + 1)} disabled={!events || events.length < size}
-          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-muted transition-colors">→</button>
+          className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-surface-tinted transition-colors">→</button>
       </div>
     </div>
   ) : undefined
@@ -129,7 +129,7 @@ export default function AdminAuditPage() {
       <DataSurface
         items={events ?? []}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Событий пока нет</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Событий пока нет</div>}
         toolbar={<FilterDrawer activeCount={activeFilterCount} onReset={resetFilters}>{filterContent}</FilterDrawer>}
         density="compact"
         ariaLabel="Аудит"
@@ -150,24 +150,24 @@ export default function AdminAuditPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Действие', 'Объект', 'Actor ID', 'IP', 'Причина', 'Время'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {(events ?? []).map((e) => (
-                  <tr key={e.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={e.id} className="hover:bg-surface-tinted/50 transition-colors">
                     <td className="px-3 py-2 font-medium text-sm">{e.action}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {e.entityType && <><span className="font-medium text-foreground">{e.entityType}</span>{e.entityId && <span className="ml-1 font-mono text-xs">{e.entityId.slice(0, 8)}…</span>}</>}
                     </td>
-                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{e.actorId ? e.actorId.slice(0, 8) + '…' : '—'}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{e.ipAddress ?? '—'}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm max-w-48">{e.reason ? <span className="line-clamp-2">{e.reason}</span> : '—'}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 font-mono text-xs text-text-muted">{e.actorId ? e.actorId.slice(0, 8) + '…' : '—'}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">{e.ipAddress ?? '—'}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm max-w-48">{e.reason ? <span className="line-clamp-2">{e.reason}</span> : '—'}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </td>
                   </tr>
@@ -189,40 +189,40 @@ export default function AdminAuditPage() {
           <div className="space-y-4 px-1">
             {selectedEvent.entityType && (
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Объект</p>
+                <p className="text-xs text-text-muted mb-1">Объект</p>
                 <p className="text-sm font-medium">{selectedEvent.entityType}</p>
                 {selectedEvent.entityId && (
                   <div className="flex items-center gap-2 mt-1">
-                    <code className="text-xs font-mono text-muted-foreground break-all">{selectedEvent.entityId}</code>
+                    <code className="text-xs font-mono text-text-muted break-all">{selectedEvent.entityId}</code>
                     <CopyIdButton id={selectedEvent.entityId} />
                   </div>
                 )}
               </div>
             )}
             <div>
-              <p className="text-xs text-muted-foreground mb-1">Кто выполнил</p>
+              <p className="text-xs text-text-muted mb-1">Кто выполнил</p>
               {selectedEvent.actorId ? (
                 <div className="flex items-center gap-2">
-                  <code className="text-xs font-mono text-muted-foreground break-all">{selectedEvent.actorId}</code>
+                  <code className="text-xs font-mono text-text-muted break-all">{selectedEvent.actorId}</code>
                   <CopyIdButton id={selectedEvent.actorId} />
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">System</p>
+                <p className="text-sm text-text-muted">System</p>
               )}
               {selectedEvent.ipAddress && (
-                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                <p className="text-xs text-text-muted mt-1 flex items-center gap-1">
                   <Globe className="h-3 w-3" /> {selectedEvent.ipAddress}
                 </p>
               )}
             </div>
             {selectedEvent.reason && (
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Причина</p>
+                <p className="text-xs text-text-muted mb-1">Причина</p>
                 <p className="text-sm whitespace-pre-wrap">{selectedEvent.reason}</p>
               </div>
             )}
             <div>
-              <p className="text-xs text-muted-foreground mb-1">Время</p>
+              <p className="text-xs text-text-muted mb-1">Время</p>
               <p className="text-sm">
                 {new Date(selectedEvent.createdAt).toLocaleString('ru-RU', {
                   day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
@@ -230,7 +230,7 @@ export default function AdminAuditPage() {
               </p>
               {selectedEvent.requestId && (
                 <div className="flex items-center gap-2 mt-1">
-                  <code className="text-[10px] font-mono text-muted-foreground break-all">{selectedEvent.requestId}</code>
+                  <code className="text-[10px] font-mono text-text-muted break-all">{selectedEvent.requestId}</code>
                   <CopyIdButton id={selectedEvent.requestId} />
                 </div>
               )}

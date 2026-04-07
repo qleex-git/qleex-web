@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Sheet,
@@ -9,11 +8,18 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { ReviewCard } from '@/components/shared/ReviewCard'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { track } from '@/lib/analytics'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { useViewerContext } from '@/hooks/useViewerContext'
@@ -88,6 +94,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
     activeTab, setActiveTab,
     bookBtnRef,
   } = useMasterProfilePageState(masterId)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const { data: viewerCtx } = useViewerContext(masterId)
   const trackedRef = useRef(false)
@@ -106,8 +113,11 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
   }, [master, masterId, source])
 
   const previewReviews = useMemo(() => reviews?.slice(0, 3) ?? [], [reviews])
-
   const activeServices = master.services.filter((s) => s.active)
+
+  const minPrice = activeServices.length > 0
+    ? Math.min(...activeServices.map(s => s.price))
+    : null
 
   const tabs = [
     { value: 'services', label: 'Услуги' },
@@ -122,22 +132,20 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
   return (
     <>
-      <div className="mx-auto max-w-lg">
-        {/* Back */}
-        <div className="sticky top-0 z-10 bg-background/80 backdrop-blur px-4 py-2">
-          <div className="flex items-center justify-between">
-            <Link
-              href="/masters"
-              aria-label="Назад"
-              className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground min-h-11 min-w-11 w-fit rounded-xl"
-            >
-              <ChevronLeft size={16} /> Мастера
-            </Link>
-            <FavoriteButton masterId={masterId} size="md" source="profile" />
-          </div>
+      <div className="min-h-screen bg-surface-base">
+        {/* ═══ FLOATING NAV — glass overlays on hero ═══ */}
+        <div className="fixed left-0 right-0 top-0 z-40 flex items-center justify-between px-4 pt-[calc(0.75rem+var(--sai-top))]">
+          <Link
+            href="/masters"
+            aria-label="Назад"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
+          >
+            <ChevronLeft size={18} />
+          </Link>
+          <FavoriteButton masterId={masterId} size="md" source="profile" />
         </div>
 
-        {/* Header */}
+        {/* ═══ HERO HEADER ═══ */}
         <MasterProfileHeader
           displayName={master.displayName}
           avatarUrl={master.avatarUrl}
@@ -156,41 +164,49 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
             track('viewer_context_rebook_clicked', { masterId })
             setBookingOpen(true)
           } : undefined}
+          portfolioPhotos={master.portfolio}
         />
 
-        {/* Book button */}
-        <div className="px-4 pb-4">
-          <Button
+        {/* ═══ INLINE BOOK BUTTON (tracks visibility for sticky CTA) ═══ */}
+        <div className="px-5 pb-2 pt-6 sm:px-8">
+          <button
             ref={bookBtnRef}
             data-testid="master-profile-book-btn"
-            className="mt-3 w-full rounded-2xl h-12 font-semibold"
+            className="w-full rounded-full bg-foreground py-3.5 text-sm font-bold text-white shadow-md transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => setBookingOpen(true)}
             disabled={activeServices.length === 0}
           >
-            {activeServices.length === 0 ? 'Нет доступных услуг' : 'Записаться'}
-          </Button>
+            {activeServices.length === 0
+              ? 'Нет доступных услуг'
+              : minPrice
+                ? `от ${minPrice.toLocaleString('ru-RU')} ₽ · Записаться`
+                : 'Записаться'}
+          </button>
         </div>
 
-        {/* Tabs — horizontal scroll */}
-        <div className="px-4">
-          <div className="flex overflow-x-auto scrollbar-none snap-x snap-mandatory gap-1 rounded-2xl bg-muted p-1 mb-4">
+        {/* ═══ PILL TABS — sticky on scroll ═══ */}
+        <div className="sticky top-0 z-30 border-b border-border-rest bg-surface-base/95 px-5 py-3 backdrop-blur-md sm:px-8">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
             {tabs.map((tab) => (
               <button
                 key={tab.value}
                 data-testid={tab.value === 'services' ? 'master-profile-services-tab' : undefined}
                 onClick={() => setActiveTab(tab.value)}
                 className={cn(
-                  'shrink-0 snap-start flex-1 rounded-xl py-2 px-3 text-sm font-medium transition-colors whitespace-nowrap',
+                  'shrink-0 rounded-full px-5 py-2 text-sm font-medium transition-all whitespace-nowrap',
                   activeTab === tab.value
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-foreground text-white'
+                    : 'text-text-secondary hover:bg-surface-tinted'
                 )}
               >
                 {tab.label}
               </button>
             ))}
           </div>
+        </div>
 
+        {/* ═══ TAB CONTENT ═══ */}
+        <div className="px-5 py-6 sm:px-8 sm:py-8">
           {/* Services */}
           {activeTab === 'services' && (
             <MasterServicesList services={activeServices} />
@@ -207,61 +223,125 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
           {/* Reviews */}
           {activeTab === 'reviews' && (
-            <MasterReviewsPreview
-              reviews={previewReviews}
-              totalCount={reviews?.length ?? 0}
-              onShowAll={() => setReviewsOpen(true)}
-            />
+            <div>
+              {/* Average rating summary */}
+              {master.averageRating != null && master.reviewCount > 0 && (
+                <div className="mb-6 flex items-center gap-4 rounded-2xl border border-border-rest bg-white p-5">
+                  <span className="font-display text-4xl font-bold text-foreground">
+                    {master.averageRating.toFixed(1)}
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <svg key={i} width="16" height="16" viewBox="0 0 16 16" className="shrink-0">
+                          <path
+                            d="M8 1.5l1.8 3.7 4.1.6-3 2.9.7 4.1L8 10.8l-3.6 2 .7-4.1-3-2.9 4.1-.6L8 1.5z"
+                            fill={i < Math.round(master.averageRating ?? 0) ? 'var(--raw-gold)' : 'var(--raw-violet-muted)'}
+                          />
+                        </svg>
+                      ))}
+                    </div>
+                    <p className="mt-1 text-sm text-text-muted">
+                      {master.reviewCount} {master.reviewCount === 1 ? 'отзыв' : master.reviewCount < 5 ? 'отзыва' : 'отзывов'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <MasterReviewsPreview
+                reviews={previewReviews}
+                totalCount={reviews?.length ?? 0}
+                onShowAll={() => setReviewsOpen(true)}
+              />
+            </div>
           )}
 
           {/* Schedule */}
           {activeTab === 'schedule' && (
-            <div className="pb-4 space-y-2">
+            <div className="space-y-2">
               {master.schedule.length === 0 ? (
-                <p className="text-center text-muted-foreground py-6">Расписание не указано</p>
+                <p className="py-12 text-center text-text-muted">Расписание не указано</p>
               ) : (
-                master.schedule.map((s) => (
-                  <div
-                    key={s.dayOfWeek}
-                    className="flex items-center justify-between rounded-xl border px-4 py-3"
-                  >
-                    <span className="text-sm font-medium capitalize">
-                      {DAY_NAMES[s.dayOfWeek] ?? s.dayOfWeek}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {s.startTime} – {s.endTime}
-                    </span>
-                  </div>
-                ))
+                master.schedule.map((s) => {
+                  const isToday = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() === s.dayOfWeek
+                  return (
+                    <div
+                      key={s.dayOfWeek}
+                      className={cn(
+                        'flex items-center justify-between rounded-2xl border px-5 py-3.5',
+                        isToday
+                          ? 'border-primary/20 bg-surface-tinted'
+                          : 'border-border-rest bg-white'
+                      )}
+                    >
+                      <span className={cn(
+                        'text-sm font-medium',
+                        isToday ? 'text-primary' : 'text-foreground'
+                      )}>
+                        {DAY_NAMES[s.dayOfWeek] ?? s.dayOfWeek}
+                        {isToday && <span className="ml-2 text-xs text-text-muted">сегодня</span>}
+                      </span>
+                      <span className="text-sm text-text-secondary">
+                        {s.startTime} – {s.endTime}
+                      </span>
+                    </div>
+                  )
+                })
               )}
             </div>
           )}
         </div>
+
+        {/* Bottom padding for sticky CTA */}
+        <div className="h-24" />
       </div>
 
-      {/* Sticky CTA */}
+      {/* ═══ STICKY BOOKING CTA ═══ */}
       {showStickyBtn && !bookingOpen && activeServices.length > 0 && (
-        <div className="fixed bottom-[calc(var(--bottom-nav-h)+var(--sai-bottom)+0.75rem)] left-0 right-0 z-40 pointer-events-none flex justify-center px-4">
-          <Button
-            className="pointer-events-auto w-full max-w-lg rounded-2xl h-12 font-semibold shadow-lg"
+        <div
+          className="fixed inset-x-0 z-40 flex justify-center px-5"
+          style={{ bottom: 'calc(var(--bottom-nav-h) + var(--sai-bottom) + 0.75rem)' }}
+        >
+          <button
+            className="w-full max-w-lg rounded-full bg-foreground py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            style={{ boxShadow: '0 -4px 20px rgba(var(--raw-dark-rgb), 0.2), 0 4px 12px rgba(var(--raw-dark-rgb), 0.15)' }}
             onClick={() => setBookingOpen(true)}
           >
-            Записаться
-          </Button>
+            {minPrice
+              ? `от ${minPrice.toLocaleString('ru-RU')} ₽ · Записаться`
+              : 'Записаться'}
+          </button>
         </div>
       )}
 
-      {/* All reviews Sheet */}
-      <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
-        <SheetContent side="bottom" className="rounded-t-3xl max-h-[85svh] overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>Отзывы ({reviews?.length ?? 0})</SheetTitle>
-          </SheetHeader>
-          <div className="space-y-2 px-4 pb-[calc(1rem+var(--sai-bottom))]">
-            {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
-          </div>
-        </SheetContent>
-      </Sheet>
+      {/* ═══ ALL REVIEWS — Dialog on desktop, Sheet on mobile ═══ */}
+      {isDesktop ? (
+        <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
+          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto rounded-2xl border border-border-rest p-0">
+            <DialogHeader className="px-6 pt-6 pb-2">
+              <DialogTitle className="font-display text-lg">
+                Отзывы ({reviews?.length ?? 0})
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 px-6 pb-6">
+              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
+          <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto rounded-t-3xl">
+            <SheetHeader>
+              <SheetTitle className="font-display text-lg">
+                Отзывы ({reviews?.length ?? 0})
+              </SheetTitle>
+            </SheetHeader>
+            <div className="space-y-3 px-4 pb-[calc(1rem+var(--sai-bottom))]">
+              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
 
       {master && (
         <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} triggerRef={bookBtnRef} initialServiceId={initialServiceId} />
@@ -272,20 +352,41 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
 export function MasterProfileSkeleton() {
   return (
-    <div className="mx-auto max-w-lg px-4 pt-12 space-y-4">
-      <div className="flex items-start gap-4">
-        <Skeleton className="h-20 w-20 rounded-full shrink-0" />
-        <div className="flex-1 space-y-2 pt-1">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-3 w-24" />
+    <div className="min-h-screen bg-surface-base">
+      {/* Hero skeleton */}
+      <Skeleton className="h-64 w-full rounded-none sm:h-72" />
+
+      {/* Profile info skeleton */}
+      <div className="-mt-8 px-5 sm:px-8">
+        <div className="flex items-end gap-4">
+          <Skeleton className="h-20 w-20 shrink-0 rounded-full border-[3px] border-white sm:h-24 sm:w-24" />
+          <div className="space-y-2 pb-1">
+            <Skeleton className="h-5 w-20 rounded-full" />
+          </div>
+        </div>
+        <div className="mt-4 space-y-2">
+          <Skeleton className="h-4 w-48" />
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-3/4" />
         </div>
       </div>
-      <Skeleton className="h-12 w-full rounded-2xl" />
-      <div className="space-y-2 pt-2">
+
+      {/* Button skeleton */}
+      <div className="mt-6 px-5 sm:px-8">
+        <Skeleton className="h-12 w-full rounded-full" />
+      </div>
+
+      {/* Tab skeleton */}
+      <div className="mt-4 flex gap-2 px-5 sm:px-8">
+        <Skeleton className="h-9 w-20 rounded-full" />
+        <Skeleton className="h-9 w-24 rounded-full" />
+        <Skeleton className="h-9 w-20 rounded-full" />
+      </div>
+
+      {/* Content skeleton */}
+      <div className="mt-6 space-y-3 px-5 sm:px-8">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
         ))}
       </div>
     </div>
@@ -294,10 +395,14 @@ export function MasterProfileSkeleton() {
 
 export function MasterNotFound() {
   return (
-    <div data-testid="master-profile-not-found" className="mx-auto max-w-lg px-4 pt-8 text-center text-muted-foreground">
-      <p>Мастер не найден</p>
-      <Link href="/masters" className="mt-2 text-sm text-primary underline block">
-        Назад к каталогу
+    <div data-testid="master-profile-not-found" className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+      <p className="font-display text-lg text-foreground">Мастер не найден</p>
+      <p className="mt-2 text-sm text-text-muted">Возможно, профиль был удалён или перемещён</p>
+      <Link
+        href="/masters"
+        className="mt-4 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03]"
+      >
+        К каталогу мастеров
       </Link>
     </div>
   )

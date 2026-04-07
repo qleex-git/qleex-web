@@ -44,7 +44,7 @@ export function FunnelChart({ steps }: FunnelChartProps) {
                 )}
               </div>
             </div>
-            <div className="h-8 rounded-lg bg-muted overflow-hidden">
+            <div className="h-8 rounded-lg bg-surface-tinted overflow-hidden">
               <div
                 className="h-full rounded-lg bg-primary/80 transition-all duration-500"
                 style={{ width: `${width}%` }}

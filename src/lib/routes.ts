@@ -163,7 +163,7 @@ const CLIENT_POLICY: HostPolicy = {
 }
 
 const MASTER_POLICY: HostPolicy = {
-  hostnames: ['master.qleex.com'],
+  hostnames: ['master.qleex.com', 'master.localhost'],
   context: 'master',
   allow: [{ type: 'exact', value: '/auth' }],
   rewrites: {
@@ -171,11 +171,18 @@ const MASTER_POLICY: HostPolicy = {
     '/services': '/master/services',
     '/schedule': '/master/schedule',
     '/bookings': '/master/bookings',
+    '/calendar': '/master/calendar',
     '/clients': '/master/clients',
     '/portfolio': '/master/portfolio',
     '/profile': '/master/profile',
     '/subscription': '/master/subscription',
     '/salon': '/master/salon',
+    '/payouts': '/master/payouts',
+    '/packages': '/master/packages',
+    '/analytics': '/master/analytics',
+    '/reviews': '/master/reviews',
+    '/notifications': '/master/notifications',
+    '/tickets': '/master/tickets',
   },
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, target: 'client' },
@@ -188,7 +195,7 @@ const MASTER_POLICY: HostPolicy = {
 }
 
 const ADMIN_POLICY: HostPolicy = {
-  hostnames: ['admin.qleex.com'],
+  hostnames: ['admin.qleex.com', 'admin.localhost'],
   context: 'admin',
   allow: [{ type: 'exact', value: '/auth' }],
   rewrites: {
@@ -288,7 +295,7 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   maxLength: 256,
   allowedPrefixes: {
     client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets'],
-    master: ['/dashboard', '/services', '/schedule', '/bookings',
+    master: ['/dashboard', '/calendar', '/services', '/schedule', '/bookings',
              '/portfolio', '/profile', '/subscription', '/salon', '/notifications', '/tickets'],
     admin: ['/dashboard'],
     support: ['/dashboard'],
@@ -426,7 +433,19 @@ export function decideDebug(input: DecideInput): DecisionDebug {
     }
   }
 
-  // Rule 9: fallback
+  // Rule 9: allow-list check (before fallback)
+  const isAllowedPath = policy.allow.some(rule =>
+    rule.type === 'exact' ? input.pathname === rule.value : input.pathname.startsWith(rule.value),
+  )
+  if (isAllowedPath) {
+    return {
+      decision: { kind: 'next', headers: { 'x-host-context': ctx } },
+      ruleId: 'allow',
+      ctx,
+    }
+  }
+
+  // Rule 10: fallback
   if (policy.fallback.type === 'redirect') {
     return {
       decision: {

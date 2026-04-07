@@ -60,10 +60,10 @@ export default function MasterNotificationsPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-lg space-y-3 px-4 pt-6">
-        <Skeleton className="h-6 w-32" />
+      <div className="space-y-3">
+        <div className="h-6 w-32 rounded-lg bg-muted animate-pulse" />
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          <div key={i} className="h-16 w-full rounded-xl bg-muted animate-pulse" />
         ))}
       </div>
     )
@@ -72,7 +72,7 @@ export default function MasterNotificationsPage() {
   if (!notifications || notifications.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 px-4 pt-24 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-tinted">
           <Bell size={28} className="text-muted-foreground" />
         </div>
         <div>

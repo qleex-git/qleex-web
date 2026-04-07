@@ -39,10 +39,11 @@ describe('PromoCodeInput', () => {
     mockBestLoading = false
   })
 
-  it('shows checking state while loading best promo', () => {
+  it('renders nothing while loading best promo (no checking indicator)', () => {
     mockBestLoading = true
     render(<PromoCodeInput {...defaultProps} />, { wrapper })
-    expect(screen.getByTestId('promo-checking')).toBeInTheDocument()
+    expect(screen.queryByTestId('promo-checking')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('promo-suggested')).not.toBeInTheDocument()
   })
 
   it('shows suggested promo when best is found', () => {

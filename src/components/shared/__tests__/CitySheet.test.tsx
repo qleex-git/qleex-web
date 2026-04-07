@@ -70,8 +70,8 @@ describe('CityPicker', () => {
   it('highlights selected city with Check icon', () => {
     renderPicker({ selected: ekb })
     const option = screen.getByTestId('city-option-ekaterinburg')
-    expect(option.className).toContain('bg-primary/10')
-    expect(option.querySelector('svg:last-child')).toBeTruthy()
+    expect(option.className).toContain('bg-primary')
+    expect(option.className).toContain('text-white')
   })
 
   it('calls onSelect and onOpenChange when city clicked', async () => {

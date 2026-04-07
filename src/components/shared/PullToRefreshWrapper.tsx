@@ -57,7 +57,7 @@ export function PullToRefreshWrapper({
         }}
       >
         {refreshing ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+          <div className="flex items-center gap-2 text-sm text-text-muted" aria-live="polite">
             <Loader2
               data-testid="pull-spinner"
               className="h-4 w-4 animate-spin"
@@ -65,7 +65,7 @@ export function PullToRefreshWrapper({
             <span data-testid="pull-label">Обновление…</span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-sm text-text-muted">
             {armed ? (
               <ArrowUp className="h-4 w-4" />
             ) : (

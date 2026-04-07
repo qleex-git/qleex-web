@@ -2,10 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
@@ -15,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
+import { SalonClientsPage } from '@/components/master/clients/SalonClientsPage'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
@@ -35,16 +33,35 @@ function useDebounce(value: string, delay: number) {
 }
 
 export default function ClientsPage() {
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
+
+  if (profileLoading) {
+    return (
+      <div className="space-y-5">
+        <div className="h-8 w-40 rounded-xl motion-shimmer" />
+        <div className="space-y-3">
+          {[1, 2, 3].map(i => <div key={i} className="h-24 rounded-2xl motion-shimmer" />)}
+        </div>
+      </div>
+    )
+  }
+
+  return profile?.profileType === 'SALON_OWNER'
+    ? <SalonClientsPage />
+    : <IndividualClientsPage />
+}
+
+function IndividualClientsPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
   const [search, setSearch] = useState(searchParams.get('q') ?? '')
-  const [segment, setSegment] = useState<ClientSegment | ''>(
-    (searchParams.get('segment') as ClientSegment) ?? ''
-  )
-  const [sort, setSort] = useState<ClientSort>(
-    (searchParams.get('sort') as ClientSort) ?? 'LAST_VISIT_DESC'
-  )
+  const [segment, setSegment] = useState<ClientSegment | ''>((searchParams.get('segment') as ClientSegment) ?? '')
+  const [sort, setSort] = useState<ClientSort>((searchParams.get('sort') as ClientSort) ?? 'LAST_VISIT_DESC')
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
   const [exporting, setExporting] = useState(false)
@@ -52,14 +69,11 @@ export default function ClientsPage() {
   const debouncedSearch = useDebounce(search, 300)
 
   const params = useMemo(() => ({
-    q: debouncedSearch || undefined,
-    segment: segment || undefined,
-    sort,
+    q: debouncedSearch || undefined, segment: segment || undefined, sort,
   }), [debouncedSearch, segment, sort])
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteClients(params)
   const { data: birthdays } = useBirthdays(7)
-
   const clients = useMemo(() => data?.pages.flatMap((p) => p.content) ?? [], [data])
 
   const updateUrl = useCallback((updates: Record<string, string>) => {
@@ -69,97 +83,92 @@ export default function ClientsPage() {
     router.replace(`?${sp.toString()}`, { scroll: false })
   }, [searchParams, router])
 
+  useEffect(() => { updateUrl({ q: debouncedSearch || '' }) }, [debouncedSearch, updateUrl])
+
   async function handleExport() {
     setExporting(true)
     try {
       const res = await mastersApi.exportClients()
       const blob = new Blob([res.data], { type: 'text/csv' })
       const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`
-      a.click()
-      URL.revokeObjectURL(url)
-      toast.success('Экспорт загружен')
+      const a = document.createElement('a'); a.href = url; a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`; a.click()
+      URL.revokeObjectURL(url); toast.success('Экспорт загружен')
     } catch (err: unknown) {
       const axiosErr = err as { response?: { status?: number } }
-      if (axiosErr?.response?.status === 409) {
-        toast.error('Экспорт доступен раз в час')
-      } else {
-        toast.error('Ошибка экспорта')
-      }
-    } finally {
-      setExporting(false)
-    }
+      if (axiosErr?.response?.status === 409) toast.error('Экспорт доступен раз в час')
+      else toast.error('Ошибка экспорта')
+    } finally { setExporting(false) }
   }
 
   return (
-    <div className="space-y-4" data-testid="clients-page">
+    <div className="space-y-5" data-testid="clients-page">
       <PageHeader
         title="Клиенты"
         actions={
-          <div className="flex gap-1">
-            <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} className="rounded-xl gap-1.5" data-testid="export-btn">
+          <div className="flex gap-1.5">
+            <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
               <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="tags-btn">
+            </button>
+            <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
               <Settings size={16} />
-            </Button>
+            </button>
           </div>
         }
       />
 
       {/* Search */}
       <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <input
           data-testid="search-input"
           placeholder="Поиск..."
-          className="pl-9"
           value={search}
-          onChange={(e) => { setSearch(e.target.value); updateUrl({ q: e.target.value }) }}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-xl border border-border-rest bg-white py-2.5 pl-9 pr-4 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
       </div>
 
-      {/* Filters */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      {/* Segment filters */}
+      <div className="flex gap-1.5 overflow-x-auto scrollbar-none pb-1">
         {SEGMENT_FILTERS.map((f) => (
-          <Badge
+          <button
             key={f.value}
             data-testid="segment-filter"
-            className={cn(
-              'cursor-pointer shrink-0 text-xs',
-              segment === f.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
-            )}
             onClick={() => { setSegment(f.value as ClientSegment | ''); updateUrl({ segment: f.value }) }}
+            className={cn(
+              'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-all',
+              segment === f.value
+                ? 'bg-primary text-white'
+                : 'border border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
+            )}
           >
             {f.label}
-          </Badge>
+          </button>
         ))}
       </div>
 
       {/* Sort */}
       <select
         data-testid="sort-select"
-        className="w-full rounded-lg border bg-transparent px-3 py-1.5 text-sm"
         value={sort}
         onChange={(e) => { setSort(e.target.value as ClientSort); updateUrl({ sort: e.target.value }) }}
+        className="w-full rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
       >
-        {SORT_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
+        {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
-        <div data-testid="birthday-widget" className="rounded-xl border px-3 py-2 space-y-1">
-          <button className="flex items-center gap-1.5 w-full text-sm font-medium" onClick={() => setBdayOpen(!bdayOpen)}>
+        <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-white px-4 py-3 space-y-1.5">
+          <button className="flex items-center gap-1.5 w-full text-[14px] font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
             <Cake size={14} className="text-pink-500" />
             Дни рождения ({birthdays.length})
-            {bdayOpen ? <ChevronUp size={14} className="ml-auto" /> : <ChevronDown size={14} className="ml-auto" />}
+            {bdayOpen ? <ChevronUp size={14} className="ml-auto text-muted-foreground" /> : <ChevronDown size={14} className="ml-auto text-muted-foreground" />}
           </button>
           {bdayOpen && birthdays.map((b) => (
-            <p key={b.clientId} className="text-xs text-muted-foreground pl-5">
+            <p key={b.clientId} className="text-[12px] text-muted-foreground pl-6">
               {b.name ?? 'Клиент'} — {new Date(b.birthday).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
               {b.daysUntil === 0 ? ' (сегодня!)' : ` (через ${b.daysUntil} дн)`}
             </p>
@@ -167,41 +176,29 @@ export default function ClientsPage() {
         </div>
       )}
 
-      {/* Client list */}
+      {/* Loading */}
       {isLoading && (
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
+          {[1, 2, 3].map((i) => <div key={i} className="h-24 rounded-2xl motion-shimmer" />)}
         </div>
       )}
 
+      {/* Empty */}
       {!isLoading && clients.length === 0 && (
-        <EmptyState
-          icon={<Users size={24} />}
-          title="Пока нет клиентов"
-          description="Клиенты появятся после первых завершённых записей"
-          page="master_clients"
-          data-testid="empty-state"
-        />
+        <EmptyState icon={<Users size={24} />} title="Пока нет клиентов"
+          description="Клиенты появятся после первых завершённых записей" page="master_clients" data-testid="empty-state" />
       )}
 
+      {/* Client list */}
       <div className="space-y-2">
-        {clients.map((client) => (
-          <ClientCard key={client.clientId} client={client} />
-        ))}
+        {clients.map((client) => <ClientCard key={client.clientId} client={client} />)}
       </div>
 
       {hasNextPage && (
-        <Button
-          data-testid="load-more"
-          variant="outline"
-          className="w-full"
-          onClick={() => fetchNextPage()}
-          disabled={isFetchingNextPage}
-        >
+        <button data-testid="load-more" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}
+          className="w-full rounded-full border border-border-interactive py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
           {isFetchingNextPage ? 'Загрузка...' : 'Загрузить ещё'}
-        </Button>
+        </button>
       )}
 
       <TagsManager open={tagsOpen} onOpenChange={setTagsOpen} />
@@ -213,15 +210,15 @@ function ClientCard({ client }: { client: MasterClient }) {
   const segmentMeta = SEGMENT_META[client.segment]
 
   return (
-    <div data-testid="client-card" className="rounded-xl border p-3 space-y-1.5">
+    <div data-testid="client-card" className="rounded-2xl border border-border-rest bg-white p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p data-testid="client-name" className="font-medium truncate">{client.name ?? 'Клиент'}</p>
+            <p data-testid="client-name" className="font-display text-[14px] font-semibold text-foreground truncate">{client.name ?? 'Клиент'}</p>
             {client.internalRating != null && (
               <span data-testid="client-rating" className="flex items-center gap-0.5 shrink-0">
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={12} className={cn(s <= client.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/20')} />
+                  <Star key={s} size={11} className={cn(s <= client.internalRating! ? 'fill-accent text-accent' : 'text-border-rest')} />
                 ))}
               </span>
             )}
@@ -231,28 +228,30 @@ function ClientCard({ client }: { client: MasterClient }) {
 
       <div className="flex flex-wrap gap-1">
         {segmentMeta && (
-          <Badge data-testid="client-segment" className={cn('text-[10px] px-1.5 py-0 rounded-md', segmentMeta.className)}>
+          <span data-testid="client-segment" className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium', segmentMeta.className)}>
             {segmentMeta.label}
-          </Badge>
+          </span>
+        )}
+        {client.smartLabels?.map((label) => (
+          <SmartLabel key={label} label={label} />
+        ))}
+        {client.hasFormula && (
+          <span className="rounded-full border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">📋 Формула</span>
         )}
         {client.tags.slice(0, 3).map((tag) => (
-          <Badge
-            key={tag.id}
-            data-testid="client-tag"
-            className="text-[10px] px-1.5 py-0 rounded-md"
-            style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}
-          >
+          <span key={tag.id} data-testid="client-tag" className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+            style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}>
             {tag.name}
-          </Badge>
+          </span>
         ))}
         {client.tags.length > 3 && (
-          <Badge data-testid="tag-overflow" className="text-[10px] px-1.5 py-0 rounded-md bg-muted text-muted-foreground">
+          <span data-testid="tag-overflow" className="rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
             +{client.tags.length - 3}
-          </Badge>
+          </span>
         )}
       </div>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
         <span>{client.totalVisits} {client.totalVisits === 1 ? 'визит' : 'визитов'}</span>
         <span>{formatRubles(client.totalSpendRubles)}</span>
         {client.lastVisitAt && (
@@ -264,10 +263,29 @@ function ClientCard({ client }: { client: MasterClient }) {
       </div>
 
       {client.overdueByDays != null && client.overdueByDays > 0 && (
-        <p data-testid="overdue-badge" className="text-[10px] text-red-600 font-medium">
+        <p data-testid="overdue-badge" className="text-[10px] font-medium text-state-error">
           Просрочка {client.overdueByDays} дн
         </p>
       )}
     </div>
+  )
+}
+
+const SMART_LABEL_META: Record<string, { label: string; className: string }> = {
+  VIP: { label: 'VIP', className: 'border-accent text-accent' },
+  AT_RISK: { label: 'В зоне риска', className: 'border-state-error text-state-error' },
+  BIRTHDAY_SOON: { label: 'День рождения', className: 'border-pink-400 text-pink-500' },
+  NEW: { label: 'Новый', className: 'border-blue-400 text-blue-500' },
+  NO_REBOOK: { label: 'Без повтора', className: 'border-amber-400 text-amber-600' },
+  HIGH_SPENDER: { label: 'Топ траты', className: 'border-emerald-400 text-emerald-600' },
+}
+
+function SmartLabel({ label }: { label: string }) {
+  const meta = SMART_LABEL_META[label]
+  if (!meta) return null
+  return (
+    <span className={cn('rounded-full border px-2 py-0.5 text-[10px] font-medium', meta.className)}>
+      {meta.label}
+    </span>
   )
 }

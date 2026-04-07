@@ -69,6 +69,8 @@ describe('FavoritesPage', () => {
           featured: false,
           badges: [],
           services: [],
+          onVacation: false,
+          favoritesCount: 0, profileType: 'INDIVIDUAL',
         },
         lastBookedServiceTitle: undefined,
         lastBookedServiceId: undefined,

@@ -16,7 +16,7 @@ export default function TicketDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+      <div className="mx-auto max-w-lg px-5 pt-8 sm:px-8 space-y-4">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
@@ -26,7 +26,7 @@ export default function TicketDetailPage() {
   if (!detail) return null
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 h-[calc(100dvh-4rem)]">
+    <div className="mx-auto max-w-lg px-5 pt-8 sm:px-8 h-[calc(100dvh-var(--topbar-h)-2rem)]">
       <TicketDetail
         detail={detail}
         onReply={(message) => addReply.mutate({ ticketId: id, message })}

@@ -68,14 +68,14 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
   if (!scenario) {
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium text-muted-foreground">Что случилось?</p>
+        <p className="text-sm font-medium text-text-muted">Что случилось?</p>
         <div className="flex flex-wrap gap-2">
           {scenarios.map((s) => (
             <button
               key={s.category + s.type}
               data-testid="scenario-chip"
               onClick={() => setScenario(s)}
-              className="rounded-xl border bg-card px-4 py-2.5 text-sm font-medium hover:bg-muted/40 transition-colors"
+              className="rounded-xl border bg-white px-4 py-2.5 text-sm font-medium hover:bg-surface-tinted transition-colors"
             >
               {s.label}
             </button>
@@ -105,7 +105,7 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
         onChange={(e) => setMessage(e.target.value)}
         placeholder={scenario.placeholder}
         rows={5}
-        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+        className="w-full rounded-xl border border-input bg-surface-base px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
         required
       />
 

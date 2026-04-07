@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { MapPin, Search, Check } from 'lucide-react'
+import { MapPin, Search } from 'lucide-react'
 import {
   Popover,
   PopoverContent,
@@ -67,26 +67,28 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
         align="end"
         side="bottom"
         sideOffset={8}
-        className="w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-0 shadow-xl border overflow-hidden"
+        className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl p-0 shadow-2xl border border-border-rest overflow-hidden"
       >
-        <div className="p-2 pb-2.5">
+        {/* Search */}
+        <div className="p-3 pb-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-placeholder" />
             <Input
               data-testid="city-search-input"
               placeholder="Поиск города..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-8 h-9 rounded-xl border-transparent bg-transparent text-sm tracking-wide shadow-none focus-visible:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-primary/20 transition-all duration-200"
+              className="h-10 rounded-xl border-none bg-[#F4F2F7] pl-9 text-sm shadow-none placeholder:text-text-muted/60 focus-visible:bg-[#EEEAF4] focus-visible:ring-0 transition-all duration-200"
             />
           </div>
         </div>
 
-        <div className="max-h-72 overflow-y-auto px-1.5 pb-1.5">
+        {/* City list */}
+        <div className="max-h-72 overflow-y-auto px-2 pb-2">
           {filtered.length === 0 ? (
-            <div data-testid="city-empty-state" className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-              <MapPin size={24} className="mb-1.5 opacity-40" />
-              <p className="text-xs font-medium">Город не найден</p>
+            <div data-testid="city-empty-state" className="flex flex-col items-center justify-center py-10 text-text-muted">
+              <MapPin size={28} className="mb-2 opacity-30" />
+              <p className="text-sm font-medium">Город не найден</p>
             </div>
           ) : (
             <div className="space-y-0.5">
@@ -96,7 +98,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
                 return (
                   <div key={city.id}>
                     {showDivider && (
-                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-2.5 pt-2 pb-1">
+                      <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
                         Все города
                       </p>
                     )}
@@ -104,15 +106,15 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
                       data-testid={`city-option-${city.id}`}
                       onClick={() => handleSelect(city)}
                       className={cn(
-                        'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
+                        'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150',
                         isSelected
-                          ? 'bg-primary/10 text-primary font-semibold'
-                          : 'hover:bg-muted',
+                          ? 'bg-primary text-white shadow-sm'
+                          : 'text-foreground hover:bg-surface-tinted active:scale-[0.98]',
                       )}
                     >
-                      <MapPin size={14} className={cn(isSelected ? 'text-primary' : 'text-muted-foreground')} />
-                      <span className="flex-1 text-sm tracking-wide">{cityLabel(city)}</span>
-                      {isSelected && <Check size={14} className="text-primary shrink-0" />}
+                      <span className={cn('flex-1 text-sm', isSelected ? 'font-semibold' : 'font-medium')}>
+                        {cityLabel(city)}
+                      </span>
                     </button>
                   </div>
                 )

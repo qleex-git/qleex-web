@@ -25,7 +25,7 @@ export function CardSelector({
         <label
           key={card.id}
           className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
-            selectedCardId === card.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
+            selectedCardId === card.id ? 'border-primary bg-primary/5' : 'hover:bg-surface-tinted'
           }`}
         >
           <input
@@ -35,12 +35,12 @@ export function CardSelector({
             checked={selectedCardId === card.id}
             onChange={() => onSelectCard(card.id)}
           />
-          <CreditCard className="h-5 w-5 text-muted-foreground shrink-0" />
+          <CreditCard className="h-5 w-5 text-text-muted shrink-0" />
           <span className="text-sm flex-1">
             {card.cardType ?? 'Карта'} *{card.cardLast4 ?? '****'}
           </span>
           {card.isDefault && (
-            <span className="text-xs text-muted-foreground">основная</span>
+            <span className="text-xs text-text-muted">основная</span>
           )}
           <div className={`h-4 w-4 rounded-full border-2 ${
             selectedCardId === card.id ? 'border-primary bg-primary' : 'border-muted-foreground/30'
@@ -55,7 +55,7 @@ export function CardSelector({
       {/* New card option */}
       <label
         className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
-          selectedCardId === null ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
+          selectedCardId === null ? 'border-primary bg-primary/5' : 'hover:bg-surface-tinted'
         }`}
       >
         <input
@@ -65,7 +65,7 @@ export function CardSelector({
           checked={selectedCardId === null}
           onChange={() => onSelectCard(null)}
         />
-        <Plus className="h-5 w-5 text-muted-foreground shrink-0" />
+        <Plus className="h-5 w-5 text-text-muted shrink-0" />
         <span className="text-sm flex-1">Новая карта</span>
         <div className={`h-4 w-4 rounded-full border-2 ${
           selectedCardId === null ? 'border-primary bg-primary' : 'border-muted-foreground/30'
@@ -85,7 +85,7 @@ export function CardSelector({
             onChange={(e) => onSaveNewCardChange(e.target.checked)}
             className="h-4 w-4 rounded border-muted-foreground/30"
           />
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-text-muted">
             Сохранить карту для быстрой оплаты
           </span>
         </label>

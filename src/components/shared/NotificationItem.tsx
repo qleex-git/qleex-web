@@ -49,7 +49,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
       onClick={() => { track('notification_opened', { notificationId: notification.id, type: notification.type }); onClick(notification) }}
       className={cn(
         'flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors',
-        isUnread ? 'bg-primary/5' : 'hover:bg-muted',
+        isUnread ? 'bg-primary/5' : 'hover:bg-surface-tinted',
       )}
     >
       <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', iconBg)}>
@@ -59,12 +59,12 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
         <div className={cn('text-sm', isUnread ? 'font-semibold' : 'font-medium')}>
           {notification.title}
         </div>
-        <div className="truncate text-xs text-muted-foreground">
+        <div className="truncate text-xs text-text-muted">
           {notification.body}
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[10px] text-text-muted">
           {formatRelativeTime(notification.createdAt)}
         </span>
         {isUnread && (

@@ -30,7 +30,7 @@ export function StarRatingInput({ value, onChange, readOnly = false }: StarRatin
             className={cn(
               value != null && star <= value
                 ? 'text-amber-400 fill-amber-400'
-                : 'text-muted-foreground/30',
+                : 'text-text-muted/30',
             )}
           />
         </button>
@@ -39,7 +39,7 @@ export function StarRatingInput({ value, onChange, readOnly = false }: StarRatin
         <button
           type="button"
           data-testid="star-clear"
-          className="p-0.5 ml-1 text-muted-foreground hover:text-foreground transition-colors"
+          className="p-0.5 ml-1 text-text-muted hover:text-foreground transition-colors"
           onClick={() => onChange(null)}
           aria-label="Сбросить рейтинг"
         >

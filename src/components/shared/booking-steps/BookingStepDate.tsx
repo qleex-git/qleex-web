@@ -1,35 +1,190 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { usePublicAvailability } from '@/hooks/usePublicAvailability'
+
+/* ── Helpers ──────────────────────────────────────────────────────── */
+
+const DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const MONTH_NAMES = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+]
+
+function toDateStr(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+function parseDate(s: string): Date {
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/* ── Types ────────────────────────────────────────────────────────── */
 
 interface BookingStepDateProps {
   date: string
   minDate: string
+  masterId?: string
   className?: string
   onDateChange: (date: string) => void
   onNext: () => void
 }
 
-export function BookingStepDate({ date, minDate, className, onDateChange, onNext }: BookingStepDateProps) {
+/* ── Component ────────────────────────────────────────────────────── */
+
+export function BookingStepDate({ date, minDate, masterId, className, onDateChange, onNext }: BookingStepDateProps) {
+  const today = useMemo(() => toDateStr(new Date()), [])
+  const minD = useMemo(() => parseDate(minDate), [minDate])
+
+  const selected = parseDate(date || today)
+  const [viewYear, setViewYear] = useState(selected.getFullYear())
+  const [viewMonth, setViewMonth] = useState(selected.getMonth())
+
+  /* Availability for visible month */
+  const monthFrom = useMemo(() => `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-01`, [viewYear, viewMonth])
+  const monthTo = useMemo(() => {
+    const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate()
+    return `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+  }, [viewYear, viewMonth])
+
+  const { data: availability } = usePublicAvailability(masterId ?? '', monthFrom, monthTo)
+
+  const closedDates = useMemo(() => {
+    const set = new Set<string>()
+    availability?.forEach(a => { if (a.status === 'CLOSED') set.add(a.date) })
+    return set
+  }, [availability])
+
+  /* Build calendar grid */
+  const calendarDays = useMemo(() => {
+    const firstDay = new Date(viewYear, viewMonth, 1)
+    let startOffset = firstDay.getDay() - 1
+    if (startOffset < 0) startOffset = 6
+
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate()
+    const cells: Array<{ date: Date; dateStr: string; inMonth: boolean }> = []
+
+    for (let i = startOffset - 1; i >= 0; i--) {
+      const d = new Date(viewYear, viewMonth, -i)
+      cells.push({ date: d, dateStr: toDateStr(d), inMonth: false })
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(viewYear, viewMonth, day)
+      cells.push({ date: d, dateStr: toDateStr(d), inMonth: true })
+    }
+
+    const remainder = cells.length % 7
+    if (remainder > 0) {
+      for (let i = 1; i <= 7 - remainder; i++) {
+        const d = new Date(viewYear, viewMonth + 1, i)
+        cells.push({ date: d, dateStr: toDateStr(d), inMonth: false })
+      }
+    }
+
+    return cells
+  }, [viewYear, viewMonth])
+
+  function prevMonth() {
+    if (viewMonth === 0) { setViewYear(viewYear - 1); setViewMonth(11) }
+    else setViewMonth(viewMonth - 1)
+  }
+
+  function nextMonth() {
+    if (viewMonth === 11) { setViewYear(viewYear + 1); setViewMonth(0) }
+    else setViewMonth(viewMonth + 1)
+  }
+
+  const canGoPrev = new Date(viewYear, viewMonth, 1) > minD
+
+  function handleSelectDay(dateStr: string) {
+    onDateChange(dateStr)
+    setTimeout(() => onNext(), 150)
+  }
+
   return (
     <div key="date" className={cn('space-y-4', className)}>
-      <input
-        data-testid="booking-date-input"
-        type="date"
-        value={date}
-        min={minDate}
-        onChange={(e) => onDateChange(e.target.value)}
-        className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary"
-      />
-      <Button
-        data-testid="booking-date-next-btn"
-        className="w-full rounded-2xl h-12 font-semibold"
-        onClick={onNext}
-        disabled={!date}
-      >
-        Выбрать время
-      </Button>
+      {/* Month navigation */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={prevMonth}
+          disabled={!canGoPrev}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-30"
+          aria-label="Предыдущий месяц"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <h3 className="font-display text-[17px] font-semibold text-foreground">
+          {MONTH_NAMES[viewMonth]} {viewYear}
+        </h3>
+        <button
+          onClick={nextMonth}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+          aria-label="Следующий месяц"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+
+      {/* Day-of-week headers */}
+      <div className="grid grid-cols-7 gap-1">
+        {DAY_LABELS.map(d => (
+          <div key={d} className="py-1 text-center text-[12px] font-medium text-text-muted">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      {/* Day cells */}
+      <div className="grid grid-cols-7 gap-1">
+        {calendarDays.map(({ dateStr, date: cellDate, inMonth }) => {
+          const isPast = dateStr < minDate
+          const isClosed = closedDates.has(dateStr)
+          const isDisabled = isPast || !inMonth || isClosed
+          const isSelected = dateStr === date
+          const isToday = dateStr === today
+
+          return (
+            <button
+              key={dateStr}
+              data-testid={isSelected ? 'booking-date-selected' : undefined}
+              onClick={() => !isDisabled && handleSelectDay(dateStr)}
+              disabled={isDisabled}
+              className={cn(
+                'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
+                isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
+                !isSelected && isToday && inMonth && !isClosed && 'border border-primary/30 text-primary',
+                !isSelected && !isToday && inMonth && !isPast && !isClosed && 'text-foreground hover:bg-surface-tinted',
+                isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',
+                (isPast || !inMonth) && 'text-text-placeholder/30 cursor-default',
+              )}
+            >
+              {cellDate.getDate()}
+              {isToday && !isSelected && inMonth && !isClosed && (
+                <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-primary" />
+          Сегодня
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-text-placeholder/30" />
+          Нет записи
+        </span>
+      </div>
     </div>
   )
 }

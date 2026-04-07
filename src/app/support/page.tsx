@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
-import { Skeleton } from '@/components/ui/skeleton'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -20,66 +19,57 @@ export default function SupportDashboardPage() {
 
   return (
     <div className="space-y-6">
+      {/* Ambient gradient */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+      />
+
       <PageHeader title="Поддержка — Дашборд" />
 
+      {/* Stats */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-2xl border border-border-rest bg-white p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
-            <CalendarDays size={16} className="text-yellow-500" />
-            <span className="text-sm text-muted-foreground">Ожидают подтверждения</span>
+            <CalendarDays size={16} className="text-accent" />
+            <span className="text-[13px] text-text-muted">Ожидают подтверждения</span>
           </div>
-          {isLoading ? <Skeleton className="h-8 w-12" /> : <p className="text-3xl font-bold">{pending.length}</p>}
+          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-[28px] font-bold text-foreground">{pending.length}</p>}
         </div>
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-2xl border border-border-rest bg-white p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
-            <CalendarDays size={16} className="text-green-500" />
-            <span className="text-sm text-muted-foreground">Подтверждённых</span>
+            <CalendarDays size={16} className="text-state-success" />
+            <span className="text-[13px] text-text-muted">Подтверждённых</span>
           </div>
-          {isLoading ? <Skeleton className="h-8 w-12" /> : <p className="text-3xl font-bold">{confirmed.length}</p>}
+          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-[28px] font-bold text-foreground">{confirmed.length}</p>}
         </div>
       </div>
 
-      {/* Quick links — grid-cols-2 on mobile, 3 on sm+ */}
+      {/* Quick links */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <Link href="/support/bookings">
-          <div className="rounded-2xl border bg-card p-4 flex items-center gap-3 hover:bg-muted/40 transition-colors cursor-pointer">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <CalendarDays size={18} className="text-primary" />
+        {[
+          { href: '/support/bookings', icon: CalendarDays, title: 'Все записи', sub: 'Просмотр и поиск' },
+          { href: '/support/users', icon: Users, title: 'Пользователи', sub: 'Поиск по телефону' },
+          { href: '/support/tickets', icon: MessageSquare, title: 'Тикеты', sub: 'Обращения пользователей' },
+        ].map(({ href, icon: Icon, title, sub }) => (
+          <Link key={href} href={href}>
+            <div className="flex items-center gap-3.5 rounded-2xl border border-border-rest bg-white p-4 transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
+                <Icon size={18} className="text-primary" />
+              </div>
+              <div>
+                <p className="text-[14px] font-medium text-foreground">{title}</p>
+                <p className="text-[12px] text-text-muted">{sub}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium text-sm">Все записи</p>
-              <p className="text-xs text-muted-foreground">Просмотр и поиск</p>
-            </div>
-          </div>
-        </Link>
-        <Link href="/support/users">
-          <div className="rounded-2xl border bg-card p-4 flex items-center gap-3 hover:bg-muted/40 transition-colors cursor-pointer">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Users size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium text-sm">Пользователи</p>
-              <p className="text-xs text-muted-foreground">Поиск по телефону</p>
-            </div>
-          </div>
-        </Link>
-        <Link href="/support/tickets">
-          <div className="rounded-2xl border bg-card p-4 flex items-center gap-3 hover:bg-muted/40 transition-colors cursor-pointer">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <MessageSquare size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium text-sm">Тикеты</p>
-              <p className="text-xs text-muted-foreground">Обращения пользователей</p>
-            </div>
-          </div>
-        </Link>
+          </Link>
+        ))}
       </div>
 
       {/* Pending bookings */}
       {pending.length > 0 && (
         <div>
-          <h2 className="font-semibold mb-3">Требуют внимания</h2>
+          <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Требуют внимания</h2>
           <DataSurface
             items={pending.slice(0, 5)}
             density="compact"
@@ -89,28 +79,25 @@ export default function SupportDashboardPage() {
                 key={b.id}
                 title={b.masterName}
                 subtitle={b.serviceTitle}
-                metadata={[{
-                  icon: Calendar,
-                  label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-                }]}
+                metadata={[{ icon: Calendar, label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }]}
               />
             )}
             renderTable={() => (
-              <div className="rounded-2xl border overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted/50">
+              <div className="rounded-2xl border border-border-rest overflow-hidden">
+                <table className="w-full text-[13px]">
+                  <thead className="bg-surface-tinted">
                     <tr>
                       {['Мастер', 'Услуга', 'Дата записи'].map((h) => (
-                        <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                        <th key={h} className="px-5 py-3 text-left text-[12px] font-medium text-text-muted">{h}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody className="divide-y divide-border-rest">
                     {pending.slice(0, 5).map((b) => (
-                      <tr key={b.id} className="hover:bg-muted/30">
-                        <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>
-                        <td className="px-3 py-2 text-muted-foreground text-sm">{b.serviceTitle}</td>
-                        <td className="px-3 py-2 text-muted-foreground text-sm">
+                      <tr key={b.id} className="transition-colors hover:bg-surface-tinted/50">
+                        <td className="px-5 py-3 font-medium text-foreground">{b.masterName}</td>
+                        <td className="px-5 py-3 text-text-muted">{b.serviceTitle}</td>
+                        <td className="px-5 py-3 text-text-muted">
                           {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                         </td>
                       </tr>

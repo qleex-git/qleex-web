@@ -20,7 +20,7 @@ const fullProfile: MasterProfile = {
   active: true,
   cancellationWindowHours: 24,
   timezone: 'Europe/Moscow',
-  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }],
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false }],
   schedule: [{ id: 'sc1', dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
   portfolio: [{ id: 'p1', url: 'https://example.com/photo.jpg', sortOrder: 0, moderationStatus: 'APPROVED' }],
   averageRating: undefined,
@@ -30,6 +30,10 @@ const fullProfile: MasterProfile = {
   badges: [],
   profileCompleteness: 60,
   bufferMinutes: 0,
+  onVacation: false,
+  favoritesCount: 0, profileType: 'INDIVIDUAL',
+  minAdvanceMinutes: 60,
+  maxAdvanceDays: 60,
 }
 
 const emptyProfile: MasterProfile = {

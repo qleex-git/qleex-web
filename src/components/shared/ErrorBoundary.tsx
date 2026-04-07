@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback
       return (
         <div className="flex flex-col items-center justify-center py-8 text-center gap-2">
-          <p className="text-sm text-muted-foreground">Что-то пошло не так</p>
+          <p className="text-sm text-text-muted">Что-то пошло не так</p>
           <Button variant="outline" size="sm" onClick={this.handleReset}>
             Попробовать снова
           </Button>

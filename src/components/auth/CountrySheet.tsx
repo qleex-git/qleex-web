@@ -51,7 +51,7 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
           <div className="relative mt-2">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
             />
             <Input
               value={query}
@@ -66,7 +66,7 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
         {/* Список стран */}
         <div className="flex-1 overflow-y-auto px-2 pb-6">
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">Страна не найдена</p>
+            <p className="py-10 text-center text-sm text-text-muted">Страна не найдена</p>
           ) : (
             filtered.map((c) => (
               <button
@@ -76,12 +76,12 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
                   'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
                   selected?.iso === c.iso
                     ? 'bg-primary/10 text-primary'
-                    : 'hover:bg-muted'
+                    : 'hover:bg-surface-tinted'
                 )}
               >
                 <span className="text-xl leading-none w-7 shrink-0">{c.flag}</span>
                 <span className="flex-1 text-sm font-medium truncate">{c.name}</span>
-                <span className="text-sm text-muted-foreground shrink-0">{c.dialCode}</span>
+                <span className="text-sm text-text-muted shrink-0">{c.dialCode}</span>
               </button>
             ))
           )}

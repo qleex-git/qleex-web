@@ -21,7 +21,7 @@ import { ArrowLeft } from 'lucide-react'
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4 py-2">
-      <span className="w-40 shrink-0 text-sm text-muted-foreground">{label}</span>
+      <span className="w-40 shrink-0 text-sm text-text-muted">{label}</span>
       <span className="flex-1 text-sm">{children}</span>
     </div>
   )
@@ -59,7 +59,7 @@ export default function AdminPayoutDetailPage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-6 w-32" />
-        <div className="rounded-2xl border bg-card p-6 space-y-3">
+        <div className="rounded-2xl border bg-white p-6 space-y-3">
           {Array.from({ length: 10 }).map((_, i) => (
             <Skeleton key={i} className="h-5 w-full" />
           ))}
@@ -75,7 +75,7 @@ export default function AdminPayoutDetailPage() {
     <div className="space-y-4">
       <Link
         href="/admin/payouts"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-foreground transition-colors"
       >
         <ArrowLeft size={14} />
         Назад к выплатам
@@ -83,7 +83,7 @@ export default function AdminPayoutDetailPage() {
 
       <h1 className="text-2xl font-bold">Выплата</h1>
 
-      <div className="rounded-2xl border bg-card p-6 divide-y">
+      <div className="rounded-2xl border bg-white p-6 divide-y">
         <Row label="ID"><CopyIdButton id={payout.id} /></Row>
         <Row label="Payment ID"><CopyIdButton id={payout.paymentId} /></Row>
         <Row label="Статус">
@@ -101,7 +101,7 @@ export default function AdminPayoutDetailPage() {
         <Row label="Попытка">{payout.attemptNo}</Row>
         {payout.errorMessage && (
           <Row label="Ошибка">
-            <span className="text-destructive">{payout.errorMessage}</span>
+            <span className="text-state-error">{payout.errorMessage}</span>
           </Row>
         )}
         <Row label="Создана">{formatDateTime(payout.createdAt, true)}</Row>

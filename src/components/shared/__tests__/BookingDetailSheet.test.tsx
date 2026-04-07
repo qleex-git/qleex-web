@@ -106,7 +106,14 @@ const baseBooking: Booking = {
   canTip: false,
   tipWindowEndsAt: undefined,
   canReschedule: false,
-  reschedule: { canRescheduleFree: false, message: '' },
+  reschedule: { canRescheduleFree: false, message: '', rescheduleCount: 0, maxReschedules: 3, remainingReschedules: 3 },
+  paymentMode: 'FULL_CARD' as const,
+  services: [],
+  unreadChatCount: 0,
+  chatAvailable: false,
+  chatWritable: false,
+  hasIntakeForm: false,
+  intakeResponseSubmitted: false,
   autopayCompleted: false,
   requiresReconfirmation: false,
   bookingNumber: 'Q-00001',
@@ -309,7 +316,7 @@ describe('BookingDetailSheet', () => {
       client: {
         name: 'Мария Петрова', completedBookings: 2, noShowCount: 0,
         recentNoShowCount: 0, lateCancellationCount: 0,
-        riskLevel: 'NONE', signals: ['returning_client'], actionHint: undefined,
+        riskLevel: 'NONE', signals: ['returning_client'], actionHint: undefined, tags: [],
       },
     }
     render(
@@ -325,7 +332,7 @@ describe('BookingDetailSheet', () => {
       client: {
         name: undefined, completedBookings: 0, noShowCount: 0,
         recentNoShowCount: 0, lateCancellationCount: 0,
-        riskLevel: 'NONE', signals: [], actionHint: undefined,
+        riskLevel: 'NONE', signals: [], actionHint: undefined, tags: [],
       },
     }
     render(
@@ -342,7 +349,7 @@ describe('BookingDetailSheet', () => {
       client: {
         name: 'Мария', completedBookings: 4, noShowCount: 0,
         recentNoShowCount: 0, lateCancellationCount: 0,
-        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined, tags: [],
       },
     }
     render(
@@ -358,7 +365,7 @@ describe('BookingDetailSheet', () => {
       client: {
         name: 'Мария', completedBookings: 0, noShowCount: 3,
         recentNoShowCount: 2, lateCancellationCount: 1,
-        riskLevel: 'MEDIUM', signals: ['frequent_no_show'], actionHint: 'Рекомендуем предоплату',
+        riskLevel: 'MEDIUM', signals: ['frequent_no_show'], actionHint: 'Рекомендуем предоплату', tags: [],
       },
     }
     render(
@@ -376,7 +383,7 @@ describe('BookingDetailSheet', () => {
       client: {
         name: 'Мария', completedBookings: 5, noShowCount: 0,
         recentNoShowCount: 0, lateCancellationCount: 0,
-        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined, tags: [],
       },
     }
     render(
@@ -392,7 +399,7 @@ describe('BookingDetailSheet', () => {
     const booking: Booking = {
       ...baseBooking,
       canReschedule: true,
-      reschedule: { canRescheduleFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатный перенос', reasonBlocked: undefined, reasonBlockedMessage: undefined },
+      reschedule: { canRescheduleFree: true, freeUntil: '2099-03-14T10:00:00Z', message: 'Бесплатный перенос', reasonBlocked: undefined, reasonBlockedMessage: undefined, rescheduleCount: 0, maxReschedules: 3, remainingReschedules: 3 },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
@@ -406,7 +413,7 @@ describe('BookingDetailSheet', () => {
     const booking: Booking = {
       ...baseBooking,
       canReschedule: false,
-      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'BOOKING_NOT_ACTIVE', reasonBlockedMessage: undefined },
+      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'BOOKING_NOT_ACTIVE', reasonBlockedMessage: undefined, rescheduleCount: 0, maxReschedules: 3, remainingReschedules: 3 },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
@@ -420,7 +427,7 @@ describe('BookingDetailSheet', () => {
       ...baseBooking,
       status: 'CONFIRMED',
       canReschedule: false,
-      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'TOO_SOON', reasonBlockedMessage: 'Перенос недоступен менее чем за 30 минут до записи' },
+      reschedule: { canRescheduleFree: false, freeUntil: undefined, message: '', reasonBlocked: 'TOO_SOON', reasonBlockedMessage: 'Перенос недоступен менее чем за 30 минут до записи', rescheduleCount: 0, maxReschedules: 3, remainingReschedules: 3 },
     }
     render(
       <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
@@ -436,7 +443,7 @@ describe('BookingDetailSheet', () => {
         name: 'Мария', completedBookings: 0, noShowCount: 5,
         recentNoShowCount: 3, lateCancellationCount: 4,
         riskLevel: 'HIGH', signals: ['frequent_no_show', 'frequent_late_cancel'],
-        actionHint: 'Рекомендуем предоплату',
+        actionHint: 'Рекомендуем предоплату', tags: [],
       },
     }
     render(
@@ -542,8 +549,9 @@ describe('BookingDetailSheet', () => {
   })
 
   it('shows default deposit breakdown when paymentMode is undefined', () => {
+    const booking: Booking = { ...baseBooking, paymentMode: undefined as never }
     render(
-      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
       { wrapper }
     )
     const breakdown = screen.getByTestId('detail-payment-breakdown')
@@ -613,8 +621,9 @@ describe('BookingDetailSheet', () => {
   })
 
   it('no payment mode label when paymentMode is undefined', () => {
+    const booking: Booking = { ...baseBooking, paymentMode: undefined as never }
     render(
-      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} />,
       { wrapper }
     )
     expect(screen.queryByTestId('detail-payment-mode')).not.toBeInTheDocument()

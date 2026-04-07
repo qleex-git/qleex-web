@@ -102,13 +102,13 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 
       {/* Rating */}
       <div data-testid="rating-section" className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">Ваша оценка</p>
+        <p className="text-xs font-medium text-text-muted">Ваша оценка</p>
         <StarRatingInput value={client.internalRating ?? null} onChange={handleRatingChange} />
       </div>
 
       {/* Alert */}
       <div data-testid="alert-section" className="space-y-1">
-        <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+        <label className="text-xs font-medium text-text-muted flex items-center gap-1">
           <AlertTriangle size={12} />
           Предупреждение
         </label>
@@ -125,7 +125,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 
       {/* Birthday */}
       <div data-testid="birthday-section" className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">Дата рождения</p>
+        <p className="text-xs font-medium text-text-muted">Дата рождения</p>
         <input
           data-testid="birthday-input"
           type="date"
@@ -137,7 +137,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 
       {/* Tags */}
       <div data-testid="tags-section" className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">Теги</p>
+        <p className="text-xs font-medium text-text-muted">Теги</p>
         <div className="flex flex-wrap gap-1.5">
           {client.tags.map((tag) => (
             <Badge
@@ -194,7 +194,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
           </div>
         )}
         {showTagPicker && availableTags.length === 0 && (
-          <p className="text-xs text-muted-foreground">Нет доступных тегов</p>
+          <p className="text-xs text-text-muted">Нет доступных тегов</p>
         )}
       </div>
 
@@ -232,7 +232,7 @@ function StatCard({ label, value, testId }: { label: string; value: string; test
   return (
     <div data-testid={testId} className="rounded-xl border p-3 text-center">
       <p className="text-lg font-semibold">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-xs text-text-muted">{label}</p>
     </div>
   )
 }

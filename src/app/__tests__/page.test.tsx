@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HostContextProvider } from '@/hooks/useHostContext'
 
 vi.mock('next/navigation', () => ({
@@ -12,9 +13,12 @@ vi.mock('next/navigation', () => ({
 import HomePage from '../page'
 
 function renderWithCtx(ctx = 'dev') {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    React.createElement(HostContextProvider, { value: ctx as never },
-      React.createElement(HomePage)
+    React.createElement(QueryClientProvider, { client: qc },
+      React.createElement(HostContextProvider, { value: ctx as never },
+        React.createElement(HomePage)
+      )
     )
   )
 }
@@ -22,20 +26,20 @@ function renderWithCtx(ctx = 'dev') {
 describe('HomePage', () => {
   it('renders hero heading', () => {
     renderWithCtx()
-    expect(screen.getByText('за 30 секунд')).toBeInTheDocument()
     expect(screen.getByText(/Запись к мастеру/)).toBeInTheDocument()
   })
 
   it('renders CTA button linking to /masters', () => {
     renderWithCtx()
-    const link = screen.getByRole('link', { name: /Найти мастера/ })
-    expect(link).toHaveAttribute('href', '/masters')
+    const links = screen.getAllByRole('link', { name: /Найти мастера/ })
+    expect(links.some(l => l.getAttribute('href') === '/masters')).toBe(true)
   })
 
-  it('renders feature cards', () => {
+  it('renders how-it-works steps', () => {
     renderWithCtx()
-    expect(screen.getByText('Мгновенная запись')).toBeInTheDocument()
-    expect(screen.getByText('Проверенные мастера')).toBeInTheDocument()
+    expect(screen.getByText('Найдите услугу')).toBeInTheDocument()
+    expect(screen.getByText('Выберите мастера')).toBeInTheDocument()
+    expect(screen.getByText('Готово!')).toBeInTheDocument()
   })
 
   it('renders MasterCtaBanner on client ctx', () => {

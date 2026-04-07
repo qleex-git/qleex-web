@@ -183,7 +183,7 @@ describe('middleware integration', () => {
 describe('debug headers (non-production)', () => {
   it('next response has x-route-rule and x-route-kind', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    expect(res.headers.get('x-route-rule')).toBe('fallback')
+    expect(res.headers.get('x-route-rule')).toBe('allow')
     expect(res.headers.get('x-route-kind')).toBe('next')
   })
 
@@ -235,19 +235,19 @@ describe('Security headers', () => {
   // CSP per host
   it('client: CSP frame-ancestors includes telegram', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'self' https://web.telegram.org")
   })
 
   it('master: CSP frame-ancestors none', () => {
     const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
   it('admin: CSP frame-ancestors none', () => {
     const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
@@ -295,7 +295,7 @@ describe('Security headers', () => {
   // Nonce
   it('non-dev: generates valid base64 nonce (24 chars)', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     const m = csp.match(/'nonce-([^']+)'/)
     expect(m).not.toBeNull()
     const nonce = m![1]
@@ -306,8 +306,8 @@ describe('Security headers', () => {
   it('non-dev: nonce is unique per request', () => {
     const res1 = middleware(createRequest('/masters', 'qleex.com'))
     const res2 = middleware(createRequest('/masters', 'qleex.com'))
-    const csp1 = res1.headers.get('Content-Security-Policy-Report-Only')!
-    const csp2 = res2.headers.get('Content-Security-Policy-Report-Only')!
+    const csp1 = res1.headers.get('Content-Security-Policy')!
+    const csp2 = res2.headers.get('Content-Security-Policy')!
     const nonce1 = csp1.match(/'nonce-([^']+)'/)?.[1]
     const nonce2 = csp2.match(/'nonce-([^']+)'/)?.[1]
     expect(nonce1).not.toEqual(nonce2)
@@ -315,32 +315,32 @@ describe('Security headers', () => {
 
   it('non-dev: script-src contains nonce-<base64>', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toMatch(/'nonce-[A-Za-z0-9+/]{22}=='/)
   })
 
   it('non-dev: script-src does not contain unsafe-inline', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     const scriptSrcPart = csp.split(';').find(d => d.trim().startsWith('script-src'))!
     expect(scriptSrcPart).not.toContain('unsafe-inline')
   })
 
   it('non-dev: script-src contains strict-dynamic', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("'strict-dynamic'")
   })
 
   it('non-dev: script-src includes googletagmanager.com', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain('https://www.googletagmanager.com')
   })
 
   it('non-dev: connect-src includes google-analytics.com', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    const csp = res.headers.get('Content-Security-Policy-Report-Only')!
+    const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain('https://www.google-analytics.com')
     expect(csp).toContain('https://analytics.google.com')
     expect(csp).toContain('https://region1.google-analytics.com')
@@ -361,22 +361,22 @@ describe('Security headers', () => {
     expect(res.headers.get('x-middleware-request-x-qleex-nonce')).toBeNull()
   })
 
-  // Report-only mode
-  it('default: uses Content-Security-Policy-Report-Only (not enforce)', () => {
+  // CSP mode: enforce in non-development, report-only in development
+  it('non-dev (test env): uses Content-Security-Policy (enforce)', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
-    expect(res.headers.get('Content-Security-Policy')).toBeNull()
+    expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
+    expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
   })
 
-  it('CSP_ENFORCE=true: uses Content-Security-Policy', () => {
-    const orig = process.env.CSP_ENFORCE
-    process.env.CSP_ENFORCE = 'true'
+  it('development: uses Content-Security-Policy-Report-Only', () => {
+    const orig = process.env.NODE_ENV
+    ;(process.env as Record<string, string | undefined>).NODE_ENV = 'development'
     try {
       const res = middleware(createRequest('/masters', 'qleex.com'))
-      expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
-      expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
+      expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
+      expect(res.headers.get('Content-Security-Policy')).toBeNull()
     } finally {
-      process.env.CSP_ENFORCE = orig
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = orig
     }
   })
 })

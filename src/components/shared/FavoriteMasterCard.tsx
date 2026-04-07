@@ -10,13 +10,12 @@ import { useMotion } from '@/components/shared/MotionProvider'
 import { cardEnter } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
-import { Shield, ShieldCheck, Star } from 'lucide-react'
+import { Shield, Star } from 'lucide-react'
 import type { FavoriteMasterCard as FavoriteMasterCardType } from '@/types/api'
 
 const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
   experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
   top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
-  phone_verified: { icon: ShieldCheck, label: 'Телефон подтверждён', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
 }
 
 function initials(name: string) {
@@ -66,7 +65,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
       tabIndex={0}
       onClick={handleCardClick}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick() } }}
-      className={cn('flex flex-col h-full rounded-2xl border bg-card p-4 hover:shadow-md cursor-pointer relative', motion.className)}
+      className={cn('flex flex-col h-full rounded-2xl border bg-white p-4 hover:shadow-md cursor-pointer relative', motion.className)}
       style={motion.style}
     >
       <div className="absolute top-3 right-3 z-10">
@@ -105,18 +104,18 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
           {master.averageRating != null && master.reviewCount > 0 && (
             <div className="flex items-center gap-1 mt-0.5">
               <StarRating value={master.averageRating} size="sm" readonly />
-              <span className="text-xs text-muted-foreground">({master.reviewCount})</span>
+              <span className="text-xs text-text-muted">({master.reviewCount})</span>
             </div>
           )}
 
           {card.lastBookedServiceTitle && card.lastBookedAt && (
-            <p className="text-xs text-muted-foreground mt-1 truncate">
+            <p className="text-xs text-text-muted mt-1 truncate">
               {card.lastBookedServiceTitle} · {relativeDate(card.lastBookedAt)}
             </p>
           )}
 
           {card.completedBookingsCount > 0 && (
-            <p data-testid="visit-count" className="text-xs text-muted-foreground">
+            <p data-testid="visit-count" className="text-xs text-text-muted">
               Вы были {card.completedBookingsCount} {pluralize(card.completedBookingsCount, 'раз', 'раза', 'раз')}
             </p>
           )}

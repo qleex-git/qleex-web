@@ -22,15 +22,15 @@ export function VariantSelector({ variants, selected, onSelect }: VariantSelecto
             onClick={() => onSelect(v)}
             className={cn(
               'w-full rounded-xl border p-3 text-left transition-colors',
-              selected?.id === v.id ? 'border-primary bg-primary/5' : 'hover:bg-muted'
+              selected?.id === v.id ? 'border-primary bg-primary/5' : 'hover:bg-surface-tinted'
             )}
           >
             <p className="font-medium text-sm">{v.name}</p>
             <div className="flex items-center gap-3 mt-1">
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1 text-xs text-text-muted">
                 <Clock size={11} /> {v.durationMinutes} мин
               </span>
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1 text-xs text-text-muted">
                 <BadgeRussianRuble size={11} /> {v.price} ₽
               </span>
             </div>

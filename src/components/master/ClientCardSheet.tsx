@@ -8,6 +8,7 @@ import { StarRatingInput } from '@/components/master/StarRatingInput'
 import { ClientCardOverviewTab } from '@/components/master/ClientCardOverviewTab'
 import { ClientCardNotesTab } from '@/components/master/ClientCardNotesTab'
 import { ClientCardVisitsTab } from '@/components/master/ClientCardVisitsTab'
+import { ClientCardPhotosTab } from '@/components/master/ClientCardPhotosTab'
 import { useUpsertClientNote } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
@@ -89,7 +90,7 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
           </div>
 
           {client.referralSource && (
-            <p data-testid="client-card-referral" className="text-xs text-muted-foreground">
+            <p data-testid="client-card-referral" className="text-xs text-text-muted">
               Источник: {client.referralSource}
             </p>
           )}
@@ -101,6 +102,7 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
             <TabsTrigger value="overview">Обзор</TabsTrigger>
             <TabsTrigger value="notes">Заметки</TabsTrigger>
             <TabsTrigger value="visits">Визиты</TabsTrigger>
+            <TabsTrigger value="photos">Фото</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -113,6 +115,10 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
 
           <TabsContent value="visits">
             <ClientCardVisitsTab clientId={clientId} />
+          </TabsContent>
+
+          <TabsContent value="photos">
+            <ClientCardPhotosTab clientId={clientId} />
           </TabsContent>
         </Tabs>
       </div>

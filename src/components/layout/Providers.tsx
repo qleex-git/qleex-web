@@ -7,6 +7,7 @@ import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytics'
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
+import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
@@ -24,6 +25,8 @@ export function Providers({
   gaId?: string
   nonce?: string
 }) {
+  const isClientHost = hostContext === 'client' || hostContext === 'dev'
+
   useEffect(() => { registerServiceWorker() }, [])
 
   const [queryClient] = useState(
@@ -45,14 +48,19 @@ export function Providers({
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
             <Suspense>
               <MotionProvider>
-                <ConsentProvider>
-                  <ConsentGatedAnalytics gaId={gaId} nonce={nonce}>
-                    {children}
-                  </ConsentGatedAnalytics>
-                </ConsentProvider>
+                {isClientHost ? (
+                  <ConsentProvider>
+                    <ConsentGatedAnalytics gaId={gaId} nonce={nonce}>
+                      {children}
+                    </ConsentGatedAnalytics>
+                  </ConsentProvider>
+                ) : (
+                  children
+                )}
               </MotionProvider>
             </Suspense>
-            <ConsentBanner />
+            {isClientHost && <ConsentBanner />}
+            <AuthSheetHost />
             <Toaster richColors position="top-center" />
           </ThemeProvider>
         </QueryClientProvider>

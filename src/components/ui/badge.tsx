@@ -18,6 +18,12 @@ const badgeVariants = cva(
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
+        accent: "bg-surface-tinted text-primary border-transparent",
+        premium: "bg-surface-gold text-text-gold border border-gold",
+        "status-success":
+          "bg-state-success/10 text-state-success border-transparent",
+        "status-error":
+          "bg-state-error/10 text-state-error border-transparent",
       },
     },
     defaultVariants: {

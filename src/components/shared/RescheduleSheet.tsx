@@ -128,7 +128,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
     <div className="space-y-4 py-2">
       {step === 'date' && (
         <>
-          <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <div className="rounded-lg bg-surface-tinted px-3 py-2 text-xs text-text-muted">
             Текущая запись сохранена до подтверждения нового времени
           </div>
 
@@ -158,7 +158,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">или выберите дату</span>
+                  <span className="bg-surface-base px-2 text-text-muted">или выберите дату</span>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             min={todayISO()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-xl border px-3 py-2 text-sm bg-background"
+            className="w-full rounded-xl border px-3 py-2 text-sm bg-surface-base"
           />
           <Button
             data-testid="reschedule-date-next"
@@ -188,7 +188,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
           <p className="text-sm font-medium">{date && formatDate(date + 'T00:00:00')}</p>
 
           {conflictMessage && (
-            <div data-testid="reschedule-conflict-banner" className="flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div data-testid="reschedule-conflict-banner" className="flex items-center gap-2 rounded-lg bg-state-error/10 px-3 py-2 text-sm text-state-error">
               <AlertCircle size={16} />
               {conflictMessage}
             </div>
@@ -196,13 +196,13 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
 
           {slotsLoading && (
             <div className="flex justify-center py-8">
-              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              <Loader2 className="size-6 animate-spin text-text-muted" />
             </div>
           )}
 
           {!slotsLoading && slots && slots.length === 0 && (
             <div className="text-center py-8 space-y-3">
-              <p className="text-sm text-muted-foreground">Нет свободных слотов</p>
+              <p className="text-sm text-text-muted">Нет свободных слотов</p>
               <Button
                 variant="outline"
                 className="rounded-xl"
@@ -231,7 +231,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
                   >
                     <span>{formatSlotTime(s.startsAt)}</span>
                     {isCurrent && (
-                      <span className="block text-[10px] text-muted-foreground">Текущая</span>
+                      <span className="block text-[10px] text-text-muted">Текущая</span>
                     )}
                   </Button>
                 )
@@ -245,24 +245,24 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
         <>
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Было:</span>
-              <span className="line-through text-muted-foreground">
+              <span className="text-text-muted">Было:</span>
+              <span className="line-through text-text-muted">
                 {formatDate(booking.startsAt)} {formatSlotTime(booking.startsAt)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Стало:</span>
+              <span className="text-text-muted">Стало:</span>
               <span className="font-semibold">
                 {formatDate(slot)} {formatSlotTime(slot)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Услуга:</span>
+              <span className="text-text-muted">Услуга:</span>
               <span>{booking.serviceTitle} — {booking.service.price} ₽</span>
             </div>
           </div>
 
-          <div data-testid="reschedule-payment-info" className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground space-y-1">
+          <div data-testid="reschedule-payment-info" className="rounded-lg bg-surface-tinted px-3 py-2 text-xs text-text-muted space-y-1">
             {booking.reschedule?.canRescheduleFree ? (
               <>
                 <p>Депозит за текущую запись будет возвращён</p>
@@ -278,7 +278,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             )}
           </div>
 
-          <p className="text-xs text-muted-foreground text-center">
+          <p className="text-xs text-text-muted text-center">
             Текущая запись отменится только после успешного переноса
           </p>
 

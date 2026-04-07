@@ -62,7 +62,14 @@ const baseBooking: Booking = {
   hasTip: false,
   canTip: false,
   canReschedule: false,
-  reschedule: { canRescheduleFree: false, message: '' },
+  reschedule: { canRescheduleFree: false, message: '', rescheduleCount: 0, maxReschedules: 3, remainingReschedules: 3 },
+  paymentMode: 'FULL_CARD' as const,
+  services: [],
+  unreadChatCount: 0,
+  chatAvailable: false,
+  chatWritable: false,
+  hasIntakeForm: false,
+  intakeResponseSubmitted: false,
   autopayCompleted: false,
   requiresReconfirmation: false,
   bookingNumber: 'Q-00001',
@@ -278,7 +285,7 @@ describe('BookingCard', () => {
       client: {
         name: 'Мария Петрова', completedBookings: 3, noShowCount: 0,
         recentNoShowCount: 0, lateCancellationCount: 0,
-        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined,
+        riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined, tags: [],
       },
     }
     render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
@@ -305,12 +312,12 @@ describe('BookingCard', () => {
         name: 'Мария', completedBookings: 0, noShowCount: 5,
         recentNoShowCount: 3, lateCancellationCount: 4,
         riskLevel: 'HIGH', signals: ['frequent_no_show', 'frequent_late_cancel'],
-        actionHint: 'Рекомендуем предоплату',
+        actionHint: 'Рекомендуем предоплату', tags: [],
       },
     }
     render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
     const icon = screen.getByTestId('client-warning-icon')
     expect(icon).toBeInTheDocument()
-    expect(icon.getAttribute('class')).toContain('text-destructive')
+    expect(icon.getAttribute('class')).toContain('text-state-error')
   })
 })

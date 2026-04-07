@@ -52,7 +52,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
         className="w-full justify-between rounded-xl text-sm font-normal px-3 py-2 h-auto"
         onClick={() => setOpen(!open)}
       >
-        <span className="flex items-center gap-2 text-muted-foreground">
+        <span className="flex items-center gap-2 text-text-muted">
           <Receipt size={16} />
           Чек
         </span>
@@ -62,7 +62,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
       {open && (
         <div
           data-testid="receipt-details"
-          className="mx-1 mt-1 rounded-xl border bg-card px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
+          className="mx-1 mt-1 rounded-xl border bg-white px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
         >
           {/* Line items */}
           <div className="space-y-1.5">
@@ -72,7 +72,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
                 className={cn(
                   'flex justify-between text-sm',
                   line.type === 'DISCOUNT' && 'text-green-600',
-                  line.type === 'TIP' && 'text-muted-foreground',
+                  line.type === 'TIP' && 'text-text-muted',
                 )}
               >
                 <span className="truncate mr-2">{line.label}</span>
@@ -88,7 +88,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
           </div>
 
           {/* Payment method + date */}
-          <div className="space-y-1 text-xs text-muted-foreground">
+          <div className="space-y-1 text-xs text-text-muted">
             {cardLabel && <p data-testid="receipt-card">{cardLabel}</p>}
             {receipt.paidAt && <p data-testid="receipt-date">Оплачено {formatDate(receipt.paidAt)}</p>}
           </div>

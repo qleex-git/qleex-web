@@ -9,12 +9,12 @@ import {
   DrawerDescription,
 } from '@/components/ui/drawer'
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { restoreFocus } from '@/lib/focus'
 import { track } from '@/lib/analytics'
@@ -28,6 +28,7 @@ interface ResponsiveSheetProps {
   description?: string
   context: string
   triggerRef?: RefObject<HTMLElement | null>
+  headerLeft?: ReactNode
   children: ReactNode
 }
 
@@ -38,6 +39,7 @@ export function ResponsiveSheet({
   description,
   context,
   triggerRef,
+  headerLeft,
   children,
 }: ResponsiveSheetProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -72,20 +74,21 @@ export function ResponsiveSheet({
 
   if (isDesktop) {
     return (
-      <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="rounded-t-3xl max-h-[min(85svh,720px)]"
-          showCloseButton={false}
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent
+          className="max-h-[90vh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0"
           onEscapeKeyDown={handleEscape}
         >
-          <SheetHeader className="pb-2">
-            <SheetTitle>{title}</SheetTitle>
-            {description && <SheetDescription>{description}</SheetDescription>}
-          </SheetHeader>
-          <div className="overflow-y-auto flex-1">{children}</div>
-        </SheetContent>
-      </Sheet>
+          <DialogHeader className="flex flex-row items-center gap-2 px-6 pb-2 pt-6">
+            {headerLeft}
+            <div>
+              <DialogTitle>{title}</DialogTitle>
+              {description && <DialogDescription>{description}</DialogDescription>}
+            </div>
+          </DialogHeader>
+          <div className="overflow-y-auto flex-1 px-6 pb-6">{children}</div>
+        </DialogContent>
+      </Dialog>
     )
   }
 
@@ -95,9 +98,12 @@ export function ResponsiveSheet({
         className="max-h-[min(85svh,720px)]"
         onEscapeKeyDown={handleEscape}
       >
-        <DrawerHeader className="pb-2">
-          <DrawerTitle>{title}</DrawerTitle>
-          {description && <DrawerDescription>{description}</DrawerDescription>}
+        <DrawerHeader className="flex flex-row items-center gap-2 pb-2">
+          {headerLeft}
+          <div>
+            <DrawerTitle>{title}</DrawerTitle>
+            {description && <DrawerDescription>{description}</DrawerDescription>}
+          </div>
         </DrawerHeader>
         <div className="overflow-y-auto overscroll-contain flex-1 px-4 pb-[calc(1rem+var(--sai-bottom))]">
           {children}

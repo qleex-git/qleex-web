@@ -1,0 +1,231 @@
+'use client'
+
+import { useState, useCallback, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { mastersApi } from '@/lib/api'
+import { useCalendarBookings } from '@/hooks/useCalendarBookings'
+import { useSalonCalendarBookings } from '@/hooks/useSalonCalendarBookings'
+import { CalendarDateNav } from '@/components/master/calendar/CalendarDateNav'
+import { CalendarViewToggle, type CalendarView } from '@/components/master/calendar/CalendarViewToggle'
+import { CalendarDayView } from '@/components/master/calendar/CalendarDayView'
+import { CalendarWeekView } from '@/components/master/calendar/CalendarWeekView'
+import { CalendarSalonDayView } from '@/components/master/calendar/CalendarSalonDayView'
+import { CalendarSalonWeekView } from '@/components/master/calendar/CalendarSalonWeekView'
+import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFilterBar'
+import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
+import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
+import { CalendarDays, AlertCircle, Loader2, Users } from 'lucide-react'
+import Link from 'next/link'
+import type { Booking } from '@/types/api'
+
+export default function MasterCalendarPage() {
+  const [selectedDate, setSelectedDate] = useState(new Date())
+  const [view, setView] = useState<CalendarView>('day')
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [filteredMasterIds, setFilteredMasterIds] = useState<Set<string> | null>(null)
+
+  // Quick-add state
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [quickAddTime, setQuickAddTime] = useState<Date | null>(null)
+  const [quickAddMasterId, setQuickAddMasterId] = useState<string | null>(null)
+
+  // Master profile → schedule + timezone + profileType
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
+
+  const isSalonOwner = profile?.profileType === 'SALON_OWNER'
+
+  // Individual calendar bookings (only for INDIVIDUAL)
+  const { data: bookings = [], isLoading: bookingsLoading, error } = useCalendarBookings(
+    selectedDate,
+    !isSalonOwner && !profileLoading,
+  )
+
+  // Salon calendar (only for SALON_OWNER)
+  const { data: salonCalendar, isLoading: salonLoading, error: salonError } = useSalonCalendarBookings(
+    selectedDate,
+    isSalonOwner && !profileLoading,
+  )
+
+  const schedule = profile?.schedule ?? []
+  const isLoading = profileLoading || (isSalonOwner ? salonLoading : bookingsLoading)
+  const calendarError = isSalonOwner ? salonError : error
+
+  const handleSelectBooking = useCallback((booking: Booking) => {
+    setSelectedBooking(booking)
+    setSheetOpen(true)
+  }, [])
+
+  const handleSlotClick = useCallback((time: Date, salonMasterId: string | null) => {
+    setQuickAddTime(time)
+    setQuickAddMasterId(salonMasterId)
+    setQuickAddOpen(true)
+  }, [])
+
+  // Keyboard navigation
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        setSelectedDate(d => {
+          const next = new Date(d)
+          next.setDate(next.getDate() - (e.shiftKey ? 7 : 1))
+          return next
+        })
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        setSelectedDate(d => {
+          const next = new Date(d)
+          next.setDate(next.getDate() + (e.shiftKey ? 7 : 1))
+          return next
+        })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  if (isLoading) return <CalendarSkeleton />
+
+  if (calendarError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <AlertCircle size={32} className="text-state-error mb-3" />
+        <p className="text-[14px] text-foreground font-semibold">Не удалось загрузить записи</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Попробуйте обновить страницу</p>
+      </div>
+    )
+  }
+
+  // Salon owner with no masters
+  if (isSalonOwner && salonCalendar && salonCalendar.columns.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Users size={32} className="text-muted-foreground mb-3" />
+        <p className="text-[14px] text-foreground font-semibold">Добавьте мастеров в салон</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Календарь салона станет доступен после добавления мастеров</p>
+        <Link
+          href="/master/salon"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+        >
+          Управление салоном
+        </Link>
+      </div>
+    )
+  }
+
+  // Individual with no schedule
+  if (!isSalonOwner && !schedule.length) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <CalendarDays size={32} className="text-muted-foreground mb-3" />
+        <p className="text-[14px] text-foreground font-semibold">Расписание не настроено</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Укажите рабочие дни и часы</p>
+        <Link
+          href="/master/schedule"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+        >
+          Настроить расписание
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex h-[calc(100dvh-var(--header-h,56px)-var(--nav-h,64px))] flex-col">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2">
+        <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
+        <CalendarViewToggle view={view} onViewChange={setView} />
+      </div>
+
+      {/* Filter bar — salon only */}
+      {isSalonOwner && salonCalendar && (
+        <SalonMasterFilterBar
+          masters={salonCalendar.columns
+            .filter(c => !c.isUnassigned)
+            .map(c => ({
+              id: c.salonMasterId!,
+              displayName: c.displayName,
+              avatarUrl: c.avatarUrl,
+              bookingCount: c.bookingCount,
+            }))}
+          hasUnassigned={salonCalendar.unassignedCount > 0}
+          unassignedCount={salonCalendar.unassignedCount}
+          selectedIds={filteredMasterIds}
+          onSelectionChange={setFilteredMasterIds}
+        />
+      )}
+
+      {/* Calendar body */}
+      {view === 'day' ? (
+        isSalonOwner && salonCalendar ? (
+          <CalendarSalonDayView
+            date={selectedDate}
+            columns={salonCalendar.columns}
+            filteredMasterIds={filteredMasterIds}
+            onSelectBooking={handleSelectBooking}
+            onSlotClick={handleSlotClick}
+          />
+        ) : (
+          <CalendarDayView
+            date={selectedDate}
+            bookings={bookings}
+            schedule={schedule}
+            onSelectBooking={handleSelectBooking}
+          />
+        )
+      ) : (
+        isSalonOwner && salonCalendar ? (
+          <CalendarSalonWeekView
+            date={selectedDate}
+            columns={salonCalendar.columns}
+            filteredMasterIds={filteredMasterIds}
+            onSelectBooking={handleSelectBooking}
+          />
+        ) : (
+          <CalendarWeekView
+            date={selectedDate}
+            bookings={bookings}
+            schedule={schedule}
+            onSelectBooking={handleSelectBooking}
+          />
+        )
+      )}
+
+      {/* Booking detail sheet */}
+      <BookingDetailSheet
+        booking={selectedBooking}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        role="MASTER"
+        isSalonOwner={isSalonOwner}
+      />
+
+      {/* Quick-add booking sheet — salon only */}
+      {isSalonOwner && profile?.id && (
+        <QuickAddBookingSheet
+          open={quickAddOpen}
+          onOpenChange={setQuickAddOpen}
+          startsAt={quickAddTime}
+          salonMasterId={quickAddMasterId}
+          masterId={profile.id}
+        />
+      )}
+    </div>
+  )
+}
+
+function CalendarSkeleton() {
+  return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <Loader2 size={24} className="animate-spin text-muted-foreground" />
+      <p className="mt-2 text-[13px] text-muted-foreground">Загружаем календарь...</p>
+    </div>
+  )
+}

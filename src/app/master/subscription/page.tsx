@@ -55,10 +55,10 @@ export default function SubscriptionPage() {
   if (isLoading) {
     return (
       <div className="space-y-4 max-w-2xl">
-        <Skeleton className="h-8 w-40" />
+        <div className="h-8 w-40 rounded-lg bg-muted animate-pulse" />
         <div className="grid grid-cols-2 gap-4">
-          <Skeleton className="h-72 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
+          <div className="h-72 rounded-2xl bg-muted animate-pulse" />
+          <div className="h-72 rounded-2xl bg-muted animate-pulse" />
         </div>
       </div>
     )

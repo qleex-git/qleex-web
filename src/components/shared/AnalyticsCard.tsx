@@ -18,11 +18,11 @@ interface AnalyticsCardProps {
  */
 export function AnalyticsCard({ title, subtitle, children, className }: AnalyticsCardProps) {
   return (
-    <div className={cn('rounded-2xl border bg-card p-5', className)}>
+    <div className={cn('rounded-2xl border bg-white p-5', className)}>
       {title && (
         <div className="mb-3">
-          <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
-          {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
+          <h3 className="text-sm font-semibold text-text-muted">{title}</h3>
+          {subtitle && <p className="text-xs text-text-muted mt-0.5">{subtitle}</p>}
         </div>
       )}
       {children}

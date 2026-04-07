@@ -80,10 +80,10 @@ describe('AuthPage', () => {
     })
   })
 
-  it('renders "Войти в кабинет" button on master ctx', async () => {
+  it('renders "Получить код" button on master ctx', async () => {
     renderWithCtx('master')
     await waitFor(() => {
-      expect(screen.getByText('Войти в кабинет')).toBeInTheDocument()
+      expect(screen.getByText('Получить код')).toBeInTheDocument()
     })
   })
 
@@ -248,7 +248,7 @@ describe('AuthPage', () => {
     })
 
     // Should open deep link
-    expect(windowOpenSpy).toHaveBeenCalledWith('https://t.me/QleexBot?start=login_sess-123', '_blank')
+    expect(windowOpenSpy).toHaveBeenCalledWith('https://t.me/QleexBot?start=login_sess-123', '_blank', 'noopener,noreferrer')
 
     // Should show telegram OTP form
     await waitFor(() => {
@@ -261,108 +261,58 @@ describe('AuthPage', () => {
 })
 
 describe('AuthPage — master registration context', () => {
-  it('renders PRO badge with bg-orange-500 on master ctx', async () => {
+  it('renders Master badge on master ctx', async () => {
     renderWithCtx('master')
     await waitFor(() => {
-      const badge = screen.getByText('PRO')
-      expect(badge).toBeInTheDocument()
-      expect(badge.className).toContain('bg-orange-500')
+      expect(screen.getByText('Master')).toBeInTheDocument()
     })
   })
 
-  it('renders ID badge on client ctx (not PRO)', async () => {
+  it('renders ID badge on client ctx (not Master)', async () => {
     renderWithCtx('client')
     await waitFor(() => {
       expect(screen.getByText('ID')).toBeInTheDocument()
-      expect(screen.queryByText('PRO')).not.toBeInTheDocument()
+      expect(screen.queryByText('Master')).not.toBeInTheDocument()
     })
   })
 
-  it('renders master benefits list on master ctx', async () => {
+  it('renders master subtitle on master ctx', async () => {
     renderWithCtx('master')
     await waitFor(() => {
-      expect(screen.getByText('Записи и расписание')).toBeInTheDocument()
-      expect(screen.getByText('Напоминания клиентам')).toBeInTheDocument()
-      expect(screen.getByText('Профиль и портфолио')).toBeInTheDocument()
+      expect(screen.getByText('Портал для мастеров красоты')).toBeInTheDocument()
     })
   })
 
-  it('does not render master benefits on client ctx', async () => {
+  it('does not render master subtitle on client ctx', async () => {
     renderWithCtx('client')
     await waitFor(() => {
       expect(screen.getByText('ID')).toBeInTheDocument()
     })
-    expect(screen.queryByText('Записи и расписание')).not.toBeInTheDocument()
+    expect(screen.queryByText('Портал для мастеров красоты')).not.toBeInTheDocument()
   })
 
-  it('verifyEmailOtp is called with MASTER context on master ctx', async () => {
-    mockRequestEmailOtp.mockResolvedValue({ data: { success: true } } as never)
-    mockVerifyEmailOtp.mockResolvedValue({
-      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: false } },
-    } as never)
-    mockWhoami.mockResolvedValue({
-      data: { success: true, data: { id: '1', role: 'MASTER', status: 'ACTIVE', createdAt: '2024-01-01' } },
-    } as never)
+  it('master ctx renders phone/email tabs and "Получить код" button', async () => {
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Телефон')).toBeInTheDocument()
+      expect(screen.getByText('Email')).toBeInTheDocument()
+      expect(screen.getByText('Получить код')).toBeInTheDocument()
+    })
+  })
 
+  it('master ctx shows "Вы клиент?" link', async () => {
+    renderWithCtx('master')
+    await waitFor(() => {
+      expect(screen.getByText('Вы клиент?')).toBeInTheDocument()
+    })
+  })
+
+  it('master ctx email placeholder is your@email.com', async () => {
     const user = userEvent.setup()
     renderWithCtx('master')
-
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
     await user.click(screen.getByText('Email'))
-    await user.type(screen.getByPlaceholderText('you@example.com'), 'master@example.com')
-    await user.click(screen.getByText('Войти в кабинет'))
-    await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
-    await user.type(screen.getByPlaceholderText('000000'), '123456')
-
-    await waitFor(() => {
-      expect(mockVerifyEmailOtp).toHaveBeenCalledWith('master@example.com', '123456', 'MASTER')
-    })
-  })
-
-  it('telegramIntent is called with MASTER context on master ctx', async () => {
-    mockTelegramIntent.mockResolvedValue({
-      data: { success: true, data: { sessionToken: 'sess-m', deepLink: 'https://t.me/QleexProBot?start=login_sess-m', expiresInSeconds: 300 } },
-    } as never)
-    vi.spyOn(window, 'open').mockImplementation(() => null)
-
-    const user = userEvent.setup()
-    renderWithCtx('master')
-
-    await waitFor(() => {
-      expect(screen.getByTitle('Telegram')).toBeInTheDocument()
-    })
-    await user.click(screen.getByTitle('Telegram'))
-
-    await waitFor(() => {
-      expect(mockTelegramIntent).toHaveBeenCalledWith('MASTER')
-    })
-  })
-
-  it('telegramVerify is called WITHOUT context (session.botContext)', async () => {
-    mockTelegramIntent.mockResolvedValue({
-      data: { success: true, data: { sessionToken: 'sess-m', deepLink: 'https://t.me/QleexProBot?start=login_sess-m', expiresInSeconds: 300 } },
-    } as never)
-    mockTelegramVerify.mockResolvedValue({
-      data: { success: true, data: { accessToken: 'at', refreshToken: 'rt', newUser: false } },
-    } as never)
-    mockWhoami.mockResolvedValue({
-      data: { success: true, data: { id: '1', role: 'MASTER', status: 'ACTIVE', createdAt: '2024-01-01' } },
-    } as never)
-    vi.spyOn(window, 'open').mockImplementation(() => null)
-
-    const user = userEvent.setup()
-    renderWithCtx('master')
-
-    await waitFor(() => expect(screen.getByTitle('Telegram')).toBeInTheDocument())
-    await user.click(screen.getByTitle('Telegram'))
-    await waitFor(() => expect(screen.getByText(/Мы отправили 6-значный код в Telegram/)).toBeInTheDocument())
-    await user.type(screen.getByPlaceholderText('000000'), '654321')
-
-    await waitFor(() => {
-      expect(mockTelegramVerify).toHaveBeenCalledWith('sess-m', '654321')
-    })
-    // Explicitly check no third argument (no context)
-    expect(mockTelegramVerify.mock.calls[0]).toHaveLength(2)
+    expect(screen.getByPlaceholderText('your@email.com')).toBeInTheDocument()
   })
 })
 
@@ -374,10 +324,10 @@ describe('AuthPage — host-aware UI', () => {
     })
   })
 
-  it('renders subtitle "Вход для мастеров" on master ctx', async () => {
+  it('renders subtitle "Портал для мастеров красоты" on master ctx', async () => {
     renderWithCtx('master')
     await waitFor(() => {
-      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+      expect(screen.getByText('Портал для мастеров красоты')).toBeInTheDocument()
     })
   })
 
@@ -400,14 +350,13 @@ describe('AuthPage — host-aware UI', () => {
     renderWithCtx('master')
     await waitFor(() => {
       expect(screen.getByText('Вы клиент?')).toBeInTheDocument()
-      expect(screen.getByText('Запись к мастеру')).toBeInTheDocument()
     })
   })
 
   it('does not show "Вы мастер?" on master ctx', async () => {
     renderWithCtx('master')
     await waitFor(() => {
-      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+      expect(screen.getByText('Портал для мастеров красоты')).toBeInTheDocument()
     })
     expect(screen.queryByText('Вы мастер?')).not.toBeInTheDocument()
   })
@@ -458,14 +407,11 @@ describe('AuthPage — returnTo sanitization', () => {
     expect(mockReplace).toHaveBeenCalledWith('/profile')
   })
 
-  it('master ctx: disallowed returnTo=/masters falls back to /dashboard', async () => {
+  it('master ctx: renders MasterAuthPage (returnTo sanitized internally)', async () => {
     mockSearchParams = new URLSearchParams('returnTo=/masters')
     renderWithCtx('master')
     await waitFor(() => {
-      expect(screen.getByText('Вход для мастеров')).toBeInTheDocument()
+      expect(screen.getByText('Портал для мастеров красоты')).toBeInTheDocument()
     })
-    const backBtn = screen.getByLabelText('Назад')
-    await userEvent.click(backBtn)
-    expect(mockReplace).toHaveBeenCalledWith('/dashboard')
   })
 })

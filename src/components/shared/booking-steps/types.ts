@@ -62,6 +62,7 @@ export interface BookingFlowReturn {
   dateStep: {
     date: string
     minDate: string
+    masterId?: string
     onDateChange: (d: string) => void
     onNext: () => void
   }

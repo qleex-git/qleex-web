@@ -32,23 +32,23 @@ export function BookingStepServices({
           data-testid={`booking-service-${s.id}`}
           onClick={() => onSelectService(s)}
           className={cn(
-            'w-full text-left rounded-2xl border p-4 transition-all',
+            'w-full text-left rounded-2xl border p-4 transition-colors cursor-pointer',
             selectedServiceId === s.id
-              ? 'border-primary bg-primary/5'
-              : 'hover:border-primary/40 hover:bg-muted/50',
+              ? 'border-primary bg-surface-tinted'
+              : 'border-border-rest bg-white hover:bg-surface-tinted',
           )}
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-medium">{s.title}</p>
+            <div className="min-w-0">
+              <p className="font-display font-semibold text-foreground">{s.title}</p>
             </div>
             <div className="text-right shrink-0">
               {s.variants && s.variants.length > 0 ? (
-                <p className="text-sm font-semibold text-primary">от {Math.min(...s.variants.map(v => v.price))} &#8381;</p>
+                <p className="font-display font-bold text-primary">от {Math.min(...s.variants.map(v => v.price))} &#8381;</p>
               ) : s.price > 0 ? (
-                <p className="text-sm font-semibold text-primary">{s.price} &#8381;</p>
+                <p className="font-display font-bold text-primary">{s.price} &#8381;</p>
               ) : null}
-              <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end mt-0.5">
+              <p className="text-xs text-text-muted flex items-center gap-1 justify-end mt-0.5">
                 <Clock size={11} />
                 {s.durationMinutes} мин
               </p>

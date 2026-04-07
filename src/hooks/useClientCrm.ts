@@ -10,6 +10,7 @@ export const crmKeys = {
     ['crm', 'clients', params] as const,
   birthdays: (days: number) => ['crm', 'birthdays', days] as const,
   clientNote: (clientId: string) => ['crm', 'clientNote', clientId] as const,
+  clientVisits: (clientId: string) => ['crm', 'clientVisits', clientId] as const,
   tags: () => ['crm', 'tags'] as const,
 }
 
@@ -171,5 +172,18 @@ export function useUpdateBookingNote() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
     },
+  })
+}
+
+// ─── Client Visits ──────────────────────────────────────────────────────────
+
+export function useClientVisits(clientId: string | undefined) {
+  return useQuery({
+    queryKey: crmKeys.clientVisits(clientId!),
+    queryFn: async () => {
+      const { data } = await crmApi.getClientVisits(clientId!)
+      return data.data!
+    },
+    enabled: !!clientId,
   })
 }

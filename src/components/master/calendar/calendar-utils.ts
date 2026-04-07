@@ -1,0 +1,357 @@
+import { startOfWeek, addDays, format, parseISO, differenceInMinutes } from 'date-fns'
+import { ru } from 'date-fns/locale'
+
+// ── Constants ────────────────────────────────────────────────────────
+
+export const HOUR_HEIGHT_PX = 60
+export const MIN_BLOCK_HEIGHT_PX = 24
+export const MAX_OVERLAP_COLUMNS = 4
+export const DEFAULT_START_HOUR = 8
+export const DEFAULT_END_HOUR = 22
+
+// ── Types ────────────────────────────────────────────────────────────
+
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CLIENT_ARRIVED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
+
+export interface CalendarBlock {
+  id: string
+  startsAt: Date
+  endsAt: Date
+  serviceTitle: string
+  status: BookingStatus
+  clientName?: string
+  column: number
+  totalColumns: number
+  hidden: boolean
+  // Badge fields (C-1)
+  riskLevel?: string
+  unreadChatCount?: number
+  paymentStatus?: string
+  recurringBookingId?: string
+  hasIntakeForm?: boolean
+  intakeResponseSubmitted?: boolean
+  clientAlert?: string
+}
+
+// ── Badge priority ────────────────────────────────────────��─────────
+
+export interface Badge {
+  key: string
+  tier: 1 | 2 | 3
+}
+
+const INACTIVE_STATUSES: BookingStatus[] = ['CANCELLED', 'COMPLETED', 'NO_SHOW']
+
+export function resolveBadges(block: CalendarBlock): Badge[] {
+  if (INACTIVE_STATUSES.includes(block.status)) return []
+
+  const badges: Badge[] = []
+
+  // Tier 1 — Critical
+  if (block.riskLevel === 'HIGH') badges.push({ key: 'risk-high', tier: 1 })
+  if (block.paymentStatus === 'FAILED') badges.push({ key: 'payment-failed', tier: 1 })
+  if ((block.unreadChatCount ?? 0) > 0) badges.push({ key: 'chat', tier: 1 })
+  if (block.hasIntakeForm && !block.intakeResponseSubmitted) badges.push({ key: 'intake', tier: 1 })
+
+  // Tier 2 — Important
+  if (block.riskLevel === 'MEDIUM') badges.push({ key: 'risk-medium', tier: 2 })
+  if (block.paymentStatus === 'PENDING' || block.paymentStatus === 'AUTHORIZED') badges.push({ key: 'payment-pending', tier: 2 })
+  if (block.recurringBookingId) badges.push({ key: 'recurring', tier: 2 })
+
+  // Tier 3 — Informational
+  if (block.paymentStatus === 'CAPTURED') badges.push({ key: 'payment-ok', tier: 3 })
+  if (block.clientAlert) badges.push({ key: 'alert', tier: 3 })
+
+  return badges
+}
+
+export function maxBadgesForHeight(heightPx: number): number {
+  if (heightPx < 36) return 0
+  if (heightPx < 48) return 1
+  if (heightPx < 64) return 2
+  return 4
+}
+
+export interface GridConfig {
+  startHour: number
+  endHour: number
+  totalRows: number
+  heightPx: number
+}
+
+export interface WorkingInterval {
+  startMinute: number
+  endMinute: number
+}
+
+// ── Position math ────────────────────────────────────────────────────
+
+export function bookingTopPx(startsAt: Date, gridStartHour: number): number {
+  const minutesSinceGridStart = (startsAt.getHours() * 60 + startsAt.getMinutes()) - (gridStartHour * 60)
+  return Math.max(0, minutesSinceGridStart * (HOUR_HEIGHT_PX / 60))
+}
+
+export function bookingHeightPx(startsAt: Date, endsAt: Date): number {
+  const durationMinutes = differenceInMinutes(endsAt, startsAt)
+  return Math.max(durationMinutes * (HOUR_HEIGHT_PX / 60), MIN_BLOCK_HEIGHT_PX)
+}
+
+// ── Overlap resolution ───────────────────────────────────────────────
+
+function buildClusters(blocks: CalendarBlock[]): CalendarBlock[][] {
+  if (blocks.length === 0) return []
+  const sorted = [...blocks].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+  const clusters: CalendarBlock[][] = []
+  let current: CalendarBlock[] = [sorted[0]]
+  let clusterEnd = sorted[0].endsAt
+
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].startsAt < clusterEnd) {
+      current.push(sorted[i])
+      if (sorted[i].endsAt > clusterEnd) clusterEnd = sorted[i].endsAt
+    } else {
+      clusters.push(current)
+      current = [sorted[i]]
+      clusterEnd = sorted[i].endsAt
+    }
+  }
+  clusters.push(current)
+  return clusters
+}
+
+function assignColumns(cluster: CalendarBlock[]): void {
+  const columnEnds: Date[] = []
+
+  for (const block of cluster) {
+    let placed = false
+    for (let col = 0; col < columnEnds.length; col++) {
+      if (columnEnds[col] <= block.startsAt) {
+        block.column = col
+        columnEnds[col] = block.endsAt
+        placed = true
+        break
+      }
+    }
+    if (!placed) {
+      block.column = columnEnds.length
+      columnEnds.push(block.endsAt)
+    }
+  }
+
+  const totalColumns = Math.min(columnEnds.length, MAX_OVERLAP_COLUMNS)
+  for (const block of cluster) {
+    block.totalColumns = totalColumns
+    block.hidden = block.column >= MAX_OVERLAP_COLUMNS
+  }
+}
+
+export function resolveOverlaps(blocks: CalendarBlock[]): CalendarBlock[] {
+  const clusters = buildClusters(blocks)
+  for (const cluster of clusters) {
+    assignColumns(cluster)
+  }
+  return blocks
+}
+
+export function countHiddenInCluster(blocks: CalendarBlock[]): number {
+  return blocks.filter(b => b.hidden).length
+}
+
+// ── Grid config ──────────────────────────────────────────────────────
+
+export function computeGridConfig(
+  schedule: { startTime: string; endTime: string } | null,
+  bookings: { startsAt: Date; endsAt: Date }[],
+): GridConfig {
+  let startHour = DEFAULT_START_HOUR
+  let endHour = DEFAULT_END_HOUR
+
+  if (schedule) {
+    const [sh] = schedule.startTime.split(':').map(Number)
+    const [eh, em] = schedule.endTime.split(':').map(Number)
+    startHour = Math.min(startHour, sh)
+    endHour = Math.max(endHour, eh + (em > 0 ? 1 : 0))
+  }
+
+  for (const b of bookings) {
+    const bStart = b.startsAt.getHours()
+    const bEnd = b.endsAt.getHours() + (b.endsAt.getMinutes() > 0 ? 1 : 0)
+    startHour = Math.min(startHour, Math.max(0, bStart - 1))
+    endHour = Math.max(endHour, Math.min(24, bEnd + 1))
+  }
+
+  startHour = Math.max(0, startHour)
+  endHour = Math.min(24, endHour)
+  if (endHour <= startHour) endHour = startHour + 1
+
+  const totalRows = endHour - startHour
+  return { startHour, endHour, totalRows, heightPx: totalRows * HOUR_HEIGHT_PX }
+}
+
+// ── Day/Week ranges ──────────────────────────────────────────────────
+
+export function getDayRange(date: Date): { start: Date; end: Date } {
+  const start = new Date(date)
+  start.setHours(0, 0, 0, 0)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 1)
+  return { start, end }
+}
+
+export function getWeekDays(date: Date): Date[] {
+  const monday = startOfWeek(date, { weekStartsOn: 1, locale: ru })
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+}
+
+// ── Working intervals ────────────────────────────────────────────────
+
+export function getWorkingIntervals(
+  schedule: { dayOfWeek: string; startTime: string; endTime: string }[],
+  date: Date,
+): WorkingInterval[] {
+  const dayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
+  const dayName = dayNames[date.getDay()]
+  return schedule.filter(s => s.dayOfWeek === dayName).map(s => {
+    const [sh, sm] = s.startTime.split(':').map(Number)
+    const [eh, em] = s.endTime.split(':').map(Number)
+    return { startMinute: sh * 60 + sm, endMinute: eh * 60 + em }
+  })
+}
+
+// ── Clip blocks to day ───────────────────────────────────────────────
+
+export function clipBlockToDay(block: CalendarBlock, dayStart: Date, dayEnd: Date): CalendarBlock | null {
+  if (block.endsAt <= dayStart || block.startsAt >= dayEnd) return null
+  return {
+    ...block,
+    startsAt: block.startsAt < dayStart ? dayStart : block.startsAt,
+    endsAt: block.endsAt > dayEnd ? dayEnd : block.endsAt,
+  }
+}
+
+// ── Block position helpers ───────────────────────────────────────────
+
+export function blockLeftPercent(column: number, totalColumns: number): number {
+  return (column / totalColumns) * 100
+}
+
+export function blockWidthPercent(totalColumns: number): number {
+  return (1 / totalColumns) * 100 - 1
+}
+
+// ── Format helpers ───────────────────────────────────────────────────
+
+export function formatDayLabel(date: Date): string {
+  return format(date, 'EEEEEE, d MMMM', { locale: ru })
+}
+
+export function formatWeekLabel(date: Date): string {
+  const days = getWeekDays(date)
+  const start = format(days[0], 'd MMM', { locale: ru })
+  const end = format(days[6], 'd MMM yyyy', { locale: ru })
+  return `${start} \u2013 ${end}`
+}
+
+export function formatColumnHeader(date: Date): { day: string; num: string } {
+  return { day: format(date, 'EEEEEE', { locale: ru }), num: format(date, 'd') }
+}
+
+export function formatBlockTime(date: Date): string {
+  return format(date, 'HH:mm')
+}
+
+// ── Booking → CalendarBlock mapper ───────────────────────────────────
+
+export function toCalendarBlock(booking: {
+  id: string
+  startsAt: string
+  endsAt: string
+  serviceTitle: string
+  status: string
+  client?: { name?: string; riskLevel?: string; alert?: string } | null
+  unreadChatCount?: number
+  paymentStatus?: string | null
+  recurringBookingId?: string | null
+  hasIntakeForm?: boolean
+  intakeResponseSubmitted?: boolean
+}): CalendarBlock {
+  return {
+    id: booking.id,
+    startsAt: parseISO(booking.startsAt),
+    endsAt: parseISO(booking.endsAt),
+    serviceTitle: booking.serviceTitle,
+    status: booking.status as BookingStatus,
+    clientName: booking.client?.name ?? undefined,
+    column: 0,
+    totalColumns: 1,
+    hidden: false,
+    // Badge fields
+    riskLevel: booking.client?.riskLevel ?? undefined,
+    unreadChatCount: booking.unreadChatCount ?? undefined,
+    paymentStatus: booking.paymentStatus ?? undefined,
+    recurringBookingId: booking.recurringBookingId ?? undefined,
+    hasIntakeForm: booking.hasIntakeForm,
+    intakeResponseSubmitted: booking.intakeResponseSubmitted,
+    clientAlert: booking.client?.alert ?? undefined,
+  }
+}
+
+// ── Workload ────────────────────────────────────────────────────────
+
+const WORKLOAD_ACTIVE_STATUSES: BookingStatus[] = ['PENDING', 'CONFIRMED', 'CLIENT_ARRIVED']
+
+/**
+ * Compute workload percentage: booked minutes / working minutes.
+ * Only counts active statuses (PENDING, CONFIRMED, CLIENT_ARRIVED).
+ * Returns null when no working time exists.
+ */
+export function computeWorkloadPercent(
+  bookings: { startsAt: Date; endsAt: Date; status: BookingStatus }[],
+  workingIntervals: WorkingInterval[],
+): number | null {
+  const workingMinutes = workingIntervals.reduce((sum, w) => sum + (w.endMinute - w.startMinute), 0)
+  if (workingMinutes <= 0) return null
+
+  let bookedMinutes = 0
+  for (const b of bookings) {
+    if (!WORKLOAD_ACTIVE_STATUSES.includes(b.status)) continue
+    const bStartMin = b.startsAt.getHours() * 60 + b.startsAt.getMinutes()
+    const bEndMin = b.endsAt.getHours() * 60 + b.endsAt.getMinutes()
+    // Only count overlap with working intervals
+    for (const w of workingIntervals) {
+      const overlapStart = Math.max(bStartMin, w.startMinute)
+      const overlapEnd = Math.min(bEndMin, w.endMinute)
+      if (overlapEnd > overlapStart) bookedMinutes += overlapEnd - overlapStart
+    }
+  }
+
+  return Math.min(100, Math.round((bookedMinutes / workingMinutes) * 100))
+}
+
+// ── Drag snap ───────────────────────────────────────────────────────
+
+export const SLOT_SNAP_MINUTES = 15
+
+/** Snap a minute value to the nearest SLOT_SNAP_MINUTES interval. */
+export function snapToGrid(minutes: number): number {
+  return Math.round(minutes / SLOT_SNAP_MINUTES) * SLOT_SNAP_MINUTES
+}
+
+/** Given a vertical pixel delta, return the time delta in minutes. */
+export function pxToMinutes(deltaPx: number): number {
+  return (deltaPx / HOUR_HEIGHT_PX) * 60
+}
+
+/** Statuses that should not be draggable. */
+export const NON_DRAGGABLE_STATUSES: BookingStatus[] = ['CANCELLED', 'COMPLETED', 'NO_SHOW']
+
+// ── Status → color mapping ───────────────────────────────────────────
+
+export const STATUS_STYLES: Record<BookingStatus, { border: string; bg: string; extra?: string }> = {
+  PENDING:         { border: 'border-l-amber-500', bg: 'bg-amber-50' },
+  CONFIRMED:       { border: 'border-l-emerald-500', bg: 'bg-emerald-50' },
+  CLIENT_ARRIVED:  { border: 'border-l-primary', bg: 'bg-primary/10' },
+  COMPLETED:       { border: 'border-l-text-muted', bg: 'bg-surface-tinted/50', extra: 'opacity-60' },
+  CANCELLED:       { border: 'border-l-red-400', bg: 'bg-red-50/40', extra: 'line-through opacity-40' },
+  NO_SHOW:         { border: 'border-l-text-muted', bg: 'bg-surface-base', extra: 'opacity-40' },
+}

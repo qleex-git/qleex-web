@@ -7,10 +7,23 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import { ChevronDown, Globe, X, Search } from 'lucide-react'
 import { getAllCountries, buildPhoneMask, detectCountryFromDigits } from '@/lib/phone-countries'
 import type { PhoneCountry } from '@/lib/phone-countries'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
+import * as Flags from 'country-flag-icons/react/3x2'
+
+function CountryFlag({ iso, className }: { iso: string; className?: string }) {
+  const FlagComponent = (Flags as Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>>)[iso]
+  if (!FlagComponent) return <span className={className}>{iso}</span>
+  return <FlagComponent className={cn('inline-block rounded-sm', className)} />
+}
 
 interface PhoneInputProps {
   onChange: (fullPhone: string | null) => void
@@ -18,14 +31,17 @@ interface PhoneInputProps {
   onSubmit: () => void
   disabled?: boolean
   autoFocus?: boolean
+  variant?: 'light' | 'dark'
 }
 
-export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }: PhoneInputProps) {
+export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, variant = 'light' }: PhoneInputProps) {
+  const dark = variant === 'dark'
   const [country, setCountry] = useState<PhoneCountry | null>(null)
   const [digits, setDigits] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerQuery, setPickerQuery] = useState('')
   const pickerSearchRef = useRef<HTMLInputElement>(null)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const countries = useMemo(() => getAllCountries(), [])
   const filteredCountries = useMemo(() => {
@@ -44,7 +60,6 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
   const { filled, ghost } = useMemo(() => buildPhoneMask(digits, mask), [digits, mask])
   const phoneReady = !!country && digits.length >= maxDigits
 
-  // Emit onChange/onReady when state changes
   useEffect(() => {
     if (country && digits.length > 0) {
       onChange(`${country.dialCode}${digits}`)
@@ -57,7 +72,6 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
     onReady(phoneReady)
   }, [phoneReady, onReady])
 
-  // Focus search when picker opens
   useEffect(() => {
     if (pickerOpen) requestAnimationFrame(() => pickerSearchRef.current?.focus())
   }, [pickerOpen])
@@ -141,54 +155,135 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
     setCountry(null)
   }
 
+  function selectCountry(c: PhoneCountry) {
+    setCountry(c)
+    setDigits((prev) => prev.slice(0, c.digits))
+    setPickerOpen(false)
+    setPickerQuery('')
+  }
+
+  /* ── Country list content (shared between Sheet and Popover) ── */
+  const countryListContent = (
+    <>
+      <div className="px-4 pb-2">
+        <div className="relative">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <input
+            ref={pickerSearchRef}
+            value={pickerQuery}
+            onChange={(e) => setPickerQuery(e.target.value)}
+            placeholder="Поиск страны..."
+            aria-label="Поиск страны"
+            className="h-11 w-full rounded-xl border border-border-interactive bg-surface-base pl-9 pr-3 text-sm outline-none focus:border-border-focus"
+          />
+        </div>
+      </div>
+      <div
+        className="max-h-[280px] overflow-y-auto overscroll-contain px-2 pb-2"
+        onWheel={(e) => e.stopPropagation()}
+      >
+        {filteredCountries.length === 0 ? (
+          <p className="py-6 text-center text-xs text-text-muted">Не найдено</p>
+        ) : (
+          filteredCountries.map((c) => (
+            <button
+              key={c.iso}
+              onClick={() => selectCountry(c)}
+              className={cn(
+                'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-tinted',
+                country?.iso === c.iso && 'bg-surface-tinted text-primary'
+              )}
+            >
+              <CountryFlag iso={c.iso} className="h-4 w-6 shrink-0" />
+              <span className="flex-1 truncate text-foreground">{c.name}</span>
+              <span className="shrink-0 text-xs text-text-muted">{c.dialCode}</span>
+            </button>
+          ))
+        )}
+      </div>
+    </>
+  )
+
   return (
     <div className="relative">
       <div
         className={cn(
-          'flex items-center h-14 rounded-2xl bg-muted/40 border-2 border-transparent transition-all cursor-text',
-          'focus-within:border-primary focus-within:bg-background hover:border-border'
+          'flex h-14 cursor-text items-center rounded-2xl border transition-all',
+          dark
+            ? 'border-white/10 bg-[#0f0f14] focus-within:border-white/20 focus-within:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.15)]'
+            : 'border-border-interactive bg-surface-base focus-within:border-border-focus focus-within:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]',
         )}
       >
         {/* Country button */}
-        <button
-          type="button"
-          data-testid="auth-country-picker-btn"
-          onClick={() => setPickerOpen(true)}
-          disabled={disabled}
-          className="flex items-center gap-1.5 pl-4 pr-3 h-full border-r border-border/60 shrink-0 hover:opacity-70 transition-opacity"
-        >
-          {country ? (
-            <span className="text-xl leading-none">{country.flag}</span>
-          ) : (
-            <Globe size={20} className="text-muted-foreground" />
-          )}
-          <ChevronDown
-            size={14}
-            className={cn(
-              'text-muted-foreground transition-transform',
-              pickerOpen && 'rotate-180'
+        {isDesktop ? (
+          <Popover open={pickerOpen} onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                data-testid="auth-country-picker-btn"
+                disabled={disabled}
+                className="flex h-full shrink-0 items-center gap-1.5 border-r border-border-rest pl-4 pr-3 transition-opacity hover:opacity-70"
+              >
+                {country ? (
+                  <CountryFlag iso={country.iso} className="h-4 w-6" />
+                ) : (
+                  <Globe size={20} className="text-text-muted" />
+                )}
+                <ChevronDown
+                  size={14}
+                  className={cn('text-text-muted transition-transform', pickerOpen && 'rotate-180')}
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              sideOffset={8}
+              onOpenAutoFocus={(e) => e.preventDefault()}
+              className="w-[320px] rounded-2xl border border-border-rest p-0 shadow-lg"
+            >
+              <div className="pt-3">
+                {countryListContent}
+              </div>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <button
+            type="button"
+            data-testid="auth-country-picker-btn"
+            onClick={() => setPickerOpen(true)}
+            disabled={disabled}
+            className="flex h-full shrink-0 items-center gap-1.5 border-r border-border-rest pl-4 pr-3 transition-opacity hover:opacity-70"
+          >
+            {country ? (
+              <CountryFlag iso={country.iso} className="h-4 w-6" />
+            ) : (
+              <Globe size={20} className="text-text-muted" />
             )}
-          />
-        </button>
+            <ChevronDown
+              size={14}
+              className={cn('text-text-muted transition-transform', pickerOpen && 'rotate-180')}
+            />
+          </button>
+        )}
 
         {/* Dial code */}
         {country && (
-          <span className="pl-3 text-base font-semibold text-foreground shrink-0">
+          <span className={cn('shrink-0 pl-3 text-base font-semibold', dark ? 'text-white/60' : 'text-foreground')}>
             {country.dialCode}
           </span>
         )}
 
         {/* Masked input */}
-        <div className="relative flex-1 h-full flex items-center px-3">
-          <div className="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none px-3">
+        <div className="relative flex h-full flex-1 items-center px-3">
+          <div className="pointer-events-none absolute inset-0 flex select-none items-center overflow-hidden px-3">
             {!country && !digits ? (
-              <span className="whitespace-nowrap text-lg font-medium tracking-wider text-muted-foreground/35">
+              <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>
                 +000 000 000 000
               </span>
             ) : (
               <>
-                <span className="whitespace-nowrap text-lg font-medium tracking-wider text-foreground">{filled}</span>
-                <span className="whitespace-nowrap text-lg font-medium tracking-wider text-muted-foreground/35">{ghost}</span>
+                <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white' : 'text-foreground')}>{filled}</span>
+                <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>{ghost}</span>
               </>
             )}
           </div>
@@ -202,8 +297,8 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
             onChange={handlePhoneInput}
             onKeyDown={handlePhoneKeyDown}
             disabled={disabled}
-            className="relative w-full h-full bg-transparent outline-none text-lg font-medium tracking-wider"
-            style={{ color: 'transparent', caretColor: 'var(--foreground)' }}
+            className="relative h-full w-full bg-transparent text-lg font-medium tracking-wider outline-none"
+            style={{ color: 'transparent', caretColor: dark ? '#fff' : 'var(--foreground)' }}
           />
         </div>
 
@@ -216,58 +311,24 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus }:
             disabled={disabled}
             className="mr-4 flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center rounded-full"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 transition-colors">
-              <X size={12} />
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-border-rest transition-colors hover:bg-border-interactive">
+              <X size={12} className="text-text-muted" />
             </span>
           </button>
         )}
       </div>
 
-      {/* Country picker Sheet */}
-      <Sheet open={pickerOpen} onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}>
-        <SheetContent side="bottom" className="rounded-t-3xl max-h-[70svh]" showCloseButton={false}>
-          <SheetHeader>
-            <SheetTitle>Выберите страну</SheetTitle>
-          </SheetHeader>
-          <div className="px-4 pb-2">
-            <div className="relative">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                ref={pickerSearchRef}
-                value={pickerQuery}
-                onChange={(e) => setPickerQuery(e.target.value)}
-                placeholder="Поиск страны..."
-                aria-label="Поиск страны"
-                className="w-full h-11 rounded-xl bg-muted/50 pl-8 pr-3 text-sm outline-none focus:ring-1 focus:ring-ring"
-              />
-            </div>
-          </div>
-          <div className="overflow-y-auto flex-1 px-4 pb-[var(--sai-bottom)]">
-            {filteredCountries.length === 0 ? (
-              <p className="py-6 text-center text-xs text-muted-foreground">Не найдено</p>
-            ) : (
-              filteredCountries.map((c) => (
-                <button
-                  key={c.iso}
-                  onClick={() => {
-                    setCountry(c)
-                    setDigits((prev) => prev.slice(0, c.digits))
-                    setPickerOpen(false)
-                  }}
-                  className={cn(
-                    'flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm hover:bg-muted transition-colors rounded-xl',
-                    country?.iso === c.iso && 'bg-primary/10 text-primary'
-                  )}
-                >
-                  <span className="text-base leading-none w-6 shrink-0">{c.flag}</span>
-                  <span className="flex-1 truncate">{c.name}</span>
-                  <span className="text-xs text-muted-foreground shrink-0">{c.dialCode}</span>
-                </button>
-              ))
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+      {/* Mobile: Country picker Sheet */}
+      {!isDesktop && (
+        <Sheet open={pickerOpen} onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}>
+          <SheetContent side="bottom" className="max-h-[70svh] rounded-t-3xl" showCloseButton={false}>
+            <SheetHeader>
+              <SheetTitle className="font-display">Выберите страну</SheetTitle>
+            </SheetHeader>
+            {countryListContent}
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   )
 }

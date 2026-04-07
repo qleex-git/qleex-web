@@ -19,7 +19,7 @@ export default function SupportAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0">
+      <div className="sticky top-0 z-10 bg-surface-base/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0">
         <DateRangePicker {...range} />
       </div>
 
@@ -31,7 +31,7 @@ export default function SupportAnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-2xl border bg-white p-5">
           <h2 className="mb-3 text-sm font-semibold">Объём тикетов</h2>
           <AnalyticsLineChart
             data={data.timeline}
@@ -39,14 +39,14 @@ export default function SupportAnalyticsPage() {
             lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Тикеты' }]}
           />
         </div>
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-2xl border bg-white p-5">
           <h2 className="mb-3 text-sm font-semibold">По категориям</h2>
           <AnalyticsPieChart data={categoryData} />
         </div>
       </div>
 
       {severityData.length > 0 && (
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-2xl border bg-white p-5">
           <h2 className="mb-3 text-sm font-semibold">По серьёзности</h2>
           <AnalyticsPieChart data={severityData} />
         </div>
@@ -68,9 +68,9 @@ export default function SupportAnalyticsPage() {
       {data.agentWorkload.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-semibold">Текущая нагрузка</h2>
-          <div className="overflow-x-auto rounded-2xl border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-white">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   <th className="p-3 text-left">Агент</th>
                   <th className="p-3 text-right">Открытых</th>

@@ -23,7 +23,7 @@ export default function BindReturnPage() {
   if (!intentId) {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
-        <XCircle className="h-12 w-12 text-destructive" />
+        <XCircle className="h-12 w-12 text-state-error" />
         <p className="font-medium">Некорректная ссылка</p>
         <Button onClick={() => router.push('/profile/cards')}>К картам</Button>
       </div>
@@ -35,7 +35,7 @@ export default function BindReturnPage() {
       <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
         <CheckCircle className="h-12 w-12 text-green-500" />
         <p className="font-medium">Карта добавлена</p>
-        <p className="text-sm text-muted-foreground">Перенаправляем...</p>
+        <p className="text-sm text-text-muted">Перенаправляем...</p>
       </div>
     )
   }
@@ -43,9 +43,9 @@ export default function BindReturnPage() {
   if (status?.status === 'EXPIRED' || status?.status === 'FAILED') {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
-        <XCircle className="h-12 w-12 text-destructive" />
+        <XCircle className="h-12 w-12 text-state-error" />
         <p className="font-medium">Не удалось привязать карту</p>
-        <p className="text-sm text-muted-foreground">Попробуйте ещё раз</p>
+        <p className="text-sm text-text-muted">Попробуйте ещё раз</p>
         <Button onClick={() => router.push('/profile/cards')}>К картам</Button>
       </div>
     )
@@ -55,7 +55,7 @@ export default function BindReturnPage() {
     <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
       <p className="font-medium">Проверяем привязку карты...</p>
-      <p className="text-sm text-muted-foreground">Это может занять несколько секунд</p>
+      <p className="text-sm text-text-muted">Это может занять несколько секунд</p>
     </div>
   )
 }

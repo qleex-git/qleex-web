@@ -1,0 +1,181 @@
+'use client'
+
+import { useEffect, useRef, useState, memo } from 'react'
+import { cn } from '@/lib/utils'
+import { HOUR_HEIGHT_PX, type GridConfig, type WorkingInterval } from './calendar-utils'
+
+interface CalendarTimeGridProps {
+  config: GridConfig
+  columns?: number
+  columnHeaders?: { day: string; num: string; isToday: boolean }[]
+  workingIntervals?: WorkingInterval[]
+  showNowLine?: boolean
+  children: React.ReactNode
+}
+
+export function CalendarTimeGrid({
+  config,
+  columns = 1,
+  columnHeaders,
+  workingIntervals,
+  showNowLine = false,
+  children,
+}: CalendarTimeGridProps) {
+  const { startHour, endHour, heightPx } = config
+
+  // Time labels
+  const hours = Array.from({ length: endHour - startHour }, (_, i) => startHour + i)
+
+  // Non-working overlay: invert working intervals to find non-working ranges
+  const nonWorkingRanges = workingIntervals
+    ? computeNonWorkingRanges(workingIntervals, startHour, endHour)
+    : []
+
+  return (
+    <div className="relative" style={{ height: `${heightPx}px` }}>
+      {/* Horizontal gridlines + time labels */}
+      {hours.map((hour) => {
+        const top = (hour - startHour) * HOUR_HEIGHT_PX
+        return (
+          <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
+            {/* Time label */}
+            <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-medium text-muted-foreground sm:w-12 sm:text-[11px]">
+              {String(hour).padStart(2, '0')}:00
+            </span>
+            {/* Hour line */}
+            <div className="absolute left-11 right-0 h-px bg-border-rest/30 sm:left-[52px]" />
+            {/* Half-hour tick */}
+            <div
+              className="absolute left-11 right-0 h-px bg-border-rest/10 sm:left-[52px]"
+              style={{ top: `${HOUR_HEIGHT_PX / 2}px` }}
+            />
+          </div>
+        )
+      })}
+
+      {/* Column headers for week view */}
+      {columnHeaders && (
+        <div
+          className="absolute left-11 right-0 -top-9 grid sm:left-[52px]"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {columnHeaders.map((h, i) => (
+            <div key={i} className="flex flex-col items-center py-1">
+              <span className="text-[10px] font-medium text-muted-foreground">{h.day}</span>
+              <span className={cn(
+                'flex h-6 w-6 items-center justify-center rounded-lg text-[12px] font-semibold',
+                h.isToday ? 'bg-primary text-white' : 'text-foreground',
+              )}>
+                {h.num}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Non-working overlay */}
+      {nonWorkingRanges.map((range, i) => (
+        <div
+          key={i}
+          className="absolute left-11 right-0 bg-surface-tinted/40 pointer-events-none z-0 sm:left-[52px]"
+          style={{
+            top: `${range.topPx}px`,
+            height: `${range.heightPx}px`,
+          }}
+        />
+      ))}
+
+      {/* Booking blocks container */}
+      <div className="absolute left-11 right-0 top-0 sm:left-[52px]" style={{ height: `${heightPx}px` }}>
+        {columns > 1 ? (
+          <div className="relative h-full grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {children}
+          </div>
+        ) : (
+          <div className="relative h-full">
+            {children}
+          </div>
+        )}
+      </div>
+
+      {/* Now indicator */}
+      {showNowLine && <NowLine startHour={startHour} endHour={endHour} />}
+    </div>
+  )
+}
+
+// ── Now line (memoized, self-updating) ───────────────────────────────
+
+const NowLine = memo(function NowLine({ startHour, endHour }: { startHour: number; endHour: number }) {
+  const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const gridStartMinutes = startHour * 60
+  const gridEndMinutes = endHour * 60
+
+  if (nowMinutes < gridStartMinutes || nowMinutes > gridEndMinutes) return null
+
+  const topPx = (nowMinutes - gridStartMinutes) * (HOUR_HEIGHT_PX / 60)
+
+  return (
+    <div className="absolute left-8 right-0 z-20 pointer-events-none sm:left-10" style={{ top: `${topPx}px` }}>
+      <div className="relative">
+        <div className="absolute -left-1 -top-[3px] h-2 w-2 rounded-full bg-state-error" />
+        <div className="h-[2px] bg-state-error" />
+      </div>
+    </div>
+  )
+})
+
+// ── Non-working range computation ────────────────────────────────────
+
+function computeNonWorkingRanges(
+  workingIntervals: WorkingInterval[],
+  startHour: number,
+  endHour: number,
+): { topPx: number; heightPx: number }[] {
+  const gridStartMin = startHour * 60
+  const gridEndMin = endHour * 60
+
+  if (workingIntervals.length === 0) {
+    // Whole day is non-working
+    return [{ topPx: 0, heightPx: (gridEndMin - gridStartMin) * (HOUR_HEIGHT_PX / 60) }]
+  }
+
+  const ranges: { topPx: number; heightPx: number }[] = []
+  const sorted = [...workingIntervals].sort((a, b) => a.startMinute - b.startMinute)
+
+  // Before first working interval
+  if (sorted[0].startMinute > gridStartMin) {
+    const end = Math.min(sorted[0].startMinute, gridEndMin)
+    const topPx = 0
+    const heightPx = (end - gridStartMin) * (HOUR_HEIGHT_PX / 60)
+    if (heightPx > 0) ranges.push({ topPx, heightPx })
+  }
+
+  // Gaps between working intervals
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const gapStart = sorted[i].endMinute
+    const gapEnd = sorted[i + 1].startMinute
+    if (gapEnd > gapStart) {
+      const topPx = (gapStart - gridStartMin) * (HOUR_HEIGHT_PX / 60)
+      const heightPx = (gapEnd - gapStart) * (HOUR_HEIGHT_PX / 60)
+      ranges.push({ topPx, heightPx })
+    }
+  }
+
+  // After last working interval
+  const lastEnd = sorted[sorted.length - 1].endMinute
+  if (lastEnd < gridEndMin) {
+    const topPx = (lastEnd - gridStartMin) * (HOUR_HEIGHT_PX / 60)
+    const heightPx = (gridEndMin - lastEnd) * (HOUR_HEIGHT_PX / 60)
+    if (heightPx > 0) ranges.push({ topPx, heightPx })
+  }
+
+  return ranges
+}

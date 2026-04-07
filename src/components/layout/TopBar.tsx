@@ -1,13 +1,14 @@
 'use client'
 
+import { useState, useMemo } from 'react'
 import {
-  MapPin, ChevronDown, Sparkles, CalendarDays,
-  User, LogOut, LayoutDashboard, Briefcase, X,
+  MapPin, ChevronDown, Search, Heart, CalendarDays,
+  User, Bell, LogOut, LayoutDashboard, Briefcase, X,
 } from 'lucide-react'
 import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
 import { useAuthStore } from '@/stores/auth'
-import { Button } from '@/components/ui/button'
+import { useBookings } from '@/hooks/useBookings'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   Popover,
@@ -16,27 +17,46 @@ import {
 } from '@/components/ui/popover'
 import { CityPicker } from '@/components/shared/CitySheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { GradientText } from '@/components/shared/GradientText'
 import { cn } from '@/lib/utils'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { useState } from 'react'
-import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 
 const NAV_ITEMS = [
-  { href: '/masters',  icon: Sparkles,     label: 'Мастера',  auth: false },
-  { href: '/bookings', icon: CalendarDays, label: 'Записи',   auth: true  },
+  { href: '/bookings', label: 'Мои записи', auth: false, requiresAuth: true },
+]
+
+const POPOVER_ITEMS = [
+  { href: '/favorites',     icon: Heart,        label: 'Избранное',    auth: true },
+  { href: '/bookings',      icon: CalendarDays, label: 'Записи',       auth: true },
+  { href: '/profile',       icon: User,         label: 'Профиль',      auth: true },
+  { href: '/notifications', icon: Bell,         label: 'Уведомления',  auth: true },
 ]
 
 export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
   const { isAuthenticated, user, logout } = useAuthStore()
+  const openAuth = useAuthSheetStore((s) => s.openAuth)
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
+
+  const ACTIVE_STATUSES = new Set(['PENDING', 'CONFIRMED', 'CLIENT_ARRIVED'])
+  const { data: bookings } = useBookings(isAuthenticated)
+  const activeCount = useMemo(
+    () => bookings?.filter((b) => ACTIVE_STATUSES.has(b.status)).length ?? 0,
+    [bookings],
+  )
+
+  // Homepage has its own HomeTopBar
+  if (pathname === '/') return null
+
+  const showSearch = pathname.startsWith('/masters')
 
   const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
   const initials = displayName
@@ -53,16 +73,70 @@ export function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 pt-[var(--sai-top)]">
-      <div className="flex items-center justify-between px-4 py-3">
+    <>
+    <header
+      className="fixed left-0 right-0 top-0 z-50 border-b border-border-rest/60 bg-white pt-[var(--sai-top)]"
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
 
-        {/* Логотип */}
-        <Link href="/" className="text-3xl font-bold tracking-tight text-primary">Qleex</Link>
+        {/* Logo — matches HomeTopBar */}
+        <Link href="/" className="text-2xl font-semibold sm:text-[28px]">
+          <GradientText>Qleex</GradientText>
+        </Link>
 
-        {/* Правая сторона */}
-        <div className="flex items-center gap-1">
+        {/* Center — Search + Nav */}
+        <div className="ml-6 hidden flex-1 items-center gap-1.5 sm:flex">
+          {showSearch && (
+            <div className="flex flex-1 items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white max-w-2xl">
+              <Search size={16} className="shrink-0 text-muted" />
+              <input
+                type="text"
+                placeholder="Услуга, мастер..."
+                className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
+              />
+            </div>
+          )}
+          {/* Мои записи */}
+          {(() => {
+            const active = pathname.startsWith('/bookings')
+            const content = (
+              <>
+                <CalendarDays size={16} className="shrink-0" />
+                <span>Мои записи</span>
+                {activeCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-white">
+                    {activeCount}
+                  </span>
+                )}
+              </>
+            )
+            const classes = cn(
+              'relative flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-colors',
+              active
+                ? 'bg-surface-tinted text-primary font-semibold'
+                : activeCount > 0
+                  ? 'text-foreground font-semibold hover:bg-surface-tinted'
+                  : 'text-text-secondary font-medium hover:bg-surface-tinted hover:text-foreground'
+            )
+            if (!isAuthenticated) {
+              return (
+                <button onClick={() => openAuth()} className={classes}>
+                  {content}
+                </button>
+              )
+            }
+            return (
+              <Link href="/bookings" className={classes}>
+                {content}
+              </Link>
+            )
+          })()}
+        </div>
 
-          {/* Город */}
+        {/* Right side */}
+        <div className="flex items-center gap-3">
+
+          {/* City */}
           <CityPicker
             open={cityOpen}
             onOpenChange={setCityOpen}
@@ -70,21 +144,21 @@ export function TopBar() {
             onSelect={setCity}
             cities={cities}
           >
-            <Button variant="ghost" className="gap-1.5 px-3 h-10 text-base font-medium">
-              <MapPin size={16} className="text-primary" />
+            <button className="hidden items-center gap-1.5 rounded-xl bg-[#F4F2F7] px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-[#EEEAF4] active:scale-[0.97] sm:flex">
+              <MapPin size={14} className="text-primary" />
               {selectedCity.name}
-              <ChevronDown size={15} className={cn('text-muted-foreground transition-transform', cityOpen && 'rotate-180')} />
-            </Button>
+              <ChevronDown size={14} className={cn('text-text-muted transition-transform', cityOpen && 'rotate-180')} />
+            </button>
           </CityPicker>
 
-          {/* Профильный попавер / Войти */}
+          {/* Auth: Avatar popover / Login button */}
           {isAuthenticated ? (
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
-                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Avatar className="h-10 w-10 cursor-pointer hover:opacity-75 transition-opacity">
+                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  <Avatar className="h-10 w-10 cursor-pointer transition-opacity hover:opacity-75">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
-                    <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                    <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
                       {initials ?? <User size={16} />}
                     </AvatarFallback>
                   </Avatar>
@@ -94,28 +168,28 @@ export function TopBar() {
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border overflow-hidden max-h-[80vh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80vh] overflow-y-auto"
               >
-                {/* Шапка — карточка пользователя (ведёт в профиль) */}
+                {/* User card header */}
                 <div className="p-4 pb-3">
                   <div className="flex items-start gap-3">
                     <Link
                       href="/profile"
                       onClick={() => setMenuOpen(false)}
-                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-muted -m-1 p-1"
+                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-surface-tinted -m-1 p-1"
                     >
                       <Avatar className="h-14 w-14 shrink-0">
                         {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
-                        <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                        <AvatarFallback className="bg-surface-tinted text-primary text-lg font-semibold">
                           {initials ?? <User size={22} />}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         {user?.name && (
-                          <p className="font-bold text-base truncate">{user.name}</p>
+                          <p className="font-bold text-base truncate text-foreground">{user.name}</p>
                         )}
                         {(user?.phone || user?.email) && (
-                          <p className="text-sm text-muted-foreground truncate">
+                          <p className="text-sm text-muted truncate">
                             {user.phone ?? user.email}
                           </p>
                         )}
@@ -123,16 +197,16 @@ export function TopBar() {
                     </Link>
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="shrink-0 rounded-full p-1.5 text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+                      className="shrink-0 rounded-full p-1.5 text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
                     >
                       <X size={20} strokeWidth={2.5} />
                     </button>
                   </div>
                 </div>
 
-                {/* Навигация */}
-                <nav className="border-t px-2 py-1 space-y-0.5">
-                  {NAV_ITEMS.map(({ href, icon: Icon, label, auth }) => {
+                {/* Popover navigation */}
+                <nav className="border-t border-rest px-2 py-1 space-y-0.5">
+                  {POPOVER_ITEMS.map(({ href, icon: Icon, label, auth }) => {
                     if (auth && !isAuthenticated) return null
                     const active = pathname.startsWith(href)
                     return (
@@ -143,13 +217,13 @@ export function TopBar() {
                         className={cn(
                           'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
                           active
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-foreground hover:bg-muted'
+                            ? 'bg-primary text-white'
+                            : 'text-foreground hover:bg-surface-tinted'
                         )}
                       >
                         <span className={cn(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                          active ? 'bg-white/20' : 'bg-muted'
+                          active ? 'bg-white/20' : 'bg-surface-tinted'
                         )}>
                           <Icon size={18} />
                         </span>
@@ -163,9 +237,9 @@ export function TopBar() {
                       targetCtx="master"
                       path="/dashboard"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-foreground hover:bg-muted"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-foreground hover:bg-surface-tinted"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
                         <LayoutDashboard size={18} />
                       </span>
                       <span className="text-sm">Кабинет мастера</span>
@@ -177,26 +251,26 @@ export function TopBar() {
                       targetCtx="master"
                       path="/auth"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-950/30"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors text-accent hover:bg-surface-gold"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-gold">
                         <Briefcase size={18} />
                       </span>
                       <div className="flex flex-col">
                         <span className="text-sm">Кабинет мастера</span>
-                        <span className="text-[11px] text-muted-foreground font-normal">Войти как мастер</span>
+                        <span className="text-[11px] text-muted font-normal">Войти как мастер</span>
                       </div>
                     </CrossDomainLink>
                   )}
                 </nav>
 
-                {/* Выйти */}
-                <div className="border-t px-2 py-1">
+                {/* Logout */}
+                <div className="border-t border-rest px-2 py-1">
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50">
                       <LogOut size={18} />
                     </span>
                     Выйти
@@ -205,15 +279,42 @@ export function TopBar() {
               </PopoverContent>
             </Popover>
           ) : (
-            <Link href={buildLocalAuthUrl(buildFullPath(pathname, search))}>
-              <Button className="ml-1 px-6 h-10 text-base font-semibold rounded-xl shadow-sm">
-                Войти
-              </Button>
-            </Link>
+            <button
+              onClick={() => openAuth()}
+              className="rounded-full border border-primary/20 bg-primary/10 px-10 py-2.5 text-sm font-bold text-foreground backdrop-blur-md transition-all duration-200 hover:bg-primary/20 hover:scale-[1.03] active:scale-[0.98]"
+            >
+              Войти
+            </button>
           )}
 
+          {/* Mobile menu toggle */}
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
       </div>
+
+      {/* Mobile search bar (on /masters, /salons) */}
+      {showSearch && (
+        <div className="border-t border-rest/20 px-4 py-2.5 sm:hidden">
+          <div className="flex items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white">
+            <Search size={16} className="shrink-0 text-muted" />
+            <input
+              type="text"
+              placeholder="Услуга, мастер, салон..."
+              className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
+            />
+          </div>
+        </div>
+      )}
     </header>
+    {/* Spacer for fixed header */}
+    <div className="h-[var(--topbar-h)]" />
+    </>
   )
 }

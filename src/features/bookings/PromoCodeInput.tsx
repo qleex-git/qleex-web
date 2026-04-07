@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Button } from '@/components/ui/button'
 import { useValidatePromo, useBestPromo } from '@/hooks/usePromoCode'
 import { X, Loader2, Tag, Check } from 'lucide-react'
 import type { PaymentMode } from '@/types/api'
@@ -61,10 +60,8 @@ export function PromoCodeInput({
     paymentMode,
   )
 
-  // Derive state from best promo query
   const derivedState = (() => {
     if (paymentMode !== 'FULL_CARD') return { kind: 'hidden' as const }
-    // If user has manually interacted, preserve that state
     if (state.kind === 'applied' || state.kind === 'manual') return state
     if (bestLoading) return { kind: 'checking' as const }
     if (bestPromo && bestPromo.valid) {
@@ -73,7 +70,6 @@ export function PromoCodeInput({
     return { kind: 'manual' as const }
   })()
 
-  // Sync derived state to component state for interactive transitions
   useEffect(() => {
     if (paymentMode !== 'FULL_CARD') {
       setState({ kind: 'hidden' })
@@ -83,7 +79,6 @@ export function PromoCodeInput({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentMode])
 
-  // Reset on service change
   useEffect(() => {
     if (paymentMode !== 'FULL_CARD') return
     setState({ kind: 'checking' })
@@ -92,7 +87,6 @@ export function PromoCodeInput({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceId])
 
-  // Use derived state for rendering
   const renderState = state.kind === 'applied' || state.kind === 'manual' ? state : derivedState
 
   const handleApplySuggested = useCallback(() => {
@@ -137,67 +131,54 @@ export function PromoCodeInput({
 
   if (renderState.kind === 'hidden') return null
 
-  if (renderState.kind === 'checking') {
-    return (
-      <div data-testid="promo-checking" className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        <span>Проверяем промокоды...</span>
-      </div>
-    )
-  }
+  if (renderState.kind === 'checking') return null
 
   if (renderState.kind === 'suggested') {
     return (
-      <div data-testid="promo-suggested" className="rounded-xl border border-primary/30 bg-primary/5 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Tag size={14} className="text-primary shrink-0" />
-            <span className="text-sm">
-              <span className="font-medium">{renderState.code}</span>
-              <span className="text-muted-foreground"> — скидка {renderState.discountRubles} ₽</span>
-            </span>
-          </div>
-          <Button
-            data-testid="promo-apply-suggested"
-            size="sm"
-            variant="outline"
-            className="h-7 px-3 text-xs rounded-lg"
-            onClick={handleApplySuggested}
-          >
-            Применить
-          </Button>
+      <div data-testid="promo-suggested" className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Tag size={14} className="text-primary shrink-0" />
+          <span className="text-[13px]">
+            <span className="font-medium text-foreground">{renderState.code}</span>
+            <span className="text-text-muted"> — скидка {renderState.discountRubles} ₽</span>
+          </span>
         </div>
+        <button
+          data-testid="promo-apply-suggested"
+          onClick={handleApplySuggested}
+          className="shrink-0 rounded-lg border border-primary/30 bg-white px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/5"
+        >
+          Применить
+        </button>
       </div>
     )
   }
 
   if (renderState.kind === 'applied') {
     return (
-      <div data-testid="promo-applied" className="rounded-xl border border-green-500/30 bg-green-50 dark:bg-green-950/20 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Check size={14} className="text-green-600 shrink-0" />
-            <span className="text-sm">
-              <span className="font-medium">{renderState.code}</span>
-              <span className="text-green-700 dark:text-green-400"> — скидка {renderState.discountRubles} ₽</span>
-            </span>
-          </div>
-          <button
-            data-testid="promo-remove"
-            onClick={handleRemove}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Убрать промокод"
-          >
-            <X size={14} />
-          </button>
+      <div data-testid="promo-applied" className="flex items-center justify-between rounded-xl border border-state-success/30 bg-state-success/5 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Check size={14} className="text-state-success shrink-0" />
+          <span className="text-[13px]">
+            <span className="font-medium text-foreground">{renderState.code}</span>
+            <span className="text-state-success"> — скидка {renderState.discountRubles} ₽</span>
+          </span>
         </div>
+        <button
+          data-testid="promo-remove"
+          onClick={handleRemove}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
+          aria-label="Убрать промокод"
+        >
+          <X size={14} />
+        </button>
       </div>
     )
   }
 
   // manual state
   return (
-    <div data-testid="promo-manual" className="space-y-1.5">
+    <div data-testid="promo-manual" className="space-y-2">
       <div className="flex gap-2">
         <input
           data-testid="promo-input"
@@ -214,25 +195,23 @@ export function PromoCodeInput({
             }
           }}
           placeholder="Промокод"
-          className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          className="flex-1 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
-        <Button
+        <button
           data-testid="promo-apply-btn"
-          size="sm"
-          variant="outline"
-          className="h-9 px-4 rounded-xl"
           onClick={handleManualSubmit}
           disabled={!inputValue.trim() || validatePromo.isPending}
+          className="shrink-0 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
         >
           {validatePromo.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 size={14} className="animate-spin" />
           ) : (
             'Применить'
           )}
-        </Button>
+        </button>
       </div>
       {renderState.kind === 'manual' && renderState.error && (
-        <p data-testid="promo-error" className="text-xs text-destructive px-1">
+        <p data-testid="promo-error" className="text-[12px] text-state-error px-1">
           {renderState.error}
         </p>
       )}

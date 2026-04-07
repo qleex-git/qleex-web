@@ -2,6 +2,8 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import type { MasterProfile, ServiceCategory } from '@/types/api'
 
+export type ListingType = 'all' | 'master' | 'salon'
+
 export interface MasterFilters {
   city?: string
   q?: string
@@ -14,6 +16,7 @@ export interface MasterFilters {
   latitude?: number
   longitude?: number
   radiusKm?: number
+  listingType?: ListingType
 }
 
 export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
@@ -34,9 +37,15 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
 
 export function useMastersList(filters: MasterFilters) {
   const normalized = normalizeFilters(filters)
+  const listingType = filters.listingType ?? 'all'
   return useQuery({
-    queryKey: ['masters', normalized],
+    queryKey: ['masters', normalized, listingType],
     queryFn: () => mastersApi.list(filters).then((r) => r.data.data ?? []),
+    select: (data) => {
+      if (listingType === 'salon') return data.filter(m => !!(m as any).salonId)
+      if (listingType === 'master') return data.filter(m => !(m as any).salonId)
+      return data
+    },
     placeholderData: keepPreviousData,
   })
 }

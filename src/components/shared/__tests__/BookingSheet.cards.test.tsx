@@ -70,6 +70,14 @@ vi.mock('@/hooks/useMasters', () => ({
   }),
 }))
 
+vi.mock('@/hooks/usePublicAvailability', () => ({
+  usePublicAvailability: () => ({ data: [] }),
+}))
+
+vi.mock('@/hooks/useBookingIntent', () => ({
+  useBookingIntent: () => ({ trackIntent: vi.fn(), dismissIntent: vi.fn(), clearRef: vi.fn() }),
+}))
+
 vi.mock('@/components/shared/MotionProvider', () => ({
   useMotion: () => ({ motionOK: false }),
 }))
@@ -98,7 +106,7 @@ const master: MasterProfile = {
   active: true,
   badges: [],
   services: [
-    { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000, active: true, sortOrder: 0, autoConfirm: false },
+    { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false },
   ],
   schedule: [],
   portfolio: [],
@@ -107,6 +115,10 @@ const master: MasterProfile = {
   createdAt: '2024-01-01T00:00:00Z',
   profileCompleteness: 50,
   bufferMinutes: 0,
+  onVacation: false,
+  favoritesCount: 0, profileType: 'INDIVIDUAL',
+  minAdvanceMinutes: 60,
+  maxAdvanceDays: 60,
 }
 
 function renderSheet() {
@@ -119,21 +131,34 @@ function renderSheet() {
         master,
         open: true,
         onOpenChange: vi.fn(),
+        initialServiceId: 's1',
       }),
     ),
   )
 }
 
-// Navigate to confirm step by selecting service → date → slot
+// Navigate to confirm step: service pre-selected via initialServiceId → date → slot → confirm
 async function navigateToConfirm() {
   renderSheet()
-  // Step 1: select service
-  fireEvent.click(screen.getByTestId('booking-service-s1'))
-  // Step 2: select date
-  fireEvent.click(screen.getByTestId('booking-date-next-btn'))
-  // Step 3: select slot
+  // Click a calendar day
+  await waitFor(() => {
+    const btn =
+      screen.queryByTestId('booking-date-selected') ??
+      screen.queryAllByRole('button').find(
+        (b) => !b.hasAttribute('disabled') && /^\d+$/.test(b.textContent ?? ''),
+      )
+    if (btn) fireEvent.click(btn)
+  })
+  // Wait for slots to appear
+  await waitFor(() => {
+    expect(screen.getAllByTestId('booking-slot-btn').length).toBeGreaterThan(0)
+  })
+  // Click first slot
   fireEvent.click(screen.getAllByTestId('booking-slot-btn')[0])
-  // Now on confirm step
+  // Wait for confirm step
+  await waitFor(() => {
+    expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
+  })
 }
 
 describe('BookingSheet — saved cards integration', () => {
@@ -158,7 +183,6 @@ describe('BookingSheet — saved cards integration', () => {
   it('shows CardSelector when saved cards exist', async () => {
     returnCards = mockCards
     await navigateToConfirm()
-    expect(screen.getByText('Способ оплаты')).toBeInTheDocument()
     expect(screen.getByText(/Visa \*4242/)).toBeInTheDocument()
     expect(screen.getByText(/MasterCard \*5555/)).toBeInTheDocument()
     expect(screen.getByText('Новая карта')).toBeInTheDocument()

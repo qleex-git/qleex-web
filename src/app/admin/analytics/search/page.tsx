@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -12,9 +12,9 @@ export default function SearchAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useSearchAnalytics(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   if (!data.ready) {
     return (
@@ -48,7 +48,7 @@ export default function SearchAnalyticsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">#</th>
                   <th className="text-left py-2 pr-3 font-medium">Запрос</th>
                   <th className="text-right py-2 pl-2 font-medium">Кол-во</th>
@@ -57,7 +57,7 @@ export default function SearchAnalyticsPage() {
               <tbody>
                 {data.topQueries.map((q, i) => (
                   <tr key={q.query} className="border-b last:border-0">
-                    <td className="py-2 pr-3 text-muted-foreground">{i + 1}</td>
+                    <td className="py-2 pr-3 text-text-muted">{i + 1}</td>
                     <td className="py-2 pr-3 font-medium">{q.query}</td>
                     <td className="py-2 pl-2 text-right">{q.count}</td>
                   </tr>
@@ -73,7 +73,7 @@ export default function SearchAnalyticsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">#</th>
                   <th className="text-left py-2 pr-3 font-medium">Запрос</th>
                   <th className="text-right py-2 pl-2 font-medium">Кол-во</th>
@@ -82,7 +82,7 @@ export default function SearchAnalyticsPage() {
               <tbody>
                 {data.noResultQueries.map((q, i) => (
                   <tr key={q.query} className="border-b last:border-0">
-                    <td className="py-2 pr-3 text-muted-foreground">{i + 1}</td>
+                    <td className="py-2 pr-3 text-text-muted">{i + 1}</td>
                     <td className="py-2 pr-3 font-medium">{q.query}</td>
                     <td className="py-2 pl-2 text-right">{q.count}</td>
                   </tr>

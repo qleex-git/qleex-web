@@ -8,9 +8,9 @@ import dynamic from 'next/dynamic'
 const ReviewForm = dynamic(
   () => import('@/components/shared/ReviewForm').then(m => ({ default: m.ReviewForm })),
   { ssr: false, loading: () => <div className="space-y-3 py-2">
-    <div className="h-5 w-24 bg-muted rounded animate-pulse" />
-    <div className="h-24 w-full bg-muted rounded-xl animate-pulse" />
-    <div className="h-10 w-full bg-muted rounded-xl animate-pulse" />
+    <div className="h-5 w-24 bg-surface-tinted rounded animate-pulse" />
+    <div className="h-24 w-full bg-surface-tinted rounded-xl animate-pulse" />
+    <div className="h-10 w-full bg-surface-tinted rounded-xl animate-pulse" />
   </div> }
 )
 const TipSheet = dynamic(
@@ -45,6 +45,7 @@ import {
   BookingActionsSection,
   BookingReviewSection,
   BookingReceiptSection,
+  BookingAssignmentSection,
   resolveStatusModel,
   resolvePaymentModel,
   resolveActionsModel,
@@ -55,9 +56,10 @@ interface BookingDetailSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   role?: 'CLIENT' | 'MASTER'
+  isSalonOwner?: boolean
 }
 
-export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT' }: BookingDetailSheetProps) {
+export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT', isSalonOwner = false }: BookingDetailSheetProps) {
   const router = useRouter()
   const cancel = useCancelBooking()
   const confirm = useConfirmBooking()
@@ -133,6 +135,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
       >
         <div className="space-y-4 py-2">
           <BookingInfoSection booking={booking} role={role} />
+
+          {role === 'MASTER' && isSalonOwner && (
+            <BookingAssignmentSection
+              bookingId={booking.id}
+              currentSalonMasterId={booking.salonMasterId ?? null}
+              currentSalonMasterName={booking.salonMasterName ?? null}
+            />
+          )}
 
           <BookingStatusSection
             booking={booking}
@@ -317,7 +327,7 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
 
   return (
     <div data-testid="master-note" className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground">Заметка к записи</label>
+      <label className="text-xs font-medium text-text-muted">Заметка к записи</label>
       <textarea
         data-testid="master-note-input"
         className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
@@ -331,7 +341,7 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
           if (value !== initialValue) save(value)
         }}
       />
-      <p className="text-[10px] text-muted-foreground text-right">
+      <p className="text-[10px] text-text-muted text-right">
         {saveState === 'saving' && 'Сохранение...'}
         {saveState === 'saved' && 'Сохранено'}
         {saveState === 'error' && 'Ошибка сохранения'}

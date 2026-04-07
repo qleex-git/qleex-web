@@ -69,9 +69,9 @@ function getMilestone(completeness: number): string {
 }
 
 function getProgressColor(completeness: number): string {
-  if (completeness < 40) return 'bg-red-500'
-  if (completeness < 80) return 'bg-yellow-500'
-  return 'bg-green-500'
+  if (completeness < 40) return 'bg-primary'
+  if (completeness < 80) return 'bg-primary'
+  return 'bg-gradient-to-r from-primary to-accent'
 }
 
 interface ProfileCompletenessProps {
@@ -97,13 +97,13 @@ export function ProfileCompleteness({ completeness, profile, source }: ProfileCo
   const nextAction = items.find(i => !i.done)
 
   return (
-    <div data-testid="profile-completeness" className="rounded-2xl border bg-card p-4 space-y-3">
+    <div data-testid="profile-completeness" className="rounded-2xl border border-rest bg-white p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold">{getMilestone(completeness)}</p>
-        <span className="text-xs text-muted-foreground">{completeness}%</span>
+        <p className="text-sm font-semibold text-foreground">{getMilestone(completeness)}</p>
+        <span className="text-xs text-foreground/50">{completeness}%</span>
       </div>
 
-      <div className="h-2 rounded-full bg-muted overflow-hidden">
+      <div className="h-2 rounded-full bg-[var(--color-border-rest)] overflow-hidden">
         <div
           data-testid="completeness-bar"
           className={cn('h-full rounded-full transition-all', getProgressColor(completeness))}
@@ -113,7 +113,7 @@ export function ProfileCompleteness({ completeness, profile, source }: ProfileCo
 
       {nextAction && (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">{nextAction.hint}</p>
+          <p className="text-xs text-foreground/50">{nextAction.hint}</p>
           <Link
             href={nextAction.href}
             onClick={() => track('onboarding_step_clicked', { source, step: nextAction.key, completeness })}
@@ -132,7 +132,7 @@ export function ProfileCompleteness({ completeness, profile, source }: ProfileCo
 
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        className="flex items-center gap-1 text-xs text-foreground/50 hover:text-foreground transition-colors"
         data-testid="completeness-toggle"
       >
         <ChevronDown size={12} className={cn('transition-transform', expanded && 'rotate-180')} />
@@ -144,11 +144,11 @@ export function ProfileCompleteness({ completeness, profile, source }: ProfileCo
           {items.map(item => (
             <div key={item.key} className="flex items-center gap-2 text-xs">
               {item.done ? (
-                <Check size={12} className="text-green-500 shrink-0" />
+                <Check size={12} className="text-primary shrink-0" />
               ) : (
-                <X size={12} className="text-muted-foreground shrink-0" />
+                <X size={12} className="text-foreground/50 shrink-0" />
               )}
-              <span className={cn(item.done && 'text-muted-foreground line-through')}>{item.label}</span>
+              <span className={cn(item.done ? 'text-foreground/50 line-through' : 'text-foreground')}>{item.label}</span>
             </div>
           ))}
         </div>

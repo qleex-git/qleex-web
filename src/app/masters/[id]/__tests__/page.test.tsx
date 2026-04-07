@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/useMasters', () => ({
   useMaster: vi.fn(),
+  useMasterBySlug: vi.fn().mockReturnValue({ data: undefined, isLoading: false }),
   useMasterSlots: vi.fn().mockReturnValue({ data: [], isLoading: false }),
 }))
 vi.mock('@/hooks/useReviews', () => ({
@@ -21,6 +22,18 @@ vi.mock('@/lib/focus', () => ({
 }))
 vi.mock('@/lib/haptics', () => ({
   hapticSuccess: vi.fn(),
+}))
+vi.mock('@/hooks/useViewerContext', () => ({
+  useViewerContext: () => ({ data: undefined }),
+}))
+vi.mock('@/hooks/usePublicAvailability', () => ({
+  usePublicAvailability: () => ({ data: [] }),
+}))
+vi.mock('@/hooks/useBookingIntent', () => ({
+  useBookingIntent: () => ({ trackIntent: vi.fn(), dismissIntent: vi.fn(), clearRef: vi.fn() }),
+}))
+vi.mock('@/hooks/useCards', () => ({
+  useCards: () => ({ data: [], isLoading: false }),
 }))
 
 import { MasterDetailClient } from '../client'
@@ -56,6 +69,11 @@ const masterData = {
   salonId: null,
   salonName: null,
   createdAt: '2025-01-01T00:00:00Z',
+  badges: [],
+  profileCompleteness: 80,
+  bufferMinutes: 0,
+  active: true,
+  slug: null,
 }
 
 describe('MasterDetailClient', () => {
@@ -77,7 +95,7 @@ describe('MasterDetailClient', () => {
     render(<MasterDetailClient id="m1" initialData={masterData as never} />, { wrapper })
 
     await waitFor(() => {
-      expect(screen.getByText('Записаться')).toBeInTheDocument()
+      expect(screen.getByTestId('master-profile-book-btn')).toBeInTheDocument()
     })
   })
 
@@ -88,7 +106,7 @@ describe('MasterDetailClient', () => {
     render(<MasterDetailClient id="m1" initialData={masterData as never} />, { wrapper })
 
     await waitFor(() => {
-      expect(screen.getByText('Маникюр')).toBeInTheDocument()
+      expect(screen.getAllByText('Маникюр').length).toBeGreaterThanOrEqual(1)
     })
   })
 })

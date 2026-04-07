@@ -10,7 +10,7 @@ import { DataSurface } from '@/components/shared/DataSurface'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
@@ -85,15 +85,15 @@ export default function SupportTicketsPage() {
       <DataSurface
         items={tickets ?? []}
         isLoading={isLoading}
-        emptyState={<div className="py-16 text-center text-muted-foreground">Тикетов не найдено</div>}
+        emptyState={<div className="py-16 text-center text-text-muted">Тикетов не найдено</div>}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
             <select data-testid="status-filter" value={status} onChange={(e) => setStatus(e.target.value)}
-              className="rounded-xl border border-input bg-background px-3 h-10 text-sm">
+              className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
               {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <select data-testid="type-filter" value={type} onChange={(e) => setType(e.target.value)}
-              className="rounded-xl border border-input bg-background px-3 h-10 text-sm">
+              className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
               {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </FilterDrawer>
@@ -114,8 +114,8 @@ export default function SupportTicketsPage() {
     <div className="p-4 space-y-4">
       {detailLoading ? (
         <div className="space-y-4">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
+          <div className="h-8 w-48 motion-shimmer" />
+          <div className="h-40 w-full rounded-2xl motion-shimmer" />
         </div>
       ) : ticketDetail ? (
         <>
@@ -154,7 +154,7 @@ export default function SupportTicketsPage() {
       onDetailClose={() => selectTicket(null)}
       detailTitle="Тикет"
       emptyDetail={
-        <div className="text-center text-sm text-muted-foreground py-12">
+        <div className="text-center text-sm text-text-muted py-12">
           Выберите тикет для просмотра
         </div>
       }

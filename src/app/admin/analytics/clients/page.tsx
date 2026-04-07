@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -18,9 +18,9 @@ export default function ClientInsightsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsClients(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -59,7 +59,7 @@ export default function ClientInsightsPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
             {Object.entries(data.clientsBySource).map(([source, count]) => (
               <div key={source}>
-                <span className="text-muted-foreground">{source}:</span> {count}
+                <span className="text-text-muted">{source}:</span> {count}
               </div>
             ))}
           </div>

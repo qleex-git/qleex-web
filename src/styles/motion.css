@@ -1,0 +1,180 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * Qleex Motion System
+ * ══════════════════════════════════════════════════════════════════════
+ * Categories: entry, exit, feedback, loading, emphasis
+ * Reveal (scroll-triggered) deferred — no ScrollReveal component yet.
+ * All animations respect prefers-reduced-motion via globals.css blanket.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Duration & Easing Tokens ─────────────────────────────────────── */
+
+:root {
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Entry Animations ─────────────────────────────────────────────── */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Exit Animations ──────────────────────────────────────────────── */
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* ── Sheet / Overlay ──────────────────────────────────────────────── */
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes sheet-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes overlay-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Feedback ─────────────────────────────────────────────────────── */
+
+@keyframes press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+/* ── Loading ──────────────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Emphasis (moved from globals.css) ────────────────────────────── */
+
+@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes highlight-ring {
+  0% { box-shadow: 0 0 0 0 rgba(var(--raw-violet-rgb), 0.3); }
+  50% { box-shadow: 0 0 0 3px rgba(var(--raw-violet-rgb), 0.15); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--raw-violet-rgb), 0); }
+}
+
+/* ── Utility Classes ──────────────────────────────────────────────── */
+
+.motion-fade-up {
+  animation: fade-up var(--duration-normal) var(--ease-out) both;
+}
+
+.motion-fade-in {
+  animation: fade-in var(--duration-normal) var(--ease-out) both;
+}
+
+.motion-scale-in {
+  animation: scale-in var(--duration-normal) var(--ease-out) both;
+}
+
+.motion-slide-in-right {
+  animation: slide-in-right var(--duration-normal) var(--ease-out) both;
+}
+
+.motion-sheet-up {
+  animation: sheet-up var(--duration-slow) var(--ease-out) both;
+}
+
+.motion-press {
+  animation: press var(--duration-fast) var(--ease-spring);
+}
+
+.motion-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--raw-violet-muted) 0%,
+    var(--raw-warm-white) 50%,
+    var(--raw-violet-muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s var(--ease-in-out) infinite;
+}
+
+.animate-error-shake {
+  animation: error-shake 0.4s ease-in-out;
+}
+
+.animate-highlight-ring {
+  animation: highlight-ring 600ms ease-out;
+}
+
+/* ── Stagger Delays ───────────────────────────────────────────────── */
+
+.motion-delay-1 { animation-delay: 50ms; }
+.motion-delay-2 { animation-delay: 100ms; }
+.motion-delay-3 { animation-delay: 150ms; }
+.motion-delay-4 { animation-delay: 200ms; }
+.motion-delay-5 { animation-delay: 250ms; }
+.motion-delay-6 { animation-delay: 300ms; }
+.motion-delay-7 { animation-delay: 350ms; }
+.motion-delay-8 { animation-delay: 400ms; }

@@ -67,12 +67,12 @@ export default function SupportPayoutsPage() {
   const payouts = payoutsPage?.content ?? []
   const activeFilterCount = [masterIdParam, bookingIdParam].filter(Boolean).length
 
-  const pagination = payoutsPage && payoutsPage.totalPages > 1 ? (
+  const pagination = payoutsPage && (payoutsPage.totalPages ?? 0) > 1 ? (
     <div className="flex items-center gap-3">
       <Button variant="outline" size="sm" className="rounded-xl" disabled={page === 0}
         onClick={() => setParams({ page: String(page - 1) })}>Назад</Button>
-      <span className="text-sm text-muted-foreground">{page + 1} / {payoutsPage.totalPages}</span>
-      <Button variant="outline" size="sm" className="rounded-xl" disabled={page + 1 >= payoutsPage.totalPages}
+      <span className="text-sm text-text-muted">{page + 1} / {payoutsPage.totalPages ?? 0}</span>
+      <Button variant="outline" size="sm" className="rounded-xl" disabled={page + 1 >= (payoutsPage.totalPages ?? 0)}
         onClick={() => setParams({ page: String(page + 1) })}>Далее</Button>
     </div>
   ) : undefined
@@ -84,7 +84,7 @@ export default function SupportPayoutsPage() {
       <DataSurface
         items={payouts}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Выплаты не найдены</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Выплаты не найдены</div>}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount} mode="draft" onApply={applyFilters}
             onReset={() => { setMasterIdInput(''); setBookingIdInput(''); setParams({ masterId: undefined, bookingId: undefined, page: undefined }) }}>
@@ -92,13 +92,13 @@ export default function SupportPayoutsPage() {
               <Input value={masterIdInput} onChange={(e) => setMasterIdInput(e.target.value)}
                 placeholder="Master ID (UUID)" className="rounded-xl h-9"
                 onKeyDown={(e) => e.key === 'Enter' && applyFilters()} />
-              {masterIdError && <p className="text-xs text-destructive">Некорректный UUID</p>}
+              {masterIdError && <p className="text-xs text-state-error">Некорректный UUID</p>}
             </div>
             <div className="flex-1 space-y-1">
               <Input value={bookingIdInput} onChange={(e) => setBookingIdInput(e.target.value)}
                 placeholder="Booking ID (UUID)" className="rounded-xl h-9"
                 onKeyDown={(e) => e.key === 'Enter' && applyFilters()} />
-              {bookingIdError && <p className="text-xs text-destructive">Некорректный UUID</p>}
+              {bookingIdError && <p className="text-xs text-state-error">Некорректный UUID</p>}
             </div>
           </FilterDrawer>
         }
@@ -123,10 +123,10 @@ export default function SupportPayoutsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто', 'Статус', 'Тип', 'Попытка', 'Дата'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -134,7 +134,7 @@ export default function SupportPayoutsPage() {
                 {payouts.map((p: PayoutDto) => {
                   const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
                   return (
-                    <tr key={p.id} className="hover:bg-muted/30 transition-colors">
+                    <tr key={p.id} className="hover:bg-surface-tinted/50 transition-colors">
                       <td className="px-3 py-2"><CopyIdButton id={p.id} /></td>
                       <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
                       <td className="px-3 py-2">{formatKopecks(p.grossAmountKopecks)}</td>
@@ -147,7 +147,7 @@ export default function SupportPayoutsPage() {
                       </td>
                       <td className="px-3 py-2">{PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType}</td>
                       <td className="px-3 py-2">{p.attemptNo}</td>
-                      <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
+                      <td className="px-3 py-2 text-text-muted whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
                     </tr>
                   )
                 })}

@@ -1,4 +1,6 @@
-import { Ban, Trash2 } from 'lucide-react'
+import { Clock, Plus } from 'lucide-react'
+import { Section } from '@/components/master/MasterForm'
+import { cn } from '@/lib/utils'
 import { formatDate, formatWeekday, formatBlockTime } from './schedule-utils'
 import type { TimeBlock } from '@/types/api'
 
@@ -6,70 +8,64 @@ interface TimeBlocksSectionProps {
   timeBlocks: TimeBlock[]
   calendarDays: string[]
   onOpenSheet: (date: string) => void
-  onDelete: (id: string) => void
-  isDeleting: boolean
+}
+
+function blockDate(iso: string): string {
+  return iso.slice(0, 10)
 }
 
 export function TimeBlocksSection({
-  timeBlocks,
-  calendarDays,
-  onOpenSheet,
-  onDelete,
-  isDeleting,
+  timeBlocks, calendarDays, onOpenSheet,
 }: TimeBlocksSectionProps) {
+  const blocksByDate = new Map<string, TimeBlock[]>()
+  for (const block of timeBlocks) {
+    const date = blockDate(block.startsAt)
+    const list = blocksByDate.get(date) ?? []
+    list.push(block)
+    blocksByDate.set(date, list)
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Ban size={18} className="text-muted-foreground" />
-        <h2 className="text-lg font-semibold">Блокировка времени</h2>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Заблокируйте конкретные часы, когда вы недоступны (обед, личные дела)
-      </p>
-
-      {timeBlocks.length > 0 && (
-        <div className="space-y-2">
-          {timeBlocks.map((block) => (
-            <div
-              key={block.id}
-              className="flex items-center justify-between rounded-2xl border bg-muted/30 p-3"
-            >
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium">
-                  {formatBlockTime(block.startsAt)} — {formatBlockTime(block.endsAt)}
-                </p>
-                {block.reason && (
-                  <p className="text-xs text-muted-foreground">{block.reason}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {new Date(block.startsAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
-                </p>
-              </div>
-              <button
-                onClick={() => onDelete(block.id)}
-                disabled={isDeleting}
-                className="text-muted-foreground hover:text-destructive transition-colors p-1"
-                aria-label="Удалить блокировку"
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
+    <Section title="Блокировка времени" description="Заблокируйте конкретные часы, когда вы недоступны">
       <div className="grid grid-cols-7 gap-1">
-        {calendarDays.map((dateStr) => (
-          <button
-            key={`block-${dateStr}`}
-            onClick={() => onOpenSheet(dateStr)}
-            className="flex flex-col items-center rounded-xl p-1.5 text-xs border border-transparent hover:bg-muted/50 transition-colors"
-          >
-            <span className="font-medium">{formatDate(dateStr)}</span>
-            <span className="text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
-          </button>
-        ))}
+        {calendarDays.map((dateStr) => {
+          const blocks = blocksByDate.get(dateStr)
+          const hasBlocks = blocks && blocks.length > 0
+
+          return (
+            <button
+              key={`block-${dateStr}`}
+              onClick={() => onOpenSheet(dateStr)}
+              className={cn(
+                'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-[11px] sm:text-xs border transition-colors min-h-[52px]',
+                hasBlocks
+                  ? 'border-amber-400/40 bg-amber-50/60 hover:bg-amber-50'
+                  : 'border-transparent hover:bg-surface-tinted',
+              )}
+            >
+              <span className="font-medium text-foreground">{formatDate(dateStr)}</span>
+              <span className="hidden sm:inline text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
+
+              {hasBlocks && (
+                <div className="mt-1 w-full space-y-0.5">
+                  {blocks.map((block) => (
+                    <div key={block.id} className="flex items-center gap-0.5 rounded-md bg-amber-100/80 px-0.5 py-px">
+                      <Clock size={8} className="shrink-0 text-amber-600/60 hidden sm:block" />
+                      <span className="flex-1 truncate text-[9px] sm:text-[10px] font-medium text-amber-800">
+                        {formatBlockTime(block.startsAt)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!hasBlocks && (
+                <Plus size={12} className="mt-0.5 text-muted-foreground/20" />
+              )}
+            </button>
+          )
+        })}
       </div>
-    </div>
+    </Section>
   )
 }

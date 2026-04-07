@@ -32,10 +32,10 @@ export function SortChips({ value, onChange, hasGeoOrigin }: SortChipsProps) {
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'shrink-0 rounded-full h-11 px-3.5 text-sm font-medium transition-colors',
+            'shrink-0 rounded-full h-11 px-4 py-2 text-sm font-medium transition-colors border',
             value === option.value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              ? 'bg-foreground text-white border-foreground'
+              : 'bg-white text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
           )}
         >
           {option.label}

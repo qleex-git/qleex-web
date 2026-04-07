@@ -17,7 +17,7 @@ export function ProfileCompleteCelebration({ visible, onDismiss }: ProfileComple
     >
       <button
         onClick={onDismiss}
-        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
         aria-label="Закрыть"
         data-testid="celebration-dismiss"
       >

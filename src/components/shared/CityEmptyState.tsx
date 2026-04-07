@@ -1,7 +1,6 @@
 'use client'
 
-import { MapPin } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { MapPin, Search } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { useEffect } from 'react'
 
@@ -24,9 +23,11 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
   if (reason === 'no_filter_results') {
     return (
       <div data-testid="empty-filter-results" className="flex flex-col items-center justify-center py-16 text-center">
-        <MapPin size={40} className="text-muted-foreground/30 mb-3" />
-        <p className="text-base font-semibold text-foreground">Ничего не найдено</p>
-        <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+          <Search size={24} className="text-primary" />
+        </div>
+        <p className="font-display text-lg font-semibold text-foreground">Ничего не найдено</p>
+        <p className="mt-2 max-w-xs text-sm text-text-secondary">
           Попробуйте изменить фильтры или поисковый запрос
         </p>
       </div>
@@ -35,24 +36,22 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
 
   return (
     <div data-testid="empty-no-supply" className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted/50 mb-4">
-        <MapPin size={28} className="text-muted-foreground/50" />
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+        <MapPin size={24} className="text-primary" />
       </div>
-      <p className="text-base font-semibold text-foreground">
+      <p className="font-display text-lg font-semibold text-foreground">
         В городе {cityName} пока нет мастеров
       </p>
-      <p className="text-sm text-muted-foreground mt-1.5 max-w-xs">
-        Мы работаем над тем, чтобы мастера появились и в вашем городе
+      <p className="mt-2 max-w-xs text-sm text-text-secondary">
+        Совсем скоро здесь появятся лучшие специалисты
       </p>
       {onBrowseAll && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-4 rounded-xl"
+        <button
+          className="mt-5 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
           onClick={onBrowseAll}
         >
           Посмотреть все города
-        </Button>
+        </button>
       )}
     </div>
   )

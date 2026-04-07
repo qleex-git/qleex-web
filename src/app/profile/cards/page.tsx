@@ -51,28 +51,28 @@ export default function CardsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-6">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8">
       <div className="flex items-center gap-3 mb-6">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-lg font-semibold">Сохранённые карты</h1>
+        <h1 className="font-display text-[20px] font-semibold text-foreground">Сохранённые карты</h1>
       </div>
 
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2].map(i => (
-            <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
+            <div key={i} className="h-16 rounded-lg bg-surface-tinted animate-pulse" />
           ))}
         </div>
       ) : cards.length === 0 ? (
         <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-            <CreditCard className="h-8 w-8 text-muted-foreground" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+            <CreditCard className="h-8 w-8 text-text-muted" />
           </div>
           <div>
             <p className="font-medium">Нет сохранённых карт</p>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-text-muted mt-1">
               Добавьте карту для быстрой оплаты записей
             </p>
           </div>

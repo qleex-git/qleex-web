@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
@@ -23,9 +23,9 @@ export default function BookingsAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsBookings(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -33,9 +33,9 @@ export default function BookingsAnalyticsPage() {
 
       {/* Rates */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <KPICard title="Completion" value={`${data.completionRate.toFixed(1)}%`} />
-        <KPICard title="Cancellation" value={`${data.cancellationRate.toFixed(1)}%`} />
-        <KPICard title="No-show" value={`${data.noShowRate.toFixed(1)}%`} />
+        <KPICard title="Completion" value={`${(data.completionRate ?? 0).toFixed(1)}%`} />
+        <KPICard title="Cancellation" value={`${(data.cancellationRate ?? 0).toFixed(1)}%`} />
+        <KPICard title="No-show" value={`${(data.noShowRate ?? 0).toFixed(1)}%`} />
         <KPICard
           title="Avg подтверждение"
           value={data.avgConfirmTimeMinutes != null ? `${data.avgConfirmTimeMinutes.toFixed(0)} мин` : '—'}
@@ -92,7 +92,7 @@ export default function BookingsAnalyticsPage() {
               ? `${(data.avgLeadTimeMinutes / 60).toFixed(1)} ч`
               : `${data.avgLeadTimeMinutes.toFixed(0)} мин`}
           </p>
-          <p className="text-xs text-muted-foreground">от создания до начала приёма</p>
+          <p className="text-xs text-text-muted">от создания до начала приёма</p>
         </AnalyticsCard>
       )}
     </div>

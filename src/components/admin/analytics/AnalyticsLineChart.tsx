@@ -25,7 +25,7 @@ export function AnalyticsLineChart({ data, xKey, lines, height = 300 }: Analytic
         <XAxis
           dataKey={xKey}
           tick={{ fontSize: 11 }}
-          className="text-muted-foreground"
+          className="text-text-muted"
           tickFormatter={(v) => {
             if (typeof v === 'string' && v.includes('-')) {
               const parts = v.split('-')
@@ -34,7 +34,7 @@ export function AnalyticsLineChart({ data, xKey, lines, height = 300 }: Analytic
             return v
           }}
         />
-        <YAxis tick={{ fontSize: 11 }} className="text-muted-foreground" width={60} />
+        <YAxis tick={{ fontSize: 11 }} className="text-text-muted" width={60} />
         <Tooltip
           contentStyle={{
             borderRadius: 12,

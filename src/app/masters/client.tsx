@@ -231,7 +231,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="masters">
     <div className="mx-auto max-w-lg md:max-w-2xl lg:max-w-4xl px-4 pt-4">
-      <h1 data-testid="masters-heading" className="text-xl font-bold mb-3">
+      <h1 data-testid="masters-heading" className="text-xl font-bold mb-3 text-foreground font-display">
         Мастера · {selectedCity.name}
       </h1>
 
@@ -240,21 +240,21 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
 
       {/* Sticky search + sort */}
       <div data-testid="masters-sticky-search" className={cn(
-        'sticky top-0 z-10 bg-background/95 backdrop-blur pb-3 -mx-4 px-4 transition-shadow',
+        'sticky top-0 z-10 bg-surface-base/95 backdrop-blur pb-3 -mx-4 px-4 transition-shadow',
         isStuck && 'shadow-sm'
       )}>
         {/* Search */}
         <div className="relative mb-3">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
           />
           <Input
             data-testid="masters-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск по имени или услуге"
-            className="pl-9 rounded-2xl"
+            className="pl-9 rounded-full border-border-interactive bg-surface-base focus:border-border-focus placeholder:text-text-placeholder"
           />
         </div>
 
@@ -271,7 +271,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
           />
         </div>
         {geoError && (
-          <p data-testid="geo-error" className="text-xs text-destructive mt-1">{geoError}</p>
+          <p data-testid="geo-error" className="text-xs text-state-error mt-1">{geoError}</p>
         )}
         <LocationPrePrompt
           open={showGeoPrompt}
@@ -280,7 +280,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
           onDismiss={() => setGeoError(null)}
         />
         {nearbyActive && !geoError && (
-          <p data-testid="geo-active" className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+          <p data-testid="geo-active" className="text-xs text-text-muted mt-1 flex items-center gap-1">
             <MapPin size={11} /> Используется ваше местоположение
           </p>
         )}
@@ -295,9 +295,9 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
         )}
 
         {error && (
-          <div data-testid="masters-error" className="text-center py-12 text-muted-foreground">
+          <div data-testid="masters-error" className="text-center py-12 text-text-secondary">
             <p>Не удалось загрузить мастеров</p>
-            <p className="text-sm mt-1">Проверьте соединение и попробуйте снова</p>
+            <p className="text-sm mt-1 text-text-muted">Проверьте соединение и попробуйте снова</p>
           </div>
         )}
 
@@ -334,7 +334,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
         {/* Featured section */}
         {featured.length > 0 && (
           <>
-            <p className="text-sm font-semibold text-muted-foreground">Рекомендуемые</p>
+            <p className="text-sm font-semibold text-text-deep font-display">Рекомендуемые</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {featured.map((master, i) => (
                 <div key={master.id} onClick={() => handleSearchResultClick(master.id, i)}>
@@ -348,9 +348,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
         {/* All masters section */}
         {rest.length > 0 && (
           <>
-            {featured.length > 0 && (
-              <p className="text-sm font-semibold text-muted-foreground">Все мастера</p>
-            )}
+            {featured.length > 0 && <div className="h-2" />}
             {grid.active ? (
               <div role="list" style={{ height: grid.totalHeight, position: 'relative' }}>
                 {grid.virtualRows.map((vRow) => {

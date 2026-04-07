@@ -15,7 +15,7 @@ export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthName
     <>
       <div className="space-y-1">
         <p className="text-lg font-semibold">Как вас зовут?</p>
-        <p className="text-sm text-muted-foreground">Это имя увидят мастера при записи</p>
+        <p className="text-sm text-text-muted">Это имя увидят мастера при записи</p>
       </div>
 
       <div className="space-y-4">
@@ -26,7 +26,7 @@ export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthName
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit() } }}
-          className="h-13 rounded-2xl text-center text-lg bg-muted/40 border-0 focus-visible:ring-1"
+          className="h-13 rounded-2xl text-center text-lg bg-surface-tinted border-0 focus-visible:ring-1"
           autoFocus
         />
         <Button

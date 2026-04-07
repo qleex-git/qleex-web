@@ -1,32 +1,29 @@
 import { describe, it, expect } from 'vitest'
-import { cardEnter, statusHighlight, stepEnter, pressable } from '../motion'
+import { cardEnter, statusHighlight, stepEnter, pressable, shimmer, stagger, sheetEnter } from '../motion'
 
 describe('motion presets', () => {
   describe('cardEnter', () => {
-    it('returns animate-in when motionOK is true', () => {
+    it('returns motion-fade-up when motionOK is true', () => {
       const result = cardEnter({ motionOK: true })
-      expect(result.className).toContain('animate-in')
+      expect(result.className).toContain('motion-fade-up')
     })
 
     it('returns empty class for above-fold index (0)', () => {
-      const result = cardEnter({ index: 0, motionOK: true })
-      expect(result.className).toBe('')
+      expect(cardEnter({ index: 0, motionOK: true }).className).toBe('')
     })
 
     it('returns empty class for above-fold index (2)', () => {
-      const result = cardEnter({ index: 2, motionOK: true })
-      expect(result.className).toBe('')
+      expect(cardEnter({ index: 2, motionOK: true }).className).toBe('')
     })
 
     it('returns delay for index 5 (5-3)*50 = 100ms', () => {
       const result = cardEnter({ index: 5, motionOK: true })
-      expect(result.className).toContain('animate-in')
+      expect(result.className).toContain('motion-fade-up')
       expect(result.style).toEqual({ animationDelay: '100ms' })
     })
 
     it('caps delay at 500ms for large index', () => {
-      const result = cardEnter({ index: 30, motionOK: true })
-      expect(result.style).toEqual({ animationDelay: '500ms' })
+      expect(cardEnter({ index: 30, motionOK: true }).style).toEqual({ animationDelay: '500ms' })
     })
 
     it('returns empty class when motionOK is false', () => {
@@ -36,13 +33,12 @@ describe('motion presets', () => {
     })
 
     it('returns empty class when seen is true', () => {
-      const result = cardEnter({ seen: true, motionOK: true })
-      expect(result.className).toBe('')
+      expect(cardEnter({ seen: true, motionOK: true }).className).toBe('')
     })
 
     it('returns no style when no delay needed (index 3)', () => {
       const result = cardEnter({ index: 3, motionOK: true })
-      expect(result.className).toContain('animate-in')
+      expect(result.className).toContain('motion-fade-up')
       expect(result.style).toBeUndefined()
     })
   })
@@ -58,15 +54,12 @@ describe('motion presets', () => {
   })
 
   describe('stepEnter', () => {
-    it('returns fade-in when motionOK is true', () => {
-      const result = stepEnter(true)
-      expect(result.className).toContain('animate-in')
-      expect(result.className).toContain('fade-in')
+    it('returns motion-fade-in when motionOK is true', () => {
+      expect(stepEnter(true).className).toBe('motion-fade-in')
     })
 
     it('returns empty when motionOK is false', () => {
-      const result = stepEnter(false)
-      expect(result.className).toBe('')
+      expect(stepEnter(false).className).toBe('')
     })
   })
 
@@ -86,6 +79,44 @@ describe('motion presets', () => {
       const result = pressable({ motionOK: true })
       expect(result).toContain('transition-all')
       expect(result).toContain('scale-[0.98]')
+    })
+  })
+
+  describe('shimmer', () => {
+    it('returns motion-shimmer by default', () => {
+      expect(shimmer()).toBe('motion-shimmer')
+    })
+
+    it('returns empty when motionOK is false', () => {
+      expect(shimmer(false)).toBe('')
+    })
+  })
+
+  describe('stagger', () => {
+    it('returns empty for index 0', () => {
+      expect(stagger(0)).toBe('')
+    })
+
+    it('returns delay class for positive index', () => {
+      expect(stagger(3)).toBe('motion-delay-3')
+    })
+
+    it('clamps to 8', () => {
+      expect(stagger(15)).toBe('motion-delay-8')
+    })
+
+    it('clamps negative to 0', () => {
+      expect(stagger(-5)).toBe('')
+    })
+  })
+
+  describe('sheetEnter', () => {
+    it('returns motion-sheet-up by default', () => {
+      expect(sheetEnter()).toBe('motion-sheet-up')
+    })
+
+    it('returns empty when motionOK is false', () => {
+      expect(sheetEnter(false)).toBe('')
     })
   })
 })

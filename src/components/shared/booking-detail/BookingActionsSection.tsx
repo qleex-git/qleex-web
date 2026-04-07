@@ -57,7 +57,7 @@ export function BookingActionsSection({
         <Button
           data-testid="detail-cancel-btn"
           variant="outline"
-          className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
+          className="w-full rounded-xl text-state-error border-state-error/30 hover:bg-state-error/5"
           onClick={onCancel}
           disabled={mutations.cancel.isPending}
         >
@@ -79,7 +79,7 @@ export function BookingActionsSection({
       )}
 
       {am.rescheduleBlockedReason && (
-        <p data-testid="reschedule-blocked-reason" className="text-xs text-muted-foreground text-center">
+        <p data-testid="reschedule-blocked-reason" className="text-xs text-text-muted text-center">
           {am.rescheduleBlockedReason}
         </p>
       )}
@@ -198,7 +198,7 @@ export function BookingActionsSection({
         <Button
           data-testid="detail-master-cancel-btn"
           variant="outline"
-          className="w-full rounded-xl text-destructive border-destructive/30 hover:bg-destructive/5"
+          className="w-full rounded-xl text-state-error border-state-error/30 hover:bg-state-error/5"
           onClick={onCancel}
           disabled={isMutating}
         >
@@ -222,7 +222,7 @@ export function BookingActionsSection({
       <Button
         data-testid="detail-help-btn"
         variant="ghost"
-        className="w-full rounded-xl text-muted-foreground"
+        className="w-full rounded-xl text-text-muted"
         onClick={onHelp}
       >
         Нужна помощь

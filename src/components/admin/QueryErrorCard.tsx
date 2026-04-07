@@ -15,10 +15,10 @@ export function QueryErrorCard({
   onRetry,
 }: QueryErrorCardProps) {
   return (
-    <div className="rounded-2xl border bg-card p-6 flex flex-col items-center gap-3 text-center" data-testid="query-error-card">
-      <AlertCircle size={32} className="text-destructive" />
+    <div className="rounded-2xl border bg-white p-6 flex flex-col items-center gap-3 text-center" data-testid="query-error-card">
+      <AlertCircle size={32} className="text-state-error" />
       <p className="font-semibold">{title}</p>
-      <p className="text-sm text-muted-foreground">{message}</p>
+      <p className="text-sm text-text-muted">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" className="rounded-xl mt-1" onClick={onRetry}>
           Повторить

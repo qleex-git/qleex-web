@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -37,6 +37,14 @@ const mockClients = [
   },
 ]
 
+vi.mock('@/lib/api', () => ({
+  mastersApi: {
+    getMyProfile: vi.fn().mockResolvedValue({ data: { success: true, data: { profileType: 'INDIVIDUAL' } } }),
+    exportClients: vi.fn(),
+  },
+  crmApi: {},
+}))
+
 vi.mock('@/hooks/useClientCrm', () => ({
   useInfiniteClients: () => ({
     data: { pages: [{ content: mockClients, totalElements: 1, totalPages: 1, number: 0, size: 20 }] },
@@ -64,62 +72,84 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe('ClientsPage', () => {
-  it('renders heading', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByText('Клиенты')).toBeInTheDocument()
+  it('renders heading', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByText('Клиенты')).toBeInTheDocument()
+    })
   })
 
-  it('renders client cards with all fields', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('client-name')).toHaveTextContent('Anna')
+  it('renders client cards with all fields', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('client-name')).toHaveTextContent('Anna')
+    })
   })
 
-  it('shows tags (top 3 + overflow)', () => {
-    render(<ClientsPage />, { wrapper })
-    const tags = screen.getAllByTestId('client-tag')
-    expect(tags).toHaveLength(3)
-    expect(screen.getByTestId('tag-overflow')).toHaveTextContent('+1')
+  it('shows tags (top 3 + overflow)', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      const tags = screen.getAllByTestId('client-tag')
+      expect(tags).toHaveLength(3)
+      expect(screen.getByTestId('tag-overflow')).toHaveTextContent('+1')
+    })
   })
 
-  it('shows segment badge', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('client-segment')).toHaveTextContent('Постоянный')
+  it('shows segment badge', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('client-segment')).toHaveTextContent('Постоянный')
+    })
   })
 
-  it('shows rating stars', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('client-rating')).toBeInTheDocument()
+  it('shows rating stars', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('client-rating')).toBeInTheDocument()
+    })
   })
 
-  it('shows overdue badge', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('overdue-badge')).toHaveTextContent('Просрочка 5 дн')
+  it('shows overdue badge', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('overdue-badge')).toHaveTextContent('Просрочка 5 дн')
+    })
   })
 
-  it('shows birthday widget', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('birthday-widget')).toHaveTextContent('Дни рождения (1)')
-    expect(screen.getByTestId('birthday-widget')).toHaveTextContent('Олег')
+  it('shows birthday widget', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('birthday-widget')).toHaveTextContent('Дни рождения (1)')
+      expect(screen.getByTestId('birthday-widget')).toHaveTextContent('Олег')
+    })
   })
 
-  it('has search input', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('search-input')).toBeInTheDocument()
+  it('has search input', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('search-input')).toBeInTheDocument()
+    })
   })
 
-  it('has segment filters', () => {
-    render(<ClientsPage />, { wrapper })
-    const filters = screen.getAllByTestId('segment-filter')
-    expect(filters.length).toBeGreaterThanOrEqual(5)
+  it('has segment filters', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      const filters = screen.getAllByTestId('segment-filter')
+      expect(filters.length).toBeGreaterThanOrEqual(5)
+    })
   })
 
-  it('has sort select', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('sort-select')).toBeInTheDocument()
+  it('has sort select', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('sort-select')).toBeInTheDocument()
+    })
   })
 
-  it('has tags manager button', () => {
-    render(<ClientsPage />, { wrapper })
-    expect(screen.getByTestId('tags-btn')).toBeInTheDocument()
+  it('has tags manager button', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('tags-btn')).toBeInTheDocument()
+    })
   })
 })

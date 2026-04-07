@@ -24,6 +24,9 @@ import {
   AuthTelegramOtpStep,
   AuthNameStep,
 } from './steps'
+import { MasterAuthPage } from '@/features/auth/MasterAuthPage'
+import { AdminAuthPage } from '@/features/auth/AdminAuthPage'
+import { SupportAuthPage } from '@/features/auth/SupportAuthPage'
 
 type Step = 'identifier' | 'otp' | 'telegram-otp' | 'name'
 type Mode = 'phone' | 'email'
@@ -40,8 +43,9 @@ function AuthInner() {
   const rawFrom = searchParams.get('from')
   const returnTo = useMemo(() => {
     const defaultRedirect = getDefaultRedirect(ctx)
-    const hostForSanitize: Exclude<HostContext, 'dev'> | undefined =
-      ctx !== 'dev' ? ctx as Exclude<HostContext, 'dev'> : undefined
+    // M1 fix: use 'client' whitelist for dev context (not undefined which skips whitelist)
+    const hostForSanitize: Exclude<HostContext, 'dev'> =
+      ctx !== 'dev' ? ctx as Exclude<HostContext, 'dev'> : 'client'
     return sanitizeReturnTo(
       rawReturnTo ?? rawFrom,
       defaultRedirect,
@@ -49,7 +53,13 @@ function AuthInner() {
     )
   }, [rawReturnTo, rawFrom, ctx])
 
-  const registrationContext: AccountContext = ctx === 'master' ? 'MASTER' : 'CLIENT'
+  // ── Subdomain-specific self-contained auth pages ─────────────────────
+  if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
+  if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />
+  if (ctx === 'support') return <SupportAuthPage returnTo={returnTo} />
+
+  // ── Client / Dev — standard auth flow below ─────────────────────────
+  const registrationContext: AccountContext = 'CLIENT'
 
   const { isTMA, rawInitData } = useTMA()
   const [tmaLoginFailed, setTmaLoginFailed] = useState(false)
@@ -75,8 +85,14 @@ function AuthInner() {
 
   const submittedRef = useRef(false)
 
-  const { setTokens, setUser, isAuthenticated } = useAuthStore()
+  const { setTokens, setUser, isAuthenticated, logout } = useAuthStore()
   const router = useRouter()
+
+  // Client auth — always redirect after login (no role check needed)
+  function completeLogin() {
+    router.replace(returnTo)
+    toast.success('Вы вошли!')
+  }
 
   // ── TMA auto-login ──────────────────────────────────────────────────────
 
@@ -166,9 +182,9 @@ function AuthInner() {
         setStep('name')
       } else {
         const meRes = await authApi.whoami()
-        setUser(meRes.data.data!)
-        router.replace(returnTo)
-        toast.success('Вы вошли!')
+        const user = meRes.data.data!
+        setUser(user)
+        completeLogin()
       }
     } catch (err) {
       toast.error(extractError(err, 'Неверный код'))
@@ -183,9 +199,9 @@ function AuthInner() {
     setLoading(true)
     try {
       const res = await authApi.updateMe({ name: nameValue.trim() })
-      setUser(res.data.data!)
-      router.replace(returnTo)
-      toast.success('Добро пожаловать!')
+      const user = res.data.data!
+      setUser(user)
+      completeLogin()
     } catch (err) {
       toast.error(extractError(err, 'Не удалось сохранить имя'))
     } finally {
@@ -199,7 +215,7 @@ function AuthInner() {
       const res = await authApi.telegramIntent(registrationContext)
       const data = res.data.data!
       setTelegramSession(data.sessionToken)
-      window.open(data.deepLink, '_blank')
+      window.open(data.deepLink, '_blank', 'noopener,noreferrer')
       submittedRef.current = false
       setStep('telegram-otp')
       otpForm.reset()
@@ -223,9 +239,9 @@ function AuthInner() {
         setStep('name')
       } else {
         const meRes = await authApi.whoami()
-        setUser(meRes.data.data!)
-        router.replace(returnTo)
-        toast.success('Вы вошли!')
+        const user = meRes.data.data!
+        setUser(user)
+        completeLogin()
       }
     } catch (err) {
       toast.error(extractError(err, 'Неверный код'))
@@ -261,10 +277,10 @@ function AuthInner() {
 
   if (isTMA === true && !isAuthenticated && !tmaLoginFailed) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
+      <div className="fixed inset-0 flex items-center justify-center bg-surface-base">
         <div className="text-center space-y-3">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Входим...</p>
+          <p className="text-sm text-text-muted">Входим...</p>
         </div>
       </div>
     )
@@ -272,10 +288,10 @@ function AuthInner() {
 
   if (isTMA === true && tmaLoginFailed && !isAuthenticated) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background px-4">
+      <div className="fixed inset-0 flex items-center justify-center bg-surface-base px-4">
         <div className="w-full max-w-sm text-center space-y-4">
           <p className="text-lg font-semibold">Не удалось войти</p>
-          <p className="text-sm text-muted-foreground">Сессия Telegram устарела. Закройте и откройте Mini App заново.</p>
+          <p className="text-sm text-text-muted">Сессия Telegram устарела. Закройте и откройте Mini App заново.</p>
           <Button
             className="w-full rounded-2xl h-12 text-base font-semibold"
             onClick={() => window.location.reload()}
@@ -289,67 +305,42 @@ function AuthInner() {
 
   // ── Main render ─────────────────────────────────────────────────────────
 
+  const authSteps = (
+    <>
+      {step === 'identifier' && (
+        <AuthIdentifierStep
+          viewModel={{ mode, ctx, loading, canSubmitOtp, phone, phoneReady, emailForm }}
+          telegram={{ available: !isTMA, loading: telegramLoading }}
+          turnstile={{ token: turnstileToken, onSuccess: setTurnstileToken, onExpire: () => setTurnstileToken(null) }}
+          onModeSwitch={switchMode}
+          onSubmitPhone={submitPhone}
+          onSubmitEmail={submitEmail}
+          onStartTelegram={startTelegramLogin}
+          onPhoneChange={setPhone}
+          onPhoneReady={setPhoneReady}
+          onBack={() => router.replace(returnTo)}
+        />
+      )}
+      {step === 'otp' && (
+        <AuthOtpStep identifier={identifier} otpForm={otpForm} loading={loading} onSubmit={submitOtp} onBack={handleOtpBack} />
+      )}
+      {step === 'telegram-otp' && (
+        <AuthTelegramOtpStep otpForm={otpForm} loading={loading} onSubmit={submitTelegramOtp} onBack={handleOtpBack} />
+      )}
+      {step === 'name' && (
+        <AuthNameStep name={nameValue} loading={loading} onNameChange={setNameValue} onSubmit={submitName} />
+      )}
+    </>
+  )
+
+  // ── Client / Dev — standard light theme (master/admin/support early-returned above) ──
+
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-background">
+    <div className="fixed inset-0 overflow-y-auto bg-surface-base">
       <div className="flex min-h-full items-center justify-center px-4 pt-[calc(1rem+var(--sai-top))] pb-[calc(1rem+var(--sai-bottom))]">
         <div className="w-full max-w-sm">
-          <div ref={cardRef} className="rounded-3xl bg-card border shadow-xl p-7 space-y-5">
-
-            {step === 'identifier' && (
-              <AuthIdentifierStep
-                viewModel={{
-                  mode,
-                  ctx,
-                  loading,
-                  canSubmitOtp,
-                  phone,
-                  phoneReady,
-                  emailForm,
-                }}
-                telegram={{ available: !isTMA, loading: telegramLoading }}
-                turnstile={{
-                  token: turnstileToken,
-                  onSuccess: setTurnstileToken,
-                  onExpire: () => setTurnstileToken(null),
-                }}
-                onModeSwitch={switchMode}
-                onSubmitPhone={submitPhone}
-                onSubmitEmail={submitEmail}
-                onStartTelegram={startTelegramLogin}
-                onPhoneChange={setPhone}
-                onPhoneReady={setPhoneReady}
-                onBack={() => router.replace(returnTo)}
-              />
-            )}
-
-            {step === 'otp' && (
-              <AuthOtpStep
-                identifier={identifier}
-                otpForm={otpForm}
-                loading={loading}
-                onSubmit={submitOtp}
-                onBack={handleOtpBack}
-              />
-            )}
-
-            {step === 'telegram-otp' && (
-              <AuthTelegramOtpStep
-                otpForm={otpForm}
-                loading={loading}
-                onSubmit={submitTelegramOtp}
-                onBack={handleOtpBack}
-              />
-            )}
-
-            {step === 'name' && (
-              <AuthNameStep
-                name={nameValue}
-                loading={loading}
-                onNameChange={setNameValue}
-                onSubmit={submitName}
-              />
-            )}
-
+          <div ref={cardRef} className="rounded-3xl bg-white border shadow-xl p-7 space-y-5">
+            {authSteps}
           </div>
         </div>
       </div>
@@ -359,7 +350,7 @@ function AuthInner() {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-background" />}>
+    <Suspense fallback={<div className="fixed inset-0 bg-surface-base" />}>
       <AuthInner />
     </Suspense>
   )

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useAuthStore } from '@/stores/auth'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 
-// Track router calls
 const mockReplace = vi.fn()
 let mockPathname = '/bookings'
 let mockSearchParams = new URLSearchParams()
@@ -21,43 +21,43 @@ describe('useRequireAuth', () => {
     mockPathname = '/bookings'
     mockSearchParams = new URLSearchParams()
     useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, hydrated: true })
+    useAuthSheetStore.setState({ open: false })
   })
 
   it('does not redirect before hydration', () => {
     useAuthStore.setState({ hydrated: false })
     renderHook(() => useRequireAuth())
-    expect(mockReplace).not.toHaveBeenCalled()
+    expect(useAuthSheetStore.getState().open).toBe(false)
   })
 
   it('returns false before hydration even with token', () => {
     useAuthStore.setState({ accessToken: 'valid-token', hydrated: false })
     const { result } = renderHook(() => useRequireAuth())
     expect(result.current).toBe(false)
-    expect(mockReplace).not.toHaveBeenCalled()
   })
 
-  it('redirects to /auth?returnTo= when not authenticated', () => {
+  it('opens auth sheet when not authenticated', () => {
     renderHook(() => useRequireAuth())
-    expect(mockReplace).toHaveBeenCalledWith('/auth?returnTo=%2Fbookings')
+    expect(useAuthSheetStore.getState().open).toBe(true)
   })
 
-  it('does not redirect when authenticated', () => {
+  it('does not open auth when authenticated', () => {
     useAuthStore.setState({ accessToken: 'valid-token' })
     renderHook(() => useRequireAuth())
-    expect(mockReplace).not.toHaveBeenCalled()
+    expect(useAuthSheetStore.getState().open).toBe(false)
   })
 
-  it('encodes pathname in returnTo', () => {
+  it('opens auth sheet when pathname is /masters/123', () => {
     mockPathname = '/masters/123'
     renderHook(() => useRequireAuth())
-    expect(mockReplace).toHaveBeenCalledWith('/auth?returnTo=%2Fmasters%2F123')
+    expect(useAuthSheetStore.getState().open).toBe(true)
   })
 
-  it('preserves query params in returnTo', () => {
+  it('opens auth sheet when query params present', () => {
     mockPathname = '/masters'
     mockSearchParams = new URLSearchParams('tab=reviews')
     renderHook(() => useRequireAuth())
-    expect(mockReplace).toHaveBeenCalledWith('/auth?returnTo=%2Fmasters%3Ftab%3Dreviews')
+    expect(useAuthSheetStore.getState().open).toBe(true)
   })
 
   it('returns false when not authenticated, true when authenticated', () => {

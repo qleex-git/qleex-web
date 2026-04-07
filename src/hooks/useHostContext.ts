@@ -8,7 +8,16 @@ const HostCtx = createContext<HostContext>('dev')
 export const HostContextProvider = HostCtx.Provider
 
 export function useHostContext(): HostContext {
-  return useContext(HostCtx)
+  const ctx = useContext(HostCtx)
+  // Dev-only override: ?ctx=master|admin|support for local testing (blocked in production)
+  if (ctx === 'dev' && process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search)
+    const override = params.get('ctx')
+    if (override === 'master' || override === 'admin' || override === 'support' || override === 'client') {
+      return override as HostContext
+    }
+  }
+  return ctx
 }
 
 /** Warns in production if context is 'dev' — catches missing Provider */

@@ -265,14 +265,14 @@ interface RouteCase {
 
 const ROUTE_MATRIX: RouteCase[] = [
   // ── Client host ──────────────────────────────────────────────────
-  // Allow (fallback next)
-  { host: 'qleex.com', path: '/', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/auth', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/masters', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/masters/123', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/bookings', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/profile', expected: { ruleId: 'fallback', kind: 'next' } },
-  { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'fallback', kind: 'next' } },
+  // Allow (allow-list next)
+  { host: 'qleex.com', path: '/', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/auth', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/masters/123', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/bookings', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/profile', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'allow', kind: 'next' } },
   // Deny → master
   { host: 'qleex.com', path: '/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
   { host: 'qleex.com', path: '/services', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/services' } },
@@ -299,8 +299,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/salon', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/salon' } },
   // Root redirect
   { host: 'master.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
-  // Allow: /auth → fallback next
-  { host: 'master.qleex.com', path: '/auth', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  // Allow: /auth → allow next
+  { host: 'master.qleex.com', path: '/auth', expected: { ruleId: 'allow', kind: 'next' } },
   // Canonical
   { host: 'master.qleex.com', path: '/master/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
   { host: 'master.qleex.com', path: '/master/salon', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/salon' } },
@@ -318,8 +318,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/dashboard' } },
   // Root redirect
   { host: 'admin.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
-  // Allow: /auth → fallback redirect (admin fallback = redirect /dashboard)
-  { host: 'admin.qleex.com', path: '/auth', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  // Allow: /auth → allow next
+  { host: 'admin.qleex.com', path: '/auth', expected: { ruleId: 'allow', kind: 'next' } },
   // Canonical
   { host: 'admin.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
   // Deny → client
@@ -368,9 +368,9 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/opengraph-image', expected: { ruleId: 'passthrough-path', kind: 'next' } },
 
   // ── Prefix collisions ───────────────────────────────────────────
-  // /master → deny, /masters → allow (fallback next) — DIFFERENT!
+  // /master → deny, /masters → allow — DIFFERENT!
   { host: 'qleex.com', path: '/master', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/' } },
-  { host: 'qleex.com', path: '/masters', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'qleex.com', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
   // /admin → deny→admin, /admins → fallback (404)
   { host: 'qleex.com', path: '/admin', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/' } },
   { host: 'qleex.com', path: '/admins', expected: { ruleId: 'fallback', kind: 'next' } },
@@ -380,7 +380,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/masterclass', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   // /salon → deny→master, /salons/5 → allow — DIFFERENT!
   { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/salon' } },
-  { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'allow', kind: 'next' } },
 
   // ── Canonical edge ──────────────────────────────────────────────
   // client /master/dashboard → deny (not canonical!) → redirect master.qleex.com/dashboard
@@ -389,7 +389,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
   // ── Port strip ──────────────────────────────────────────────────
-  { host: 'qleex.com:443', path: '/masters', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'qleex.com:443', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'master.qleex.com:3000', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/dashboard' } },
 
   // ── Unknown host ────────────────────────────────────────────────
@@ -471,6 +471,7 @@ describe('rule coverage', () => {
       'rewrite',
       'canonical',
       'deny',
+      'allow',
       'fallback',
     ]))
   })
@@ -542,14 +543,11 @@ describe('x-host-context header', () => {
 // ─── Master /auth edge case ──────────────────────────────────────────
 
 describe('master /auth behavior', () => {
-  it('/auth on master falls through to fallback (redirect to /dashboard) because /auth is not in rewrites, canonical, or deny — only in allow, which is not checked by decide', () => {
-    // /auth is in allow list conceptually but the decide pipeline doesn't check allow.
-    // It's not in rewrites, not canonical, not denied → falls to fallback → redirect /dashboard.
-    // This is correct: middleware redirects to /dashboard, but SD-3 (auth returnTo)
-    // will add /auth handling before fallback.
+  it('/auth on master matches allow-list rule (Rule 9) and passes through as next', () => {
+    // /auth is in the allow list for master → Rule 9 matches before fallback
     const result = decideDebug({ hostHeader: 'master.qleex.com', pathname: '/auth', search: '' })
-    expect(result.ruleId).toBe('fallback')
-    expect(result.decision.kind).toBe('redirect')
+    expect(result.ruleId).toBe('allow')
+    expect(result.decision.kind).toBe('next')
   })
 })
 

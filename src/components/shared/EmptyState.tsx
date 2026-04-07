@@ -51,7 +51,7 @@ export function EmptyState({
     onClick?.()
   }
 
-  function renderAction(action: EmptyStateAction, variant: 'default' | 'ghost') {
+  function renderAction(action: EmptyStateAction, variant: 'default' | 'dark' | 'ghost') {
     const btn = (
       <Button
         variant={variant}
@@ -83,14 +83,14 @@ export function EmptyState({
       )}
     >
       <div className={cn(
-        'flex items-center justify-center rounded-2xl bg-muted',
+        'flex items-center justify-center rounded-2xl bg-surface-tinted',
         size === 'default' ? 'h-12 w-12' : 'h-10 w-10',
       )}>
         {icon}
       </div>
 
       <p className={cn(
-        'font-semibold mt-3',
+        'font-display font-semibold mt-3',
         size === 'default' ? 'text-base' : 'text-sm',
       )}>
         {title}
@@ -98,7 +98,7 @@ export function EmptyState({
 
       {description && (
         <p className={cn(
-          'text-muted-foreground mt-1 max-w-xs',
+          'text-text-secondary mt-1 max-w-xs',
           size === 'default' ? 'text-sm' : 'text-xs',
         )}>
           {description}
@@ -107,7 +107,7 @@ export function EmptyState({
 
       {(primaryAction || secondaryAction) && (
         <div className="flex gap-2 mt-4">
-          {primaryAction && renderAction(primaryAction, 'default')}
+          {primaryAction && renderAction(primaryAction, 'dark')}
           {secondaryAction && renderAction(secondaryAction, 'ghost')}
         </div>
       )}

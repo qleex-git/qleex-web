@@ -1,7 +1,9 @@
 'use client'
 
+import { useMemo } from 'react'
 import {
   LayoutDashboard,
+  Calendar,
   CalendarDays,
   User,
   Briefcase,
@@ -9,31 +11,53 @@ import {
   Clock,
   ImageIcon,
   Star,
-  Crown,
-  Building2,
   TrendingUp,
+  UsersRound,
+  Wallet,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { mastersApi } from '@/lib/api'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 
-const PRIMARY_SHORT = [
+// ── Individual Master ──
+
+const INDIVIDUAL_PRIMARY = [
+  { shortPath: '/calendar', icon: Calendar, label: 'Календарь' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   { shortPath: '/clients', icon: User, label: 'Клиенты' },
   { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
-const MORE_SHORT = [
+const INDIVIDUAL_MORE = [
   { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
   { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
   { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { shortPath: '/subscription', icon: Crown, label: 'Подписка' },
-  { shortPath: '/salon', icon: Building2, label: 'Салон' },
+]
+
+// ── Salon Owner ──
+
+const SALON_PRIMARY = [
+  { shortPath: '/calendar', icon: Calendar, label: 'Календарь' },
+  { shortPath: '/clients', icon: User, label: 'Клиенты' },
+  { shortPath: '/salon', icon: UsersRound, label: 'Мастера' },
+  { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
+]
+
+const SALON_MORE = [
+  { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
+  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
+  { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
+  { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+  { shortPath: '/payouts', icon: Wallet, label: 'Выплаты' },
 ]
 
 function isActive(pathname: string, href: string) {
@@ -43,18 +67,29 @@ function isActive(pathname: string, href: string) {
 export function MasterBottomNav() {
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
+  const { data: myProfile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    retry: false,
+  })
+  const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
 
-  const primaryTabs: NavItem[] = PRIMARY_SHORT.map(({ shortPath, icon, label }) => ({
+  const primaryDef = isSalonOwner ? SALON_PRIMARY : INDIVIDUAL_PRIMARY
+  const moreDef = isSalonOwner ? SALON_MORE : INDIVIDUAL_MORE
+
+  const primaryTabs: NavItem[] = primaryDef.map(({ shortPath, icon, label }) => ({
     href: toCtxPath('master', shortPath, ctx),
     icon,
     label,
   }))
 
-  const moreItems: NavItem[] = MORE_SHORT.map(({ shortPath, icon, label }) => ({
-    href: toCtxPath('master', shortPath, ctx),
-    icon,
-    label,
-  }))
+  const moreItems: NavItem[] = useMemo(() =>
+    moreDef.map(({ shortPath, icon, label }) => ({
+      href: toCtxPath('master', shortPath, ctx),
+      icon,
+      label,
+    })),
+  [ctx, moreDef])
 
   return (
     <BottomNavShell

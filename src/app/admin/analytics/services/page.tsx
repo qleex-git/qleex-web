@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -12,9 +12,9 @@ export default function ServicesAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsServices(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -27,12 +27,12 @@ export default function ServicesAnalyticsPage() {
 
       <AnalyticsCard title="Популярные услуги">
         {data.topServices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Нет данных</p>
+          <p className="text-sm text-text-muted">Нет данных</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">#</th>
                   <th className="text-left py-2 pr-3 font-medium">Услуга</th>
                   <th className="text-right py-2 px-2 font-medium">Записи</th>
@@ -44,12 +44,12 @@ export default function ServicesAnalyticsPage() {
               <tbody>
                 {data.topServices.map((s, i) => (
                   <tr key={i} className="border-b last:border-0">
-                    <td className="py-2.5 pr-3 text-muted-foreground">{i + 1}</td>
+                    <td className="py-2.5 pr-3 text-text-muted">{i + 1}</td>
                     <td className="py-2.5 pr-3 font-medium">{s.name}</td>
                     <td className="py-2.5 px-2 text-right">{s.totalBookings}</td>
                     <td className="py-2.5 px-2 text-right">{s.completedBookings}</td>
                     <td className="py-2.5 px-2 text-right">{s.avgPrice} ₽</td>
-                    <td className="py-2.5 pl-2 text-right text-muted-foreground">{s.avgDurationMinutes} мин</td>
+                    <td className="py-2.5 pl-2 text-right text-text-muted">{s.avgDurationMinutes} мин</td>
                   </tr>
                 ))}
               </tbody>

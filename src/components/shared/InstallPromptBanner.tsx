@@ -18,11 +18,11 @@ export function InstallPromptBanner() {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium">Установите Qleex</p>
           {showIosHint ? (
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-xs text-text-muted truncate">
               Нажмите «Поделиться» → «На экран Домой»
             </p>
           ) : (
-            <p className="text-xs text-muted-foreground">Быстрый доступ с домашнего экрана</p>
+            <p className="text-xs text-text-muted">Быстрый доступ с домашнего экрана</p>
           )}
         </div>
         {canInstall && (
@@ -32,7 +32,7 @@ export function InstallPromptBanner() {
         )}
         <button
           onClick={dismiss}
-          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          className="shrink-0 rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
           aria-label="Закрыть"
         >
           <X size={18} />

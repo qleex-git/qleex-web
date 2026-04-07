@@ -19,10 +19,10 @@ beforeEach(() => {
 })
 
 describe('FilterBar', () => {
-  it('renders 4 filter pills', () => {
+  it('renders 5 filter pills', () => {
     render(<FilterBar filters={defaultFilters} onChange={onChange} />)
     const pills = screen.getAllByTestId('filter-pill')
-    expect(pills).toHaveLength(4)
+    expect(pills).toHaveLength(5)
   })
 
   it('category pill opens sheet with 8 categories + Все', async () => {

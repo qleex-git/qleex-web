@@ -23,21 +23,21 @@ export function PredictedRebookingCard({
 
   return (
     <div data-testid="predicted-rebooking" className="rounded-xl border p-3 space-y-1.5">
-      <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+      <p className="text-xs font-medium text-text-muted flex items-center gap-1.5">
         <CalendarClock size={14} />
         Прогноз возврата
       </p>
 
       {avgIntervalDays != null && (
         <p data-testid="avg-interval" className="text-sm flex items-center gap-1.5">
-          <Clock size={14} className="text-muted-foreground shrink-0" />
+          <Clock size={14} className="text-text-muted shrink-0" />
           Обычно приходит каждые {avgIntervalDays} дн
         </p>
       )}
 
       {predictedNextVisit != null && (
         <p data-testid="predicted-next" className="text-sm flex items-center gap-1.5">
-          <CalendarClock size={14} className="text-muted-foreground shrink-0" />
+          <CalendarClock size={14} className="text-text-muted shrink-0" />
           Следующий визит: ~{formatDate(predictedNextVisit)}
         </p>
       )}

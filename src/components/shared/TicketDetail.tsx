@@ -55,7 +55,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
           </div>
         )}
         {ticket.status === 'CLOSED' && (
-          <div className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+          <div className="rounded-xl bg-surface-tinted px-4 py-3 text-sm text-text-muted">
             Обращение закрыто
           </div>
         )}
@@ -72,11 +72,11 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
 
         {/* Booking context */}
         {booking && (
-          <div data-testid="booking-context" className="rounded-xl border bg-muted/50 p-3 flex items-center gap-3 text-sm">
-            <CalendarDays size={16} className="text-muted-foreground shrink-0" />
+          <div data-testid="booking-context" className="rounded-xl border bg-surface-tinted p-3 flex items-center gap-3 text-sm">
+            <CalendarDays size={16} className="text-text-muted shrink-0" />
             <div className="min-w-0">
               <p className="font-medium truncate">{booking.serviceTitle} — {booking.masterName}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-text-muted">
                 {new Date(booking.startsAt).toLocaleString('ru-RU', {
                   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                 })}
@@ -103,7 +103,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
                   ? 'border-2 border-dashed border-amber-300 bg-amber-50/50 dark:bg-amber-950/20'
                   : isAuthor
                     ? 'ml-auto bg-primary text-primary-foreground'
-                    : 'bg-muted',
+                    : 'bg-surface-tinted',
               )}
             >
               {isInternalNote && (
@@ -118,7 +118,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
               <p className="text-sm whitespace-pre-wrap">{reply.message}</p>
               <p className={cn(
                 'text-[10px] mt-1',
-                isAuthor && !isInternalNote ? 'text-primary-foreground/60' : 'text-muted-foreground',
+                isAuthor && !isInternalNote ? 'text-primary-foreground/60' : 'text-text-muted',
               )}>
                 {new Date(reply.createdAt).toLocaleString('ru-RU', {
                   hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short',
@@ -134,7 +134,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
       {ticket.status !== 'CLOSED' && (
         <form onSubmit={handleSubmit} className="border-t pt-3 space-y-2">
           {isStaff && (
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2 text-xs text-text-muted">
               <input
                 type="checkbox"
                 checked={isInternal}
@@ -151,7 +151,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Напишите сообщение..."
               rows={2}
-              className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              className="flex-1 rounded-xl border border-input bg-surface-base px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
             />
             <Button
               type="submit"

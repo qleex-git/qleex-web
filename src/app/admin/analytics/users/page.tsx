@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
@@ -23,9 +23,9 @@ export default function UsersAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsUsers(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   const providerData = Object.entries(data.usersByProvider).map(([name, count]) => ({
     name,

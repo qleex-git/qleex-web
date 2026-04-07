@@ -1,0 +1,247 @@
+'use client'
+
+import { useState, useCallback } from 'react'
+import Link from 'next/link'
+import { User, LogOut, CalendarDays, Heart, Bell, LayoutDashboard, Briefcase, X } from 'lucide-react'
+import { GradientText } from '@/components/shared/GradientText'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'next/navigation'
+import { cn } from '@/lib/utils'
+
+interface HomeTopBarProps {
+  readonly scrollY: number
+  readonly isAuthenticated: boolean
+  readonly onLogin: () => void
+  readonly onCreateProfile: () => void
+}
+
+const POPOVER_ITEMS = [
+  { href: '/favorites',     icon: Heart,        label: 'Избранное'   },
+  { href: '/bookings',      icon: CalendarDays, label: 'Записи'      },
+  { href: '/profile',       icon: User,         label: 'Профиль'     },
+  { href: '/notifications', icon: Bell,         label: 'Уведомления' },
+]
+
+export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [avatarOpen, setAvatarOpen] = useState(false)
+  const { user, logout } = useAuthStore()
+  const router = useRouter()
+
+  const progress = Math.min(scrollY / 80, 1)
+  const bgOpacity = progress * 0.97
+  const borderOpacity = progress * 0.15
+  const blur = progress * 12
+
+  const toggleMenu = useCallback(() => setMenuOpen(prev => !prev), [])
+
+  const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
+  const initials = displayName
+    .split(' ')
+    .map((w: string) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || null
+
+  function handleLogout() {
+    logout()
+    setAvatarOpen(false)
+    router.replace('/')
+  }
+
+  return (
+    <header
+      className="fixed left-0 right-0 top-0 z-50"
+      style={{
+        background: `rgba(255, 255, 255, ${bgOpacity})`,
+        borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${borderOpacity})`,
+        backdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
+        WebkitBackdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
+        transition: 'background 0.3s, border-bottom 0.3s, backdrop-filter 0.3s',
+      }}
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+        <a href="#" className="text-2xl font-semibold sm:text-[28px]">
+          <GradientText>Qleex</GradientText>
+        </a>
+
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-1 md:flex">
+          {([
+            { label: 'Мастера', href: '/masters' },
+            { label: 'Записи', href: '/bookings' },
+            { label: 'Избранное', href: '/favorites' },
+          ] as const).map(item => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="rounded-xl px-4 py-2 text-sm font-medium text-text-deep transition-colors hover:bg-surface-tinted hover:text-foreground"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right side */}
+        <div className="flex items-center gap-3">
+          {isAuthenticated ? (
+            <Popover open={avatarOpen} onOpenChange={setAvatarOpen}>
+              <PopoverTrigger asChild>
+                <button className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  <Avatar className="h-10 w-10 cursor-pointer transition-opacity hover:opacity-75">
+                    {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
+                    <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
+                      {initials ?? <User size={16} />}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                side="bottom"
+                sideOffset={8}
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80vh] overflow-y-auto"
+              >
+                {/* User card header */}
+                <div className="p-4 pb-3">
+                  <div className="flex items-start gap-3">
+                    <Link
+                      href="/profile"
+                      onClick={() => setAvatarOpen(false)}
+                      className="flex flex-1 items-center gap-3 min-w-0 rounded-xl transition-colors hover:bg-surface-tinted -m-1 p-1"
+                    >
+                      <Avatar className="h-14 w-14 shrink-0">
+                        {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
+                        <AvatarFallback className="bg-surface-tinted text-primary text-lg font-semibold">
+                          {initials ?? <User size={22} />}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        {user?.name && <p className="font-bold text-base truncate text-foreground">{user.name}</p>}
+                        {(user?.phone || user?.email) && (
+                          <p className="text-sm text-muted truncate">{user.phone ?? user.email}</p>
+                        )}
+                      </div>
+                    </Link>
+                    <button onClick={() => setAvatarOpen(false)} className="shrink-0 rounded-full p-1.5 text-muted hover:text-foreground hover:bg-surface-tinted transition-colors">
+                      <X size={20} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Nav */}
+                <nav className="border-t border-rest px-2 py-1 space-y-0.5">
+                  {POPOVER_ITEMS.map(({ href, icon: Icon, label }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setAvatarOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-foreground transition-colors hover:bg-surface-tinted"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
+                        <Icon size={18} />
+                      </span>
+                      <span className="text-sm">{label}</span>
+                    </Link>
+                  ))}
+
+                  {(user?.role === 'MASTER' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
+                    <CrossDomainLink
+                      targetCtx="master"
+                      path="/dashboard"
+                      onClick={() => setAvatarOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-foreground transition-colors hover:bg-surface-tinted"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
+                        <LayoutDashboard size={18} />
+                      </span>
+                      <span className="text-sm">Кабинет мастера</span>
+                    </CrossDomainLink>
+                  )}
+
+                  {user?.role === 'CLIENT' && (
+                    <CrossDomainLink
+                      targetCtx="master"
+                      path="/auth"
+                      onClick={() => setAvatarOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-accent transition-colors hover:bg-surface-gold"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-gold">
+                        <Briefcase size={18} />
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-sm">Кабинет мастера</span>
+                        <span className="text-[11px] text-muted font-normal">Войти как мастер</span>
+                      </div>
+                    </CrossDomainLink>
+                  )}
+                </nav>
+
+                {/* Logout */}
+                <div className="border-t border-rest px-2 py-1">
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50">
+                      <LogOut size={18} />
+                    </span>
+                    Выйти
+                  </button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          ) : (
+            <button
+              onClick={onLogin}
+              className="rounded-full border border-primary/20 bg-primary/10 px-10 py-2.5 text-sm font-bold text-foreground backdrop-blur-md transition-all duration-200 hover:bg-primary/20 hover:scale-[1.03] active:scale-[0.98]"
+            >
+              Войти
+            </button>
+          )}
+
+          {/* Mobile hamburger */}
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
+            onClick={toggleMenu}
+          >
+            {menuOpen ? (
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="border-t border-border-interactive bg-white px-5 pb-6 pt-4 md:hidden">
+          <nav className="flex flex-col gap-1">
+            {([
+              { label: 'Мастера', href: '/masters' },
+              { label: 'Записи', href: '/bookings' },
+              { label: 'Избранное', href: '/favorites' },
+            ] as const).map(item => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-xl px-4 py-3 text-base font-medium text-text-deep hover:bg-surface-tinted"
+                onClick={toggleMenu}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
+    </header>
+  )
+}

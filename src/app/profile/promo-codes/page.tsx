@@ -22,7 +22,7 @@ export default function PromoCodesPage() {
   if (!auth) return null
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 space-y-4">
       <h1 className="text-lg font-bold">Мои промокоды</h1>
 
       {isLoading && (
@@ -36,11 +36,11 @@ export default function PromoCodesPage() {
       {!isLoading && (!codes || codes.length === 0) && (
         <div data-testid="promo-empty" className="text-center py-12">
           <div className="flex justify-center mb-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-              <Tag size={28} className="text-muted-foreground" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+              <Tag size={28} className="text-text-muted" />
             </div>
           </div>
-          <p className="text-muted-foreground">У вас пока нет промокодов</p>
+          <p className="text-text-muted">У вас пока нет промокодов</p>
         </div>
       )}
 
@@ -71,7 +71,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
     <div
       data-testid={`promo-card-${code.id}`}
       className={`rounded-2xl border p-4 space-y-2 ${
-        isActive ? 'bg-card' : 'bg-muted/30 opacity-70'
+        isActive ? 'bg-white' : 'bg-surface-tinted/30 opacity-70'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -84,7 +84,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
         <button
           data-testid={`promo-copy-${code.id}`}
           onClick={handleCopy}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border hover:bg-muted transition-colors shrink-0"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border hover:bg-surface-tinted transition-colors shrink-0"
           aria-label="Скопировать код"
         >
           {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
@@ -93,7 +93,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
 
       <p className="text-sm font-medium text-primary">{code.discountLabel}</p>
 
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs text-text-muted">
         {code.minOrderRubles > 0 && (
           <span>от {code.minOrderRubles} ₽</span>
         )}

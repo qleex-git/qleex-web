@@ -7,7 +7,6 @@ import { useFavoritesListEnriched } from '@/hooks/useFavorites'
 import { useBookings } from '@/hooks/useBookings'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { FavoriteMasterCard } from '@/components/shared/FavoriteMasterCard'
-import { Button } from '@/components/ui/button'
 import { Heart, Search } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
@@ -46,7 +45,6 @@ export default function FavoritesPage() {
     [favorites, sortBy],
   )
 
-  // Anti-empty-state: recently visited masters from booking history
   const recentMasters = useMemo(() => {
     if (!bookings || (favorites && favorites.length > 0)) return []
     const seen = new Set<string>()
@@ -65,6 +63,8 @@ export default function FavoritesPage() {
         premium: false,
         featured: false,
         badges: b.master.badges ?? [],
+        onVacation: false,
+        favoritesCount: 0, profileType: 'INDIVIDUAL',
       } as MasterProfileSummary)
       if (result.length >= 4) break
     }
@@ -75,85 +75,100 @@ export default function FavoritesPage() {
 
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="favorites">
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="text-xl font-bold mb-4">Избранное</h1>
+      <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 lg:max-w-4xl">
 
-      {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <MasterCardSkeleton key={i} />
-          ))}
-        </div>
-      )}
+        {/* Ambient gradient */}
+        <div
+          className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
+          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+        />
 
-      {!isLoading && (!favorites || favorites.length === 0) && (
-        <>
-          <div data-testid="favorites-empty" className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-              <Heart size={28} className="text-muted-foreground" />
-            </div>
-            <p className="text-muted-foreground mb-4">
-              Сохраняйте мастеров, чтобы быстро записываться снова
-            </p>
-            <Button asChild className="rounded-xl">
-              <Link href="/masters">
-                <Search size={16} className="mr-2" />
-                Найти мастера
-              </Link>
-            </Button>
-          </div>
+        <h1 className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+          Избранное
+        </h1>
 
-          {recentMasters.length > 0 && (
-            <div className="mt-8">
-              <h2 className="text-sm font-semibold text-muted-foreground mb-3">
-                Мастера, к которым вы записывались
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {recentMasters.map((master) => (
-                  <MasterCard key={master.id} master={master} />
-                ))}
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {!isLoading && favorites && favorites.length > 0 && (
-        <>
-          {/* Sort toggle */}
-          <div className="flex gap-1 rounded-xl bg-muted p-1 mb-4">
-            <button
-              onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
-              className={cn(
-                'flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors',
-                sortBy === 'added'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              Недавно добавленные
-            </button>
-            <button
-              onClick={() => { setSortBy('visited'); track('favorites_sort_changed', { sortBy: 'visited' }) }}
-              className={cn(
-                'flex-1 rounded-lg py-1.5 text-sm font-medium transition-colors',
-                sortBy === 'visited'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              Недавно посещали
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {sorted.map((card, i) => (
-              <FavoriteMasterCard key={card.master.id} card={card} index={i} />
+        {/* Loading */}
+        {isLoading && (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <MasterCardSkeleton key={i} />
             ))}
           </div>
-        </>
-      )}
-    </div>
+        )}
+
+        {/* Empty */}
+        {!isLoading && (!favorites || favorites.length === 0) && (
+          <>
+            <div data-testid="favorites-empty" className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+                <Heart size={28} className="text-primary" />
+              </div>
+              <p className="font-display text-lg font-semibold text-foreground">
+                Пока пусто
+              </p>
+              <p className="mt-2 max-w-xs text-[14px] text-text-muted">
+                Сохраняйте мастеров, чтобы быстро записываться снова
+              </p>
+              <Link
+                href="/masters"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+              >
+                <Search size={16} />
+                Найти мастера
+              </Link>
+            </div>
+
+            {recentMasters.length > 0 && (
+              <div className="mt-10">
+                <h2 className="text-[13px] font-medium text-text-muted">
+                  Мастера, к которым вы записывались
+                </h2>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {recentMasters.map((master) => (
+                    <MasterCard key={master.id} master={master} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Content */}
+        {!isLoading && favorites && favorites.length > 0 && (
+          <>
+            <div className="mt-6 flex gap-1 rounded-xl border border-border-rest bg-white p-1">
+              <button
+                onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
+                className={cn(
+                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  sortBy === 'added'
+                    ? 'bg-surface-tinted text-primary shadow-sm'
+                    : 'text-text-muted hover:text-foreground',
+                )}
+              >
+                Недавно добавленные
+              </button>
+              <button
+                onClick={() => { setSortBy('visited'); track('favorites_sort_changed', { sortBy: 'visited' }) }}
+                className={cn(
+                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  sortBy === 'visited'
+                    ? 'bg-surface-tinted text-primary shadow-sm'
+                    : 'text-text-muted hover:text-foreground',
+                )}
+              >
+                Недавно посещали
+              </button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {sorted.map((card, i) => (
+                <FavoriteMasterCard key={card.master.id} card={card} index={i} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </PullToRefreshWrapper>
   )
 }

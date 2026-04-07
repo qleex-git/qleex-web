@@ -112,7 +112,6 @@ describe('MastersCatalogClient', () => {
     } as never)
     render(<MastersCatalogClient {...defaultProps} />, { wrapper })
     expect(screen.getByText('Рекомендуемые')).toBeInTheDocument()
-    expect(screen.getByText('Все мастера')).toBeInTheDocument()
     expect(screen.getByText('Анна')).toBeInTheDocument()
     expect(screen.getByText('Иван')).toBeInTheDocument()
   })

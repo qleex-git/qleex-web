@@ -36,8 +36,8 @@ export function FavoritePrompt({ masterId }: FavoritePromptProps) {
   }
 
   return (
-    <div data-testid="favorite-prompt" className="rounded-xl border bg-muted/30 p-3 text-center space-y-2">
-      <p className="text-sm text-muted-foreground">
+    <div data-testid="favorite-prompt" className="rounded-xl border bg-surface-tinted/50 p-3 text-center space-y-2">
+      <p className="text-sm text-text-muted">
         Сохранить мастера в избранное?
       </p>
       <div className="flex gap-2 justify-center">

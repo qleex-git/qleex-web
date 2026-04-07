@@ -18,13 +18,12 @@ describe('useAuthStore', () => {
     expect(state.user).toBeNull()
   })
 
-  it('setTokens stores tokens and sets localStorage', () => {
+  it('setTokens stores tokens in Zustand state', () => {
     useAuthStore.getState().setTokens('access-123', 'refresh-456')
     const state = useAuthStore.getState()
     expect(state.accessToken).toBe('access-123')
     expect(state.refreshToken).toBe('refresh-456')
-    expect(localStorage.getItem('access_token')).toBe('access-123')
-    expect(localStorage.getItem('refresh_token')).toBe('refresh-456')
+    expect(state.isAuthenticated).toBe(true)
   })
 
   it('setUser updates user', () => {
@@ -53,8 +52,7 @@ describe('useAuthStore', () => {
     expect(state.accessToken).toBeNull()
     expect(state.refreshToken).toBeNull()
     expect(state.user).toBeNull()
-    expect(localStorage.getItem('access_token')).toBeNull()
-    expect(localStorage.getItem('refresh_token')).toBeNull()
+    expect(state.isAuthenticated).toBe(false)
   })
 
   it('authenticated when accessToken exists', () => {

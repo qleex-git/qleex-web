@@ -65,15 +65,16 @@ export default function AdminPaymentsPage() {
   if (!allowed) return <AccessDenied />
   if (isError && !payments) return <QueryErrorCard onRetry={() => void refetch()} />
 
-  function buildActions(p: StuckPayment) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function buildActions(p: any) {
     const actions: { label: string; onClick: () => void; variant?: 'destructive'; icon?: typeof Info }[] = [
-      { label: 'Детали', onClick: () => setProviderSheetId(p.paymentId), icon: Info },
+      { label: 'Детали', onClick: () => setProviderSheetId(p.paymentId as string), icon: Info },
     ]
-    if (canCapture && !isTerminalProviderStatus(p.providerRawStatus)) {
-      actions.push({ label: 'Захватить', onClick: () => setActionTarget({ id: p.paymentId, type: 'capture' }) })
+    if (canCapture && !isTerminalProviderStatus(p.providerRawStatus as string | undefined)) {
+      actions.push({ label: 'Захватить', onClick: () => setActionTarget({ id: p.paymentId as string, type: 'capture' }) })
     }
-    if (canCancel && !isTerminalProviderStatus(p.providerRawStatus)) {
-      actions.push({ label: 'Отменить', onClick: () => setActionTarget({ id: p.paymentId, type: 'cancel' }), variant: 'destructive' })
+    if (canCancel && !isTerminalProviderStatus(p.providerRawStatus as string | undefined)) {
+      actions.push({ label: 'Отменить', onClick: () => setActionTarget({ id: p.paymentId as string, type: 'cancel' }), variant: 'destructive' })
     }
     return actions
   }
@@ -85,7 +86,7 @@ export default function AdminPaymentsPage() {
       <DataSurface
         items={payments ?? []}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Застрявших платежей нет</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Застрявших платежей нет</div>}
         toolbar={
           <FilterDrawer activeCount={hours !== 6 ? 1 : 0}>
             <div className="flex gap-1">
@@ -100,59 +101,61 @@ export default function AdminPaymentsPage() {
         }
         density="compact"
         ariaLabel="Застрявшие платежи"
-        renderCard={(p: StuckPayment) => (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        renderCard={(p: StuckPayment) => { const sp = p as any; return (
           <MobileDataCard
-            key={p.paymentId}
-            title={formatKopecks(p.amountKopecks)}
-            subtitle={`${p.provider} · ${p.providerRawStatus ?? '—'}`}
-            status={{ label: formatAgeHours(Number(p.ageHours)), variant: 'outline' }}
+            key={sp.paymentId}
+            title={formatKopecks(sp.amountKopecks as number)}
+            subtitle={`${sp.provider} · ${sp.providerRawStatus ?? '—'}`}
+            status={{ label: formatAgeHours(Number(sp.ageHours)), variant: 'outline' }}
             metadata={[
-              { icon: CreditCard, label: p.paymentId.slice(0, 8) + '…' },
-              ...(p.holdExpiresAt ? [{ icon: Clock, label: `Холд до ${formatDateTime(p.holdExpiresAt)}` }] : []),
+              { icon: CreditCard, label: (sp.paymentId as string).slice(0, 8) + '…' },
+              ...(sp.holdExpiresAt ? [{ icon: Clock, label: `Холд до ${formatDateTime(sp.holdExpiresAt as string)}` }] : []),
             ]}
-            actions={showActions ? buildActions(p) : undefined}
+            actions={showActions ? buildActions(sp) : undefined}
           />
-        )}
+        )}}
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Payment ID', 'Booking ID', 'Провайдер', 'Сумма', 'Возраст', 'Статус провайдера', 'Холд до',
                     ...(showActions ? ['Действия'] : [])].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {(payments ?? []).map((p: StuckPayment) => (
-                  <tr key={p.paymentId} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
-                    <td className="px-3 py-2"><CopyIdButton id={p.bookingId} /></td>
-                    <td className="px-3 py-2">{p.provider}</td>
-                    <td className="px-3 py-2">{formatKopecks(p.amountKopecks)}</td>
-                    <td className="px-3 py-2">{formatAgeHours(Number(p.ageHours))}</td>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                {(payments ?? []).map((p: StuckPayment) => { const sp = p as any; return (
+                  <tr key={sp.paymentId} className="hover:bg-surface-tinted/50 transition-colors">
+                    <td className="px-3 py-2"><CopyIdButton id={sp.paymentId as string} /></td>
+                    <td className="px-3 py-2"><CopyIdButton id={sp.bookingId as string} /></td>
+                    <td className="px-3 py-2">{sp.provider as string}</td>
+                    <td className="px-3 py-2">{formatKopecks(sp.amountKopecks as number)}</td>
+                    <td className="px-3 py-2">{formatAgeHours(Number(sp.ageHours))}</td>
                     <td className="px-3 py-2">
-                      {p.providerRawStatus ? <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-muted">{p.providerRawStatus}</span> : '—'}
+                      {sp.providerRawStatus ? <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-surface-tinted">{sp.providerRawStatus as string}</span> : '—'}
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{p.holdExpiresAt ? formatDateTime(p.holdExpiresAt) : '—'}</td>
+                    <td className="px-3 py-2 text-text-muted whitespace-nowrap">{sp.holdExpiresAt ? formatDateTime(sp.holdExpiresAt as string) : '—'}</td>
                     {showActions && (
                       <td className="px-3 py-2">
                         <div className="flex gap-1">
-                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs" onClick={() => setProviderSheetId(p.paymentId)}>Детали</Button>
-                          {canCapture && !isTerminalProviderStatus(p.providerRawStatus) && (
+                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs" onClick={() => setProviderSheetId(sp.paymentId as string)}>Детали</Button>
+                          {canCapture && !isTerminalProviderStatus(sp.providerRawStatus as string | undefined) && (
                             <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-green-600 border-green-200"
-                              onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
+                              onClick={() => setActionTarget({ id: sp.paymentId as string, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
                           )}
-                          {canCancel && !isTerminalProviderStatus(p.providerRawStatus) && (
+                          {canCancel && !isTerminalProviderStatus(sp.providerRawStatus as string | undefined) && (
                             <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-red-600 border-red-200"
-                              onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
+                              onClick={() => setActionTarget({ id: sp.paymentId as string, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
                           )}
                         </div>
                       </td>
                     )}
                   </tr>
-                ))}
+                )})}
               </tbody>
             </table>
           </div>
@@ -161,16 +164,16 @@ export default function AdminPaymentsPage() {
 
       {providerSheetId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setProviderSheetId(null)}>
-          <div className="bg-background rounded-2xl border shadow-lg w-full max-w-lg mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-surface-base rounded-2xl border shadow-lg w-full max-w-2xl mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Статус провайдера</h3>
               <Button variant="ghost" size="sm" onClick={() => setProviderSheetId(null)}>Закрыть</Button>
             </div>
-            {providerLoading && <div className="py-8 text-center text-muted-foreground">Загрузка...</div>}
-            {providerError && <div className="py-8 text-center text-destructive">Ошибка загрузки</div>}
+            {providerLoading && <div className="py-8 text-center text-text-muted">Загрузка...</div>}
+            {providerError && <div className="py-8 text-center text-state-error">Ошибка загрузки</div>}
             {providerState && !providerLoading && (
               <>
-                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-muted/50 rounded-xl p-4">
+                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-surface-tinted rounded-xl p-4">
                   {JSON.stringify(providerState, null, 2)}
                 </pre>
                 <Button variant="outline" size="sm" className="rounded-xl"

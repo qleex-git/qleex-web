@@ -124,7 +124,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
                     data-testid="delete-tag-btn"
                     size="sm"
                     variant="ghost"
-                    className="h-7 w-7 p-0 text-destructive"
+                    className="h-7 w-7 p-0 text-state-error"
                     onClick={() => setDeleteId(tag.id)}
                   >
                     <Trash2 size={14} />
@@ -135,7 +135,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
           ))}
 
           {tags.length === 0 && (
-            <p data-testid="empty-state" className="text-sm text-muted-foreground text-center py-4">Нет тегов</p>
+            <p data-testid="empty-state" className="text-sm text-text-muted text-center py-4">Нет тегов</p>
           )}
 
           {showAdd ? (
@@ -189,7 +189,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
             )
           )}
 
-          <p data-testid="tag-count" className="text-xs text-muted-foreground text-center">
+          <p data-testid="tag-count" className="text-xs text-text-muted text-center">
             Тегов: {tags.length} / {MAX_TAGS}
           </p>
         </div>

@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { Button } from '@/components/ui/button'
 import Link from 'next/link'
+import { RefreshCw, Home, AlertTriangle, Copy } from 'lucide-react'
+import { toast } from 'sonner'
 import { track } from '@/lib/analytics'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -12,14 +13,40 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error])
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-      <p className="text-muted-foreground">Что-то пошло не так</p>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+      <div className="relative mb-6">
+        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#FEF2F2]">
+          <AlertTriangle size={36} className="text-red-400" />
+        </div>
+        <div className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-red-100 ring-4 ring-surface-base" />
+      </div>
+
+      <h1 className="font-display text-[22px] font-bold text-foreground">Что-то пошло не так</h1>
+      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-text-secondary">
+        Произошла непредвиденная ошибка. Попробуйте обновить страницу или вернитесь на главную
+      </p>
+
       {error.digest && (
-        <p className="text-xs text-muted-foreground/60 font-mono">Код: {error.digest}</p>
+        <p className="mt-3 rounded-lg bg-surface-tinted px-3 py-1.5 font-mono text-[11px] text-text-muted">
+          {error.digest}
+        </p>
       )}
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={reset}>Попробовать снова</Button>
-        <Button variant="ghost" asChild><Link href="/">На главную</Link></Button>
+
+      <div className="mt-6 flex gap-3">
+        <button
+          onClick={reset}
+          className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+        >
+          <RefreshCw size={15} />
+          Попробовать снова
+        </button>
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-xl border border-border-interactive px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+        >
+          <Home size={15} />
+          На главную
+        </Link>
       </div>
     </div>
   )

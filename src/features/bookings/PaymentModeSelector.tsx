@@ -32,7 +32,7 @@ export function PaymentModeSelector({ value, onChange, servicePrice }: PaymentMo
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-sm font-medium">Всё картой</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               Списание после визита
             </p>
           </div>
@@ -54,7 +54,7 @@ export function PaymentModeSelector({ value, onChange, servicePrice }: PaymentMo
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-sm font-medium">Предоплата + наличные</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               {depositCash.cardNow} &#8381; сейчас + {depositCash.cashToMaster} &#8381; мастеру
             </p>
           </div>

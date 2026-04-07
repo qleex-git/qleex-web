@@ -66,7 +66,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
     <div className="space-y-5 py-2">
       <div className="text-center">
         <p className="text-base font-semibold">Понравился визит?</p>
-        <p className="text-sm text-muted-foreground mt-0.5">Поддержите мастера чаевыми</p>
+        <p className="text-sm text-text-muted mt-0.5">Поддержите мастера чаевыми</p>
       </div>
 
       {/* Presets */}
@@ -85,7 +85,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
             onClick={() => { setSelected(p.amount); setCustomAmount('') }}
           >
             <span className="block">{p.percent}%</span>
-            <span className="block text-xs text-muted-foreground">{p.amount}₽</span>
+            <span className="block text-xs text-text-muted">{p.amount}₽</span>
           </button>
         ))}
         <button
@@ -118,12 +118,12 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
               onChange={(e) => setCustomAmount(e.target.value.replace(/\D/g, ''))}
               className="pr-8 rounded-xl"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₽</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-text-muted">₽</span>
           </div>
           {customError ? (
-            <p data-testid="custom-error" className="text-xs text-destructive">{customError}</p>
+            <p data-testid="custom-error" className="text-xs text-state-error">{customError}</p>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-text-muted">
               Максимум: {maxTipAmount.toLocaleString('ru-RU')}₽
             </p>
           )}
@@ -159,12 +159,12 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
       <button
         type="button"
         data-testid="tip-skip"
-        className="block w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="block w-full text-center text-sm text-text-muted hover:text-foreground transition-colors"
         onClick={onSkip}
       >
         Пропустить
       </button>
-      <p className="text-center text-[11px] text-muted-foreground">
+      <p className="text-center text-[11px] text-text-muted">
         Чаевые полностью добровольны
       </p>
     </div>

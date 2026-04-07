@@ -1,0 +1,70 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { Button } from '@/components/ui/button'
+import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor'
+import { DAYS, defaultSchedule, type Schedule } from '@/app/master/schedule/schedule-utils'
+import type { SalonMasterData, SalonMasterSchedulePayload } from '@/lib/api'
+
+interface SalonMasterScheduleSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  master: SalonMasterData | null
+  onSave: (slots: SalonMasterSchedulePayload[]) => void
+  isPending: boolean
+}
+
+export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, isPending }: SalonMasterScheduleSheetProps) {
+  const [schedule, setSchedule] = useState<Schedule>(defaultSchedule)
+
+  useEffect(() => {
+    if (open && master) {
+      const s = defaultSchedule()
+      for (const slot of master.schedule) {
+        s[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
+      }
+      setSchedule(s)
+    } else if (open) {
+      setSchedule(defaultSchedule())
+    }
+  }, [open, master])
+
+  function handleToggle(key: string) {
+    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key], enabled: !prev[key].enabled } }))
+  }
+
+  function handleSetTime(key: string, field: 'startTime' | 'endTime', value: string) {
+    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }))
+  }
+
+  function handleSave() {
+    const slots: SalonMasterSchedulePayload[] = DAYS
+      .filter(({ key }) => schedule[key].enabled)
+      .map(({ key }) => ({
+        dayOfWeek: key,
+        startTime: schedule[key].startTime,
+        endTime: schedule[key].endTime,
+      }))
+    onSave(slots)
+  }
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Расписание — ${master?.displayName ?? ''}`}
+      context="salon-master-schedule"
+    >
+      <div className="space-y-4 px-1">
+        <ScheduleWeeklyEditor
+          schedule={schedule}
+          onToggle={handleToggle}
+          onSetTime={handleSetTime}
+          onSave={handleSave}
+          isSaving={isPending}
+        />
+      </div>
+    </ResponsiveSheet>
+  )
+}

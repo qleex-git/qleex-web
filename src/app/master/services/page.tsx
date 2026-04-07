@@ -7,34 +7,33 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { Plus, Pencil, Trash2, X, Clock, BadgeRussianRuble, Scissors, GripVertical } from 'lucide-react'
+import { Field, FormInput, FormTextarea, ToggleRow } from '@/components/master/MasterForm'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useCreateVariant, useUpdateVariant, useDeleteVariant } from '@/hooks/useServiceVariants'
+import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/shared/EmptyState'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { MasterService, MasterProfile } from '@/types/api'
+import type { MasterService, MasterProfile, ServiceCategory } from '@/types/api'
+import { CATEGORY_OPTIONS } from '@/features/masters/constants'
+import { CategoryIcon } from '@/lib/category-icons'
+
+const CATEGORY_SCHEMA_VALUES = ['HAIR', 'NAILS', 'MAKEUP', 'BROWS_LASHES', 'MASSAGE', 'SKINCARE', 'HAIR_REMOVAL', 'OTHER'] as const
 
 const schema = z.object({
   title: z.string().min(1, 'Введите название'),
   price: z.number().min(0, 'Цена не может быть отрицательной'),
   durationMinutes: z.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
   description: z.string().max(500, 'Максимум 500 символов').optional().or(z.literal('')),
+  category: z.enum(CATEGORY_SCHEMA_VALUES).optional(),
   autoConfirm: z.boolean().optional(),
   aftercareText: z.string().max(1000, 'Максимум 1000 символов').optional().or(z.literal('')),
 })
@@ -57,37 +56,24 @@ export default function MasterServicesPage() {
 
   function openAdd() {
     setEditing(null)
-    reset({ title: '', price: 0, durationMinutes: 60, description: '', autoConfirm: false, aftercareText: '' })
+    reset({ title: '', price: 0, durationMinutes: 60, description: '', category: undefined, autoConfirm: false, aftercareText: '' })
     setShowForm(true)
   }
 
   function openEdit(s: MasterService) {
     setEditing(s)
-    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
+    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: s.category as any, autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
     setShowForm(true)
   }
 
-  function closeForm() {
-    setShowForm(false)
-    setEditing(null)
-  }
+  function closeForm() { setShowForm(false); setEditing(null) }
 
   const save = useMutation({
     mutationFn: (data: FormData) => {
-      const payload = {
-        ...data,
-        description: data.description?.trim() || undefined,
-        aftercareText: data.aftercareText?.trim() || undefined,
-      }
-      return editing
-        ? mastersApi.updateService(editing.id, payload)
-        : mastersApi.addService(payload)
+      const payload = { ...data, description: data.description?.trim() || undefined, category: data.category || undefined, aftercareText: data.aftercareText?.trim() || undefined }
+      return editing ? mastersApi.updateService(editing.id, payload) : mastersApi.addService(payload)
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      toast.success(editing ? 'Услуга обновлена' : 'Услуга добавлена')
-      closeForm()
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success(editing ? 'Услуга обновлена' : 'Услуга добавлена'); closeForm() },
     onError: (err) => handleMutationError(err),
   })
 
@@ -95,25 +81,18 @@ export default function MasterServicesPage() {
 
   const remove = useMutation({
     mutationFn: ({ id, force }: { id: string; force: boolean }) => mastersApi.deleteService(id, force),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      toast.success('Услуга скрыта')
-      setDeleteConfirm(null)
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Услуга скрыта'); setDeleteConfirm(null) },
     onError: (err) => handleMutationError(err),
   })
 
   function handleDelete(id: string) {
     mastersApi.deleteService(id, false).then(() => {
-      qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      toast.success('Услуга скрыта')
+      qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Услуга скрыта')
     }).catch((err) => {
       if (err?.response?.status === 409) {
         const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Есть предстоящие записи'
         setDeleteConfirm({ id, message: msg })
-      } else {
-        toast.error('Ошибка')
-      }
+      } else { toast.error('Ошибка') }
     })
   }
 
@@ -130,8 +109,7 @@ export default function MasterServicesPage() {
       return { prev }
     },
     onError: (_err: unknown, _ids: string[], ctx: { prev?: MasterProfile } | undefined) => {
-      if (ctx?.prev) qc.setQueryData(['master', 'me'], ctx.prev)
-      toast.error('Ошибка сортировки')
+      if (ctx?.prev) qc.setQueryData(['master', 'me'], ctx.prev); toast.error('Ошибка сортировки')
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['master', 'me'] }),
   })
@@ -141,79 +119,81 @@ export default function MasterServicesPage() {
     if (!over || active.id === over.id) return
     const oldIndex = services.findIndex(s => s.id === active.id)
     const newIndex = services.findIndex(s => s.id === over.id)
-    const reordered = arrayMove(services, oldIndex, newIndex)
-    reorder.mutate(reordered.map(s => s.id))
+    reorder.mutate(arrayMove(services, oldIndex, newIndex).map(s => s.id))
   }
 
   const services = profile?.services ?? []
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Услуги"
         description={`${services.length} услуг`}
         actions={
-          <Button data-testid="master-services-add-btn" onClick={openAdd} className="rounded-xl gap-1.5">
+          <button data-testid="master-services-add-btn" onClick={openAdd}
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
             <Plus size={16} /> Добавить
-          </Button>
+          </button>
         }
       />
 
       {/* Form */}
       {showForm && (
-        <div data-testid="master-services-form" className="rounded-2xl border bg-card p-5 space-y-4">
+        <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
-            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+            <h2 className="font-display text-[16px] font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
               <X size={18} />
             </button>
           </div>
-          <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-3">
-            <Field label="Название" error={errors.title?.message}>
-              <Input data-testid="master-services-title-input" {...register('title')} placeholder="Стрижка" className="rounded-xl" />
+          <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-4">
+            <Field label="Название" error={errors.title?.message} required>
+              <FormInput data-testid="master-services-title-input" {...register('title')} placeholder="Стрижка" error={!!errors.title} />
+            </Field>
+            <Field label="Категория" error={errors.category?.message}>
+              <CategoryDropdown value={watch('category') as ServiceCategory | undefined} onChange={(v) => {
+                const event = { target: { name: 'category', value: v ?? '' } }
+                register('category').onChange(event as any)
+              }} />
+              <input type="hidden" {...register('category')} />
             </Field>
             <Field label="Описание" error={errors.description?.message}>
-              <Textarea
-                data-testid="master-services-description-input"
-                {...register('description')}
-                placeholder="Подробнее об услуге"
-                rows={2}
-                maxLength={500}
-                className="rounded-xl resize-none"
-              />
-              {/* eslint-disable-next-line react-hooks/incompatible-library */}
-              <p className="text-xs text-muted-foreground text-right">{(watch('description') ?? '').length}/500</p>
+              <FormTextarea data-testid="master-services-description-input" {...register('description')} placeholder="Подробнее об услуге" rows={2} maxLength={500} />
+              <p className="text-[11px] text-muted-foreground text-right">{(watch('description') ?? '').length}/500</p>
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Цена (₽)" error={errors.price?.message}>
-                <Input data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} placeholder="1500" className="rounded-xl" />
+              <Field label="Цена" error={errors.price?.message} required>
+                <div className="relative">
+                  <FormInput data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} placeholder="1500" error={!!errors.price} className="pr-14" />
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
+                </div>
               </Field>
-              <Field label="Длительность (мин)" error={errors.durationMinutes?.message}>
-                <Input data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={5} placeholder="60" className="rounded-xl" />
+              <Field label="Длительность" error={errors.durationMinutes?.message} required>
+                <div className="relative">
+                  <FormInput data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={5} placeholder="60" error={!!errors.durationMinutes} className="pr-16" />
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
+                </div>
               </Field>
             </div>
-            <label className="flex items-center gap-2 px-1">
-              <input type="checkbox" {...register('autoConfirm')} className="h-4 w-4 rounded border-muted-foreground/30" />
-              <span className="text-sm text-muted-foreground">Автоподтверждение записей на эту услугу</span>
-            </label>
-            <Field label="Рекомендации после визита" error={errors.aftercareText?.message}>
-              <Textarea
-                {...register('aftercareText')}
-                placeholder="Инструкции для клиента после завершения визита"
-                rows={3}
-                maxLength={1000}
-                className="rounded-xl resize-none"
-              />
-              <p className="text-xs text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
+            <ToggleRow label="Автоподтверждение" description="Записи будут подтверждены автоматически" checked={!!watch('autoConfirm')} onChange={(v) => { const e = { target: { name: 'autoConfirm', value: v } }; register('autoConfirm').onChange(e as any) }} />
+            <Field label="Рекомендации после визита" error={errors.aftercareText?.message} hint="Клиент получит сообщение через 30 мин после завершения">
+              <FormTextarea {...register('aftercareText')} placeholder="Инструкции для клиента после визита" rows={3} maxLength={1000} />
+              <p className="text-[11px] text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
             </Field>
-            <p className="text-xs text-muted-foreground -mt-2">Клиент получит это сообщение через 30 мин после завершения записи</p>
+            {/* Variants — only for existing services */}
+            {editing && (
+              <VariantsSection serviceId={editing.id} variants={editing.variants ?? []} />
+            )}
+
             <div className="flex gap-2 pt-1">
-              <Button data-testid="master-services-save-btn" type="submit" className="flex-1 rounded-xl" disabled={save.isPending}>
+              <button data-testid="master-services-save-btn" type="submit" disabled={save.isPending}
+                className="flex-1 rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
                 {save.isPending ? 'Сохраняем...' : 'Сохранить'}
-              </Button>
-              <Button type="button" variant="outline" className="rounded-xl" onClick={closeForm}>
+              </button>
+              <button type="button" onClick={closeForm}
+                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
                 Отмена
-              </Button>
+              </button>
             </div>
           </form>
         </div>
@@ -222,16 +202,11 @@ export default function MasterServicesPage() {
       {/* List */}
       {isLoading ? (
         <div className="space-y-2">
-          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-20 w-full rounded-2xl motion-shimmer" />)}
         </div>
       ) : services.length === 0 ? (
-        <EmptyState
-          icon={<Scissors size={24} />}
-          title="Нет услуг"
-          description="Добавьте первую услугу, чтобы клиенты могли записываться"
-          page="master_services"
-          data-testid="master-services-empty"
-        />
+        <EmptyState icon={<Scissors size={24} />} title="Нет услуг"
+          description="Добавьте первую услугу, чтобы клиенты могли записываться" page="master_services" data-testid="master-services-empty" />
       ) : (
         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={services.map(s => s.id)} strategy={verticalListSortingStrategy}>
@@ -248,14 +223,12 @@ export default function MasterServicesPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Удалить услугу?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteConfirm?.message} Все предстоящие записи будут отменены, клиенты получат уведомление.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{deleteConfirm?.message} Все предстоящие записи будут отменены.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Отмена</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-state-error text-white hover:bg-state-error/90"
               onClick={() => deleteConfirm && remove.mutate({ id: deleteConfirm.id, force: true })}
               disabled={remove.isPending}
             >
@@ -274,53 +247,194 @@ function SortableServiceCard({ s, onEdit, onDelete, isDeleting, showHandle }: {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: s.id })
   const style = { transform: CSS.Transform.toString(transform), transition }
   return (
-    <div ref={setNodeRef} style={style} data-testid={`master-service-${s.id}`} className="rounded-2xl border bg-card p-4 flex items-center gap-3">
+    <div ref={setNodeRef} style={style} data-testid={`master-service-${s.id}`}
+      className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-4">
       {showHandle && (
         <button {...attributes} {...listeners} className="cursor-grab touch-none text-muted-foreground hover:text-foreground" aria-label="Перетащить">
           <GripVertical size={16} />
         </button>
       )}
       <div className="flex-1 min-w-0">
-        <p data-testid="master-service-title" className="font-medium truncate">{s.title}</p>
-        {s.description && (
-          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{s.description}</p>
-        )}
-        <div className="flex items-center gap-3 mt-1">
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock size={11} /> {s.durationMinutes} мин
-          </span>
-          {s.price > 0 && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <BadgeRussianRuble size={11} /> {s.price} ₽
+        <div className="flex items-center gap-2">
+          <p data-testid="master-service-title" className="font-display text-[14px] font-semibold text-foreground truncate">{s.title}</p>
+          {s.category && (
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-foreground/60">
+              <CategoryIcon category={s.category as ServiceCategory} className="!w-3 !h-3" />
+              {CATEGORY_OPTIONS.find(c => c.value === s.category)?.label}
             </span>
           )}
         </div>
+        {s.description && <p className="mt-0.5 text-[12px] text-foreground/50 line-clamp-2">{s.description}</p>}
+        <div className="mt-1 flex items-center gap-3">
+          <span className="flex items-center gap-1 text-[12px] text-foreground/50"><Clock size={11} /> {s.durationMinutes} мин</span>
+          {s.price > 0 && <span className="flex items-center gap-1 text-[13px] font-semibold text-primary"><BadgeRussianRuble size={12} /> {s.price} ₽</span>}
+        </div>
       </div>
       <div className="flex gap-1 shrink-0">
-        <Button size="icon" variant="ghost" className="size-11 rounded-lg" aria-label="Редактировать" onClick={() => onEdit(s)}>
+        <button onClick={() => onEdit(s)} aria-label="Редактировать"
+          className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
           <Pencil size={14} />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="size-11 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
-          aria-label="Удалить"
-          onClick={() => onDelete(s.id)}
-          disabled={isDeleting}
-        >
+        </button>
+        <button onClick={() => onDelete(s.id)} disabled={isDeleting} aria-label="Удалить"
+          className="flex size-9 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50">
           <Trash2 size={14} />
-        </Button>
+        </button>
       </div>
     </div>
   )
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+/* ── Category dropdown ───────────────────────────────────────────── */
+
+function CategoryDropdown({ value, onChange }: { value?: ServiceCategory; onChange: (v: ServiceCategory | undefined) => void }) {
+  const [open, setOpen] = useState(false)
+  const selected = CATEGORY_OPTIONS.find(c => c.value === value)
+
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium">{label}</label>
-      {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            'flex h-11 w-full items-center gap-2.5 rounded-xl border bg-surface-base px-3 text-[14px] transition-colors',
+            'hover:border-border-focus',
+            open ? 'border-primary ring-2 ring-primary/10' : 'border-border-rest',
+          )}
+        >
+          {selected ? (
+            <>
+              <CategoryIcon category={selected.value} className="shrink-0 text-primary" />
+              <span className="flex-1 text-left font-medium text-foreground">{selected.label}</span>
+            </>
+          ) : (
+            <span className="flex-1 text-left text-foreground/40">Выберите категорию</span>
+          )}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn('shrink-0 text-foreground/30 transition-transform', open && 'rotate-180')}>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" sideOffset={4} className="w-[var(--radix-popover-trigger-width)] rounded-xl border border-border-rest p-1 shadow-lg">
+        {CATEGORY_OPTIONS.map(c => (
+          <button
+            key={c.value}
+            type="button"
+            onClick={() => { onChange(c.value); setOpen(false) }}
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[14px] transition-colors',
+              value === c.value
+                ? 'bg-primary/10 text-primary font-medium'
+                : 'text-foreground hover:bg-surface-tinted',
+            )}
+          >
+            <CategoryIcon category={c.value} className={value === c.value ? 'text-primary' : 'text-foreground/40'} />
+            {c.label}
+          </button>
+        ))}
+        {value && (
+          <button
+            type="button"
+            onClick={() => { onChange(undefined); setOpen(false) }}
+            className="flex w-full items-center justify-center rounded-lg px-3 py-2 text-[12px] text-foreground/40 transition-colors hover:text-foreground/60"
+          >
+            Сбросить
+          </button>
+        )}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/* ── Variants Section ────────────────────────────────────────────── */
+
+function VariantsSection({ serviceId, variants }: { serviceId: string; variants: Array<{ id: string; name: string; price: number; durationMinutes: number }> }) {
+  const [adding, setAdding] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+  const [duration, setDuration] = useState('')
+
+  const create = useCreateVariant()
+  const update = useUpdateVariant()
+  const del = useDeleteVariant()
+
+  function startAdd() {
+    setAdding(true); setEditingId(null); setName(''); setPrice(''); setDuration('')
+  }
+  function startEdit(v: typeof variants[0]) {
+    setEditingId(v.id); setAdding(false); setName(v.name); setPrice(String(v.price)); setDuration(String(v.durationMinutes))
+  }
+  function cancel() { setAdding(false); setEditingId(null) }
+
+  function handleSave() {
+    const data = { name, price: Number(price), durationMinutes: Number(duration) }
+    if (!name || !price || !duration) return
+    if (editingId) {
+      update.mutate({ serviceId, variantId: editingId, data }, { onSuccess: cancel })
+    } else {
+      create.mutate({ serviceId, data }, { onSuccess: cancel })
+    }
+  }
+
+  return (
+    <div className="border-t border-border-rest pt-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-semibold text-foreground">Варианты</p>
+        {!adding && !editingId && (
+          <button type="button" onClick={startAdd} className="text-[12px] font-medium text-primary hover:underline">
+            + Добавить
+          </button>
+        )}
+      </div>
+
+      {variants.length === 0 && !adding && (
+        <p className="text-[12px] text-foreground/40">Варианты позволяют предложить разные опции (например: Классический / VIP)</p>
+      )}
+
+      {/* List */}
+      {variants.map(v => (
+        <div key={v.id} className={cn('flex items-center justify-between rounded-xl border border-border-rest px-3 py-2.5', editingId === v.id && 'hidden')}>
+          <div>
+            <p className="text-[13px] font-medium text-foreground">{v.name}</p>
+            <p className="text-[11px] text-foreground/50">{v.price} ₽ · {v.durationMinutes} мин</p>
+          </div>
+          <div className="flex gap-1">
+            <button type="button" onClick={() => startEdit(v)} className="rounded-lg p-1.5 text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
+              <Pencil size={12} />
+            </button>
+            <button type="button" onClick={() => del.mutate({ serviceId, variantId: v.id })} disabled={del.isPending}
+              className="rounded-lg p-1.5 text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
+              <Trash2 size={12} />
+            </button>
+          </div>
+        </div>
+      ))}
+
+      {/* Add/Edit form */}
+      {(adding || editingId) && (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
+          <FormInput value={name} onChange={e => setName(e.target.value)} placeholder="Название варианта" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="relative">
+              <FormInput type="number" value={price} onChange={e => setPrice(e.target.value)} placeholder="1500" min={1} className="pr-12" />
+              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">₽</span>
+            </div>
+            <div className="relative">
+              <FormInput type="number" value={duration} onChange={e => setDuration(e.target.value)} placeholder="60" min={5} className="pr-14" />
+              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">мин</span>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={handleSave} disabled={create.isPending || update.isPending}
+              className="flex-1 rounded-lg bg-primary py-2 text-[13px] font-bold text-white disabled:opacity-50">
+              {editingId ? 'Сохранить' : 'Добавить'}
+            </button>
+            <button type="button" onClick={cancel} className="rounded-lg border border-border-rest px-4 py-2 text-[13px] text-foreground/60">
+              Отмена
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -258,4 +258,4 @@ export function getPostLogoutHref(
 // ─── DEV_INTERNAL_PREFIXES ──────────────────────────────────────────
 
 /** Prefixes that have their own chrome (sidebar/bottom nav) in dev mode */
-export const DEV_INTERNAL_PREFIXES = ['/master', '/admin', '/support'] as const
+export const DEV_INTERNAL_PREFIXES = ['/master', '/admin', '/support', '/concepts'] as const

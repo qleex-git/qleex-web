@@ -50,19 +50,19 @@ export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDis
           </div>
           <div>
             <h3 className="font-semibold">Поиск мастеров рядом</h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-muted">
               Покажем мастеров поблизости от вас
             </p>
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-text-muted">
           Чтобы показать мастеров поблизости, нам нужен доступ к вашей геолокации.
           Мы не храним координаты — они используются только для сортировки.
         </p>
 
         {error && (
-          <p className="text-sm text-destructive">{error}</p>
+          <p className="text-sm text-state-error">{error}</p>
         )}
 
         <div className="flex gap-2">

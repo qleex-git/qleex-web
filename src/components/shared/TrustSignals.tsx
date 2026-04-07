@@ -1,6 +1,6 @@
 'use client'
 
-import { ShieldCheck, CheckCircle2, Calendar } from 'lucide-react'
+import { CheckCircle2, Calendar } from 'lucide-react'
 import type { MasterTrust } from '@/types/api'
 
 function formatMemberSince(iso: string): string {
@@ -25,15 +25,7 @@ interface TrustSignalsProps {
 }
 
 export function TrustSignals({ trust, compact = false }: TrustSignalsProps) {
-  const chips: Array<{ key: string; icon: typeof ShieldCheck; label: string }> = []
-
-  if (trust.hasVerifiedPhone) {
-    chips.push({
-      key: 'phone_verified',
-      icon: ShieldCheck,
-      label: 'Телефон подтверждён',
-    })
-  }
+  const chips: Array<{ key: string; icon: typeof CheckCircle2; label: string }> = []
 
   if (trust.completedBookings > 0) {
     chips.push({
@@ -59,7 +51,7 @@ export function TrustSignals({ trust, compact = false }: TrustSignalsProps) {
         <span
           key={key}
           data-testid={`trust-${key}`}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 rounded-lg px-2 py-1"
+          className="inline-flex items-center gap-1 text-xs text-text-muted bg-surface-tinted rounded-lg px-2 py-1"
         >
           <Icon size={12} className="shrink-0" />
           {!compact && <span>{label}</span>}

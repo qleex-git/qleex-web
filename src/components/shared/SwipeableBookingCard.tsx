@@ -58,13 +58,13 @@ export function SwipeableBookingCard({
       {/* Red zone underneath */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 flex items-center justify-end bg-destructive px-4"
+        className="absolute inset-y-0 right-0 flex items-center justify-end bg-state-error px-4"
         style={{ width: 100 }}
       >
         <button
           tabIndex={revealed ? 0 : -1}
           onClick={handleCancelClick}
-          className="flex flex-col items-center gap-1 text-destructive-foreground text-xs font-medium"
+          className="flex flex-col items-center gap-1 text-white text-xs font-medium"
           aria-label="Отменить запись"
         >
           <Trash2 className="h-5 w-5" />

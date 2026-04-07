@@ -39,7 +39,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
             })}
           </div>
           {booking.master.city && (
-            <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-muted-foreground">
+            <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-text-muted">
               <MapPin size={12} /> {booking.master.city}
             </p>
           )}
@@ -64,7 +64,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
                 {booking.client?.name || 'Клиент'}
               </p>
             {!booking.client?.name && (
-              <p className="text-xs text-muted-foreground">ID {booking.clientId.slice(0, 6)}</p>
+              <p className="text-xs text-text-muted">ID {booking.clientId.slice(0, 6)}</p>
             )}
             </div>
           </div>
@@ -80,7 +80,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
         </div>
 
         {booking.client && booking.client.completedBookings > 0 && (
-          <p data-testid="detail-client-local" className="text-sm text-muted-foreground">
+          <p data-testid="detail-client-local" className="text-sm text-text-muted">
             У вас: {booking.client.completedBookings} {pluralize(booking.client.completedBookings, 'визит', 'визита', 'визитов')}
           </p>
         )}
@@ -97,7 +97,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
         )}
 
         {booking.client && (booking.client.recentNoShowCount > 0 || booking.client.lateCancellationCount > 0) && (
-          <div data-testid="detail-client-global" className="text-xs text-muted-foreground rounded-lg bg-muted/50 px-3 py-2 space-y-0.5">
+          <div data-testid="detail-client-global" className="text-xs text-text-muted rounded-lg bg-surface-tinted px-3 py-2 space-y-0.5">
             <p className="font-medium">На платформе:</p>
             {booking.client.recentNoShowCount > 0 && (
               <p data-testid="stat-no-show">{booking.client.recentNoShowCount} {pluralize(booking.client.recentNoShowCount, 'неявка', 'неявки', 'неявок')} за год</p>
@@ -144,15 +144,15 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
         {booking.client?.internalRating != null && (
           <div data-testid="crm-rating" className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
-              <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/30')} />
+              <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-text-muted/30')} />
             ))}
           </div>
         )}
 
         {booking.client?.lastVisitNotes && (
           <details data-testid="crm-last-notes" className="text-xs">
-            <summary className="text-muted-foreground cursor-pointer">Прошлый визит</summary>
-            <p className="mt-1 text-muted-foreground italic">&laquo;{booking.client.lastVisitNotes}&raquo;</p>
+            <summary className="text-text-muted cursor-pointer">Прошлый визит</summary>
+            <p className="mt-1 text-text-muted italic">&laquo;{booking.client.lastVisitNotes}&raquo;</p>
           </details>
         )}
       </div>

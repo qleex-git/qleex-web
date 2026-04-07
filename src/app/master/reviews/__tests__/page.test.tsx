@@ -57,6 +57,6 @@ describe('MasterReviewsPage', () => {
 
     renderPage()
     expect(screen.getByText('Иван')).toBeInTheDocument()
-    expect(screen.getByText('Стрижка')).toBeInTheDocument()
+    expect(screen.getByText('Отлично!')).toBeInTheDocument()
   })
 })

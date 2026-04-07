@@ -49,9 +49,9 @@ function buildCsp(ctx: HostContext, nonce: string): string {
 
 function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string): void {
   const isDev = process.env.NODE_ENV === 'development'
-  const cspHeader = process.env.CSP_ENFORCE === 'true'
-    ? 'Content-Security-Policy'
-    : 'Content-Security-Policy-Report-Only'
+  const cspHeader = process.env.NODE_ENV === 'development'
+    ? 'Content-Security-Policy-Report-Only'
+    : 'Content-Security-Policy'
 
   res.headers.set(cspHeader, buildCsp(ctx, nonce))
   res.headers.set('X-Content-Type-Options', 'nosniff')

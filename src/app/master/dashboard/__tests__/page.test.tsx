@@ -26,6 +26,8 @@ vi.mock('@/hooks/useOnboardingCelebration', () => ({
 }))
 vi.mock('@/lib/api', () => ({
   mastersApi: { getEarnings: vi.fn(), getEarningsDaily: vi.fn(), exportEarningsCsv: vi.fn(), getMyProfile: vi.fn() },
+  salonsApi: { getStats: vi.fn() },
+  salonMastersApi: { list: vi.fn() },
 }))
 vi.mock('@/components/master/EarningsChart', () => ({
   EarningsChart: ({ data }: { data: unknown[] }) =>
@@ -43,6 +45,12 @@ vi.mock('@/components/master/PeriodSelector', () => ({
     isCurrentPeriod: true,
   }),
 }))
+vi.mock('@/hooks/useSalonStats', () => ({
+  useSalonStats: vi.fn(),
+}))
+vi.mock('@/hooks/useSalonMasters', () => ({
+  useSalonMasters: vi.fn(),
+}))
 
 import DashboardPage from '../page'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
@@ -51,6 +59,8 @@ import { useBookings } from '@/hooks/useBookings'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { mastersApi } from '@/lib/api'
 import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
+import { useSalonStats } from '@/hooks/useSalonStats'
+import { useSalonMasters } from '@/hooks/useSalonMasters'
 
 const mockUseRequireAuth = vi.mocked(useRequireAuth)
 const mockUseAuthStore = vi.mocked(useAuthStore)
@@ -58,6 +68,8 @@ const mockUseBookings = vi.mocked(useBookings)
 const mockUseMasterStats = vi.mocked(useMasterStats)
 const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
 const mockUseOnboardingCelebration = vi.mocked(useOnboardingCelebration)
+const mockUseSalonStats = vi.mocked(useSalonStats)
+const mockUseSalonMasters = vi.mocked(useSalonMasters)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -69,18 +81,20 @@ beforeEach(() => vi.clearAllMocks())
 const mockGetEarnings = vi.mocked(mastersApi.getEarnings)
 const mockGetEarningsDaily = vi.mocked(mastersApi.getEarningsDaily)
 
-function setupMasterMocks() {
+function setupMasterMocks(profileType: 'INDIVIDUAL' | 'SALON_OWNER' = 'INDIVIDUAL') {
   mockUseRequireAuth.mockReturnValue(true as never)
   mockUseAuthStore.mockReturnValue({ user: { id: 'u1', role: 'MASTER', name: 'Анна' } } as never)
   mockUseBookings.mockReturnValue({ data: [], isLoading: false } as never)
   mockUseMasterStats.mockReturnValue({ data: undefined } as never)
   mockUseOnboardingCelebration.mockReturnValue({ visible: false, dismiss: vi.fn() })
-  mockGetMyProfile.mockResolvedValue({ data: { success: true, data: undefined } } as never)
+  mockGetMyProfile.mockResolvedValue({ data: { success: true, data: { profileType } } } as never)
   mockGetEarnings.mockResolvedValue({ data: { success: true, data: {
     total: 5000, totalKopecks: 500000, platformFee: 500, platformFeeKopecks: 50000,
     payout: 4500, payoutKopecks: 450000, bookingsCount: 3, avgCheckRubles: 1666,
   } } } as never)
   mockGetEarningsDaily.mockResolvedValue({ data: { success: true, data: [] } } as never)
+  mockUseSalonStats.mockReturnValue({ data: undefined, isLoading: false } as never)
+  mockUseSalonMasters.mockReturnValue({ data: [] } as never)
 }
 
 describe('Master Dashboard Page', () => {
@@ -114,8 +128,8 @@ describe('Master Dashboard Page', () => {
     })
   })
 
-  it('renders "Дашборд" heading for MASTER role', async () => {
-    setupMasterMocks()
+  it('renders DashboardIndividual for INDIVIDUAL profileType', async () => {
+    setupMasterMocks('INDIVIDUAL')
 
     await act(async () => {
       render(<DashboardPage />, { wrapper })
@@ -124,6 +138,44 @@ describe('Master Dashboard Page', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Дашборд/i })).toBeInTheDocument()
     })
+    // Should not show salon heading
+    expect(screen.queryByText('Дашборд салона')).not.toBeInTheDocument()
+  })
+
+  it('renders DashboardSalon for SALON_OWNER profileType', async () => {
+    setupMasterMocks('SALON_OWNER')
+    mockUseSalonMasters.mockReturnValue({ data: [{ id: 'm1', displayName: 'Анна' }] } as never)
+    mockUseSalonStats.mockReturnValue({
+      data: {
+        meta: { generatedAt: '', periodFrom: '2026-03-01', periodTo: '2026-03-31', comparisonPeriodFrom: null, comparisonPeriodTo: null },
+        activeMasterCount: 1,
+        totalBookings: 10,
+        completedBookings: 8,
+        completionRate: 80,
+        noShowCount: 1,
+        deltaBookingsPercent: 25,
+        deltaGmvPercent: 15,
+        gmvKopecks: 100000,
+        platformFeeKopecks: 10000,
+        uniqueClients: 5,
+        avgRating: 4.5,
+        reviewCount: 3,
+        bookingTimeline: [],
+        revenueTimeline: [],
+        masters: [],
+      },
+      isLoading: false,
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Дашборд салона')).toBeInTheDocument()
+    })
+    // Should not show individual heading
+    expect(screen.queryByTestId('master-dashboard-heading')).not.toBeInTheDocument()
   })
 
   it('renders enhanced stats grid with 4 cards', async () => {
@@ -150,7 +202,7 @@ describe('Master Dashboard Page', () => {
     await waitFor(() => {
       const statsGrid = screen.getByTestId('master-dashboard-stats')
       expect(statsGrid).toBeInTheDocument()
-      expect(screen.getByText('Завершено всего')).toBeInTheDocument()
+      expect(screen.getByText('Завершено')).toBeInTheDocument()
       expect(screen.getByText('Рейтинг')).toBeInTheDocument()
     })
   })
@@ -230,5 +282,133 @@ describe('Master Dashboard Page', () => {
       expect(screen.getByTestId('profile-complete-celebration')).toBeInTheDocument()
     })
     expect(screen.queryByTestId('profile-completeness')).not.toBeInTheDocument()
+  })
+})
+
+describe('DashboardSalon', () => {
+  it('shows empty state when no salon masters', async () => {
+    setupMasterMocks('SALON_OWNER')
+    mockUseSalonMasters.mockReturnValue({ data: [] } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Добавьте мастеров в салон')).toBeInTheDocument()
+      expect(screen.getByText('Перейти к мастерам')).toBeInTheDocument()
+    })
+  })
+
+  it('renders salon stat cards with values', async () => {
+    setupMasterMocks('SALON_OWNER')
+    mockUseSalonMasters.mockReturnValue({ data: [{ id: 'm1', displayName: 'Анна' }] } as never)
+    mockUseSalonStats.mockReturnValue({
+      data: {
+        meta: { generatedAt: '', periodFrom: '2026-03-01', periodTo: '2026-03-31', comparisonPeriodFrom: null, comparisonPeriodTo: null },
+        activeMasterCount: 2,
+        totalBookings: 50,
+        completedBookings: 40,
+        completionRate: 80,
+        noShowCount: 2,
+        deltaBookingsPercent: 10,
+        deltaGmvPercent: 15,
+        gmvKopecks: 500000,
+        platformFeeKopecks: 50000,
+        uniqueClients: 20,
+        avgRating: 4.8,
+        reviewCount: 30,
+        bookingTimeline: [{ date: '2026-03-15', value: 5 }],
+        revenueTimeline: [{ date: '2026-03-15', value: 100000 }],
+        masters: [
+          { salonMasterId: 'm1', displayName: 'Анна', avatarUrl: null, totalBookings: 30, completedBookings: 25, completionRate: 83, gmvKopecks: 300000, avgRating: 4.9, reviewCount: 20, uniqueClients: 15 },
+          { salonMasterId: 'm2', displayName: 'Мария', avatarUrl: null, totalBookings: 20, completedBookings: 15, completionRate: 75, gmvKopecks: 200000, avgRating: 4.6, reviewCount: 10, uniqueClients: 10 },
+        ],
+      },
+      isLoading: false,
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      const statsGrid = screen.getByTestId('salon-dashboard-stats')
+      expect(statsGrid).toBeInTheDocument()
+      expect(screen.getByText('50')).toBeInTheDocument() // totalBookings
+      expect(screen.getByText('40')).toBeInTheDocument() // completedBookings
+    })
+  })
+
+  it('renders health strip with counts', async () => {
+    setupMasterMocks('SALON_OWNER')
+    mockUseSalonMasters.mockReturnValue({ data: [{ id: 'm1', displayName: 'Анна' }] } as never)
+    mockUseSalonStats.mockReturnValue({
+      data: {
+        meta: { generatedAt: '', periodFrom: '2026-03-01', periodTo: '2026-03-31', comparisonPeriodFrom: null, comparisonPeriodTo: null },
+        activeMasterCount: 2,
+        totalBookings: 10,
+        completedBookings: 8,
+        completionRate: null,
+        noShowCount: 1,
+        deltaBookingsPercent: null,
+        deltaGmvPercent: null,
+        gmvKopecks: 100000,
+        platformFeeKopecks: 10000,
+        uniqueClients: 5,
+        avgRating: null,
+        reviewCount: 0,
+        bookingTimeline: [],
+        revenueTimeline: [],
+        masters: [],
+      },
+      isLoading: false,
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      const strip = screen.getByTestId('salon-health-strip')
+      expect(strip).toBeInTheDocument()
+      expect(strip.textContent).toContain('2 мастеров')
+      expect(strip.textContent).toContain('5 клиентов')
+      expect(strip.textContent).toContain('1 неявок')
+    })
+  })
+
+  it('shows null completion rate as "мало данных"', async () => {
+    setupMasterMocks('SALON_OWNER')
+    mockUseSalonMasters.mockReturnValue({ data: [{ id: 'm1', displayName: 'Анна' }] } as never)
+    mockUseSalonStats.mockReturnValue({
+      data: {
+        meta: { generatedAt: '', periodFrom: '2026-03-01', periodTo: '2026-03-31', comparisonPeriodFrom: null, comparisonPeriodTo: null },
+        activeMasterCount: 1,
+        totalBookings: 5,
+        completedBookings: 3,
+        completionRate: null,
+        noShowCount: 0,
+        deltaBookingsPercent: null,
+        deltaGmvPercent: null,
+        gmvKopecks: 50000,
+        platformFeeKopecks: 5000,
+        uniqueClients: 3,
+        avgRating: null,
+        reviewCount: 0,
+        bookingTimeline: [],
+        revenueTimeline: [],
+        masters: [],
+      },
+      isLoading: false,
+    } as never)
+
+    await act(async () => {
+      render(<DashboardPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('мало данных')).toBeInTheDocument()
+    })
   })
 })

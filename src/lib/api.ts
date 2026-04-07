@@ -10,6 +10,7 @@ import type {
   ClientSegment,
   ClientPackage,
   ClientSelfStats,
+  ClientVisit,
   CrmTag,
   Earnings,
   GiftCard,
@@ -67,6 +68,14 @@ import type {
   MasterAnalyticsDashboard,
   MasterServiceBreakdown,
   MasterPeakTimes,
+  SalonAnySlot,
+  SalonCatalogService,
+  SalonClientMix,
+  SalonDashboardStats,
+  TeamChatMessage,
+  SalonServiceOffering,
+  SalonMasterDetailStats,
+  SalonOccupancy,
 } from '@/types/api'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -210,12 +219,17 @@ export const mastersApi = {
 
   getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
 
+  deactivateProfile: () => api.put<ApiResponse<MasterProfile>>('/app/masters/me/deactivate'),
+  activateProfile: () => api.put<ApiResponse<MasterProfile>>('/app/masters/me/activate'),
+  requestProfileDeletion: () => api.delete<ApiResponse<MasterProfile>>('/app/masters/me'),
+  restoreProfile: () => api.post<ApiResponse<MasterProfile>>('/app/masters/me/restore'),
+
   getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
 
-  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string }) =>
+  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; profileType?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number }) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; profileType?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
@@ -356,11 +370,15 @@ export const bookingsApi = {
     savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
     paymentMode?: string; promoCode?: string; variantId?: string;
     giftCardCode?: string; clientPackageId?: string;
+    salonMasterId?: string;
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
   list: (status?: string) =>
     api.get<ApiResponse<Booking[]>>('/app/bookings', { params: status ? { status } : undefined }),
+
+  calendarList: (from: string, to: string) =>
+    api.get<ApiResponse<Booking[]>>('/app/bookings', { params: { from, to } }),
 
   getById: (id: string) => api.get<ApiResponse<Booking>>(`/app/bookings/${id}`),
 
@@ -407,11 +425,35 @@ export const reviewsApi = {
   replyToReview: (reviewId: string, data: { text: string }) =>
     api.post<ApiResponse<Review>>(`/app/masters/me/reviews/${reviewId}/reply`, data),
 
+  editReply: (reviewId: string, data: { text: string }) =>
+    api.put<ApiResponse<Review>>(`/app/masters/me/reviews/${reviewId}/reply`, data),
+
   getMyReviews: (params?: { page?: number; size?: number }) =>
     api.get<ApiResponse<Review[]>>('/app/masters/me/reviews', { params }),
 
   getUploadUrl: (contentType: string) =>
     api.post<ApiResponse<{ uploadUrl: string; storageKey: string }>>('/app/reviews/upload-url', { contentType }),
+}
+
+// ─── Payouts ─────────────────────────────────────────────────────────────────
+
+import type { PayoutDto, PayoutSettingsDto, PayoutSummaryDto, UpdatePayoutSettings, PagePayoutDto } from '@/types/api'
+
+export const payoutsApi = {
+  getPayouts: (page = 0, size = 20) =>
+    api.get<ApiResponse<PagePayoutDto>>('/app/masters/me/payouts', { params: { page, size } }),
+
+  getSummary: () =>
+    api.get<ApiResponse<PayoutSummaryDto>>('/app/masters/me/payouts/summary'),
+
+  getSettings: () =>
+    api.get<ApiResponse<PayoutSettingsDto | null>>('/app/masters/me/payout-settings'),
+
+  updateSettings: (data: UpdatePayoutSettings) =>
+    api.put<ApiResponse<PayoutSettingsDto>>('/app/masters/me/payout-settings', data),
+
+  validateSettings: (data: UpdatePayoutSettings) =>
+    api.post<ApiResponse<string>>('/app/masters/me/payout-settings/validate', data),
 }
 
 // ─── Salons ──────────────────────────────────────────────────────────────────
@@ -423,10 +465,15 @@ export const salonsApi = {
   getMySalon: () =>
     api.get<ApiResponse<Salon>>('/app/salons/me'),
 
-  create: (data: { name: string; logoUrl?: string; primaryColor?: string }) =>
+  deactivateSalon: () => api.put<ApiResponse<Salon>>('/app/salons/me/deactivate'),
+  activateSalon: () => api.put<ApiResponse<Salon>>('/app/salons/me/activate'),
+  requestSalonDeletion: () => api.delete<ApiResponse<Salon>>('/app/salons/me'),
+  restoreSalon: () => api.post<ApiResponse<Salon>>('/app/salons/me/restore'),
+
+  create: (data: { name: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
     api.post<ApiResponse<Salon>>('/app/salons', data),
 
-  update: (data: { name?: string; logoUrl?: string; primaryColor?: string }) =>
+  update: (data: { name?: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
     api.put<ApiResponse<Salon>>('/app/salons/me', data),
 
   inviteMaster: (userId: string) =>
@@ -434,6 +481,137 @@ export const salonsApi = {
 
   removeMaster: (userId: string) =>
     api.delete<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
+
+  getStats: (from: string, to: string) =>
+    api.get<ApiResponse<SalonDashboardStats>>('/app/salons/me/stats', { params: { from, to } }),
+
+  getServiceBreakdown: (from: string, to: string) =>
+    api.get<ApiResponse<MasterServiceBreakdown>>('/app/salons/me/analytics/services', { params: { from, to } }),
+
+  getPeakTimes: (from: string, to: string) =>
+    api.get<ApiResponse<MasterPeakTimes>>('/app/salons/me/analytics/peak-times', { params: { from, to } }),
+
+  getClientMix: (from: string, to: string) =>
+    api.get<ApiResponse<SalonClientMix>>('/app/salons/me/analytics/client-mix', { params: { from, to } }),
+
+  getOccupancy: (from: string, to: string) =>
+    api.get<ApiResponse<SalonOccupancy>>('/app/salons/me/analytics/occupancy', { params: { from, to } }),
+
+  // Public salon booking
+  getPublicMasters: (salonId: string) =>
+    api.get<ApiResponse<SalonMasterData[]>>(`/public/salons/${salonId}/masters`),
+
+  getPublicServices: (salonId: string) =>
+    api.get<ApiResponse<SalonCatalogService[]>>(`/public/salons/${salonId}/services`),
+
+  getPublicServiceMasters: (salonId: string, serviceKey: string) =>
+    api.get<ApiResponse<SalonServiceOffering[]>>(`/public/salons/${salonId}/services/${encodeURIComponent(serviceKey)}/masters`),
+
+  getPublicAnySlots: (salonId: string, date: string, serviceKey: string, sort?: string) =>
+    api.get<ApiResponse<SalonAnySlot[]>>(`/public/salons/${salonId}/any-slots`, { params: { date, serviceKey, sort: sort?.toUpperCase() ?? 'EARLIEST' } }),
+
+  // Salon booking creation
+  createSalonBooking: (data: { salonId: string; salonMasterId: string; salonMasterServiceId: string; startsAt: string; clientRequest?: string }) =>
+    api.post<ApiResponse<Booking>>('/app/salons/book', data),
+
+  // Team chat
+  getTeamMessages: (page?: number, size?: number) =>
+    api.get<ApiResponse<TeamChatMessage[]>>('/app/salons/me/team-chat', { params: { page: page ?? 0, size: size ?? 50 } }),
+
+  sendTeamMessage: (data: { message: string; bookingRefId?: string; quickAction?: string }) =>
+    api.post<ApiResponse<TeamChatMessage>>('/app/salons/me/team-chat', data),
+
+  getTeamUnread: () =>
+    api.get<ApiResponse<number>>('/app/salons/me/team-chat/unread'),
+}
+
+// ─── Salon Masters (virtual) ─────────────────────────────────────────────────
+
+export interface SalonMasterSchedulePayload { dayOfWeek: string; startTime: string; endTime: string }
+export interface SalonMasterServicePayload { name: string; priceKopecks: number; durationMinutes: number }
+
+export const salonMastersApi = {
+  list: () =>
+    api.get<ApiResponse<SalonMasterData[]>>('/app/salons/me/salon-masters'),
+
+  create: (data: { displayName: string; avatarUrl?: string; bio?: string }) =>
+    api.post<ApiResponse<SalonMasterData>>('/app/salons/me/salon-masters', data),
+
+  update: (id: string, data: { displayName?: string; avatarUrl?: string; bio?: string }) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${id}`, data),
+
+  deactivate: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${id}`),
+
+  replaceSchedule: (id: string, slots: SalonMasterSchedulePayload[]) =>
+    api.put<ApiResponse<SalonMasterSchedulePayload[]>>(`/app/salons/me/salon-masters/${id}/schedule`, slots),
+
+  replaceServices: (id: string, services: SalonMasterServicePayload[]) =>
+    api.put<ApiResponse<SalonMasterServicePayload[]>>(`/app/salons/me/salon-masters/${id}/services`, services),
+
+  listPublic: (salonId: string) =>
+    api.get<ApiResponse<SalonMasterData[]>>(`/public/salons/${salonId}/masters`),
+
+  // ── Schedule management ──
+  getExceptions: (smId: string) =>
+    api.get<ApiResponse<ScheduleException[]>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions`),
+  upsertException: (smId: string, data: CreateScheduleExceptionRequest) =>
+    api.post<ApiResponse<ScheduleException>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions`, data),
+  deleteException: (smId: string, excId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions/${excId}`),
+  setVacation: (smId: string, data: SetVacationRequest) =>
+    api.put<ApiResponse<{ salonMaster: SalonMasterData; affectedBookingsCount: number }>>(`/app/salons/me/salon-masters/${smId}/vacation`, data),
+  setBuffer: (smId: string, bufferMinutes: number) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/buffer`, { bufferMinutes }),
+  getTimeBlocks: (smId: string, from: string, to: string) =>
+    api.get<ApiResponse<TimeBlock[]>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, { params: { from, to } }),
+  createTimeBlock: (smId: string, data: { startsAt: string; endsAt: string; reason?: string }) =>
+    api.post<ApiResponse<TimeBlock>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, data),
+  deleteTimeBlock: (smId: string, blockId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${smId}/time-blocks/${blockId}`),
+  getStats: (smId: string, from: string, to: string) =>
+    api.get<ApiResponse<SalonMasterDetailStats>>(`/app/salons/me/salon-masters/${smId}/stats`, { params: { from, to } }),
+}
+
+export interface SalonMasterData {
+  id: string
+  displayName: string
+  avatarUrl?: string | null
+  bio?: string | null
+  sortOrder: number
+  bufferMinutes: number
+  vacationStart?: string | null
+  vacationEnd?: string | null
+  onVacation: boolean
+  schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
+  services: { id?: string; name: string; priceKopecks: number; durationMinutes: number }[]
+  createdAt: string
+}
+
+// ─── Salon Calendar ─────────────────────────────────────────────────────────
+
+export interface SalonCalendarColumn {
+  salonMasterId: string | null
+  displayName: string
+  avatarUrl: string | null
+  isUnassigned: boolean
+  schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
+  bookingCount: number
+  bookings: Booking[]
+}
+
+export interface SalonCalendarData {
+  columns: SalonCalendarColumn[]
+  totalBookings: number
+  unassignedCount: number
+}
+
+export const salonCalendarApi = {
+  getCalendar: (from: string, to: string, status?: string) =>
+    api.get<ApiResponse<SalonCalendarData>>('/app/salons/me/calendar', { params: { from, to, status } }),
+
+  assignMaster: (bookingId: string, salonMasterId: string | null) =>
+    api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/assign-master`, { salonMasterId }),
 }
 
 // ─── Tickets ─────────────────────────────────────────────────────────────────
@@ -687,6 +865,22 @@ export const crmApi = {
   // Booking note
   updateBookingNote: (bookingId: string, data: { note: string | null }) =>
     api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/note`, data),
+
+  getClientVisits: (clientId: string) =>
+    api.get<ApiResponse<ClientVisit[]>>(`/app/masters/me/clients/${clientId}/visits`),
+}
+
+// ─── Salon CRM ─────────────────────────────────────────────────────────────
+
+export const salonCrmApi = {
+  getClients: (params?: { salonMasterId?: string; tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
+    api.get<ApiResponse<PageResponse<MasterClient>>>('/app/salons/me/clients', { params }),
+
+  getBirthdays: (days?: number) =>
+    api.get<ApiResponse<BirthdayItem[]>>('/app/salons/me/clients/birthdays', { params: { days: days ?? 7 } }),
+
+  getClientVisits: (clientId: string) =>
+    api.get<ApiResponse<ClientVisit[]>>(`/app/salons/me/clients/${clientId}/visits`),
 }
 
 // ─── Chat ──────────────────────────────────────────────────────────────────

@@ -32,8 +32,8 @@ export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemPro
 
   return (
     <div className="flex items-center gap-3 rounded-lg border p-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted">
-        <CreditCard className="h-5 w-5 text-muted-foreground" />
+      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-surface-tinted">
+        <CreditCard className="h-5 w-5 text-text-muted" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemPro
             </span>
           )}
         </div>
-        {expiry && <p className="text-xs text-muted-foreground">до {expiry}</p>}
+        {expiry && <p className="text-xs text-text-muted">до {expiry}</p>}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -60,7 +60,7 @@ export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemPro
           )}
           {onRemove && (
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              className="text-state-error focus:text-state-error"
               onClick={() => onRemove(card.id)}
             >
               <Trash2 className="mr-2 h-4 w-4" /> Удалить

@@ -22,7 +22,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
         <button
           onClick={onBack}
           aria-label="Назад"
-          className="flex size-11 items-center justify-center rounded-xl hover:bg-muted transition-colors text-muted-foreground"
+          className="flex size-11 items-center justify-center rounded-xl hover:bg-surface-tinted transition-colors text-text-muted"
         >
           <ChevronLeft size={18} />
         </button>
@@ -30,7 +30,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
       </div>
 
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-text-muted">
           Мы отправили 6-значный код для{' '}
           <span className="font-medium text-foreground">{identifier}</span>
         </p>
@@ -42,12 +42,12 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label="Код подтверждения"
-            className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-muted/40 border-0 focus-visible:ring-1"
+            className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-surface-tinted border-0 focus-visible:ring-1"
             autoFocus
             {...otpForm.register('code')}
           />
           {otpForm.formState.errors.code && (
-            <p className="text-destructive text-xs text-center">
+            <p className="text-state-error text-xs text-center">
               {otpForm.formState.errors.code.message}
             </p>
           )}

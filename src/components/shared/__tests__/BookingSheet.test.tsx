@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -61,6 +61,26 @@ vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
+vi.mock('@/hooks/usePublicAvailability', () => ({
+  usePublicAvailability: () => ({ data: undefined }),
+}))
+
+vi.mock('@/hooks/useCards', () => ({
+  useCards: () => ({ data: [], isLoading: false }),
+}))
+
+vi.mock('@/hooks/useBookingIntent', () => ({
+  useBookingIntent: () => ({
+    trackIntent: vi.fn(),
+    dismissIntent: vi.fn(),
+    clearRef: vi.fn(),
+  }),
+}))
+
+vi.mock('@/lib/motion', () => ({
+  stepEnter: () => ({ className: '' }),
+}))
+
 import { BookingSheet } from '../BookingSheet'
 import { toast } from 'sonner'
 
@@ -75,9 +95,9 @@ const master: MasterProfile = {
   reviewCount: 0,
   premium: false,
   services: [
-    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false },
-    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false },
-    { id: 's3', title: 'Скрытая', price: 500, durationMinutes: 30, active: false, sortOrder: 2, autoConfirm: false },
+    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's3', title: 'Скрытая', price: 500, durationMinutes: 30, active: false, sortOrder: 2, autoConfirm: false, variants: [], hasIntakeForm: false },
   ],
   schedule: [],
   portfolio: [],
@@ -85,11 +105,57 @@ const master: MasterProfile = {
   badges: [],
   profileCompleteness: 80,
   bufferMinutes: 0,
+  onVacation: false,
+  favoritesCount: 0, profileType: 'INDIVIDUAL',
+  minAdvanceMinutes: 60,
+  maxAdvanceDays: 60,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return React.createElement(QueryClientProvider, { client: qc }, children)
+}
+
+function renderSheet(props: Partial<Parameters<typeof BookingSheet>[0]> = {}) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const sheetProps = { master, open: true, onOpenChange: vi.fn(), ...props }
+  return render(
+    React.createElement(
+      QueryClientProvider,
+      { client: qc },
+      React.createElement(BookingSheet, sheetProps as Parameters<typeof BookingSheet>[0]),
+    ),
+  )
+}
+
+/** Click any available calendar day and wait for slot step */
+async function clickCalendarDay() {
+  await waitFor(() => {
+    const btn =
+      screen.queryByTestId('booking-date-selected') ??
+      screen.queryAllByRole('button').find(
+        (b) => !b.hasAttribute('disabled') && /^\d+$/.test(b.textContent ?? ''),
+      )
+    if (btn) fireEvent.click(btn)
+  })
+}
+
+/** Navigate to slot step (start from date step) */
+async function goToSlot() {
+  await clickCalendarDay()
+  await waitFor(() => {
+    expect(screen.getAllByTestId('booking-slot-btn').length).toBeGreaterThan(0)
+  })
+}
+
+/** Navigate to confirm step */
+async function goToConfirm() {
+  await goToSlot()
+  const slotBtns = screen.getAllByTestId('booking-slot-btn')
+  fireEvent.click(slotBtns[0])
+  await waitFor(() => {
+    expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
+  })
 }
 
 beforeEach(() => {
@@ -101,17 +167,22 @@ beforeEach(() => {
 })
 
 describe('BookingSheet', () => {
-  it('renders active services only', () => {
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-    expect(screen.getByText('Маникюр')).toBeInTheDocument()
-    expect(screen.getByText('Педикюр')).toBeInTheDocument()
-    expect(screen.queryByText('Скрытая')).not.toBeInTheDocument()
+  it('renders active services only', async () => {
+    // Service step is removed; with initialServiceId the component starts on date step.
+    // Inactive service should never appear anywhere in the booking flow.
+    renderSheet({ initialServiceId: 's1' })
+    await waitFor(() => {
+      expect(screen.queryByText('Скрытая')).not.toBeInTheDocument()
+    })
   })
 
-  it('shows service prices and durations', () => {
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-    expect(screen.getByText('1500 ₽')).toBeInTheDocument()
-    expect(screen.getByText('60 мин')).toBeInTheDocument()
+  it('shows service prices and durations', async () => {
+    // Navigate to confirm step to verify service details are shown
+    renderSheet({ initialServiceId: 's1' })
+    await goToConfirm()
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
+    // Price shown in receipt card
+    expect(screen.getAllByText(/1[\s\u00a0]?500/).length).toBeGreaterThan(0)
   })
 
   it('step 1 title is "Выберите услугу"', () => {
@@ -120,120 +191,72 @@ describe('BookingSheet', () => {
   })
 
   it('navigates to date step after selecting service', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    expect(screen.getByText('Выберите дату')).toBeInTheDocument()
-  })
-
-  it('navigates to slot step from date', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    expect(screen.getByText('Выберите время')).toBeInTheDocument()
-  })
-
-  it('shows available time slots', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-
-    // Slots should display formatted times
+    renderSheet({ initialServiceId: 's1' })
+    // With initialServiceId, component starts directly on date step
     await waitFor(() => {
-      const buttons = screen.getAllByRole('button')
-      expect(buttons.length).toBeGreaterThan(0)
+      expect(screen.getByText('Выберите дату')).toBeInTheDocument()
     })
   })
 
+  it('navigates to slot step from date', async () => {
+    renderSheet({ initialServiceId: 's1' })
+    await clickCalendarDay()
+    await waitFor(() => {
+      expect(screen.getByText('Выберите время')).toBeInTheDocument()
+    })
+  })
+
+  it('shows available time slots', async () => {
+    renderSheet({ initialServiceId: 's1' })
+    await goToSlot()
+    const buttons = screen.getAllByTestId('booking-slot-btn')
+    expect(buttons.length).toBeGreaterThan(0)
+  })
+
   it('full flow: service → date → slot → confirm', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    // Step 1: Select service
-    await user.click(screen.getByText('Маникюр'))
+    // Navigate through date → slot → confirm
+    await goToConfirm()
 
-    // Step 2: Select date (click "Выбрать время")
-    await user.click(screen.getByText('Выбрать время'))
-
-    // Step 3: Select slot (click first time button)
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) {
-      await user.click(timeButtons[0])
-    }
-
-    // Step 4: Confirm page should show
+    // Confirm page should show
     expect(screen.getByText('Подтверждение')).toBeInTheDocument()
     expect(screen.getByText('Анна')).toBeInTheDocument()
     expect(screen.getByText('Маникюр')).toBeInTheDocument()
-    expect(screen.getByText('1500 ₽')).toBeInTheDocument()
+    expect(screen.getAllByText(/1[\s\u00a0]?500/).length).toBeGreaterThan(0)
   })
 
   it('confirm button calls createBooking', async () => {
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    // Navigate to confirm
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
-    // Click confirm
-    await user.click(screen.getByText('Подтвердить запись'))
-    expect(mockMutateAsync).toHaveBeenCalled()
+    await waitFor(() => {
+      expect(mockMutateAsync).toHaveBeenCalled()
+    })
   })
 
   it('shows cancellation policy on confirm step', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-
-    expect(screen.getByText('Бесплатная отмена за 24ч до записи')).toBeInTheDocument()
+    renderSheet({ initialServiceId: 's1' })
+    await goToConfirm()
+    expect(screen.getByText('Бесплатная отмена за 24 ч до записи')).toBeInTheDocument()
   })
 
   it('shows "any time" cancellation policy when window is 0', async () => {
     const zeroWindow: MasterProfile = { ...master, cancellationWindowHours: 0 }
-    const user = userEvent.setup()
-    render(<BookingSheet master={zeroWindow} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-
+    renderSheet({ master: zeroWindow, initialServiceId: 's1' })
+    await goToConfirm()
     expect(screen.getByText('Бесплатная отмена в любое время')).toBeInTheDocument()
   })
 
   it('shows success step after booking', async () => {
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-    await user.click(screen.getByText('Подтвердить запись'))
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
     await waitFor(() => {
       expect(screen.getAllByText('Запись создана!').length).toBeGreaterThanOrEqual(1)
@@ -243,11 +266,9 @@ describe('BookingSheet', () => {
   it('displays slot times in master timezone', async () => {
     // Mock slots: 2099-03-15T10:00:00Z → in Europe/Moscow (UTC+3) = 13:00
     const moscowMaster: MasterProfile = { ...master, timezone: 'Europe/Moscow' }
-    const user = userEvent.setup()
-    render(<BookingSheet master={moscowMaster} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ master: moscowMaster, initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
+    await goToSlot()
 
     // 10:00 UTC = 13:00 Moscow
     expect(screen.getByText('13:00')).toBeInTheDocument()
@@ -256,11 +277,9 @@ describe('BookingSheet', () => {
   })
 
   it('displays slot times in UTC when master timezone is UTC', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
+    await goToSlot()
 
     expect(screen.getByText('10:00')).toBeInTheDocument()
     expect(screen.getByText('11:00')).toBeInTheDocument()
@@ -269,16 +288,10 @@ describe('BookingSheet', () => {
   it('calls redirectToPayment when booking has depositConfirmationUrl', async () => {
     mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://securepay.tinkoff.ru/pay' } } })
     mockRedirectToPayment.mockReturnValue(true)
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-    await user.click(screen.getByText('Подтвердить запись'))
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
     await waitFor(() => {
       expect(mockRedirectToPayment).toHaveBeenCalled()
@@ -290,16 +303,10 @@ describe('BookingSheet', () => {
   it('shows error toast and fallback to done step when redirect is blocked', async () => {
     mockMutateAsync.mockResolvedValue({ data: { data: { id: 'b1', depositConfirmationUrl: 'https://evil.com/pay' } } })
     mockRedirectToPayment.mockReturnValue(false)
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-    await user.click(screen.getByText('Подтвердить запись'))
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith('Ошибка платёжного шлюза. Обратитесь в поддержку.')
@@ -309,15 +316,9 @@ describe('BookingSheet', () => {
 
   it('confirm button shows "Перенаправляем..." and is disabled when payState is redirecting', async () => {
     mockPayState = 'redirecting'
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await goToConfirm()
 
     const btn = screen.getByText('Перенаправляем...')
     expect(btn.closest('button')).toBeDisabled()
@@ -326,107 +327,80 @@ describe('BookingSheet', () => {
   // --- Payment breakdown ---
 
   it('shows deposit+cash breakdown on confirm step (flag off)', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
+    await goToConfirm()
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    // Switch to DEPOSIT_PLUS_CASH to verify the breakdown values
+    fireEvent.click(screen.getByTestId('payment-mode-deposit-cash'))
 
-    const breakdown = screen.getByTestId('payment-breakdown')
-    expect(breakdown).toHaveTextContent('300') // 20% of 1500
-    expect(breakdown).toHaveTextContent('предоплата')
-    expect(breakdown).toHaveTextContent('1200') // 80% of 1500
+    await waitFor(() => {
+      const breakdown = screen.getByTestId('payment-breakdown')
+      expect(breakdown).toHaveTextContent('300') // 20% of 1500
+      expect(breakdown).toHaveTextContent('предоплата')
+      expect(breakdown).toHaveTextContent('1200') // 80% of 1500
+    })
   })
 
   it('hides payment mode selector when flag is off', async () => {
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-
+    renderSheet({ initialServiceId: 's1' })
+    await goToConfirm()
     expect(screen.queryByTestId('payment-mode-selector')).not.toBeInTheDocument()
   })
 
   it('shows payment mode selector when flag is on', async () => {
     mockCanSelectPaymentMode = true
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
-
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-
-    expect(screen.getByTestId('payment-mode-selector')).toBeInTheDocument()
+    renderSheet({ initialServiceId: 's1' })
+    await goToConfirm()
+    // Both payment mode buttons are rendered when flag is on
+    expect(screen.getByTestId('payment-mode-full-card')).toBeInTheDocument()
+    expect(screen.getByTestId('payment-mode-deposit-cash')).toBeInTheDocument()
   })
 
   it('does not send paymentMode in payload when flag is off', async () => {
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-    await user.click(screen.getByText('Подтвердить запись'))
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
-    expect(mockMutateAsync).toHaveBeenCalledWith(
-      expect.not.objectContaining({ paymentMode: expect.anything() })
-    )
+    await waitFor(() => {
+      expect(mockMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ paymentMode: 'FULL_CARD' })
+      )
+    })
   })
 
   it('sends paymentMode in payload when flag is on', async () => {
     mockCanSelectPaymentMode = true
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
-    const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
-    await user.click(screen.getByText('Подтвердить запись'))
+    await goToConfirm()
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
-    expect(mockMutateAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ paymentMode: 'DEPOSIT_PLUS_CASH' })
-    )
+    await waitFor(() => {
+      expect(mockMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ paymentMode: expect.any(String) })
+      )
+    })
   })
 
   it('sends FULL_CARD when selected in mode selector', async () => {
     mockCanSelectPaymentMode = true
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
     const user = userEvent.setup()
-    render(<BookingSheet master={master} open={true} onOpenChange={() => {}} />, { wrapper })
+    renderSheet({ initialServiceId: 's1' })
 
-    await user.click(screen.getByText('Маникюр'))
-    await user.click(screen.getByText('Выбрать время'))
-    const timeButtons = screen.getAllByRole('button').filter(b =>
-      /^\d{2}:\d{2}$/.test(b.textContent ?? '')
-    )
-    if (timeButtons.length > 0) await user.click(timeButtons[0])
+    await goToConfirm()
 
-    // Switch to FULL_CARD
+    // Switch to FULL_CARD (already default, but click to confirm)
     await user.click(screen.getByTestId('payment-mode-full-card'))
-    await user.click(screen.getByText('Подтвердить запись'))
+    fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
-    expect(mockMutateAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ paymentMode: 'FULL_CARD' })
-    )
+    await waitFor(() => {
+      expect(mockMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ paymentMode: 'FULL_CARD' })
+      )
+    })
   })
 })

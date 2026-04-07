@@ -21,7 +21,7 @@ export function UpdateBanner() {
         </Button>
         <button
           onClick={dismiss}
-          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          className="shrink-0 rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
           aria-label="Закрыть"
         >
           <X size={18} />

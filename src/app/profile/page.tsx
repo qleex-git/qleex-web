@@ -2,10 +2,7 @@
 
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
-import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -21,21 +18,57 @@ const ROLE_LABEL: Record<string, string> = {
   SUPPORT: 'Поддержка',
 }
 
+/* ── Skeleton ─────────────────────────────────────────────────────── */
+
 function ProfileSkeleton() {
   return (
-    <div data-testid="profile-skeleton" className="mx-auto max-w-lg px-4 pt-4 space-y-4">
-      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
-        <Skeleton className="h-16 w-16 rounded-full shrink-0" />
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className="h-5 w-16 rounded-lg" />
+    <div data-testid="profile-skeleton" className="mx-auto max-w-2xl px-5 pt-8 sm:px-8 lg:max-w-4xl">
+      <div className="rounded-2xl border border-border-rest bg-white p-6 flex items-center gap-5">
+        <div className="h-20 w-20 rounded-full motion-shimmer shrink-0" />
+        <div className="flex-1 space-y-2.5">
+          <div className="h-5 w-44 rounded-full motion-shimmer" />
+          <div className="h-3.5 w-28 rounded-full motion-shimmer" />
+          <div className="h-5 w-16 rounded-lg motion-shimmer" />
         </div>
       </div>
-      <Skeleton className="h-12 w-full rounded-2xl" />
+      <div className="mt-4 space-y-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-[72px] w-full rounded-2xl motion-shimmer" />
+        ))}
+      </div>
     </div>
   )
 }
+
+/* ── Nav Card ─────────────────────────────────────────────────────── */
+
+function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
+  href?: string
+  icon: typeof BarChart3
+  title: string
+  subtitle: string
+  onClick?: () => void
+}) {
+  const inner = (
+    <div className="rounded-2xl border border-border-rest bg-white px-5 py-4 flex items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+      <div className="flex items-center gap-3.5">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
+          <Icon size={18} className="text-primary" />
+        </div>
+        <div>
+          <p className="text-[14px] font-medium text-foreground">{title}</p>
+          <p className="text-[12px] text-text-muted">{subtitle}</p>
+        </div>
+      </div>
+      <ChevronRight size={16} className="text-text-muted" />
+    </div>
+  )
+
+  if (onClick) return <button type="button" onClick={onClick} className="w-full text-left">{inner}</button>
+  return <Link href={href!}>{inner}</Link>
+}
+
+/* ── Page ──────────────────────────────────────────────────────────── */
 
 export default function ProfilePage() {
   const auth = useRequireAuth()
@@ -59,195 +92,83 @@ export default function ProfilePage() {
     .toUpperCase() || 'Q'
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 lg:max-w-4xl">
+
+      {/* Ambient gradient */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+      />
+
       {/* Deletion banner */}
       <PendingDeletionBanner user={user} />
 
-      {/* User card */}
-      <div className="rounded-2xl border bg-card p-5 flex items-center gap-4">
-        <Avatar className="h-16 w-16">
+      {/* ═══ USER CARD ═══ */}
+      <div className="rounded-2xl border border-border-rest bg-white p-6 flex items-center gap-5">
+        <Avatar className="h-20 w-20 shrink-0">
           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={displayName} />}
-          <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+          <AvatarFallback className="bg-surface-tinted text-primary text-2xl font-bold">
             {initials}
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-lg truncate">{displayName}</p>
-          {user.phone && <p className="text-sm text-muted-foreground">{user.phone}</p>}
-          {user.email && <p className="text-sm text-muted-foreground truncate">{user.email}</p>}
-          <Badge variant="secondary" className="mt-1.5 text-xs rounded-lg">
+          <p className="font-display text-[20px] font-semibold text-foreground truncate">{displayName}</p>
+          {user.phone && <p className="mt-0.5 text-[13px] text-text-muted">{user.phone}</p>}
+          {user.email && <p className="text-[13px] text-text-muted truncate">{user.email}</p>}
+          <span className="mt-2 inline-block rounded-full bg-surface-tinted px-3 py-1 text-[11px] font-medium text-primary">
             {ROLE_LABEL[user.role] ?? user.role}
-          </Badge>
+          </span>
           {user.createdAt && (
-            <p data-testid="member-since" className="text-xs text-muted-foreground mt-1">
+            <p data-testid="member-since" className="mt-1.5 text-[11px] text-text-placeholder">
               Участник с {new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
             </p>
           )}
         </div>
       </div>
 
-      {/* Master dashboard link */}
-      {(user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
-        <Link href="/master/dashboard">
-          <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                <LayoutDashboard size={18} className="text-primary" />
-              </div>
-              <div>
-                <p className="font-medium">Кабинет мастера</p>
-                <p className="text-xs text-muted-foreground">Управление записями и профилем</p>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-muted-foreground" />
-          </div>
-        </Link>
-      )}
+      {/* ═══ NAVIGATION CARDS ═══ */}
+      <div className="mt-6 space-y-3">
+        {(user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
+          <NavCard href="/master/dashboard" icon={LayoutDashboard} title="Кабинет мастера" subtitle="Управление записями и профилем" />
+        )}
+        <NavCard href="/profile/stats" icon={BarChart3} title="Моя статистика" subtitle="Визиты, расходы, избранное" />
+        <NavCard href="/tickets" icon={HelpCircle} title="Помощь" subtitle="Мои обращения в поддержку" />
+        <NavCard href="/profile/promo-codes" icon={Tag} title="Промокоды" subtitle="Персональные скидки и акции" />
+        <NavCard href="/profile/cards" icon={CreditCard} title="Сохранённые карты" subtitle="Управление способами оплаты" />
+        <NavCard href="/profile/notifications" icon={Bell} title="Уведомления" subtitle="Push, email, SMS — настройки каналов" />
+        <NavCard href="/profile/devices" icon={Smartphone} title="Доверенные устройства" subtitle="Устройства для быстрой оплаты" />
+        <NavCard icon={Shield} title="Конфиденциальность" subtitle="Аналитика, маркетинг, cookie" onClick={() => useConsentUiStore.getState().openPreferences()} />
+      </div>
 
-      {/* Stats */}
-      <Link href="/profile/stats">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <BarChart3 size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Моя статистика</p>
-              <p className="text-xs text-muted-foreground">Визиты, расходы, избранное</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
+      {/* ═══ DATA EXPORT ═══ */}
+      <div className="mt-6">
+        <DataExportButton />
+      </div>
 
-      {/* Help */}
-      <Link href="/tickets">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <HelpCircle size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Помощь</p>
-              <p className="text-xs text-muted-foreground">Мои обращения в поддержку</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
+      {/* ═══ LOGOUT + DELETE ═══ */}
+      <div className="mt-6 space-y-3">
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+        >
+          <LogOut size={16} />
+          Выйти
+        </button>
 
-      {/* Promo codes */}
-      <Link href="/profile/promo-codes">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Tag size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Промокоды</p>
-              <p className="text-xs text-muted-foreground">Персональные скидки и акции</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
-
-      {/* Saved cards */}
-      <Link href="/profile/cards">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <CreditCard size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Сохранённые карты</p>
-              <p className="text-xs text-muted-foreground">Управление способами оплаты</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
-
-      {/* Notifications */}
-      <Link href="/profile/notifications">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Bell size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Уведомления</p>
-              <p className="text-xs text-muted-foreground">Push, email, SMS — настройки каналов</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
-
-      {/* Trusted devices */}
-      <Link href="/profile/devices">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Smartphone size={18} className="text-primary" />
-            </div>
-            <div>
-              <p className="font-medium">Доверенные устройства</p>
-              <p className="text-xs text-muted-foreground">Устройства для быстрой оплаты</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
-
-      {/* Privacy & consent */}
-      <button
-        type="button"
-        onClick={() => useConsentUiStore.getState().openPreferences()}
-        className="w-full"
-      >
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Shield size={18} className="text-primary" />
-            </div>
-            <div className="text-left">
-              <p className="font-medium">Конфиденциальность</p>
-              <p className="text-xs text-muted-foreground">Аналитика, маркетинг, cookie</p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </button>
-
-      {/* Data export */}
-      <DataExportButton />
-
-      {/* Logout */}
-      <Button
-        variant="outline"
-        className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
-        onClick={handleLogout}
-      >
-        <LogOut size={16} className="mr-2" />
-        Выйти
-      </Button>
-
-      {/* Delete account */}
-      {user.status === 'ACTIVE' && (
-        <DeleteAccountDialog
-          trigger={
-            <Button
-              variant="outline"
-              className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
-              data-testid="delete-account-trigger"
-            >
-              <Trash2 size={16} className="mr-2" />
-              Удалить аккаунт
-            </Button>
-          }
-        />
-      )}
+        {user.status === 'ACTIVE' && (
+          <DeleteAccountDialog
+            trigger={
+              <button
+                data-testid="delete-account-trigger"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+              >
+                <Trash2 size={16} />
+                Удалить аккаунт
+              </button>
+            }
+          />
+        )}
+      </div>
     </div>
   )
 }

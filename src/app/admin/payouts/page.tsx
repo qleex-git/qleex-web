@@ -122,12 +122,12 @@ export default function AdminPayoutsPage() {
   const payouts = payoutsPage?.content ?? []
   const activeFilterCount = (status ? 1 : 0)
 
-  const pagination = payoutsPage && payoutsPage.totalPages > 1 ? (
+  const pagination = payoutsPage && (payoutsPage.totalPages ?? 0) > 1 ? (
     <div className="flex items-center gap-3">
       <Button variant="outline" size="sm" className="rounded-xl" disabled={page === 0}
         onClick={() => setParams({ page: String(page - 1) })}>Назад</Button>
-      <span className="text-sm text-muted-foreground">{page + 1} / {payoutsPage.totalPages}</span>
-      <Button variant="outline" size="sm" className="rounded-xl" disabled={page + 1 >= payoutsPage.totalPages}
+      <span className="text-sm text-text-muted">{page + 1} / {payoutsPage.totalPages ?? 0}</span>
+      <Button variant="outline" size="sm" className="rounded-xl" disabled={page + 1 >= (payoutsPage.totalPages ?? 0)}
         onClick={() => setParams({ page: String(page + 1) })}>Далее</Button>
     </div>
   ) : undefined
@@ -155,13 +155,13 @@ export default function AdminPayoutsPage() {
               { label: 'В обработке', value: stats.processingCount, color: 'text-blue-600' },
               { label: 'Ожидают', value: stats.pendingCount, color: 'text-yellow-600' },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border bg-card p-4">
-                <p className="text-sm text-muted-foreground">{s.label}</p>
+              <div key={s.label} className="rounded-2xl border bg-white p-4">
+                <p className="text-sm text-text-muted">{s.label}</p>
                 <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
               </div>
             ))}
           </div>
-          <div className="flex gap-4 text-sm text-muted-foreground px-1">
+          <div className="flex gap-4 text-sm text-text-muted px-1">
             <span>Всего выплачено: <strong className="text-foreground">{formatKopecks(Number(stats.totalPaidKopecks))}</strong></span>
             <span>Success rate: <strong className="text-foreground">{(stats.successRate * 100).toFixed(1)}%</strong></span>
           </div>
@@ -171,7 +171,7 @@ export default function AdminPayoutsPage() {
       <DataSurface
         items={payouts}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Выплаты не найдены</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Выплаты не найдены</div>}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
             <Button variant={!status ? 'default' : 'outline'} size="sm" className="rounded-xl h-9"
@@ -211,11 +211,11 @@ export default function AdminPayoutsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['ID', 'Payment ID', 'Брутто', 'Комиссия', 'Нетто', 'Статус', 'Тип', 'Попытка', 'Дата',
                     ...(canRetry ? ['Действия'] : [])].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -223,7 +223,7 @@ export default function AdminPayoutsPage() {
                 {payouts.map((p: PayoutDto) => {
                   const meta = PAYOUT_STATUS_META[p.status as PayoutStatus]
                   return (
-                    <tr key={p.id} className="hover:bg-muted/30 transition-colors cursor-pointer"
+                    <tr key={p.id} className="hover:bg-surface-tinted/50 transition-colors cursor-pointer"
                       onClick={() => router.push(`/admin/payouts/${p.id}`)}>
                       <td className="px-3 py-2"><CopyIdButton id={p.id} /></td>
                       <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
@@ -237,7 +237,7 @@ export default function AdminPayoutsPage() {
                       </td>
                       <td className="px-3 py-2">{PAYOUT_FLOW_LABELS[p.flowType] ?? p.flowType}</td>
                       <td className="px-3 py-2">{p.attemptNo}</td>
-                      <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
+                      <td className="px-3 py-2 text-text-muted whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
                       {canRetry && (
                         <td className="px-3 py-2">
                           {p.status === 'FAILED' && (

@@ -59,7 +59,7 @@ const masterData = {
   active: true,
   cancellationWindowHours: 24,
   timezone: 'Europe/Moscow',
-  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }],
+  services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false }],
   schedule: [{ id: 'sch1', dayOfWeek: 'MONDAY', startTime: '09:00', endTime: '18:00' }],
   portfolio: [],
   averageRating: 4.5,
@@ -72,6 +72,10 @@ const masterData = {
   badges: [],
   profileCompleteness: 80,
   bufferMinutes: 0,
+  onVacation: false,
+  favoritesCount: 0, profileType: 'INDIVIDUAL',
+  minAdvanceMinutes: 120,
+  maxAdvanceDays: 90,
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

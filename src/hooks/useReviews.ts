@@ -5,7 +5,15 @@ import { toast } from 'sonner'
 export function useMasterReviews(masterId: string) {
   return useQuery({
     queryKey: ['reviews', masterId],
-    queryFn: () => reviewsApi.getForMaster(masterId).then((r) => r.data.data ?? []),
+    queryFn: () => reviewsApi.getForMaster(masterId).then((r) => {
+      const payload = r.data.data as unknown
+      // API returns paginated { reviews: Review[], page, ... } — extract the array
+      if (Array.isArray(payload)) return payload
+      if (payload && typeof payload === 'object' && 'reviews' in payload && Array.isArray((payload as { reviews: unknown[] }).reviews)) {
+        return (payload as { reviews: unknown[] }).reviews
+      }
+      return []
+    }),
     enabled: !!masterId,
   })
 }

@@ -109,6 +109,6 @@ describe('NotificationsPage', () => {
       isLoading: false,
     } as never)
     render(<NotificationsPage />, { wrapper })
-    expect(screen.getByText('Отметить все прочитанным')).toBeInTheDocument()
+    expect(screen.getByText('Прочитать все')).toBeInTheDocument()
   })
 })

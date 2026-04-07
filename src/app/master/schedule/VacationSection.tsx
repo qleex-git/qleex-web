@@ -1,6 +1,73 @@
+'use client'
+
+import { useState } from 'react'
+import { format, parse, startOfDay, isBefore } from 'date-fns'
+import { ru } from 'date-fns/locale'
+import { CalendarIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Palmtree } from 'lucide-react'
-import { formatDate, todayStr } from './schedule-utils'
+import { Calendar } from '@/components/ui/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Section, Field } from '@/components/master/MasterForm'
+import { cn } from '@/lib/utils'
+import { formatDate } from './schedule-utils'
+
+// ── Date Picker Button ───────────────────────────────────────
+
+interface DatePickerProps {
+  value: string
+  onChange: (iso: string) => void
+  min?: string
+  placeholder?: string
+  disabled?: boolean
+}
+
+function DatePicker({ value, onChange, min, placeholder = 'Выберите дату', disabled }: DatePickerProps) {
+  const [open, setOpen] = useState(false)
+
+  const selected = value ? parse(value, 'yyyy-MM-dd', new Date()) : undefined
+  const minDate = min ? parse(min, 'yyyy-MM-dd', new Date()) : startOfDay(new Date())
+
+  function handleSelect(date: Date | undefined) {
+    if (!date) return
+    onChange(format(date, 'yyyy-MM-dd'))
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          className={cn(
+            'flex h-11 w-full items-center rounded-xl border bg-surface-base px-4 text-left text-[14px] transition-colors',
+            'hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none',
+            value ? 'text-foreground font-medium' : 'text-muted-foreground/50',
+            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+            'border-border-rest',
+          )}
+        >
+          <span className="flex-1">
+            {selected ? format(selected, 'd MMMM yyyy', { locale: ru }) : placeholder}
+          </span>
+          <CalendarIcon className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={selected}
+          onSelect={handleSelect}
+          defaultMonth={selected ?? minDate}
+          disabled={(date) => isBefore(date, startOfDay(minDate))}
+          startMonth={minDate}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+// ── Vacation Section ──────────────────────────────────────────
 
 interface VacationSectionProps {
   onVacation: boolean
@@ -15,70 +82,37 @@ interface VacationSectionProps {
 }
 
 export function VacationSection({
-  onVacation,
-  vacationEnd,
-  vacStart,
-  vacEnd,
-  onVacStartChange,
-  onVacEndChange,
-  onSetVacation,
-  onClearVacation,
-  isSaving,
+  onVacation, vacationEnd, vacStart, vacEnd,
+  onVacStartChange, onVacEndChange, onSetVacation, onClearVacation, isSaving,
 }: VacationSectionProps) {
+  const today = new Date().toISOString().split('T')[0]
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Palmtree size={18} className="text-muted-foreground" />
-        <h2 className="text-lg font-semibold">Отпуск</h2>
-      </div>
+    <Section title="Отпуск" description="Клиенты не смогут записаться на период отпуска">
       {onVacation ? (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-3">
-          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-50/50 p-4 space-y-3">
+          <p className="text-sm font-medium text-amber-700">
             Вы в отпуске до {vacationEnd ? formatDate(vacationEnd) : ''}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-xl"
-            onClick={onClearVacation}
-            disabled={isSaving}
-          >
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={onClearVacation} disabled={isSaving}>
             Отменить отпуск
           </Button>
         </div>
       ) : (
-        <div className="rounded-2xl border p-4 space-y-3 bg-card">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="flex-1 space-y-1">
-              <label className="text-xs text-muted-foreground">С</label>
-              <input
-                type="date"
-                value={vacStart}
-                min={todayStr()}
-                onChange={(e) => onVacStartChange(e.target.value)}
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
-              />
-            </div>
-            <div className="flex-1 space-y-1">
-              <label className="text-xs text-muted-foreground">По</label>
-              <input
-                type="date"
-                value={vacEnd}
-                min={vacStart || todayStr()}
-                onChange={(e) => onVacEndChange(e.target.value)}
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
-              />
-            </div>
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Field label="С" className="flex-1">
+              <DatePicker value={vacStart} min={today} onChange={onVacStartChange} />
+            </Field>
+            <Field label="По" className="flex-1">
+              <DatePicker value={vacEnd} min={vacStart || today} onChange={onVacEndChange} />
+            </Field>
           </div>
-          <Button
-            className="w-full rounded-xl"
-            onClick={onSetVacation}
-            disabled={!vacStart || !vacEnd || isSaving}
-          >
+          <Button className="w-full rounded-xl" onClick={onSetVacation} disabled={!vacStart || !vacEnd || isSaving}>
             {isSaving ? 'Сохраняем...' : 'Включить отпуск'}
           </Button>
         </div>
       )}
-    </div>
+    </Section>
   )
 }

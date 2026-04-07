@@ -1,100 +1,184 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { mastersApi } from '@/lib/api'
 import { useMasterDashboard, useMasterServiceBreakdown, useMasterPeakTimes } from '@/hooks/useMasterAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineChart'
 import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { Section } from '@/components/master/MasterForm'
+import { SalonAnalyticsPage } from '@/components/master/analytics/SalonAnalyticsPage'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, XCircle, Repeat } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export default function MasterAnalyticsPage() {
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
+
+  if (profileLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="h-8 w-40 rounded-lg motion-shimmer" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl motion-shimmer" />)}
+        </div>
+      </div>
+    )
+  }
+
+  if (profile?.profileType === 'SALON_OWNER') return <SalonAnalyticsPage />
+
+  return <IndividualAnalyticsPage />
+}
+
+function IndividualAnalyticsPage() {
   const range = useDateRange('30d')
   const { data: dashboard, isLoading } = useMasterDashboard(range.from, range.to)
   const { data: services } = useMasterServiceBreakdown(range.from, range.to)
   const { data: peakTimes } = useMasterPeakTimes(range.from, range.to)
 
-  if (isLoading) return <div className="p-6">Загрузка...</div>
-  if (!dashboard) return <div className="p-6">Нет данных</div>
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="h-8 w-40 rounded-lg bg-muted animate-pulse" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="h-64 rounded-2xl bg-muted animate-pulse" />
+          <div className="h-64 rounded-2xl bg-muted animate-pulse" />
+        </div>
+      </div>
+    )
+  }
+
+  if (!dashboard) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <TrendingUp size={32} className="mb-3 text-foreground/20" />
+        <p className="text-[16px] font-medium text-foreground/50">Нет данных за выбранный период</p>
+        <p className="mt-1 text-[13px] text-foreground/30">Данные появятся после первых записей</p>
+      </div>
+    )
+  }
+
+  const revenueRubles = Math.round(dashboard.gmvKopecks / 100)
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Аналитика</h1>
+        <h1 className="font-display text-[24px] font-bold text-foreground">Аналитика</h1>
         <DateRangePicker {...range} />
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-        <KPICard title="Записи" value={dashboard.totalBookings} delta={dashboard.deltaBookings} />
-        <KPICard title="Выручка" value={`${Math.round(dashboard.gmvKopecks / 100)} ₽`} delta={dashboard.deltaGmvPercent} />
-        <KPICard title="Завершено" value={dashboard.completionRate != null ? `${Math.round(dashboard.completionRate)}%` : '—'} />
-        <KPICard title="Клиентов" value={dashboard.uniqueClients} />
-        <KPICard title="Рейтинг" value={dashboard.avgRating != null ? dashboard.avgRating.toFixed(1) : '—'} delta={dashboard.deltaAvgRating} />
+      {/* ═══ KPI GRID — 2 rows ═══ */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <KPICard title="Записи" value={dashboard.totalBookings} delta={dashboard.deltaBookings} icon={<CalendarDays size={16} />} />
+        <KPICard title="Завершено" value={dashboard.completedBookings} icon={<CheckCircle size={16} />} />
+        <KPICard title="Выручка" value={`${revenueRubles.toLocaleString('ru-RU')} ₽`} delta={dashboard.deltaGmvPercent} icon={<TrendingUp size={16} />} />
+        <KPICard title="Клиентов" value={dashboard.uniqueClients} icon={<Users size={16} />} />
+        <KPICard title="Completion" value={dashboard.completionRate != null ? `${Math.round(dashboard.completionRate)}%` : '—'} delta={dashboard.deltaCompletionRate} />
+        <KPICard title="Рейтинг" value={dashboard.avgRating != null ? dashboard.avgRating.toFixed(1) : '—'} delta={dashboard.deltaAvgRating} icon={<Star size={16} />} />
+        <KPICard title="Отзывов" value={dashboard.reviewCount} />
+        {dashboard.lifetimeRepeatClientRate != null && (
+          <KPICard title="Возврат клиентов" value={`${Math.round(dashboard.lifetimeRepeatClientRate)}%`} icon={<Repeat size={16} />} />
+        )}
       </div>
 
-      {/* Lifetime metric */}
-      {dashboard.lifetimeRepeatClientRate != null && (
-        <div className="rounded-lg border p-4">
-          <span className="text-sm text-muted-foreground">Возврат клиентов (за всё время)</span>
-          <span className="ml-2 text-lg font-semibold">{Math.round(dashboard.lifetimeRepeatClientRate)}%</span>
-        </div>
-      )}
-
-      {/* Timelines */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div>
-          <h2 className="mb-3 font-semibold">Записи</h2>
-          <AnalyticsLineChart data={dashboard.bookingTimeline} xKey="date" lines={[{ dataKey: 'value', color: 'hsl(var(--primary))', name: 'Записи' }]} />
-        </div>
-        <div>
-          <h2 className="mb-3 font-semibold">Выручка (₽)</h2>
-          <AnalyticsLineChart data={dashboard.revenueTimeline.map(p => ({ ...p, value: Math.round(p.value / 100) }))} xKey="date" lines={[{ dataKey: 'value', color: 'hsl(var(--primary))', name: 'Выручка' }]} />
-        </div>
+      {/* ═══ CHARTS — Bookings + Revenue ═══ */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section title="Динамика записей">
+          <AnalyticsLineChart
+            data={dashboard.bookingTimeline}
+            xKey="date"
+            lines={[{ dataKey: 'value', color: 'var(--raw-violet)', name: 'Записи' }]}
+          />
+        </Section>
+        <Section title="Динамика выручки">
+          <AnalyticsLineChart
+            data={dashboard.revenueTimeline.map(p => ({ ...p, value: Math.round(p.value / 100) }))}
+            xKey="date"
+            lines={[{ dataKey: 'value', color: 'var(--raw-gold)', name: 'Выручка ₽' }]}
+          />
+        </Section>
       </div>
 
-      {/* Service breakdown */}
+      {/* ═══ SERVICE BREAKDOWN — expanded table ═══ */}
       {services && services.services.length > 0 && (
-        <div>
-          <h2 className="mb-3 font-semibold">Услуги</h2>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="p-3 text-left">Услуга</th>
-                  <th className="p-3 text-right">Записи</th>
-                  <th className="p-3 text-right">Выручка</th>
-                  <th className="p-3 text-right">Рейтинг</th>
+        <Section title="Разбивка по услугам">
+          <div className="overflow-x-auto -mx-6 px-6">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="border-b border-border-rest">
+                  <th className="pb-3 text-left text-[12px] font-semibold text-foreground/50">Услуга</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Записи</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Завершено</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Отменено</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Completion</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Выручка</th>
+                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Рейтинг</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-rest">
                 {services.services.map(s => (
-                  <tr key={s.serviceId} className="border-t">
-                    <td className="p-3">{s.name}</td>
-                    <td className="p-3 text-right">{s.bookings}</td>
-                    <td className="p-3 text-right">{Math.round(s.revenueKopecks / 100)} ₽</td>
-                    <td className="p-3 text-right">{s.avgRating != null ? s.avgRating.toFixed(1) : '—'}</td>
+                  <tr key={s.serviceId} className="transition-colors hover:bg-surface-tinted/50">
+                    <td className="py-3 font-medium text-foreground">{s.name}</td>
+                    <td className="py-3 text-right text-foreground/70">{s.bookings}</td>
+                    <td className="py-3 text-right text-state-success">{s.completed}</td>
+                    <td className="py-3 text-right text-state-error">{s.cancelled}</td>
+                    <td className="py-3 text-right">
+                      {s.completionRate != null ? (
+                        <span className={cn(
+                          'font-medium',
+                          s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-amber-600' : 'text-state-error',
+                        )}>
+                          {Math.round(s.completionRate)}%
+                        </span>
+                      ) : '—'}
+                    </td>
+                    <td className="py-3 text-right font-medium text-foreground">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
+                    <td className="py-3 text-right">
+                      {s.avgRating != null ? (
+                        <span className="flex items-center justify-end gap-1">
+                          <Star size={11} className="fill-accent text-accent" />
+                          {s.avgRating.toFixed(1)}
+                        </span>
+                      ) : <span className="text-foreground/30">—</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </Section>
       )}
 
-      {/* Peak times */}
+      {/* ═══ PEAK TIMES ═══ */}
       {peakTimes && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {peakTimes.peakHours.length > 0 && (
-            <div>
-              <h2 className="mb-3 font-semibold">Пиковые часы</h2>
-              <AnalyticsBarChart data={peakTimes.peakHours.map(h => ({ name: `${h.hour}:00`, value: h.count }))} xKey="name" bars={[{ dataKey: 'value', color: 'hsl(var(--primary))', name: 'Записи' }]} />
-            </div>
+            <Section title="Популярные часы">
+              <AnalyticsBarChart
+                data={peakTimes.peakHours.map(h => ({ name: `${h.hour}:00`, value: h.count }))}
+                xKey="name"
+                bars={[{ dataKey: 'value', color: 'var(--raw-violet)', name: 'Записи' }]}
+              />
+            </Section>
           )}
           {peakTimes.peakDays.length > 0 && (
-            <div>
-              <h2 className="mb-3 font-semibold">Пиковые дни</h2>
-              <AnalyticsBarChart data={peakTimes.peakDays.map(d => ({ name: d.day, value: d.count }))} xKey="name" bars={[{ dataKey: 'value', color: 'hsl(var(--primary))', name: 'Записи' }]} />
-            </div>
+            <Section title="Популярные дни">
+              <AnalyticsBarChart
+                data={peakTimes.peakDays.map(d => ({ name: d.day, value: d.count }))}
+                xKey="name"
+                bars={[{ dataKey: 'value', color: 'var(--raw-gold)', name: 'Записи' }]}
+              />
+            </Section>
           )}
         </div>
       )}

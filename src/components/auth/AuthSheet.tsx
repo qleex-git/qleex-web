@@ -1,0 +1,219 @@
+'use client'
+
+import { useEffect, type ReactNode } from 'react'
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { VisuallyHidden } from 'radix-ui'
+import { useAuthFlow } from '@/hooks/useAuthFlow'
+import { useHostContext } from '@/hooks/useHostContext'
+import { useTMA } from '@/hooks/useTelegramApp'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
+import type { AccountContext } from '@/lib/account-context'
+import {
+  AuthIdentifierStep,
+  AuthOtpStep,
+  AuthTelegramOtpStep,
+  AuthNameStep,
+} from '@/components/auth/steps'
+
+interface AuthSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  registrationContext: AccountContext
+  onComplete: (() => void) | null
+}
+
+/* ── Step progress dots ───────────────────────────────────────────── */
+
+const STEP_ORDER = ['identifier', 'otp', 'telegram-otp', 'name'] as const
+const DOT_STEPS = ['identifier', 'otp', 'name'] as const // visual dots (otp and telegram-otp share same dot)
+
+function StepDots({ step }: { step: string }) {
+  const currentIdx = step === 'telegram-otp'
+    ? 1 // telegram-otp shares the OTP dot
+    : DOT_STEPS.indexOf(step as typeof DOT_STEPS[number])
+
+  return (
+    <div className="flex items-center justify-center gap-2 py-3">
+      {DOT_STEPS.map((s, i) => (
+        <div
+          key={s}
+          className={cn(
+            'h-1.5 rounded-full transition-all duration-500',
+            i <= currentIdx
+              ? 'w-6 bg-primary'
+              : 'w-1.5 bg-border-rest',
+          )}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ── Mobile shell (bottom sheet) ──────────────────────────────────── */
+
+function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="bottom"
+        showCloseButton={false}
+        className="rounded-t-3xl p-0 max-h-[85vh] overflow-y-auto"
+      >
+        {/* Gradient accent line */}
+        <div
+          className="h-[2px] rounded-t-3xl"
+          style={{ background: 'var(--gradient-brand)' }}
+        />
+
+        {/* Drag handle */}
+        <div className="flex justify-center pt-3 pb-0">
+          <div className="h-1 w-10 rounded-full bg-border-rest" />
+        </div>
+
+        <StepDots step={step} />
+
+        <VisuallyHidden.Root>
+          <SheetTitle>Авторизация</SheetTitle>
+        </VisuallyHidden.Root>
+
+        <div className="min-h-[420px] px-7 pb-7 space-y-5">
+          {children}
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+/* ── Desktop shell (centered dialog) ──────────────────────────────── */
+
+function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton
+        className="sm:max-w-md p-0 overflow-hidden rounded-2xl border border-border-rest"
+      >
+        {/* Gradient accent line */}
+        <div
+          className="h-[2px]"
+          style={{ background: 'var(--gradient-brand)' }}
+        />
+
+        <StepDots step={step} />
+
+        <VisuallyHidden.Root>
+          <DialogTitle>Авторизация</DialogTitle>
+        </VisuallyHidden.Root>
+
+        <div className="min-h-[420px] px-7 pb-7 space-y-5">
+          {children}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/* ── Main AuthSheet ───────────────────────────────────────────────── */
+
+export function AuthSheet({
+  open,
+  onOpenChange,
+  registrationContext,
+  onComplete,
+}: AuthSheetProps) {
+  const ctx = useHostContext()
+  const { isTMA } = useTMA()
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+
+  const flow = useAuthFlow({
+    registrationContext,
+    onComplete: () => {
+      onOpenChange(false)
+      onComplete?.()
+    },
+  })
+
+  useEffect(() => {
+    if (open) {
+      flow.reset()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const authContent = (
+    <>
+      {flow.step === 'identifier' && (
+        <AuthIdentifierStep
+          viewModel={{
+            mode: flow.mode,
+            ctx,
+            loading: flow.loading,
+            canSubmitOtp: flow.canSubmitOtp,
+            phone: flow.phone,
+            phoneReady: flow.phoneReady,
+            emailForm: flow.emailForm,
+          }}
+          telegram={{ available: !isTMA, loading: flow.telegramLoading }}
+          turnstile={{
+            token: flow.turnstileToken,
+            onSuccess: flow.setTurnstileToken,
+            onExpire: () => flow.setTurnstileToken(null),
+          }}
+          onModeSwitch={flow.switchMode}
+          onSubmitPhone={flow.submitPhone}
+          onSubmitEmail={flow.submitEmail}
+          onStartTelegram={flow.startTelegramLogin}
+          onPhoneChange={flow.setPhone}
+          onPhoneReady={flow.setPhoneReady}
+          onBack={() => onOpenChange(false)}
+        />
+      )}
+
+      {flow.step === 'otp' && (
+        <AuthOtpStep
+          identifier={flow.identifier}
+          otpForm={flow.otpForm}
+          loading={flow.loading}
+          onSubmit={flow.submitOtp}
+          onBack={flow.handleOtpBack}
+        />
+      )}
+
+      {flow.step === 'telegram-otp' && (
+        <AuthTelegramOtpStep
+          otpForm={flow.otpForm}
+          loading={flow.loading}
+          onSubmit={flow.submitTelegramOtp}
+          onBack={flow.handleOtpBack}
+        />
+      )}
+
+      {flow.step === 'name' && (
+        <AuthNameStep
+          name={flow.nameValue}
+          loading={flow.loading}
+          onNameChange={flow.setNameValue}
+          onSubmit={flow.submitName}
+        />
+      )}
+    </>
+  )
+
+  const Shell = isDesktop ? AuthShellDesktop : AuthShellMobile
+
+  return (
+    <Shell open={open} onOpenChange={onOpenChange} step={flow.step}>
+      {authContent}
+    </Shell>
+  )
+}

@@ -65,7 +65,7 @@ export default function AdminBookingsPage() {
   const filterBar = (
     <FilterDrawer activeCount={activeCount}>
       <div className="relative flex-1 min-w-48">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input value={filters.q} onChange={(e) => setFilter('q', e.target.value)}
           placeholder="Поиск по мастеру, услуге..." className="pl-8 rounded-xl h-9" />
       </div>
@@ -90,7 +90,7 @@ export default function AdminBookingsPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Записи не найдены</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Записи не найдены</div>}
         toolbar={filterBar}
         density="compact"
         ariaLabel="Записи"
@@ -110,31 +110,31 @@ export default function AdminBookingsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Мастер', 'Услуга', 'Дата', 'Длит.', 'Статус', 'Создана'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {filtered.map((b) => (
                   <tr key={b.id}
-                    className={`hover:bg-muted/30 transition-colors cursor-pointer ${selectedId === b.id ? 'bg-primary/5' : ''}`}
+                    className={`hover:bg-surface-tinted/50 transition-colors cursor-pointer ${selectedId === b.id ? 'bg-primary/5' : ''}`}
                     aria-selected={selectedId === b.id}
                     onClick={() => selectBooking(b.id)}>
                     <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{b.serviceTitle}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 text-text-muted text-sm">{b.serviceTitle}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{dur(b)} мин</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">{dur(b)} мин</td>
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getBookingStatusMeta(b.status).colorClass}`}>
                         {getBookingStatusMeta(b.status).shortLabel}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{new Date(b.createdAt).toLocaleDateString('ru-RU')}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">{new Date(b.createdAt).toLocaleDateString('ru-RU')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -157,10 +157,10 @@ export default function AdminBookingsPage() {
 
       {/* Service + datetime */}
       <div className="space-y-2 text-sm border-b pb-3">
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="flex items-center gap-2 text-text-muted">
           <User className="h-4 w-4 shrink-0" /> {selectedBooking.serviceTitle}
         </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="flex items-center gap-2 text-text-muted">
           <Calendar className="h-4 w-4 shrink-0" />
           {new Date(selectedBooking.startsAt).toLocaleString('ru-RU', {
             weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
@@ -168,7 +168,7 @@ export default function AdminBookingsPage() {
           {' — '}
           {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
         </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="flex items-center gap-2 text-text-muted">
           <Clock className="h-4 w-4 shrink-0" /> {dur(selectedBooking)} мин
         </div>
       </div>
@@ -177,12 +177,12 @@ export default function AdminBookingsPage() {
       {(selectedBooking.paymentStatus || selectedBooking.paymentMode) && (
         <div className="space-y-1 text-sm border-b pb-3">
           {selectedBooking.paymentStatus && (
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2 text-text-muted">
               <CreditCard className="h-4 w-4 shrink-0" /> Оплата: {selectedBooking.paymentStatus}
             </div>
           )}
           {selectedBooking.paymentMode && (
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2 text-text-muted">
               <CreditCard className="h-4 w-4 shrink-0" /> Режим: {selectedBooking.paymentMode}
             </div>
           )}
@@ -190,7 +190,7 @@ export default function AdminBookingsPage() {
       )}
 
       {/* Meta */}
-      <div className="text-xs text-muted-foreground">
+      <div className="text-xs text-text-muted">
         <p className="font-mono select-all">ID: {selectedBooking.id}</p>
         <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU')}</p>
       </div>
@@ -207,7 +207,7 @@ export default function AdminBookingsPage() {
       onDetailClose={() => selectBooking(null)}
       detailTitle={selectedBooking?.masterName ?? ''}
       emptyDetail={
-        <div className="text-center text-sm text-muted-foreground py-12">
+        <div className="text-center text-sm text-text-muted py-12">
           Выберите запись для просмотра
         </div>
       }

@@ -1,0 +1,351 @@
+'use client'
+
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft, CalendarDays, Star, TrendingUp, Clock, Palmtree } from 'lucide-react'
+import { useRequireAuth } from '@/hooks/useRequireAuth'
+import { useSalonMasters } from '@/hooks/useSalonMasters'
+import {
+  useSalonMasterExceptions,
+  useUpsertSalonMasterException,
+  useDeleteSalonMasterException,
+  useSetSalonMasterVacation,
+  useSetSalonMasterBuffer,
+  useSalonMasterTimeBlocks,
+  useCreateSalonMasterTimeBlock,
+  useDeleteSalonMasterTimeBlock,
+  useSalonMasterDetailStats,
+} from '@/hooks/useSalonMasterSchedule'
+import { useReplaceSalonMasterSchedule, useReplaceSalonMasterServices } from '@/hooks/useSalonMasters'
+import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
+import { EarningsChart } from '@/components/master/EarningsChart'
+import { BufferSelector } from '@/app/master/schedule/BufferSelector'
+import { ExceptionCalendar } from '@/app/master/schedule/ExceptionCalendar'
+import { VacationSection } from '@/app/master/schedule/VacationSection'
+import { TimeBlocksSection } from '@/app/master/schedule/TimeBlocksSection'
+import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor'
+import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
+import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
+import { StatCard } from '@/components/master/dashboard/shared'
+import { DAYS, defaultSchedule, todayStr, addDays, type Schedule, type ExceptionEntry } from '@/app/master/schedule/schedule-utils'
+import type { RevenueByDay, ScheduleExceptionType } from '@/types/api'
+
+type ChartMode = 'revenue' | 'bookings'
+
+export default function SalonMasterDetailPage() {
+  const auth = useRequireAuth()
+  const params = useParams<{ id: string }>()
+  const smId = params.id
+  // ── Data ──
+  const { data: masters } = useSalonMasters()
+  const master = masters?.find(m => m.id === smId)
+
+  // ── Stats ──
+  const { period, onChangePreset } = usePeriodSelector('month')
+  const [chartMode, setChartMode] = useState<ChartMode>('revenue')
+  const { from, to } = period
+  const { data: stats, isLoading: statsLoading } = useSalonMasterDetailStats(smId, from, to)
+
+  const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
+    onChangePreset(newPreset)
+  }
+
+  const chartData: RevenueByDay[] = useMemo(() => {
+    if (!stats) return []
+    const timeline = chartMode === 'revenue' ? stats.revenueTimeline : stats.bookingTimeline
+    return timeline.map(p => ({
+      date: p.date,
+      totalRubles: chartMode === 'revenue' ? p.value / 100 : p.value,
+      paidBookingsCount: 0,
+    }))
+  }, [stats, chartMode])
+
+  // ── Schedule ──
+  const [schedule, setSchedule] = useState<Schedule>(defaultSchedule())
+  const [scheduleSynced, setScheduleSynced] = useState(false)
+
+  useEffect(() => {
+    if (!master?.schedule || scheduleSynced) return
+    setScheduleSynced(true)
+    const next = defaultSchedule()
+    for (const slot of master.schedule) {
+      next[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
+    }
+    setSchedule(next)
+  }, [master, scheduleSynced])
+
+  const replaceSchedule = useReplaceSalonMasterSchedule()
+  const handleSaveSchedule = useCallback(() => {
+    const slots = DAYS.filter(({ key }) => schedule[key].enabled)
+      .map(({ key }) => ({ dayOfWeek: key, startTime: schedule[key].startTime, endTime: schedule[key].endTime }))
+    replaceSchedule.mutate({ id: smId, slots })
+  }, [schedule, smId, replaceSchedule])
+
+  // ── Buffer ──
+  const setBuffer = useSetSalonMasterBuffer(smId)
+  const bufferTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const handleBufferSelect = useCallback((val: number) => {
+    if (bufferTimerRef.current) clearTimeout(bufferTimerRef.current)
+    bufferTimerRef.current = setTimeout(() => setBuffer.mutate(val), 1500)
+  }, [setBuffer])
+  useEffect(() => () => { if (bufferTimerRef.current) clearTimeout(bufferTimerRef.current) }, [])
+
+  // ── Exceptions ──
+  const { data: exceptions } = useSalonMasterExceptions(smId)
+  const upsertException = useUpsertSalonMasterException(smId)
+  const deleteException = useDeleteSalonMasterException(smId)
+
+  const exceptionMap = useMemo(() => {
+    const map = new Map<string, ExceptionEntry>()
+    for (const exc of exceptions ?? []) {
+      map.set(exc.date, { id: exc.id, date: exc.date, type: exc.type as ScheduleExceptionType, startTime: exc.startTime ?? undefined, endTime: exc.endTime ?? undefined, note: exc.note ?? undefined })
+    }
+    return map
+  }, [exceptions])
+
+  const calendarDays = useMemo(() => Array.from({ length: 30 }, (_, i) => addDays(todayStr(), i)), [])
+
+  const [customHoursDate, setCustomHoursDate] = useState<string | null>(null)
+  const [customStart, setCustomStart] = useState('09:00')
+  const [customEnd, setCustomEnd] = useState('18:00')
+
+  const handleToggleDayOff = useCallback((date: string) => {
+    const existing = exceptionMap.get(date)
+    if (existing?.type === 'DAY_OFF') {
+      deleteException.mutate(existing.id)
+    } else {
+      upsertException.mutate({ date, type: 'DAY_OFF' as ScheduleExceptionType })
+    }
+  }, [exceptionMap, upsertException, deleteException])
+
+  const handleSaveCustomHours = useCallback(() => {
+    if (!customHoursDate) return
+    upsertException.mutate(
+      { date: customHoursDate, type: 'CUSTOM_HOURS' as ScheduleExceptionType, startTime: customStart, endTime: customEnd },
+      { onSuccess: () => setCustomHoursDate(null) },
+    )
+  }, [customHoursDate, customStart, customEnd, upsertException])
+
+  // ── Vacation ──
+  const setVacation = useSetSalonMasterVacation(smId)
+  const [vacStart, setVacStart] = useState('')
+  const [vacEnd, setVacEnd] = useState('')
+  const [vacSynced, setVacSynced] = useState(false)
+  useEffect(() => {
+    if (master && !vacSynced) {
+      setVacSynced(true)
+      setVacStart(master.vacationStart ?? '')
+      setVacEnd(master.vacationEnd ?? '')
+    }
+  }, [master, vacSynced])
+
+  const handleSetVacation = useCallback(() => {
+    if (!vacStart || !vacEnd) return
+    setVacation.mutate({ vacationStart: vacStart, vacationEnd: vacEnd })
+  }, [vacStart, vacEnd, setVacation])
+
+  const handleClearVacation = useCallback(() => {
+    setVacation.mutate({})
+    setVacStart('')
+    setVacEnd('')
+  }, [setVacation])
+
+  // ── Time Blocks ──
+  const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [])
+  const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [])
+  const { data: timeBlocks } = useSalonMasterTimeBlocks(smId, blockFrom, blockTo)
+  const createTimeBlock = useCreateSalonMasterTimeBlock(smId)
+  const deleteTimeBlock = useDeleteSalonMasterTimeBlock(smId)
+  const [timeBlockDate, setTimeBlockDate] = useState<string | null>(null)
+
+  // ── Services ──
+  const replaceServices = useReplaceSalonMasterServices()
+  const [showServicesSheet, setShowServicesSheet] = useState(false)
+
+  if (!auth) return null
+
+  if (!master) {
+    return (
+      <div className="space-y-4">
+        <div className="h-8 w-40 rounded-xl motion-shimmer" />
+        <div className="h-24 rounded-2xl motion-shimmer" />
+        <div className="h-64 rounded-2xl motion-shimmer" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* ═══ HEADER ═══ */}
+      <div className="flex items-center gap-3">
+        <Link
+          href="/master/salon"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-rest text-text-secondary hover:bg-surface-tinted"
+        >
+          <ArrowLeft size={16} />
+        </Link>
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          {master.avatarUrl ? (
+            <img src={master.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" />
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-[14px] font-semibold text-foreground/50">
+              {master.displayName.charAt(0)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-display text-[20px] font-semibold text-foreground truncate">{master.displayName}</h1>
+            <div className="flex items-center gap-2">
+              {master.onVacation && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                  <Palmtree size={10} /> В отпуске
+                </span>
+              )}
+              {master.bufferMinutes > 0 && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-foreground/40">
+                  <Clock size={10} /> буфер {master.bufferMinutes} мин
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ═══ STATS ═══ */}
+      {statsLoading ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 rounded-2xl motion-shimmer" />)}
+        </div>
+      ) : stats ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="sm-detail-stats">
+          <StatCard label="Записей" value={stats.totalBookings} sub="за период" icon={<CalendarDays size={16} />} color="text-primary" />
+          <StatCard label="Выручка" value={`${(stats.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`} sub="за период" icon={<TrendingUp size={16} />} color="text-accent" />
+          <StatCard label="Завершено" value={stats.completedBookings} sub={stats.completionRate != null ? `${Math.round(stats.completionRate)}%` : 'мало данных'} icon={<TrendingUp size={16} />} color="text-state-success" />
+          <div className="rounded-2xl border border-border-rest bg-white p-4">
+            <div className="flex items-center gap-2">
+              <Star size={16} className="text-accent" />
+              <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+            </div>
+            {stats.avgRating != null ? (
+              <>
+                <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+                  {stats.avgRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
+                </p>
+                <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+              </>
+            ) : (
+              <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {/* ═══ CHART ═══ */}
+      {stats && (
+        <section className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-[16px] font-semibold text-foreground">Динамика</h2>
+            <div className="flex gap-1">
+              <button onClick={() => setChartMode('revenue')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'revenue' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+                Выручка
+              </button>
+              <button onClick={() => setChartMode('bookings')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'bookings' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+                Записи
+              </button>
+            </div>
+          </div>
+          <PeriodSelector value={period} onChange={handlePeriodChange} />
+          <EarningsChart data={chartData} />
+        </section>
+      )}
+
+      {/* ═══ SCHEDULE ═══ */}
+      <ScheduleWeeklyEditor
+        schedule={schedule}
+        onToggle={(key) => setSchedule(s => ({ ...s, [key]: { ...s[key], enabled: !s[key].enabled } }))}
+        onSetTime={(key, field, value) => setSchedule(s => ({ ...s, [key]: { ...s[key], [field]: value } }))}
+        onSave={handleSaveSchedule}
+        isSaving={replaceSchedule.isPending}
+      />
+
+      <BufferSelector buffer={master.bufferMinutes} onSelect={handleBufferSelect} />
+
+      <ExceptionCalendar
+        calendarDays={calendarDays}
+        exceptionMap={exceptionMap}
+        customHoursDate={customHoursDate}
+        customStart={customStart}
+        customEnd={customEnd}
+        onToggleDayOff={handleToggleDayOff}
+        onOpenCustomHours={(date) => { setCustomHoursDate(date); setCustomStart('09:00'); setCustomEnd('18:00') }}
+        onCustomStartChange={setCustomStart}
+        onCustomEndChange={setCustomEnd}
+        onSaveCustomHours={handleSaveCustomHours}
+        onCloseCustomHours={() => setCustomHoursDate(null)}
+        isSaving={upsertException.isPending}
+      />
+
+      <VacationSection
+        onVacation={master.onVacation}
+        vacationEnd={master.vacationEnd ?? undefined}
+        vacStart={vacStart}
+        vacEnd={vacEnd}
+        onVacStartChange={setVacStart}
+        onVacEndChange={setVacEnd}
+        onSetVacation={handleSetVacation}
+        onClearVacation={handleClearVacation}
+        isSaving={setVacation.isPending}
+      />
+
+      <TimeBlocksSection
+        timeBlocks={timeBlocks ?? []}
+        calendarDays={calendarDays}
+        onOpenSheet={setTimeBlockDate}
+      />
+
+      {timeBlockDate != null && (
+        <TimeBlockSheet
+          open={true}
+          onOpenChange={(v) => { if (!v) setTimeBlockDate(null) }}
+          date={timeBlockDate}
+          existingBlocks={timeBlocks?.filter(b => b.startsAt.startsWith(timeBlockDate)) ?? []}
+          onDelete={(id) => deleteTimeBlock.mutate(id)}
+          isDeleting={deleteTimeBlock.isPending}
+        />
+      )}
+
+      {/* ═══ SERVICES ═══ */}
+      <section className="rounded-2xl border border-border-rest bg-white p-5">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-display text-[16px] font-semibold text-foreground">Услуги</h2>
+          <button
+            onClick={() => setShowServicesSheet(true)}
+            className="text-[13px] font-medium text-primary hover:underline"
+          >
+            Редактировать
+          </button>
+        </div>
+        {master.services.length === 0 ? (
+          <p className="text-[13px] text-foreground/50">Нет услуг</p>
+        ) : (
+          <div className="space-y-2">
+            {master.services.map((s, i) => (
+              <div key={s.id ?? i} className="flex items-center justify-between text-[13px]">
+                <span className="min-w-0 flex-1 truncate text-foreground">{s.name}</span>
+                <span className="shrink-0 text-foreground/50">{(s.priceKopecks / 100).toLocaleString('ru-RU')} ₽ · {s.durationMinutes} мин</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <SalonMasterServicesSheet
+        open={showServicesSheet}
+        onOpenChange={setShowServicesSheet}
+        master={master}
+        onSave={(services) => replaceServices.mutate({ id: smId, services })}
+        isPending={replaceServices.isPending}
+      />
+    </div>
+  )
+}

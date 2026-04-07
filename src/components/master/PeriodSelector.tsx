@@ -122,15 +122,15 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-1" data-testid="period-tabs">
+      <div className="flex flex-wrap gap-1 gap-y-1" data-testid="period-tabs">
         {PRESETS.map((p) => (
           <button
             key={p.key}
             onClick={() => handlePreset(p.key)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-full px-3 py-2.5 text-[13px] font-medium transition-colors ${
               preset === p.key
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted'
+                ? 'bg-foreground text-white'
+                : 'text-foreground/50 hover:bg-surface-tinted hover:text-foreground'
             }`}
           >
             {p.label}
@@ -141,18 +141,18 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <button
           onClick={handlePrev}
           aria-label="Предыдущий период"
-          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+          className="flex size-8 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors"
         >
-          <ChevronLeft size={16} className="text-muted-foreground" />
+          <ChevronLeft size={16} />
         </button>
-        <span className="text-xs text-muted-foreground capitalize">{value.label}</span>
+        <span className="text-[13px] font-medium text-foreground/60 capitalize">{value.label}</span>
         <button
           onClick={handleNext}
           disabled={offset >= 0}
           aria-label="Следующий период"
-          className="flex size-8 items-center justify-center rounded-lg hover:bg-muted transition-colors disabled:opacity-30"
+          className="flex size-8 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors disabled:opacity-30"
         >
-          <ChevronRight size={16} className="text-muted-foreground" />
+          <ChevronRight size={16} />
         </button>
       </div>
     </div>

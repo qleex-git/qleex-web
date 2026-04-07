@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Section } from '@/components/master/MasterForm'
+import { TimeInput } from '@/components/master/TimeInput'
 import { DAYS, type Schedule } from './schedule-utils'
 
 interface ScheduleWeeklyEditorProps {
@@ -12,11 +14,7 @@ interface ScheduleWeeklyEditorProps {
 
 export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, isSaving }: ScheduleWeeklyEditorProps) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Расписание</h1>
-        <p className="text-sm text-muted-foreground mt-1">Укажите рабочие дни и часы</p>
-      </div>
+    <Section title="Рабочее расписание" description="Укажите рабочие дни и часы">
 
       <div className="space-y-2">
         {DAYS.map(({ key, label }) => {
@@ -26,7 +24,7 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
               key={key}
               className={cn(
                 'rounded-2xl border p-4 transition-colors',
-                day.enabled ? 'bg-card' : 'bg-muted/30'
+                day.enabled ? 'bg-white' : 'bg-surface-tinted/50'
               )}
             >
               <div className="flex items-center gap-3">
@@ -39,14 +37,18 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle(key) }
                   }}
                   className={cn(
-                    'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors',
-                    day.enabled ? 'bg-primary' : 'bg-muted-foreground/30'
+                    'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
+                    day.enabled
+                      ? 'bg-primary'
+                      : 'bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/10'
                   )}
                 >
                   <span
                     className={cn(
-                      'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200',
-                      day.enabled ? 'translate-x-5' : 'translate-x-0'
+                      'pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm transition duration-200',
+                      day.enabled
+                        ? 'translate-x-[22px] bg-white'
+                        : 'translate-x-0.5 bg-white ring-1 ring-black/5'
                     )}
                   />
                 </button>
@@ -55,20 +57,18 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                 </span>
                 {day.enabled && (
                   <div className="flex items-center gap-2 ml-auto">
-                    <input
-                      type="time"
+                    <TimeInput
                       value={day.startTime}
                       aria-label={`Начало рабочего дня, ${label}`}
-                      onChange={(e) => onSetTime(key, 'startTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      onChange={(v) => onSetTime(key, 'startTime', v)}
+                      className="w-[100px]"
                     />
-                    <span className="text-muted-foreground text-sm">—</span>
-                    <input
-                      type="time"
+                    <span className="text-foreground/30 text-sm">—</span>
+                    <TimeInput
                       value={day.endTime}
                       aria-label={`Конец рабочего дня, ${label}`}
-                      onChange={(e) => onSetTime(key, 'endTime', e.target.value)}
-                      className="rounded-lg border border-input bg-background px-2 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      onChange={(v) => onSetTime(key, 'endTime', v)}
+                      className="w-[100px]"
                     />
                   </div>
                 )}
@@ -88,6 +88,6 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
       >
         {isSaving ? 'Сохраняем...' : 'Сохранить расписание'}
       </Button>
-    </div>
+    </Section>
   )
 }

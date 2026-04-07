@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -20,9 +20,9 @@ export default function MastersAnalyticsPage() {
   const { data, isLoading, isError, refetch } = useAnalyticsMasters(range.from, range.to)
   const { data: onboarding } = useAnalyticsOnboarding(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -37,12 +37,12 @@ export default function MastersAnalyticsPage() {
       {/* Top masters table */}
       <AnalyticsCard title="Рейтинг мастеров">
         {data.topMasters.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Нет данных</p>
+          <p className="text-sm text-text-muted">Нет данных</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">#</th>
                   <th className="text-left py-2 pr-3 font-medium">Мастер</th>
                   <th className="text-left py-2 pr-3 font-medium">Город</th>
@@ -57,7 +57,7 @@ export default function MastersAnalyticsPage() {
                   const mid = (m as { masterId?: string }).masterId
                   return (
                   <tr key={mid ?? i} className="border-b last:border-0">
-                    <td className="py-2.5 pr-3 text-muted-foreground">{i + 1}</td>
+                    <td className="py-2.5 pr-3 text-text-muted">{i + 1}</td>
                     <td className="py-2.5 pr-3 font-medium">
                       {mid ? (
                         <Link href={`/admin/analytics/masters/${mid}`} className="hover:underline">
@@ -67,13 +67,13 @@ export default function MastersAnalyticsPage() {
                         m.displayName
                       )}
                     </td>
-                    <td className="py-2.5 pr-3 text-muted-foreground">{m.city}</td>
+                    <td className="py-2.5 pr-3 text-text-muted">{m.city}</td>
                     <td className="py-2.5 px-2 text-right">{m.totalBookings}</td>
                     <td className="py-2.5 px-2 text-right">{m.completedBookings}</td>
                     <td className="py-2.5 px-2 text-right">
-                      {(m.completionRate as number | null) != null ? `${m.completionRate.toFixed(0)}%` : '—'}
+                      {m.completionRate != null ? `${m.completionRate.toFixed(0)}%` : '—'}
                     </td>
-                    <td className="py-2.5 pl-2 text-right text-muted-foreground">
+                    <td className="py-2.5 pl-2 text-right text-text-muted">
                       {m.avgResponseMinutes != null ? `${m.avgResponseMinutes.toFixed(0)} мин` : '—'}
                     </td>
                   </tr>

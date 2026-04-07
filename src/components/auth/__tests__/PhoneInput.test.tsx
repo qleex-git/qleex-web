@@ -29,9 +29,9 @@ describe('PhoneInput', () => {
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
     await user.keyboard('8')
-    // Russia should be detected — flag should appear
+    // Russia should be detected — dial code +7 should appear
     await waitFor(() => {
-      expect(screen.getByText('🇷🇺')).toBeInTheDocument()
+      expect(screen.getByText('+7')).toBeInTheDocument()
     })
   })
 

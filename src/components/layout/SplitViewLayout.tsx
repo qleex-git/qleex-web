@@ -74,7 +74,7 @@ export function SplitViewLayout({
           </div>
         ) : (
           emptyDetail && (
-            <div className="border-l flex items-center justify-center text-muted-foreground">
+            <div className="border-l flex items-center justify-center text-text-muted">
               {emptyDetail}
             </div>
           )

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { api } from '../axios'
+import { useAuthStore } from '@/stores/auth'
 
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -15,6 +16,13 @@ let locationHrefSpy: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   server.listen({ onUnhandledRequest: 'bypass' })
+  useAuthStore.setState({
+    user: null,
+    accessToken: null,
+    refreshToken: null,
+    isAuthenticated: false,
+    hydrated: false,
+  })
   localStorage.clear()
   locationHrefSpy = vi.fn()
   Object.defineProperty(window, 'location', {
@@ -44,7 +52,7 @@ describe('axios instance', () => {
       })
     )
 
-    localStorage.setItem('access_token', 'my-jwt')
+    useAuthStore.getState().setTokens('my-jwt', 'some-refresh')
     await api.get('/test')
     expect(capturedAuth).toBe('Bearer my-jwt')
   })
@@ -63,8 +71,7 @@ describe('axios instance', () => {
   })
 
   it('retries with new token on 401 + successful refresh', async () => {
-    localStorage.setItem('access_token', 'old-token')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('old-token', 'my-refresh')
     localStorage.setItem('qleex-device-id', 'dev-123')
     let callCount = 0
 
@@ -88,13 +95,12 @@ describe('axios instance', () => {
     const res = await api.get('/protected')
     expect(res.data.data).toBe('ok')
     expect(callCount).toBe(2)
-    expect(localStorage.getItem('access_token')).toBe('new-token')
-    expect(localStorage.getItem('refresh_token')).toBe('new-refresh')
+    expect(useAuthStore.getState().accessToken).toBe('new-token')
+    expect(useAuthStore.getState().refreshToken).toBe('new-refresh')
   })
 
   it('sends deviceId in refresh request body', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', 'my-refresh')
     localStorage.setItem('qleex-device-id', 'dev-456')
     let refreshBody: Record<string, unknown> = {}
 
@@ -123,8 +129,7 @@ describe('axios instance', () => {
   })
 
   it('clears tokens when refresh fails on 401', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'bad-refresh')
+    useAuthStore.getState().setTokens('expired', 'bad-refresh')
 
     server.use(
       http.get(`${API_BASE}/protected`, () => {
@@ -137,8 +142,8 @@ describe('axios instance', () => {
 
     await api.get('/protected').catch(() => {})
     // Tokens should be cleared after failed refresh
-    expect(localStorage.getItem('access_token')).toBeNull()
-    expect(localStorage.getItem('refresh_token')).toBeNull()
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(useAuthStore.getState().refreshToken).toBeNull()
   })
 
   it('shows toast and rejects on 429 rate limit', async () => {
@@ -171,8 +176,7 @@ describe('axios instance', () => {
   // --- Single-flight refresh tests ---
 
   it('single-flight: 3 parallel 401s trigger only 1 refresh', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', 'my-refresh')
     let refreshCallCount = 0
 
     server.use(
@@ -214,8 +218,7 @@ describe('axios instance', () => {
   })
 
   it('single-flight: refresh fails → entire queue rejects + logout', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', 'my-refresh')
     let refreshCallCount = 0
 
     server.use(
@@ -240,13 +243,14 @@ describe('axios instance', () => {
     expect(results[0].status).toBe('rejected')
     expect(results[1].status).toBe('rejected')
     expect(refreshCallCount).toBe(1)
-    expect(localStorage.getItem('access_token')).toBeNull()
-    expect(localStorage.getItem('refresh_token')).toBeNull()
-    expect(locationHrefSpy).toHaveBeenCalledWith('/auth')
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(useAuthStore.getState().refreshToken).toBeNull()
+    // forceLogout() clears tokens; page reacts via auth state (no hard redirect)
   })
 
   it('single-flight: no refresh token → logout without calling refresh', async () => {
-    localStorage.setItem('access_token', 'expired')
+    useAuthStore.getState().setTokens('expired', '')
+    useAuthStore.setState({ refreshToken: null })
     // No refresh_token set
     let refreshCalled = false
 
@@ -266,13 +270,12 @@ describe('axios instance', () => {
     await api.get('/protected').catch(() => {})
 
     expect(refreshCalled).toBe(false)
-    expect(localStorage.getItem('access_token')).toBeNull()
-    expect(locationHrefSpy).toHaveBeenCalledWith('/auth')
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    // forceLogout() clears tokens; no hard redirect
   })
 
   it('single-flight: does not loop on 401 after retry', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', 'my-refresh')
     let endpointCalls = 0
 
     server.use(
@@ -295,8 +298,7 @@ describe('axios instance', () => {
   })
 
   it('request during in-flight refresh joins queue', async () => {
-    localStorage.setItem('access_token', 'expired')
-    localStorage.setItem('refresh_token', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', 'my-refresh')
     let refreshCallCount = 0
 
     server.use(

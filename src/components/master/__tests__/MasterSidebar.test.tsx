@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HostContextProvider } from '@/hooks/useHostContext'
 
 const mockReplace = vi.fn()
@@ -21,9 +22,12 @@ import { MasterSidebar } from '../MasterSidebar'
 
 function renderWithCtx(ctx = 'dev') {
   mockPathname = ctx === 'dev' ? '/master/dashboard' : '/dashboard'
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    React.createElement(HostContextProvider, { value: ctx as never },
-      React.createElement(MasterSidebar)
+    React.createElement(QueryClientProvider, { client: qc },
+      React.createElement(HostContextProvider, { value: ctx as never },
+        React.createElement(MasterSidebar)
+      )
     )
   )
 }
@@ -43,8 +47,8 @@ describe('MasterSidebar', () => {
     expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Отзывы')).toBeInTheDocument()
-    expect(screen.getByText('Подписка')).toBeInTheDocument()
-    expect(screen.getByText('Салон')).toBeInTheDocument()
+    expect(screen.getByText('Клиенты')).toBeInTheDocument()
+    expect(screen.getByText('Аналитика')).toBeInTheDocument()
   })
 
   it('renders "Выйти" button', () => {

@@ -20,9 +20,9 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
           'max-w-[75%] rounded-2xl px-3.5 py-2 text-sm',
           isMe
             ? 'bg-primary text-primary-foreground rounded-br-md'
-            : 'bg-muted rounded-bl-md',
+            : 'bg-surface-tinted rounded-bl-md',
           status === 'pending' && 'opacity-60',
-          status === 'failed' && 'border border-destructive',
+          status === 'failed' && 'border border-state-error',
         )}
         data-testid={isMe ? 'bubble-own' : 'bubble-other'}
       >
@@ -38,7 +38,7 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
         </div>
         {status === 'failed' && onRetry && (
           <button
-            className="text-xs text-destructive underline mt-1"
+            className="text-xs text-state-error underline mt-1"
             onClick={onRetry}
             data-testid="bubble-retry"
           >

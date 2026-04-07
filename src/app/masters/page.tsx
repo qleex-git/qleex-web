@@ -1,5 +1,5 @@
 import { publicFetch } from '@/lib/server/public-api'
-import { MastersCatalogClient, type InitialQuery } from './client'
+import { MastersCatalogPage, type InitialQuery } from '@/features/masters/MastersCatalogPage'
 import type { MasterProfileSummary, MasterSort, ServiceCategory } from '@/types/api'
 import type { Metadata } from 'next'
 
@@ -77,5 +77,5 @@ export default async function MastersPage({
     { revalidate: 60 },
   )
 
-  return <MastersCatalogClient initialQuery={query} initialData={masters} />
+  return <MastersCatalogPage initialQuery={query} initialData={masters} />
 }

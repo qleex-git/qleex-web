@@ -43,14 +43,14 @@ export function PushNotificationPrompt() {
   // iOS Safari non-PWA: show hint
   if (isIOS() && !isStandalone() && !dismissed) {
     return (
-      <div className="mx-4 mb-4 rounded-2xl border bg-card p-4">
+      <div className="mx-4 mb-4 rounded-2xl border bg-white p-4">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <Bell size={18} className="text-primary" />
           </div>
           <div className="flex-1">
             <p className="text-sm font-medium">Push-уведомления</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-text-muted">
               Добавьте сайт на экран &laquo;Домой&raquo; для push-уведомлений
             </p>
           </div>
@@ -66,14 +66,14 @@ export function PushNotificationPrompt() {
   if (!isSupported || permission === 'denied' || isSubscribed || dismissed) return null
 
   return (
-    <div className="mx-4 mb-4 rounded-2xl border bg-card p-4">
+    <div className="mx-4 mb-4 rounded-2xl border bg-white p-4">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
           <Bell size={18} className="text-primary" />
         </div>
         <div className="flex-1">
           <p className="text-sm font-medium">Получайте уведомления о записях</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-0.5 text-xs text-text-muted">
             Мгновенные уведомления о подтверждениях, отменах и напоминаниях
           </p>
         </div>

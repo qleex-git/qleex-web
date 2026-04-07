@@ -4,10 +4,7 @@ import { toast } from 'sonner'
 /**
  * Shared mutation error handler for standard CRUD operations.
  * Extracts backend error message from ApiResponse.error, falls back to generic text.
- *
- * Use this for generic CRUD mutations (save, delete, create).
- * Do NOT use for: domain-specific error extraction (SlugEditor, DeleteAccount),
- * inline validation errors (TagsManager), or custom 409 handling (RescheduleSheet).
+ * All error toasts are selectable and have a "Copy" action.
  */
 export function handleMutationError(error: unknown, fallback = 'Произошла ошибка') {
   toast.error(extractMutationError(error, fallback))

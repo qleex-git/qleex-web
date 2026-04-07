@@ -53,12 +53,14 @@ const master: MasterProfileSummary = {
   featured: false,
   badges: [],
   services: [
-    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false },
-    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false },
-    { id: 's3', title: 'Наращивание', price: 3000, durationMinutes: 120, active: true, sortOrder: 2, autoConfirm: false },
-    { id: 's4', title: 'Дизайн', price: 500, durationMinutes: 30, active: true, sortOrder: 3, autoConfirm: false },
-    { id: 's5', title: 'Скрытая', price: 1000, durationMinutes: 45, active: false, sortOrder: 4, autoConfirm: false },
+    { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's3', title: 'Наращивание', price: 3000, durationMinutes: 120, active: true, sortOrder: 2, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's4', title: 'Дизайн', price: 500, durationMinutes: 30, active: true, sortOrder: 3, autoConfirm: false, variants: [], hasIntakeForm: false },
+    { id: 's5', title: 'Скрытая', price: 1000, durationMinutes: 45, active: false, sortOrder: 4, autoConfirm: false, variants: [], hasIntakeForm: false },
   ],
+  onVacation: false,
+  favoritesCount: 0, profileType: 'INDIVIDUAL',
 }
 
 describe('MasterCard', () => {
@@ -179,10 +181,9 @@ describe('MasterCard', () => {
     expect(screen.queryByTestId('badge-top_rated')).not.toBeInTheDocument()
   })
 
-  it('renders phone_verified badge', () => {
+  it('does not render phone_verified badge (all masters are verified)', () => {
     render(<MasterCard master={{ ...master, badges: ['phone_verified'] }} />)
-    expect(screen.getByTestId('badge-phone_verified')).toBeInTheDocument()
-    expect(screen.getByText('Телефон подтверждён')).toBeInTheDocument()
+    expect(screen.queryByTestId('badge-phone_verified')).not.toBeInTheDocument()
   })
 
   it('shows next slot text when nextSlotAt is present', () => {

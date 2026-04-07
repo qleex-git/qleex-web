@@ -1,13 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../styles/motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* ── Existing shadcn mappings (preserved during migration) ── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -45,12 +47,103 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  /* ── Qleex semantic color tokens ── */
+  --color-primary: var(--q-primary);
+  --color-accent: var(--q-accent);
+  --color-surface-tinted: var(--q-surface-tinted);
+  --color-surface-gold: var(--q-surface-gold);
+  --color-surface-base: var(--q-surface-base);
+  --color-surface-footer: var(--q-surface-footer);
+  --color-border-rest: var(--q-border-rest);
+  --color-border-interactive: var(--q-border-interactive);
+  --color-border-focus: var(--q-border-focus);
+  --color-border-gold: var(--q-border-gold);
+  --color-text-deep: var(--q-text-deep);
+  --color-text-secondary: var(--q-text-secondary);
+  --color-text-muted: var(--q-text-muted);
+  --color-text-placeholder: var(--q-text-placeholder);
+  --color-text-gold: var(--q-text-gold);
+  --color-state-success: var(--q-state-success);
+  --color-state-error: var(--q-state-error);
+
+  /* ── Qleex typography ── */
+  --font-display: var(--font-lora), 'Lora', serif;
 }
 
 :root {
-  /* Safe area insets — set by viewport-fit=cover on notched/gestural devices */
+  /* ══ Qleex Foundation Tokens (raw) ══════════════════════════
+   * DO NOT consume directly in components.
+   * Components use semantic tokens (--q-*) which reference these.
+   * ═══════════════════════════════════════════════════════════ */
+  --raw-violet: #7C3AED;
+  --raw-violet-rgb: 124, 58, 237;
+  --raw-gold: #D4AF37;
+  --raw-gold-rgb: 212, 175, 55;
+  --raw-dark: #1A1625;
+  --raw-dark-rgb: 26, 22, 37;
+  --raw-white: #FFFFFF;
+  --raw-warm-white: #FAFAF8;
+  --raw-violet-light: #F5F0FF;
+  --raw-violet-border: #E8DEFF;
+  --raw-violet-focus: #C4B5FD;
+  --raw-violet-muted: #F0ECF5;
+  --raw-gold-light: #FBF7EE;
+  --raw-gold-border: #EDE4CF;
+  --raw-gold-text: #B8960C;
+  --raw-text-deep: #4B3A6E;
+  --raw-text-secondary: #6B5F85;
+  --raw-text-muted: #8B7FA8;
+  --raw-text-placeholder: #B0A4C8;
+  --raw-footer-surface: #F5F3FA;
+  --raw-success: #059669;
+  --raw-error: #DC2626;
+
+  /* ══ Qleex Semantic Tokens ═════════════════════════════════
+   * Components consume THESE via Tailwind classes.
+   * Remapping for dark mode = changing only this layer.
+   * ═══════════════════════════════════════════════════════════ */
+
+  /* Colors */
+  --q-primary: var(--raw-violet);
+  --q-accent: var(--raw-gold);
+  --q-foreground: var(--raw-dark);
+
+  /* Surfaces */
+  --q-surface-base: var(--raw-warm-white);
+  --q-surface-card: var(--raw-white);
+  --q-surface-tinted: var(--raw-violet-light);
+  --q-surface-gold: var(--raw-gold-light);
+  --q-surface-footer: var(--raw-footer-surface);
+
+  /* Borders */
+  --q-border-rest: var(--raw-violet-muted);
+  --q-border-interactive: var(--raw-violet-border);
+  --q-border-focus: var(--raw-violet-focus);
+  --q-border-gold: var(--raw-gold-border);
+
+  /* Text */
+  --q-text-deep: var(--raw-text-deep);
+  --q-text-secondary: var(--raw-text-secondary);
+  --q-text-muted: var(--raw-text-muted);
+  --q-text-placeholder: var(--raw-text-placeholder);
+  --q-text-gold: var(--raw-gold-text);
+
+  /* States */
+  --q-state-success: var(--raw-success);
+  --q-state-error: var(--raw-error);
+
+  /* Gradients & Shadows */
+  --gradient-brand: linear-gradient(90deg, var(--raw-violet), var(--raw-gold));
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-glow-violet: 0 8px 28px rgba(var(--raw-violet-rgb), 0.25);
+  --shadow-glow-gold: 0 8px 28px rgba(var(--raw-gold-rgb), 0.3);
+
+  /* ══ Layout / Safe Areas ═══════════════════════════════════ */
   --sai-top: env(safe-area-inset-top, 0px);
   --sai-bottom: env(safe-area-inset-bottom, 0px);
+  --topbar-h: 3.5rem; /* ~56px: py-3 (24px) + content (32px) */
   --bottom-nav-h: 3.5rem;
   --tap: 2.75rem; /* 44px — Apple HIG / WCAG 2.5.5 minimum */
 
@@ -134,24 +227,15 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@keyframes error-shake {
+/* Keyframes moved to src/styles/motion.css */
+
+@keyframes shake {
   0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-5px); }
-  40%       { transform: translateX(5px); }
-  60%       { transform: translateX(-4px); }
-  80%       { transform: translateX(3px); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
 }
-
-.animate-error-shake {
-  animation: error-shake 0.4s ease-in-out;
-}
-
-@keyframes highlight-ring {
-  0% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0.3); }
-  50% { box-shadow: 0 0 0 3px oklch(from var(--primary) l c h / 0.15); }
-  100% { box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0); }
-}
-.animate-highlight-ring { animation: highlight-ring 600ms ease-out; }
 
 html {
   -webkit-tap-highlight-color: transparent;
@@ -213,4 +297,35 @@ html {
 [data-sonner-toast] {
   user-select: text !important;
   -webkit-user-select: text !important;
+}
+
+/* Force 24h format on time inputs (hide AM/PM) */
+input[type="time"] {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+input[type="time"]::-webkit-datetime-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+input[type="time"]::-webkit-datetime-edit-ampm-field {
+  display: none !important;
+  width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+input[type="time"]::-webkit-datetime-edit-hour-field,
+input[type="time"]::-webkit-datetime-edit-minute-field {
+  padding: 2px 1px;
+}
+input[type="time"]::-webkit-datetime-edit-text {
+  padding: 0 1px;
+}
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: pointer;
 }

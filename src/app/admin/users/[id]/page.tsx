@@ -87,7 +87,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
   if (isError && !user) return <QueryErrorCard onRetry={() => void refetch()} />
 
-  if (!user) return <p className="text-muted-foreground">Пользователь не найден</p>
+  if (!user) return <p className="text-text-muted">Пользователь не найден</p>
 
   const isSelf = actor?.id === user.id
   const canGrantStaff = actorRole === 'SUPER_ADMIN'
@@ -99,14 +99,14 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <Link href="/admin/users" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground w-fit">
+      <Link href="/admin/users" className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground w-fit">
         <ChevronLeft size={16} /> Пользователи
       </Link>
 
       <h1 className="text-2xl font-bold">Пользователь</h1>
 
       {/* Info */}
-      <div className="rounded-2xl border bg-card divide-y">
+      <div className="rounded-2xl border bg-white divide-y">
         <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
         <Row
           label="Идентификаторы"
@@ -114,14 +114,14 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             <div className="space-y-1">
               {user.identifiers.map((i) => (
                 <div key={i.provider} className="flex items-center gap-2">
-                  <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-muted text-muted-foreground'}`}>
+                  <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-surface-tinted text-text-muted'}`}>
                     {i.provider}
                   </span>
                   <span className="text-sm">{i.value}</span>
                   {i.verified && <span className="text-xs text-green-600">✓</span>}
                 </div>
               ))}
-              {user.identifiers.length === 0 && <span className="text-muted-foreground text-sm">—</span>}
+              {user.identifiers.length === 0 && <span className="text-text-muted text-sm">—</span>}
             </div>
           }
         />
@@ -134,7 +134,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change role */}
       {canChangeUserRole(actorRole) && !isSelf && (
-        <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <div className="rounded-2xl border bg-white p-5 space-y-3">
           <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
           <div className="flex flex-wrap gap-2">
             {visibleRoles.map((r) => (
@@ -159,7 +159,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change status */}
       {canChangeUserStatus(actorRole) && (
-        <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <div className="rounded-2xl border bg-white p-5 space-y-3">
           <p className="font-semibold">Статус: <span className="text-primary">{user.status}</span></p>
           <div className="flex flex-wrap gap-2">
             {STATUSES.map((s) => (
@@ -260,7 +260,7 @@ function PlatformFeeSection({
 
   return (
     <>
-      <div className="rounded-2xl border bg-card p-5 space-y-3">
+      <div className="rounded-2xl border bg-white p-5 space-y-3">
         <p className="font-semibold">Комиссия платформы</p>
         <div className="flex items-center gap-3">
           <Input
@@ -273,7 +273,7 @@ function PlatformFeeSection({
             className="w-28 rounded-xl"
             placeholder="0"
           />
-          <span className="text-sm text-muted-foreground">%</span>
+          <span className="text-sm text-text-muted">%</span>
           <Button
             size="sm"
             className="rounded-xl"
@@ -284,7 +284,7 @@ function PlatformFeeSection({
           </Button>
         </div>
         {!isValid && fee !== '' && (
-          <p className="text-xs text-destructive">Значение от 0 до 100</p>
+          <p className="text-xs text-state-error">Значение от 0 до 100</p>
         )}
       </div>
       <ReasonDialog
@@ -314,7 +314,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
   })
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="featured-section">
+    <div className="rounded-2xl border bg-white p-5 space-y-3" data-testid="featured-section">
       <p className="font-semibold">Рекомендация</p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -343,7 +343,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-4">
-      <span className="text-sm text-muted-foreground shrink-0 w-40">{label}</span>
+      <span className="text-sm text-text-muted shrink-0 w-40">{label}</span>
       <div className="text-sm text-right flex-1">{value}</div>
     </div>
   )

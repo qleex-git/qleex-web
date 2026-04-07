@@ -17,7 +17,7 @@ export default function NewTicketPage() {
   const source = (params.get('source') as TicketSource) ?? undefined
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+    <div className="mx-auto max-w-lg px-5 pt-8 pb-8 sm:px-8 space-y-4">
       <h1 className="text-xl font-bold">Новое обращение</h1>
       <CreateTicketForm
         bookingId={bookingId}

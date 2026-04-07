@@ -21,12 +21,12 @@ function ChannelRow({ icon, label, detail, preference, onToggle, disabled, toolt
   return (
     <div className="flex items-center justify-between px-4 py-3" title={tooltip}>
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
           {icon}
         </div>
         <div>
           <p className="text-sm font-medium">{label}</p>
-          {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
+          {detail && <p className="text-xs text-text-muted">{detail}</p>}
         </div>
       </div>
       <Switch
@@ -45,7 +45,7 @@ export function NotificationPreferencesCard() {
 
   if (isLoading || !prefs) {
     return (
-      <div className="rounded-2xl border bg-card divide-y">
+      <div className="rounded-2xl border bg-white divide-y">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
@@ -74,30 +74,30 @@ export function NotificationPreferencesCard() {
   const pushTooltip = permission === 'denied' ? 'Разрешите уведомления в настройках браузера' : undefined
 
   return (
-    <div className="rounded-2xl border bg-card divide-y">
+    <div className="rounded-2xl border bg-white divide-y">
       <ChannelRow
-        icon={<Send size={16} className="text-muted-foreground" />}
+        icon={<Send size={16} className="text-text-muted" />}
         label="Telegram"
         preference={prefs.telegram}
         onToggle={() => {}}
         disabled
       />
       <ChannelRow
-        icon={<Mail size={16} className="text-muted-foreground" />}
+        icon={<Mail size={16} className="text-text-muted" />}
         label="Email"
         detail={prefs.email.contactMasked}
         preference={prefs.email}
         onToggle={(v) => updatePrefs({ email: v })}
       />
       <ChannelRow
-        icon={<MessageSquare size={16} className="text-muted-foreground" />}
+        icon={<MessageSquare size={16} className="text-text-muted" />}
         label="SMS"
         detail={prefs.sms.contactMasked}
         preference={prefs.sms}
         onToggle={(v) => updatePrefs({ sms: v })}
       />
       <ChannelRow
-        icon={<Bell size={16} className="text-muted-foreground" />}
+        icon={<Bell size={16} className="text-text-muted" />}
         label="Push"
         detail={pushDetail}
         preference={prefs.push}
@@ -106,10 +106,10 @@ export function NotificationPreferencesCard() {
         tooltip={pushTooltip}
       />
       <div className="px-4 py-2">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Категории</p>
+        <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Категории</p>
       </div>
       <ChannelRow
-        icon={<CalendarPlus size={16} className="text-muted-foreground" />}
+        icon={<CalendarPlus size={16} className="text-text-muted" />}
         label="Напоминания о записи"
         detail="Когда пора записаться снова"
         preference={{ enabled: prefs.rebookReminders, available: true, editable: true, contactMasked: null }}

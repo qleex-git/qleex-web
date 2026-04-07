@@ -4,6 +4,17 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/master/salon',
+  useSearchParams: () => new URLSearchParams(),
+}))
+
+vi.mock('next/link', () => ({
+  default: ({ children, href }: { children: React.ReactNode; href: string }) =>
+    React.createElement('a', { href }, children),
+}))
+
 vi.mock('@/lib/api', () => ({
   salonsApi: {
     getMySalon: vi.fn(),
@@ -13,7 +24,17 @@ vi.mock('@/lib/api', () => ({
     removeMaster: vi.fn(),
   },
   mastersApi: {
+    getMyProfile: vi.fn(),
     list: vi.fn(),
+  },
+  salonMastersApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    deactivate: vi.fn(),
+    replaceSchedule: vi.fn(),
+    replaceServices: vi.fn(),
+    listPublic: vi.fn(),
   },
 }))
 
@@ -28,9 +49,8 @@ vi.mock('@/stores/auth', () => ({
 import SalonPage from '../page'
 import { salonsApi, mastersApi } from '@/lib/api'
 
+const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
 const mockGetMySalon = vi.mocked(salonsApi.getMySalon)
-const mockCreate = vi.mocked(salonsApi.create)
-const mockList = vi.mocked(mastersApi.list)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -40,30 +60,27 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => vi.clearAllMocks())
 
 describe('SalonPage', () => {
-  it('shows create form when no salon exists', async () => {
-    mockGetMySalon.mockRejectedValue(new Error('Not found'))
+  it('shows route guard for non-SALON_OWNER profile', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { profileType: 'INDIVIDUAL' } },
+    } as never)
 
     await act(async () => { render(<SalonPage />, { wrapper }) })
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Создать салон' })).toBeInTheDocument()
+      expect(screen.getByText('Эта страница для владельцев салонов')).toBeInTheDocument()
     })
-    expect(screen.getByLabelText('Название салона')).toBeInTheDocument()
+    expect(screen.getByText('Перейти в профиль')).toBeInTheDocument()
   })
 
-  it('shows salon dashboard when salon exists', async () => {
+  it('shows salon dashboard with tabs for SALON_OWNER', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { profileType: 'SALON_OWNER' } },
+    } as never)
     mockGetMySalon.mockResolvedValue({
       data: {
         success: true,
-        data: { id: 's1', name: 'Beauty Studio', primaryColor: '#000000', masterCount: 2, createdAt: '2025-01-01' },
-      },
-    } as never)
-    mockList.mockResolvedValue({
-      data: {
-        success: true,
-        data: [
-          { id: 'm1', displayName: 'Мария', city: 'Moscow', services: [], averageRating: null, reviewCount: 0 },
-        ],
+        data: { id: 's1', name: 'Beauty Studio', primaryColor: '#000000', masterCount: 2, description: null },
       },
     } as never)
 
@@ -72,56 +89,39 @@ describe('SalonPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Beauty Studio')).toBeInTheDocument()
     })
-    expect(screen.getByText('2 мастера')).toBeInTheDocument()
+    expect(screen.getByText('2 мастер(ов)')).toBeInTheDocument()
+    expect(screen.getByText('Инфо')).toBeInTheDocument()
+    expect(screen.getByText('Мастера')).toBeInTheDocument()
   })
 
-  it('shows masters list in salon dashboard', async () => {
+  it('info tab shows edit form with salon name', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { profileType: 'SALON_OWNER' } },
+    } as never)
     mockGetMySalon.mockResolvedValue({
       data: {
         success: true,
-        data: { id: 's1', name: 'Studio', primaryColor: '#000', masterCount: 1, createdAt: '2025-01-01' },
-      },
-    } as never)
-    mockList.mockResolvedValue({
-      data: {
-        success: true,
-        data: [
-          { id: 'm1', displayName: 'Алексей', city: 'SPB', services: [], averageRating: null, reviewCount: 0 },
-        ],
+        data: { id: 's1', name: 'Studio X', primaryColor: '#000', masterCount: 0, description: 'Desc' },
       },
     } as never)
 
     await act(async () => { render(<SalonPage />, { wrapper }) })
 
     await waitFor(() => {
-      expect(screen.getByText('Алексей')).toBeInTheDocument()
+      expect(screen.getByText('Studio X')).toBeInTheDocument()
     })
-    expect(screen.getByText('SPB')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('Studio X')).toBeInTheDocument()
+    expect(screen.getByText('Публичная ссылка')).toBeInTheDocument()
   })
 
-  it('shows invite section', async () => {
+  it('masters tab shows add button', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { profileType: 'SALON_OWNER' } },
+    } as never)
     mockGetMySalon.mockResolvedValue({
       data: {
         success: true,
-        data: { id: 's1', name: 'Studio', primaryColor: '#000', masterCount: 0, createdAt: '2025-01-01' },
-      },
-    } as never)
-    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
-
-    await act(async () => { render(<SalonPage />, { wrapper }) })
-
-    await waitFor(() => {
-      expect(screen.getByText('Пригласить мастера')).toBeInTheDocument()
-    })
-    expect(screen.getByPlaceholderText('ID пользователя (UUID)')).toBeInTheDocument()
-  })
-
-  it('creates salon on form submit', async () => {
-    mockGetMySalon.mockRejectedValue(new Error('Not found'))
-    mockCreate.mockResolvedValue({
-      data: {
-        success: true,
-        data: { id: 's1', name: 'New Salon', primaryColor: '#000000', masterCount: 0, createdAt: '2025-01-01' },
+        data: { id: 's1', name: 'Studio', primaryColor: '#000', masterCount: 0, description: null },
       },
     } as never)
 
@@ -129,14 +129,12 @@ describe('SalonPage', () => {
     await act(async () => { render(<SalonPage />, { wrapper }) })
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Создать салон' })).toBeInTheDocument()
+      expect(screen.getByText('Мастера')).toBeInTheDocument()
     })
-
-    await user.type(screen.getByLabelText('Название салона'), 'New Salon')
-    await user.click(screen.getByRole('button', { name: 'Создать салон' }))
+    await user.click(screen.getByText('Мастера'))
 
     await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledWith({ name: 'New Salon', logoUrl: undefined })
+      expect(screen.getByText('Добавить мастера')).toBeInTheDocument()
     })
   })
 })

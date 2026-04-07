@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
@@ -79,10 +79,10 @@ export default function AdminPortfolioPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="rounded-2xl border overflow-hidden">
-              <Skeleton className="aspect-square w-full" />
+              <div className="aspect-square w-full motion-shimmer" />
               <div className="p-3 space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-6 w-20" />
+                <div className="h-4 w-24 motion-shimmer" />
+                <div className="h-6 w-20 motion-shimmer" />
               </div>
             </div>
           ))}
@@ -90,8 +90,8 @@ export default function AdminPortfolioPage() {
       ) : photos && photos.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {photos.map((photo) => (
-            <div key={photo.id} className="rounded-2xl border overflow-hidden bg-card">
-              <div className="aspect-square overflow-hidden bg-muted">
+            <div key={photo.id} className="rounded-2xl border overflow-hidden bg-white">
+              <div className="aspect-square overflow-hidden bg-surface-tinted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.thumbnailUrl || photo.url}
@@ -135,7 +135,7 @@ export default function AdminPortfolioPage() {
           ))}
         </div>
       ) : (
-        <div className="py-12 text-center text-muted-foreground">Фото не найдены</div>
+        <div className="py-12 text-center text-text-muted">Фото не найдены</div>
       )}
 
       {/* Pagination */}
@@ -149,7 +149,7 @@ export default function AdminPortfolioPage() {
           >
             Назад
           </Button>
-          <span className="flex items-center text-sm text-muted-foreground">
+          <span className="flex items-center text-sm text-text-muted">
             Страница {page + 1}
           </span>
           <Button

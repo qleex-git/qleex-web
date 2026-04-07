@@ -15,6 +15,11 @@ function isStandalone() {
   )
 }
 
+function isMobile() {
+  if (typeof navigator === 'undefined') return false
+  return /Android|iP(hone|od|ad)|webOS|BlackBerry|Opera Mini|IEMobile/i.test(navigator.userAgent)
+}
+
 function isIosSafari() {
   if (typeof navigator === 'undefined') return false
   const ua = navigator.userAgent
@@ -38,6 +43,9 @@ export function useInstallPrompt() {
   useEffect(() => {
     // Already installed or standalone — hide permanently
     if (isStandalone() || localStorage.getItem(INSTALLED_KEY)) return
+
+    // Desktop — don't show install banner
+    if (!isMobile()) return
 
     // iOS Safari — hint computed in useState initializer, no event listeners needed
     if (isIosSafari()) return

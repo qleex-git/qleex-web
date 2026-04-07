@@ -17,6 +17,9 @@ export function DevChromeGate({ children }: { children: React.ReactNode }) {
   // Always hide on /auth (auth page has its own UI)
   if (pathname.startsWith('/auth')) return null
 
+  // Hide on home page (has its own TopBar)
+  if (pathname === '/') return null
+
   // Dev: hide on internal paths that have their own chrome
   if (ctx === 'dev') {
     if (DEV_INTERNAL_PREFIXES.some(p => matchesPrefix(pathname, p))) return null

@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -19,9 +19,9 @@ export default function GeographicPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useGeographicAnalytics(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   const totalBookings = data.cities.reduce((s, c) => s + c.bookings, 0)
   const totalMasters = data.cities.reduce((s, c) => s + c.masters, 0)
@@ -51,7 +51,7 @@ export default function GeographicPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">Город</th>
                   <th className="text-right py-2 px-2 font-medium">Записи</th>
                   <th className="text-right py-2 px-2 font-medium">Выручка</th>
@@ -72,7 +72,7 @@ export default function GeographicPage() {
                           {c.growthPercent > 0 ? '+' : ''}{c.growthPercent.toFixed(1)}%
                         </span>
                       ) : (
-                        <span className="text-muted-foreground">&mdash;</span>
+                        <span className="text-text-muted">&mdash;</span>
                       )}
                     </td>
                   </tr>

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import { Inter } from 'next/font/google'
+import { Inter, Lora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
+import { ClientFooter } from '@/components/layout/ClientFooter'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
@@ -18,6 +19,14 @@ const inter = Inter({
   display: 'swap',
   weight: ['400', '500', '600', '700'],
   adjustFontFallback: true,
+})
+
+const lora = Lora({
+  subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-lora',
 })
 
 export const metadata: Metadata = {
@@ -64,10 +73,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
       </head>
-      <body className={`${inter.className} antialiased bg-background text-foreground`}>
+      <body className={`${inter.className} ${lora.variable} antialiased bg-surface-base text-foreground`}>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-ring focus:bg-surface-base focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
         >
           Перейти к содержимому
         </a>
@@ -82,6 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <UpdateBanner />
             <OfflineBanner />
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+            {showClientChrome && <ClientFooter />}
             {showClientChrome && (
               <DevChromeGate>
                 <BottomNav />

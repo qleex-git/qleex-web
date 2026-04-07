@@ -3,19 +3,31 @@ import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+}))
+
 vi.mock('@/lib/api', () => ({
   salonsApi: {
     getById: vi.fn(),
+    getPublicMasters: vi.fn(),
+    getPublicServices: vi.fn(),
   },
   mastersApi: {
     list: vi.fn(),
   },
 }))
 
-import { SalonDetailClient } from '../[id]/client'
-import { mastersApi } from '@/lib/api'
+vi.mock('@/hooks/useSalonBooking', () => ({
+  useSalonCatalog: () => ({ data: [], isLoading: false }),
+  useSalonServiceMasters: () => ({ data: [], isLoading: false }),
+  useSalonAnySlots: () => ({ data: [], isLoading: false }),
+}))
 
-const mockList = vi.mocked(mastersApi.list)
+import { SalonDetailClient } from '../[id]/client'
+import { salonsApi } from '@/lib/api'
+
+const mockGetPublicMasters = vi.mocked(salonsApi.getPublicMasters)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -37,7 +49,7 @@ const salonData = {
 
 describe('SalonDetailClient', () => {
   it('renders salon name and master count', async () => {
-    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    mockGetPublicMasters.mockResolvedValue({ data: { success: true, data: [] } } as never)
 
     render(<SalonDetailClient salonId="s1" initialSalon={salonData as never} />, { wrapper })
 
@@ -47,12 +59,12 @@ describe('SalonDetailClient', () => {
     expect(screen.getByText('3 мастера')).toBeInTheDocument()
   })
 
-  it('renders masters list', async () => {
-    mockList.mockResolvedValue({
+  it('renders masters in team section', async () => {
+    mockGetPublicMasters.mockResolvedValue({
       data: {
         success: true,
         data: [
-          { id: 'm1', displayName: 'Анна', city: 'Moscow', services: [{ id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false }], averageRating: null, reviewCount: 0 },
+          { id: 'm1', displayName: 'Анна', avatarUrl: null, bio: null, sortOrder: 0, bufferMinutes: 0, vacationStart: null, vacationEnd: null, onVacation: false, schedule: [], services: [], createdAt: '2025-01-01' },
         ],
       },
     } as never)
@@ -62,11 +74,10 @@ describe('SalonDetailClient', () => {
     await waitFor(() => {
       expect(screen.getByText('Анна')).toBeInTheDocument()
     })
-    expect(screen.getByText('Маникюр')).toBeInTheDocument()
   })
 
   it('shows empty state when no masters', async () => {
-    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    mockGetPublicMasters.mockResolvedValue({ data: { success: true, data: [] } } as never)
 
     render(
       <SalonDetailClient salonId="s1" initialSalon={{ ...salonData, masterCount: 0 } as never} />,

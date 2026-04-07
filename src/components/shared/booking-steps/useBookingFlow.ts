@@ -9,6 +9,7 @@ import { getDeviceId } from '@/lib/device-id'
 import { canSelectPaymentMode, getDefaultPaymentMode } from '@/lib/features'
 import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
 import { useAuthStore } from '@/stores/auth'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { stepEnter } from '@/lib/motion'
 import { hapticSuccess } from '@/lib/haptics'
 import { useBookingIntent } from '@/hooks/useBookingIntent'
@@ -35,10 +36,11 @@ export function useBookingFlow({
   const router = useRouter()
   const { motionOK } = useMotion()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const openAuth = useAuthSheetStore((s) => s.openAuth)
 
   // ── State + step transitions ────────────────────────────────────────────
 
-  const [step, setStep] = useState<Step>('service')
+  const [step, setStep] = useState<Step>(initialServiceId ? 'date' : 'service')
   const [service, setService] = useState<MasterService | null>(null)
   const [selectedVariant, setSelectedVariant] = useState<ServiceVariant | null>(null)
   const [date, setDate] = useState(today())
@@ -46,7 +48,7 @@ export function useBookingFlow({
   const [showCloseAlert, setShowCloseAlert] = useState(false)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [saveNewCard, setSaveNewCard] = useState(false)
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>('FULL_CARD')
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [promoDiscount, setPromoDiscount] = useState(0)
   const [giftCardCode, setGiftCardCode] = useState<string | null>(null)
@@ -66,14 +68,14 @@ export function useBookingFlow({
   const { trackIntent, dismissIntent, clearRef } = useBookingIntent()
 
   function reset() {
-    setStep('service')
+    setStep(initialServiceId ? 'date' : 'service')
     setService(null)
     setSelectedVariant(null)
     setDate(today())
     setSlot(null)
     setSelectedCardId(null)
     setSaveNewCard(false)
-    setPaymentMode(getDefaultPaymentMode())
+    setPaymentMode('FULL_CARD')
     setPromoCode(null)
     setPromoDiscount(0)
     setGiftCardCode(null)
@@ -84,8 +86,11 @@ export function useBookingFlow({
   }
 
   function handleBack() {
-    if (step === 'variant') setStep('service')
-    else if (step === 'date') setStep(service?.variants && service.variants.length > 0 ? 'variant' : 'service')
+    if (step === 'variant') { reset(); onOpenChange(false) }
+    else if (step === 'date') {
+      if (service?.variants && service.variants.length > 0) setStep('variant')
+      else { reset(); onOpenChange(false) }
+    }
     else if (step === 'slot') setStep('date')
     else if (step === 'confirm') setStep('slot')
   }
@@ -142,7 +147,7 @@ export function useBookingFlow({
     track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
     if (!isAuthenticated) {
       handleOpenChange(false)
-      router.push('/auth')
+      openAuth()
       return
     }
     track('booking_started', { masterId: master.id })
@@ -161,6 +166,11 @@ export function useBookingFlow({
 
   function handleDateNext() {
     track('date_selected', { date, masterId: master.id })
+    if (!isAuthenticated) {
+      handleOpenChange(false)
+      openAuth()
+      return
+    }
     setStep('slot')
   }
 
@@ -188,7 +198,7 @@ export function useBookingFlow({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
-        ...(showModeSelector ? { paymentMode } : {}),
+        paymentMode,
         ...(promoCode ? { promoCode } : {}),
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
@@ -218,20 +228,21 @@ export function useBookingFlow({
 
   // ── Side effects ────────────────────────────────────────────────────────
 
-  // Rebook prefill — only on first open, does not fight manual changes
+  // Service prefill — skip service step when initialServiceId is provided
   useEffect(() => {
-    if (!open || prefillApplied || !initialServiceId) return
-    setPrefillApplied(true)
+    if (!open || !initialServiceId) return
     const matched = activeServices.find((s) => s.id === initialServiceId)
-    if (matched && isAuthenticated) {
+    if (matched) {
       setService(matched)
+      setSelectedVariant(null)
+      setPrefillApplied(true)
       setStep(matched.variants && matched.variants.length > 0 ? 'variant' : 'date')
       track('rebook_service_prefilled', { serviceId: initialServiceId, masterId: master.id })
     } else if (!matched) {
       track('rebook_service_unavailable', { serviceId: initialServiceId, masterId: master.id })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }, [open, initialServiceId])
 
   useEffect(() => { contentRef.current?.scrollTo({ top: 0 }) }, [step])
   useEffect(() => { if (step === 'done') hapticSuccess() }, [step])
@@ -245,7 +256,7 @@ export function useBookingFlow({
   // ── Return: step-scoped view models ─────────────────────────────────────
 
   const breakdownLabel = getPaymentBreakdownLabel(
-    getPaymentBreakdown(effectivePrice, showModeSelector ? paymentMode : null),
+    getPaymentBreakdown(effectivePrice, paymentMode),
     promoDiscount > 0 ? promoDiscount : undefined,
   )
 
@@ -270,6 +281,7 @@ export function useBookingFlow({
     dateStep: {
       date,
       minDate: today(),
+      masterId: master.id,
       onDateChange: handleSelectDate,
       onNext: handleDateNext,
     },

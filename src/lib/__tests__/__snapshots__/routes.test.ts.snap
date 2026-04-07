@@ -5,37 +5,37 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "qleex.com/",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/auth",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/masters",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/masters/123",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/bookings",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/profile",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/salons/5",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/dashboard",
@@ -164,10 +164,8 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "master.qleex.com/auth",
-    "kind": "redirect",
-    "location": "/dashboard",
-    "ruleId": "fallback",
-    "status": 302,
+    "kind": "next",
+    "ruleId": "allow",
   },
   {
     "input": "master.qleex.com/master/dashboard",
@@ -233,10 +231,8 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "admin.qleex.com/auth",
-    "kind": "redirect",
-    "location": "/dashboard",
-    "ruleId": "fallback",
-    "status": 302,
+    "kind": "next",
+    "ruleId": "allow",
   },
   {
     "input": "admin.qleex.com/admin/dashboard",
@@ -443,7 +439,7 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "qleex.com/masters",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/admin",
@@ -481,7 +477,7 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "qleex.com/salons/5",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "input": "qleex.com/master/dashboard",
@@ -500,7 +496,7 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "qleex.com:443/masters",
     "kind": "next",
-    "ruleId": "fallback",
+    "ruleId": "allow",
   },
   {
     "destination": "/master/dashboard",

@@ -11,27 +11,27 @@ function formatDate(iso: string) {
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-2">
+    <div className="rounded-2xl border border-rest bg-white p-5 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />
           {review.clientName && (
-            <span className="text-sm font-medium truncate">{review.clientName}</span>
+            <span className="font-medium text-foreground truncate">{review.clientName}</span>
           )}
         </div>
-        <span className="text-xs text-muted-foreground shrink-0">
+        <span className="text-xs text-text-muted shrink-0">
           {formatDate(review.createdAt)}
         </span>
       </div>
       {review.text && (
-        <p className="text-sm text-muted-foreground leading-relaxed">{review.text}</p>
+        <p className="text-sm text-text-deep leading-relaxed">{review.text}</p>
       )}
       {review.masterReply && (
-        <div className="ml-4 mt-2 rounded-xl bg-muted/50 px-3 py-2 border-l-2 border-primary/30">
-          <p className="text-xs font-medium text-primary mb-1">Ответ мастера</p>
-          <p className="text-sm text-muted-foreground leading-relaxed">{review.masterReply}</p>
+        <div className="rounded-xl bg-surface-tinted p-4">
+          <p className="text-xs text-text-muted mb-1.5">Ответ мастера</p>
+          <p className="text-sm text-text-deep leading-relaxed">{review.masterReply}</p>
           {review.masterReplyAt && (
-            <p className="text-[10px] text-muted-foreground mt-1">{formatDate(review.masterReplyAt)}</p>
+            <p className="text-[10px] text-text-muted mt-2">{formatDate(review.masterReplyAt)}</p>
           )}
         </div>
       )}

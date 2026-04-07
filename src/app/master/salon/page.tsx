@@ -2,137 +2,114 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { salonsApi, mastersApi } from '@/lib/api'
-import { PageHeader } from '@/components/layout/PageHeader'
+import { salonsApi, mastersApi, type SalonMasterData } from '@/lib/api'
+import { Building2, Copy, Check, Users, Settings, Plus } from 'lucide-react'
+import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Building2, Plus, UserMinus, Users, Copy, Check } from 'lucide-react'
+import { SalonMasterCard } from '@/components/master/SalonMasterCard'
+import { SalonMasterSheet } from '@/components/master/SalonMasterSheet'
+import { SalonMasterScheduleSheet } from '@/components/master/SalonMasterScheduleSheet'
+import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
+import {
+  useSalonMasters, useCreateSalonMaster, useUpdateSalonMaster,
+  useDeactivateSalonMaster, useReplaceSalonMasterSchedule, useReplaceSalonMasterServices,
+} from '@/hooks/useSalonMasters'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
-import type { MasterProfileSummary } from '@/types/api'
+import { AvatarUpload } from '@/components/ui/AvatarUpload'
+import { cn } from '@/lib/utils'
+import Link from 'next/link'
 
 export default function SalonPage() {
   const queryClient = useQueryClient()
 
-  const { data: salon, isLoading, error } = useQuery({
-    queryKey: ['salon', 'me'],
-    queryFn: () => salonsApi.getMySalon().then((r) => r.data.data!),
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
     retry: false,
   })
 
-  const noSalon = error && !isLoading
+  const { data: salon, isLoading: salonLoading } = useQuery({
+    queryKey: ['salon', 'me'],
+    queryFn: () => salonsApi.getMySalon().then((r) => r.data.data!),
+    retry: false,
+    enabled: profile?.profileType === 'SALON_OWNER',
+  })
+
+  const isLoading = profileLoading || salonLoading
 
   if (isLoading) return <SalonSkeleton />
 
-  if (noSalon) {
-    return <CreateSalonForm onCreated={() => queryClient.invalidateQueries({ queryKey: ['salon', 'me'] })} />
+  // Route guard: only SALON_OWNER
+  if (profile?.profileType !== 'SALON_OWNER') {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-tinted mb-4">
+          <Building2 size={28} className="text-muted-foreground" />
+        </div>
+        <h2 className="text-[18px] font-semibold text-foreground">Эта страница для владельцев салонов</h2>
+        <p className="mt-2 text-[14px] text-muted-foreground max-w-sm">
+          Чтобы управлять салоном, смените тип профиля в настройках
+        </p>
+        <Link
+          href="/master/profile"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+        >
+          Перейти в профиль
+        </Link>
+      </div>
+    )
   }
 
-  if (!salon) return null
+  if (!salon) return <SalonSkeleton />
 
-  return <SalonDashboard salonId={salon.id} salon={salon} />
+  return <SalonDashboard salon={salon} />
 }
 
-function CreateSalonForm({ onCreated }: { onCreated: () => void }) {
-  const [name, setName] = useState('')
-  const [logoUrl, setLogoUrl] = useState('')
+/* ── Tabs ─────────────────────────────────────────────────────────── */
 
-  const create = useMutation({
-    mutationFn: () =>
-      salonsApi.create({ name, logoUrl: logoUrl || undefined }),
+type Tab = 'info' | 'masters'
+
+const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
+  { key: 'info', label: 'Инфо', icon: Settings },
+  { key: 'masters', label: 'Мастера', icon: Users },
+]
+
+/* ── Dashboard ────────────────────────────────────────────────────── */
+
+interface SalonData {
+  id: string
+  name: string
+  logoUrl?: string | null
+  primaryColor: string
+  description?: string | null
+  masterCount: number
+}
+
+function SalonDashboard({ salon }: { salon: SalonData }) {
+  const queryClient = useQueryClient()
+  const [tab, setTab] = useState<Tab>('info')
+  const [copied, setCopied] = useState(false)
+
+  // Edit state
+  const [editName, setEditName] = useState(salon.name)
+  const [editLogo, setEditLogo] = useState(salon.logoUrl ?? '')
+  const [editDescription, setEditDescription] = useState(salon.description ?? '')
+
+  const update = useMutation({
+    mutationFn: () => salonsApi.update({
+      name: editName,
+      logoUrl: editLogo || undefined,
+      description: editDescription || undefined,
+    }),
     onSuccess: () => {
-      toast.success('Салон создан')
-      onCreated()
+      toast.success('Салон обновлён')
+      queryClient.invalidateQueries({ queryKey: ['salon', 'me'] })
     },
     onError: (err) => handleMutationError(err),
   })
 
-  return (
-    <div className="space-y-6">
-      <PageHeader title="Создать салон" description="Объедините мастеров под одним брендом" />
-
-      <div className="rounded-2xl border bg-card p-6 space-y-4 max-w-md">
-        <div className="space-y-2">
-          <Label htmlFor="name">Название салона</Label>
-          <Input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Beauty Studio"
-            className="rounded-xl"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="logo">URL логотипа</Label>
-          <Input
-            id="logo"
-            value={logoUrl}
-            onChange={(e) => setLogoUrl(e.target.value)}
-            placeholder="https://..."
-            className="rounded-xl"
-          />
-        </div>
-        <Button
-          className="w-full rounded-xl"
-          onClick={() => create.mutate()}
-          disabled={!name.trim() || create.isPending}
-        >
-          {create.isPending ? 'Создание...' : 'Создать салон'}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-function SalonDashboard({ salonId, salon }: { salonId: string; salon: { id: string; name: string; logoUrl?: string; primaryColor: string; masterCount: number } }) {
-  const queryClient = useQueryClient()
-  const [inviteUserId, setInviteUserId] = useState('')
-  const [editing, setEditing] = useState(false)
-  const [editName, setEditName] = useState(salon.name)
-  const [editLogo, setEditLogo] = useState(salon.logoUrl ?? '')
-  const [copied, setCopied] = useState(false)
-
-  const { data: masters, isLoading: mastersLoading } = useQuery({
-    queryKey: ['masters', 'salon', salonId],
-    queryFn: () => mastersApi.list({ salonId }).then((r) => r.data.data ?? []),
-  })
-
-  const invite = useMutation({
-    mutationFn: (userId: string) => salonsApi.inviteMaster(userId),
-    onSuccess: () => {
-      toast.success('Мастер приглашён')
-      setInviteUserId('')
-      queryClient.invalidateQueries({ queryKey: ['masters', 'salon', salonId] })
-      queryClient.invalidateQueries({ queryKey: ['salon', 'me'] })
-    },
-    onError: () => toast.error('Не удалось пригласить мастера'),
-  })
-
-  const remove = useMutation({
-    mutationFn: (userId: string) => salonsApi.removeMaster(userId),
-    onSuccess: () => {
-      toast.success('Мастер удалён из салона')
-      queryClient.invalidateQueries({ queryKey: ['masters', 'salon', salonId] })
-      queryClient.invalidateQueries({ queryKey: ['salon', 'me'] })
-    },
-    onError: () => toast.error('Не удалось удалить мастера'),
-  })
-
-  const update = useMutation({
-    mutationFn: () =>
-      salonsApi.update({ name: editName, logoUrl: editLogo || undefined }),
-    onSuccess: () => {
-      toast.success('Салон обновлён')
-      setEditing(false)
-      queryClient.invalidateQueries({ queryKey: ['salon', 'me'] })
-    },
-    onError: () => toast.error('Не удалось обновить салон'),
-  })
-
-  const salonUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/salons/${salonId}`
+  const salonUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/salons/${salon.id}`
 
   function handleCopy() {
     navigator.clipboard.writeText(salonUrl)
@@ -142,147 +119,213 @@ function SalonDashboard({ salonId, salon }: { salonId: string; salon: { id: stri
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Building2 size={24} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">{salon.name}</h1>
-            <p className="text-sm text-muted-foreground">
-              {salon.masterCount} {salon.masterCount === 1 ? 'мастер' : salon.masterCount < 5 ? 'мастера' : 'мастеров'}
-            </p>
-          </div>
+      <div className="flex items-center gap-3.5">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 ring-1 ring-primary/10">
+          <Building2 size={22} className="text-primary" />
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-xl"
-          onClick={() => { setEditing(!editing); setEditName(salon.name); setEditLogo(salon.logoUrl ?? '') }}
-        >
-          {editing ? 'Отмена' : 'Редактировать'}
-        </Button>
-      </div>
-
-      {/* Public link */}
-      <div className="rounded-2xl border bg-card p-4">
-        <p className="text-xs text-muted-foreground mb-2">Публичная ссылка</p>
-        <div className="flex items-center gap-2">
-          <code className="flex-1 text-sm bg-muted rounded-xl px-3 py-2 truncate">{salonUrl}</code>
-          <Button variant="outline" size="icon" className="rounded-xl shrink-0" aria-label="Скопировать ссылку" onClick={handleCopy}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-          </Button>
+        <div>
+          <h1 className="font-display text-[22px] font-bold text-foreground">{salon.name}</h1>
+          <p className="text-[13px] text-muted-foreground">{salon.masterCount} мастер(ов)</p>
         </div>
       </div>
 
-      {/* Edit form */}
-      {editing && (
-        <div className="rounded-2xl border bg-card p-4 space-y-4">
-          <div className="space-y-2">
-            <Label>Название</Label>
-            <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="rounded-xl" />
+      {/* Tabs */}
+      <div className="flex gap-1 rounded-xl bg-surface-tinted p-1">
+        {TABS.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={cn(
+              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-medium transition-all',
+              tab === key
+                ? 'bg-white text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <Icon size={15} />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab: Info */}
+      {tab === 'info' && (
+        <div className="space-y-5">
+          {/* Public link */}
+          <div className="rounded-2xl border border-border-rest bg-white p-4">
+            <p className="text-[12px] font-medium text-muted-foreground mb-2">Публичная ссылка</p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-[13px] text-muted-foreground">{salonUrl}</code>
+              <button
+                onClick={handleCopy}
+                aria-label="Скопировать ссылку"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-rest text-muted-foreground transition-colors hover:bg-surface-tinted"
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+              </button>
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label>URL логотипа</Label>
-            <Input value={editLogo} onChange={(e) => setEditLogo(e.target.value)} className="rounded-xl" placeholder="https://..." />
-          </div>
-          <Button className="rounded-xl" onClick={() => update.mutate()} disabled={!editName.trim() || update.isPending}>
-            {update.isPending ? 'Сохранение...' : 'Сохранить'}
-          </Button>
+
+          {/* Edit form */}
+          <Section title="Настройки салона" description="Информация, которую увидят клиенты">
+            <Field label="Название" required>
+              <FormInput value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Beauty Studio" />
+            </Field>
+            <AvatarUpload
+              currentUrl={editLogo || undefined}
+              onUploaded={(url) => setEditLogo(url)}
+              shape="rounded"
+              label="Логотип салона"
+            />
+            <Field label="Описание" hint="Расскажите о салоне — до 2000 символов">
+              <FormTextarea
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                placeholder="Наш салон специализируется на..."
+                rows={4}
+                maxLength={2000}
+              />
+            </Field>
+            <Button
+              className="w-full rounded-xl h-11 font-semibold"
+              onClick={() => update.mutate()}
+              disabled={!editName.trim() || update.isPending}
+            >
+              {update.isPending ? 'Сохраняем...' : 'Сохранить'}
+            </Button>
+          </Section>
         </div>
       )}
 
-      {/* Masters */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold flex items-center gap-2">
-            <Users size={16} /> Мастера
-          </h2>
-        </div>
-
-        {mastersLoading && (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 rounded-2xl" />
-            ))}
-          </div>
-        )}
-
-        {!mastersLoading && masters && masters.length === 0 && (
-          <p className="text-sm text-muted-foreground py-4">В салоне пока нет мастеров</p>
-        )}
-
-        {masters?.map((m: MasterProfileSummary) => (
-          <div key={m.id} className="rounded-2xl border bg-card p-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={m.avatarUrl} />
-                <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
-                  {m.displayName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="font-medium text-sm">{m.displayName}</p>
-                <p className="text-xs text-muted-foreground">{m.city}</p>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="rounded-xl text-destructive hover:bg-destructive/10"
-              aria-label="Удалить мастера"
-              onClick={() => remove.mutate(m.id)}
-              disabled={remove.isPending}
-            >
-              <UserMinus size={14} />
-            </Button>
-          </div>
-        ))}
-
-        {/* Invite */}
-        <div className="rounded-2xl border bg-card p-4 space-y-3">
-          <p className="text-sm font-medium flex items-center gap-2">
-            <Plus size={14} /> Пригласить мастера
-          </p>
-          <div className="flex gap-2">
-            <Input
-              value={inviteUserId}
-              onChange={(e) => setInviteUserId(e.target.value)}
-              placeholder="ID пользователя (UUID)"
-              className="rounded-xl flex-1"
-            />
-            <Button
-              className="rounded-xl"
-              onClick={() => invite.mutate(inviteUserId)}
-              disabled={!inviteUserId.trim() || invite.isPending}
-            >
-              {invite.isPending ? '...' : 'Пригласить'}
-            </Button>
-          </div>
-        </div>
-      </div>
+      {/* Tab: Masters */}
+      {tab === 'masters' && <SalonMastersTab />}
     </div>
   )
 }
 
+/* ── Masters Tab ──────────────────────────────────────────────────── */
+
+function SalonMastersTab() {
+  const { data: masters = [], isLoading } = useSalonMasters()
+  const createMaster = useCreateSalonMaster()
+  const updateMaster = useUpdateSalonMaster()
+  const deactivateMaster = useDeactivateSalonMaster()
+  const replaceSchedule = useReplaceSalonMasterSchedule()
+  const replaceServices = useReplaceSalonMasterServices()
+
+  const [masterSheetOpen, setMasterSheetOpen] = useState(false)
+  const [editingMaster, setEditingMaster] = useState<SalonMasterData | null>(null)
+  const [scheduleSheetMaster, setScheduleSheetMaster] = useState<SalonMasterData | null>(null)
+  const [servicesSheetMaster, setServicesSheetMaster] = useState<SalonMasterData | null>(null)
+
+  function openCreate() {
+    setEditingMaster(null)
+    setMasterSheetOpen(true)
+  }
+
+  function openEdit(master: SalonMasterData) {
+    setEditingMaster(master)
+    setMasterSheetOpen(true)
+  }
+
+  function handleSaveMaster(data: { displayName: string; avatarUrl?: string; bio?: string }) {
+    if (editingMaster) {
+      updateMaster.mutate({ id: editingMaster.id, ...data }, { onSuccess: () => setMasterSheetOpen(false) })
+    } else {
+      createMaster.mutate(data, { onSuccess: () => setMasterSheetOpen(false) })
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-24 rounded-2xl motion-shimmer" />)}
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      {masters.length === 0 && (
+        <div className="flex flex-col items-center py-10 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-tinted mb-3">
+            <Users size={24} className="text-muted-foreground/50" />
+          </div>
+          <p className="text-[14px] text-muted-foreground">Добавьте мастеров, которые работают в вашем салоне</p>
+        </div>
+      )}
+
+      {masters.map((master) => (
+        <SalonMasterCard
+          key={master.id}
+          master={master}
+          onEdit={() => openEdit(master)}
+          onEditSchedule={() => setScheduleSheetMaster(master)}
+          onEditServices={() => setServicesSheetMaster(master)}
+          onDelete={() => deactivateMaster.mutate(master.id)}
+          isDeleting={deactivateMaster.isPending}
+        />
+      ))}
+
+      <button
+        onClick={openCreate}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-rest py-4 text-[13px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-surface-tinted/50 hover:text-foreground"
+      >
+        <Plus size={16} /> Добавить мастера
+      </button>
+
+      {/* Sheets */}
+      <SalonMasterSheet
+        open={masterSheetOpen}
+        onOpenChange={setMasterSheetOpen}
+        master={editingMaster}
+        onSave={handleSaveMaster}
+        isPending={createMaster.isPending || updateMaster.isPending}
+      />
+
+      <SalonMasterScheduleSheet
+        open={!!scheduleSheetMaster}
+        onOpenChange={(v) => { if (!v) setScheduleSheetMaster(null) }}
+        master={scheduleSheetMaster}
+        onSave={(slots) => {
+          if (scheduleSheetMaster) {
+            replaceSchedule.mutate({ id: scheduleSheetMaster.id, slots }, { onSuccess: () => setScheduleSheetMaster(null) })
+          }
+        }}
+        isPending={replaceSchedule.isPending}
+      />
+
+      <SalonMasterServicesSheet
+        open={!!servicesSheetMaster}
+        onOpenChange={(v) => { if (!v) setServicesSheetMaster(null) }}
+        master={servicesSheetMaster}
+        onSave={(services) => {
+          if (servicesSheetMaster) {
+            replaceServices.mutate({ id: servicesSheetMaster.id, services }, { onSuccess: () => setServicesSheetMaster(null) })
+          }
+        }}
+        isPending={replaceServices.isPending}
+      />
+    </div>
+  )
+}
+
+/* ── Skeleton ─────────────────────────────────────────────────────── */
+
 function SalonSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-12 w-12 rounded-2xl" />
+    <div className="space-y-5">
+      <div className="flex items-center gap-3.5">
+        <div className="h-12 w-12 rounded-2xl motion-shimmer" />
         <div className="space-y-2">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-3 w-24" />
+          <div className="h-5 w-40 rounded-lg motion-shimmer" />
+          <div className="h-3 w-24 rounded-lg motion-shimmer" />
         </div>
       </div>
-      <Skeleton className="h-16 rounded-2xl" />
-      <div className="space-y-2">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 rounded-2xl" />
-        ))}
-      </div>
+      <div className="h-10 rounded-xl motion-shimmer" />
+      <div className="h-64 rounded-2xl motion-shimmer" />
     </div>
   )
 }

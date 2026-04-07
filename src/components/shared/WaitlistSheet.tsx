@@ -61,13 +61,13 @@ export function WaitlistSheet({
       <div className="space-y-4 px-1">
         <div className="space-y-1 text-sm">
           <p>
-            <span className="text-muted-foreground">Мастер:</span> {masterDisplayName}
+            <span className="text-text-muted">Мастер:</span> {masterDisplayName}
           </p>
           <p>
-            <span className="text-muted-foreground">Услуга:</span> {serviceName}
+            <span className="text-text-muted">Услуга:</span> {serviceName}
           </p>
           <p>
-            <span className="text-muted-foreground">Дата:</span> {desiredDate}
+            <span className="text-text-muted">Дата:</span> {desiredDate}
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export function WaitlistSheet({
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-muted">
               Нет свободных слотов. Встаньте в очередь — мы уведомим, когда появится место.
             </p>
             <div className="grid grid-cols-2 gap-3">

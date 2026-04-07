@@ -21,7 +21,7 @@ export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto'
 
 // ─── Payments / Payouts ───────────────────────────────────────────────────────
 
-export type StuckPayment  = components['schemas']['StuckPaymentDto']
+export type StuckPayment  = Record<string, unknown>
 export type ProviderState = Record<string, unknown>
 export type PayoutDto     = components['schemas']['PayoutDto']
 export type PayoutStats   = components['schemas']['PayoutStatsDto']

@@ -1,14 +1,11 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { mastersApi } from '@/lib/api'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { SlugEditor } from '@/components/master/SlugEditor'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { FALLBACK_CITIES } from '@/stores/city'
@@ -17,30 +14,35 @@ import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { useAuthStore } from '@/stores/auth'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
+import { DeleteProfileDialog } from '@/components/shared/DeleteProfileDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { PendingProfileDeletionBanner } from '@/components/shared/PendingProfileDeletionBanner'
 import { DataExportButton } from '@/components/shared/DataExportButton'
 import { normalizeSocialHandle } from '@/lib/social'
-import { Download, Trash2, HelpCircle, ChevronRight } from 'lucide-react'
+import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
+import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
+import { AddressInput } from '@/components/master/AddressInput'
+import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft } from 'lucide-react'
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent,
+  AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from '@/components/ui/alert-dialog'
+import { AvatarUpload } from '@/components/ui/AvatarUpload'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
-
-// cityNames populated from useCities() in component body
 
 const schema = z.object({
   displayName: z.string().min(1, 'Введите имя'),
   bio: z.string().optional(),
   city: z.string().min(1, 'Выберите город'),
+  address: z.string().min(1, 'Укажите адрес').max(500),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
   cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
   socialInstagram: z.string().max(100).optional().or(z.literal('')),
   socialTiktok: z.string().max(100).optional().or(z.literal('')),
-  minAdvanceMinutes: z.union([
-    z.number().int().min(0, 'Минимум 0').max(10080, 'Максимум 10080'),
-    z.nan().transform(() => undefined),
-  ]).optional(),
-  maxAdvanceDays: z.union([
-    z.number().int().min(1, 'Минимум 1').max(365, 'Максимум 365'),
-    z.nan().transform(() => undefined),
-  ]).optional(),
+  minAdvanceMinutes: z.union([z.number().int().min(0).max(10080), z.nan().transform(() => undefined)]).optional(),
+  maxAdvanceDays: z.union([z.number().int().min(1).max(365), z.nan().transform(() => undefined)]).optional(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -50,6 +52,7 @@ export default function MasterProfilePage() {
   const { user } = useAuthStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
   const cityNames = cities.map((c) => c.name)
+  const [profileType, setProfileType] = useState<ProfileType | null>(null)
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -57,22 +60,17 @@ export default function MasterProfilePage() {
     retry: false,
   })
 
-  const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<FormData>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
 
   useEffect(() => {
     if (profile) {
       reset({
-        displayName: profile.displayName,
-        bio: profile.bio ?? '',
-        city: profile.city,
-        avatarUrl: profile.avatarUrl ?? '',
-        cancellationWindowHours: profile.cancellationWindowHours ?? 24,
-        socialInstagram: profile.socialInstagram ?? '',
-        socialTiktok: profile.socialTiktok ?? '',
-        minAdvanceMinutes: profile.minAdvanceMinutes ?? 120,
-        maxAdvanceDays: profile.maxAdvanceDays ?? 90,
+        displayName: profile.displayName, bio: profile.bio ?? '', city: profile.city,
+        address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
+        socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
+        minAdvanceMinutes: profile.minAdvanceMinutes ?? 120, maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
     }
   }, [profile, reset])
@@ -81,205 +79,408 @@ export default function MasterProfilePage() {
     mutationFn: (data: FormData) => {
       const matchedCity = cities.find((c) => c.name === data.city)
       const payload = {
-        displayName: data.displayName,
-        bio: data.bio || undefined,
-        city: data.city,
-        cityId: matchedCity?.id,
-        avatarUrl: data.avatarUrl || undefined,
-        cancellationWindowHours: data.cancellationWindowHours,
+        displayName: data.displayName, bio: data.bio || undefined, city: data.city, cityId: matchedCity?.id,
+        address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
-        minAdvanceMinutes: data.minAdvanceMinutes ?? undefined,
-        maxAdvanceDays: data.maxAdvanceDays ?? undefined,
+        minAdvanceMinutes: data.minAdvanceMinutes ?? undefined, maxAdvanceDays: data.maxAdvanceDays ?? undefined,
       }
       return profile
         ? mastersApi.updateProfile(payload)
-        : mastersApi.createProfile(payload)
+        : mastersApi.createProfile({ ...payload, profileType: profileType ?? undefined })
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль сохранён') },
+    onError: (err) => handleMutationError(err),
+  })
+
+  const switchType = useMutation({
+    mutationFn: (newType: 'INDIVIDUAL' | 'SALON_OWNER') => {
+      if (!profile) return Promise.reject()
+      return mastersApi.updateProfile({
+        displayName: profile.displayName,
+        city: profile.city,
+        profileType: newType,
+      })
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      toast.success('Профиль сохранён')
+      qc.invalidateQueries({ queryKey: ['salon', 'me'] })
+      qc.invalidateQueries({ queryKey: ['masters-list'] })
+      toast.success('Тип профиля изменён')
     },
     onError: (err) => handleMutationError(err),
   })
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-lg">
-        <Skeleton className="h-8 w-40" />
-        {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-11 w-full rounded-xl" />)}
+      <div className="space-y-4">
+        <div className="h-8 w-48 rounded-lg bg-muted animate-pulse" />
+        <div className="rounded-2xl border border-border-rest bg-white p-6 space-y-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-11 w-full rounded-xl bg-muted animate-pulse" />)}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="space-y-5">
       {user && <PendingDeletionBanner user={user} />}
 
       <div>
-        <h1 className="text-2xl font-bold">Мой профиль</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {profile ? 'Редактирование профиля мастера' : 'Создайте профиль мастера'}
+        <h1 className="font-display text-[24px] font-bold text-foreground">Мой профиль</h1>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          {profile ? 'Редактирование профиля мастера' : 'Создайте профиль, чтобы принимать записи'}
         </p>
       </div>
-
-      <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-4">
-        <Field label="Имя / название" error={errors.displayName?.message}>
-          <Input {...register('displayName')} placeholder="Анна Иванова" className="rounded-xl" />
-        </Field>
-
-        <Field label="Город" error={errors.city?.message}>
-          <select
-            {...register('city')}
-            className="w-full rounded-xl border border-input bg-background px-3 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="">Выберите город</option>
-            {cityNames.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <Field label="О себе" error={errors.bio?.message}>
-          <textarea
-            {...register('bio')}
-            placeholder="Расскажите о своём опыте и специализации..."
-            rows={4}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-          />
-        </Field>
-
-        <Field label="Ссылка на фото профиля" error={errors.avatarUrl?.message}>
-          <Input {...register('avatarUrl')} placeholder="https://..." className="rounded-xl" />
-        </Field>
-
-        <Field label="Окно бесплатной отмены (часы)" error={errors.cancellationWindowHours?.message}>
-          <Input
-            type="number" inputMode="numeric"
-            {...register('cancellationWindowHours', { valueAsNumber: true })}
-            min={0}
-            max={168}
-            placeholder="24"
-            className="rounded-xl"
-          />
-          <p className="text-xs text-muted-foreground">
-            0 — клиент может отменить в любое время без штрафа
-          </p>
-        </Field>
-
-        <div className="pt-4 border-t">
-          <h3 className="text-sm font-semibold mb-3">Социальные сети</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Instagram" error={errors.socialInstagram?.message}>
-              <Input {...register('socialInstagram')} placeholder="@username" className="rounded-xl" />
-            </Field>
-            <Field label="TikTok" error={errors.socialTiktok?.message}>
-              <Input {...register('socialTiktok')} placeholder="@username" className="rounded-xl" />
-            </Field>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t">
-          <h3 className="text-sm font-semibold mb-3">Параметры записи</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Мин. время до записи (мин)" error={errors.minAdvanceMinutes?.message}>
-              <Input {...register('minAdvanceMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} max={10080} placeholder="120" className="rounded-xl" />
-              <p className="text-xs text-muted-foreground mt-0.5">Клиенты не смогут записаться менее чем за это время</p>
-            </Field>
-            <Field label="Макс. горизонт (дней)" error={errors.maxAdvanceDays?.message}>
-              <Input {...register('maxAdvanceDays', { valueAsNumber: true })} type="number" inputMode="numeric" min={1} max={365} placeholder="90" className="rounded-xl" />
-              <p className="text-xs text-muted-foreground mt-0.5">Максимальный горизонт записи вперёд</p>
-            </Field>
-          </div>
-        </div>
-
-        {profile && (
-          <div className="pt-4 border-t">
-            <h3 className="text-sm font-semibold mb-1">QR-код</h3>
-            <p className="text-xs text-muted-foreground mb-3">Распечатайте для визитки или разместите в салоне</p>
-            <div className="flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
-                alt="QR-код профиля"
-                className="size-32 rounded-lg border bg-white"
-                loading="lazy"
-              />
-              <a
-                href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
-                download="qleex-qr.png"
-                className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors"
-              >
-                <Download size={16} /> Скачать
-              </a>
-            </div>
-          </div>
-        )}
-
-        <Button
-          type="submit"
-          className="w-full rounded-2xl h-11 font-semibold"
-          disabled={save.isPending || (!isDirty && !!profile)}
-        >
-          {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
-        </Button>
-      </form>
 
       {profile && profile.profileCompleteness != null && profile.profileCompleteness < 100 && (
         <ProfileCompleteness completeness={profile.profileCompleteness} profile={profile} />
       )}
 
-      {profile && (
-        <SlugEditor
-          slug={profile.slug ?? null}
-          onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })}
-        />
-      )}
+      <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-5">
 
-      {/* Help */}
-      <Link href="/master/tickets">
-        <div className="rounded-2xl border bg-card px-5 py-4 flex items-center justify-between hover:bg-muted/40 transition-colors cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <HelpCircle size={18} className="text-primary" />
+        {/* ═══ Тип профиля (только при создании) ═══ */}
+        {!profile && (
+          <Section title="Тип профиля" description="Выберите как вы хотите работать">
+            <ProfileTypeSelector value={profileType} onChange={setProfileType} />
+          </Section>
+        )}
+
+        {/* ═══ Основное ═══ */}
+        <Section title="Основное" description="Имя и описание, которые увидят клиенты">
+          <Field label="Имя / название" error={errors.displayName?.message} required>
+            <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
+          </Field>
+
+          <Field label="Город" error={errors.city?.message} required>
+            <div className="relative">
+              <select
+                {...register('city')}
+                className={cn(
+                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-[14px] text-foreground outline-none transition-colors',
+                  'focus:border-primary focus:ring-2 focus:ring-primary/10',
+                  errors.city ? 'border-state-error' : 'border-border-rest',
+                )}
+              >
+                <option value="">Выберите город</option>
+                {cityNames.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             </div>
-            <div>
-              <p className="font-medium">Помощь</p>
-              <p className="text-xs text-muted-foreground">Мои обращения в поддержку</p>
+          </Field>
+
+          <Field label="Адрес" error={errors.address?.message} required hint="Клиенты увидят адрес в вашем профиле">
+            <AddressInput
+              value={watch('address') ?? ''}
+              onChange={(val, lat, lng) => {
+                setValue('address', val, { shouldDirty: true, shouldValidate: true })
+              }}
+              error={!!errors.address}
+            />
+          </Field>
+
+          <Field label="О себе" error={errors.bio?.message}>
+            <FormTextarea {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
+          </Field>
+
+          <AvatarUpload
+            currentUrl={watch('avatarUrl')}
+            onUploaded={(url) => setValue('avatarUrl', url, { shouldDirty: true })}
+            label="Фото профиля"
+          />
+        </Section>
+
+        {/* ═══ Тип профиля (только при редактировании) ═══ */}
+        {profile && (
+          <Section title="Тип профиля" description="Определяет как вы работаете на платформе">
+            <div className="flex items-center justify-between rounded-xl border border-border-rest bg-surface-tinted/50 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  'flex h-9 w-9 items-center justify-center rounded-xl',
+                  profile.profileType === 'SALON_OWNER'
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-surface-tinted text-muted-foreground',
+                )}>
+                  {profile.profileType === 'SALON_OWNER' ? <Building2 size={18} /> : <UserIcon size={18} />}
+                </div>
+                <div>
+                  <p className="text-[14px] font-semibold text-foreground">
+                    {profile.profileType === 'SALON_OWNER' ? 'Владелец салона' : 'Индивидуальный мастер'}
+                  </p>
+                  <p className="text-[12px] text-muted-foreground">
+                    {profile.profileType === 'SALON_OWNER'
+                      ? 'Управляете салоном и командой мастеров'
+                      : 'Принимаете записи самостоятельно'}
+                  </p>
+                </div>
+              </div>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={switchType.isPending}
+                    className="flex items-center gap-1.5 rounded-xl border border-border-rest px-3 py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-white hover:text-foreground disabled:opacity-50"
+                  >
+                    <ArrowRightLeft size={13} />
+                    Сменить
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      {profile.profileType === 'SALON_OWNER'
+                        ? 'Переключиться на индивидуальный профиль?'
+                        : 'Стать владельцем салона?'}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {profile.profileType === 'SALON_OWNER'
+                        ? 'Салон будет деактивирован. Данные сохранятся и смогут быть восстановлены позже.'
+                        : 'Будет создан салон для вашего профиля. В салоне вы сможете управлять мастерами и расписанием.'}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Отмена</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => switchType.mutate(
+                        profile.profileType === 'SALON_OWNER' ? 'INDIVIDUAL' : 'SALON_OWNER'
+                      )}
+                    >
+                      {profile.profileType === 'SALON_OWNER' ? 'Переключить' : 'Создать салон'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </Section>
+        )}
+
+        {/* ═══ Социальные сети ═══ */}
+        <Section title="Социальные сети" description="Клиенты смогут перейти в ваши соцсети">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Instagram" error={errors.socialInstagram?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Instagram size={16} />
+                </div>
+                <FormInput {...register('socialInstagram')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="TikTok" error={errors.socialTiktok?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Music2 size={16} />
+                </div>
+                <FormInput {...register('socialTiktok')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+          </div>
+        </Section>
+
+        {/* ═══ Параметры записи ═══ */}
+        <Section title="Параметры записи" description="Настройки бронирования и отмены">
+          <Field label="Окно бесплатной отмены" error={errors.cancellationWindowHours?.message} hint="0 — клиент может отменить в любое время">
+            <div className="relative">
+              <FormInput
+                type="number"
+                inputMode="numeric"
+                {...register('cancellationWindowHours', { valueAsNumber: true })}
+                min={0} max={168}
+                placeholder="24"
+                error={!!errors.cancellationWindowHours}
+                className="pr-20"
+              />
+              <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">часов</span>
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Мин. время до записи" error={errors.minAdvanceMinutes?.message} hint="Клиенты не смогут записаться менее чем за это время">
+              <div className="relative">
+                <FormInput
+                  {...register('minAdvanceMinutes', { valueAsNumber: true })}
+                  type="number" inputMode="numeric"
+                  min={0} max={10080} placeholder="120"
+                  error={!!errors.minAdvanceMinutes}
+                  className="pr-16"
+                />
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
+              </div>
+            </Field>
+            <Field label="Макс. горизонт записи" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
+              <div className="relative">
+                <FormInput
+                  {...register('maxAdvanceDays', { valueAsNumber: true })}
+                  type="number" inputMode="numeric"
+                  min={1} max={365} placeholder="90"
+                  error={!!errors.maxAdvanceDays}
+                  className="pr-18"
+                />
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">дней</span>
+              </div>
+            </Field>
+          </div>
+        </Section>
+
+        {/* ═══ Save ═══ */}
+        <button
+          type="submit"
+          disabled={save.isPending || (!isDirty && !!profile) || (!profile && !profileType)}
+          className="w-full rounded-xl bg-primary py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
+        </button>
+      </form>
+
+      {/* ═══ QR-код ═══ */}
+      {profile && (
+        <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
+          <div className="flex items-center gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+              alt="QR-код профиля"
+              className="size-28 rounded-xl border border-border-rest bg-white"
+              loading="lazy"
+            />
+            <div className="space-y-2">
+              <a
+                href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+                download="qleex-qr.png"
+                className="inline-flex items-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+              >
+                <Download size={16} /> Скачать PNG
+              </a>
+              <p className="text-[12px] text-muted-foreground">Клиенты смогут отсканировать и перейти к записи</p>
             </div>
           </div>
-          <ChevronRight size={16} className="text-muted-foreground" />
-        </div>
-      </Link>
-
-      <DataExportButton />
-
-      {user?.status === 'ACTIVE' && (
-        <DeleteAccountDialog
-          trigger={
-            <Button
-              variant="outline"
-              className="w-full rounded-2xl h-12 text-destructive border-destructive/20 hover:bg-destructive/5"
-              data-testid="delete-account-trigger"
-            >
-              <Trash2 size={16} className="mr-2" />
-              Удалить аккаунт
-            </Button>
-          }
-        />
+        </Section>
       )}
+
+      {/* ═══ Vanity URL ═══ */}
+      {profile && (
+        <SlugEditor slug={profile.slug ?? null} onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })} />
+      )}
+
+      {/* ═══ Помощь + Data + Delete ═══ */}
+      <div className="space-y-3 pt-2">
+        <Link href="/master/tickets">
+          <div className="rounded-2xl border border-border-rest bg-white px-5 py-4 flex items-center justify-between transition-colors hover:bg-surface-tinted/50 cursor-pointer">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/8">
+                <HelpCircle size={18} className="text-primary" />
+              </div>
+              <div>
+                <p className="text-[14px] font-medium text-foreground">Помощь</p>
+                <p className="text-[12px] text-muted-foreground">Обращения в поддержку</p>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-muted-foreground" />
+          </div>
+        </Link>
+
+        <DataExportButton />
+
+        {/* ═══ MASTER PROFILE LIFECYCLE ═══ */}
+        <MasterProfileLifecycleSection />
+
+        {user?.status === 'ACTIVE' && (
+          <DeleteAccountDialog
+            trigger={
+              <button
+                data-testid="delete-account-trigger"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+              >
+                <Trash2 size={16} /> Удалить аккаунт
+              </button>
+            }
+          />
+        )}
+      </div>
     </div>
   )
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function MasterProfileLifecycleSection() {
+  const qc = useQueryClient()
+  const { data: profile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+  })
+
+  const deactivate = useMutation({
+    mutationFn: mastersApi.deactivateProfile,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль приостановлен') },
+    onError: (err: unknown) => { toast.error((err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Ошибка') },
+  })
+
+  const activate = useMutation({
+    mutationFn: mastersApi.activateProfile,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль возобновлён') },
+    onError: (err: unknown) => { toast.error((err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Ошибка') },
+  })
+
+  if (!profile) return null
+
+  const hasDeletionPending = profile.deletionRequestedAt != null && profile.deletionFinalizedAt == null
+  const deletionScheduledAt = hasDeletionPending && profile.deletionRequestedAt
+    ? new Date(new Date(profile.deletionRequestedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    : null
+
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium">{label}</label>
-      {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+    <div className="space-y-3">
+      {/* Pending deletion banner */}
+      {hasDeletionPending && deletionScheduledAt && (
+        <PendingProfileDeletionBanner
+          scheduledAt={deletionScheduledAt}
+          entityLabel="профиль мастера"
+          restoreFn={mastersApi.restoreProfile}
+          queryKeysToInvalidate={[['master', 'me']]}
+        />
+      )}
+
+      {/* Pause toggle */}
+      {!hasDeletionPending && (
+        <div className="rounded-2xl border border-border-rest bg-white p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[14px] font-medium text-foreground">
+              {profile.isActive ? 'Профиль активен' : 'Профиль приостановлен'}
+            </p>
+            <p className="text-[12px] text-foreground/50">
+              {profile.isActive
+                ? 'Профиль виден в каталоге, слоты доступны для записи'
+                : 'Профиль скрыт из каталога, новые записи недоступны'}
+            </p>
+          </div>
+          <button
+            onClick={() => profile.isActive ? deactivate.mutate() : activate.mutate()}
+            disabled={deactivate.isPending || activate.isPending}
+            className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-50 ${
+              profile.isActive
+                ? 'border border-border-rest text-foreground/60 hover:bg-surface-tinted'
+                : 'bg-primary text-white hover:bg-primary/90'
+            }`}
+          >
+            {profile.isActive ? 'Приостановить' : 'Возобновить'}
+          </button>
+        </div>
+      )}
+
+      {/* Delete profile */}
+      {!hasDeletionPending && (
+        <DeleteProfileDialog
+          trigger={
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[13px] font-medium text-state-error/60 transition-colors hover:bg-state-error/5">
+              Удалить профиль мастера
+            </button>
+          }
+          title="Удалить профиль мастера"
+          description="Профиль будет удалён через 30 дней. За это время можно отменить удаление. Все данные профиля, портфолио и расписание будут удалены безвозвратно."
+          mutationFn={mastersApi.requestProfileDeletion}
+          queryKeysToInvalidate={[['master', 'me']]}
+          successMessage="Удаление профиля запланировано. Можно отменить в течение 30 дней."
+        />
+      )}
     </div>
   )
 }

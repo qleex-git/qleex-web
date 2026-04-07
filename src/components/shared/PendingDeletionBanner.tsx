@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { TriangleAlert } from 'lucide-react'
 import type { User } from '@/types/api'
 
@@ -34,25 +33,23 @@ export function PendingDeletionBanner({ user }: Props) {
   return (
     <div
       data-testid="pending-deletion-banner"
-      className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 flex items-start gap-3"
+      className="mb-4 rounded-2xl border border-state-error/30 bg-state-error/5 p-4 flex items-start gap-3"
     >
-      <TriangleAlert size={18} className="text-destructive mt-0.5 shrink-0" />
+      <TriangleAlert size={18} className="text-state-error mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0 space-y-2">
-        <p className="text-sm font-medium text-destructive">
+        <p className="text-[14px] font-medium text-state-error">
           {scheduledDate
             ? `Аккаунт будет удалён ${scheduledDate}.`
             : 'Аккаунт запланирован к удалению.'}
         </p>
-        <Button
-          size="sm"
-          variant="outline"
-          className="rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 h-8"
+        <button
+          className="rounded-xl border border-state-error/30 px-3 py-1.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
           disabled={restore.isPending}
           onClick={() => restore.mutate()}
           data-testid="restore-account-button"
         >
           {restore.isPending ? 'Восстанавливаем...' : 'Восстановить'}
-        </Button>
+        </button>
       </div>
     </div>
   )

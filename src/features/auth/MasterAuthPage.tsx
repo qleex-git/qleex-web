@@ -1,0 +1,568 @@
+'use client'
+
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { toast } from 'sonner'
+import { ChevronLeft, LogOut, UserPlus, ShieldX, Loader2, Mail, Phone, AlertTriangle } from 'lucide-react'
+import { authApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
+import { cn } from '@/lib/utils'
+import { PhoneInput } from '@/components/auth/PhoneInput'
+
+/* ── Types ────────────────────────────────────────────────────────── */
+
+type Step = 'identifier' | 'otp' | 'name' | 'email-setup' | 'email-otp' | 'role-check'
+type Mode = 'phone' | 'email'
+type RoleResult = 'loading' | 'allowed' | 'needs-profile' | 'denied'
+
+interface MasterAuthPageProps {
+  registrationContext: 'MASTER'
+  returnTo: string
+}
+
+/* ── Helpers ──────────────────────────────────────────────────────── */
+
+function extractError(err: unknown, fallback: string): string {
+  const axErr = err as { response?: { data?: { message?: string; error?: string } } }
+  return axErr?.response?.data?.message ?? axErr?.response?.data?.error ?? fallback
+}
+
+function isValidEmail(e: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
+}
+
+/* ── Styles ──────────────────────────────────────────────────────── */
+
+const INPUT_STYLE = { background: '#0f0f14', border: '1px solid rgba(255,255,255,0.1)' }
+const BTN = 'w-full rounded-full py-3.5 text-[15px] font-bold text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed'
+const BTN_STYLE = { background: 'var(--raw-violet)', boxShadow: '0 4px 20px rgba(var(--raw-violet-rgb), 0.35)' }
+
+/* ── Component ────────────────────────────────────────────────────── */
+
+export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPageProps) {
+  const router = useRouter()
+  const { setTokens, setUser, logout } = useAuthStore()
+
+  const [step, setStep] = useState<Step>('identifier')
+  const [mode, setMode] = useState<Mode>('phone')
+  const [loading, setLoading] = useState(false)
+
+  // Phone state
+  const [fullPhone, setFullPhone] = useState<string | null>(null)
+  const [phoneReady, setPhoneReady] = useState(false)
+
+  // Email state
+  const [email, setEmail] = useState('')
+
+  // OTP state
+  const [otpValues, setOtpValues] = useState(['', '', '', '', '', ''])
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([])
+
+  // Name state
+  const [nameValue, setNameValue] = useState('')
+
+  // Email setup state (post-registration)
+  const [setupEmail, setSetupEmail] = useState('')
+  const [setupOtpValues, setSetupOtpValues] = useState(['', '', '', '', '', ''])
+  const setupOtpRefs = useRef<(HTMLInputElement | null)[]>([])
+
+  // Role + timer
+  const [roleResult, setRoleResult] = useState<RoleResult>('loading')
+  const [resendTimer, setResendTimer] = useState(0)
+  const [isNewUser, setIsNewUser] = useState(false)
+
+  useEffect(() => {
+    if (resendTimer <= 0) return
+    const t = setTimeout(() => setResendTimer(resendTimer - 1), 1000)
+    return () => clearTimeout(t)
+  }, [resendTimer])
+
+  /* ── Request OTP ───────────────────────────────────────────────── */
+
+  async function handleRequestOtp() {
+    if (mode === 'phone' && !phoneReady) return
+    if (mode === 'email' && !isValidEmail(email)) return
+    setLoading(true)
+    try {
+      if (mode === 'phone') {
+        await authApi.requestPhoneOtp(fullPhone!)
+      } else {
+        await authApi.requestEmailOtp(email)
+      }
+      setStep('otp')
+      setResendTimer(60)
+      toast.success('Код отправлен')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось отправить код'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  /* ── OTP input handlers ────────────────────────────────────────── */
+
+  function makeOtpHandlers(values: string[], setValues: (v: string[]) => void, refs: React.MutableRefObject<(HTMLInputElement | null)[]>, onComplete: (code: string) => void) {
+    return {
+      onChange(index: number, value: string) {
+        if (!/^\d?$/.test(value)) return
+        const next = [...values]
+        next[index] = value
+        setValues(next)
+        if (value && index < 5) refs.current[index + 1]?.focus()
+        if (value && index === 5) {
+          const code = next.join('')
+          if (code.length === 6) onComplete(code)
+        }
+      },
+      onKeyDown(index: number, e: React.KeyboardEvent) {
+        if (e.key === 'Backspace' && !values[index] && index > 0) refs.current[index - 1]?.focus()
+      },
+      onPaste(e: React.ClipboardEvent) {
+        e.preventDefault()
+        const paste = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+        if (paste.length === 6) {
+          setValues(paste.split(''))
+          refs.current[5]?.focus()
+          onComplete(paste)
+        }
+      },
+    }
+  }
+
+  const submitOtpRef = useRef<(code: string) => void>(() => {})
+  const submitSetupOtpRef = useRef<(code: string) => void>(() => {})
+  const mainOtp = makeOtpHandlers(otpValues, setOtpValues, otpRefs, (code) => submitOtpRef.current(code))
+  const setupOtp = makeOtpHandlers(setupOtpValues, setSetupOtpValues, setupOtpRefs, (code) => submitSetupOtpRef.current(code))
+
+  /* ── Verify OTP ────────────────────────────────────────────────── */
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const submitOtp = useCallback(async (code: string) => {
+    setLoading(true)
+    try {
+      const res = mode === 'phone'
+        ? await authApi.verifyPhoneOtp(fullPhone!, code, registrationContext)
+        : await authApi.verifyEmailOtp(email, code, registrationContext)
+      const tokens = res.data.data!
+      setTokens(tokens.accessToken, tokens.refreshToken)
+      if (tokens.newUser) {
+        setIsNewUser(true)
+        setStep('name')
+      } else {
+        const meRes = await authApi.whoami()
+        const user = meRes.data.data!
+        setUser(user)
+        checkRole(user.role, !!user.email)
+      }
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код'))
+      setOtpValues(['', '', '', '', '', ''])
+      otpRefs.current[0]?.focus()
+    } finally {
+      setLoading(false)
+    }
+  }, [mode, fullPhone, email, registrationContext]) // eslint-disable-line react-hooks/exhaustive-deps
+  submitOtpRef.current = submitOtp
+
+  /* ── Name submit ───────────────────────────────────────────────── */
+
+  async function handleSubmitName() {
+    if (!nameValue.trim() || nameValue.trim().length > 100) return
+    setLoading(true)
+    try {
+      const res = await authApi.updateMe({ name: nameValue.trim() })
+      const user = res.data.data!
+      setUser(user)
+      // New user — suggest email setup if they signed up with phone
+      if (isNewUser && mode === 'phone') {
+        setStep('email-setup')
+      } else {
+        checkRole(user.role, !!user.email)
+      }
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось сохранить'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  /* ── Email setup (post-registration) ───────────────────────────── */
+
+  async function handleRequestSetupEmailOtp() {
+    if (!isValidEmail(setupEmail)) return
+    setLoading(true)
+    try {
+      await authApi.requestEmailOtp(setupEmail)
+      setStep('email-otp')
+      setResendTimer(60)
+      toast.success('Код отправлен на ' + setupEmail)
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось отправить'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function submitEmailSetupOtp(code: string) {
+    setLoading(true)
+    try {
+      await authApi.verifyEmailOtp(setupEmail, code, registrationContext)
+      toast.success('Email подтверждён!')
+      const meRes = await authApi.whoami()
+      const user = meRes.data.data!
+      setUser(user)
+      checkRole(user.role, true)
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код'))
+      setSetupOtpValues(['', '', '', '', '', ''])
+      setupOtpRefs.current[0]?.focus()
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  submitSetupOtpRef.current = submitEmailSetupOtp
+
+  function skipEmailSetup() {
+    const { user } = useAuthStore.getState()
+    if (user) checkRole(user.role, !!user.email)
+  }
+
+  /* ── Role check ────────────────────────────────────────────────── */
+
+  function checkRole(role: string, hasEmail: boolean) {
+    setStep('role-check')
+    if (['MASTER', 'ADMIN', 'SUPER_ADMIN'].includes(role)) {
+      setRoleResult('allowed')
+      router.replace(returnTo)
+      toast.success('Добро пожаловать!')
+    } else {
+      setRoleResult('needs-profile')
+    }
+  }
+
+  /* ── Resend + Logout ───────────────────────────────────────────── */
+
+  async function handleResend() {
+    if (resendTimer > 0) return
+    try {
+      if (mode === 'phone') await authApi.requestPhoneOtp(fullPhone!)
+      else await authApi.requestEmailOtp(email)
+      setResendTimer(60)
+      toast.success('Код отправлен повторно')
+    } catch (err) {
+      toast.error(extractError(err, 'Ошибка'))
+    }
+  }
+
+  function handleLogout() {
+    logout()
+    setStep('identifier')
+    setFullPhone(null)
+    setPhoneReady(false)
+    setEmail('')
+    setOtpValues(['', '', '', '', '', ''])
+    setNameValue('')
+    setRoleResult('loading')
+    setIsNewUser(false)
+  }
+
+  function handleBack() {
+    setStep('identifier')
+    setOtpValues(['', '', '', '', '', ''])
+  }
+
+  /* ── OTP field renderer ────────────────────────────────────────── */
+
+  function renderOtpFields(values: string[], refs: React.MutableRefObject<(HTMLInputElement | null)[]>, handlers: ReturnType<typeof makeOtpHandlers>) {
+    return (
+      <div className="flex justify-center gap-2.5" onPaste={handlers.onPaste}>
+        {values.map((val, i) => (
+          <input
+            key={i}
+            ref={el => { refs.current[i] = el }}
+            type="text"
+            inputMode="numeric"
+            maxLength={1}
+            value={val}
+            onChange={e => handlers.onChange(i, e.target.value)}
+            onKeyDown={e => handlers.onKeyDown(i, e)}
+            autoFocus={i === 0}
+            className="h-14 w-11 rounded-xl text-center text-[20px] font-bold text-white outline-none transition-all focus:ring-2 focus:ring-[var(--raw-violet)]/50"
+            style={INPUT_STYLE}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  /* ── Render ─────────────────────────────────────────────────────── */
+
+  return (
+    <div className="fixed inset-0 overflow-y-auto" style={{ background: 'linear-gradient(180deg, #0a0a0f 0%, #020203 100%)' }}>
+      {/* Ambient glow */}
+      <div className="pointer-events-none fixed left-1/2 top-0 -translate-x-1/2 h-[600px] w-[800px] opacity-[0.07]"
+        style={{ background: 'radial-gradient(ellipse at center, var(--raw-violet) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+      <div className="pointer-events-none fixed right-0 top-0 h-[300px] w-[400px] opacity-[0.04]"
+        style={{ background: 'radial-gradient(ellipse at top right, var(--raw-gold) 0%, transparent 70%)', filter: 'blur(60px)' }} />
+
+      <div className="relative flex min-h-full items-center justify-center px-5 py-12">
+        <div className="w-full max-w-[420px]">
+          <div className="rounded-2xl p-8" style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            boxShadow: '0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04)',
+          }}>
+
+            {/* ═══ IDENTIFIER — phone/email ═══ */}
+            {step === 'identifier' && (
+              <div className="space-y-6">
+                {/* Logo */}
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2.5">
+                    <span className="font-display text-[30px] font-bold text-white">Qleex</span>
+                    <span className="rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                      style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: '#1A1625' }}>Master</span>
+                  </div>
+                  <p className="mt-2 text-[14px] text-white/40">Портал для мастеров красоты</p>
+                </div>
+
+                {/* Mode tabs */}
+                <div className="flex rounded-xl p-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                  {([
+                    { key: 'phone' as Mode, icon: Phone, label: 'Телефон' },
+                    { key: 'email' as Mode, icon: Mail, label: 'Email' },
+                  ]).map(tab => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setMode(tab.key)}
+                      className={cn(
+                        'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold transition-all',
+                        mode === tab.key
+                          ? 'bg-white/10 text-white shadow-sm'
+                          : 'text-white/35 hover:text-white/50',
+                      )}
+                    >
+                      <tab.icon size={15} />
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Phone input */}
+                {mode === 'phone' && (
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-white/50">Номер телефона</label>
+                    <PhoneInput
+                      onChange={setFullPhone}
+                      onReady={setPhoneReady}
+                      onSubmit={handleRequestOtp}
+                      autoFocus
+                      variant="dark"
+                    />
+                  </div>
+                )}
+
+                {/* Email input */}
+                {mode === 'email' && (
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-white/50">Email</label>
+                    <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
+                      <Mail size={16} className="shrink-0 text-white/30" />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        placeholder="your@email.com"
+                        className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                        autoFocus
+                        onKeyDown={e => { if (e.key === 'Enter') handleRequestOtp() }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={handleRequestOtp}
+                  disabled={(mode === 'phone' ? !phoneReady : !isValidEmail(email)) || loading}
+                  className={BTN}
+                  style={BTN_STYLE}
+                >
+                  {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Получить код'}
+                </button>
+
+                <p className="text-center text-[13px] text-white/25">
+                  Вы клиент?{' '}
+                  <Link href="/" className="text-white/40 underline underline-offset-2 hover:text-white/60">Перейти на qleex.com</Link>
+                </p>
+              </div>
+            )}
+
+            {/* ═══ OTP ═══ */}
+            {step === 'otp' && (
+              <div className="space-y-6">
+                <button onClick={handleBack} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                  <ChevronLeft size={16} /> Назад
+                </button>
+                <div className="text-center">
+                  <h2 className="font-display text-[20px] font-semibold text-white">Введите код</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40">
+                    Отправлен на {mode === 'phone' ? fullPhone : email}
+                  </p>
+                </div>
+
+                {renderOtpFields(otpValues, otpRefs, mainOtp)}
+
+                {loading && <div className="flex justify-center"><Loader2 size={20} className="animate-spin text-white/40" /></div>}
+
+                <div className="text-center">
+                  {resendTimer > 0
+                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer} сек</p>
+                    : <button onClick={handleResend} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">Отправить заново</button>}
+                </div>
+              </div>
+            )}
+
+            {/* ═══ NAME ═══ */}
+            {step === 'name' && (
+              <div className="space-y-6">
+                <div className="text-center">
+                  <h2 className="font-display text-[22px] font-semibold text-white">Как вас зовут?</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40">Это имя увидят ваши клиенты</p>
+                </div>
+                <input
+                  type="text"
+                  value={nameValue}
+                  onChange={e => setNameValue(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') handleSubmitName() }}
+                  placeholder="Имя и фамилия"
+                  className="w-full rounded-xl px-4 py-3 text-[15px] text-white placeholder:text-white/25 outline-none focus:ring-2 focus:ring-[var(--raw-violet)]/50"
+                  style={INPUT_STYLE}
+                  autoFocus
+                />
+                <button onClick={handleSubmitName} disabled={!nameValue.trim() || loading} className={BTN} style={BTN_STYLE}>
+                  {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Продолжить'}
+                </button>
+              </div>
+            )}
+
+            {/* ═══ EMAIL SETUP (post-registration) ═══ */}
+            {step === 'email-setup' && (
+              <div className="space-y-6">
+                <div className="text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }}>
+                    <Mail size={24} className="text-white/70" />
+                  </div>
+                  <h2 className="font-display text-[20px] font-semibold text-white">Укажите email</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40 leading-relaxed">
+                    Для восстановления доступа, уведомлений<br />и подтверждения записей
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
+                  <Mail size={16} className="shrink-0 text-white/30" />
+                  <input
+                    type="email"
+                    value={setupEmail}
+                    onChange={e => setSetupEmail(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') handleRequestSetupEmailOtp() }}
+                    placeholder="your@email.com"
+                    className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                    autoFocus
+                  />
+                </div>
+
+                <button onClick={handleRequestSetupEmailOtp} disabled={!isValidEmail(setupEmail) || loading} className={BTN} style={BTN_STYLE}>
+                  {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Подтвердить email'}
+                </button>
+
+                <button onClick={skipEmailSetup} className="w-full text-center text-[13px] text-white/30 hover:text-white/50">
+                  Пропустить
+                </button>
+
+                <div className="flex items-start gap-2 rounded-xl px-3 py-2.5" style={{ background: 'rgba(251, 191, 36, 0.08)', border: '1px solid rgba(251, 191, 36, 0.15)' }}>
+                  <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400/70" />
+                  <p className="text-[12px] leading-relaxed text-amber-200/50">
+                    Без email вы не сможете восстановить доступ при потере телефона
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* ═══ EMAIL OTP (setup confirmation) ═══ */}
+            {step === 'email-otp' && (
+              <div className="space-y-6">
+                <button onClick={() => { setStep('email-setup'); setSetupOtpValues(['','','','','','']) }}
+                  className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                  <ChevronLeft size={16} /> Назад
+                </button>
+                <div className="text-center">
+                  <h2 className="font-display text-[20px] font-semibold text-white">Подтвердите email</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40">Код отправлен на {setupEmail}</p>
+                </div>
+
+                {renderOtpFields(setupOtpValues, setupOtpRefs, setupOtp)}
+
+                {loading && <div className="flex justify-center"><Loader2 size={20} className="animate-spin text-white/40" /></div>}
+
+                <div className="text-center">
+                  {resendTimer > 0
+                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer} сек</p>
+                    : <button onClick={async () => {
+                        await authApi.requestEmailOtp(setupEmail)
+                        setResendTimer(60)
+                        toast.success('Код отправлен повторно')
+                      }} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">
+                        Отправить заново
+                      </button>}
+                </div>
+              </div>
+            )}
+
+            {/* ═══ ROLE CHECK ═══ */}
+            {step === 'role-check' && (
+              <>
+                {roleResult === 'loading' && (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white/60" />
+                  </div>
+                )}
+                {roleResult === 'needs-profile' && (
+                  <div className="flex flex-col items-center text-center py-2 space-y-5">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }}>
+                      <UserPlus size={28} className="text-white/70" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-[18px] font-semibold text-white">Создайте профиль мастера</h2>
+                      <p className="mt-2 text-[14px] text-white/40">Чтобы принимать записи, заполните профиль.</p>
+                    </div>
+                    <button onClick={() => router.replace(returnTo)} className={BTN} style={BTN_STYLE}>Создать профиль</button>
+                    <button onClick={handleLogout} className="flex items-center gap-1.5 text-[13px] text-white/30 hover:text-white/50">
+                      <LogOut size={14} /> Выйти
+                    </button>
+                  </div>
+                )}
+                {roleResult === 'denied' && (
+                  <div className="flex flex-col items-center text-center py-2 space-y-5">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10">
+                      <ShieldX size={28} className="text-red-400" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-[18px] font-semibold text-white">Доступ запрещён</h2>
+                      <p className="mt-2 text-[14px] text-white/40">Ваш аккаунт не имеет прав мастера.</p>
+                    </div>
+                    <button onClick={handleLogout}
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 py-3 text-[14px] font-medium text-white/60 hover:bg-white/5">
+                      <LogOut size={16} /> Выйти
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -17,10 +17,10 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
   if (!review) return null
 
   return (
-    <div data-testid="booking-review-section" className="rounded-xl bg-muted/50 px-3 py-3 space-y-2">
+    <div data-testid="booking-review-section" className="rounded-xl bg-surface-tinted px-3 py-3 space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-muted-foreground">Ваш отзыв</p>
-        <p className="text-[10px] text-muted-foreground">{formatDate(review.createdAt)}</p>
+        <p className="text-xs font-medium text-text-muted">Ваш отзыв</p>
+        <p className="text-[10px] text-text-muted">{formatDate(review.createdAt)}</p>
       </div>
 
       <div className="flex items-center gap-0.5">
@@ -29,7 +29,7 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
             key={s}
             size={14}
             className={cn(
-              s <= review.rating ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground/30',
+              s <= review.rating ? 'text-amber-400 fill-amber-400' : 'text-text-muted/30',
             )}
           />
         ))}
@@ -40,8 +40,8 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
       )}
 
       {review.masterReply && (
-        <div data-testid="review-master-reply" className="rounded-lg bg-background px-3 py-2 border">
-          <p className="text-[10px] font-medium text-muted-foreground mb-1">Ответ мастера</p>
+        <div data-testid="review-master-reply" className="rounded-lg bg-surface-base px-3 py-2 border">
+          <p className="text-[10px] font-medium text-text-muted mb-1">Ответ мастера</p>
           <p className="text-sm">{review.masterReply}</p>
         </div>
       )}

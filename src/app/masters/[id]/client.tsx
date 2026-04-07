@@ -1,9 +1,12 @@
 'use client'
 
-import { useMaster } from '@/hooks/useMasters'
+import { useMaster, useMasterBySlug } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
-import { MasterProfileView, MasterProfileSkeleton } from '@/components/shared/MasterProfileView'
+import { MasterProfilePage } from '@/features/master-profile/MasterProfilePage'
+import { MasterProfileSkeleton } from '@/features/master-profile/MasterProfilePage.skeleton'
 import type { MasterProfile } from '@/types/api'
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface Props {
   id: string
@@ -12,17 +15,21 @@ interface Props {
 }
 
 export function MasterDetailClient({ id, initialData, initialServiceId }: Props) {
-  const { data: master, isLoading } = useMaster(id, initialData)
-  const { data: reviews } = useMasterReviews(id)
+  const isUuid = UUID_RE.test(id)
+  const byId = useMaster(isUuid ? id : '', isUuid ? initialData : undefined)
+  const bySlug = useMasterBySlug(!isUuid ? id : '', !isUuid ? initialData : undefined)
+  const { data: master, isLoading } = isUuid ? byId : bySlug
+  const masterId = master?.id ?? initialData.id
+  const { data: reviews } = useMasterReviews(masterId)
 
   if (isLoading && !master) return <MasterProfileSkeleton />
 
   return (
-    <MasterProfileView
+    <MasterProfilePage
       master={master ?? initialData}
       reviews={reviews}
-      masterId={id}
-      source="id"
+      masterId={masterId}
+      source={isUuid ? 'id' : 'vanity'}
       initialServiceId={initialServiceId}
     />
   )

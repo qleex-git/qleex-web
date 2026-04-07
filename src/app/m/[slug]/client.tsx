@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMasterBySlug } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
-import { MasterProfileView } from '@/components/shared/MasterProfileView'
+import { MasterProfilePage } from '@/features/master-profile/MasterProfilePage'
 import { track } from '@/lib/analytics'
 import type { MasterProfile } from '@/types/api'
 
@@ -29,5 +29,5 @@ export function MasterProfileClient({ initialMaster, slug }: Props) {
     router.replace(`/m/${masterSlug}`)
   }, [currentMaster.slug, slug, router, currentMaster.id])
 
-  return <MasterProfileView master={currentMaster} reviews={reviews} masterId={currentMaster.id} source="vanity" />
+  return <MasterProfilePage master={currentMaster} reviews={reviews} masterId={currentMaster.id} source="vanity" />
 }

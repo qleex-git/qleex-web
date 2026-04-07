@@ -1,0 +1,165 @@
+'use client'
+
+import { useState, useEffect, useRef } from 'react'
+import { cn } from '@/lib/utils'
+import { Search, LayoutGrid, Map } from 'lucide-react'
+import { GradientText } from '@/components/shared/GradientText'
+import { CATEGORY_OPTIONS, pluralMasters } from '@/features/masters/constants'
+import type { ServiceCategory } from '@/types/api'
+
+/* ── Animated counter ─────────────────────────────────────────────── */
+
+function useCountUp(target: number, duration = 1400): number {
+  const [count, setCount] = useState(0)
+  const prevTarget = useRef(0)
+
+  useEffect(() => {
+    if (target <= 0 || target === prevTarget.current) return
+    prevTarget.current = target
+    const start = performance.now()
+    let frame: number
+
+    function tick(now: number) {
+      const elapsed = now - start
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setCount(Math.round(eased * target))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target, duration])
+
+  return count
+}
+
+/* ── Types ────────────────────────────────────────────────────────── */
+
+interface CatalogHeroProps {
+  readonly cityName: string
+  readonly masterCount?: number
+  readonly searchQuery: string
+  readonly onSearchChange: (q: string) => void
+  readonly onSearch: () => void
+  readonly viewMode: 'grid' | 'map'
+  readonly onViewModeToggle: () => void
+  readonly activeCategory?: ServiceCategory
+  readonly onCategoryChange: (cat: ServiceCategory | undefined) => void
+}
+
+/* ── Component ────────────────────────────────────────────────────── */
+
+export function CatalogHero({
+  cityName,
+  masterCount,
+  searchQuery,
+  onSearchChange,
+  onSearch,
+  viewMode,
+  onViewModeToggle,
+  activeCategory,
+  onCategoryChange,
+}: CatalogHeroProps) {
+  const [searchFocused, setSearchFocused] = useState(false)
+  const animatedCount = useCountUp(masterCount ?? 0)
+
+  return (
+    <section className="relative pb-9 pt-11 sm:pb-10 sm:pt-14">
+      <div className="relative z-10">
+        {/* ── Title row + view toggle ── */}
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+          <div className="max-w-[800px]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-text-muted">
+              Каталог мастеров
+            </p>
+            <h1 className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
+              Найдите своего{' '}<GradientText>мастера</GradientText>
+            </h1>
+
+            {masterCount != null && masterCount > 0 && (
+              <p className="mt-3.5 text-[15px] leading-relaxed text-text-secondary">
+                <span className="font-display text-[22px] font-bold tabular-nums text-primary">
+                  {animatedCount.toLocaleString('ru-RU')}
+                </span>
+                {' '}{pluralMasters(masterCount)} красоты в {cityName} ждут вас
+              </p>
+            )}
+          </div>
+
+          <button
+            onClick={onViewModeToggle}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-interactive text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.95]"
+            aria-label={viewMode === 'grid' ? 'Показать карту' : 'Показать список'}
+          >
+            {viewMode === 'grid' ? <Map size={18} /> : <LayoutGrid size={18} />}
+          </button>
+        </div>
+
+        {/* ── Glass search bar ── */}
+        <div
+          className={cn(
+            'flex items-center gap-3 rounded-[22px] border p-1.5 pl-5 backdrop-blur-2xl transition-all duration-[400ms]',
+            searchFocused
+              ? 'border-primary/25 shadow-[0_0_0_4px_rgba(var(--raw-violet-rgb),0.06),0_12px_40px_rgba(0,0,0,0.08)]'
+              : 'border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.05)]',
+          )}
+          style={{ background: 'rgba(255, 255, 255, 0.8)', maxWidth: 860 }}
+        >
+          <Search
+            size={20}
+            className={cn(
+              'shrink-0 transition-colors duration-300',
+              searchFocused ? 'text-primary' : 'text-text-muted',
+            )}
+          />
+          <input
+            type="text"
+            placeholder="Стрижка, маникюр, массаж..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            className="min-h-[44px] w-full bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-placeholder"
+          />
+          <button
+            onClick={onSearch}
+            className="shrink-0 rounded-2xl bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)] transition-all duration-200 hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98]"
+          >
+            Найти
+          </button>
+        </div>
+
+        {/* ── Category chips — static wrap ── */}
+        <div className="mt-5 flex flex-wrap gap-2" style={{ maxWidth: 860 }}>
+          <button
+            onClick={() => onCategoryChange(undefined)}
+            className={cn(
+              'whitespace-nowrap rounded-full border px-[18px] py-2.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-200',
+              !activeCategory
+                ? 'border-border-focus/60 bg-surface-tinted/90 text-primary'
+                : 'border-white/60 bg-white/60 text-text-deep hover:border-border-focus hover:bg-surface-tinted',
+            )}
+          >
+            Все
+          </button>
+          {CATEGORY_OPTIONS.filter(cat => cat.value !== 'OTHER').map(cat => (
+            <button
+              key={cat.value}
+              onClick={() => onCategoryChange(activeCategory === cat.value ? undefined : cat.value)}
+              className={cn(
+                'whitespace-nowrap rounded-full border px-[18px] py-2.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-200',
+                activeCategory === cat.value
+                  ? 'border-border-focus/60 bg-surface-tinted/90 text-primary'
+                  : 'border-white/60 bg-white/60 text-text-deep hover:border-border-focus hover:bg-surface-tinted',
+              )}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

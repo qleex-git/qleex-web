@@ -52,7 +52,7 @@ export function ScrollToTopButton({ page }: ScrollToTopButtonProps) {
       onClick={scrollToTop}
       aria-label="Наверх"
       data-testid="scroll-to-top"
-      className="fixed right-4 z-40 h-11 w-11 rounded-full bg-background/80 shadow-md backdrop-blur transition-opacity"
+      className="fixed right-4 z-40 h-11 w-11 rounded-full bg-surface-base/80 shadow-md backdrop-blur transition-opacity"
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 5rem)',
       }}

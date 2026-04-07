@@ -54,7 +54,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <div className="rounded-2xl border bg-white p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
         {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
       </div>
@@ -63,9 +63,9 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   if (isError) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <div className="rounded-2xl border bg-white p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
-        <p className="text-sm text-destructive">Не удалось загрузить настройки выплат</p>
+        <p className="text-sm text-state-error">Не удалось загрузить настройки выплат</p>
         <Button variant="outline" size="sm" className="rounded-xl" onClick={() => void refetch()}>
           Повторить
         </Button>
@@ -75,9 +75,9 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   if (!settings) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <div className="rounded-2xl border bg-white p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
-        <p className="text-sm text-muted-foreground">Настройки выплат не заданы</p>
+        <p className="text-sm text-text-muted">Настройки выплат не заданы</p>
       </div>
     )
   }
@@ -89,7 +89,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   return (
     <>
-      <div className="rounded-2xl border bg-card divide-y" data-testid="payout-settings-section">
+      <div className="rounded-2xl border bg-white divide-y" data-testid="payout-settings-section">
         <div className="px-5 py-4">
           <p className="font-semibold">Настройки выплат</p>
         </div>
@@ -110,7 +110,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
         />
         {settings.verifiedAt && <Row label="Верифицирован" value={formatDateTime(settings.verifiedAt, true)} />}
         {settings.verificationError && (
-          <Row label="Причина отклонения" value={<span className="text-destructive">{settings.verificationError}</span>} />
+          <Row label="Причина отклонения" value={<span className="text-state-error">{settings.verificationError}</span>} />
         )}
         {(showVerify || showReject) && (
           <div className="px-5 py-4 flex gap-2">
@@ -155,7 +155,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-4">
-      <span className="text-sm text-muted-foreground shrink-0 w-40">{label}</span>
+      <span className="text-sm text-text-muted shrink-0 w-40">{label}</span>
       <div className="text-sm text-right flex-1">{value}</div>
     </div>
   )

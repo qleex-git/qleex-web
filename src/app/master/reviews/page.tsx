@@ -1,6 +1,5 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
 import { Star } from 'lucide-react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useMyReviews } from '@/hooks/useReviews'
@@ -16,31 +15,32 @@ export default function MasterReviewsPage() {
 
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="master_reviews">
+      {/* Loading */}
       {isLoading && (
-        <div className="mx-auto max-w-lg space-y-3 px-4 pt-6">
-          <Skeleton className="h-6 w-32" />
+        <div className="space-y-3">
+          <div className="h-7 w-32 rounded-lg motion-shimmer" />
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 w-full rounded-2xl" />
+            <div key={i} className="h-32 w-full rounded-2xl motion-shimmer" />
           ))}
         </div>
       )}
 
+      {/* Empty */}
       {!isLoading && (!reviews || reviews.length === 0) && (
-        <div className="flex flex-col items-center justify-center gap-4 px-4 pt-24 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
-            <Star size={28} className="text-muted-foreground" />
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+            <Star size={28} className="text-primary" />
           </div>
-          <div>
-            <p className="text-sm font-medium">Пока нет отзывов</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Отзывы появятся после завершённых записей
-            </p>
-          </div>
+          <p className="font-display text-lg font-semibold text-foreground">Пока нет отзывов</p>
+          <p className="mt-2 text-[14px] text-muted-foreground">
+            Отзывы появятся после завершённых записей
+          </p>
         </div>
       )}
 
+      {/* Content */}
       {!isLoading && reviews && reviews.length > 0 && (
-        <div className="mx-auto max-w-lg px-4 pt-4 pb-6">
+        <div className="space-y-5">
           <PageHeader title="Отзывы" description="Ответы публикуются под отзывами и видны клиентам" />
           <div className="space-y-3">
             {reviews.map((review) => (

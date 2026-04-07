@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HostContextProvider } from '@/hooks/useHostContext'
 
 let mockPathname = '/master/bookings'
@@ -20,9 +21,12 @@ vi.mock('@/hooks/useNotifications', () => ({
 import { MasterBottomNav } from '../MasterBottomNav'
 
 function renderWithCtx(ctx = 'dev') {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    React.createElement(HostContextProvider, { value: ctx as never },
-      React.createElement(MasterBottomNav)
+    React.createElement(QueryClientProvider, { client: qc },
+      React.createElement(HostContextProvider, { value: ctx as never },
+        React.createElement(MasterBottomNav)
+      )
     )
   )
 }
@@ -34,14 +38,14 @@ beforeEach(() => {
 describe('MasterBottomNav', () => {
   it('renders 4 primary tabs and "Ещё" button', () => {
     renderWithCtx()
+    expect(screen.getByText('Календарь')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
-    expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Клиенты')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
-  it('"Ещё" opens Sheet with 7 secondary items', async () => {
+  it('"Ещё" opens Sheet with secondary items', async () => {
     const user = userEvent.setup()
     renderWithCtx()
 
@@ -52,8 +56,7 @@ describe('MasterBottomNav', () => {
     expect(screen.getByText('Услуги')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
     expect(screen.getByText('Отзывы')).toBeInTheDocument()
-    expect(screen.getByText('Подписка')).toBeInTheDocument()
-    expect(screen.getByText('Салон')).toBeInTheDocument()
+    expect(screen.getByText('Аналитика')).toBeInTheDocument()
   })
 
   it('active tab has aria-current="page"', () => {
@@ -63,8 +66,8 @@ describe('MasterBottomNav', () => {
     const bookingsLink = screen.getByText('Записи').closest('a')
     expect(bookingsLink).toHaveAttribute('aria-current', 'page')
 
-    const scheduleLink = screen.getByText('Расписание').closest('a')
-    expect(scheduleLink).not.toHaveAttribute('aria-current')
+    const calendarLink = screen.getByText('Календарь').closest('a')
+    expect(calendarLink).not.toHaveAttribute('aria-current')
   })
 
   it('clicking a Sheet item closes the Sheet', async () => {

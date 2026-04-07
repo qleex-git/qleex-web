@@ -3,6 +3,7 @@ import axios from 'axios'
 import { bookingsApi } from '@/lib/api'
 import { useBookingLock, applyPendingPatches } from '@/hooks/useBookingLock'
 import { hapticSuccess } from '@/lib/haptics'
+import { CALENDAR_KEY } from '@/hooks/useCalendarBookings'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { UNREAD_KEY } from '@/hooks/useNotifications'
@@ -31,6 +32,8 @@ export function useCreateBooking() {
     mutationFn: bookingsApi.create,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
+      qc.invalidateQueries({ queryKey: ['salonCalendar'] })
       toast.success('Запись создана!')
     },
     onError: () => toast.error('Не удалось создать запись'),
@@ -77,6 +80,7 @@ export function useCancelBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
@@ -122,6 +126,7 @@ export function useConfirmBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
@@ -170,6 +175,7 @@ export function useArriveBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
@@ -215,6 +221,7 @@ export function useCompleteBooking() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
@@ -259,6 +266,7 @@ export function useNoShow() {
         })
       }
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
     },
   })
@@ -271,6 +279,8 @@ export function useRescheduleBooking() {
       bookingsApi.reschedule(bookingId, { startsAt }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
+      qc.invalidateQueries({ queryKey: ['salonCalendar'] })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
       hapticSuccess()
     },

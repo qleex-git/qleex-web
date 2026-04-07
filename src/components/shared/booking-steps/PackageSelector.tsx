@@ -52,12 +52,12 @@ export function PackageSelector({
           </span>
           <button
             onClick={onClear}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-xs text-text-muted hover:text-foreground"
           >
             Убрать
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-text-muted">
           Осталось {pkg.sessionsRemaining} из {pkg.sessionsTotal} сеансов
         </p>
       </div>
@@ -66,7 +66,7 @@ export function PackageSelector({
 
   return (
     <div className="space-y-1.5">
-      <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <label className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
         <Package size={12} />
         Мои пакеты
       </label>
@@ -81,7 +81,7 @@ export function PackageSelector({
             }}
             className={cn(
               'rounded-lg border px-3 py-1.5 text-xs font-medium transition-all',
-              'hover:border-primary/60 hover:bg-muted/50',
+              'hover:border-primary/60 hover:bg-surface-tinted',
             )}
           >
             {p.packageName} ({p.sessionsRemaining}/{p.sessionsTotal})

@@ -51,7 +51,7 @@ describe('NotificationItem', () => {
   it('BOOKING_CLIENT_ARRIVED renders booking icon (CalendarDays)', () => {
     const arrivedNotif: InboxNotification = {
       ...base,
-      type: 'BOOKING_CLIENT_ARRIVED',
+      type: 'BOOKING_CLIENT_ARRIVED' as InboxNotification['type'],
       title: 'Клиент на месте',
       body: 'Маникюр — 14:00',
     }

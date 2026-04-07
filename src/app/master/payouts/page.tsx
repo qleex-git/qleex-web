@@ -1,0 +1,298 @@
+'use client'
+
+import { useState } from 'react'
+import { usePayouts, usePayoutSummary, usePayoutSettings, useUpdatePayoutSettings } from '@/hooks/usePayouts'
+import { Section, Field, FormInput } from '@/components/master/MasterForm'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Wallet, ArrowRight, AlertCircle, Check, Clock, XCircle, Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { UpdatePayoutSettings, PayoutSettingsDto } from '@/types/api'
+
+/* ── Status config ────────────────────────────────────────────────── */
+
+const STATUS_META: Record<string, { label: string; color: string }> = {
+  SUCCEEDED: { label: 'Выплачено', color: 'bg-state-success/10 text-state-success' },
+  PENDING: { label: 'Ожидает', color: 'bg-amber-100 text-amber-700' },
+  PROCESSING: { label: 'Обработка', color: 'bg-blue-100 text-blue-700' },
+  FAILED: { label: 'Ошибка', color: 'bg-state-error/10 text-state-error' },
+}
+
+const METHOD_OPTIONS = [
+  { value: 'CARD', label: 'Банковская карта' },
+  { value: 'BANK_ACCOUNT', label: 'Расчётный счёт' },
+  { value: 'SBP', label: 'СБП (по телефону)' },
+]
+
+function formatKopecks(k: number): string {
+  return (k / 100).toLocaleString('ru-RU') + ' ₽'
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/* ── Page ─────────────────────────────────────────────────────────── */
+
+export default function PayoutsPage() {
+  const [page, setPage] = useState(0)
+  const { data: payoutsPage, isLoading } = usePayouts(page)
+  const { data: summary } = usePayoutSummary()
+  const { data: settings } = usePayoutSettings()
+
+  const payouts = payoutsPage?.content ?? []
+  const totalPages = payoutsPage?.totalPages ?? 0
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Выплаты" description="История выплат и настройки реквизитов" />
+
+      {/* ═══ SUMMARY ═══ */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <SummaryCard
+          label="Выплачено"
+          value={summary ? formatKopecks(summary.paidAmountKopecks ?? 0) : '—'}
+          icon={<Check size={16} />}
+          color="text-state-success"
+        />
+        <SummaryCard
+          label="Ожидает"
+          value={summary ? formatKopecks(summary.pendingAmountKopecks ?? 0) : '—'}
+          icon={<Clock size={16} />}
+          color="text-amber-600"
+        />
+        <SummaryCard
+          label="Следующая выплата"
+          value={summary?.nextEligibleAt ? formatDate(summary.nextEligibleAt) : 'Не запланирована'}
+          icon={<ArrowRight size={16} />}
+          color="text-primary"
+        />
+      </div>
+
+      {/* ═══ SETTINGS ═══ */}
+      <PayoutSettingsForm settings={settings ?? null} />
+
+      {/* ═══ HISTORY ═══ */}
+      <Section title="История выплат">
+        {isLoading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-14 rounded-xl bg-muted animate-pulse" />
+            ))}
+          </div>
+        ) : payouts.length === 0 ? (
+          <div className="flex flex-col items-center py-10 text-center">
+            <Wallet size={28} className="mb-2 text-foreground/20" />
+            <p className="text-[14px] text-foreground/50">Выплат пока нет</p>
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              {payouts.map(p => {
+                const meta = STATUS_META[p.status] ?? { label: p.status, color: 'bg-muted text-foreground/50' }
+                return (
+                  <div key={p.id} className="flex items-center justify-between rounded-xl border border-border-rest bg-white p-3">
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-foreground">
+                        {formatKopecks(p.netAmountKopecks)}
+                      </p>
+                      <p className="text-[12px] text-foreground/50">
+                        Брутто {formatKopecks(p.grossAmountKopecks)} · Комиссия {formatKopecks(p.platformFeeKopecks)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-medium', meta.color)}>
+                        {meta.label}
+                      </span>
+                      <span className="text-[12px] text-foreground/40">{formatDate(p.createdAt)}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-center gap-3">
+                <button
+                  disabled={page === 0}
+                  onClick={() => setPage(p => p - 1)}
+                  className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
+                >
+                  Назад
+                </button>
+                <span className="text-[13px] text-foreground/50">{page + 1} / {totalPages}</span>
+                <button
+                  disabled={page + 1 >= totalPages}
+                  onClick={() => setPage(p => p + 1)}
+                  className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
+                >
+                  Далее
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </Section>
+    </div>
+  )
+}
+
+/* ── Summary Card ─────────────────────────────────────────────────── */
+
+function SummaryCard({ label, value, icon, color }: { label: string; value: string; icon: React.ReactNode; color: string }) {
+  return (
+    <div className="rounded-2xl border border-border-rest bg-white p-4">
+      <div className="flex items-center gap-2">
+        <span className={color}>{icon}</span>
+        <p className="text-[13px] font-medium text-foreground/70">{label}</p>
+      </div>
+      <p className="mt-1.5 text-[20px] font-bold text-foreground">{value}</p>
+    </div>
+  )
+}
+
+/* ── Settings Form ────────────────────────────────────────────────── */
+
+function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }) {
+  const update = useUpdatePayoutSettings()
+  const [method, setMethod] = useState(settings?.method ?? 'CARD')
+  const [cardNumber, setCardNumber] = useState('')
+  const [bankAccount, setBankAccount] = useState('')
+  const [bik, setBik] = useState('')
+  const [phone, setPhone] = useState('')
+  const [inn, setInn] = useState('')
+  const [isSelfEmployed, setIsSelfEmployed] = useState(settings?.isSelfEmployed ?? false)
+  const [error, setError] = useState<string | null>(null)
+
+  function handleMethodChange(m: typeof method) {
+    setMethod(m)
+    // Clear all conditional fields on switch — safety rule
+    setCardNumber('')
+    setBankAccount('')
+    setBik('')
+    setPhone('')
+    setError(null)
+  }
+
+  function handleSubmit() {
+    setError(null)
+    const data: UpdatePayoutSettings = {
+      method: method as any,
+      isSelfEmployed,
+      ...(method === 'CARD' ? { cardNumber: cardNumber.replace(/\s/g, '') } : {}),
+      ...(method === 'BANK_ACCOUNT' ? { bankAccount, bik } : {}),
+      ...(method === 'SBP' ? { phone } : {}),
+      ...(inn ? { inn } : {}),
+    }
+    update.mutate(data, {
+      onError: (err: any) => {
+        const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Проверьте данные'
+        setError(msg)
+      },
+    })
+  }
+
+  return (
+    <Section title="Реквизиты" description="Куда перечислять заработок">
+      {/* Current settings display */}
+      {settings && (
+        <div className="mb-4 flex items-center gap-3 rounded-xl bg-surface-tinted px-4 py-3">
+          <Check size={16} className="text-state-success shrink-0" />
+          <div className="text-[13px]">
+            <span className="font-medium text-foreground">
+              {settings.method === 'CARD' && `Карта ****${settings.maskedCard ?? ''}`}
+              {settings.method === 'BANK_ACCOUNT' && `Счёт ****${settings.maskedAccount ?? ''}`}
+              {settings.method === 'SBP' && `СБП ${settings.maskedPhone ?? ''}`}
+            </span>
+            {settings.verificationStatus === 'VERIFIED' && (
+              <span className="ml-2 text-state-success">✓ Подтверждено</span>
+            )}
+            {settings.verificationStatus === 'PENDING_REVIEW' && (
+              <span className="ml-2 text-amber-600">⏳ На проверке</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Method selector */}
+      <Field label="Способ получения">
+        <div className="flex gap-2">
+          {METHOD_OPTIONS.map(opt => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => handleMethodChange(opt.value as typeof method)}
+              className={cn(
+                'flex-1 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-colors',
+                method === opt.value
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border-rest text-foreground/60 hover:bg-surface-tinted',
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </Field>
+
+      {/* Conditional fields */}
+      {method === 'CARD' && (
+        <Field label="Номер карты" hint="16 цифр, без пробелов">
+          <FormInput
+            type="password"
+            value={cardNumber}
+            onChange={e => setCardNumber(e.target.value)}
+            placeholder="0000 0000 0000 0000"
+            maxLength={19}
+            autoComplete="off"
+          />
+        </Field>
+      )}
+
+      {method === 'BANK_ACCOUNT' && (
+        <>
+          <Field label="Расчётный счёт" hint="20 цифр">
+            <FormInput type="password" value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="00000000000000000000" maxLength={20} autoComplete="off" />
+          </Field>
+          <Field label="БИК банка" hint="9 цифр">
+            <FormInput value={bik} onChange={e => setBik(e.target.value)} placeholder="000000000" maxLength={9} />
+          </Field>
+        </>
+      )}
+
+      {method === 'SBP' && (
+        <Field label="Номер телефона (СБП)" hint="В формате +7XXXXXXXXXX">
+          <FormInput value={phone} onChange={e => setPhone(e.target.value)} placeholder="+79001234567" maxLength={12} />
+        </Field>
+      )}
+
+      <Field label="ИНН" hint="10 или 12 цифр (необязательно для физлиц)">
+        <FormInput value={inn} onChange={e => setInn(e.target.value)} placeholder="1234567890" maxLength={12} />
+      </Field>
+
+      <label className="flex items-center gap-2.5 rounded-xl px-1 py-2">
+        <input
+          type="checkbox"
+          checked={isSelfEmployed}
+          onChange={e => setIsSelfEmployed(e.target.checked)}
+          className="h-4 w-4 rounded border-border-rest accent-primary"
+        />
+        <span className="text-[13px] text-foreground">Я самозанятый</span>
+      </label>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl bg-state-error/10 px-3 py-2.5 text-[13px] text-state-error">
+          <AlertCircle size={14} className="shrink-0" />
+          {error}
+        </div>
+      )}
+
+      <button
+        onClick={handleSubmit}
+        disabled={update.isPending}
+        className="w-full rounded-xl bg-primary py-3 text-[14px] font-bold text-white transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50"
+      >
+        {update.isPending ? <Loader2 size={16} className="mx-auto animate-spin" /> : 'Сохранить реквизиты'}
+      </button>
+    </Section>
+  )
+}

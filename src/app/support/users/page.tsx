@@ -33,7 +33,7 @@ export default function SupportUsersPage() {
   const searchBar = (
     <div className="flex gap-2">
       <div className="relative flex-1">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -59,7 +59,7 @@ export default function SupportUsersPage() {
         items={users ?? []}
         isLoading={isLoading}
         emptyState={
-          <div className="py-12 text-center text-muted-foreground">
+          <div className="py-12 text-center text-text-muted">
             {search ? 'Пользователи не найдены' : 'Введите запрос для поиска'}
           </div>
         }
@@ -82,20 +82,20 @@ export default function SupportUsersPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Идентификатор', 'Роль', 'Статус', 'Telegram', 'Дата'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {users?.map((u) => (
-                  <tr key={u.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
                     <td className="px-3 py-2">
                       <div>
                         <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
-                        <p className="text-xs text-muted-foreground font-mono">{u.id.slice(0, 8)}…</p>
+                        <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
                       </div>
                     </td>
                     <td className="px-3 py-2">
@@ -108,8 +108,8 @@ export default function SupportUsersPage() {
                         {u.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{String(u.telegramClientChatId ?? '—')}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 text-text-muted text-sm">{String(u.telegramClientChatId ?? '—')}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {new Date(u.createdAt).toLocaleDateString('ru-RU')}
                     </td>
                   </tr>

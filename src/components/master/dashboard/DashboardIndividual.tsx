@@ -1,0 +1,316 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { useAuthStore } from '@/stores/auth'
+import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
+import { cn } from '@/lib/utils'
+import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
+import { mastersApi } from '@/lib/api'
+import { useQuery } from '@tanstack/react-query'
+import { useMasterStats } from '@/hooks/useMasterStats'
+import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
+import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
+import Link from 'next/link'
+import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2 } from 'lucide-react'
+import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
+import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
+import { EarningsChart } from '@/components/master/EarningsChart'
+import type { Booking } from '@/types/api'
+import { StatCard, QuickAction } from './shared'
+
+export function DashboardIndividual() {
+  const { user } = useAuthStore()
+  const { data: bookings, isLoading } = useBookings()
+  const { data: stats } = useMasterStats()
+  const { data: myProfile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
+
+  const confirm = useConfirmBooking()
+  const complete = useCompleteBooking()
+
+  const { visible: showCelebration, dismiss: dismissCelebration } = useOnboardingCelebration(
+    user?.id, stats?.profileCompleteness,
+  )
+
+  const today = new Date().toDateString()
+
+  const todayBookings = useMemo(
+    () =>
+      (bookings ?? [])
+        .filter(b => new Date(b.startsAt).toDateString() === today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
+    [bookings, today],
+  )
+
+  const upcoming = useMemo(
+    () =>
+      (bookings ?? [])
+        .filter(b => new Date(b.startsAt).toDateString() !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+        .slice(0, 5),
+    [bookings, today],
+  )
+
+  return (
+    <div className="space-y-6">
+
+      {/* Ambient gradient */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+      />
+
+      {/* ═══ HEADER ═══ */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 data-testid="master-dashboard-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+            Дашборд
+          </h1>
+          <p className="mt-0.5 text-[13px] text-foreground/50">
+            {new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+        </div>
+        <Link
+          href="/master/profile"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-rest text-text-secondary transition-colors hover:bg-surface-tinted"
+          aria-label="Открыть профиль"
+        >
+          <User size={16} />
+        </Link>
+      </div>
+
+      {/* ═══ PROFILE COMPLETENESS ═══ */}
+      {showCelebration && <ProfileCompleteCelebration visible onDismiss={dismissCelebration} />}
+      {!showCelebration && myProfile && stats != null && stats.profileCompleteness < 100 && (
+        <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} source="dashboard" />
+      )}
+
+      {/* ═══ STATS GRID ═══ */}
+      <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Сегодня" value={todayBookings.length} sub="записей" icon={<CalendarDays size={16} />} color="text-primary" />
+        <StatCard
+          label="Предстоящие"
+          value={(bookings ?? []).filter(b => b.status === 'PENDING' || b.status === 'CONFIRMED').length}
+          sub="всего"
+          icon={<CalendarDays size={16} />}
+          color="text-accent"
+        />
+        <StatCard label="Завершено" value={stats?.completedBookings ?? 0} sub={stats ? 'визитов' : '—'} icon={<TrendingUp size={16} />} color="text-state-success" />
+        <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="flex items-center gap-2">
+            <Star size={16} className="text-accent" />
+            <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+          </div>
+          {stats?.averageRating != null ? (
+            <>
+              <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+                {stats.averageRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
+              </p>
+              <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+            </>
+          ) : (
+            <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+          )}
+        </div>
+      </div>
+
+      {/* ═══ EARNINGS ═══ */}
+      <EarningsSection />
+
+      {/* ═══ QUICK ACTIONS ═══ */}
+      <div data-testid="master-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
+        <QuickAction href="/master/schedule" icon={<CalendarDays size={16} />} label="Расписание" />
+        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
+        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
+      </div>
+
+      {/* ═══ TODAY'S BOOKINGS ═══ */}
+      <section>
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-[18px] font-semibold text-foreground">Сегодня</h2>
+          {todayBookings.length > 0 && (
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+              {todayBookings.length}
+            </span>
+          )}
+        </div>
+        {isLoading && <div className="mt-3 space-y-2">{Array.from({ length: 2 }).map((_, i) => <BookingCardSkeleton key={i} />)}</div>}
+        {!isLoading && todayBookings.length === 0 && (
+          <div className="mt-3 flex flex-col items-center rounded-2xl border border-dashed border-border-rest py-8">
+            <CalendarDays size={24} className="mb-2 text-foreground/30" />
+            <p className="text-[14px] text-foreground/50">Записей на сегодня нет</p>
+          </div>
+        )}
+        {todayBookings.length > 0 && (
+          <div className="mt-3 space-y-2">
+            {todayBookings.map(b => (
+              <MasterBookingCard
+                key={b.id}
+                booking={b}
+                onConfirm={() => confirm.mutate(b.id)}
+                onComplete={() => complete.mutate(b.id)}
+                confirming={confirm.isPending && confirm.variables === b.id}
+                completing={complete.isPending && complete.variables === b.id}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* ═══ UPCOMING ═══ */}
+      {upcoming.length > 0 && (
+        <section>
+          <h2 className="font-display text-[18px] font-semibold text-foreground">Ближайшие</h2>
+          <div className="mt-3 space-y-2">
+            {upcoming.map((b, i) => (
+              <BookingCard key={b.id} booking={b} role="MASTER" index={i} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+/* ── Earnings Section ─────────────────────────────────────────────── */
+
+function EarningsSection() {
+  const { preset, period, onChangePreset, prev, next, isCurrentPeriod } = usePeriodSelector('month')
+
+  const { from, to } = period
+  const { data: earnings, isLoading } = useEarnings(from, to)
+  const { data: daily, isLoading: dailyLoading, isError: dailyError } = useEarningsDaily(from, to)
+  const exportMutation = useExportEarnings()
+
+  const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
+    onChangePreset(newPreset)
+  }
+
+  return (
+    <section className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+      <div className="flex items-center gap-2">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
+          <TrendingUp size={16} />
+        </div>
+        <h2 className="font-display text-[16px] font-semibold text-foreground">Заработок</h2>
+      </div>
+
+      <PeriodSelector value={period} onChange={handlePeriodChange} />
+
+      {isLoading ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-14 rounded-xl motion-shimmer" />
+          ))}
+        </div>
+      ) : earnings ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <EarningStat label="Общая сумма" value={earnings.total} />
+          <EarningStat label="Комиссия" value={earnings.platformFee} muted />
+          <EarningStat label="К выплате" value={earnings.payout} accent />
+          <EarningStat label="Средний чек" value={earnings.avgCheckRubles} />
+        </div>
+      ) : (
+        <p className="text-[14px] text-foreground/50">Нет данных</p>
+      )}
+
+      {earnings && earnings.bookingsCount > 0 && (
+        <p className="text-[12px] text-foreground/50">
+          {earnings.bookingsCount} {earnings.bookingsCount === 1 ? 'запись' : earnings.bookingsCount < 5 ? 'записи' : 'записей'}
+        </p>
+      )}
+
+      {dailyLoading ? (
+        <div className="h-[200px] rounded-xl motion-shimmer" />
+      ) : dailyError ? (
+        <p className="py-4 text-center text-[14px] text-foreground/50">Не удалось загрузить график</p>
+      ) : daily ? (
+        <EarningsChart data={daily} />
+      ) : null}
+
+      <button
+        onClick={() => exportMutation.mutate({ from, to })}
+        disabled={exportMutation.isPending}
+        data-testid="earnings-export-btn"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-50"
+      >
+        {exportMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+        {exportMutation.isPending ? 'Экспорт...' : 'Экспорт'}
+      </button>
+    </section>
+  )
+}
+
+/* ── Sub-components ───────────────────────────────────────────────── */
+
+function EarningStat({ label, value, muted, accent }: { label: string; value: number; muted?: boolean; accent?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className="text-[13px] font-medium text-foreground/60">{label}</p>
+      <p className={cn(
+        'mt-0.5 font-display text-[18px] font-bold',
+        accent ? 'text-accent' : muted ? 'text-foreground/40' : 'text-foreground',
+      )}>
+        {value.toLocaleString('ru-RU')} ₽
+      </p>
+    </div>
+  )
+}
+
+function MasterBookingCard({
+  booking, onConfirm, onComplete, confirming, completing,
+}: {
+  booking: Booking; onConfirm: () => void; onComplete: () => void; confirming: boolean; completing: boolean
+}) {
+  const startTime = new Date(booking.startsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+
+  return (
+    <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border border-border-rest bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p data-testid="master-booking-service" className="font-display text-[15px] font-semibold text-foreground">{booking.serviceTitle}</p>
+          <p className="text-[13px] text-text-secondary">{startTime} – {endTime}</p>
+        </div>
+        <span
+          data-testid="master-booking-status"
+          className={cn(
+            'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium',
+            booking.status === 'CONFIRMED'
+              ? 'bg-surface-tinted text-primary'
+              : 'bg-surface-gold text-text-gold',
+          )}
+        >
+          {booking.status === 'CONFIRMED' ? 'Подтверждена' : 'Ожидает'}
+        </span>
+      </div>
+      <div className="flex gap-2">
+        {booking.status === 'PENDING' && (
+          <button
+            data-testid="master-booking-confirm-btn"
+            onClick={onConfirm}
+            disabled={confirming}
+            className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+          >
+            Подтвердить
+          </button>
+        )}
+        {booking.status === 'CONFIRMED' && (
+          <button
+            data-testid="master-booking-complete-btn"
+            onClick={onComplete}
+            disabled={completing}
+            className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-white transition-all hover:bg-foreground/90 disabled:opacity-50"
+          >
+            Завершить
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

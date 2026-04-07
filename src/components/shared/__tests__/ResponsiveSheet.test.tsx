@@ -44,7 +44,8 @@ describe('ResponsiveSheet', () => {
     )
     expect(screen.getByText('Desktop Title')).toBeInTheDocument()
     expect(screen.getByText('Desktop Content')).toBeInTheDocument()
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeInTheDocument()
+    // Desktop now uses Dialog instead of Sheet
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('has overscroll-contain on mobile drawer', () => {

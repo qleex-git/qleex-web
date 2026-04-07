@@ -78,7 +78,7 @@ describe('DevicesPage', () => {
     render(<DevicesPage />)
 
     // Click the trash button (only one device → one button)
-    const revokeBtn = document.querySelector('.text-destructive') as HTMLElement
+    const revokeBtn = document.querySelector('.text-state-error') as HTMLElement
     fireEvent.click(revokeBtn)
 
     expect(mockRevokeMutate).toHaveBeenCalledWith('d1', expect.objectContaining({

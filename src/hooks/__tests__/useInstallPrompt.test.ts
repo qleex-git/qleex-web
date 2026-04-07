@@ -19,6 +19,12 @@ describe('useInstallPrompt', () => {
     localStorage.clear()
     sessionStorage.clear()
     mockMatchMedia(false)
+    // Simulate Android Chrome so isMobile() returns true
+    Object.defineProperty(navigator, 'userAgent', {
+      value: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+      writable: true,
+      configurable: true,
+    })
     // Ensure not iOS
     Object.defineProperty(navigator, 'standalone', { value: undefined, writable: true, configurable: true })
   })

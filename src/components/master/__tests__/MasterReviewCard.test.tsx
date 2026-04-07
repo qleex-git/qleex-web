@@ -18,7 +18,7 @@ const review: Review = {
   serviceName: 'Стрижка',
   masterReply: undefined,
   masterReplyAt: undefined,
-  createdAt: '2025-06-01T12:00:00Z',
+  createdAt: '2025-06-01T12:00:00Z', photos: [],
 }
 
 function renderCard(r: Review = review) {
@@ -31,10 +31,9 @@ function renderCard(r: Review = review) {
 }
 
 describe('MasterReviewCard', () => {
-  it('renders review with rating, client name, and service name', () => {
+  it('renders review with rating, client name, and text', () => {
     renderCard()
     expect(screen.getByText('Иван')).toBeInTheDocument()
-    expect(screen.getByText('Стрижка')).toBeInTheDocument()
     expect(screen.getByText('Хороший сервис')).toBeInTheDocument()
   })
 

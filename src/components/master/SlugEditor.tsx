@@ -155,11 +155,11 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
 
   if (editing) {
     return (
-      <div className="rounded-2xl border bg-card p-4 space-y-3">
+      <div className="rounded-2xl border bg-white p-4 space-y-3">
         <h3 className="text-sm font-semibold">Изменить ссылку</h3>
 
         <div className="flex items-center gap-0">
-          <span className="text-sm text-muted-foreground shrink-0 select-none">qleex.com/m/</span>
+          <span className="text-sm text-text-muted shrink-0 select-none">qleex.com/m/</span>
           <Input
             value={value}
             onChange={(e) => setValue(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
@@ -171,20 +171,20 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
 
         <div id="slug-check-status" role="status" aria-live="polite" className="text-sm min-h-[1.25rem]">
           {checkStatus.type === 'checking' && showChecking && (
-            <span className="text-muted-foreground">Проверяем...</span>
+            <span className="text-text-muted">Проверяем...</span>
           )}
           {checkStatus.type === 'available' && (
             <span className="text-green-600">
               Доступен
               {checkStatus.normalized && checkStatus.normalized !== value && (
-                <span className="text-muted-foreground ml-1">
+                <span className="text-text-muted ml-1">
                   (будет сохранено как: {checkStatus.normalized})
                 </span>
               )}
             </span>
           )}
           {checkStatus.type === 'taken' && (
-            <span className="text-destructive">
+            <span className="text-state-error">
               Занят.
               {checkStatus.suggestion && (
                 <>
@@ -201,7 +201,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
             </span>
           )}
           {checkStatus.type === 'error' && (
-            <span className="text-destructive">Не удалось проверить. Повторите</span>
+            <span className="text-state-error">Не удалось проверить. Повторите</span>
           )}
         </div>
 
@@ -226,7 +226,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
   }
 
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-3">
+    <div className="rounded-2xl border bg-white p-4 space-y-3">
       <h3 className="text-sm font-semibold">Ваша ссылка</h3>
 
       {slug ? (
@@ -254,7 +254,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
         </>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-text-muted">
             Создайте уникальную ссылку на свой профиль для соцсетей и мессенджеров
           </p>
           <Button variant="outline" size="sm" className="rounded-xl" onClick={handleEdit}>

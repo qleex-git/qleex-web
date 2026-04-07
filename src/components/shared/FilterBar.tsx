@@ -11,7 +11,7 @@ import {
   formatPriceRange,
   getCategoryLabel,
 } from '@/lib/filters'
-import type { MasterFilters } from '@/hooks/useMasters'
+import type { MasterFilters, ListingType } from '@/hooks/useMasters'
 import type { ServiceCategory } from '@/types/api'
 
 interface FilterBarProps {
@@ -22,7 +22,8 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ filters, onChange, nearbyActive, onNearbyToggle }: FilterBarProps) {
-  const [openSheet, setOpenSheet] = useState<'category' | 'price' | 'rating' | null>(null)
+  const [openSheet, setOpenSheet] = useState<'category' | 'price' | 'rating' | 'type' | null>(null)
+  const typeRef = useRef<HTMLButtonElement>(null)
   const categoryRef = useRef<HTMLButtonElement>(null)
   const priceRef = useRef<HTMLButtonElement>(null)
   const ratingRef = useRef<HTMLButtonElement>(null)
@@ -39,6 +40,15 @@ export function FilterBar({ filters, onChange, nearbyActive, onNearbyToggle }: F
   return (
     <>
       <div className="flex gap-2 overflow-x-auto scrollbar-none" data-testid="filter-bar">
+        {/* Listing Type */}
+        <FilterPill
+          ref={typeRef}
+          active={!!filters.listingType && filters.listingType !== 'all'}
+          label={filters.listingType === 'salon' ? 'Салоны' : filters.listingType === 'master' ? 'Мастера' : 'Мастера и салоны'}
+          onClick={() => setOpenSheet('type')}
+          onClear={filters.listingType && filters.listingType !== 'all' ? () => update({ listingType: 'all' }) : undefined}
+        />
+
         {/* Category */}
         <FilterPill
           ref={categoryRef}
@@ -137,7 +147,73 @@ export function FilterBar({ filters, onChange, nearbyActive, onNearbyToggle }: F
           }}
         />
       </ResponsiveSheet>
+
+      {/* Type Sheet */}
+      <ResponsiveSheet
+        open={openSheet === 'type'}
+        onOpenChange={(open) => !open && setOpenSheet(null)}
+        title="Тип"
+        context="filter-type"
+        triggerRef={typeRef}
+      >
+        <TypePicker
+          value={filters.listingType ?? 'all'}
+          onSelect={(val) => {
+            update({ listingType: val })
+            setOpenSheet(null)
+          }}
+        />
+      </ResponsiveSheet>
     </>
+  )
+}
+
+// ── Type picker ──────────────────────────────────────────────────────────
+
+function TypePicker({ value, onSelect }: { value: ListingType; onSelect: (v: ListingType) => void }) {
+  const masterOn = value === 'all' || value === 'master'
+  const salonOn = value === 'all' || value === 'salon'
+
+  function toggle(type: 'master' | 'salon') {
+    if (type === 'master') {
+      if (masterOn && salonOn) onSelect('salon')
+      else if (masterOn && !salonOn) return // can't uncheck both
+      else onSelect(salonOn ? 'all' : 'master')
+    } else {
+      if (salonOn && masterOn) onSelect('master')
+      else if (salonOn && !masterOn) return
+      else onSelect(masterOn ? 'all' : 'salon')
+    }
+  }
+
+  return (
+    <div className="space-y-2 px-1">
+      {([
+        { key: 'master' as const, label: 'Мастера', description: 'Частные мастера', checked: masterOn },
+        { key: 'salon' as const, label: 'Салоны', description: 'Мастера в салонах', checked: salonOn },
+      ]).map(opt => (
+        <button
+          key={opt.key}
+          onClick={() => toggle(opt.key)}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-surface-tinted"
+        >
+          <div className={cn(
+            'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
+            opt.checked ? 'border-primary bg-primary' : 'border-border-interactive',
+          )}>
+            {opt.checked && (
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </div>
+          <div>
+            <p className="text-[14px] font-semibold text-foreground">{opt.label}</p>
+            <p className="text-[12px] text-text-muted">{opt.description}</p>
+          </div>
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -162,10 +238,10 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
         data-testid="filter-pill"
         onClick={onClick}
         className={cn(
-          'shrink-0 rounded-full h-9 px-3 text-sm font-medium transition-colors inline-flex items-center gap-1.5',
+          'shrink-0 rounded-full h-9 px-3 text-sm font-medium transition-colors inline-flex items-center gap-1.5 border',
           active
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-muted-foreground hover:bg-muted/80',
+            ? 'bg-surface-tinted border-focus text-primary'
+            : 'bg-white text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
         )}
       >
         {icon}
@@ -176,7 +252,7 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
             aria-label={`Убрать фильтр ${label}`}
             data-testid="filter-clear"
             onClick={(e) => { e.stopPropagation(); onClear() }}
-            className="ml-0.5 rounded-full p-0.5 hover:bg-primary-foreground/20"
+            className="ml-0.5 rounded-full p-0.5 hover:bg-primary/10"
           >
             <X size={14} />
           </span>
@@ -196,7 +272,7 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
         onClick={() => onSelect(undefined)}
         className={cn(
           'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
-          !value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80',
+          !value ? 'bg-foreground text-white' : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
         )}
       >
         Все
@@ -209,8 +285,8 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
           className={cn(
             'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
             value === opt.value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              ? 'bg-foreground text-white'
+              : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
           )}
         >
           {opt.label}
@@ -265,8 +341,8 @@ function PricePicker({
         className={cn(
           'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
           min == null && max == null
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-muted-foreground hover:bg-muted/80',
+            ? 'bg-foreground text-white'
+            : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
         )}
       >
         Любая цена
@@ -282,8 +358,8 @@ function PricePicker({
             className={cn(
               'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
               isActivePreset(preset)
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80',
+                ? 'bg-foreground text-white'
+                : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
             )}
           >
             {preset.label}
@@ -302,7 +378,7 @@ function PricePicker({
           className="flex-1"
           min={0}
         />
-        <span className="text-muted-foreground">—</span>
+        <span className="text-muted">—</span>
         <Input
           data-testid="price-max-input"
           type="number" inputMode="numeric"
@@ -315,12 +391,12 @@ function PricePicker({
         <button
           type="button"
           onClick={applyCustom}
-          className="shrink-0 rounded-xl bg-primary text-primary-foreground px-3 py-2 text-sm font-medium"
+          className="shrink-0 rounded-full bg-foreground text-white px-3 py-2 text-sm font-medium"
         >
           OK
         </button>
       </div>
-      {error && <p className="text-sm text-destructive" data-testid="price-error">{error}</p>}
+      {error && <p className="text-sm text-state-error" data-testid="price-error">{error}</p>}
     </div>
   )
 }
@@ -338,8 +414,8 @@ function RatingPicker({ value, onSelect }: { value?: number; onSelect: (v?: numb
           className={cn(
             'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
             value === opt.value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              ? 'bg-foreground text-white'
+              : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
           )}
         >
           {opt.label}

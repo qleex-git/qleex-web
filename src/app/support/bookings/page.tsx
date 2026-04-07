@@ -54,13 +54,13 @@ export default function SupportBookingsPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Записи не найдены</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Записи не найдены</div>}
         density="compact"
         ariaLabel="Записи"
         toolbar={
           <FilterDrawer activeCount={activeCount}>
             <div className="relative flex-1 min-w-48">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
               <Input value={filters.q} onChange={(e) => setFilter('q', e.target.value)}
                 placeholder="Поиск по мастеру, услуге..." className="pl-8 rounded-xl h-9" />
             </div>
@@ -92,19 +92,19 @@ export default function SupportBookingsPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Мастер', 'Услуга', 'Дата', 'Статус'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {filtered.map((b) => (
-                  <tr key={b.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={b.id} className="hover:bg-surface-tinted/50 transition-colors">
                     <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">{b.serviceTitle}</td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 text-text-muted text-sm">{b.serviceTitle}</td>
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {new Date(b.startsAt).toLocaleString('ru-RU', {
                         day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                       })}
@@ -140,10 +140,10 @@ export default function SupportBookingsPage() {
                 </Badge>
               </div>
               <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="flex items-center gap-2 text-text-muted">
                   <User className="h-4 w-4 shrink-0" /> {selectedBooking.serviceTitle}
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="flex items-center gap-2 text-text-muted">
                   <Calendar className="h-4 w-4 shrink-0" />
                   {new Date(selectedBooking.startsAt).toLocaleString('ru-RU', {
                     weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
@@ -151,11 +151,11 @@ export default function SupportBookingsPage() {
                   {' — '}
                   {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="flex items-center gap-2 text-text-muted">
                   <Clock className="h-4 w-4 shrink-0" /> {dur} мин
                 </div>
               </div>
-              <div className="text-xs text-muted-foreground pt-2 border-t">
+              <div className="text-xs text-text-muted pt-2 border-t">
                 <p>Создана: {new Date(selectedBooking.createdAt).toLocaleDateString('ru-RU')}</p>
                 <p className="font-mono mt-1">ID: {selectedBooking.id}</p>
               </div>

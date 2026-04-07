@@ -30,7 +30,7 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex rounded-xl bg-muted p-1 gap-0.5">
+      <div className="flex rounded-xl bg-surface-tinted p-1 gap-0.5">
         {presets.map((p) => (
           <button
             key={p.value}
@@ -38,8 +38,8 @@ export function DateRangePicker({
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
               preset === p.value
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-surface-base text-foreground shadow-sm'
+                : 'text-text-muted hover:text-foreground'
             )}
           >
             {p.label}
@@ -52,14 +52,14 @@ export function DateRangePicker({
             type="date"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="rounded-lg border bg-background px-2 py-1.5 text-xs"
+            className="rounded-lg border bg-surface-base px-2 py-1.5 text-xs"
           />
-          <span className="text-xs text-muted-foreground">—</span>
+          <span className="text-xs text-text-muted">—</span>
           <input
             type="date"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="rounded-lg border bg-background px-2 py-1.5 text-xs"
+            className="rounded-lg border bg-surface-base px-2 py-1.5 text-xs"
           />
         </div>
       )}

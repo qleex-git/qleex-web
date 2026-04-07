@@ -77,7 +77,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
       <div className="pb-4">
         <button
           ref={fullscreenTriggerRef}
-          className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-muted"
+          className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-tinted"
           onClick={() => {
             setFullscreenOpen(true)
             if (masterId) track('carousel_fullscreen_opened', { masterId, slideIndex: 0 })
@@ -130,7 +130,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
               >
                 <button
                   ref={i === currentIndex ? fullscreenTriggerRef : undefined}
-                  className="w-full aspect-[4/3] bg-muted"
+                  className="w-full aspect-[4/3] bg-surface-tinted"
                   onClick={() => {
                     setFullscreenOpen(true)
                     if (masterId) track('carousel_fullscreen_opened', { masterId, slideIndex: i })
@@ -155,14 +155,14 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
         <button
           onClick={scrollPrev}
           aria-label="Предыдущее фото"
-          className="absolute left-2 top-1/2 -translate-y-1/2 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-background/80 shadow-sm backdrop-blur hover:bg-background transition-colors"
+          className="absolute left-2 top-1/2 -translate-y-1/2 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-surface-base/80 shadow-sm backdrop-blur hover:bg-surface-base transition-colors"
         >
           <ChevronLeft size={18} />
         </button>
         <button
           onClick={scrollNext}
           aria-label="Следующее фото"
-          className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-background/80 shadow-sm backdrop-blur hover:bg-background transition-colors"
+          className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-surface-base/80 shadow-sm backdrop-blur hover:bg-surface-base transition-colors"
         >
           <ChevronRight size={18} />
         </button>
@@ -179,7 +179,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
             onClick={() => emblaApi?.scrollTo(i)}
             className={cn(
               'h-1.5 rounded-full transition-all',
-              i === currentIndex ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/30',
+              i === currentIndex ? 'w-4 bg-primary' : 'w-1.5 bg-surface-tinted-foreground/30',
             )}
           />
         ))}
@@ -246,7 +246,7 @@ function FullscreenViewer({
         <button
           onClick={() => onOpenChange(false)}
           aria-label="Закрыть галерею"
-          className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 shadow-sm backdrop-blur"
+          className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-surface-base/80 shadow-sm backdrop-blur"
         >
           <X size={18} />
         </button>

@@ -11,17 +11,6 @@ const baseTrust: MasterTrust = {
 }
 
 describe('TrustSignals', () => {
-  it('renders phone verified badge when hasVerifiedPhone=true', () => {
-    render(<TrustSignals trust={{ ...baseTrust, hasVerifiedPhone: true }} />)
-    expect(screen.getByTestId('trust-phone_verified')).toBeInTheDocument()
-    expect(screen.getByText('Телефон подтверждён')).toBeInTheDocument()
-  })
-
-  it('hides phone verified badge when hasVerifiedPhone=false', () => {
-    render(<TrustSignals trust={{ ...baseTrust, hasVerifiedPhone: false }} />)
-    expect(screen.queryByTestId('trust-phone_verified')).not.toBeInTheDocument()
-  })
-
   it('renders completed bookings count', () => {
     render(<TrustSignals trust={{ ...baseTrust, completedBookings: 42 }} />)
     expect(screen.getByText('42 завершённых визитов')).toBeInTheDocument()
@@ -43,8 +32,8 @@ describe('TrustSignals', () => {
     }
     render(<TrustSignals trust={trust} />)
     const container = screen.getByTestId('trust-signals')
-    // phone_verified + completed + member_since = 3
-    expect(container.children).toHaveLength(3)
+    // completed + member_since = 2 (phone_verified removed — all masters are verified)
+    expect(container.children).toHaveLength(2)
   })
 })
 

@@ -23,7 +23,7 @@ function formatDate(dateStr: string): string {
 export function EarningsChart({ data }: EarningsChartProps) {
   if (data.length === 0) {
     return (
-      <div className="flex aspect-[16/7] min-h-[160px] items-center justify-center text-sm text-muted-foreground" data-testid="earnings-chart-empty">
+      <div className="flex aspect-[16/7] min-h-[160px] items-center justify-center text-sm text-foreground/40" data-testid="earnings-chart-empty">
         Нет данных за период
       </div>
     )
@@ -42,19 +42,18 @@ export function EarningsChart({ data }: EarningsChartProps) {
     <div data-testid="earnings-chart">
       <ResponsiveContainer width="100%" aspect={16 / 7} minHeight={160}>
         <BarChart data={chartData} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-rest)" />
           <XAxis
             dataKey="date"
-            tick={{ fontSize: 10 }}
-            className="text-muted-foreground"
+            tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }}
             interval={tickInterval}
           />
-          <YAxis tick={{ fontSize: 10 }} className="text-muted-foreground" width={40} />
+          <YAxis tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }} width={40} />
           <Tooltip
             contentStyle={{
               borderRadius: 12,
-              border: '1px solid hsl(var(--border))',
-              backgroundColor: 'hsl(var(--card))',
+              border: '1px solid var(--color-border-rest)',
+              backgroundColor: '#fff',
               fontSize: 12,
             }}
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,7 +62,7 @@ export function EarningsChart({ data }: EarningsChartProps) {
               return [value ?? 0, name]
             }}
           />
-          <Bar dataKey="totalRubles" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} name="totalRubles" />
+          <Bar dataKey="totalRubles" fill="var(--raw-violet)" radius={[3, 3, 0, 0]} name="totalRubles" />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -15,6 +15,7 @@ interface PageHeaderProps {
   actions?: React.ReactNode
   backHref?: string
   breadcrumbs?: BreadcrumbItem[]
+  density?: 'spacious' | 'comfortable' | 'compact'
   className?: string
 }
 
@@ -24,13 +25,14 @@ export function PageHeader({
   actions,
   backHref,
   breadcrumbs,
+  density = 'comfortable',
   className,
 }: PageHeaderProps) {
   return (
     <div className={cn('mb-4 space-y-1 md:mb-6', className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="hidden md:block mb-2">
-          <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ol className="flex items-center gap-1.5 text-xs text-text-muted">
             {breadcrumbs.map((crumb, i) => (
               <li key={crumb.href ?? crumb.label} className="flex items-center gap-1.5">
                 {i > 0 && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />}
@@ -54,16 +56,19 @@ export function PageHeader({
           {backHref && (
             <Link
               href={backHref}
-              className="shrink-0 rounded-lg p-1.5 hover:bg-muted transition-colors md:hidden"
+              className="shrink-0 rounded-lg p-1.5 hover:bg-surface-tinted transition-colors md:hidden"
               aria-label="Назад"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
           )}
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight truncate">{title}</h1>
+            <h1 className={cn(
+              'text-xl font-bold tracking-tight truncate',
+              density !== 'compact' && 'font-display',
+            )}>{title}</h1>
             {description && (
-              <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
+              <p className="text-sm text-text-secondary mt-0.5">{description}</p>
             )}
           </div>
         </div>

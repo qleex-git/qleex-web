@@ -1,23 +1,23 @@
 'use client'
 
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { Heart } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
-import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
+import { toast } from 'sonner'
 
 interface FavoriteButtonProps {
   masterId: string
+  masterName?: string
   size?: 'sm' | 'md'
   source?: string
+  variant?: 'icon' | 'labeled'
 }
 
-export function FavoriteButton({ masterId, size = 'sm', source = 'card' }: FavoriteButtonProps) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+export function FavoriteButton({ masterId, masterName, size = 'sm', source = 'card', variant = 'icon' }: FavoriteButtonProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const openAuth = useAuthSheetStore((s) => s.openAuth)
   const { data: favoriteIds } = useFavoriteIds()
   const toggle = useToggleFavorite()
 
@@ -28,15 +28,40 @@ export function FavoriteButton({ masterId, size = 'sm', source = 'card' }: Favor
     e.preventDefault()
 
     if (!isAuthenticated) {
-      const search = searchParams.toString()
-      router.push(buildLocalAuthUrl(buildFullPath(pathname, search)))
+      openAuth()
       return
     }
 
     toggle.mutate({ masterId, isFavorite, source })
+
+    if (!isFavorite) {
+      const name = masterName ? `${masterName} — м` : 'М'
+      toast.success(`${name}астер добавлен в избранное`)
+    }
   }
 
   const iconSize = size === 'md' ? 22 : 18
+
+  if (variant === 'labeled') {
+    return (
+      <button
+        data-testid={`favorite-btn-${masterId}`}
+        onClick={handleClick}
+        className={cn(
+          'flex items-center gap-2 rounded-xl border px-4 py-2 text-[13px] font-medium transition-all active:scale-[0.97]',
+          isFavorite
+            ? 'border-red-200 bg-red-50 text-red-600'
+            : 'border-border-interactive text-text-secondary hover:border-red-200 hover:text-red-500',
+        )}
+      >
+        <Heart
+          size={15}
+          className={cn(isFavorite ? 'fill-red-500 text-red-500' : '')}
+        />
+        {isFavorite ? 'В избранном' : 'В избранное'}
+      </button>
+    )
+  }
 
   return (
     <button
@@ -45,7 +70,7 @@ export function FavoriteButton({ masterId, size = 'sm', source = 'card' }: Favor
       aria-label={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
       className={cn(
         'p-2 -m-2 rounded-full transition-colors',
-        'hover:bg-muted/80 active:scale-95',
+        'hover:bg-surface-tinted/80 active:scale-95',
         'motion-safe:transition-transform',
       )}
     >
@@ -55,7 +80,7 @@ export function FavoriteButton({ masterId, size = 'sm', source = 'card' }: Favor
           'transition-all',
           isFavorite
             ? 'fill-red-500 text-red-500 motion-safe:animate-[scale-heart_0.3s_ease-out]'
-            : 'text-muted-foreground',
+            : 'text-text-muted',
         )}
       />
     </button>

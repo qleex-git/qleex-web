@@ -48,7 +48,7 @@ describe('Master Schedule Page', () => {
     })
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Расписание' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Рабочее расписание' })).toBeInTheDocument()
     })
   })
 

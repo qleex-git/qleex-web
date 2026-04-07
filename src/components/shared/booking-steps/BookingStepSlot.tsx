@@ -33,12 +33,12 @@ export function BookingStepSlot({
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {Array.from({ length: 9 }).map((_, i) => (
-            <Skeleton key={i} className="h-11 rounded-xl" />
+            <Skeleton key={i} className="h-11 rounded-xl animate-pulse" />
           ))}
         </div>
       ) : !slots || slots.length === 0 ? (
         <div data-testid="booking-no-slots" className="text-center py-8">
-          <p className="text-muted-foreground">Нет свободных слотов на этот день</p>
+          <p className="text-text-muted">Нет свободных слотов на этот день</p>
           <Button variant="ghost" size="sm" className="mt-2" onClick={onBackToDate}>
             Выбрать другую дату
           </Button>
@@ -51,10 +51,10 @@ export function BookingStepSlot({
               data-testid="booking-slot-btn"
               onClick={() => onSelectSlot(s)}
               className={cn(
-                'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-all whitespace-nowrap',
+                'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-colors whitespace-nowrap',
                 selectedSlot?.startsAt === s.startsAt
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'hover:border-primary/60 hover:bg-muted/50',
+                  ? 'bg-foreground text-white border-foreground'
+                  : 'border-border-interactive hover:bg-surface-tinted',
               )}
             >
               {formatTime(s.startsAt)}

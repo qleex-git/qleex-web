@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -19,9 +19,9 @@ export default function SubscriptionsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useSubscriptionAnalytics(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   const planDistEntries = Object.entries(data.planDistribution)
   const avgEntries = Object.entries(data.avgRevenuePerPlanKopecks)
@@ -45,7 +45,7 @@ export default function SubscriptionsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">План</th>
                   <th className="text-right py-2 pl-2 font-medium">Средняя выручка</th>
                 </tr>

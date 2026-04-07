@@ -76,7 +76,7 @@ export default function AdminUsersPage() {
   const filterBar = (
     <FilterDrawer activeCount={activeFilterCount}>
       <div className="relative flex-1 min-w-48">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -107,7 +107,7 @@ export default function AdminUsersPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-muted-foreground">Пользователи не найдены</div>}
+        emptyState={<div className="py-12 text-center text-text-muted">Пользователи не найдены</div>}
         toolbar={filterBar}
         density="compact"
         ariaLabel="Пользователи"
@@ -151,20 +151,20 @@ export default function AdminUsersPage() {
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-surface-tinted">
                 <tr>
                   {['Идентификатор', 'Роль', 'Статус', 'Дата регистрации', 'Действия'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-muted-foreground">{h}</th>
+                    <th key={h} className="px-3 py-2 text-left font-medium text-xs text-text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {filtered.map((u) => (
-                  <tr key={u.id} className="hover:bg-muted/30 transition-colors">
+                  <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
                     <td className="px-3 py-2">
                       <div>
                         <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
-                        <p className="text-xs text-muted-foreground font-mono">{u.id.slice(0, 8)}…</p>
+                        <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
                       </div>
                     </td>
                     <td className="px-3 py-2">
@@ -177,7 +177,7 @@ export default function AdminUsersPage() {
                         {u.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground text-sm">
+                    <td className="px-3 py-2 text-text-muted text-sm">
                       {new Date(u.createdAt).toLocaleDateString('ru-RU')}
                     </td>
                     <td className="px-3 py-2">

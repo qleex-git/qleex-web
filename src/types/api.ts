@@ -22,11 +22,21 @@ export type Booking              = components['schemas']['BookingDto'] & {
   chatAvailable?: boolean
   chatWritable?: boolean
   chatWritableUntil?: string | null
+  salonMasterId?: string | null
+  salonMasterName?: string | null
+  arrivedAt?: string | null
+  elapsedMinutes?: number | null
+  overdue?: boolean
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
 export type Subscription         = components['schemas']['SubscriptionDto']
-export type Salon                = components['schemas']['SalonDto']
+export type Salon                = components['schemas']['SalonDto'] & {
+  description?: string | null
+  deletionRequestedAt?: string | null
+  deletionFinalizedAt?: string | null
+  isActive?: boolean
+}
 
 // ─── Master profile ───────────────────────────────────────────────────────────
 
@@ -36,7 +46,12 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   timezone?: string
   distanceKm?: number
 }
-export type MasterProfile        = components['schemas']['MasterProfileDto']
+export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
+  profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
+  deletionRequestedAt?: string | null
+  deletionFinalizedAt?: string | null
+  isActive?: boolean
+}
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
@@ -50,6 +65,11 @@ export type MasterStats          = components['schemas']['MasterStatsDto']
 // ─── Payments & earnings ──────────────────────────────────────────────────────
 
 export type Earnings             = components['schemas']['EarningsDto']
+export type PayoutDto            = components['schemas']['PayoutDto']
+export type PayoutSettingsDto    = components['schemas']['PayoutSettingsDto']
+export type PayoutSummaryDto     = components['schemas']['PayoutSummaryDto']
+export type UpdatePayoutSettings = components['schemas']['UpdatePayoutSettingsDto']
+export type PagePayoutDto        = components['schemas']['PagePayoutDto']
 export type RevenueByDay         = components['schemas']['RevenueByDayDto']
 
 // ─── Uploads ─────────────────────────────────────────────────────────────────
@@ -69,9 +89,16 @@ export type SlugCheck            = components['schemas']['SlugCheckDto']
 
 // ─── CRM (T2-4) ────────────────────────────────────────────────────────────────
 
-export type ClientNote           = components['schemas']['ClientNoteDto']
-export type CrmTag               = components['schemas']['CrmTagDto']
-export type MasterClient         = components['schemas']['MasterClientDto']
+export type ClientNote           = components['schemas']['ClientNoteDto'] & {
+  formula?: string | null
+  formulaUpdatedAt?: string | null
+}
+export type CrmTag               = components['schemas']['TagDto']
+export type MasterClient         = components['schemas']['MasterClientDto'] & {
+  smartLabels?: string[]
+  hasFormula?: boolean
+  lastSalonMasterName?: string | null
+}
 export type BirthdayItem         = components['schemas']['BirthdayDto']
 
 export type ClientSegment = 'NEW' | 'RETURNING' | 'LOYAL' | 'LAPSED'
@@ -168,7 +195,7 @@ export interface BookingPromo {
 
 export type IntakeForm = components['schemas']['IntakeFormDto']
 export type IntakeQuestion = components['schemas']['IntakeQuestionDto']
-export type IntakeQuestionType = components['schemas']['IntakeQuestionType']
+export type IntakeQuestionType = NonNullable<components['schemas']['IntakeQuestionDto']['type']>
 export type IntakeAnswer = components['schemas']['IntakeAnswerDto']
 export type IntakeResponse = components['schemas']['IntakeResponseDto']
 export type ReviewPhoto = components['schemas']['ReviewPhotoDto']
@@ -176,16 +203,16 @@ export type ReviewPhoto = components['schemas']['ReviewPhotoDto']
 // ─── Gift Cards & Packages (T4-6) ────────────────────────────────────────
 
 export type GiftCard = components['schemas']['GiftCardDto']
-export type GiftCardStatus = components['schemas']['GiftCardStatus']
+export type GiftCardStatus = NonNullable<components['schemas']['GiftCardDto']['status']>
 export type GiftCardCheckResult = components['schemas']['GiftCardCheckResultDto']
 export type ServicePackage = components['schemas']['ServicePackageDto']
 export type ClientPackage = components['schemas']['ClientPackageDto']
-export type ClientPackageStatus = components['schemas']['ClientPackageStatus']
+export type ClientPackageStatus = NonNullable<components['schemas']['ClientPackageDto']['status']>
 
 // ─── Visit Photos (T4-4) ────────────────────────────────────────────────
 
 export type VisitPhoto = components['schemas']['VisitPhotoDto']
-export type VisitPhotoType = components['schemas']['VisitPhotoType']
+export type VisitPhotoType = NonNullable<components['schemas']['VisitPhotoDto']['type']>
 
 // ─── Time Blocks (T4-3) ─────────────────────────────────────────────────
 
@@ -364,6 +391,141 @@ export interface MasterPeakTimes {
   meta: { generatedAt: string; periodFrom: string; periodTo: string }
   peakHours: Array<{ hour: number; count: number }>
   peakDays: Array<{ day: string; count: number }>
+}
+
+// ─── Salon Dashboard ────────────────────────────────────────────────────────
+
+export interface SalonDashboardStats {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string; comparisonPeriodFrom: string | null; comparisonPeriodTo: string | null }
+  activeMasterCount: number
+  totalBookings: number
+  completedBookings: number
+  completionRate: number | null
+  noShowCount: number
+  deltaBookingsPercent: number | null
+  deltaGmvPercent: number | null
+  gmvKopecks: number
+  platformFeeKopecks: number
+  uniqueClients: number
+  avgRating: number | null
+  reviewCount: number
+  bookingTimeline: Array<{ date: string; value: number }>
+  revenueTimeline: Array<{ date: string; value: number }>
+  masters: SalonMasterStatsRow[]
+}
+
+export interface SalonMasterStatsRow {
+  salonMasterId: string
+  displayName: string
+  avatarUrl: string | null
+  totalBookings: number
+  completedBookings: number
+  completionRate: number | null
+  gmvKopecks: number
+  avgRating: number | null
+  reviewCount: number
+  uniqueClients: number
+}
+
+// ─── Salon Master Detail Stats ──────────────────────────────────────────────
+
+export interface SalonMasterDetailStats {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string; comparisonPeriodFrom: string | null; comparisonPeriodTo: string | null }
+  salonMasterId: string
+  displayName: string
+  totalBookings: number
+  completedBookings: number
+  completionRate: number | null
+  gmvKopecks: number
+  uniqueClients: number
+  avgRating: number | null
+  reviewCount: number
+  bookingTimeline: Array<{ date: string; value: number }>
+  revenueTimeline: Array<{ date: string; value: number }>
+}
+
+// ─── Team Chat ──────────────────────────────────────────────────────────────
+
+export interface TeamChatMessage {
+  id: string
+  senderName: string
+  senderRole: string
+  message: string
+  bookingRefId: string | null
+  bookingRefLabel: string | null
+  isQuickAction: boolean
+  isMine: boolean
+  createdAt: string
+}
+
+// ─── Salon Analytics ────────────────────────────────────────────────────────
+
+export interface SalonClientMix {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string }
+  newClients: number
+  returningClients: number
+  loyalClients: number
+  lapsedClients: number
+  totalClients: number
+  repeatRate: number | null
+}
+
+export interface SalonOccupancy {
+  meta: { generatedAt: string; periodFrom: string; periodTo: string }
+  salonOccupancyPercent: number | null
+  masters: Array<{
+    salonMasterId: string
+    displayName: string
+    availableMinutes: number
+    bookedMinutes: number
+    occupancyPercent: number | null
+    workloadState: 'UNDERUTILIZED' | 'BALANCED' | 'HIGH_LOAD'
+  }>
+}
+
+// ─── Salon Booking ──────────────────────────────────────────────────────────
+
+export interface SalonCatalogService {
+  key: string
+  name: string
+  minPriceKopecks: number
+  maxPriceKopecks: number
+  minDurationMinutes: number
+  maxDurationMinutes: number
+  masterCount: number
+}
+
+export interface SalonServiceOffering {
+  salonMasterId: string
+  salonMasterName: string
+  salonMasterAvatarUrl: string | null
+  serviceId: string
+  priceKopecks: number
+  durationMinutes: number
+  onVacation: boolean
+}
+
+export interface SalonAnySlot {
+  startsAt: string
+  endsAt: string
+  salonMasterId: string
+  salonMasterName: string
+  priceKopecks: number
+  durationMinutes: number
+  reason?: string | null
+}
+
+// ─── Client Visits ──────────────────────────────────────────────────────────
+
+export interface ClientVisit {
+  bookingId: string
+  startsAt: string
+  endsAt: string
+  serviceTitle: string
+  priceRubles: number
+  status: string
+  masterNote: string | null
+  salonMasterName: string | null
 }
 
 // ─── Client Self Stats ──────────────────────────────────────────────────────

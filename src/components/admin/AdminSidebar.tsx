@@ -76,11 +76,11 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
   }
 
   return (
-    <aside className="hidden md:flex h-full w-56 shrink-0 flex-col border-r bg-card">
+    <aside className="hidden md:flex h-full w-56 shrink-0 flex-col border-r bg-white">
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 border-b px-4">
         <span className="text-lg font-bold text-primary">Qleex</span>
-        <span className={cn('text-xs font-semibold rounded-md bg-muted px-1.5 py-0.5', accent)}>
+        <span className={cn('text-xs font-semibold rounded-md bg-surface-tinted px-1.5 py-0.5', accent)}>
           {title}
         </span>
       </div>
@@ -99,7 +99,7 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
                 'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                 active
                   ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  : 'text-text-muted hover:bg-surface-tinted hover:text-foreground'
               )}
             >
               <Icon size={16} />
@@ -116,7 +116,7 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
           <CrossDomainLink
             targetCtx="support"
             path="/dashboard"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-text-muted hover:bg-surface-tinted hover:text-foreground transition-colors"
           >
             <HeadphonesIcon size={16} />
             Поддержка
@@ -124,7 +124,7 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
         )}
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-text-muted hover:bg-state-error/10 hover:text-state-error transition-colors"
         >
           <LogOut size={16} />
           Выйти

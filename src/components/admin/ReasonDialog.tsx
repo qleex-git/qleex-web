@@ -63,10 +63,10 @@ export function ReasonDialog({
                 maxLength={500}
                 rows={3}
                 placeholder="Укажите причину..."
-                className="w-full rounded-xl border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                 data-testid="reason-textarea"
               />
-              <p className="text-xs text-muted-foreground text-right">
+              <p className="text-xs text-text-muted text-right">
                 {trimmed.length} / 500
               </p>
             </div>

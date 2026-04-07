@@ -90,7 +90,7 @@ export function AuthIdentifierStep({
           <button
             onClick={onBack}
             aria-label="Назад"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
           >
             <ChevronLeft size={20} />
           </button>
@@ -105,11 +105,11 @@ export function AuthIdentifierStep({
           </p>
           <div className="w-11 shrink-0" />
         </div>
-        <p className="text-center text-sm text-muted-foreground">{getAuthSubtitle(ctx)}</p>
+        <p className="text-center text-sm text-text-muted">{getAuthSubtitle(ctx)}</p>
         {ctx === 'master' && (
           <div className="mt-3 space-y-1.5 text-left">
             {['Записи и расписание', 'Напоминания клиентам', 'Профиль и портфолио'].map((text) => (
-              <p key={text} className="flex items-center gap-2 text-xs text-muted-foreground">
+              <p key={text} className="flex items-center gap-2 text-xs text-text-muted">
                 <span className="h-1 w-1 rounded-full bg-orange-500 shrink-0" />
                 {text}
               </p>
@@ -121,7 +121,7 @@ export function AuthIdentifierStep({
       {/* Content */}
       <div className="space-y-4">
         {/* Mode tabs */}
-        <div className="flex rounded-2xl bg-muted p-1 gap-1">
+        <div className="flex rounded-2xl bg-surface-tinted p-1 gap-1">
           {(['phone', 'email'] as Mode[]).map((m) => (
             <button
               key={m}
@@ -130,8 +130,8 @@ export function AuthIdentifierStep({
               className={cn(
                 'flex-1 rounded-xl py-2 text-sm font-medium transition-all',
                 mode === m
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
+                  ? 'bg-surface-base text-foreground shadow-sm'
+                  : 'text-text-muted hover:text-foreground',
               )}
             >
               {m === 'phone' ? 'Телефон' : 'Email'}
@@ -161,9 +161,9 @@ export function AuthIdentifierStep({
               data-testid="auth-email-input"
               aria-label="Электронная почта"
               className={cn(
-                'h-14 w-full rounded-2xl bg-muted/40 border-2 outline-none transition-all text-xl font-medium px-4 placeholder:text-xl placeholder:font-medium placeholder:text-muted-foreground',
+                'h-14 w-full rounded-2xl bg-surface-tinted border-2 outline-none transition-all text-xl font-medium px-4 placeholder:text-xl placeholder:font-medium placeholder:text-text-muted',
                 emailForm.formState.errors.email
-                  ? 'border-destructive focus:border-destructive'
+                  ? 'border-state-error focus:border-state-error'
                   : 'border-transparent focus:border-primary hover:border-border',
               )}
               {...emailForm.register('email')}
@@ -171,7 +171,7 @@ export function AuthIdentifierStep({
             {emailForm.formState.errors.email && (
               <div
                 ref={emailErrorRef}
-                className="mt-2 text-destructive text-sm leading-snug"
+                className="mt-2 text-state-error text-sm leading-snug"
               >
                 {emailForm.formState.errors.email.message} — проверьте формат,
                 например <span className="font-medium">name@example.com</span>
@@ -183,7 +183,7 @@ export function AuthIdentifierStep({
         {/* Social providers */}
         <div className="flex items-center gap-2">
           <div className="flex-1 border-t" />
-          <span className="text-xs text-muted-foreground px-2">или</span>
+          <span className="text-xs text-text-muted px-2">или</span>
           <div className="flex-1 border-t" />
         </div>
         <div className="flex justify-center gap-3">
@@ -194,7 +194,7 @@ export function AuthIdentifierStep({
               data-testid="auth-mode-telegram"
               title="Telegram"
               className={cn(
-                'flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 transition-colors hover:bg-muted',
+                'flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted transition-colors hover:bg-surface-tinted',
                 telegram.loading && 'animate-pulse',
               )}
             >
@@ -206,7 +206,7 @@ export function AuthIdentifierStep({
           <button
             disabled
             title="Google — скоро"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 opacity-50 cursor-not-allowed"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted opacity-50 cursor-not-allowed"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -218,7 +218,7 @@ export function AuthIdentifierStep({
           <button
             disabled
             title="Apple — скоро"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-muted/40 opacity-50 cursor-not-allowed"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted opacity-50 cursor-not-allowed"
           >
             <svg viewBox="0 0 16 16" className="h-6 w-6 fill-foreground" xmlns="http://www.w3.org/2000/svg">
               <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/>
@@ -247,7 +247,7 @@ export function AuthIdentifierStep({
 
       {/* Footer toggle */}
       {(ctx === 'client' || ctx === 'dev') && (
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-text-muted">
           Вы мастер?{' '}
           <CrossDomainLink targetCtx="master" path="/auth" className="text-primary font-medium hover:underline">
             Войти как мастер
@@ -255,7 +255,7 @@ export function AuthIdentifierStep({
         </p>
       )}
       {ctx === 'master' && (
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-text-muted">
           Вы клиент?{' '}
           <CrossDomainLink targetCtx="client" path="/auth" className="text-primary font-medium hover:underline">
             Запись к мастеру

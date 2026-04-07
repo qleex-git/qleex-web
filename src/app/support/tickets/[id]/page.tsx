@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { TicketDetail } from '@/components/shared/TicketDetail'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
 
@@ -40,8 +40,8 @@ export default function SupportTicketDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <div className="h-8 w-48 motion-shimmer" />
+        <div className="h-40 w-full rounded-2xl motion-shimmer" />
       </div>
     )
   }
@@ -81,7 +81,7 @@ export default function SupportTicketDetailPage() {
             data-testid="status-closed"
             size="sm"
             variant="outline"
-            className="rounded-xl text-muted-foreground"
+            className="rounded-xl text-text-muted"
             onClick={() => changeStatus.mutate('CLOSED')}
             disabled={changeStatus.isPending}
           >

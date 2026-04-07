@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -22,9 +22,9 @@ export default function NotificationAnalyticsPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsNotifications(range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
@@ -61,7 +61,7 @@ export default function NotificationAnalyticsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-muted-foreground">
+                <tr className="border-b text-text-muted">
                   <th className="text-left py-2 pr-3 font-medium">Тип</th>
                   <th className="text-right py-2 px-2 font-medium">Всего</th>
                   <th className="text-right py-2 px-2 font-medium">Sent</th>
@@ -83,7 +83,7 @@ export default function NotificationAnalyticsPage() {
         </AnalyticsCard>
       )}
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-text-muted">
         Данные SMS/Email из notification_deliveries. Telegram и Push отслеживаются отдельно.
       </p>
     </div>

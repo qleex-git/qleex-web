@@ -38,7 +38,7 @@ function BannerView({
         </p>
       </div>
 
-      <p className="text-sm text-muted-foreground md:leading-relaxed">
+      <p className="text-sm text-text-muted md:leading-relaxed">
         {isOutdated
           ? 'Мы обновили политику обработки данных. Пожалуйста, подтвердите ваш выбор.'
           : 'Мы используем аналитику и файлы cookie для улучшения работы сервиса.'}
@@ -54,7 +54,7 @@ function BannerView({
         </Button>
         <button
           type="button"
-          className="ml-auto rounded-md px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:ml-0 md:text-center md:text-xs"
+          className="ml-auto rounded-md px-2.5 py-1 text-sm text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground md:ml-0 md:text-center md:text-xs"
           onClick={onOpenPreferences}
         >
           Настроить
@@ -89,7 +89,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
           onClick={onBack}
           aria-label="Назад"
         >
@@ -101,10 +101,10 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
       {/* Essential — locked */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-muted-foreground" />
+          <Lock className="h-4 w-4 text-text-muted" />
           <div>
             <Label className="text-sm font-medium">Необходимые</Label>
-            <p className="text-xs text-muted-foreground">Авторизация, город, сессия</p>
+            <p className="text-xs text-text-muted">Авторизация, город, сессия</p>
           </div>
         </div>
         <Switch checked disabled aria-label="Необходимые cookie" />
@@ -114,7 +114,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between">
         <div>
           <Label className="text-sm font-medium">Функциональные</Label>
-          <p className="text-xs text-muted-foreground">Тема, настройки уведомлений</p>
+          <p className="text-xs text-text-muted">Тема, настройки уведомлений</p>
         </div>
         <Switch
           checked={functional === 'GRANTED'}
@@ -128,7 +128,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
         <div className="flex items-center justify-between">
           <div>
             <Label className="text-sm font-medium">Статистика</Label>
-            <p className="text-xs text-muted-foreground">Аналитика использования сервиса</p>
+            <p className="text-xs text-text-muted">Аналитика использования сервиса</p>
           </div>
           <Switch
             checked={analytics === 'GRANTED'}
@@ -138,7 +138,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
         </div>
 
         {analytics === 'GRANTED' && (
-          <div className="ml-4 space-y-2 rounded-lg bg-muted/50 p-3">
+          <div className="ml-4 space-y-2 rounded-lg bg-surface-tinted p-3">
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="radio"
@@ -149,7 +149,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
               />
               <span>
                 <span className="font-medium">Сокращённая</span>
-                <span className="block text-xs text-muted-foreground">Обезличенные агрегированные данные</span>
+                <span className="block text-xs text-text-muted">Обезличенные агрегированные данные</span>
               </span>
             </label>
             <label className="flex items-center gap-2 text-sm">
@@ -162,7 +162,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
               />
               <span>
                 <span className="font-medium">Полная</span>
-                <span className="block text-xs text-muted-foreground">Детальная аналитика с идентификатором сессии</span>
+                <span className="block text-xs text-text-muted">Детальная аналитика с идентификатором сессии</span>
               </span>
             </label>
           </div>
@@ -173,7 +173,7 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between">
         <div>
           <Label className="text-sm font-medium">Маркетинг</Label>
-          <p className="text-xs text-muted-foreground">Google Analytics и рекламные инструменты</p>
+          <p className="text-xs text-text-muted">Google Analytics и рекламные инструменты</p>
         </div>
         <Switch
           checked={marketing === 'GRANTED'}
@@ -202,17 +202,17 @@ export function ConsentBanner() {
   const [leaving, setLeaving] = useState(false)
   const prevShowRef = useRef(showBanner)
 
+  // Combined effect: track mount animation + leaving state
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
+    const wasShowing = prevShowRef.current
+    prevShowRef.current = showBanner
+
     if (showBanner) {
       requestAnimationFrame(() => setMounted(true))
+    } else if (wasShowing) {
+      setLeaving(true) // eslint-disable-line react-hooks/set-state-in-effect -- animation exit
     }
-  }, [showBanner])
-
-  useEffect(() => {
-    if (prevShowRef.current && !showBanner) {
-      setLeaving(true)
-    }
-    prevShowRef.current = showBanner
   }, [showBanner])
 
   if (!showBanner && !leaving) return null
@@ -225,14 +225,14 @@ export function ConsentBanner() {
     return (
       <div
         className={cn(
-          'qleex-prefs-bar fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur-sm px-4 py-3 transition-all duration-300 ease-out',
+          'qleex-prefs-bar fixed inset-x-0 bottom-0 z-50 border-t bg-surface-base/95 backdrop-blur-sm px-4 py-3 transition-all duration-300 ease-out',
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0',
         )}
         role="alert"
         onTransitionEnd={() => { if (leaving) setLeaving(false) }}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">Аналитика и cookie</p>
+          <p className="text-sm text-text-muted">Аналитика и cookie</p>
           <div className="flex gap-2">
             <Button size="sm" onClick={acceptAll}>Принять</Button>
             <Button size="sm" variant="ghost" onClick={openPreferences}>Настр.</Button>
@@ -248,7 +248,7 @@ export function ConsentBanner() {
       className={cn(
         'qleex-prefs-bar fixed z-50 transition-all duration-300 ease-out',
         // Mobile: full-width bottom bar
-        'inset-x-0 bottom-0 border-t bg-background/95 backdrop-blur-sm',
+        'inset-x-0 bottom-0 border-t bg-surface-base/95 backdrop-blur-sm',
         'px-4 py-4 pb-[calc(1rem+var(--sai-bottom))]',
         // Desktop: floating card bottom-left
         'md:inset-x-auto md:bottom-5 md:left-5 md:w-[380px]',

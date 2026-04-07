@@ -1,5 +1,5 @@
-import { Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Section } from '@/components/master/MasterForm'
 import { BUFFER_PRESETS } from './schedule-utils'
 
 interface BufferSelectorProps {
@@ -9,14 +9,7 @@ interface BufferSelectorProps {
 
 export function BufferSelector({ buffer, onSelect }: BufferSelectorProps) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Clock size={18} className="text-muted-foreground" />
-        <h2 className="text-lg font-semibold">Перерыв между записями</h2>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Время на подготовку после каждого клиента
-      </p>
+    <Section title="Перерыв между записями" description="Время на подготовку после каждого клиента">
       <div className="flex flex-wrap gap-2">
         {BUFFER_PRESETS.map((val) => (
           <button
@@ -26,13 +19,13 @@ export function BufferSelector({ buffer, onSelect }: BufferSelectorProps) {
               'rounded-xl border px-4 py-2 text-sm font-medium transition-colors',
               buffer === val
                 ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-card hover:bg-muted/50',
+                : 'bg-white border-border-rest hover:bg-surface-tinted',
             )}
           >
             {val === 0 ? 'Без перерыва' : `${val} мин`}
           </button>
         ))}
       </div>
-    </div>
+    </Section>
   )
 }

@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import {
@@ -246,15 +246,15 @@ export default function MasterSchedulePage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-md">
-        <Skeleton className="h-8 w-40" />
-        {Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}
+      <div className="space-y-4">
+        <div className="h-8 w-40 rounded-lg motion-shimmer" />
+        {Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-14 w-full rounded-2xl motion-shimmer" />)}
       </div>
     )
   }
 
   return (
-    <div className="max-w-md space-y-8">
+    <div className="space-y-8">
       <ScheduleWeeklyEditor
         schedule={schedule}
         onToggle={toggle}
@@ -299,14 +299,15 @@ export default function MasterSchedulePage() {
         timeBlocks={timeBlocks}
         calendarDays={calendarDays}
         onOpenSheet={openBlockSheet}
-        onDelete={(id) => deleteTimeBlock.mutate(id)}
-        isDeleting={deleteTimeBlock.isPending}
       />
 
       <TimeBlockSheet
         open={blockSheetOpen}
         onOpenChange={setBlockSheetOpen}
         date={blockDate}
+        existingBlocks={timeBlocks.filter((b) => b.startsAt.startsWith(blockDate))}
+        onDelete={(id) => deleteTimeBlock.mutate(id)}
+        isDeleting={deleteTimeBlock.isPending}
       />
     </div>
   )

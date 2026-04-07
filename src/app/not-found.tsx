@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import { getHostContext } from '@/lib/urls'
 
 export const metadata: Metadata = {
@@ -12,26 +11,44 @@ export const metadata: Metadata = {
 export default async function NotFound() {
   const h = await headers()
   const ctx = getHostContext(h)
-
   const isPanel = ctx === 'master' || ctx === 'admin' || ctx === 'support'
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-      <p className="text-4xl font-bold">404</p>
-      <p className="text-muted-foreground">Страница не найдена</p>
-      <div className="flex gap-2">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+      {/* Large 404 */}
+      <div className="relative mb-4">
+        <span className="font-display text-[100px] font-bold leading-none tracking-tight" style={{ background: 'linear-gradient(135deg, var(--raw-violet), var(--raw-gold))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          404
+        </span>
+      </div>
+
+      <h1 className="font-display text-[22px] font-bold text-foreground">Страница не найдена</h1>
+      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-text-secondary">
+        Возможно, она была удалена или вы перешли по неверной ссылке
+      </p>
+
+      <div className="mt-6 flex gap-3">
         {isPanel ? (
-          <Button variant="outline" asChild>
-            <Link href="/dashboard">На дашборд</Link>
-          </Button>
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            На дашборд
+          </Link>
         ) : (
           <>
-            <Button variant="outline" asChild>
-              <Link href="/masters">Каталог мастеров</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/">На главную</Link>
-            </Button>
+            <Link
+              href="/masters"
+              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              Каталог мастеров
+            </Link>
+            <Link
+              href="/"
+              className="flex items-center gap-2 rounded-xl border border-border-interactive px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+            >
+              На главную
+            </Link>
           </>
         )}
       </div>

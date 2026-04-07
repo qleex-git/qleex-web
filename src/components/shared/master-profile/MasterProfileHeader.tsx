@@ -1,21 +1,27 @@
+'use client'
+
+import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { StarRating } from '@/components/shared/StarRating'
-import { Instagram, MapPin, Music2, Shield, ShieldCheck, Star } from 'lucide-react'
+import { TrustSignals } from '@/components/shared/TrustSignals'
+import { Instagram, MapPin, Music2, ShieldCheck, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
-import { TrustSignals } from '@/components/shared/TrustSignals'
-import type { MasterProfile } from '@/types/api'
+import type { MasterProfile, PortfolioPhoto } from '@/types/api'
 
-const BADGE_CONFIG: Record<string, { icon: typeof Shield; label: string; className: string }> = {
-  experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
-  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
-  phone_verified: { icon: ShieldCheck, label: 'Телефон подтверждён', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
+/* ── Badge config ─────────────────────────────────────────────────── */
+
+const BADGE_CONFIG: Record<string, { label: string }> = {
+  experienced: { label: 'Опытный мастер' },
+  top_rated: { label: 'Топ рейтинг' },
 }
 
 export function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 }
+
+/* ── Props ────────────────────────────────────────────────────────── */
 
 interface MasterProfileHeaderProps {
   displayName: string
@@ -32,7 +38,11 @@ interface MasterProfileHeaderProps {
   socialTiktok?: string
   rebookLabel?: string
   onRebookClick?: () => void
+  /** First portfolio photo for hero background */
+  portfolioPhotos?: PortfolioPhoto[]
 }
+
+/* ── Component ────────────────────────────────────────────────────── */
 
 export function MasterProfileHeader({
   displayName,
@@ -49,93 +59,186 @@ export function MasterProfileHeader({
   socialTiktok,
   rebookLabel,
   onRebookClick,
+  portfolioPhotos,
 }: MasterProfileHeaderProps) {
+  const [bioExpanded, setBioExpanded] = useState(false)
+  const heroPhoto = portfolioPhotos?.[0]?.url
+  const hasBio = bio && bio.length > 0
+
   return (
-    <div className="px-4">
-      <div className="flex items-start gap-4">
-        <Avatar className="h-20 w-20 shrink-0 ring-2 ring-primary/20">
-          <AvatarImage src={avatarUrl} alt={displayName} />
-          <AvatarFallback className="bg-primary/10 text-primary text-2xl font-bold">
-            {initials(displayName)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0 pt-1">
-          <div className="flex items-center gap-2">
-            <h1 data-testid="master-profile-name" className="text-xl font-bold">{displayName}</h1>
+    <div>
+      {/* ═══ HERO ZONE ═══════════════════════════════════════════════ */}
+      <div className="relative h-64 overflow-hidden sm:h-72 lg:h-80">
+        {/* Background: portfolio photo or gradient */}
+        {heroPhoto ? (
+          <img
+            src={heroPhoto}
+            alt={displayName}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `
+                linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-gold) 100%)
+              `,
+            }}
+          />
+        )}
+
+        {/* Dark gradient overlay — bottom half for text contrast */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(
+              to bottom,
+              transparent 30%,
+              rgba(var(--raw-dark-rgb), 0.15) 55%,
+              rgba(var(--raw-dark-rgb), 0.65) 100%
+            )`,
+          }}
+        />
+
+        {/* Hero bottom content — name + rating over image */}
+        <div className="absolute inset-x-0 bottom-0 px-5 pb-14 sm:px-8 sm:pb-16">
+          <h1
+            data-testid="master-profile-name"
+            className="font-display text-2xl font-semibold text-white drop-shadow-sm sm:text-3xl"
+          >
+            {displayName}
+          </h1>
+
+          {averageRating != null && reviewCount > 0 && (
+            <div className="mt-2 flex items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 backdrop-blur-md">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--raw-gold)" className="shrink-0">
+                  <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
+                </svg>
+                <span className="text-sm font-bold text-white">{averageRating.toFixed(1)}</span>
+                <span className="text-xs text-white/70">({reviewCount})</span>
+              </div>
+
+              {city && (
+                <div className="flex items-center gap-1 text-sm text-white/80">
+                  <MapPin size={13} className="shrink-0" />
+                  <span>{city}</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ═══ PROFILE INFO — overlaps hero ════════════════════════════ */}
+      <div className="relative -mt-8 px-5 sm:px-8">
+        {/* Avatar — breaks the hero/content boundary */}
+        <div className="flex items-end gap-4">
+          <Avatar className="h-20 w-20 shrink-0 border-[3px] border-white shadow-lg sm:h-24 sm:w-24">
+            <AvatarImage src={avatarUrl} alt={displayName} />
+            <AvatarFallback className="bg-surface-tinted text-primary text-2xl font-bold">
+              {initials(displayName)}
+            </AvatarFallback>
+          </Avatar>
+
+          {/* Quick info beside avatar */}
+          <div className="flex flex-1 flex-wrap items-center gap-2 pb-1">
             {premium && (
-              <Badge className="rounded-md bg-amber-500/15 text-amber-600 border-amber-500/20 text-xs px-2 py-0.5 font-semibold">
+              <Badge variant="accent" className="gap-1">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="var(--raw-gold)">
+                  <path d="M6 1l1.3 2.6 2.9.4-2.1 2 .5 2.9L6 7.5 3.4 8.9l.5-2.9-2.1-2 2.9-.4L6 1z" />
+                </svg>
                 Premium
               </Badge>
             )}
             {badges?.map((badge) => {
               const cfg = BADGE_CONFIG[badge]
               if (!cfg) return null
-              const Icon = cfg.icon
               return (
-                <Badge key={badge} data-testid={`badge-${badge}`} className={cn('rounded-md text-xs px-2 py-0.5 font-semibold flex items-center gap-1', cfg.className)}>
-                  <Icon size={12} />
+                <Badge key={badge} data-testid={`badge-${badge}`} variant="accent">
                   {cfg.label}
                 </Badge>
               )
             })}
           </div>
-          {averageRating != null && reviewCount > 0 && (
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <StarRating value={averageRating} size="sm" readonly />
-              <span className="text-xs text-muted-foreground">({reviewCount})</span>
-            </div>
-          )}
-          {city && (
-            <p data-testid="master-profile-city" className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
-              <MapPin size={13} /> {city}
-            </p>
-          )}
-          {bio && (
-            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{bio}</p>
-          )}
+        </div>
 
-          {(socialInstagram || socialTiktok) && (
-            <div className="flex items-center gap-3 mt-2">
-              {socialInstagram && (
-                <a href={instagramUrl(socialInstagram)} target="_blank" rel="noopener noreferrer"
-                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  <Instagram size={16} /> {socialInstagram}
-                </a>
+        {/* ── Bio ─────────────────────────────────────────────────── */}
+        {hasBio && (
+          <div className="mt-4">
+            <p
+              className={cn(
+                'text-sm leading-relaxed text-text-deep',
+                !bioExpanded && 'line-clamp-2',
               )}
-              {socialTiktok && (
-                <a href={tiktokUrl(socialTiktok)} target="_blank" rel="noopener noreferrer"
-                   className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  <Music2 size={16} /> {socialTiktok}
-                </a>
-              )}
-            </div>
-          )}
-
-          {rebookLabel && onRebookClick && (
-            <button
-              data-testid="viewer-rebook-link"
-              onClick={onRebookClick}
-              className="text-sm text-primary mt-1.5 hover:underline text-left"
             >
-              {rebookLabel}
-            </button>
-          )}
-        </div>
-      </div>
+              {bio}
+            </p>
+            {bio.length > 120 && !bioExpanded && (
+              <button
+                onClick={() => setBioExpanded(true)}
+                className="mt-1 flex items-center gap-0.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                Ещё
+                <ChevronDown size={14} />
+              </button>
+            )}
+          </div>
+        )}
 
-      {trust && (
-        <div className="mt-3">
-          <TrustSignals trust={trust} />
-        </div>
-      )}
+        {/* ── Social links ────────────────────────────────────────── */}
+        {(socialInstagram || socialTiktok) && (
+          <div className="mt-3 flex items-center gap-2">
+            {socialInstagram && (
+              <a
+                href={instagramUrl(socialInstagram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
+              >
+                <Instagram size={16} />
+              </a>
+            )}
+            {socialTiktok && (
+              <a
+                href={tiktokUrl(socialTiktok)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
+              >
+                <Music2 size={16} />
+              </a>
+            )}
+          </div>
+        )}
 
-      <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
-        <ShieldCheck size={14} className="shrink-0" />
-        <span>
-          {cancellationWindowHours === 0
-            ? 'Бесплатная отмена в любое время'
-            : `Бесплатная отмена за ${cancellationWindowHours}ч`}
-        </span>
+        {/* ── Trust signals ────────────────────────────────────────── */}
+        {trust && (
+          <div className="mt-4">
+            <TrustSignals trust={trust} />
+          </div>
+        )}
+
+        {/* ── Cancellation policy callout ──────────────────────────── */}
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-surface-tinted px-4 py-3">
+          <ShieldCheck size={16} className="shrink-0 text-primary" />
+          <span className="text-sm font-medium text-text-deep">
+            {cancellationWindowHours === 0
+              ? 'Бесплатная отмена в любое время'
+              : `Бесплатная отмена за ${cancellationWindowHours} ч`}
+          </span>
+        </div>
+
+        {/* ── Rebook link ─────────────────────────────────────────── */}
+        {rebookLabel && onRebookClick && (
+          <button
+            data-testid="viewer-rebook-link"
+            onClick={onRebookClick}
+            className="mt-3 text-sm font-medium text-primary hover:underline"
+          >
+            {rebookLabel}
+          </button>
+        )}
       </div>
     </div>
   )

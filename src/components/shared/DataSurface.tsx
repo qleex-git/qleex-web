@@ -60,7 +60,7 @@ export function DataSurface<T>({
       className={cn(isCompact ? 'space-y-3' : 'space-y-4', className)}
     >
       {toolbar && (
-        <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm pb-3">
+        <div className="sticky top-0 z-10 bg-surface-base/95 backdrop-blur-sm pb-3">
           {toolbar}
         </div>
       )}
@@ -70,7 +70,7 @@ export function DataSurface<T>({
         <>
           <div className="space-y-3 md:hidden">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border bg-card p-4 space-y-3">
+              <div key={i} className="rounded-2xl border bg-white p-4 space-y-3">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
                 <Skeleton className="h-3 w-2/3" />
@@ -103,8 +103,8 @@ export function DataSurface<T>({
       {!isEmpty && (
         <div className="relative">
           {isStaleRefetch && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 rounded-2xl">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface-base/50 rounded-2xl">
+              <Loader2 className="h-5 w-5 animate-spin text-text-muted" />
             </div>
           )}
           <div className={cn(isStaleRefetch && 'opacity-50 pointer-events-none')}>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import { Skeleton } from '@/components/ui/skeleton'
+// Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
@@ -22,21 +22,21 @@ export default function PerMasterDetailPage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAdminMasterDetail(id, range.from, range.to)
 
-  if (isLoading) return <Skeleton className="h-96 rounded-2xl" />
+  if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-muted-foreground">Нет данных</p>
+  if (!data) return <p className="text-text-muted">Нет данных</p>
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/analytics/masters" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/admin/analytics/masters" className="text-sm text-text-text-muted hover:underline">
           ← Мастера
         </Link>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
         <h2 className="text-xl font-bold">{data.displayName}</h2>
-        {data.city && <span className="text-sm text-muted-foreground">{data.city}</span>}
+        {data.city && <span className="text-sm text-text-muted">{data.city}</span>}
         {data.isActive ? (
           <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-lg">Активен</span>
         ) : (
@@ -58,12 +58,12 @@ export default function PerMasterDetailPage() {
 
       <AnalyticsCard title="Разбивка бронирований">
         <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 text-sm">
-          <div><span className="text-muted-foreground">Ожидание:</span> {data.pendingBookings}</div>
-          <div><span className="text-muted-foreground">Подтв.:</span> {data.confirmedBookings}</div>
-          <div><span className="text-muted-foreground">Заверш.:</span> {data.completedBookings}</div>
-          <div><span className="text-muted-foreground">Отмена клиент:</span> {data.cancelledByClient}</div>
-          <div><span className="text-muted-foreground">Отмена мастер:</span> {data.cancelledByMaster}</div>
-          <div><span className="text-muted-foreground">Неявка:</span> {data.noShowBookings}</div>
+          <div><span className="text-text-muted">Ожидание:</span> {data.pendingBookings}</div>
+          <div><span className="text-text-muted">Подтв.:</span> {data.confirmedBookings}</div>
+          <div><span className="text-text-muted">Заверш.:</span> {data.completedBookings}</div>
+          <div><span className="text-text-muted">Отмена клиент:</span> {data.cancelledByClient}</div>
+          <div><span className="text-text-muted">Отмена мастер:</span> {data.cancelledByMaster}</div>
+          <div><span className="text-text-muted">Неявка:</span> {data.noShowBookings}</div>
         </div>
       </AnalyticsCard>
 

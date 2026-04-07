@@ -42,7 +42,7 @@ function WaitingState({ ticket }: { ticket: SupportTicket }) {
     )
   }
   return (
-    <span className="text-xs text-muted-foreground">Закрыто</span>
+    <span className="text-xs text-text-muted">Закрыто</span>
   )
 }
 
@@ -65,8 +65,8 @@ export function TicketList({ tickets, onSelect }: TicketListProps) {
   if (tickets.length === 0) {
     return (
       <div data-testid="tickets-empty" className="flex flex-col items-center justify-center py-16 text-center">
-        <MessageSquare size={40} className="text-muted-foreground/40 mb-3" />
-        <p className="text-muted-foreground">У вас пока нет обращений</p>
+        <MessageSquare size={40} className="text-text-muted/40 mb-3" />
+        <p className="text-text-muted">У вас пока нет обращений</p>
       </div>
     )
   }
@@ -78,14 +78,14 @@ export function TicketList({ tickets, onSelect }: TicketListProps) {
           key={ticket.id}
           data-testid="ticket-item"
           onClick={() => onSelect(ticket.id)}
-          className="w-full text-left rounded-2xl border bg-card p-4 hover:bg-muted/40 transition-colors"
+          className="w-full text-left rounded-2xl border bg-white p-4 hover:bg-surface-tinted transition-colors"
         >
           <div className="flex items-start justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="outline" className={ticket.type === 'COMPLAINT' ? 'bg-red-500/10 text-red-600 border-red-500/20' : 'bg-blue-500/10 text-blue-600 border-blue-500/20'}>
                 {ticket.type === 'COMPLAINT' ? 'Жалоба' : 'Вопрос'}
               </Badge>
-              <span className="text-xs text-muted-foreground">{CATEGORY_LABEL[ticket.category] ?? ticket.category}</span>
+              <span className="text-xs text-text-muted">{CATEGORY_LABEL[ticket.category] ?? ticket.category}</span>
             </div>
             <TicketStatusBadge status={ticket.status} />
           </div>
@@ -101,7 +101,7 @@ export function TicketList({ tickets, onSelect }: TicketListProps) {
                 <span data-testid="unread-dot" className="h-2 w-2 rounded-full bg-blue-500" />
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs text-text-muted">
               <span>{ticket.replyCount} отв.</span>
               {ticket.updatedAt && <span>{timeAgo(ticket.updatedAt)}</span>}
             </div>

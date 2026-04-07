@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bell } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'
@@ -62,58 +61,85 @@ export default function NotificationsPage() {
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="notifications">
       <PushNotificationPrompt />
-      {isLoading && (
-        <div className="mx-auto max-w-lg space-y-3 px-4 pt-6">
-          <div className="h-6 w-32" />
-          {Array.from({ length: 5 }).map((_, i) => (
-            <NotificationItemSkeleton key={i} />
-          ))}
-        </div>
-      )}
 
-      {!isLoading && (!notifications || notifications.length === 0) && (
-        <div className="flex flex-col items-center justify-center gap-4 px-4 pt-24 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
-            <Bell size={28} className="text-muted-foreground" />
-          </div>
-          <div>
-            <p className="text-sm font-medium">Нет уведомлений</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+      <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8">
+
+        {/* Ambient gradient */}
+        <div
+          className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
+          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+        />
+
+        {/* Loading */}
+        {isLoading && (
+          <>
+            <div className="h-7 w-40 rounded-lg motion-shimmer" />
+            <div className="mt-6 space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <NotificationItemSkeleton key={i} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* Empty */}
+        {!isLoading && (!notifications || notifications.length === 0) && (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
+              <Bell size={28} className="text-primary" />
+            </div>
+            <p className="font-display text-lg font-semibold text-foreground">
+              Нет уведомлений
+            </p>
+            <p className="mt-2 max-w-xs text-[14px] text-text-muted">
               Когда появятся обновления по записям и поддержке, они будут здесь
             </p>
+            <button
+              onClick={() => router.push('/masters')}
+              className="mt-6 rounded-full border border-border-interactive px-6 py-2.5 text-[14px] font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted"
+            >
+              Найти мастера
+            </button>
           </div>
-          <Button variant="outline" size="sm" onClick={() => router.push('/masters')}>
-            Найти мастера
-          </Button>
-        </div>
-      )}
+        )}
 
-      {!isLoading && notifications && notifications.length > 0 && (() => {
-        const groups = groupByDate(notifications)
-        return (
-          <div className="mx-auto max-w-lg px-4 pt-4 pb-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h1 className="text-lg font-semibold">Уведомления</h1>
-              {hasUnread && (
-                <Button variant="ghost" size="sm" onClick={() => markRead(undefined)}>
-                  Отметить все прочитанным
-                </Button>
-              )}
-            </div>
-
-            {groups.map((group) => (
-              <div key={group.label} className="mb-4">
-                <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group.label}</p>
-                <div className="space-y-0.5">
-                  {group.items.map((n) => (
-                    <NotificationItem key={n.id} notification={n} onClick={handleClick} />
-                  ))}
-                </div>
+        {/* Content */}
+        {!isLoading && notifications && notifications.length > 0 && (() => {
+          const groups = groupByDate(notifications)
+          return (
+            <>
+              <div className="flex items-center justify-between">
+                <h1 className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+                  Уведомления
+                </h1>
+                {hasUnread && (
+                  <button
+                    onClick={() => markRead(undefined)}
+                    className="text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+                  >
+                    Прочитать все
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
-        )
-      })()}
+
+              <div className="mt-6 space-y-6">
+                {groups.map((group) => (
+                  <div key={group.label}>
+                    <p className="mb-2 px-1 text-[12px] font-medium uppercase tracking-wider text-text-muted">
+                      {group.label}
+                    </p>
+                    <div className="space-y-1">
+                      {group.items.map((n) => (
+                        <NotificationItem key={n.id} notification={n} onClick={handleClick} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )
+        })()}
+      </div>
     </PullToRefreshWrapper>
   )
 }

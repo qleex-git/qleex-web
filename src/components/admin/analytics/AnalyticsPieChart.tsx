@@ -17,7 +17,7 @@ interface AnalyticsPieChartProps {
 
 export function AnalyticsPieChart({ data, height = 280 }: AnalyticsPieChartProps) {
   if (data.length === 0 || data.every((d) => d.value === 0)) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">Нет данных</p>
+    return <p className="py-8 text-center text-sm text-text-muted">Нет данных</p>
   }
 
   return (

@@ -50,8 +50,8 @@ export function MobileDataCard({
   return (
     <Tag
       className={cn(
-        'w-full rounded-2xl border bg-card p-4 space-y-2 text-left',
-        isClickable && 'cursor-pointer hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'w-full rounded-2xl border bg-white p-4 space-y-2 text-left',
+        isClickable && 'cursor-pointer hover:bg-surface-tinted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
       onClick={isClickable ? onClick : undefined}
@@ -68,11 +68,11 @@ export function MobileDataCard({
       </div>
 
       {subtitle && (
-        <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
+        <p className="text-xs text-text-muted truncate">{subtitle}</p>
       )}
 
       {metadata && metadata.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
           {metadata.map((item) => (
             <span key={item.label} className="flex items-center gap-1">
               {item.icon && <item.icon className="h-3 w-3 shrink-0" />}

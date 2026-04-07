@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { toast } from 'sonner'
 import { track } from './analytics'
 import { getDeviceId } from './device-id'
+import { useAuthStore } from '@/stores/auth'
 
 // Type-safe _retry flag on config
 declare module 'axios' {
@@ -36,14 +37,14 @@ function processQueue(error: unknown | null, token: string | null) {
 }
 
 function forceLogout() {
-  localStorage.removeItem('access_token')
-  localStorage.removeItem('refresh_token')
-  window.location.href = '/auth'
+  useAuthStore.getState().logout()
+  // Don't hard-redirect to /auth — let the page handle auth state.
+  // Protected pages show AuthSheet via useRequireAuth; public pages stay put.
 }
 
 // Attach access token + device ID to every request
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token')
+  const token = useAuthStore.getState().accessToken
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -83,12 +84,11 @@ api.interceptors.response.use(
 
       isRefreshing = true
       try {
-        const refreshToken = localStorage.getItem('refresh_token')
+        const refreshToken = useAuthStore.getState().refreshToken
         if (!refreshToken) {
-          const noTokenError = new Error('No refresh token')
-          processQueue(noTokenError, null)
+          processQueue(null, null)
           forceLogout()
-          return Promise.reject(noTokenError)
+          return Promise.reject(error)
         }
 
         const { data } = await axios.post(`${API_BASE}/api/v1/auth/refresh`, {
@@ -101,15 +101,14 @@ api.interceptors.response.use(
           throw new Error('Invalid refresh response')
         }
 
-        localStorage.setItem('access_token', payload.accessToken)
-        localStorage.setItem('refresh_token', payload.refreshToken)
+        useAuthStore.getState().setTokens(payload.accessToken, payload.refreshToken)
 
         processQueue(null, payload.accessToken)
         original.headers = original.headers ?? {}
         original.headers.Authorization = `Bearer ${payload.accessToken}`
         return api(original)
       } catch (refreshError) {
-        processQueue(refreshError, null)
+        processQueue(null, null)
         forceLogout()
         return Promise.reject(refreshError)
       } finally {

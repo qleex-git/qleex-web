@@ -16,7 +16,7 @@ export default function TicketsPage() {
   if (!auth) return null
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 space-y-4">
+    <div className="mx-auto max-w-lg px-5 pt-8 pb-8 sm:px-8 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Мои обращения</h1>
         <Button
