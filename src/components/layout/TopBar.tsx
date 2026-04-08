@@ -56,7 +56,7 @@ export function TopBar() {
   // Homepage has its own HomeTopBar
   if (pathname === '/') return null
 
-  const showSearch = pathname.startsWith('/masters')
+  const showSearch = pathname !== '/'
 
   const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
   const initials = displayName
