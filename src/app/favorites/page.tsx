@@ -75,7 +75,7 @@ export default function FavoritesPage() {
 
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="favorites">
-      <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 lg:max-w-4xl">
+      <div className="mx-auto max-w-7xl px-5 pt-8 pb-8 sm:px-8">
 
         {/* Ambient gradient */}
         <div
@@ -161,7 +161,7 @@ export default function FavoritesPage() {
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {sorted.map((card, i) => (
                 <FavoriteMasterCard key={card.master.id} card={card} index={i} />
               ))}
