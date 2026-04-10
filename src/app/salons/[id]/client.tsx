@@ -105,7 +105,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
                 <ServiceCard
                   key={service.key}
                   service={service}
-                  onBook={() => setBookingService(service.key)}
+                  onBook={() => setBookingService(service.id)}
                 />
               ))}
             </div>
@@ -145,7 +145,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
           onOpenChange={(open) => { if (!open) { setBookingService(null); setBookingMaster(null) } }}
           salonId={salonId}
           salonName={s.name}
-          initialServiceKey={bookingService}
+          initialServiceId={bookingService}
           initialMasterId={bookingMaster}
         />
       </div>

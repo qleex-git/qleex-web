@@ -504,11 +504,11 @@ export const salonsApi = {
   getPublicServices: (salonId: string) =>
     api.get<ApiResponse<SalonCatalogService[]>>(`/public/salons/${salonId}/services`),
 
-  getPublicServiceMasters: (salonId: string, serviceKey: string) =>
-    api.get<ApiResponse<SalonServiceOffering[]>>(`/public/salons/${salonId}/services/${encodeURIComponent(serviceKey)}/masters`),
+  getPublicServiceMasters: (salonId: string, serviceId: string) =>
+    api.get<ApiResponse<SalonServiceOffering[]>>(`/public/salons/${salonId}/services/${serviceId}/masters`),
 
-  getPublicAnySlots: (salonId: string, date: string, serviceKey: string, sort?: string) =>
-    api.get<ApiResponse<SalonAnySlot[]>>(`/public/salons/${salonId}/any-slots`, { params: { date, serviceKey, sort: sort?.toUpperCase() ?? 'EARLIEST' } }),
+  getPublicAnySlots: (salonId: string, date: string, serviceId: string, sort?: string) =>
+    api.get<ApiResponse<SalonAnySlot[]>>(`/public/salons/${salonId}/any-slots`, { params: { date, serviceId, sort: sort?.toUpperCase() ?? 'EARLIEST' } }),
 
   // Salon booking creation
   createSalonBooking: (data: { salonId: string; salonMasterId: string; salonServiceId: string; startsAt: string; clientRequest?: string }) =>

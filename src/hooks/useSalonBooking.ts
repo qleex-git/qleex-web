@@ -9,18 +9,18 @@ export function useSalonCatalog(salonId: string) {
   })
 }
 
-export function useSalonServiceMasters(salonId: string, serviceKey: string | null) {
+export function useSalonServiceMasters(salonId: string, serviceId: string | null) {
   return useQuery({
-    queryKey: ['salon', salonId, 'service-masters', serviceKey],
-    queryFn: () => salonsApi.getPublicServiceMasters(salonId, serviceKey!).then(r => r.data.data),
-    enabled: !!salonId && !!serviceKey,
+    queryKey: ['salon', salonId, 'service-masters', serviceId],
+    queryFn: () => salonsApi.getPublicServiceMasters(salonId, serviceId!).then(r => r.data.data),
+    enabled: !!salonId && !!serviceId,
   })
 }
 
-export function useSalonAnySlots(salonId: string, date: string | null, serviceKey: string | null, sort?: string) {
+export function useSalonAnySlots(salonId: string, date: string | null, serviceId: string | null, sort?: string) {
   return useQuery({
-    queryKey: ['salon', salonId, 'any-slots', date, serviceKey, sort],
-    queryFn: () => salonsApi.getPublicAnySlots(salonId, date!, serviceKey!, sort).then(r => r.data.data),
-    enabled: !!salonId && !!date && !!serviceKey,
+    queryKey: ['salon', salonId, 'any-slots', date, serviceId, sort],
+    queryFn: () => salonsApi.getPublicAnySlots(salonId, date!, serviceId!, sort).then(r => r.data.data),
+    enabled: !!salonId && !!date && !!serviceId,
   })
 }

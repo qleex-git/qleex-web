@@ -18,7 +18,7 @@ interface SalonBookingSheetProps {
   onOpenChange: (open: boolean) => void
   salonId: string
   salonName: string
-  initialServiceKey?: string | null
+  initialServiceId?: string | null
   initialMasterId?: string | null
 }
 
@@ -35,9 +35,9 @@ function todayStr(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceKey, initialMasterId }: SalonBookingSheetProps) {
-  const [step, setStep] = useState<Step>(initialServiceKey ? 'master' : 'service')
-  const [serviceKey, setServiceKey] = useState<string | null>(initialServiceKey ?? null)
+export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceId, initialMasterId }: SalonBookingSheetProps) {
+  const [step, setStep] = useState<Step>(initialServiceId ? 'master' : 'service')
+  const [serviceId, setServiceId] = useState<string | null>(initialServiceId ?? null)
   const [selectedMaster, setSelectedMaster] = useState<SalonServiceOffering | null>(null)
   const [isAnyMaster, setIsAnyMaster] = useState(true)
   const [date, setDate] = useState(todayStr())
@@ -48,8 +48,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const prevOpenRef = useRef(false)
   useEffect(() => {
     if (open && !prevOpenRef.current) {
-      setStep(initialServiceKey ? 'master' : 'service')
-      setServiceKey(initialServiceKey ?? null)
+      setStep(initialServiceId ? 'master' : 'service')
+      setServiceId(initialServiceId ?? null)
       setSelectedMaster(null)
       setIsAnyMaster(true)
       setDate(todayStr())
@@ -57,13 +57,13 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
       setSortMode('earliest')
     }
     prevOpenRef.current = open
-  }, [open, initialServiceKey])
+  }, [open, initialServiceId])
 
   const { data: catalog } = useSalonCatalog(salonId)
-  const { data: masters } = useSalonServiceMasters(salonId, serviceKey)
-  const { data: anySlots, isLoading: slotsLoading } = useSalonAnySlots(salonId, date, serviceKey, sortMode === 'recommended' ? 'RECOMMENDED' : undefined)
+  const { data: masters } = useSalonServiceMasters(salonId, serviceId)
+  const { data: anySlots, isLoading: slotsLoading } = useSalonAnySlots(salonId, date, serviceId, sortMode === 'recommended' ? 'RECOMMENDED' : undefined)
 
-  const selectedService = useMemo(() => catalog?.find(s => s.key === serviceKey), [catalog, serviceKey])
+  const selectedService = useMemo(() => catalog?.find(s => s.id === serviceId), [catalog, serviceId])
 
   // Filter slots by master if specific master selected
   const displaySlots = useMemo(() => {
@@ -78,7 +78,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const qc = useQueryClient()
   const createBooking = useMutation({
     mutationFn: async () => {
-      if (!selectedSlot || !serviceKey) throw new Error('Missing data')
+      if (!selectedSlot || !serviceId) throw new Error('Missing data')
       const offering = masters?.find(m => m.salonMasterId === selectedSlot.salonMasterId)
       if (!offering) throw new Error('Master offering not found')
       const res = await salonsApi.createSalonBooking({
@@ -131,7 +131,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             {catalog?.map(service => (
               <button
                 key={service.key}
-                onClick={() => { setServiceKey(service.key); setStep('master') }}
+                onClick={() => { setServiceId(service.id); setStep('master') }}
                 className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-white p-3 text-left transition-all hover:bg-surface-tinted/30"
               >
                 <div>

@@ -486,6 +486,7 @@ export interface SalonOccupancy {
 // ─── Salon Booking ──────────────────────────────────────────────────────────
 
 export interface SalonCatalogService {
+  id: string
   key: string
   name: string
   minPriceKopecks: number
