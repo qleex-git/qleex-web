@@ -321,7 +321,7 @@ export function TermsPage() {
       </div>
 
       {/* 2-column layout */}
-      <div className="mx-auto flex max-w-6xl gap-10 px-5 pb-20 sm:px-8">
+      <div className="mx-auto flex max-w-6xl gap-6 px-5 pb-20 sm:px-8 md:gap-10">
         {/* Desktop sidebar TOC */}
         <aside className="hidden w-52 shrink-0 md:block">
           <div className="sticky top-24">

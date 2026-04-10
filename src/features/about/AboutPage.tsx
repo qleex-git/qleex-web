@@ -83,7 +83,7 @@ export function AboutPage() {
 
       {/* Stats */}
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {STATS.map((s) => (
             <div key={s.label} className="rounded-2xl border border-border-rest bg-white p-6 text-center">
               <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>

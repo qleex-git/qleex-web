@@ -74,7 +74,7 @@ export function ReviewsPage() {
 
       {/* Mini-proof stats — glass cards */}
       <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {STATS.map((s) => (
             <div key={s.label} className="rounded-2xl border border-white/60 bg-white/75 p-5 text-center shadow-sm backdrop-blur-sm">
               <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>

@@ -117,7 +117,7 @@ export function MasterHelpPage() {
             <Link
               key={topic.title}
               href={topic.href}
-              className="group relative overflow-hidden rounded-2xl border border-border-rest bg-white p-6 transition-all hover:border-primary/30 hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.10)]"
+              className="group relative overflow-hidden rounded-2xl border border-border-rest bg-white p-5 transition sm:p-6-all hover:border-primary/30 hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.10)]"
             >
               <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: topic.gradient }} />
               <div className="relative">
@@ -136,7 +136,7 @@ export function MasterHelpPage() {
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
         <Link
           href="/help-center"
-          className="group flex items-center justify-between rounded-2xl border border-border-rest bg-white p-6 transition-all hover:border-primary/30 hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.10)]"
+          className="group flex items-center justify-between rounded-2xl border border-border-rest bg-white p-5 transition sm:p-6-all hover:border-primary/30 hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.10)]"
         >
           <div className="flex items-center gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[rgba(var(--raw-gold-rgb),0.12)] to-[rgba(var(--raw-gold-rgb),0.04)]">
