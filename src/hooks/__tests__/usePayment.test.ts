@@ -86,6 +86,7 @@ function makeBooking(overrides: Partial<Booking> = {}): Booking {
     autopayCompleted: false,
     requiresReconfirmation: false,
     bookingNumber: 'Q-00001',
+    overdue: false,
     ...overrides,
   }
 }

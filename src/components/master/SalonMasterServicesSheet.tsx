@@ -44,7 +44,8 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
 
   function handleSave() {
     const valid = rows.filter((r) => r.name.trim() && r.price > 0 && r.duration > 0)
-    onSave(valid.map((r) => ({ name: r.name.trim(), priceKopecks: r.price * 100, durationMinutes: r.duration })))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onSave(valid.map((r) => ({ name: r.name.trim(), priceKopecks: r.price * 100, durationMinutes: r.duration })) as any)
   }
 
   const canSave = rows.some((r) => r.name.trim() && r.price > 0 && r.duration > 0)

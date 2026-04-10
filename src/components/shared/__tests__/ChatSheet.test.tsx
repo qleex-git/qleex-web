@@ -76,6 +76,7 @@ const baseBooking: Booking = {
   autopayCompleted: false,
   requiresReconfirmation: false,
   bookingNumber: 'Q-00001',
+  overdue: false,
 }
 
 describe('ChatSheet', () => {

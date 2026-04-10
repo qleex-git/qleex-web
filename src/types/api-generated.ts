@@ -30,7 +30,23 @@ export interface paths {
         get: operations["getMySalon"];
         put: operations["updateSalon"];
         post?: never;
-        delete?: never;
+        delete: operations["requestSalonDeletion"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSalonService"];
+        post?: never;
+        delete: operations["deleteSalonService"];
         options?: never;
         head?: never;
         patch?: never;
@@ -47,6 +63,22 @@ export interface paths {
         put: operations["updateSalonMaster"];
         post?: never;
         delete: operations["deactivateSalonMaster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/vacation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setSalonMasterVacation"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -77,6 +109,54 @@ export interface paths {
         };
         get?: never;
         put: operations["replaceSalonMasterSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/buffer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setSalonMasterBuffer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["deactivateSalon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["activateSalon"];
         post?: never;
         delete?: never;
         options?: never;
@@ -126,7 +206,7 @@ export interface paths {
         get: operations["getMyProfile"];
         put: operations["updateProfile"];
         post: operations["createProfile"];
-        delete?: never;
+        delete: operations["requestProfileDeletion"];
         options?: never;
         head?: never;
         patch?: never;
@@ -324,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["deactivateProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/client-notes/{clientId}": {
         parameters: {
             query?: never;
@@ -335,6 +431,22 @@ export interface paths {
         put: operations["upsertNote"];
         post?: never;
         delete: operations["deleteNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["activateProfile"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -381,6 +493,22 @@ export interface paths {
         };
         get?: never;
         put: operations["updateBookingNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/bookings/{bookingId}/assign-master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["assignSalonMaster"];
         post?: never;
         delete?: never;
         options?: never;
@@ -756,6 +884,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/salons/me/team-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTeamMessages"];
+        put?: never;
+        post: operations["sendTeamMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/team-chat/mark-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markTeamChatRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSalonServices"];
+        put?: never;
+        post: operations["createSalonService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/salons/me/salon-masters": {
         parameters: {
             query?: never;
@@ -766,6 +942,54 @@ export interface paths {
         get: operations["listSalonMasters"];
         put?: never;
         post: operations["createSalonMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/time-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonMasterTimeBlocks"];
+        put?: never;
+        post: operations["createSalonMasterTimeBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/schedule-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonMasterExceptions"];
+        put?: never;
+        post: operations["upsertSalonMasterException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreSalon"];
         delete?: never;
         options?: never;
         head?: never;
@@ -783,6 +1007,22 @@ export interface paths {
         put?: never;
         post: operations["inviteMaster"];
         delete: operations["removeMaster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createSalonBooking"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1006,6 +1246,22 @@ export interface paths {
         get: operations["getScheduleExceptions"];
         put?: never;
         post: operations["upsertScheduleException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreProfile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1460,6 +1716,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/salons/{id}/unpause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forceUnpause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forcePause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/{id}/force-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forceDelete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/promo-codes": {
         parameters: {
             query?: never;
@@ -1860,6 +2164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support/salons/{salonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/salons/{salonId}/team-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonTeamChat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/payouts": {
         parameters: {
             query?: never;
@@ -1908,6 +2244,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/sitemap/salons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["salonSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/sitemap/masters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["masterSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/service-categories": {
         parameters: {
             query?: never;
@@ -1916,6 +2284,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublicSalons"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1940,6 +2324,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/salons/{salonId}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons/{salonId}/services/{serviceId}/masters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonServiceMasters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons/{salonId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/salons/{salonId}/masters": {
         parameters: {
             query?: never;
@@ -1948,6 +2380,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getPublicSalonMasters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons/{salonId}/masters/{salonMasterId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonMasterSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons/{salonId}/any-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonAnySlots"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2156,6 +2620,182 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getTicketDetail_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/team-chat/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTeamUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonMasterStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/clients/{clientId}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonClientVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/clients/birthdays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonBirthdays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/analytics/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonServiceBreakdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/analytics/peak-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonPeakTimes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/analytics/occupancy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonOccupancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/analytics/client-mix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonClientMix"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2476,6 +3116,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{clientId}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getClientVisits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2820,6 +3476,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/bookings/{bookingId}/alternative-masters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAlternativeMasters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -2876,6 +3548,86 @@ export interface paths {
             cookie?: never;
         };
         get: operations["uncategorizedServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSalons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonDetail_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/{id}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/{id}/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalonAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/salons/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAllSalonAlerts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3428,6 +4180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/salons/me/salon-masters/{id}/time-blocks/{blockId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSalonMasterTimeBlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/schedule-exceptions/{excId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSalonMasterException"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/recurring-bookings/{id}": {
         parameters: {
             query?: never;
@@ -3638,8 +4422,53 @@ export interface components {
             description?: string;
             /** Format: int32 */
             masterCount: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
             /** Format: date-time */
             createdAt: string;
+        };
+        UpdateSalonServiceDto: {
+            title?: string;
+            /** Format: int32 */
+            price?: number;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** @enum {string} */
+            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            description?: string;
+            autoConfirm?: boolean;
+            aftercareText?: string;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        ApiResponseSalonServiceDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonServiceDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonServiceDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** @enum {string} */
+            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            description?: string;
+            autoConfirm: boolean;
+            aftercareText?: string;
+            /** Format: int32 */
+            sortOrder: number;
+            active: boolean;
         };
         UpdateSalonMasterDto: {
             displayName?: string;
@@ -3664,6 +4493,13 @@ export interface components {
             bio?: string;
             /** Format: int32 */
             sortOrder: number;
+            /** Format: int32 */
+            bufferMinutes: number;
+            /** Format: date */
+            vacationStart?: string;
+            /** Format: date */
+            vacationEnd?: string;
+            onVacation: boolean;
             schedule: components["schemas"]["SalonMasterScheduleDto"][];
             services: components["schemas"]["SalonMasterServiceDto"][];
             /** Format: date-time */
@@ -3678,11 +4514,46 @@ export interface components {
         SalonMasterServiceDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: uuid */
+            salonServiceId: string;
             name: string;
             /** Format: int32 */
             priceKopecks: number;
             /** Format: int32 */
             durationMinutes: number;
+            /** Format: int32 */
+            priceOverride?: number;
+            /** Format: int32 */
+            durationOverride?: number;
+        };
+        SetVacationDto: {
+            /** Format: date */
+            vacationStart?: string;
+            /** Format: date */
+            vacationEnd?: string;
+        };
+        ApiResponseSetSalonMasterVacationResultDto: {
+            success: boolean;
+            data?: components["schemas"]["SetSalonMasterVacationResultDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SetSalonMasterVacationResultDto: {
+            salonMaster: components["schemas"]["SalonMasterDto"];
+            /** Format: int32 */
+            affectedBookingsCount: number;
+        };
+        AssignSalonServiceDto: {
+            /** Format: uuid */
+            salonServiceId: string;
+            /** Format: int32 */
+            priceOverride?: number;
+            /** Format: int32 */
+            durationOverride?: number;
         };
         ApiResponseListSalonMasterServiceDto: {
             success: boolean;
@@ -3703,6 +4574,10 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
+        };
+        SetBufferDto: {
+            /** Format: int32 */
+            bufferMinutes: number;
         };
         UpdateNotificationPreferencesDto: {
             email?: boolean;
@@ -3917,12 +4792,6 @@ export interface components {
             durationMinutes: number;
             /** Format: int32 */
             sortOrder: number;
-        };
-        SetVacationDto: {
-            /** Format: date */
-            vacationStart?: string;
-            /** Format: date */
-            vacationEnd?: string;
         };
         ApiResponseSetVacationResultDto: {
             success: boolean;
@@ -4207,10 +5076,12 @@ export interface components {
             /** Format: int32 */
             internalRating?: number;
             referralSource?: string;
+            formula?: string;
             clearAlert?: boolean;
             clearBirthday?: boolean;
             clearInternalRating?: boolean;
             clearReferralSource?: boolean;
+            clearFormula?: boolean;
         };
         ApiResponseClientNoteDto: {
             success: boolean;
@@ -4233,6 +5104,9 @@ export interface components {
             /** Format: int32 */
             internalRating?: number;
             referralSource?: string;
+            formula?: string;
+            /** Format: date-time */
+            formulaUpdatedAt?: string;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -4349,6 +5223,18 @@ export interface components {
             intakeResponseSubmitted: boolean;
             review?: components["schemas"]["BookingReviewDto"];
             receipt?: components["schemas"]["BookingReceiptDto"];
+            /** Format: uuid */
+            salonMasterId?: string;
+            salonMasterName?: string;
+            /** Format: uuid */
+            salonId?: string;
+            salonName?: string;
+            salonOwnerName?: string;
+            /** Format: date-time */
+            arrivedAt?: string;
+            /** Format: int32 */
+            elapsedMinutes?: number;
+            overdue: boolean;
         };
         BookingMasterDto: {
             /** Format: uuid */
@@ -4433,6 +5319,10 @@ export interface components {
             maxReschedules: number;
             /** Format: int32 */
             remainingReschedules: number;
+        };
+        AssignSalonMasterDto: {
+            /** Format: uuid */
+            salonMasterId?: string;
         };
         CreateReplyDto: {
             message: string;
@@ -4710,11 +5600,11 @@ export interface components {
             message: string;
             subject?: string;
             /** @enum {string} */
-            effectiveSource: "BOOKING_DETAIL" | "PROFILE" | "DIRECT";
+            effectiveCategory: "PAYMENT" | "NO_SHOW" | "QUALITY" | "LATENESS" | "TECHNICAL" | "SAFETY" | "ACCOUNT" | "OTHER";
             /** @enum {string} */
             effectiveSeverity: "STANDARD" | "URGENT" | "SAFETY";
             /** @enum {string} */
-            effectiveCategory: "PAYMENT" | "NO_SHOW" | "QUALITY" | "LATENESS" | "TECHNICAL" | "SAFETY" | "ACCOUNT" | "OTHER";
+            effectiveSource: "BOOKING_DETAIL" | "PROFILE" | "DIRECT";
         };
         ApiResponseTicketDetailDto: {
             success: boolean;
@@ -4748,10 +5638,119 @@ export interface components {
             primaryColor?: string;
             description?: string;
         };
+        SendTeamMessageDto: {
+            message: string;
+            /** Format: uuid */
+            bookingRefId?: string;
+            quickAction?: string;
+        };
+        ApiResponseTeamChatMessageDto: {
+            success: boolean;
+            data?: components["schemas"]["TeamChatMessageDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        TeamChatMessageDto: {
+            /** Format: uuid */
+            id: string;
+            senderName: string;
+            senderRole: string;
+            message: string;
+            /** Format: uuid */
+            bookingRefId?: string;
+            bookingRefLabel?: string;
+            isQuickAction: boolean;
+            isMine: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateSalonServiceDto: {
+            title: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** @enum {string} */
+            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            description?: string;
+            autoConfirm: boolean;
+            aftercareText?: string;
+        };
         CreateSalonMasterDto: {
             displayName: string;
             avatarUrl?: string;
             bio?: string;
+        };
+        CreateTimeBlockDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason?: string;
+        };
+        ApiResponseTimeBlockDto: {
+            success: boolean;
+            data?: components["schemas"]["TimeBlockDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        TimeBlockDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason?: string;
+        };
+        CreateScheduleExceptionDto: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            type: "DAY_OFF" | "CUSTOM_HOURS";
+            startTime?: string;
+            endTime?: string;
+            note?: string;
+        };
+        ApiResponseScheduleExceptionDto: {
+            success: boolean;
+            data?: components["schemas"]["ScheduleExceptionDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ScheduleExceptionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            type: "DAY_OFF" | "CUSTOM_HOURS";
+            startTime?: string;
+            endTime?: string;
+            note?: string;
+        };
+        CreateSalonBookingDto: {
+            /** Format: uuid */
+            salonId: string;
+            /** Format: uuid */
+            salonMasterId: string;
+            /** Format: uuid */
+            salonServiceId: string;
+            /** Format: date-time */
+            startsAt: string;
+            clientRequest?: string;
         };
         ReviewPhotoUploadDto: {
             contentType: string;
@@ -4900,32 +5899,6 @@ export interface components {
         MarkReadRequestDto: {
             ids?: string[];
         };
-        CreateTimeBlockDto: {
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            reason?: string;
-        };
-        ApiResponseTimeBlockDto: {
-            success: boolean;
-            data?: components["schemas"]["TimeBlockDto"];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
-        TimeBlockDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            reason?: string;
-        };
         CreateTagDto: {
             name: string;
             color?: string;
@@ -4951,36 +5924,6 @@ export interface components {
             startsAt: string;
             /** Format: date-time */
             endsAt?: string;
-        };
-        CreateScheduleExceptionDto: {
-            /** Format: date */
-            date: string;
-            /** @enum {string} */
-            type: "DAY_OFF" | "CUSTOM_HOURS";
-            startTime?: string;
-            endTime?: string;
-            note?: string;
-        };
-        ApiResponseScheduleExceptionDto: {
-            success: boolean;
-            data?: components["schemas"]["ScheduleExceptionDto"];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
-        ScheduleExceptionDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: date */
-            date: string;
-            /** @enum {string} */
-            type: "DAY_OFF" | "CUSTOM_HOURS";
-            startTime?: string;
-            endTime?: string;
-            note?: string;
         };
         AddPortfolioPhotoDto: {
             url: string;
@@ -5147,6 +6090,8 @@ export interface components {
             giftCardCode?: string;
             /** Format: uuid */
             clientPackageId?: string;
+            /** Format: uuid */
+            salonMasterId?: string;
         };
         RecurringBookingOptions: {
             /** Format: int32 */
@@ -5302,6 +6247,9 @@ export interface components {
         BookingIntentDto: {
             /** Format: uuid */
             id: string;
+        };
+        AdminSalonActionDto: {
+            reason?: string;
         };
         CreatePromoCodeDto: {
             code: string;
@@ -5631,6 +6579,51 @@ export interface components {
                 [key: string]: string;
             };
         };
+        ApiResponseSupportSalonDetailDto: {
+            success: boolean;
+            data?: components["schemas"]["SupportSalonDetailDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SupportSalonDetailDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            ownerName?: string;
+            /** Format: uuid */
+            ownerId: string;
+            logoUrl?: string;
+            isActive: boolean;
+            /** Format: date-time */
+            deletionRequestedAt?: string;
+            /** Format: int32 */
+            masterCount: number;
+            /** Format: int32 */
+            activeMasterCount: number;
+            masters: components["schemas"]["SupportSalonMasterRow"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SupportSalonMasterRow: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            isActive: boolean;
+        };
+        ApiResponseListTeamChatMessageDto: {
+            success: boolean;
+            data?: components["schemas"]["TeamChatMessageDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
         ApiResponsePagePayoutDto: {
             success: boolean;
             data?: components["schemas"]["PagePayoutDto"];
@@ -5654,9 +6647,9 @@ export interface components {
             first?: boolean;
             last?: boolean;
             pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int32 */
             numberOfElements?: number;
-            sort?: components["schemas"]["SortObject"];
             empty?: boolean;
         };
         PageableObject: {
@@ -5666,14 +6659,14 @@ export interface components {
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
-            unpaged?: boolean;
-            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
+            sort?: components["schemas"]["SortObject"];
+            unpaged?: boolean;
         };
         SortObject: {
             empty?: boolean;
-            unsorted?: boolean;
             sorted?: boolean;
+            unsorted?: boolean;
         };
         ApiResponseListBookingDto: {
             success: boolean;
@@ -5716,6 +6709,10 @@ export interface components {
                 [key: string]: string;
             };
         };
+        SitemapEntry: {
+            path: string;
+            updatedAt: string;
+        };
         ApiResponseListServiceCategoryDto: {
             success: boolean;
             data?: components["schemas"]["ServiceCategoryDto"][];
@@ -5732,6 +6729,104 @@ export interface components {
             /** Format: int32 */
             order: number;
         };
+        ApiResponseListSalonListingDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonListingDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonListingDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            logoUrl?: string;
+            city?: string;
+            /** Format: int32 */
+            masterCount: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
+            topServices: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ApiResponseListSalonCatalogServiceDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonCatalogServiceDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonCatalogServiceDto: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            /** Format: int32 */
+            minPriceKopecks: number;
+            /** Format: int32 */
+            maxPriceKopecks: number;
+            /** Format: int32 */
+            minDurationMinutes: number;
+            /** Format: int32 */
+            maxDurationMinutes: number;
+            /** Format: int32 */
+            masterCount: number;
+        };
+        ApiResponseListSalonServiceOfferingDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonServiceOfferingDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonServiceOfferingDto: {
+            /** Format: uuid */
+            salonMasterId: string;
+            salonMasterName: string;
+            salonMasterAvatarUrl?: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            priceKopecks: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            onVacation: boolean;
+        };
+        ApiResponseSalonReviewsPageDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonReviewsPageDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonReviewsPageDto: {
+            /** Format: uuid */
+            salonId: string;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
+            reviews: components["schemas"]["ReviewDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         ApiResponseListSalonMasterDto: {
             success: boolean;
             data?: components["schemas"]["SalonMasterDto"][];
@@ -5741,6 +6836,46 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
+        };
+        ApiResponseListSlotDto: {
+            success: boolean;
+            data?: components["schemas"]["SlotDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SlotDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        ApiResponseListSalonAnySlotDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonAnySlotDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonAnySlotDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            salonMasterId: string;
+            salonMasterName: string;
+            /** Format: int32 */
+            priceKopecks: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            reason?: string;
         };
         ApiResponseListMasterProfileSummaryDto: {
             success: boolean;
@@ -5787,22 +6922,6 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             profileType: string;
-        };
-        ApiResponseListSlotDto: {
-            success: boolean;
-            data?: components["schemas"]["SlotDto"][];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
-        SlotDto: {
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
         };
         ApiResponsePagedReviewsDto: {
             success: boolean;
@@ -5938,6 +7057,407 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
+        };
+        ApiResponseLong: {
+            success: boolean;
+            /** Format: int64 */
+            data?: number;
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        AnalyticsResponseMeta: {
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: date */
+            periodFrom: string;
+            /** Format: date */
+            periodTo: string;
+            /** Format: date */
+            comparisonPeriodFrom?: string;
+            /** Format: date */
+            comparisonPeriodTo?: string;
+            /** Format: date */
+            dataAvailableSince?: string;
+            isPartialPeriod: boolean;
+        };
+        ApiResponseSalonDashboardDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonDashboardDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonDashboardDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: int32 */
+            activeMasterCount: number;
+            /** Format: int64 */
+            totalBookings: number;
+            /** Format: int64 */
+            completedBookings: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int64 */
+            noShowCount: number;
+            /** Format: double */
+            deltaBookingsPercent?: number;
+            /** Format: double */
+            deltaGmvPercent?: number;
+            /** Format: int64 */
+            gmvKopecks: number;
+            /** Format: int64 */
+            platformFeeKopecks: number;
+            /** Format: int64 */
+            uniqueClients: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
+            bookingTimeline: components["schemas"]["TimelinePoint"][];
+            revenueTimeline: components["schemas"]["TimelinePoint"][];
+            masters: components["schemas"]["SalonMasterStatsRow"][];
+        };
+        SalonMasterStatsRow: {
+            /** Format: uuid */
+            salonMasterId: string;
+            displayName: string;
+            avatarUrl?: string;
+            /** Format: int64 */
+            totalBookings: number;
+            /** Format: int64 */
+            completedBookings: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int64 */
+            gmvKopecks: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
+            /** Format: int64 */
+            uniqueClients: number;
+        };
+        TimelinePoint: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            value: number;
+        };
+        ApiResponseListSalonServiceDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonServiceDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ApiResponseListTimeBlockDto: {
+            success: boolean;
+            data?: components["schemas"]["TimeBlockDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ApiResponseSalonMasterDetailStatsDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonMasterDetailStatsDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonMasterDetailStatsDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: uuid */
+            salonMasterId: string;
+            displayName: string;
+            /** Format: int64 */
+            totalBookings: number;
+            /** Format: int64 */
+            completedBookings: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int64 */
+            gmvKopecks: number;
+            /** Format: int64 */
+            uniqueClients: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: int64 */
+            reviewCount: number;
+            bookingTimeline: components["schemas"]["TimelinePoint"][];
+            revenueTimeline: components["schemas"]["TimelinePoint"][];
+        };
+        ApiResponseListScheduleExceptionDto: {
+            success: boolean;
+            data?: components["schemas"]["ScheduleExceptionDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ApiResponsePageMasterClientDto: {
+            success: boolean;
+            data?: components["schemas"]["PageMasterClientDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        MasterClientDto: {
+            /** Format: uuid */
+            clientId: string;
+            name?: string;
+            avatarUrl?: string;
+            note?: string;
+            noteExcerpt?: string;
+            alert?: string;
+            tags: components["schemas"]["TagDto"][];
+            /** Format: int32 */
+            internalRating?: number;
+            /** Format: date */
+            birthday?: string;
+            referralSource?: string;
+            /** @enum {string} */
+            segment: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
+            /** @enum {string} */
+            riskLevel: "LOW" | "MEDIUM" | "HIGH";
+            /** Format: int32 */
+            totalVisits: number;
+            /** Format: int32 */
+            totalSpendRubles: number;
+            /** Format: int32 */
+            avgSpendRubles: number;
+            /** Format: int32 */
+            avgVisitIntervalDays?: number;
+            /** Format: date */
+            predictedNextVisit?: string;
+            /** Format: int32 */
+            overdueByDays?: number;
+            /** Format: date-time */
+            lastVisitAt?: string;
+            lastVisitNotes?: string;
+            lastSalonMasterName?: string;
+            smartLabels: string[];
+            hasFormula: boolean;
+        };
+        PageMasterClientDto: {
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int32 */
+            size?: number;
+            content?: components["schemas"]["MasterClientDto"][];
+            /** Format: int32 */
+            number?: number;
+            first?: boolean;
+            last?: boolean;
+            pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            empty?: boolean;
+        };
+        ApiResponseListClientVisitDto: {
+            success: boolean;
+            data?: components["schemas"]["ClientVisitDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ClientVisitDto: {
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            serviceTitle: string;
+            /** Format: int32 */
+            priceRubles: number;
+            status: string;
+            masterNote?: string;
+            salonMasterName?: string;
+        };
+        ApiResponseListBirthdayDto: {
+            success: boolean;
+            data?: components["schemas"]["BirthdayDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        BirthdayDto: {
+            /** Format: uuid */
+            clientId: string;
+            name?: string;
+            /** Format: date */
+            birthday: string;
+            /** Format: int32 */
+            daysUntil: number;
+        };
+        ApiResponseSalonCalendarDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonCalendarDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonCalendarColumnDto: {
+            /** Format: uuid */
+            salonMasterId?: string;
+            displayName: string;
+            avatarUrl?: string;
+            isUnassigned: boolean;
+            schedule: components["schemas"]["SalonMasterScheduleDto"][];
+            /** Format: int32 */
+            bookingCount: number;
+            bookings: components["schemas"]["BookingDto"][];
+        };
+        SalonCalendarDto: {
+            columns: components["schemas"]["SalonCalendarColumnDto"][];
+            /** Format: int32 */
+            totalBookings: number;
+            /** Format: int32 */
+            unassignedCount: number;
+        };
+        ApiResponseSalonServiceBreakdownDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonServiceBreakdownDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonServiceBreakdownDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            services: components["schemas"]["ServiceBreakdownItem"][];
+        };
+        ServiceBreakdownItem: {
+            /** Format: uuid */
+            serviceId: string;
+            name: string;
+            /** Format: int64 */
+            bookings: number;
+            /** Format: int64 */
+            completed: number;
+            /** Format: int64 */
+            cancelled: number;
+            /** Format: int64 */
+            revenueKopecks: number;
+            /** Format: double */
+            avgRating?: number;
+            /** Format: double */
+            completionRate?: number;
+        };
+        ApiResponseSalonPeakTimesDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonPeakTimesDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        DayCount: {
+            day: string;
+            /** Format: int64 */
+            count: number;
+        };
+        HourCount: {
+            /** Format: int32 */
+            hour: number;
+            /** Format: int64 */
+            count: number;
+        };
+        SalonPeakTimesDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            peakHours: components["schemas"]["HourCount"][];
+            peakDays: components["schemas"]["DayCount"][];
+        };
+        ApiResponseSalonOccupancyDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonOccupancyDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        MasterOccupancyRow: {
+            /** Format: uuid */
+            salonMasterId: string;
+            displayName: string;
+            /** Format: int64 */
+            availableMinutes: number;
+            /** Format: int64 */
+            bookedMinutes: number;
+            /** Format: double */
+            occupancyPercent?: number;
+            /** @enum {string} */
+            workloadState: "UNDERUTILIZED" | "BALANCED" | "HIGH_LOAD";
+        };
+        SalonOccupancyDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: double */
+            salonOccupancyPercent?: number;
+            masters: components["schemas"]["MasterOccupancyRow"][];
+        };
+        ApiResponseSalonClientMixDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonClientMixDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonClientMixDto: {
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: int64 */
+            newClients: number;
+            /** Format: int64 */
+            returningClients: number;
+            /** Format: int64 */
+            loyalClients: number;
+            /** Format: int64 */
+            lapsedClients: number;
+            /** Format: int64 */
+            totalClients: number;
+            /** Format: double */
+            repeatRate?: number;
         };
         ApiResponseListRecurringBookingDto: {
             success: boolean;
@@ -6096,16 +7616,6 @@ export interface components {
             completedBookingsCount: number;
             canBookAgain: boolean;
         };
-        ApiResponseListTimeBlockDto: {
-            success: boolean;
-            data?: components["schemas"]["TimeBlockDto"][];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
         ApiResponseListTagDto: {
             success: boolean;
             data?: components["schemas"]["TagDto"][];
@@ -6164,16 +7674,6 @@ export interface components {
             available: boolean;
             suggestion?: string;
             normalized?: string;
-        };
-        ApiResponseListScheduleExceptionDto: {
-            success: boolean;
-            data?: components["schemas"]["ScheduleExceptionDto"][];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
         };
         ApiResponseListReviewDto: {
             success: boolean;
@@ -6265,68 +7765,6 @@ export interface components {
             /** Format: int32 */
             paidBookingsCount: number;
         };
-        ApiResponsePageMasterClientDto: {
-            success: boolean;
-            data?: components["schemas"]["PageMasterClientDto"];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
-        MasterClientDto: {
-            /** Format: uuid */
-            clientId: string;
-            name?: string;
-            avatarUrl?: string;
-            note?: string;
-            noteExcerpt?: string;
-            alert?: string;
-            tags: components["schemas"]["TagDto"][];
-            /** Format: int32 */
-            internalRating?: number;
-            /** Format: date */
-            birthday?: string;
-            referralSource?: string;
-            /** @enum {string} */
-            segment: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
-            /** @enum {string} */
-            riskLevel: "LOW" | "MEDIUM" | "HIGH";
-            /** Format: int32 */
-            totalVisits: number;
-            /** Format: int32 */
-            totalSpendRubles: number;
-            /** Format: int32 */
-            avgSpendRubles: number;
-            /** Format: int32 */
-            avgVisitIntervalDays?: number;
-            /** Format: date */
-            predictedNextVisit?: string;
-            /** Format: int32 */
-            overdueByDays?: number;
-            /** Format: date-time */
-            lastVisitAt?: string;
-            lastVisitNotes?: string;
-        };
-        PageMasterClientDto: {
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            /** Format: int32 */
-            size?: number;
-            content?: components["schemas"]["MasterClientDto"][];
-            /** Format: int32 */
-            number?: number;
-            first?: boolean;
-            last?: boolean;
-            pageable?: components["schemas"]["PageableObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
-            sort?: components["schemas"]["SortObject"];
-            empty?: boolean;
-        };
         ApiResponseListVisitPhotoDto: {
             success: boolean;
             data?: components["schemas"]["VisitPhotoDto"][];
@@ -6337,25 +7775,6 @@ export interface components {
                 [key: string]: string;
             };
         };
-        ApiResponseListBirthdayDto: {
-            success: boolean;
-            data?: components["schemas"]["BirthdayDto"][];
-            message?: string;
-            error?: string;
-            errorCode?: string;
-            details?: {
-                [key: string]: string;
-            };
-        };
-        BirthdayDto: {
-            /** Format: uuid */
-            clientId: string;
-            name?: string;
-            /** Format: date */
-            birthday: string;
-            /** Format: int32 */
-            daysUntil: number;
-        };
         ApiResponseListClientNoteDto: {
             success: boolean;
             data?: components["schemas"]["ClientNoteDto"][];
@@ -6365,21 +7784,6 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
-        };
-        AnalyticsResponseMeta: {
-            /** Format: date-time */
-            generatedAt: string;
-            /** Format: date */
-            periodFrom: string;
-            /** Format: date */
-            periodTo: string;
-            /** Format: date */
-            comparisonPeriodFrom?: string;
-            /** Format: date */
-            comparisonPeriodTo?: string;
-            /** Format: date */
-            dataAvailableSince?: string;
-            isPartialPeriod: boolean;
         };
         ApiResponseMasterServiceBreakdownDto: {
             success: boolean;
@@ -6395,23 +7799,6 @@ export interface components {
             meta: components["schemas"]["AnalyticsResponseMeta"];
             services: components["schemas"]["ServiceBreakdownItem"][];
         };
-        ServiceBreakdownItem: {
-            /** Format: uuid */
-            serviceId: string;
-            name: string;
-            /** Format: int64 */
-            bookings: number;
-            /** Format: int64 */
-            completed: number;
-            /** Format: int64 */
-            cancelled: number;
-            /** Format: int64 */
-            revenueKopecks: number;
-            /** Format: double */
-            avgRating?: number;
-            /** Format: double */
-            completionRate?: number;
-        };
         ApiResponseMasterPeakTimesDto: {
             success: boolean;
             data?: components["schemas"]["MasterPeakTimesDto"];
@@ -6421,17 +7808,6 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
-        };
-        DayCount: {
-            day: string;
-            /** Format: int64 */
-            count: number;
-        };
-        HourCount: {
-            /** Format: int32 */
-            hour: number;
-            /** Format: int64 */
-            count: number;
         };
         MasterPeakTimesDto: {
             meta: components["schemas"]["AnalyticsResponseMeta"];
@@ -6476,12 +7852,6 @@ export interface components {
             revenueTimeline: components["schemas"]["TimelinePoint"][];
             /** Format: double */
             lifetimeRepeatClientRate?: number;
-        };
-        TimelinePoint: {
-            /** Format: date */
-            date: string;
-            /** Format: int64 */
-            value: number;
         };
         ApiResponseListGiftCardDto: {
             success: boolean;
@@ -6642,6 +8012,38 @@ export interface components {
                 [key: string]: string;
             };
         };
+        ApiResponseCrossMasterRecoveryDto: {
+            success: boolean;
+            data?: components["schemas"]["CrossMasterRecoveryDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        CrossMasterRecoveryDto: {
+            sameDayOptions: components["schemas"]["RecoverySuggestion"][];
+            earliestOption?: components["schemas"]["RecoverySuggestion"];
+            samePriceOptions: components["schemas"]["RecoverySuggestion"][];
+            balancedOption?: components["schemas"]["RecoverySuggestion"];
+        };
+        RecoverySuggestion: {
+            /** Format: uuid */
+            salonMasterId: string;
+            salonMasterName: string;
+            salonMasterAvatarUrl?: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            priceKopecks: number;
+            /** Format: int32 */
+            durationMinutes: number;
+            slot: components["schemas"]["SlotDto"];
+            /** @enum {string} */
+            workloadState: "UNDERUTILIZED" | "BALANCED" | "HIGH_LOAD";
+            reason: string;
+        };
         ApiResponseStatsDto: {
             success: boolean;
             data?: components["schemas"]["StatsDto"];
@@ -6692,6 +8094,126 @@ export interface components {
             masterDisplayName: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        AdminSalonSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            ownerName?: string;
+            logoUrl?: string;
+            isActive: boolean;
+            deletionRequested: boolean;
+            /** Format: int32 */
+            masterCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ApiResponsePageAdminSalonSummaryDto: {
+            success: boolean;
+            data?: components["schemas"]["PageAdminSalonSummaryDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        PageAdminSalonSummaryDto: {
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int32 */
+            size?: number;
+            content?: components["schemas"]["AdminSalonSummaryDto"][];
+            /** Format: int32 */
+            number?: number;
+            first?: boolean;
+            last?: boolean;
+            pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            empty?: boolean;
+        };
+        AdminSalonDetailDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            ownerName?: string;
+            /** Format: uuid */
+            ownerId: string;
+            logoUrl?: string;
+            description?: string;
+            isActive: boolean;
+            /** Format: date-time */
+            deletionRequestedAt?: string;
+            /** Format: date-time */
+            deletionFinalizedAt?: string;
+            /** Format: int32 */
+            masterCount: number;
+            /** Format: int32 */
+            activeMasterCount: number;
+            masters: components["schemas"]["AdminSalonMasterRow"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminSalonMasterRow: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            isActive: boolean;
+        };
+        ApiResponseAdminSalonDetailDto: {
+            success: boolean;
+            data?: components["schemas"]["AdminSalonDetailDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ApiResponseSalonHealthDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonHealthDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonHealthDto: {
+            /** Format: uuid */
+            salonId: string;
+            /** Format: int32 */
+            score: number;
+            /** @enum {string} */
+            level: "HEALTHY" | "WARNING" | "CRITICAL";
+            signals: string[];
+        };
+        ApiResponseListSalonAlertDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonAlertDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonAlertDto: {
+            /** @enum {string} */
+            type: "HIGH_CANCELLATION_RATE" | "ALL_MASTERS_ON_VACATION" | "NO_BOOKINGS_30D" | "OVERDUE_BOOKING" | "SALON_INACTIVE";
+            /** @enum {string} */
+            severity: "INFO" | "WARNING" | "CRITICAL";
+            message: string;
+            /** Format: uuid */
+            salonId: string;
+            relatedBookingIds: string[];
+            /** Format: date-time */
+            detectedAt: string;
         };
         AdminReviewDto: {
             /** Format: uuid */
@@ -7627,6 +9149,74 @@ export interface operations {
             };
         };
     };
+    requestSalonDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonDto"];
+                };
+            };
+        };
+    };
+    updateSalonService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSalonServiceDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonServiceDto"];
+                };
+            };
+        };
+    };
+    deleteSalonService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
     updateSalonMaster: {
         parameters: {
             query?: never;
@@ -7675,6 +9265,32 @@ export interface operations {
             };
         };
     };
+    setSalonMasterVacation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVacationDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSetSalonMasterVacationResultDto"];
+                };
+            };
+        };
+    };
     replaceSalonMasterServices: {
         parameters: {
             query?: never;
@@ -7686,7 +9302,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SalonMasterServiceDto"][];
+                "application/json": components["schemas"]["AssignSalonServiceDto"][];
             };
         };
         responses: {
@@ -7723,6 +9339,72 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSalonMasterScheduleDto"];
+                };
+            };
+        };
+    };
+    setSalonMasterBuffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBufferDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonMasterDto"];
+                };
+            };
+        };
+    };
+    deactivateSalon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonDto"];
+                };
+            };
+        };
+    };
+    activateSalon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonDto"];
                 };
             };
         };
@@ -7891,6 +9573,26 @@ export interface operations {
                 "application/json": components["schemas"]["UpsertMasterProfileDto"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
+    requestProfileDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -8383,6 +10085,26 @@ export interface operations {
             };
         };
     };
+    deactivateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
     getClientCard: {
         parameters: {
             query?: never;
@@ -8449,6 +10171,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    activateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
                 };
             };
         };
@@ -8531,6 +10273,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateBookingNoteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
+                };
+            };
+        };
+    };
+    assignSalonMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignSalonMasterDto"];
             };
         };
         responses: {
@@ -9165,6 +10933,117 @@ export interface operations {
             };
         };
     };
+    getTeamMessages: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTeamChatMessageDto"];
+                };
+            };
+        };
+    };
+    sendTeamMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendTeamMessageDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTeamChatMessageDto"];
+                };
+            };
+        };
+    };
+    markTeamChatRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    listSalonServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonServiceDto"];
+                };
+            };
+        };
+    };
+    createSalonService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSalonServiceDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonServiceDto"];
+                };
+            };
+        };
+    };
     listSalonMasters: {
         parameters: {
             query?: never;
@@ -9209,6 +11088,125 @@ export interface operations {
             };
         };
     };
+    getSalonMasterTimeBlocks: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTimeBlockDto"];
+                };
+            };
+        };
+    };
+    createSalonMasterTimeBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTimeBlockDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTimeBlockDto"];
+                };
+            };
+        };
+    };
+    getSalonMasterExceptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListScheduleExceptionDto"];
+                };
+            };
+        };
+    };
+    upsertSalonMasterException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateScheduleExceptionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseScheduleExceptionDto"];
+                };
+            };
+        };
+    };
+    restoreSalon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonDto"];
+                };
+            };
+        };
+    };
     inviteMaster: {
         parameters: {
             query?: never;
@@ -9249,6 +11247,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    createSalonBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSalonBookingDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
                 };
             };
         };
@@ -9674,6 +11696,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseScheduleExceptionDto"];
+                };
+            };
+        };
+    };
+    restoreProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
                 };
             };
         };
@@ -10122,6 +12164,8 @@ export interface operations {
                 page?: number;
                 size?: number;
                 status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "CLIENT_ARRIVED";
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -10498,6 +12542,84 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseBookingIntentDto"];
+                };
+            };
+        };
+    };
+    forceUnpause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSalonActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    forcePause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSalonActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    forceDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSalonActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -11158,6 +13280,53 @@ export interface operations {
             };
         };
     };
+    getSalonDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSupportSalonDetailDto"];
+                };
+            };
+        };
+    };
+    getSalonTeamChat: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                salonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTeamChatMessageDto"];
+                };
+            };
+        };
+    };
     searchPayouts: {
         parameters: {
             query?: {
@@ -11230,6 +13399,46 @@ export interface operations {
             };
         };
     };
+    salonSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapEntry"][];
+                };
+            };
+        };
+    };
+    masterSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapEntry"][];
+                };
+            };
+        };
+    };
     listCategories: {
         parameters: {
             query?: never;
@@ -11246,6 +13455,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListServiceCategoryDto"];
+                };
+            };
+        };
+    };
+    listPublicSalons: {
+        parameters: {
+            query?: {
+                city?: string;
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonListingDto"];
                 };
             };
         };
@@ -11272,6 +13506,76 @@ export interface operations {
             };
         };
     };
+    getSalonServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonCatalogServiceDto"];
+                };
+            };
+        };
+    };
+    getSalonServiceMasters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salonId: string;
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonServiceOfferingDto"];
+                };
+            };
+        };
+    };
+    getSalonReviews: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                salonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonReviewsPageDto"];
+                };
+            };
+        };
+    };
     getPublicSalonMasters: {
         parameters: {
             query?: never;
@@ -11290,6 +13594,58 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSalonMasterDto"];
+                };
+            };
+        };
+    };
+    getSalonMasterSlots: {
+        parameters: {
+            query: {
+                date: string;
+                serviceId: string;
+            };
+            header?: never;
+            path: {
+                salonId: string;
+                salonMasterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSlotDto"];
+                };
+            };
+        };
+    };
+    getSalonAnySlots: {
+        parameters: {
+            query: {
+                date: string;
+                serviceId: string;
+                sort?: "EARLIEST" | "CHEAPEST" | "RECOMMENDED";
+            };
+            header?: never;
+            path: {
+                salonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonAnySlotDto"];
                 };
             };
         };
@@ -11603,6 +13959,262 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTicketDetailDto"];
+                };
+            };
+        };
+    };
+    getTeamUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLong"];
+                };
+            };
+        };
+    };
+    getSalonStats: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonDashboardDto"];
+                };
+            };
+        };
+    };
+    getSalonMasterStats: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonMasterDetailStatsDto"];
+                };
+            };
+        };
+    };
+    getSalonClients: {
+        parameters: {
+            query?: {
+                salonMasterId?: string;
+                tagId?: string;
+                q?: string;
+                segment?: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
+                sort?: "LAST_VISIT_DESC" | "NAME_ASC" | "SPEND_DESC" | "RATING_DESC";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageMasterClientDto"];
+                };
+            };
+        };
+    };
+    getSalonClientVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClientVisitDto"];
+                };
+            };
+        };
+    };
+    getSalonBirthdays: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListBirthdayDto"];
+                };
+            };
+        };
+    };
+    getSalonCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "CLIENT_ARRIVED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonCalendarDto"];
+                };
+            };
+        };
+    };
+    getSalonServiceBreakdown: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonServiceBreakdownDto"];
+                };
+            };
+        };
+    };
+    getSalonPeakTimes: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonPeakTimesDto"];
+                };
+            };
+        };
+    };
+    getSalonOccupancy: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonOccupancyDto"];
+                };
+            };
+        };
+    };
+    getSalonClientMix: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonClientMixDto"];
                 };
             };
         };
@@ -12038,6 +14650,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageMasterClientDto"];
+                };
+            };
+        };
+    };
+    getClientVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClientVisitDto"];
                 };
             };
         };
@@ -12519,6 +15153,28 @@ export interface operations {
             };
         };
     };
+    getAlternativeMasters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCrossMasterRecoveryDto"];
+                };
+            };
+        };
+    };
     listUsers: {
         parameters: {
             query?: {
@@ -12603,6 +15259,116 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUncategorizedReportDto"];
+                };
+            };
+        };
+    };
+    listSalons: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageAdminSalonSummaryDto"];
+                };
+            };
+        };
+    };
+    getSalonDetail_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminSalonDetailDto"];
+                };
+            };
+        };
+    };
+    getSalonHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonHealthDto"];
+                };
+            };
+        };
+    };
+    getSalonAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonAlertDto"];
+                };
+            };
+        };
+    };
+    getAllSalonAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonAlertDto"];
                 };
             };
         };
@@ -13384,6 +16150,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    deleteSalonMasterTimeBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                blockId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    deleteSalonMasterException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                excId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };

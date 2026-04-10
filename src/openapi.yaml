@@ -67,6 +67,60 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSalonDto"
+    delete:
+      tags:
+      - salon-controller
+      operationId: requestSalonDeletion
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonDto"
+  /api/v1/app/salons/me/services/{id}:
+    put:
+      tags:
+      - salon-controller
+      operationId: updateSalonService
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSalonServiceDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonServiceDto"
+    delete:
+      tags:
+      - salon-controller
+      operationId: deleteSalonService
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
   /api/v1/app/salons/me/salon-masters/{id}:
     put:
       tags:
@@ -110,6 +164,31 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/salons/me/salon-masters/{id}/vacation:
+    put:
+      tags:
+      - salon-controller
+      operationId: setSalonMasterVacation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetVacationDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSetSalonMasterVacationResultDto"
   /api/v1/app/salons/me/salon-masters/{id}/services:
     put:
       tags:
@@ -128,7 +207,7 @@ paths:
             schema:
               type: array
               items:
-                $ref: "#/components/schemas/SalonMasterServiceDto"
+                $ref: "#/components/schemas/AssignSalonServiceDto"
         required: true
       responses:
         "200":
@@ -164,6 +243,55 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListSalonMasterScheduleDto"
+  /api/v1/app/salons/me/salon-masters/{id}/buffer:
+    put:
+      tags:
+      - salon-controller
+      operationId: setSalonMasterBuffer
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetBufferDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonMasterDto"
+  /api/v1/app/salons/me/deactivate:
+    put:
+      tags:
+      - salon-controller
+      operationId: deactivateSalon
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonDto"
+  /api/v1/app/salons/me/activate:
+    put:
+      tags:
+      - salon-controller
+      operationId: activateSalon
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonDto"
   /api/v1/app/notifications/preferences:
     get:
       tags:
@@ -272,6 +400,17 @@ paths:
             schema:
               $ref: "#/components/schemas/UpsertMasterProfileDto"
         required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterProfileDto"
+    delete:
+      tags:
+      - master-controller
+      operationId: requestProfileDeletion
       responses:
         "200":
           description: OK
@@ -697,6 +836,18 @@ paths:
       responses:
         "200":
           description: OK
+  /api/v1/app/masters/me/deactivate:
+    put:
+      tags:
+      - master-controller
+      operationId: deactivateProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterProfileDto"
   /api/v1/app/masters/me/client-notes/{clientId}:
     get:
       tags:
@@ -758,6 +909,18 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/masters/me/activate:
+    put:
+      tags:
+      - master-controller
+      operationId: activateProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterProfileDto"
   /api/v1/app/consent:
     get:
       tags:
@@ -823,6 +986,31 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateBookingNoteDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBookingDto"
+  /api/v1/app/bookings/{bookingId}/assign-master:
+    put:
+      tags:
+      - booking-controller
+      operationId: assignSalonMaster
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignSalonMasterDto"
         required: true
       responses:
         "200":
@@ -1373,6 +1561,91 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSalonDto"
+  /api/v1/app/salons/me/team-chat:
+    get:
+      tags:
+      - salon-controller
+      operationId: getTeamMessages
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTeamChatMessageDto"
+    post:
+      tags:
+      - salon-controller
+      operationId: sendTeamMessage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendTeamMessageDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTeamChatMessageDto"
+  /api/v1/app/salons/me/team-chat/mark-read:
+    post:
+      tags:
+      - salon-controller
+      operationId: markTeamChatRead
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/salons/me/services:
+    get:
+      tags:
+      - salon-controller
+      operationId: listSalonServices
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonServiceDto"
+    post:
+      tags:
+      - salon-controller
+      operationId: createSalonService
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSalonServiceDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonServiceDto"
   /api/v1/app/salons/me/salon-masters:
     get:
       tags:
@@ -1402,6 +1675,116 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSalonMasterDto"
+  /api/v1/app/salons/me/salon-masters/{id}/time-blocks:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonMasterTimeBlocks
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTimeBlockDto"
+    post:
+      tags:
+      - salon-controller
+      operationId: createSalonMasterTimeBlock
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTimeBlockDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseTimeBlockDto"
+  /api/v1/app/salons/me/salon-masters/{id}/schedule-exceptions:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonMasterExceptions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListScheduleExceptionDto"
+    post:
+      tags:
+      - salon-controller
+      operationId: upsertSalonMasterException
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScheduleExceptionDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseScheduleExceptionDto"
+  /api/v1/app/salons/me/restore:
+    post:
+      tags:
+      - salon-controller
+      operationId: restoreSalon
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonDto"
   /api/v1/app/salons/me/masters/{userId}:
     post:
       tags:
@@ -1439,6 +1822,24 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/salons/book:
+    post:
+      tags:
+      - salon-controller
+      operationId: createSalonBooking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSalonBookingDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseBookingDto"
   /api/v1/app/reviews/upload-url:
     post:
       tags:
@@ -1750,6 +2151,18 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseScheduleExceptionDto"
+  /api/v1/app/masters/me/restore:
+    post:
+      tags:
+      - master-controller
+      operationId: restoreProfile
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMasterProfileDto"
   /api/v1/app/masters/me/portfolio:
     post:
       tags:
@@ -2137,6 +2550,18 @@ paths:
           - COMPLETED
           - NO_SHOW
           - CLIENT_ARRIVED
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
       responses:
         "200":
           description: OK
@@ -2479,6 +2904,81 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseBookingIntentDto"
+  /api/v1/admin/salons/{id}/unpause:
+    post:
+      tags:
+      - admin-salon-controller
+      operationId: forceUnpause
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSalonActionDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/admin/salons/{id}/pause:
+    post:
+      tags:
+      - admin-salon-controller
+      operationId: forcePause
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSalonActionDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/admin/salons/{id}/force-delete:
+    post:
+      tags:
+      - admin-salon-controller
+      operationId: forceDelete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSalonActionDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
   /api/v1/admin/promo-codes:
     get:
       tags:
@@ -3137,6 +3637,58 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseTicketDetailDto"
+  /api/v1/support/salons/{salonId}:
+    get:
+      tags:
+      - support-controller
+      operationId: getSalonDetail
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSupportSalonDetailDto"
+  /api/v1/support/salons/{salonId}/team-chat:
+    get:
+      tags:
+      - support-controller
+      operationId: getSalonTeamChat
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTeamChatMessageDto"
   /api/v1/support/payouts:
     get:
       tags:
@@ -3241,6 +3793,34 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListAnyMasterSlotDto"
+  /api/v1/public/sitemap/salons:
+    get:
+      tags:
+      - sitemap-controller
+      operationId: salonSitemap
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SitemapEntry"
+  /api/v1/public/sitemap/masters:
+    get:
+      tags:
+      - sitemap-controller
+      operationId: masterSitemap
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SitemapEntry"
   /api/v1/public/service-categories:
     get:
       tags:
@@ -3253,6 +3833,43 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListServiceCategoryDto"
+  /api/v1/public/salons:
+    get:
+      tags:
+      - salon-controller
+      operationId: listPublicSalons
+      parameters:
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonListingDto"
   /api/v1/public/salons/{salonId}:
     get:
       tags:
@@ -3272,6 +3889,83 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSalonDto"
+  /api/v1/public/salons/{salonId}/services:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonServices
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonCatalogServiceDto"
+  /api/v1/public/salons/{salonId}/services/{serviceId}/masters:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonServiceMasters
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: serviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonServiceOfferingDto"
+  /api/v1/public/salons/{salonId}/reviews:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonReviews
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonReviewsPageDto"
   /api/v1/public/salons/{salonId}/masters:
     get:
       tags:
@@ -3291,6 +3985,84 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListSalonMasterDto"
+  /api/v1/public/salons/{salonId}/masters/{salonMasterId}/slots:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonMasterSlots
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: salonMasterId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: serviceId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSlotDto"
+  /api/v1/public/salons/{salonId}/any-slots:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonAnySlots
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: serviceId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: EARLIEST
+          enum:
+          - EARLIEST
+          - CHEAPEST
+          - RECOMMENDED
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonAnySlotDto"
   /api/v1/public/masters:
     get:
       tags:
@@ -3695,6 +4467,315 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseTicketDetailDto"
+  /api/v1/app/salons/me/team-chat/unread:
+    get:
+      tags:
+      - salon-controller
+      operationId: getTeamUnreadCount
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseLong"
+  /api/v1/app/salons/me/stats:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonStats
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonDashboardDto"
+  /api/v1/app/salons/me/salon-masters/{id}/stats:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonMasterStats
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonMasterDetailStatsDto"
+  /api/v1/app/salons/me/clients:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonClients
+      parameters:
+      - name: salonMasterId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: tagId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: segment
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - NEW
+          - RETURNING
+          - LOYAL
+          - LAPSED
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: LAST_VISIT_DESC
+          enum:
+          - LAST_VISIT_DESC
+          - NAME_ASC
+          - SPEND_DESC
+          - RATING_DESC
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePageMasterClientDto"
+  /api/v1/app/salons/me/clients/{clientId}/visits:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonClientVisits
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListClientVisitDto"
+  /api/v1/app/salons/me/clients/birthdays:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonBirthdays
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 7
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListBirthdayDto"
+  /api/v1/app/salons/me/calendar:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonCalendar
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+          - COMPLETED
+          - NO_SHOW
+          - CLIENT_ARRIVED
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonCalendarDto"
+  /api/v1/app/salons/me/analytics/services:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonServiceBreakdown
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonServiceBreakdownDto"
+  /api/v1/app/salons/me/analytics/peak-times:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonPeakTimes
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonPeakTimesDto"
+  /api/v1/app/salons/me/analytics/occupancy:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonOccupancy
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonOccupancyDto"
+  /api/v1/app/salons/me/analytics/client-mix:
+    get:
+      tags:
+      - salon-controller
+      operationId: getSalonClientMix
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonClientMixDto"
   /api/v1/app/recurring-bookings:
     get:
       tags:
@@ -4108,6 +5189,25 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePageMasterClientDto"
+  /api/v1/app/masters/me/clients/{clientId}/visits:
+    get:
+      tags:
+      - client-note-controller
+      operationId: getClientVisits
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListClientVisitDto"
   /api/v1/app/masters/me/clients/{clientId}/photos:
     get:
       tags:
@@ -4501,6 +5601,25 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/v1/app/bookings/{bookingId}/alternative-masters:
+    get:
+      tags:
+      - salon-controller
+      operationId: getAlternativeMasters
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseCrossMasterRecoveryDto"
   /api/v1/admin/users:
     get:
       tags:
@@ -4586,6 +5705,107 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUncategorizedReportDto"
+  /api/v1/admin/salons:
+    get:
+      tags:
+      - admin-salon-controller
+      operationId: listSalons
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePageAdminSalonSummaryDto"
+  /api/v1/admin/salons/{id}:
+    get:
+      tags:
+      - admin-salon-controller
+      operationId: getSalonDetail_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminSalonDetailDto"
+  /api/v1/admin/salons/{id}/health:
+    get:
+      tags:
+      - admin-salon-controller
+      operationId: getSalonHealth
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonHealthDto"
+  /api/v1/admin/salons/{id}/alerts:
+    get:
+      tags:
+      - admin-salon-controller
+      operationId: getSalonAlerts
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonAlertDto"
+  /api/v1/admin/salons/alerts:
+    get:
+      tags:
+      - admin-salon-controller
+      operationId: getAllSalonAlerts
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSalonAlertDto"
   /api/v1/admin/reviews:
     get:
       tags:
@@ -5473,6 +6693,56 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponse"
+  /api/v1/app/salons/me/salon-masters/{id}/time-blocks/{blockId}:
+    delete:
+      tags:
+      - salon-controller
+      operationId: deleteSalonMasterTimeBlock
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: blockId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
+  /api/v1/app/salons/me/salon-masters/{id}/schedule-exceptions/{excId}:
+    delete:
+      tags:
+      - salon-controller
+      operationId: deleteSalonMasterException
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: excId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseUnit"
   /api/v1/app/recurring-bookings/{id}:
     delete:
       tags:
@@ -5783,6 +7053,12 @@ components:
         masterCount:
           type: integer
           format: int32
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
         createdAt:
           type: string
           format: date-time
@@ -5792,6 +7068,109 @@ components:
       - masterCount
       - name
       - primaryColor
+      - reviewCount
+    UpdateSalonServiceDto:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 0
+        price:
+          type: integer
+          format: int32
+          minimum: 0
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 5
+        category:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+        description:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        autoConfirm:
+          type: boolean
+        aftercareText:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        sortOrder:
+          type: integer
+          format: int32
+    ApiResponseSalonServiceDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonServiceDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonServiceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        price:
+          type: integer
+          format: int32
+        durationMinutes:
+          type: integer
+          format: int32
+        category:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+        description:
+          type: string
+        autoConfirm:
+          type: boolean
+        aftercareText:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+      required:
+      - active
+      - autoConfirm
+      - durationMinutes
+      - id
+      - price
+      - sortOrder
+      - title
     UpdateSalonMasterDto:
       type: object
       properties:
@@ -5841,6 +7220,17 @@ components:
         sortOrder:
           type: integer
           format: int32
+        bufferMinutes:
+          type: integer
+          format: int32
+        vacationStart:
+          type: string
+          format: date
+        vacationEnd:
+          type: string
+          format: date
+        onVacation:
+          type: boolean
         schedule:
           type: array
           items:
@@ -5853,9 +7243,11 @@ components:
           type: string
           format: date-time
       required:
+      - bufferMinutes
       - createdAt
       - displayName
       - id
+      - onVacation
       - schedule
       - services
       - sortOrder
@@ -5886,22 +7278,83 @@ components:
         id:
           type: string
           format: uuid
+        salonServiceId:
+          type: string
+          format: uuid
         name:
           type: string
-          maxLength: 200
-          minLength: 0
         priceKopecks:
           type: integer
           format: int32
-          minimum: 0
         durationMinutes:
           type: integer
           format: int32
-          minimum: 5
+        priceOverride:
+          type: integer
+          format: int32
+        durationOverride:
+          type: integer
+          format: int32
       required:
       - durationMinutes
       - name
       - priceKopecks
+      - salonServiceId
+    SetVacationDto:
+      type: object
+      properties:
+        vacationStart:
+          type: string
+          format: date
+        vacationEnd:
+          type: string
+          format: date
+    ApiResponseSetSalonMasterVacationResultDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SetSalonMasterVacationResultDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SetSalonMasterVacationResultDto:
+      type: object
+      properties:
+        salonMaster:
+          $ref: "#/components/schemas/SalonMasterDto"
+        affectedBookingsCount:
+          type: integer
+          format: int32
+      required:
+      - affectedBookingsCount
+      - salonMaster
+    AssignSalonServiceDto:
+      type: object
+      properties:
+        salonServiceId:
+          type: string
+          format: uuid
+        priceOverride:
+          type: integer
+          format: int32
+          minimum: 0
+        durationOverride:
+          type: integer
+          format: int32
+          minimum: 5
+      required:
+      - salonServiceId
     ApiResponseListSalonMasterServiceDto:
       type: object
       properties:
@@ -5944,6 +7397,14 @@ components:
             type: string
       required:
       - success
+    SetBufferDto:
+      type: object
+      properties:
+        bufferMinutes:
+          type: integer
+          format: int32
+      required:
+      - bufferMinutes
     UpdateNotificationPreferencesDto:
       type: object
       properties:
@@ -6451,15 +7912,6 @@ components:
       - name
       - price
       - sortOrder
-    SetVacationDto:
-      type: object
-      properties:
-        vacationStart:
-          type: string
-          format: date
-        vacationEnd:
-          type: string
-          format: date
     ApiResponseSetVacationResultDto:
       type: object
       properties:
@@ -7123,6 +8575,10 @@ components:
           type: string
           maxLength: 100
           minLength: 0
+        formula:
+          type: string
+          maxLength: 5000
+          minLength: 0
         clearAlert:
           type: boolean
         clearBirthday:
@@ -7130,6 +8586,8 @@ components:
         clearInternalRating:
           type: boolean
         clearReferralSource:
+          type: boolean
+        clearFormula:
           type: boolean
     ApiResponseClientNoteDto:
       type: object
@@ -7172,6 +8630,11 @@ components:
           format: int32
         referralSource:
           type: string
+        formula:
+          type: string
+        formulaUpdatedAt:
+          type: string
+          format: date-time
         updatedAt:
           type: string
           format: date-time
@@ -7417,6 +8880,26 @@ components:
           $ref: "#/components/schemas/BookingReviewDto"
         receipt:
           $ref: "#/components/schemas/BookingReceiptDto"
+        salonMasterId:
+          type: string
+          format: uuid
+        salonMasterName:
+          type: string
+        salonId:
+          type: string
+          format: uuid
+        salonName:
+          type: string
+        salonOwnerName:
+          type: string
+        arrivedAt:
+          type: string
+          format: date-time
+        elapsedMinutes:
+          type: integer
+          format: int32
+        overdue:
+          type: boolean
       required:
       - autopayCompleted
       - bookingNumber
@@ -7440,6 +8923,7 @@ components:
       - master
       - masterId
       - masterName
+      - overdue
       - paymentMode
       - requiresReconfirmation
       - reschedule
@@ -7633,6 +9117,12 @@ components:
       - message
       - remainingReschedules
       - rescheduleCount
+    AssignSalonMasterDto:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
     CreateReplyDto:
       type: object
       properties:
@@ -8284,18 +9774,6 @@ components:
           type: string
           maxLength: 200
           minLength: 0
-        effectiveSource:
-          type: string
-          enum:
-          - BOOKING_DETAIL
-          - PROFILE
-          - DIRECT
-        effectiveSeverity:
-          type: string
-          enum:
-          - STANDARD
-          - URGENT
-          - SAFETY
         effectiveCategory:
           type: string
           enum:
@@ -8307,6 +9785,18 @@ components:
           - SAFETY
           - ACCOUNT
           - OTHER
+        effectiveSeverity:
+          type: string
+          enum:
+          - STANDARD
+          - URGENT
+          - SAFETY
+        effectiveSource:
+          type: string
+          enum:
+          - BOOKING_DETAIL
+          - PROFILE
+          - DIRECT
       required:
       - effectiveCategory
       - effectiveSeverity
@@ -8396,6 +9886,112 @@ components:
           minLength: 0
       required:
       - name
+    SendTeamMessageDto:
+      type: object
+      properties:
+        message:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        bookingRefId:
+          type: string
+          format: uuid
+        quickAction:
+          type: string
+      required:
+      - message
+    ApiResponseTeamChatMessageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TeamChatMessageDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    TeamChatMessageDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        senderName:
+          type: string
+        senderRole:
+          type: string
+        message:
+          type: string
+        bookingRefId:
+          type: string
+          format: uuid
+        bookingRefLabel:
+          type: string
+        isQuickAction:
+          type: boolean
+        isMine:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - id
+      - isMine
+      - isQuickAction
+      - message
+      - senderName
+      - senderRole
+    CreateSalonServiceDto:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 0
+        price:
+          type: integer
+          format: int32
+          minimum: 0
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 5
+        category:
+          type: string
+          enum:
+          - HAIR
+          - NAILS
+          - MAKEUP
+          - BROWS_LASHES
+          - MASSAGE
+          - SKINCARE
+          - HAIR_REMOVAL
+          - OTHER
+        description:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        autoConfirm:
+          type: boolean
+        aftercareText:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - autoConfirm
+      - durationMinutes
+      - price
+      - title
     CreateSalonMasterDto:
       type: object
       properties:
@@ -8413,6 +10009,146 @@ components:
           minLength: 0
       required:
       - displayName
+    CreateTimeBlockDto:
+      type: object
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - endsAt
+      - startsAt
+    ApiResponseTimeBlockDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/TimeBlockDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    TimeBlockDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+      required:
+      - endsAt
+      - id
+      - startsAt
+    CreateScheduleExceptionDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        type:
+          type: string
+          enum:
+          - DAY_OFF
+          - CUSTOM_HOURS
+        startTime:
+          type: string
+        endTime:
+          type: string
+        note:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - date
+      - type
+    ApiResponseScheduleExceptionDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/ScheduleExceptionDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ScheduleExceptionDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        type:
+          type: string
+          enum:
+          - DAY_OFF
+          - CUSTOM_HOURS
+        startTime:
+          type: string
+        endTime:
+          type: string
+        note:
+          type: string
+      required:
+      - date
+      - id
+      - type
+    CreateSalonBookingDto:
+      type: object
+      properties:
+        salonId:
+          type: string
+          format: uuid
+        salonMasterId:
+          type: string
+          format: uuid
+        salonServiceId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        clientRequest:
+          type: string
+      required:
+      - salonId
+      - salonMasterId
+      - salonServiceId
+      - startsAt
     ReviewPhotoUploadDto:
       type: object
       properties:
@@ -8748,59 +10484,6 @@ components:
           items:
             type: string
             format: uuid
-    CreateTimeBlockDto:
-      type: object
-      properties:
-        startsAt:
-          type: string
-          format: date-time
-        endsAt:
-          type: string
-          format: date-time
-        reason:
-          type: string
-          maxLength: 100
-          minLength: 0
-      required:
-      - endsAt
-      - startsAt
-    ApiResponseTimeBlockDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/TimeBlockDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
-    TimeBlockDto:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        startsAt:
-          type: string
-          format: date-time
-        endsAt:
-          type: string
-          format: date-time
-        reason:
-          type: string
-      required:
-      - endsAt
-      - id
-      - startsAt
     CreateTagDto:
       type: object
       properties:
@@ -8859,71 +10542,6 @@ components:
       - plan
       - startsAt
       - status
-    CreateScheduleExceptionDto:
-      type: object
-      properties:
-        date:
-          type: string
-          format: date
-        type:
-          type: string
-          enum:
-          - DAY_OFF
-          - CUSTOM_HOURS
-        startTime:
-          type: string
-        endTime:
-          type: string
-        note:
-          type: string
-          maxLength: 200
-          minLength: 0
-      required:
-      - date
-      - type
-    ApiResponseScheduleExceptionDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/ScheduleExceptionDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
-    ScheduleExceptionDto:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        date:
-          type: string
-          format: date
-        type:
-          type: string
-          enum:
-          - DAY_OFF
-          - CUSTOM_HOURS
-        startTime:
-          type: string
-        endTime:
-          type: string
-        note:
-          type: string
-      required:
-      - date
-      - id
-      - type
     AddPortfolioPhotoDto:
       type: object
       properties:
@@ -9281,6 +10899,9 @@ components:
         clientPackageId:
           type: string
           format: uuid
+        salonMasterId:
+          type: string
+          format: uuid
       required:
       - masterId
       - serviceId
@@ -9619,6 +11240,11 @@ components:
           format: uuid
       required:
       - id
+    AdminSalonActionDto:
+      type: object
+      properties:
+        reason:
+          type: string
     CreatePromoCodeDto:
       type: object
       properties:
@@ -10403,6 +12029,102 @@ components:
             type: string
       required:
       - success
+    ApiResponseSupportSalonDetailDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SupportSalonDetailDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SupportSalonDetailDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ownerName:
+          type: string
+        ownerId:
+          type: string
+          format: uuid
+        logoUrl:
+          type: string
+        isActive:
+          type: boolean
+        deletionRequestedAt:
+          type: string
+          format: date-time
+        masterCount:
+          type: integer
+          format: int32
+        activeMasterCount:
+          type: integer
+          format: int32
+        masters:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportSalonMasterRow"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - activeMasterCount
+      - createdAt
+      - id
+      - isActive
+      - masterCount
+      - masters
+      - name
+      - ownerId
+    SupportSalonMasterRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        isActive:
+          type: boolean
+      required:
+      - displayName
+      - id
+      - isActive
+    ApiResponseListTeamChatMessageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamChatMessageDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
     ApiResponsePagePayoutDto:
       type: object
       properties:
@@ -10447,11 +12169,11 @@ components:
           type: boolean
         pageable:
           $ref: "#/components/schemas/PageableObject"
+        sort:
+          $ref: "#/components/schemas/SortObject"
         numberOfElements:
           type: integer
           format: int32
-        sort:
-          $ref: "#/components/schemas/SortObject"
         empty:
           type: boolean
     PageableObject:
@@ -10466,20 +12188,20 @@ components:
         pageSize:
           type: integer
           format: int32
-        unpaged:
+        paged:
           type: boolean
         sort:
           $ref: "#/components/schemas/SortObject"
-        paged:
+        unpaged:
           type: boolean
     SortObject:
       type: object
       properties:
         empty:
           type: boolean
-        unsorted:
-          type: boolean
         sorted:
+          type: boolean
+        unsorted:
           type: boolean
     ApiResponseListBookingDto:
       type: object
@@ -10565,6 +12287,16 @@ components:
             type: string
       required:
       - success
+    SitemapEntry:
+      type: object
+      properties:
+        path:
+          type: string
+        updatedAt:
+          type: string
+      required:
+      - path
+      - updatedAt
     ApiResponseListServiceCategoryDto:
       type: object
       properties:
@@ -10600,6 +12332,213 @@ components:
       - id
       - name
       - order
+    ApiResponseListSalonListingDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonListingDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonListingDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        logoUrl:
+          type: string
+        city:
+          type: string
+        masterCount:
+          type: integer
+          format: int32
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        topServices:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - id
+      - masterCount
+      - name
+      - reviewCount
+      - topServices
+    ApiResponseListSalonCatalogServiceDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonCatalogServiceDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonCatalogServiceDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        minPriceKopecks:
+          type: integer
+          format: int32
+        maxPriceKopecks:
+          type: integer
+          format: int32
+        minDurationMinutes:
+          type: integer
+          format: int32
+        maxDurationMinutes:
+          type: integer
+          format: int32
+        masterCount:
+          type: integer
+          format: int32
+      required:
+      - id
+      - key
+      - masterCount
+      - maxDurationMinutes
+      - maxPriceKopecks
+      - minDurationMinutes
+      - minPriceKopecks
+      - name
+    ApiResponseListSalonServiceOfferingDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonServiceOfferingDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonServiceOfferingDto:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
+        salonMasterName:
+          type: string
+        salonMasterAvatarUrl:
+          type: string
+        serviceId:
+          type: string
+          format: uuid
+        priceKopecks:
+          type: integer
+          format: int32
+        durationMinutes:
+          type: integer
+          format: int32
+        onVacation:
+          type: boolean
+      required:
+      - durationMinutes
+      - onVacation
+      - priceKopecks
+      - salonMasterId
+      - salonMasterName
+      - serviceId
+    ApiResponseSalonReviewsPageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonReviewsPageDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonReviewsPageDto:
+      type: object
+      properties:
+        salonId:
+          type: string
+          format: uuid
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewDto"
+        page:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+      required:
+      - page
+      - reviewCount
+      - reviews
+      - salonId
+      - totalPages
     ApiResponseListSalonMasterDto:
       type: object
       properties:
@@ -10621,6 +12560,89 @@ components:
             type: string
       required:
       - success
+    ApiResponseListSlotDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SlotDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SlotDto:
+      type: object
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+      required:
+      - endsAt
+      - startsAt
+    ApiResponseListSalonAnySlotDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonAnySlotDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonAnySlotDto:
+      type: object
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        salonMasterId:
+          type: string
+          format: uuid
+        salonMasterName:
+          type: string
+        priceKopecks:
+          type: integer
+          format: int32
+        durationMinutes:
+          type: integer
+          format: int32
+        reason:
+          type: string
+      required:
+      - durationMinutes
+      - endsAt
+      - priceKopecks
+      - salonMasterId
+      - salonMasterName
+      - startsAt
     ApiResponseListMasterProfileSummaryDto:
       type: object
       properties:
@@ -10719,39 +12741,6 @@ components:
       - profileType
       - reviewCount
       - services
-    ApiResponseListSlotDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/SlotDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
-    SlotDto:
-      type: object
-      properties:
-        startsAt:
-          type: string
-          format: date-time
-        endsAt:
-          type: string
-          format: date-time
-      required:
-      - endsAt
-      - startsAt
     ApiResponsePagedReviewsDto:
       type: object
       properties:
@@ -11041,6 +13030,845 @@ components:
             type: string
       required:
       - success
+    ApiResponseLong:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: integer
+          format: int64
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    AnalyticsResponseMeta:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        periodFrom:
+          type: string
+          format: date
+        periodTo:
+          type: string
+          format: date
+        comparisonPeriodFrom:
+          type: string
+          format: date
+        comparisonPeriodTo:
+          type: string
+          format: date
+        dataAvailableSince:
+          type: string
+          format: date
+        isPartialPeriod:
+          type: boolean
+      required:
+      - generatedAt
+      - isPartialPeriod
+      - periodFrom
+      - periodTo
+    ApiResponseSalonDashboardDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonDashboardDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonDashboardDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        activeMasterCount:
+          type: integer
+          format: int32
+        totalBookings:
+          type: integer
+          format: int64
+        completedBookings:
+          type: integer
+          format: int64
+        completionRate:
+          type: number
+          format: double
+        noShowCount:
+          type: integer
+          format: int64
+        deltaBookingsPercent:
+          type: number
+          format: double
+        deltaGmvPercent:
+          type: number
+          format: double
+        gmvKopecks:
+          type: integer
+          format: int64
+        platformFeeKopecks:
+          type: integer
+          format: int64
+        uniqueClients:
+          type: integer
+          format: int64
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        bookingTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelinePoint"
+        revenueTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelinePoint"
+        masters:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonMasterStatsRow"
+      required:
+      - activeMasterCount
+      - bookingTimeline
+      - completedBookings
+      - gmvKopecks
+      - masters
+      - meta
+      - noShowCount
+      - platformFeeKopecks
+      - revenueTimeline
+      - reviewCount
+      - totalBookings
+      - uniqueClients
+    SalonMasterStatsRow:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+        totalBookings:
+          type: integer
+          format: int64
+        completedBookings:
+          type: integer
+          format: int64
+        completionRate:
+          type: number
+          format: double
+        gmvKopecks:
+          type: integer
+          format: int64
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        uniqueClients:
+          type: integer
+          format: int64
+      required:
+      - completedBookings
+      - displayName
+      - gmvKopecks
+      - reviewCount
+      - salonMasterId
+      - totalBookings
+      - uniqueClients
+    TimelinePoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          format: int64
+      required:
+      - date
+      - value
+    ApiResponseListSalonServiceDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonServiceDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ApiResponseListTimeBlockDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimeBlockDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ApiResponseSalonMasterDetailStatsDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonMasterDetailStatsDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonMasterDetailStatsDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        salonMasterId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        totalBookings:
+          type: integer
+          format: int64
+        completedBookings:
+          type: integer
+          format: int64
+        completionRate:
+          type: number
+          format: double
+        gmvKopecks:
+          type: integer
+          format: int64
+        uniqueClients:
+          type: integer
+          format: int64
+        avgRating:
+          type: number
+          format: double
+        reviewCount:
+          type: integer
+          format: int64
+        bookingTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelinePoint"
+        revenueTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelinePoint"
+      required:
+      - bookingTimeline
+      - completedBookings
+      - displayName
+      - gmvKopecks
+      - meta
+      - revenueTimeline
+      - reviewCount
+      - salonMasterId
+      - totalBookings
+      - uniqueClients
+    ApiResponseListScheduleExceptionDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleExceptionDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ApiResponsePageMasterClientDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PageMasterClientDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    MasterClientDto:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        note:
+          type: string
+        noteExcerpt:
+          type: string
+        alert:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagDto"
+        internalRating:
+          type: integer
+          format: int32
+        birthday:
+          type: string
+          format: date
+        referralSource:
+          type: string
+        segment:
+          type: string
+          enum:
+          - NEW
+          - RETURNING
+          - LOYAL
+          - LAPSED
+        riskLevel:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+        totalVisits:
+          type: integer
+          format: int32
+        totalSpendRubles:
+          type: integer
+          format: int32
+        avgSpendRubles:
+          type: integer
+          format: int32
+        avgVisitIntervalDays:
+          type: integer
+          format: int32
+        predictedNextVisit:
+          type: string
+          format: date
+        overdueByDays:
+          type: integer
+          format: int32
+        lastVisitAt:
+          type: string
+          format: date-time
+        lastVisitNotes:
+          type: string
+        lastSalonMasterName:
+          type: string
+        smartLabels:
+          type: array
+          items:
+            type: string
+        hasFormula:
+          type: boolean
+      required:
+      - avgSpendRubles
+      - clientId
+      - hasFormula
+      - riskLevel
+      - segment
+      - smartLabels
+      - tags
+      - totalSpendRubles
+      - totalVisits
+    PageMasterClientDto:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MasterClientDto"
+        number:
+          type: integer
+          format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        empty:
+          type: boolean
+    ApiResponseListClientVisitDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientVisitDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ClientVisitDto:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        serviceTitle:
+          type: string
+        priceRubles:
+          type: integer
+          format: int32
+        status:
+          type: string
+        masterNote:
+          type: string
+        salonMasterName:
+          type: string
+      required:
+      - bookingId
+      - endsAt
+      - priceRubles
+      - serviceTitle
+      - startsAt
+      - status
+    ApiResponseListBirthdayDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/BirthdayDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    BirthdayDto:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        birthday:
+          type: string
+          format: date
+        daysUntil:
+          type: integer
+          format: int32
+      required:
+      - birthday
+      - clientId
+      - daysUntil
+    ApiResponseSalonCalendarDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonCalendarDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonCalendarColumnDto:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+        isUnassigned:
+          type: boolean
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonMasterScheduleDto"
+        bookingCount:
+          type: integer
+          format: int32
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingDto"
+      required:
+      - bookingCount
+      - bookings
+      - displayName
+      - isUnassigned
+      - schedule
+    SalonCalendarDto:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonCalendarColumnDto"
+        totalBookings:
+          type: integer
+          format: int32
+        unassignedCount:
+          type: integer
+          format: int32
+      required:
+      - columns
+      - totalBookings
+      - unassignedCount
+    ApiResponseSalonServiceBreakdownDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonServiceBreakdownDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonServiceBreakdownDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceBreakdownItem"
+      required:
+      - meta
+      - services
+    ServiceBreakdownItem:
+      type: object
+      properties:
+        serviceId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        bookings:
+          type: integer
+          format: int64
+        completed:
+          type: integer
+          format: int64
+        cancelled:
+          type: integer
+          format: int64
+        revenueKopecks:
+          type: integer
+          format: int64
+        avgRating:
+          type: number
+          format: double
+        completionRate:
+          type: number
+          format: double
+      required:
+      - bookings
+      - cancelled
+      - completed
+      - name
+      - revenueKopecks
+      - serviceId
+    ApiResponseSalonPeakTimesDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonPeakTimesDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    DayCount:
+      type: object
+      properties:
+        day:
+          type: string
+        count:
+          type: integer
+          format: int64
+      required:
+      - count
+      - day
+    HourCount:
+      type: object
+      properties:
+        hour:
+          type: integer
+          format: int32
+        count:
+          type: integer
+          format: int64
+      required:
+      - count
+      - hour
+    SalonPeakTimesDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        peakHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/HourCount"
+        peakDays:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayCount"
+      required:
+      - meta
+      - peakDays
+      - peakHours
+    ApiResponseSalonOccupancyDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonOccupancyDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    MasterOccupancyRow:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        availableMinutes:
+          type: integer
+          format: int64
+        bookedMinutes:
+          type: integer
+          format: int64
+        occupancyPercent:
+          type: number
+          format: double
+        workloadState:
+          type: string
+          enum:
+          - UNDERUTILIZED
+          - BALANCED
+          - HIGH_LOAD
+      required:
+      - availableMinutes
+      - bookedMinutes
+      - displayName
+      - salonMasterId
+      - workloadState
+    SalonOccupancyDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        salonOccupancyPercent:
+          type: number
+          format: double
+        masters:
+          type: array
+          items:
+            $ref: "#/components/schemas/MasterOccupancyRow"
+      required:
+      - masters
+      - meta
+    ApiResponseSalonClientMixDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonClientMixDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonClientMixDto:
+      type: object
+      properties:
+        meta:
+          $ref: "#/components/schemas/AnalyticsResponseMeta"
+        newClients:
+          type: integer
+          format: int64
+        returningClients:
+          type: integer
+          format: int64
+        loyalClients:
+          type: integer
+          format: int64
+        lapsedClients:
+          type: integer
+          format: int64
+        totalClients:
+          type: integer
+          format: int64
+        repeatRate:
+          type: number
+          format: double
+      required:
+      - lapsedClients
+      - loyalClients
+      - meta
+      - newClients
+      - returningClients
+      - totalClients
     ApiResponseListRecurringBookingDto:
       type: object
       properties:
@@ -11390,27 +14218,6 @@ components:
       - canBookAgain
       - completedBookingsCount
       - isFavorite
-    ApiResponseListTimeBlockDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/TimeBlockDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
     ApiResponseListTagDto:
       type: object
       properties:
@@ -11527,27 +14334,6 @@ components:
           type: string
       required:
       - available
-    ApiResponseListScheduleExceptionDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/ScheduleExceptionDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
     ApiResponseListReviewDto:
       type: object
       properties:
@@ -11727,129 +14513,6 @@ components:
       - date
       - paidBookingsCount
       - totalRubles
-    ApiResponsePageMasterClientDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          $ref: "#/components/schemas/PageMasterClientDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
-    MasterClientDto:
-      type: object
-      properties:
-        clientId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        avatarUrl:
-          type: string
-        note:
-          type: string
-        noteExcerpt:
-          type: string
-        alert:
-          type: string
-        tags:
-          type: array
-          items:
-            $ref: "#/components/schemas/TagDto"
-        internalRating:
-          type: integer
-          format: int32
-        birthday:
-          type: string
-          format: date
-        referralSource:
-          type: string
-        segment:
-          type: string
-          enum:
-          - NEW
-          - RETURNING
-          - LOYAL
-          - LAPSED
-        riskLevel:
-          type: string
-          enum:
-          - LOW
-          - MEDIUM
-          - HIGH
-        totalVisits:
-          type: integer
-          format: int32
-        totalSpendRubles:
-          type: integer
-          format: int32
-        avgSpendRubles:
-          type: integer
-          format: int32
-        avgVisitIntervalDays:
-          type: integer
-          format: int32
-        predictedNextVisit:
-          type: string
-          format: date
-        overdueByDays:
-          type: integer
-          format: int32
-        lastVisitAt:
-          type: string
-          format: date-time
-        lastVisitNotes:
-          type: string
-      required:
-      - avgSpendRubles
-      - clientId
-      - riskLevel
-      - segment
-      - tags
-      - totalSpendRubles
-      - totalVisits
-    PageMasterClientDto:
-      type: object
-      properties:
-        totalElements:
-          type: integer
-          format: int64
-        totalPages:
-          type: integer
-          format: int32
-        size:
-          type: integer
-          format: int32
-        content:
-          type: array
-          items:
-            $ref: "#/components/schemas/MasterClientDto"
-        number:
-          type: integer
-          format: int32
-        first:
-          type: boolean
-        last:
-          type: boolean
-        pageable:
-          $ref: "#/components/schemas/PageableObject"
-        numberOfElements:
-          type: integer
-          format: int32
-        sort:
-          $ref: "#/components/schemas/SortObject"
-        empty:
-          type: boolean
     ApiResponseListVisitPhotoDto:
       type: object
       properties:
@@ -11871,45 +14534,6 @@ components:
             type: string
       required:
       - success
-    ApiResponseListBirthdayDto:
-      type: object
-      properties:
-        success:
-          type: boolean
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/BirthdayDto"
-        message:
-          type: string
-        error:
-          type: string
-        errorCode:
-          type: string
-        details:
-          type: object
-          additionalProperties:
-            type: string
-      required:
-      - success
-    BirthdayDto:
-      type: object
-      properties:
-        clientId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        birthday:
-          type: string
-          format: date
-        daysUntil:
-          type: integer
-          format: int32
-      required:
-      - birthday
-      - clientId
-      - daysUntil
     ApiResponseListClientNoteDto:
       type: object
       properties:
@@ -11931,34 +14555,6 @@ components:
             type: string
       required:
       - success
-    AnalyticsResponseMeta:
-      type: object
-      properties:
-        generatedAt:
-          type: string
-          format: date-time
-        periodFrom:
-          type: string
-          format: date
-        periodTo:
-          type: string
-          format: date
-        comparisonPeriodFrom:
-          type: string
-          format: date
-        comparisonPeriodTo:
-          type: string
-          format: date
-        dataAvailableSince:
-          type: string
-          format: date
-        isPartialPeriod:
-          type: boolean
-      required:
-      - generatedAt
-      - isPartialPeriod
-      - periodFrom
-      - periodTo
     ApiResponseMasterServiceBreakdownDto:
       type: object
       properties:
@@ -11990,39 +14586,6 @@ components:
       required:
       - meta
       - services
-    ServiceBreakdownItem:
-      type: object
-      properties:
-        serviceId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        bookings:
-          type: integer
-          format: int64
-        completed:
-          type: integer
-          format: int64
-        cancelled:
-          type: integer
-          format: int64
-        revenueKopecks:
-          type: integer
-          format: int64
-        avgRating:
-          type: number
-          format: double
-        completionRate:
-          type: number
-          format: double
-      required:
-      - bookings
-      - cancelled
-      - completed
-      - name
-      - revenueKopecks
-      - serviceId
     ApiResponseMasterPeakTimesDto:
       type: object
       properties:
@@ -12042,29 +14605,6 @@ components:
             type: string
       required:
       - success
-    DayCount:
-      type: object
-      properties:
-        day:
-          type: string
-        count:
-          type: integer
-          format: int64
-      required:
-      - count
-      - day
-    HourCount:
-      type: object
-      properties:
-        hour:
-          type: integer
-          format: int32
-        count:
-          type: integer
-          format: int64
-      required:
-      - count
-      - hour
     MasterPeakTimesDto:
       type: object
       properties:
@@ -12159,18 +14699,6 @@ components:
       - reviewCount
       - totalBookings
       - uniqueClients
-    TimelinePoint:
-      type: object
-      properties:
-        date:
-          type: string
-          format: date
-        value:
-          type: integer
-          format: int64
-      required:
-      - date
-      - value
     ApiResponseListGiftCardDto:
       type: object
       properties:
@@ -12497,6 +15025,81 @@ components:
             type: string
       required:
       - success
+    ApiResponseCrossMasterRecoveryDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/CrossMasterRecoveryDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    CrossMasterRecoveryDto:
+      type: object
+      properties:
+        sameDayOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecoverySuggestion"
+        earliestOption:
+          $ref: "#/components/schemas/RecoverySuggestion"
+        samePriceOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecoverySuggestion"
+        balancedOption:
+          $ref: "#/components/schemas/RecoverySuggestion"
+      required:
+      - sameDayOptions
+      - samePriceOptions
+    RecoverySuggestion:
+      type: object
+      properties:
+        salonMasterId:
+          type: string
+          format: uuid
+        salonMasterName:
+          type: string
+        salonMasterAvatarUrl:
+          type: string
+        serviceId:
+          type: string
+          format: uuid
+        priceKopecks:
+          type: integer
+          format: int32
+        durationMinutes:
+          type: integer
+          format: int32
+        slot:
+          $ref: "#/components/schemas/SlotDto"
+        workloadState:
+          type: string
+          enum:
+          - UNDERUTILIZED
+          - BALANCED
+          - HIGH_LOAD
+        reason:
+          type: string
+      required:
+      - durationMinutes
+      - priceKopecks
+      - reason
+      - salonMasterId
+      - salonMasterName
+      - serviceId
+      - slot
+      - workloadState
     ApiResponseStatsDto:
       type: object
       properties:
@@ -12602,6 +15205,267 @@ components:
       - masterId
       - serviceId
       - serviceName
+    AdminSalonSummaryDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ownerName:
+          type: string
+        logoUrl:
+          type: string
+        isActive:
+          type: boolean
+        deletionRequested:
+          type: boolean
+        masterCount:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - deletionRequested
+      - id
+      - isActive
+      - masterCount
+      - name
+    ApiResponsePageAdminSalonSummaryDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/PageAdminSalonSummaryDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    PageAdminSalonSummaryDto:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminSalonSummaryDto"
+        number:
+          type: integer
+          format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        empty:
+          type: boolean
+    AdminSalonDetailDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ownerName:
+          type: string
+        ownerId:
+          type: string
+          format: uuid
+        logoUrl:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+        deletionRequestedAt:
+          type: string
+          format: date-time
+        deletionFinalizedAt:
+          type: string
+          format: date-time
+        masterCount:
+          type: integer
+          format: int32
+        activeMasterCount:
+          type: integer
+          format: int32
+        masters:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminSalonMasterRow"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - activeMasterCount
+      - createdAt
+      - id
+      - isActive
+      - masterCount
+      - masters
+      - name
+      - ownerId
+    AdminSalonMasterRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        isActive:
+          type: boolean
+      required:
+      - displayName
+      - id
+      - isActive
+    ApiResponseAdminSalonDetailDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/AdminSalonDetailDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ApiResponseSalonHealthDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonHealthDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonHealthDto:
+      type: object
+      properties:
+        salonId:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          format: int32
+        level:
+          type: string
+          enum:
+          - HEALTHY
+          - WARNING
+          - CRITICAL
+        signals:
+          type: array
+          items:
+            type: string
+      required:
+      - level
+      - salonId
+      - score
+      - signals
+    ApiResponseListSalonAlertDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonAlertDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonAlertDto:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - HIGH_CANCELLATION_RATE
+          - ALL_MASTERS_ON_VACATION
+          - NO_BOOKINGS_30D
+          - OVERDUE_BOOKING
+          - SALON_INACTIVE
+        severity:
+          type: string
+          enum:
+          - INFO
+          - WARNING
+          - CRITICAL
+        message:
+          type: string
+        salonId:
+          type: string
+          format: uuid
+        relatedBookingIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        detectedAt:
+          type: string
+          format: date-time
+      required:
+      - detectedAt
+      - message
+      - relatedBookingIds
+      - salonId
+      - severity
+      - type
     AdminReviewDto:
       type: object
       properties:

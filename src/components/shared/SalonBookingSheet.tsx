@@ -84,7 +84,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
       const res = await salonsApi.createSalonBooking({
         salonId,
         salonMasterId: selectedSlot.salonMasterId,
-        salonMasterServiceId: offering.serviceId,
+        salonServiceId: offering.serviceId,
         startsAt: selectedSlot.startsAt,
       })
       return res.data.data

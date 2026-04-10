@@ -36,6 +36,8 @@ const mockClient: MasterClient = {
   note: 'Prefers short hair',
   noteExcerpt: 'Prefers short hair',
   alert: undefined,
+  smartLabels: [],
+  hasFormula: false,
 }
 
 vi.mock('@/hooks/useClientCrm', () => ({

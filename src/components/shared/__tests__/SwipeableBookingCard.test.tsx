@@ -59,6 +59,7 @@ const makeBooking = (overrides = {}) => ({
   autopayCompleted: false,
   requiresReconfirmation: false,
   bookingNumber: 'Q-00001',
+  overdue: false,
   ...overrides,
 })
 

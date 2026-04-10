@@ -511,7 +511,7 @@ export const salonsApi = {
     api.get<ApiResponse<SalonAnySlot[]>>(`/public/salons/${salonId}/any-slots`, { params: { date, serviceKey, sort: sort?.toUpperCase() ?? 'EARLIEST' } }),
 
   // Salon booking creation
-  createSalonBooking: (data: { salonId: string; salonMasterId: string; salonMasterServiceId: string; startsAt: string; clientRequest?: string }) =>
+  createSalonBooking: (data: { salonId: string; salonMasterId: string; salonServiceId: string; startsAt: string; clientRequest?: string }) =>
     api.post<ApiResponse<Booking>>('/app/salons/book', data),
 
   // Team chat
@@ -528,7 +528,9 @@ export const salonsApi = {
 // ─── Salon Masters (virtual) ─────────────────────────────────────────────────
 
 export interface SalonMasterSchedulePayload { dayOfWeek: string; startTime: string; endTime: string }
-export interface SalonMasterServicePayload { name: string; priceKopecks: number; durationMinutes: number }
+export interface SalonMasterServicePayload { salonServiceId: string; priceOverride?: number | null; durationOverride?: number | null }
+
+export type SalonServiceData = { id: string; title: string; price: number; durationMinutes: number; category?: string; description?: string; autoConfirm: boolean; aftercareText?: string; sortOrder: number; active: boolean }
 
 export const salonMastersApi = {
   list: () =>
@@ -573,6 +575,20 @@ export const salonMastersApi = {
     api.get<ApiResponse<SalonMasterDetailStats>>(`/app/salons/me/salon-masters/${smId}/stats`, { params: { from, to } }),
 }
 
+export const salonServicesApi = {
+  list: () =>
+    api.get<ApiResponse<SalonServiceData[]>>('/app/salons/me/services'),
+
+  create: (data: { title: string; price: number; durationMinutes: number; category?: string; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+    api.post<ApiResponse<SalonServiceData>>('/app/salons/me/services', data),
+
+  update: (id: string, data: { title?: string; price?: number; durationMinutes?: number; category?: string; description?: string; autoConfirm?: boolean; aftercareText?: string; sortOrder?: number }) =>
+    api.put<ApiResponse<SalonServiceData>>(`/app/salons/me/services/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/services/${id}`),
+}
+
 export interface SalonMasterData {
   id: string
   displayName: string
@@ -584,7 +600,7 @@ export interface SalonMasterData {
   vacationEnd?: string | null
   onVacation: boolean
   schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
-  services: { id?: string; name: string; priceKopecks: number; durationMinutes: number }[]
+  services: { id?: string; salonServiceId: string; name: string; priceKopecks: number; durationMinutes: number; priceOverride?: number; durationOverride?: number }[]
   createdAt: string
 }
 
