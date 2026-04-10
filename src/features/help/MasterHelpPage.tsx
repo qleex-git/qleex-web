@@ -157,20 +157,21 @@ export function MasterHelpPage() {
 
       {/* CTA */}
       <section className="relative mx-auto max-w-4xl px-5 pb-24 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-surface-tinted p-8 text-center sm:p-12">
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }} />
-          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-gold-rgb), 0.12)' }} />
-          <div className="absolute inset-x-0 top-0 h-1 rounded-t-3xl" style={{ background: 'linear-gradient(90deg, var(--raw-violet), var(--raw-gold))' }} />
-          <div className="relative">
-            <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
-            <p className="mt-2 text-sm text-text-secondary sm:text-base">Создайте обращение — мы разберёмся и поможем.</p>
-            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link href="/master/tickets/new" className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]">
-                Написать в поддержку
-              </Link>
-              <a href="mailto:hello@qleex.com" className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-white">
-                hello@qleex.com
-              </a>
+        <div className="rounded-[1.6rem] p-px" style={{ background: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.35), rgba(var(--raw-gold-rgb), 0.25), rgba(var(--raw-violet-rgb), 0.20))' }}>
+          <div className="relative overflow-hidden rounded-[calc(1.6rem-1px)] bg-surface-tinted p-8 text-center sm:p-12">
+            <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-violet-rgb), 0.12)' }} />
+            <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-gold-rgb), 0.10)' }} />
+            <div className="relative">
+              <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
+              <p className="mt-2 text-sm text-text-secondary sm:text-base">Создайте обращение — мы разберёмся и поможем.</p>
+              <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <Link href="/master/tickets/new" className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]">
+                  Написать в поддержку
+                </Link>
+                <a href="mailto:hello@qleex.com" className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-white">
+                  hello@qleex.com
+                </a>
+              </div>
             </div>
           </div>
         </div>

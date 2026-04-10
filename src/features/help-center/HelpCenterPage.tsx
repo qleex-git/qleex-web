@@ -176,19 +176,23 @@ export function HelpCenterPage() {
         </div>
       </section>
 
-      {/* CTA — tinted card with visible gradient */}
+      {/* CTA — gradient-bordered card (double-div technique) */}
       <section className="relative mx-auto max-w-4xl px-5 pb-24 text-center sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-surface-tinted p-8 sm:p-12">
-          {/* Visible gradient blobs */}
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }} />
-          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-gold-rgb), 0.12)' }} />
-          {/* Top accent bar */}
-          <div className="absolute inset-x-0 top-0 h-1 rounded-t-3xl" style={{ background: 'linear-gradient(90deg, var(--raw-violet), var(--raw-gold))' }} />
-          <div className="relative">
-            <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
-            <p className="mt-2 text-sm text-text-secondary sm:text-base">
-              Напишите нам — мы ответим в течение 24 часов.
-            </p>
+        {/* Outer: gradient border via padding + background */}
+        <div
+          className="rounded-[1.6rem] p-px"
+          style={{ background: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.35), rgba(var(--raw-gold-rgb), 0.25), rgba(var(--raw-violet-rgb), 0.20))' }}
+        >
+          {/* Inner: content card */}
+          <div className="relative overflow-hidden rounded-[calc(1.6rem-1px)] bg-surface-tinted p-8 sm:p-12">
+            {/* Decorative blobs */}
+            <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-violet-rgb), 0.12)' }} />
+            <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-gold-rgb), 0.10)' }} />
+            <div className="relative">
+              <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
+              <p className="mt-2 text-sm text-text-secondary sm:text-base">
+                Напишите нам — мы ответим в течение 24 часов.
+              </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Link
                 href="/tickets/new"
@@ -203,6 +207,7 @@ export function HelpCenterPage() {
                 hello@qleex.com
               </a>
             </div>
+          </div>
           </div>
         </div>
       </section>
