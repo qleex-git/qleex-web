@@ -58,7 +58,7 @@ export default function MasterPortfolioPage() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="aspect-square rounded-2xl motion-shimmer" />
           ))}
@@ -72,14 +72,14 @@ export default function MasterPortfolioPage() {
           <p className="mt-1.5 text-[14px] text-muted-foreground">Добавьте первое фото в портфолио</p>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {photos.map((photo, i) => (
             <div key={photo.id} className="relative aspect-square overflow-hidden rounded-2xl bg-surface-tinted group">
               <Image
                 src={photo.thumbnailUrl ?? photo.url}
                 alt=""
                 fill
-                sizes="(max-width: 768px) 33vw, 256px"
+                sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 256px"
                 className="object-cover"
                 priority={i < 3}
               />
@@ -95,7 +95,7 @@ export default function MasterPortfolioPage() {
                   aria-label="Удалить фото"
                   onClick={() => remove.mutate(photo.id)}
                   disabled={remove.isPending}
-                  className="flex size-9 items-center justify-center rounded-xl bg-state-error text-white transition-colors hover:bg-state-error/90 disabled:opacity-50"
+                  className="flex size-10 items-center justify-center rounded-xl bg-state-error text-white transition-colors hover:bg-state-error/90 disabled:opacity-50"
                 >
                   <Trash2 size={14} />
                 </button>

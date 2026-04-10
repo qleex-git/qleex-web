@@ -140,7 +140,7 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
             key={key}
             onClick={() => setTab(key)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-medium transition-all',
+              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-medium transition-all',
               tab === key
                 ? 'bg-white text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
