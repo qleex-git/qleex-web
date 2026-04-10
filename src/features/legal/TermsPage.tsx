@@ -284,15 +284,34 @@ export function TermsPage() {
 
   return (
     <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero */}
-      <section className="pb-10 pt-24 sm:pb-14 sm:pt-32">
+      {/* Hero — subtle warm gradient */}
+      <section className="relative overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-32">
+        <div
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background: [
+              'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.05) 0%, transparent 60%)',
+              'radial-gradient(ellipse 80% 50% at 70% 0%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
+              'linear-gradient(180deg, #F5F0FF 0%, var(--q-surface-base) 60%)',
+            ].join(', '),
+          }}
+        />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Публичная оферта
-          </h1>
-          <p className="mt-2 text-sm text-text-muted">
-            Последнее обновление: 10 апреля 2026
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[rgba(var(--raw-gold-rgb),0.12)] to-[rgba(var(--raw-gold-rgb),0.04)]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--raw-gold)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Публичная оферта
+              </h1>
+              <p className="mt-1 text-sm text-text-muted">
+                Последнее обновление: 10 апреля 2026
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -48,12 +48,21 @@ function Stars({ count }: { count: number }) {
 export function ReviewsPage() {
   return (
     <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero */}
+      {/* Hero — rich layered gradient */}
       <section className="relative overflow-hidden pb-12 pt-24 sm:pb-16 sm:pt-32">
         <div
-          className="absolute inset-0 -z-10"
-          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background: [
+              'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
+              'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
+              'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+              'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 30%, #FFF5FB 55%, var(--q-surface-base) 100%)',
+            ].join(', '),
+          }}
         />
+        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
+        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
         <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Отзывы наших{' '}
@@ -65,11 +74,11 @@ export function ReviewsPage() {
         </div>
       </section>
 
-      {/* Mini-proof stats */}
+      {/* Mini-proof stats — glass cards */}
       <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
         <div className="grid grid-cols-3 gap-4">
           {STATS.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-border-rest bg-white p-5 text-center">
+            <div key={s.label} className="rounded-2xl border border-white/60 bg-white/75 p-5 text-center shadow-sm backdrop-blur-sm">
               <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>
               <div className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</div>
             </div>
@@ -90,7 +99,7 @@ export function ReviewsPage() {
           {FEATURED_REVIEWS.map((review, i) => (
             <div
               key={i}
-              className="break-inside-avoid rounded-2xl border border-border-rest bg-white p-6"
+              className="break-inside-avoid rounded-2xl border border-border-rest bg-white p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]"
             >
               <Stars count={review.rating} />
               <p className="mt-3 text-sm leading-relaxed text-foreground">
@@ -110,24 +119,27 @@ export function ReviewsPage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
-        <div className="rounded-2xl border border-border-rest bg-white p-8 text-center">
-          <h2 className="text-xl font-bold">Найдите своего мастера</h2>
-          <p className="mt-2 text-sm text-text-secondary">
-            Тысячи проверенных мастеров рядом с вами — запись за 30 секунд.
-          </p>
-          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/masters"
-              className="inline-flex h-11 items-center rounded-full bg-primary px-7 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-            >
-              Найти мастера
-            </Link>
-            <Link
-              href="/bookings"
-              className="inline-flex h-11 items-center rounded-full border border-border-interactive bg-white px-7 text-sm font-medium text-primary transition-colors hover:bg-surface-footer"
-            >
-              Мои записи
-            </Link>
+        <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-white p-8 text-center sm:p-10">
+          <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }} />
+          <div className="relative">
+            <h2 className="font-display text-xl font-bold sm:text-2xl">Найдите своего мастера</h2>
+            <p className="mt-2 text-sm text-text-secondary sm:text-base">
+              Тысячи проверенных мастеров рядом с вами — запись за 30 секунд.
+            </p>
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href="/masters"
+                className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.35)] transition-all hover:bg-primary/90 hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.45)]"
+              >
+                Найти мастера
+              </Link>
+              <Link
+                href="/bookings"
+                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
+              >
+                Мои записи
+              </Link>
+          </div>
           </div>
         </div>
       </section>

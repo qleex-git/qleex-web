@@ -207,15 +207,34 @@ export function PrivacyPage() {
 
   return (
     <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero */}
-      <section className="pb-10 pt-24 sm:pb-14 sm:pt-32">
+      {/* Hero — subtle warm gradient for professional feel */}
+      <section className="relative overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-32">
+        <div
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background: [
+              'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.05) 0%, transparent 60%)',
+              'radial-gradient(ellipse 80% 50% at 70% 0%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
+              'linear-gradient(180deg, #F5F0FF 0%, var(--q-surface-base) 60%)',
+            ].join(', '),
+          }}
+        />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Политика конфиденциальности
-          </h1>
-          <p className="mt-2 text-sm text-text-muted">
-            Последнее обновление: 10 апреля 2026
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--raw-violet)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Политика конфиденциальности
+              </h1>
+              <p className="mt-1 text-sm text-text-muted">
+                Последнее обновление: 10 апреля 2026
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
