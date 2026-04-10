@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi, mastersApi, type SalonMasterData } from '@/lib/api'
-import { Building2, Copy, Check, Users, Settings, Plus } from 'lucide-react'
+import { Building2, Copy, Check, Users, Settings, Plus, Scissors } from 'lucide-react'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { Button } from '@/components/ui/button'
 import { SalonMasterCard } from '@/components/master/SalonMasterCard'
 import { SalonMasterSheet } from '@/components/master/SalonMasterSheet'
 import { SalonMasterScheduleSheet } from '@/components/master/SalonMasterScheduleSheet'
 import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
+import { SalonServicesCatalog } from '@/components/master/SalonServicesCatalog'
 import {
   useSalonMasters, useCreateSalonMaster, useUpdateSalonMaster,
   useDeactivateSalonMaster, useReplaceSalonMasterSchedule, useReplaceSalonMasterServices,
@@ -68,10 +69,11 @@ export default function SalonPage() {
 
 /* ── Tabs ─────────────────────────────────────────────────────────── */
 
-type Tab = 'info' | 'masters'
+type Tab = 'info' | 'services' | 'masters'
 
 const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: 'info', label: 'Инфо', icon: Settings },
+  { key: 'services', label: 'Услуги', icon: Scissors },
   { key: 'masters', label: 'Мастера', icon: Users },
 ]
 
@@ -198,6 +200,9 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
           </Section>
         </div>
       )}
+
+      {/* Tab: Services catalog */}
+      {tab === 'services' && <SalonServicesCatalog />}
 
       {/* Tab: Masters */}
       {tab === 'masters' && <SalonMastersTab />}

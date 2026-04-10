@@ -78,12 +78,6 @@ describe('MasterSidebar', () => {
     expect(dashLink).toHaveAttribute('href', '/dashboard')
   })
 
-  it('renders "Каталог" link', () => {
-    renderWithCtx()
-
-    expect(screen.getByText('Каталог')).toBeInTheDocument()
-  })
-
   it('logout calls router.replace(/auth)', async () => {
     // Need real store for logout test
     vi.resetModules()
