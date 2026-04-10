@@ -178,28 +178,12 @@ export function HelpCenterPage() {
 
       {/* CTA — tinted card with visible gradient */}
       <section className="relative mx-auto max-w-4xl px-5 pb-24 text-center sm:px-8">
-        <div
-          className="relative overflow-hidden rounded-3xl p-8 sm:p-12"
-          style={{
-            background: [
-              'radial-gradient(ellipse 80% 70% at 15% 100%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
-              'radial-gradient(ellipse 60% 60% at 85% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%)',
-              'linear-gradient(160deg, #F8F3FF 0%, #FFFFFF 40%, #FFFBF5 100%)',
-            ].join(', '),
-          }}
-        >
-          {/* Gradient border via box-shadow inset */}
-          <div
-            className="pointer-events-none absolute inset-0 rounded-3xl"
-            style={{
-              border: '1px solid transparent',
-              background: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.15), rgba(var(--raw-gold-rgb), 0.10), rgba(var(--raw-violet-rgb), 0.08)) border-box',
-              mask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
-              WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
-              maskComposite: 'exclude',
-              WebkitMaskComposite: 'xor',
-            }}
-          />
+        <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-surface-tinted p-8 sm:p-12">
+          {/* Visible gradient blobs */}
+          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }} />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full blur-3xl" style={{ background: 'rgba(var(--raw-gold-rgb), 0.12)' }} />
+          {/* Top accent bar */}
+          <div className="absolute inset-x-0 top-0 h-1 rounded-t-3xl" style={{ background: 'linear-gradient(90deg, var(--raw-violet), var(--raw-gold))' }} />
           <div className="relative">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
             <p className="mt-2 text-sm text-text-secondary sm:text-base">
@@ -214,7 +198,7 @@ export function HelpCenterPage() {
               </Link>
               <a
                 href="mailto:hello@qleex.com"
-                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
+                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-white"
               >
                 hello@qleex.com
               </a>
