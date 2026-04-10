@@ -1,12 +1,13 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { addDays } from 'date-fns'
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, CalendarIcon } from 'lucide-react'
+import { addDays, isSameDay, format, startOfWeek } from 'date-fns'
+import { ru } from 'date-fns/locale'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
-import { formatDayLabel, formatWeekLabel } from './calendar-utils'
 import type { CalendarView } from './CalendarViewToggle'
-import { useState } from 'react'
+import { cn } from '@/lib/utils'
 
 interface CalendarDateNavProps {
   date: Date
@@ -16,28 +17,51 @@ interface CalendarDateNavProps {
 
 export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
-  const step = view === 'week' ? 7 : 1
-  const label = view === 'week' ? formatWeekLabel(date) : formatDayLabel(date)
+  const step = view === 'week' ? 7 : view === '3day' ? 3 : 1
+  const isToday = isSameDay(date, new Date())
 
-  const isToday = new Date().toDateString() === date.toDateString()
+  // Week view snaps to Monday for consistent labeling
+  const monday = startOfWeek(date, { weekStartsOn: 1 })
+  const label = view === 'week'
+    ? `${format(monday, 'd', { locale: ru })}–${format(addDays(monday, 6), 'd MMMM', { locale: ru })}`
+    : view === '3day'
+      ? `${format(date, 'd', { locale: ru })}–${format(addDays(date, 2), 'd MMMM', { locale: ru })}`
+      : format(date, 'd MMMM', { locale: ru })
+
+  const weekday = view === 'day' ? format(date, 'EEEE', { locale: ru }) : null
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
+      {/* Nav arrows */}
       <button
         onClick={() => onDateChange(addDays(date, -step))}
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
         aria-label="Назад"
       >
         <ChevronLeft size={18} />
       </button>
 
+      {/* Date label + picker */}
       <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
         <PopoverTrigger asChild>
-          <button className="rounded-xl px-3 py-1.5 text-[14px] font-semibold text-foreground capitalize transition-colors hover:bg-surface-tinted">
-            {label}
+          <button className="flex items-center gap-2 rounded-xl px-3 py-1.5 transition-colors hover:bg-surface-tinted group">
+            <div className="text-left">
+              {weekday && (
+                <p className={cn(
+                  'text-[11px] font-semibold capitalize leading-none',
+                  isToday ? 'text-primary' : 'text-text-muted',
+                )}>
+                  {isToday ? 'Сегодня' : weekday}
+                </p>
+              )}
+              <p className="text-[15px] font-bold text-foreground leading-tight capitalize mt-0.5">
+                {label}
+              </p>
+            </div>
+            <CalendarIcon size={14} className="text-text-muted group-hover:text-foreground transition-colors" />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="center">
+        <PopoverContent className="w-auto p-0" align="start">
           <Calendar
             mode="single"
             selected={date}
@@ -49,16 +73,17 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
 
       <button
         onClick={() => onDateChange(addDays(date, step))}
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
         aria-label="Вперёд"
       >
         <ChevronRight size={18} />
       </button>
 
+      {/* Today button */}
       {!isToday && (
         <button
           onClick={() => onDateChange(new Date())}
-          className="rounded-xl border border-border-rest px-3 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground"
+          className="ml-1 rounded-lg bg-primary/8 px-3 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
         >
           Сегодня
         </button>

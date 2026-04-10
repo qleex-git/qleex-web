@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useRef, useEffect } from 'react'
-import { isSameDay } from 'date-fns'
 import { CalendarTimeGrid } from './CalendarTimeGrid'
 import { CalendarBookingBlock } from './CalendarBookingBlock'
 import {
@@ -22,23 +21,27 @@ interface CalendarWeekViewProps {
 export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: CalendarWeekViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const days = getWeekDays(date)
-  const today = new Date()
+  const todayStr = new Date().toDateString()
 
   // Column headers
-  const columnHeaders = days.map(d => ({
+  const columnHeaders = useMemo(() => days.map(d => ({
     ...formatColumnHeader(d),
-    isToday: isSameDay(d, today),
-  }))
+    isToday: d.toDateString() === todayStr,
+  })), [days, todayStr])
 
   // Global grid config (union of all days)
   const allBlocks = useMemo(() => bookings.map(toCalendarBlock), [bookings])
 
+  const scheduleRange = useMemo(() => {
+    if (schedule.length === 0) return null
+    const starts = schedule.map(s => s.startTime).sort()
+    const ends = schedule.map(s => s.endTime).sort()
+    return { startTime: starts[0], endTime: ends[ends.length - 1] }
+  }, [schedule])
+
   const gridConfig = useMemo(
-    () => computeGridConfig(
-      schedule.length > 0 ? { startTime: schedule[0].startTime, endTime: schedule[schedule.length - 1].endTime } : null,
-      allBlocks,
-    ),
-    [schedule, allBlocks],
+    () => computeGridConfig(scheduleRange, allBlocks),
+    [scheduleRange, allBlocks],
   )
 
   // Per-day blocks with overlap resolution
@@ -54,7 +57,7 @@ export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: 
   }, [days, allBlocks])
 
   // Working intervals (use first day that has schedule, for now line)
-  const todayIndex = days.findIndex(d => isSameDay(d, today))
+  const todayIndex = days.findIndex(d => d.toDateString() === todayStr)
   const workingIntervals = useMemo(
     () => todayIndex >= 0 ? getWorkingIntervals(schedule, days[todayIndex]) : [],
     [schedule, days, todayIndex],
@@ -81,7 +84,7 @@ export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: 
   }, [gridConfig.startHour])
 
   return (
-    <div ref={scrollRef} className="hidden md:block overflow-y-auto flex-1" style={{ scrollBehavior: 'smooth' }}>
+    <div ref={scrollRef} className="overflow-y-auto flex-1" style={{ scrollBehavior: 'smooth' }}>
       <div className="px-1 pb-8 pt-12">
         <CalendarTimeGrid
           config={gridConfig}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useCreateBooking } from '@/hooks/useBookings'
 import { useClients } from '@/hooks/useClientCrm'
@@ -8,7 +8,8 @@ import { useSalonMasters } from '@/hooks/useSalonMasters'
 import { useInvalidateSalonCalendar } from '@/hooks/useSalonCalendarBookings'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Search, Loader2, Clock, User, Scissors } from 'lucide-react'
+import { Search, Loader2, User, Scissors } from 'lucide-react'
+import { TimeInput } from '@/components/master/TimeInput'
 import { cn } from '@/lib/utils'
 import type { SalonMasterData } from '@/lib/api'
 
@@ -42,8 +43,15 @@ export function QuickAddBookingSheet({
   const [selectedMasterId, setSelectedMasterId] = useState<string | null>(salonMasterId)
   const [time, setTime] = useState(startsAt ? format(startsAt, 'HH:mm') : '10:00')
 
-  // Reset form when sheet opens with new data
-  const openKey = startsAt?.toISOString() ?? ''
+  // Sync form state when props change (e.g., clicking different empty slot)
+  useEffect(() => {
+    setSelectedMasterId(salonMasterId)
+    setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
+    setSelectedServiceId(null)
+    setClientQuery('')
+    setSelectedClientId(null)
+    setSelectedClientName(null)
+  }, [startsAt, salonMasterId])
 
   // Client search
   const { data: clientsPage } = useClients(clientQuery.length >= 2 ? { q: clientQuery, size: 8 } : undefined)
@@ -61,8 +69,11 @@ export function QuickAddBookingSheet({
 
   // Compute ISO startsAt from date + time input
   const computedStartsAt = useMemo(() => {
-    if (!startsAt) return null
-    const [h, m] = time.split(':').map(Number)
+    if (!startsAt || !time) return null
+    const parts = time.split(':').map(Number)
+    const h = parts[0] ?? NaN
+    const m = parts[1] ?? 0
+    if (isNaN(h) || isNaN(m)) return null
     const d = new Date(startsAt)
     d.setHours(h, m, 0, 0)
     return d.toISOString()
@@ -111,16 +122,13 @@ export function QuickAddBookingSheet({
       <div className="space-y-4 py-2">
         {/* Time */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-text-muted flex items-center gap-1">
-            <Clock size={12} /> Время
-          </label>
+          <label className="text-xs font-medium text-text-muted">Время</label>
           <div className="flex items-center gap-2">
-            <input
-              type="time"
+            <TimeInput
               value={time}
-              onChange={(e) => setTime(e.target.value)}
-              step={900}
-              className="rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              onChange={setTime}
+              step={15}
+              aria-label="Время записи"
             />
             {startsAt && (
               <span className="text-xs text-muted-foreground">

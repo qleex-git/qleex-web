@@ -8,14 +8,13 @@ describe('CalendarDateNav', () => {
   it('shows formatted day label', () => {
     render(<CalendarDateNav date={new Date(2026, 3, 4)} view="day" onDateChange={vi.fn()} />)
     // Apr 4 2026 is Saturday
-    const label = screen.getByText(/4 апреля/i)
-    expect(label).toBeInTheDocument()
+    expect(screen.getByText(/4 апреля/i)).toBeInTheDocument()
   })
 
-  it('shows formatted week label', () => {
+  it('shows formatted week label snapped to Monday', () => {
+    // Apr 4 2026 is Saturday → Monday = Mar 30
     render(<CalendarDateNav date={new Date(2026, 3, 4)} view="week" onDateChange={vi.fn()} />)
-    // Week of Mar 30 - Apr 5
-    expect(screen.getByText(/30 мар/i)).toBeInTheDocument()
+    expect(screen.getByText(/30–5 апреля/i)).toBeInTheDocument()
   })
 
   it('prev button shifts date back by 1 day in day view', async () => {
@@ -43,29 +42,40 @@ describe('CalendarDateNav', () => {
   it('prev button shifts by 7 days in week view', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
-    render(<CalendarDateNav date={new Date(2026, 3, 10)} view="week" onDateChange={onChange} />)
+    render(<CalendarDateNav date={new Date(2027, 0, 15)} view="week" onDateChange={onChange} />)
 
     await user.click(screen.getByLabelText('Назад'))
     const newDate = onChange.mock.calls[0][0] as Date
-    expect(newDate.getDate()).toBe(3)
+    expect(newDate.getDate()).toBe(8) // Jan 15 - 7 = Jan 8
+  })
+
+  it('prev button shifts by 3 days in 3day view', async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(<CalendarDateNav date={new Date(2027, 0, 15)} view="3day" onDateChange={onChange} />)
+
+    await user.click(screen.getByLabelText('Назад'))
+    const newDate = onChange.mock.calls[0][0] as Date
+    expect(newDate.getDate()).toBe(12) // Jan 15 - 3 = Jan 12
   })
 
   it('shows "Сегодня" button when not viewing today', () => {
-    render(<CalendarDateNav date={new Date(2026, 3, 10)} view="day" onDateChange={vi.fn()} />)
-    expect(screen.getByText('Сегодня')).toBeInTheDocument()
+    render(<CalendarDateNav date={new Date(2027, 0, 15)} view="day" onDateChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Сегодня' })).toBeInTheDocument()
   })
 
-  it('hides "Сегодня" button when viewing today', () => {
+  it('shows "Сегодня" label (not button) when viewing today', () => {
     render(<CalendarDateNav date={new Date()} view="day" onDateChange={vi.fn()} />)
-    expect(screen.queryByText('Сегодня')).not.toBeInTheDocument()
+    // "Сегодня" appears as weekday label, not as a navigation button
+    expect(screen.queryByRole('button', { name: 'Сегодня' })).not.toBeInTheDocument()
   })
 
-  it('"Сегодня" resets to today', async () => {
+  it('"Сегодня" button resets to today', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
-    render(<CalendarDateNav date={new Date(2026, 3, 10)} view="day" onDateChange={onChange} />)
+    render(<CalendarDateNav date={new Date(2027, 0, 15)} view="day" onDateChange={onChange} />)
 
-    await user.click(screen.getByText('Сегодня'))
+    await user.click(screen.getByRole('button', { name: 'Сегодня' }))
     const newDate = onChange.mock.calls[0][0] as Date
     expect(newDate.toDateString()).toBe(new Date().toDateString())
   })

@@ -6,12 +6,34 @@ import { CSS } from '@dnd-kit/utilities'
 import {
   STATUS_STYLES, formatBlockTime, blockLeftPercent, blockWidthPercent,
   resolveBadges, maxBadgesForHeight, NON_DRAGGABLE_STATUSES,
-  type CalendarBlock, type Badge,
+  type CalendarBlock, type Badge, type BookingStatus,
 } from './calendar-utils'
 import {
   ShieldAlert, MessageCircle, CreditCard, Repeat, ClipboardList,
-  CircleCheck, AlertTriangle,
+  CircleCheck, AlertTriangle, User, Sparkles, Star,
 } from 'lucide-react'
+
+/* ── Status labels ─────────────────────────────────────────────────── */
+
+const STATUS_LABELS: Record<BookingStatus, string> = {
+  PENDING: 'Ожидает',
+  CONFIRMED: 'Подтверждена',
+  CLIENT_ARRIVED: 'Клиент на месте',
+  COMPLETED: 'Завершена',
+  CANCELLED: 'Отменена',
+  NO_SHOW: 'Неявка',
+}
+
+const STATUS_DOT: Record<BookingStatus, string> = {
+  PENDING: 'bg-amber-500',
+  CONFIRMED: 'bg-emerald-500',
+  CLIENT_ARRIVED: 'bg-primary',
+  COMPLETED: 'bg-text-muted',
+  CANCELLED: 'bg-red-400',
+  NO_SHOW: 'bg-text-muted',
+}
+
+/* ── Component ─────────────────────────────────────────────────────── */
 
 interface CalendarBookingBlockProps {
   block: CalendarBlock
@@ -42,10 +64,10 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
 
   const timeStr = formatBlockTime(block.startsAt)
   const endStr = formatBlockTime(block.endsAt)
+  const durationMin = Math.round((block.endsAt.getTime() - block.startsAt.getTime()) / 60_000)
 
-  // Adaptive content by height
-  const showClient = heightPx >= 48
-  const showTitle = heightPx >= 28
+  // Adaptive content tiers by height
+  const tier = heightPx >= 72 ? 'full' : heightPx >= 48 ? 'medium' : heightPx >= 28 ? 'compact' : 'micro'
 
   // Badges
   const maxBadges = maxBadgesForHeight(heightPx)
@@ -61,8 +83,8 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
       {...(canDrag ? { ...listeners, ...attributes } : {})}
       onClick={() => { if (!isDragging) onSelect(block) }}
       className={cn(
-        'absolute rounded-lg border-l-4 px-2 py-1 text-left transition-transform overflow-hidden cursor-pointer z-10',
-        'hover:brightness-95 active:scale-[0.98]',
+        'absolute rounded-lg border-l-[3px] px-2 text-left transition-all overflow-hidden cursor-pointer z-10 group',
+        'hover:shadow-md hover:brightness-[0.97] active:scale-[0.99]',
         style.border, style.bg, style.extra,
         isDragging && 'opacity-30',
         canDrag && 'touch-none',
@@ -74,45 +96,137 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         width: `${width}%`,
         ...dragStyle,
       }}
-      title={`${block.serviceTitle} ${timeStr}–${endStr}${block.clientName ? ` · ${block.clientName}` : ''}`}
+      title={`${block.serviceTitle} ${timeStr}–${endStr}${block.clientName ? ` · ${block.clientName}` : ''}${block.price != null ? ` · ${block.price} ₽` : ''}`}
     >
-      {showTitle ? (
-        <div className="flex flex-col gap-0 min-w-0">
-          <p className="text-[11px] font-semibold leading-tight truncate text-foreground">
-            {block.serviceTitle}
-          </p>
-          {showClient && block.clientName && (
-            <p className="text-[10px] leading-tight truncate text-foreground/60">
-              {block.clientName}
-            </p>
-          )}
-          <p className="text-[10px] leading-tight text-foreground/50">
-            {timeStr}–{endStr}
-          </p>
+      {tier === 'full' && (
+        /* ── Full: service + client + time + price + status ── */
+        <div className="flex h-full flex-col justify-between py-1 gap-0 min-w-0">
+          <div className="min-w-0 space-y-px">
+            <div className="flex items-start justify-between gap-1">
+              <p className="text-[11px] font-bold leading-tight truncate text-foreground flex-1">
+                {block.serviceTitle}
+              </p>
+              {block.price != null && (
+                <span className="shrink-0 text-[10px] font-bold text-foreground/70">
+                  {block.price.toLocaleString('ru-RU')} ₽
+                </span>
+              )}
+            </div>
+            {block.clientName && (
+              <div className="flex items-center gap-1 min-w-0">
+                {block.clientSegment === 'NEW' ? (
+                  <Sparkles size={9} className="shrink-0 text-blue-500" />
+                ) : block.clientSegment === 'LOYAL' ? (
+                  <Star size={9} className="shrink-0 text-amber-500 fill-amber-500" />
+                ) : (
+                  <User size={9} className="shrink-0 text-foreground/40" />
+                )}
+                <p className="text-[10px] leading-tight truncate text-foreground/60 font-medium">
+                  {block.clientName}
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
+              <span className="text-[9px] text-foreground/45 font-medium truncate">
+                {timeStr}–{endStr} · {durationMin} мин
+              </span>
+            </div>
+            {visibleBadges.length > 0 && (
+              <div className="flex items-center gap-0.5 shrink-0" data-testid="badge-strip">
+                {visibleBadges.map(badge => (
+                  <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
+                ))}
+                {overflowCount > 0 && (
+                  <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      ) : (
-        <p className="text-[10px] font-medium leading-tight truncate text-foreground/70">
-          {timeStr}
-        </p>
       )}
 
-      {/* Badge strip */}
-      {visibleBadges.length > 0 && (
-        <div className="flex items-center gap-1 mt-0.5" data-testid="badge-strip">
-          {visibleBadges.map(badge => (
-            <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
-          ))}
-          {overflowCount > 0 && (
-            <span className="text-[9px] font-semibold text-foreground/50">+{overflowCount}</span>
+      {tier === 'medium' && (
+        /* ── Medium: service + client + time ── */
+        <div className="flex h-full flex-col justify-between py-0.5 gap-0 min-w-0">
+          <div className="min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <p className="text-[11px] font-bold leading-tight truncate text-foreground flex-1">
+                {block.serviceTitle}
+              </p>
+              {block.price != null && (
+                <span className="shrink-0 text-[10px] font-bold text-foreground/60">
+                  {block.price.toLocaleString('ru-RU')} ₽
+                </span>
+              )}
+            </div>
+            {block.clientName && (
+              <p className="text-[10px] leading-tight truncate text-foreground/55 mt-px">
+                {block.clientName}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
+            <span className="text-[9px] text-foreground/45 font-medium">
+              {timeStr}–{endStr}
+            </span>
+            {visibleBadges.length > 0 && (
+              <div className="flex items-center gap-0.5 ml-auto" data-testid="badge-strip">
+                {visibleBadges.map(badge => (
+                  <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
+                ))}
+                {overflowCount > 0 && (
+                  <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tier === 'compact' && (
+        /* ── Compact: service + time on one line ── */
+        <div className="flex h-full items-center gap-1.5 min-w-0 py-0.5">
+          <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
+          <p className="text-[10px] font-semibold leading-tight truncate text-foreground flex-1">
+            {block.serviceTitle}
+          </p>
+          {visibleBadges.length > 0 && (
+            <div className="flex items-center gap-0.5 shrink-0" data-testid="badge-strip">
+              {visibleBadges.map(badge => (
+                <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
+              ))}
+              {overflowCount > 0 && (
+                <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+              )}
+            </div>
           )}
+          <span className="shrink-0 text-[9px] text-foreground/50 font-medium">
+            {timeStr}
+          </span>
+        </div>
+      )}
+
+      {tier === 'micro' && (
+        /* ── Micro: just time ── */
+        <div className="flex h-full items-center min-w-0">
+          <span className={cn('h-1.5 w-1.5 rounded-full shrink-0 mr-1', STATUS_DOT[block.status])} />
+          <p className="text-[9px] font-medium leading-tight truncate text-foreground/60">
+            {timeStr}
+          </p>
         </div>
       )}
     </button>
   )
 }
 
+/* ── Badge icon ────────────────────────────────────────────────────── */
+
 function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
-  const size = 12
+  const size = 11
   switch (badge.key) {
     case 'risk-high':
       return <ShieldAlert size={size} className="text-state-error shrink-0" />
@@ -146,7 +260,8 @@ function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
   }
 }
 
-// Badge for overflow clusters (>4 simultaneous bookings)
+/* ── Overflow badge ────────────────────────────────────────────────── */
+
 export function CalendarOverflowBadge({ count, topPx }: { count: number; topPx: number }) {
   return (
     <div

@@ -2,8 +2,25 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CalendarDayView } from '../CalendarDayView'
 import type { Booking } from '@/types/api'
+
+vi.mock('@/hooks/useMediaQuery', () => ({
+  useMediaQuery: () => false, // mobile by default — no popover
+}))
+
+vi.mock('@/hooks/useBookings', () => ({
+  useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
+  useArriveBooking: () => ({ mutate: vi.fn(), isPending: false }),
+  useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
+  useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+
+function wrapper({ children }: { children: React.ReactNode }) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return React.createElement(QueryClientProvider, { client: qc }, children)
+}
 
 // Minimal booking fixture
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
@@ -56,7 +73,8 @@ describe('CalendarDayView', () => {
         bookings={[]}
         schedule={schedule}
         onSelectBooking={vi.fn()}
-      />
+      />,
+      { wrapper },
     )
     // Default grid 08-22, should have "09:00" label
     expect(screen.getByText('09:00')).toBeInTheDocument()
@@ -74,7 +92,8 @@ describe('CalendarDayView', () => {
         bookings={[booking]}
         schedule={schedule}
         onSelectBooking={vi.fn()}
-      />
+      />,
+      { wrapper },
     )
     expect(screen.getByText('Маникюр')).toBeInTheDocument()
   })
@@ -93,7 +112,8 @@ describe('CalendarDayView', () => {
         bookings={[booking]}
         schedule={schedule}
         onSelectBooking={onSelect}
-      />
+      />,
+      { wrapper },
     )
 
     await user.click(screen.getByText('Маникюр'))
@@ -107,7 +127,8 @@ describe('CalendarDayView', () => {
         bookings={[]}
         schedule={schedule}
         onSelectBooking={vi.fn()}
-      />
+      />,
+      { wrapper },
     )
     // Grid should still render time labels
     expect(screen.getByText('10:00')).toBeInTheDocument()
@@ -133,7 +154,8 @@ describe('CalendarDayView', () => {
         bookings={[todayBooking, tomorrowBooking]}
         schedule={schedule}
         onSelectBooking={vi.fn()}
-      />
+      />,
+      { wrapper },
     )
 
     expect(screen.getByText('Сегодня')).toBeInTheDocument()

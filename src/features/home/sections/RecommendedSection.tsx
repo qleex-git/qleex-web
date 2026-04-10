@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo } from 'react'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { HomeMasterCard, HomeMasterCardSkeleton } from './HomeMasterCard'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
@@ -40,11 +42,23 @@ export function RecommendedSection({ page, onPageChange, totalPages: _externalTo
         )}
 
         {!isLoading && allMasters.length > 0 && (
-          <MobileCarousel showArrows showDots>
-            {allMasters.map((master, i) => (
-              <HomeMasterCard key={master.id} master={master} index={i} />
-            ))}
-          </MobileCarousel>
+          <>
+            <MobileCarousel showArrows showDots>
+              {allMasters.map((master, i) => (
+                <HomeMasterCard key={master.id} master={master} index={i} />
+              ))}
+            </MobileCarousel>
+
+            <div className="mt-8 flex justify-center sm:mt-10">
+              <Link
+                href="/masters"
+                className="group inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-8 py-3 text-sm font-semibold text-primary transition-all hover:bg-primary/10 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                Все мастера
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </>
         )}
       </div>
     </section>

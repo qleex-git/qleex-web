@@ -189,7 +189,7 @@ export function TopBar() {
                           <p className="font-bold text-base truncate text-foreground">{user.name}</p>
                         )}
                         {(user?.phone || user?.email) && (
-                          <p className="text-sm text-muted truncate">
+                          <p className="text-sm text-text-muted truncate">
                             {user.phone ?? user.email}
                           </p>
                         )}
@@ -197,7 +197,7 @@ export function TopBar() {
                     </Link>
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="shrink-0 rounded-full p-1.5 text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
+                      className="shrink-0 rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
                     >
                       <X size={20} strokeWidth={2.5} />
                     </button>
@@ -258,7 +258,7 @@ export function TopBar() {
                       </span>
                       <div className="flex flex-col">
                         <span className="text-sm">Кабинет мастера</span>
-                        <span className="text-[11px] text-muted font-normal">Войти как мастер</span>
+                        <span className="text-[11px] text-text-muted font-normal">Войти как мастер</span>
                       </div>
                     </CrossDomainLink>
                   )}

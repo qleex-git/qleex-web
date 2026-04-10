@@ -39,32 +39,45 @@ export function CalendarTimeGrid({
         return (
           <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
             {/* Time label */}
-            <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-medium text-muted-foreground sm:w-12 sm:text-[11px]">
+            <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-semibold tabular-nums text-text-muted sm:w-12 sm:text-[11px]">
               {String(hour).padStart(2, '0')}:00
             </span>
             {/* Hour line */}
-            <div className="absolute left-11 right-0 h-px bg-border-rest/30 sm:left-[52px]" />
+            <div className="absolute left-11 right-0 h-px bg-border-rest/40 sm:left-[52px]" />
             {/* Half-hour tick */}
             <div
-              className="absolute left-11 right-0 h-px bg-border-rest/10 sm:left-[52px]"
+              className="absolute left-11 right-0 h-px bg-border-rest/15 sm:left-[52px]"
               style={{ top: `${HOUR_HEIGHT_PX / 2}px` }}
             />
           </div>
         )
       })}
 
-      {/* Column headers for week view */}
+      {/* Column headers for multi-day views */}
       {columnHeaders && (
         <div
-          className="absolute left-11 right-0 -top-9 grid sm:left-[52px]"
+          className="absolute left-11 right-0 -top-10 grid sm:left-[52px]"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         >
           {columnHeaders.map((h, i) => (
-            <div key={i} className="flex flex-col items-center py-1">
-              <span className="text-[10px] font-medium text-muted-foreground">{h.day}</span>
+            <div
+              key={i}
+              className={cn(
+                'flex flex-col items-center py-1 rounded-lg mx-0.5',
+                h.isToday && 'bg-primary/5',
+              )}
+            >
               <span className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-lg text-[12px] font-semibold',
-                h.isToday ? 'bg-primary text-white' : 'text-foreground',
+                'text-[10px] font-semibold uppercase',
+                h.isToday ? 'text-primary' : 'text-text-muted',
+              )}>
+                {h.day}
+              </span>
+              <span className={cn(
+                'flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold',
+                h.isToday
+                  ? 'bg-primary text-white'
+                  : 'text-foreground',
               )}>
                 {h.num}
               </span>
@@ -77,10 +90,11 @@ export function CalendarTimeGrid({
       {nonWorkingRanges.map((range, i) => (
         <div
           key={i}
-          className="absolute left-11 right-0 bg-surface-tinted/40 pointer-events-none z-0 sm:left-[52px]"
+          className="absolute left-11 right-0 pointer-events-none z-0 sm:left-[52px]"
           style={{
             top: `${range.topPx}px`,
             height: `${range.heightPx}px`,
+            background: 'repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(0,0,0,0.02) 4px, rgba(0,0,0,0.02) 8px)',
           }}
         />
       ))}
@@ -125,8 +139,8 @@ const NowLine = memo(function NowLine({ startHour, endHour }: { startHour: numbe
   return (
     <div className="absolute left-8 right-0 z-20 pointer-events-none sm:left-10" style={{ top: `${topPx}px` }}>
       <div className="relative">
-        <div className="absolute -left-1 -top-[3px] h-2 w-2 rounded-full bg-state-error" />
-        <div className="h-[2px] bg-state-error" />
+        <div className="absolute -left-1 -top-[4px] h-[9px] w-[9px] rounded-full bg-state-error ring-2 ring-white" />
+        <div className="h-[2px] bg-state-error shadow-[0_0_4px_rgba(239,68,68,0.4)]" />
       </div>
     </div>
   )

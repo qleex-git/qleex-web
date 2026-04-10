@@ -1,16 +1,20 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { addDays, startOfWeek } from 'date-fns'
 import { mastersApi } from '@/lib/api'
 import { useCalendarBookings } from '@/hooks/useCalendarBookings'
 import { useSalonCalendarBookings } from '@/hooks/useSalonCalendarBookings'
 import { CalendarDateNav } from '@/components/master/calendar/CalendarDateNav'
 import { CalendarViewToggle, type CalendarView } from '@/components/master/calendar/CalendarViewToggle'
 import { CalendarDayView } from '@/components/master/calendar/CalendarDayView'
+import { Calendar3DayView } from '@/components/master/calendar/Calendar3DayView'
 import { CalendarWeekView } from '@/components/master/calendar/CalendarWeekView'
 import { CalendarSalonDayView } from '@/components/master/calendar/CalendarSalonDayView'
 import { CalendarSalonWeekView } from '@/components/master/calendar/CalendarSalonWeekView'
+import { CalendarDaySummary } from '@/components/master/calendar/CalendarDaySummary'
+import { CalendarStatusLegend } from '@/components/master/calendar/CalendarStatusLegend'
 import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFilterBar'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
@@ -45,6 +49,20 @@ export default function MasterCalendarPage() {
     !isSalonOwner && !profileLoading,
   )
 
+  // 3-day view: fetch next week's bookings if the range crosses a week boundary
+  const threeDayCrossesWeek = useMemo(() => {
+    if (view !== '3day') return false
+    const day3 = addDays(selectedDate, 2)
+    const thisMonday = startOfWeek(selectedDate, { weekStartsOn: 1 })
+    const day3Monday = startOfWeek(day3, { weekStartsOn: 1 })
+    return thisMonday.getTime() !== day3Monday.getTime()
+  }, [view, selectedDate])
+
+  const { data: nextWeekBookings = [] } = useCalendarBookings(
+    addDays(selectedDate, 7),
+    !isSalonOwner && !profileLoading && threeDayCrossesWeek,
+  )
+
   // Salon calendar (only for SALON_OWNER)
   const { data: salonCalendar, isLoading: salonLoading, error: salonError } = useSalonCalendarBookings(
     selectedDate,
@@ -70,25 +88,26 @@ export default function MasterCalendarPage() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      const step = view === 'week' ? 7 : view === '3day' ? 3 : 1
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         setSelectedDate(d => {
           const next = new Date(d)
-          next.setDate(next.getDate() - (e.shiftKey ? 7 : 1))
+          next.setDate(next.getDate() - (e.shiftKey ? 7 : step))
           return next
         })
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
         setSelectedDate(d => {
           const next = new Date(d)
-          next.setDate(next.getDate() + (e.shiftKey ? 7 : 1))
+          next.setDate(next.getDate() + (e.shiftKey ? 7 : step))
           return next
         })
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [view])
 
   if (isLoading) return <CalendarSkeleton />
 
@@ -97,7 +116,7 @@ export default function MasterCalendarPage() {
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <AlertCircle size={32} className="text-state-error mb-3" />
         <p className="text-[14px] text-foreground font-semibold">Не удалось загрузить записи</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Попробуйте обновить страницу</p>
+        <p className="mt-1 text-[13px] text-text-muted">Попробуйте обновить страницу</p>
       </div>
     )
   }
@@ -106,9 +125,9 @@ export default function MasterCalendarPage() {
   if (isSalonOwner && salonCalendar && salonCalendar.columns.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <Users size={32} className="text-muted-foreground mb-3" />
+        <Users size={32} className="text-text-muted mb-3" />
         <p className="text-[14px] text-foreground font-semibold">Добавьте мастеров в салон</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Календарь салона станет доступен после добавления мастеров</p>
+        <p className="mt-1 text-[13px] text-text-muted">Календарь салона станет доступен после добавления мастеров</p>
         <Link
           href="/master/salon"
           className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
@@ -123,9 +142,9 @@ export default function MasterCalendarPage() {
   if (!isSalonOwner && !schedule.length) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <CalendarDays size={32} className="text-muted-foreground mb-3" />
+        <CalendarDays size={32} className="text-text-muted mb-3" />
         <p className="text-[14px] text-foreground font-semibold">Расписание не настроено</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Укажите рабочие дни и часы</p>
+        <p className="mt-1 text-[13px] text-text-muted">Укажите рабочие дни и часы</p>
         <Link
           href="/master/schedule"
           className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
@@ -138,13 +157,24 @@ export default function MasterCalendarPage() {
 
   return (
     <div className="flex h-[calc(100dvh-var(--header-h,56px)-var(--nav-h,64px))] flex-col">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2">
+
+      {/* ── Header bar ── */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 border-b border-border-rest/40">
         <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
-        <CalendarViewToggle view={view} onViewChange={setView} />
+        <div className="flex items-center gap-3">
+          <CalendarStatusLegend />
+          <CalendarViewToggle view={view} onViewChange={setView} hide3Day={isSalonOwner} />
+        </div>
       </div>
 
-      {/* Filter bar — salon only */}
+      {/* ── Day summary stats (individual only, day view) ── */}
+      {!isSalonOwner && view === 'day' && (
+        <div className="border-b border-border-rest/40 px-1">
+          <CalendarDaySummary date={selectedDate} bookings={bookings} schedule={schedule} />
+        </div>
+      )}
+
+      {/* ── Filter bar — salon only ── */}
       {isSalonOwner && salonCalendar && (
         <SalonMasterFilterBar
           masters={salonCalendar.columns
@@ -162,7 +192,7 @@ export default function MasterCalendarPage() {
         />
       )}
 
-      {/* Calendar body */}
+      {/* ── Calendar body ── */}
       {view === 'day' ? (
         isSalonOwner && salonCalendar ? (
           <CalendarSalonDayView
@@ -180,6 +210,14 @@ export default function MasterCalendarPage() {
             onSelectBooking={handleSelectBooking}
           />
         )
+      ) : view === '3day' ? (
+        <Calendar3DayView
+          date={selectedDate}
+          bookings={bookings}
+          nextWeekBookings={threeDayCrossesWeek ? nextWeekBookings : undefined}
+          schedule={schedule}
+          onSelectBooking={handleSelectBooking}
+        />
       ) : (
         isSalonOwner && salonCalendar ? (
           <CalendarSalonWeekView
@@ -207,7 +245,7 @@ export default function MasterCalendarPage() {
         isSalonOwner={isSalonOwner}
       />
 
-      {/* Quick-add booking sheet — salon only */}
+      {/* Quick-add booking sheet — salon owner only (walk-in API) */}
       {isSalonOwner && profile?.id && (
         <QuickAddBookingSheet
           open={quickAddOpen}
@@ -224,8 +262,8 @@ export default function MasterCalendarPage() {
 function CalendarSkeleton() {
   return (
     <div className="flex flex-col items-center justify-center py-20">
-      <Loader2 size={24} className="animate-spin text-muted-foreground" />
-      <p className="mt-2 text-[13px] text-muted-foreground">Загружаем календарь...</p>
+      <Loader2 size={24} className="animate-spin text-text-muted" />
+      <p className="mt-2 text-[13px] text-text-muted">Загружаем календарь...</p>
     </div>
   )
 }

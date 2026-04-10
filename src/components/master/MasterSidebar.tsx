@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, Star, TrendingUp, Users, UsersRound, Search, Bell, Wallet, Package, MessageSquare,
+  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -13,7 +13,6 @@ import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
-import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useUnreadCount } from '@/hooks/useNotifications'
 
 interface NavItem { href: string; icon: React.ElementType; label: string }
@@ -154,15 +153,6 @@ export function MasterSidebar() {
             </Link>
           )
         })}
-
-        <CrossDomainLink
-          targetCtx="client"
-          path="/masters"
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
-        >
-          <Search size={16} className="shrink-0" />
-          Каталог
-        </CrossDomainLink>
 
         <button
           onClick={() => { logout(); router.replace('/auth') }}

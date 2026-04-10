@@ -20,9 +20,18 @@ export interface CalendarBlock {
   serviceTitle: string
   status: BookingStatus
   clientName?: string
+  price?: number
   column: number
   totalColumns: number
   hidden: boolean
+  // Client CRM fields
+  clientSegment?: 'NEW' | 'RETURNING' | 'LOYAL' | 'LAPSED'
+  clientCompletedBookings?: number
+  clientMaskedPhone?: string
+  clientAvatarUrl?: string
+  clientNote?: string
+  lastVisitNotes?: string
+  clientSignals?: string[]
   // Badge fields (C-1)
   riskLevel?: string
   unreadChatCount?: number
@@ -268,7 +277,19 @@ export function toCalendarBlock(booking: {
   endsAt: string
   serviceTitle: string
   status: string
-  client?: { name?: string; riskLevel?: string; alert?: string } | null
+  client?: {
+    name?: string
+    riskLevel?: string
+    alert?: string
+    segment?: 'NEW' | 'RETURNING' | 'LOYAL' | 'LAPSED'
+    completedBookings?: number
+    maskedPhone?: string
+    avatarUrl?: string
+    note?: string
+    lastVisitNotes?: string
+    signals?: string[]
+  } | null
+  service?: { price?: number } | null
   unreadChatCount?: number
   paymentStatus?: string | null
   recurringBookingId?: string | null
@@ -282,9 +303,18 @@ export function toCalendarBlock(booking: {
     serviceTitle: booking.serviceTitle,
     status: booking.status as BookingStatus,
     clientName: booking.client?.name ?? undefined,
+    price: booking.service?.price ?? undefined,
     column: 0,
     totalColumns: 1,
     hidden: false,
+    // Client CRM fields
+    clientSegment: booking.client?.segment ?? undefined,
+    clientCompletedBookings: booking.client?.completedBookings ?? undefined,
+    clientMaskedPhone: booking.client?.maskedPhone ?? undefined,
+    clientAvatarUrl: booking.client?.avatarUrl ?? undefined,
+    clientNote: booking.client?.note ?? undefined,
+    lastVisitNotes: booking.client?.lastVisitNotes ?? undefined,
+    clientSignals: booking.client?.signals ?? undefined,
     // Badge fields
     riskLevel: booking.client?.riskLevel ?? undefined,
     unreadChatCount: booking.unreadChatCount ?? undefined,

@@ -142,8 +142,8 @@ export function CalendarSalonDayView({
     const snappedDelta = snapToGrid(deltaMinutes)
     const timeChanged = Math.abs(snappedDelta) >= 15
 
-    // Compute column change
-    const columnChanged = sourceColumnId !== targetColumnId
+    // Compute column change (skip if source is unknown)
+    const columnChanged = sourceColumnId != null && sourceColumnId !== targetColumnId
 
     if (!timeChanged && !columnChanged) return
 
@@ -291,6 +291,7 @@ export function CalendarSalonDayView({
                   onSelectBooking={onSelectBooking}
                   onSlotClick={onSlotClick}
                   date={date}
+                  isDragging={activeBlockId != null}
                 />
               ))}
             </div>
@@ -316,6 +317,7 @@ function DroppableColumn({
   onSelectBooking,
   onSlotClick,
   date,
+  isDragging,
 }: {
   proc: ProcessedColumn
   colIdx: number
@@ -323,12 +325,14 @@ function DroppableColumn({
   onSelectBooking: (booking: Booking) => void
   onSlotClick?: (time: Date, salonMasterId: string | null) => void
   date: Date
+  isDragging: boolean
 }) {
   const droppableId = proc.column.isUnassigned ? UNASSIGNED_KEY : (proc.column.salonMasterId ?? UNASSIGNED_KEY)
   const { setNodeRef, isOver } = useDroppable({ id: droppableId })
 
   function handleBackgroundClick(e: React.MouseEvent<HTMLDivElement>) {
     if (!onSlotClick) return
+    if (isDragging) return
     // Only fire on background, not on child booking blocks
     if (e.target !== e.currentTarget) return
     const rect = e.currentTarget.getBoundingClientRect()
