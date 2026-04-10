@@ -47,22 +47,20 @@ function Stars({ count }: { count: number }) {
 
 export function ReviewsPage() {
   return (
-    <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero — rich layered gradient */}
+    <div className="relative min-h-screen text-foreground">
+      {/* Full-page background */}
+      <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
+        'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
+        'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
+        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+        'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
+        'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 15%, #FFF5FB 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
+      ].join(', ') }} />
+      <div className="pointer-events-none fixed -left-32 -top-32 -z-10 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
+      <div className="pointer-events-none fixed -right-24 top-16 -z-10 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
+
+      {/* Hero */}
       <section className="relative overflow-hidden pb-12 pt-24 sm:pb-16 sm:pt-32">
-        <div
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background: [
-              'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
-              'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-              'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
-              'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 30%, #FFF5FB 55%, var(--q-surface-base) 100%)',
-            ].join(', '),
-          }}
-        />
-        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
-        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
         <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Отзывы наших{' '}

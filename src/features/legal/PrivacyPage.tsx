@@ -206,19 +206,17 @@ export function PrivacyPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero — subtle warm gradient for professional feel */}
+    <div className="relative min-h-screen text-foreground">
+      {/* Full-page subtle background */}
+      <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
+        'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 60%)',
+        'radial-gradient(ellipse 80% 50% at 70% 0%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
+        'radial-gradient(ellipse 60% 40% at 50% 100%, rgba(var(--raw-violet-rgb), 0.03) 0%, transparent 50%)',
+        'linear-gradient(180deg, #F5F0FF 0%, var(--q-surface-base) 40%, var(--q-surface-base) 100%)',
+      ].join(', ') }} />
+
+      {/* Hero */}
       <section className="relative overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-32">
-        <div
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background: [
-              'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.05) 0%, transparent 60%)',
-              'radial-gradient(ellipse 80% 50% at 70% 0%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
-              'linear-gradient(180deg, #F5F0FF 0%, var(--q-surface-base) 60%)',
-            ].join(', '),
-          }}
-        />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5">

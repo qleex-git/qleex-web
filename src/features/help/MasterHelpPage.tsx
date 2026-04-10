@@ -65,22 +65,20 @@ const TOPICS = [
 
 export function MasterHelpPage() {
   return (
-    <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero — rich layered gradient */}
+    <div className="relative min-h-screen text-foreground">
+      {/* Full-page background */}
+      <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
+        'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
+        'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
+        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+        'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
+        'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 15%, #FFF5FB 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
+      ].join(', ') }} />
+      <div className="pointer-events-none fixed -left-32 -top-32 -z-10 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
+      <div className="pointer-events-none fixed -right-24 top-16 -z-10 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
+
+      {/* Hero */}
       <section className="relative overflow-hidden pb-12 pt-24 sm:pb-16 sm:pt-32">
-        <div
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background: [
-              'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
-              'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-              'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
-              'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 30%, #FFF5FB 55%, var(--q-surface-base) 100%)',
-            ].join(', '),
-          }}
-        />
-        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
-        <div className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
 
         <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -159,22 +157,18 @@ export function MasterHelpPage() {
 
       {/* CTA */}
       <section className="relative mx-auto max-w-4xl px-5 pb-24 sm:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-white p-8 text-center sm:p-10">
-          <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }} />
+        <div className="relative overflow-hidden rounded-3xl border border-border-rest bg-white p-8 text-center sm:p-12">
+          <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full opacity-[0.07] blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
+          <div className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-60 rounded-full opacity-[0.05] blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
+          <div className="absolute left-8 right-8 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(var(--raw-violet-rgb), 0.3), rgba(var(--raw-gold-rgb), 0.2), transparent)' }} />
           <div className="relative">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
             <p className="mt-2 text-sm text-text-secondary sm:text-base">Создайте обращение — мы разберёмся и поможем.</p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link
-                href="/master/tickets/new"
-                className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.35)] transition-all hover:bg-primary/90 hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.45)]"
-              >
+              <Link href="/master/tickets/new" className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]">
                 Написать в поддержку
               </Link>
-              <a
-                href="mailto:hello@qleex.com"
-                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
-              >
+              <a href="mailto:hello@qleex.com" className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted">
                 hello@qleex.com
               </a>
             </div>
