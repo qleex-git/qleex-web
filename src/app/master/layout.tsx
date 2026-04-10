@@ -17,13 +17,18 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const searchParams = useSearchParams()
   const search = searchParams.toString()
 
+  // Public master pages — skip auth, render without chrome
+  const isPublicPage = pathname === '/master/help'
+
   useEffect(() => {
-    if (!hydrated) return
+    if (isPublicPage || !hydrated) return
     if (!accessToken) { router.replace(buildLocalAuthUrl(pathname)); return }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
-  }, [hydrated, accessToken, user, router, pathname, search])
+  }, [hydrated, accessToken, user, router, pathname, search, isPublicPage])
+
+  if (isPublicPage) return <>{children}</>
 
   if (!hydrated || !accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
 

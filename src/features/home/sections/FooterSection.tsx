@@ -64,9 +64,9 @@ export function FooterSection() {
                 </CrossDomainLink>
               </li>
               <li>
-                <Link href="/master-help" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                <CrossDomainLink targetCtx="master" path="/help" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
                   Помощь
-                </Link>
+                </CrossDomainLink>
               </li>
             </ul>
           </div>
