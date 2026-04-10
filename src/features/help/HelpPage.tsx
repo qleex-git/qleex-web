@@ -177,12 +177,14 @@ export function HelpPage() {
         </Link>
       </section>
 
-      {/* CTA — white with subtle gradient accents */}
+      {/* CTA — tinted card with visible gradient */}
       <section className="relative mx-auto max-w-4xl px-5 pb-24 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-border-rest bg-white p-8 text-center sm:p-12">
-          <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full opacity-[0.07] blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
-          <div className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-60 rounded-full opacity-[0.05] blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
-          <div className="absolute left-8 right-8 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(var(--raw-violet-rgb), 0.3), rgba(var(--raw-gold-rgb), 0.2), transparent)' }} />
+        <div className="relative overflow-hidden rounded-3xl p-8 text-center sm:p-12" style={{ background: [
+          'radial-gradient(ellipse 80% 70% at 15% 100%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
+          'radial-gradient(ellipse 60% 60% at 85% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%)',
+          'linear-gradient(160deg, #F8F3FF 0%, #FFFFFF 40%, #FFFBF5 100%)',
+        ].join(', ') }}>
+          <div className="pointer-events-none absolute inset-0 rounded-3xl" style={{ border: '1px solid transparent', background: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.15), rgba(var(--raw-gold-rgb), 0.10), rgba(var(--raw-violet-rgb), 0.08)) border-box', mask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)', WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)', maskComposite: 'exclude', WebkitMaskComposite: 'xor' as never }} />
           <div className="relative">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
             <p className="mt-2 text-sm text-text-secondary sm:text-base">Создайте обращение — мы разберёмся и ответим.</p>
