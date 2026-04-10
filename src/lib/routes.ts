@@ -183,7 +183,7 @@ const MASTER_POLICY: HostPolicy = {
     '/reviews': '/master/reviews',
     '/notifications': '/master/notifications',
     '/tickets': '/master/tickets',
-    '/help': '/master/help',
+    '/help': '/master-help',
   },
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, target: 'client' },
