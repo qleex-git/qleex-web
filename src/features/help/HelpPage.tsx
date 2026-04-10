@@ -187,7 +187,7 @@ export function HelpPage() {
               <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
               <p className="mt-2 text-sm text-text-secondary sm:text-base">Создайте обращение — мы разберёмся и ответим.</p>
               <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                <Link href="/tickets/new" className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]">
+                <Link href="/tickets" className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]">
                   Написать в поддержку
                 </Link>
                 <a href="mailto:hello@qleex.com" className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-white">

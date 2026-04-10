@@ -195,7 +195,7 @@ export function HelpCenterPage() {
               </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Link
-                href="/tickets/new"
+                href="/tickets"
                 className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.30)] transition-all hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.40)]"
               >
                 Написать в поддержку
