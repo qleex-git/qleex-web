@@ -39,8 +39,8 @@ export function FooterSection() {
             <ul className="space-y-2.5">
               {[
                 { label: 'Найти мастера', href: '/masters' },
-                { label: 'Отзывы', href: '/masters' },
-                { label: 'Помощь', href: '/tickets/new' },
+                { label: 'Отзывы', href: '/reviews' },
+                { label: 'Помощь', href: '/help' },
               ].map(link => (
                 <li key={link.label}>
                   <Link href={link.href} className="text-[13px] text-text-secondary transition-colors hover:text-primary">{link.label}</Link>
@@ -64,7 +64,7 @@ export function FooterSection() {
                 </CrossDomainLink>
               </li>
               <li>
-                <CrossDomainLink targetCtx="master" path="/tickets/new" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                <CrossDomainLink targetCtx="master" path="/help" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
                   Помощь
                 </CrossDomainLink>
               </li>
@@ -95,27 +95,27 @@ export function FooterSection() {
                   <rect x="1.5" y="3" width="11" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
                   <path d="M1.5 4.5L7 8l5.5-3.5" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                <a href="#" className="text-[13px] text-text-secondary transition-colors hover:text-primary">hello@qleex.com</a>
+                <a href="mailto:hello@qleex.com" className="text-[13px] text-text-secondary transition-colors hover:text-primary">hello@qleex.com</a>
               </li>
               <li className="flex items-center gap-2 text-primary">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0">
                   <path d="M7 1L1.5 4v6L7 13l5.5-3V4L7 1z" stroke="currentColor" strokeWidth="1.2" />
                   <circle cx="7" cy="7" r="2" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                <a href="#" className="text-[13px] text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
+                <a href="https://t.me/QleexBot" target="_blank" rel="noreferrer" className="text-[13px] text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
               </li>
             </ul>
 
             {/* Social */}
             <div className="mt-5 flex gap-3">
               {/* Telegram */}
-              <a href="#" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
+              <a href="https://t.me/qleex_com" target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
                 <svg width="18" height="18" viewBox="40 60 170 140" fill="none">
                   <path d="M100 156.4l48.4 35.7c5.5 3 9.5 1.5 10.9-5.1l19.7-92.8c2-8.1-3.1-11.7-8.4-9.3L67 127.6c-7.9 3.2-7.8 7.6-1.4 9.6l29.7 9.3 68.7-43.3c3.2-2 6.2-.9 3.8 1.3L100 156.4z" fill="currentColor" />
                 </svg>
               </a>
               {/* Instagram */}
-              <a href="#" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
+              <a href="https://instagram.com/qleex.com" target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
               </a>
             </div>
@@ -128,8 +128,8 @@ export function FooterSection() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-text-muted sm:flex-row sm:px-8">
           <span>&copy; 2026 Qleex. Все права защищены.</span>
           <div className="flex gap-5">
-            <a href="#" className="transition-colors hover:text-primary">Политика конфиденциальности</a>
-            <a href="#" className="transition-colors hover:text-primary">Оферта</a>
+            <Link href="/privacy" className="transition-colors hover:text-primary">Политика конфиденциальности</Link>
+            <Link href="/terms" className="transition-colors hover:text-primary">Оферта</Link>
           </div>
         </div>
       </div>
