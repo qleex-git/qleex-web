@@ -242,7 +242,7 @@ export function useBookingFlow({
       track('rebook_service_unavailable', { serviceId: initialServiceId, masterId: master.id })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialServiceId])
+  }, [open, initialServiceId, master.id])
 
   useEffect(() => { contentRef.current?.scrollTo({ top: 0 }) }, [step])
   useEffect(() => { if (step === 'done') hapticSuccess() }, [step])

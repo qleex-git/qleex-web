@@ -4,7 +4,7 @@ import { consentApi } from './consent-api'
 import type { ConsentPreset, UpdateConsentDto } from '@/types/consent'
 
 function isAuthenticated(): boolean {
-  return useAuthStore.getState().user !== null
+  return useAuthStore.getState().accessToken !== null
 }
 
 export async function syncConsentFromBackend(): Promise<void> {

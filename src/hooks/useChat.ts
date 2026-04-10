@@ -21,6 +21,12 @@ export function useChat(bookingId: string, enabled: boolean) {
   const lastMessageIdRef = useRef<string | null>(null)
   const initialLoadDone = useRef(false)
 
+  // Reset incremental cursor when bookingId changes or chat is re-enabled
+  useEffect(() => {
+    initialLoadDone.current = false
+    lastMessageIdRef.current = null
+  }, [bookingId])
+
   const { data, isLoading, refetch } = useQuery({
     queryKey: CHAT_KEY(bookingId),
     queryFn: async () => {
@@ -72,12 +78,13 @@ export function useChat(bookingId: string, enabled: boolean) {
     },
   })
 
+  const sendMutate = sendMutation.mutate
   const send = useCallback(
     (message: string) => {
       const clientMessageId = crypto.randomUUID()
-      sendMutation.mutate({ message, clientMessageId })
+      sendMutate({ message, clientMessageId })
     },
-    [sendMutation],
+    [sendMutate],
   )
 
   const retry = useCallback(
@@ -97,9 +104,10 @@ export function useChat(bookingId: string, enabled: boolean) {
     },
   })
 
+  const markReadMutate = markReadMutation.mutate
   const markRead = useCallback(() => {
-    markReadMutation.mutate()
-  }, [markReadMutation])
+    markReadMutate()
+  }, [markReadMutate])
 
   return {
     messages: data?.messages ?? [],

@@ -226,10 +226,16 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
 
   // ── OTP auto-submit ────────────────────────────────────────────────────
 
+  // Latest callback refs to avoid stale closures in the stable handleOtpAutoSubmit
+  const submitOtpRef = useRef(submitOtp)
+  submitOtpRef.current = submitOtp
+  const submitTelegramOtpRef = useRef(submitTelegramOtp)
+  submitTelegramOtpRef.current = submitTelegramOtp
+
   const handleOtpAutoSubmit = useCallback(() => {
     if (submittedRef.current || loading) return
     submittedRef.current = true
-    const fn = step === 'telegram-otp' ? submitTelegramOtp : submitOtp
+    const fn = step === 'telegram-otp' ? submitTelegramOtpRef.current : submitOtpRef.current
     otpForm.handleSubmit(fn)().catch(() => { submittedRef.current = false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading])

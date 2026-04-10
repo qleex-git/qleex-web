@@ -86,7 +86,7 @@ api.interceptors.response.use(
       try {
         const refreshToken = useAuthStore.getState().refreshToken
         if (!refreshToken) {
-          processQueue(null, null)
+          processQueue(error, null)
           forceLogout()
           return Promise.reject(error)
         }
@@ -108,7 +108,7 @@ api.interceptors.response.use(
         original.headers.Authorization = `Bearer ${payload.accessToken}`
         return api(original)
       } catch (refreshError) {
-        processQueue(null, null)
+        processQueue(refreshError, null)
         forceLogout()
         return Promise.reject(refreshError)
       } finally {

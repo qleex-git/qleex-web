@@ -196,7 +196,7 @@ export function MasterProfilePage({
             {/* Back button — outside content area, left edge */}
             <button
               onClick={handleBack}
-              className="fixed z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
+              className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
               style={{ top: 'calc(var(--topbar-h, 64px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >
@@ -243,7 +243,7 @@ export function MasterProfilePage({
           <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
             <button
               onClick={handleBack}
-              className="fixed z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
+              className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
               style={{ top: 'calc(var(--topbar-h, 64px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >

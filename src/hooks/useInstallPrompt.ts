@@ -38,7 +38,12 @@ function shouldShowIosHint() {
 export function useInstallPrompt() {
   const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null)
   const [canInstall, setCanInstall] = useState(false)
-  const [showIosHint, setShowIosHint] = useState(shouldShowIosHint)
+  const [showIosHint, setShowIosHint] = useState(false)
+
+  // Defer localStorage/navigator access to useEffect to avoid SSR hydration mismatch
+  useEffect(() => {
+    setShowIosHint(shouldShowIosHint())
+  }, [])
 
   useEffect(() => {
     // Already installed or standalone — hide permanently

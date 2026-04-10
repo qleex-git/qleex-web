@@ -338,12 +338,13 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             <button
               onClick={() => setMobileFiltersOpen(true)}
               className={cn(
-                'fixed bottom-20 left-1/2 z-40 -translate-x-1/2 md:bottom-8',
+                'fixed left-1/2 z-50 -translate-x-1/2 md:bottom-8',
                 'flex items-center gap-2 rounded-full px-7 py-3.5',
                 'bg-primary text-sm font-bold text-white',
                 'shadow-[0_8px_32px_rgba(var(--raw-violet-rgb),0.35)]',
                 'transition-all duration-300 active:scale-[0.95]',
               )}
+              style={{ bottom: 'calc(var(--bottom-nav-h, 3.5rem) + var(--sai-bottom, 0px) + 0.75rem)' }}
             >
               <SlidersHorizontal size={16} />
               Фильтры
