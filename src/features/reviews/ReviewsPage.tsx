@@ -54,7 +54,7 @@ export function ReviewsPage() {
           className="absolute inset-0 -z-10"
           style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
         />
-        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+        <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Отзывы наших{' '}
             <GradientText>клиентов</GradientText>
@@ -66,7 +66,7 @@ export function ReviewsPage() {
       </section>
 
       {/* Mini-proof stats */}
-      <section className="mx-auto max-w-3xl px-5 pb-12 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
         <div className="grid grid-cols-3 gap-4">
           {STATS.map((s) => (
             <div key={s.label} className="rounded-2xl border border-border-rest bg-white p-5 text-center">
@@ -78,14 +78,14 @@ export function ReviewsPage() {
       </section>
 
       {/* Featured label */}
-      <section className="mx-auto max-w-4xl px-5 pb-4 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 pb-4 sm:px-8">
         <p className="text-xs font-medium uppercase tracking-wider text-text-muted">
           Избранные отзывы клиентов
         </p>
       </section>
 
       {/* Reviews grid */}
-      <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
         <div className="columns-1 gap-4 space-y-4 sm:columns-2">
           {FEATURED_REVIEWS.map((review, i) => (
             <div
@@ -109,7 +109,7 @@ export function ReviewsPage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
         <div className="rounded-2xl border border-border-rest bg-white p-8 text-center">
           <h2 className="text-xl font-bold">Найдите своего мастера</h2>
           <p className="mt-2 text-sm text-text-secondary">

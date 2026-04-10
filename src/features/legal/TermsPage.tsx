@@ -286,7 +286,7 @@ export function TermsPage() {
     <div className="min-h-screen bg-surface-base text-foreground">
       {/* Hero */}
       <section className="pb-10 pt-24 sm:pb-14 sm:pt-32">
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Публичная оферта
           </h1>
@@ -297,14 +297,14 @@ export function TermsPage() {
       </section>
 
       {/* Mobile TOC */}
-      <div className="mx-auto max-w-5xl px-5 pb-8 md:hidden sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 pb-8 md:hidden sm:px-8">
         <div className="rounded-2xl border border-border-rest bg-white p-5">
           <TableOfContents activeId={activeId} />
         </div>
       </div>
 
       {/* 2-column layout */}
-      <div className="mx-auto flex max-w-5xl gap-10 px-5 pb-20 sm:px-8">
+      <div className="mx-auto flex max-w-6xl gap-10 px-5 pb-20 sm:px-8">
         {/* Desktop sidebar TOC */}
         <aside className="hidden w-52 shrink-0 md:block">
           <div className="sticky top-24">
@@ -313,7 +313,7 @@ export function TermsPage() {
         </aside>
 
         {/* Content */}
-        <main className="min-w-0 max-w-3xl flex-1">
+        <main className="min-w-0 max-w-4xl flex-1">
           <div className="space-y-10">
             {SECTIONS.map((section) => (
               <section key={section.id} id={section.id}>

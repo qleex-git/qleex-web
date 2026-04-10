@@ -100,7 +100,7 @@ export function MasterHelpPage() {
           className="absolute inset-0 -z-10"
           style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
         />
-        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Помощь{' '}
             <GradientText>мастерам</GradientText>
@@ -112,7 +112,7 @@ export function MasterHelpPage() {
       </section>
 
       {/* Quick Actions */}
-      <section className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 pb-10 sm:px-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {QUICK_ACTIONS.map((action) => (
             <Link
@@ -130,7 +130,7 @@ export function MasterHelpPage() {
       </section>
 
       {/* Topics */}
-      <section className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 pb-10 sm:px-8">
         <h2 className="mb-5 text-lg font-bold">Популярные темы</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {TOPICS.map((topic) => (
@@ -150,7 +150,7 @@ export function MasterHelpPage() {
       </section>
 
       {/* Full FAQ link */}
-      <section className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 pb-10 sm:px-8">
         <Link
           href="/help-center"
           className="flex items-center justify-between rounded-2xl border border-border-rest bg-white p-6 transition-colors hover:border-primary/30"
@@ -166,7 +166,7 @@ export function MasterHelpPage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 pb-20 sm:px-8">
         <div className="rounded-2xl border border-border-rest bg-white p-8 text-center">
           <h2 className="text-xl font-bold">Не нашли ответ?</h2>
           <p className="mt-2 text-sm text-text-secondary">

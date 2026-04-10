@@ -53,7 +53,6 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
       { q: 'Как стать мастером на Qleex?', a: 'Зарегистрируйтесь как мастер, заполните профиль, добавьте услуги и расписание. Всё бесплатно.' },
       { q: 'Как управлять расписанием?', a: 'В кабинете мастера перейдите в раздел «Расписание». Настройте рабочие часы, исключения и отпуск.' },
       { q: 'Как получить больше клиентов?', a: 'Заполните портфолио фотографиями работ, попросите клиентов оставить отзывы и поддерживайте актуальное расписание.' },
-      { q: 'Какая комиссия?', a: 'Базовое размещение бесплатно. Подробности тарифов доступны в кабинете мастера в разделе «Подписка».' },
     ],
   },
   {
@@ -109,7 +108,7 @@ export function HelpCenterPage() {
             background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)',
           }}
         />
-        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
             Справочный{' '}
             <GradientText>центр</GradientText>
@@ -121,7 +120,7 @@ export function HelpCenterPage() {
       </section>
 
       {/* FAQ sections */}
-      <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-8 sm:pb-24">
+      <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 sm:pb-24">
         <div className="space-y-10">
           {SECTIONS.map((section) => (
             <div key={section.title}>
@@ -142,7 +141,7 @@ export function HelpCenterPage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-3xl px-5 pb-20 text-center sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 pb-20 text-center sm:px-8">
         <div className="rounded-2xl border border-border-rest bg-white p-8">
           <h2 className="text-xl font-bold">Не нашли ответ?</h2>
           <p className="mt-2 text-sm text-text-secondary">
