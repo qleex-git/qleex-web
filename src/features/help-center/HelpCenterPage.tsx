@@ -3,16 +3,16 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
-import { FooterSection } from '@/features/home/sections/FooterSection'
 
 interface FaqItem {
   q: string
   a: string
 }
 
-const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
+const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items: FaqItem[] }[] = [
   {
     title: 'Запись и бронирование',
+    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.08) 0%, rgba(192, 132, 252, 0.04) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -30,6 +30,7 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
   },
   {
     title: 'Аккаунт',
+    gradient: 'linear-gradient(145deg, rgba(var(--raw-gold-rgb), 0.08) 0%, rgba(var(--raw-gold-rgb), 0.03) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
@@ -44,6 +45,7 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
   },
   {
     title: 'Для мастеров',
+    gradient: 'linear-gradient(145deg, rgba(192, 132, 252, 0.08) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
@@ -57,6 +59,7 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
   },
   {
     title: 'Безопасность и данные',
+    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.05) 0%, rgba(var(--raw-gold-rgb), 0.05) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -72,10 +75,10 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
 function Accordion({ item }: { item: FaqItem }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-border-rest last:border-b-0">
+    <div className="border-b border-border-rest/60 last:border-b-0">
       <button
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium text-foreground transition-colors hover:text-primary"
+        className="flex w-full items-center justify-between py-4.5 text-left text-sm font-medium text-foreground transition-colors hover:text-primary"
       >
         {item.q}
         <svg
@@ -85,14 +88,19 @@ function Accordion({ item }: { item: FaqItem }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         >
           <path d="M4 6l4 4 4-4" />
         </svg>
       </button>
-      {open && (
-        <p className="pb-4 text-sm leading-relaxed text-text-secondary">{item.a}</p>
-      )}
+      <div
+        className="grid transition-all duration-200"
+        style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+      >
+        <div className="overflow-hidden">
+          <p className="pb-4.5 text-sm leading-relaxed text-text-secondary">{item.a}</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -100,62 +108,99 @@ function Accordion({ item }: { item: FaqItem }) {
 export function HelpCenterPage() {
   return (
     <div className="min-h-screen bg-surface-base text-foreground">
-      {/* Hero */}
-      <section className="relative overflow-hidden pb-12 pt-24 sm:pb-16 sm:pt-32">
+      {/* Hero — rich layered gradient */}
+      <section className="relative overflow-hidden pb-14 pt-24 sm:pb-20 sm:pt-32">
         <div
-          className="absolute inset-0 -z-10"
+          className="pointer-events-none absolute inset-0 -z-10"
           style={{
-            background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)',
+            background: [
+              'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
+              'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
+              'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+              'linear-gradient(180deg, #F0E8FF 0%, #F8F0FF 30%, #FFF5FB 55%, var(--q-surface-base) 100%)',
+            ].join(', '),
           }}
         />
-        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+        {/* Decorative blobs */}
+        <div
+          className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }}
+        />
+        <div
+          className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl"
+          style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }}
+        />
+
+        <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
             Справочный{' '}
             <GradientText>центр</GradientText>
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-base text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
             Ответы на частые вопросы для клиентов и мастеров.
           </p>
         </div>
       </section>
 
-      {/* FAQ sections */}
+      {/* FAQ sections — with gradient-tinted cards */}
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 sm:pb-24">
-        <div className="space-y-10">
+        <div className="space-y-8">
           {SECTIONS.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} className="group">
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-footer text-primary">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
                   {section.icon}
                 </div>
                 <h2 className="text-lg font-bold">{section.title}</h2>
               </div>
-              <div className="rounded-2xl border border-border-rest bg-white px-5">
-                {section.items.map((item) => (
-                  <Accordion key={item.q} item={item} />
-                ))}
+              <div
+                className="relative overflow-hidden rounded-2xl border border-border-rest bg-white px-6"
+              >
+                {/* Subtle gradient tint on hover */}
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  style={{ background: section.gradient }}
+                />
+                <div className="relative">
+                  {section.items.map((item) => (
+                    <Accordion key={item.q} item={item} />
+                  ))}
+                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-4xl px-5 pb-20 text-center sm:px-8">
-        <div className="rounded-2xl border border-border-rest bg-white p-8">
-          <h2 className="text-xl font-bold">Не нашли ответ?</h2>
-          <p className="mt-2 text-sm text-text-secondary">
-            Напишите нам — мы ответим в течение 24 часов.
-          </p>
-          <Link
-            href="/tickets/new"
-            className="mt-5 inline-flex h-11 items-center rounded-full bg-primary px-7 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-          >
-            Написать в поддержку
-          </Link>
+      {/* CTA — glow + glass */}
+      <section className="relative mx-auto max-w-4xl px-5 pb-24 text-center sm:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-white p-8 sm:p-10">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }}
+          />
+          <div className="relative">
+            <h2 className="font-display text-xl font-bold sm:text-2xl">Не нашли ответ?</h2>
+            <p className="mt-2 text-sm text-text-secondary sm:text-base">
+              Напишите нам — мы ответим в течение 24 часов.
+            </p>
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href="/tickets/new"
+                className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.35)] transition-all hover:bg-primary/90 hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.45)]"
+              >
+                Написать в поддержку
+              </Link>
+              <a
+                href="mailto:hello@qleex.com"
+                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
+              >
+                hello@qleex.com
+              </a>
+            </div>
+          </div>
         </div>
       </section>
-
     </div>
   )
 }
