@@ -69,7 +69,7 @@ export function FavoriteButton({ masterId, masterName, size = 'sm', source = 'ca
       onClick={handleClick}
       aria-label={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
       className={cn(
-        'p-2 -m-2 rounded-full transition-colors',
+        'p-3 -m-3 rounded-full transition-colors',
         'hover:bg-surface-tinted/80 active:scale-95',
         'motion-safe:transition-transform',
       )}

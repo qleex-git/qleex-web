@@ -73,7 +73,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
               <Building2 size={28} className="text-primary" />
             </div>
           )}
-          <h1 className="mt-4 font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+          <h1 className="mt-4 font-display text-[24px] font-semibold text-foreground sm:text-[28px] max-w-full break-words">
             {s.name}
           </h1>
           {s.description && (

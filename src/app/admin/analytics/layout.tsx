@@ -27,7 +27,7 @@ export default function AnalyticsLayout({ children }: { children: React.ReactNod
     <div>
       <div className="sticky top-0 z-10 bg-surface-base/95 backdrop-blur pb-3 -mx-4 px-4 md:mx-0 md:px-0 mb-3">
         <PageHeader title="Аналитика" className="mb-0" />
-        <nav className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-surface-tinted p-1">
+        <nav className="mt-3 flex gap-1 overflow-x-auto scrollbar-none rounded-xl bg-surface-tinted p-1">
           {tabs.map((tab) => {
             const active = tab.href === '/admin/analytics'
               ? pathname === tab.href

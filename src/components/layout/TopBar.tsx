@@ -56,7 +56,7 @@ export function TopBar() {
   // Homepage has its own HomeTopBar
   if (pathname === '/') return null
 
-  const showSearch = pathname !== '/'
+  const showSearch = pathname.startsWith('/masters') || pathname.startsWith('/salons')
 
   const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
   const initials = displayName
@@ -156,7 +156,7 @@ export function TopBar() {
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-                  <Avatar className="h-10 w-10 cursor-pointer transition-opacity hover:opacity-75">
+                  <Avatar className="h-11 w-11 cursor-pointer transition-opacity hover:opacity-75">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                     <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
                       {initials ?? <User size={16} />}
@@ -289,7 +289,7 @@ export function TopBar() {
 
           {/* Mobile menu toggle */}
           <button
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

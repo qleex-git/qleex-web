@@ -163,7 +163,7 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
               <button
                 onClick={handleCopy}
                 aria-label="Скопировать ссылку"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-rest text-muted-foreground transition-colors hover:bg-surface-tinted"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-rest text-muted-foreground transition-colors hover:bg-surface-tinted"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>

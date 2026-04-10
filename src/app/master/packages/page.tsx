@@ -108,7 +108,7 @@ export default function PackagesPage() {
           <Field label="Описание">
             <FormTextarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Выгодное предложение..." rows={2} />
           </Field>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Сеансов" required>
               <FormInput type="number" value={sessions} onChange={e => setSessions(e.target.value)} min={2} max={50} />
             </Field>
@@ -161,11 +161,11 @@ export default function PackagesPage() {
                 {pkg.description && <p className="mt-0.5 text-[12px] text-foreground/40 line-clamp-1">{pkg.description}</p>}
               </div>
               <div className="flex gap-1 shrink-0 ml-3">
-                <button onClick={() => openEdit(pkg)} className="rounded-lg p-2 text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
-                  <Pencil size={14} />
+                <button onClick={() => openEdit(pkg)} className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
+                  <Pencil size={16} />
                 </button>
-                <button onClick={() => setDeleteId(pkg.id)} className="rounded-lg p-2 text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
-                  <Trash2 size={14} />
+                <button onClick={() => setDeleteId(pkg.id)} className="flex size-11 items-center justify-center rounded-lg text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
+                  <Trash2 size={16} />
                 </button>
               </div>
             </div>

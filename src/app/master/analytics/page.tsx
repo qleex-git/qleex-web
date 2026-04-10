@@ -112,7 +112,7 @@ function IndividualAnalyticsPage() {
       {/* ═══ SERVICE BREAKDOWN — expanded table ═══ */}
       {services && services.services.length > 0 && (
         <Section title="Разбивка по услугам">
-          <div className="overflow-x-auto -mx-6 px-6">
+          <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b border-border-rest">

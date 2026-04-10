@@ -60,7 +60,7 @@ export default function AdminPortfolioPage() {
       <PageHeader title="Портфолио" description="Просмотр и модерация портфолио мастеров" />
 
       {/* Filters */}
-      <div className="flex gap-1">
+      <div className="flex flex-wrap gap-1">
         {(['all', 'APPROVED', 'REJECTED'] as const).map((f) => (
           <Button
             key={f}

@@ -37,7 +37,7 @@ export default function UsersAnalyticsPage() {
       <DateRangePicker {...range} />
 
       {/* DAU/WAU/MAU */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <KPICard title="DAU" value={data.dau} />
         <KPICard title="WAU" value={data.wau} />
         <KPICard title="MAU" value={data.mau} />

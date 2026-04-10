@@ -142,7 +142,7 @@ export default function MasterServicesPage() {
         <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[16px] font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
-            <button onClick={closeForm} aria-label="Закрыть" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
               <X size={18} />
             </button>
           </div>
@@ -272,12 +272,12 @@ function SortableServiceCard({ s, onEdit, onDelete, isDeleting, showHandle }: {
       </div>
       <div className="flex gap-1 shrink-0">
         <button onClick={() => onEdit(s)} aria-label="Редактировать"
-          className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
-          <Pencil size={14} />
+          className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
+          <Pencil size={16} />
         </button>
         <button onClick={() => onDelete(s.id)} disabled={isDeleting} aria-label="Удалить"
-          className="flex size-9 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50">
-          <Trash2 size={14} />
+          className="flex size-11 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50">
+          <Trash2 size={16} />
         </button>
       </div>
     </div>
@@ -399,12 +399,12 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
             <p className="text-[11px] text-foreground/50">{v.price} ₽ · {v.durationMinutes} мин</p>
           </div>
           <div className="flex gap-1">
-            <button type="button" onClick={() => startEdit(v)} className="rounded-lg p-1.5 text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
-              <Pencil size={12} />
+            <button type="button" onClick={() => startEdit(v)} className="flex size-9 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
+              <Pencil size={14} />
             </button>
             <button type="button" onClick={() => del.mutate({ serviceId, variantId: v.id })} disabled={del.isPending}
-              className="rounded-lg p-1.5 text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
-              <Trash2 size={12} />
+              className="flex size-9 items-center justify-center rounded-lg text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
+              <Trash2 size={14} />
             </button>
           </div>
         </div>

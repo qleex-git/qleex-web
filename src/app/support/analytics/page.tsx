@@ -55,7 +55,7 @@ export default function SupportAnalyticsPage() {
       {/* Backlog */}
       <div>
         <h2 className="mb-3 text-sm font-semibold">Бэклог открытых тикетов</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <KPICard title="< 24ч" value={data.backlog.under24h} />
           <KPICard title="24-48ч" value={data.backlog.under48h} />
           <KPICard title="2-7д" value={data.backlog.under7d} />

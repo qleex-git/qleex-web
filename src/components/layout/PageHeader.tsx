@@ -56,7 +56,7 @@ export function PageHeader({
           {backHref && (
             <Link
               href={backHref}
-              className="shrink-0 rounded-lg p-1.5 hover:bg-surface-tinted transition-colors md:hidden"
+              className="shrink-0 flex items-center justify-center size-11 rounded-lg hover:bg-surface-tinted transition-colors md:hidden"
               aria-label="Назад"
             >
               <ArrowLeft className="h-5 w-5" />
