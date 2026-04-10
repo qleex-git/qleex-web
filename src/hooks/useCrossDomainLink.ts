@@ -31,8 +31,21 @@ export function useCrossDomainLink(
 ): CrossDomainLinkResult {
   const currentCtx = useHostContext()
 
-  // Dev: all routes on same origin with internal prefixes
+  // Dev: use cross-origin URLs if configured, otherwise internal prefixes
   if (currentCtx === 'dev') {
+    const origin = targetCtx === 'support'
+      ? getSupportOrigin()
+      : getOriginForContext(targetCtx as Exclude<HostContext, 'dev' | 'support'>)
+    const currentOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+    // If a dedicated origin is configured (e.g. master.localhost:3000), use cross-origin link
+    if (origin && origin !== currentOrigin) {
+      let href = joinOrigin(origin, path)
+      if (options?.returnTo) {
+        href += `?returnTo=${encodeURIComponent(options.returnTo)}`
+      }
+      return { href, kind: 'external', props: { href, rel: 'noopener noreferrer' } }
+    }
+    // Fallback: same origin with internal prefixes
     let href = toCtxPath(targetCtx, path, 'dev')
     if (options?.returnTo) {
       href += `?returnTo=${encodeURIComponent(options.returnTo)}`
