@@ -48,9 +48,9 @@ export default function AdminPaymentsPage() {
   const forceAction = useMutation({
     mutationFn: ({ id, type, reason }: { id: string; type: ActionType; reason: string }) =>
       type === 'capture' ? adminApi.forceCapture(id, reason) : adminApi.forceCancel(id, reason),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['admin', 'stuck-payments'] })
-      toast.success(actionTarget?.type === 'capture' ? 'Платёж захвачен' : 'Платёж отменён')
+      toast.success(variables.type === 'capture' ? 'Платёж захвачен' : 'Платёж отменён')
       setActionTarget(null)
     },
     onError: (err) => handleStaffError(err),
@@ -65,16 +65,15 @@ export default function AdminPaymentsPage() {
   if (!allowed) return <AccessDenied />
   if (isError && !payments) return <QueryErrorCard onRetry={() => void refetch()} />
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function buildActions(p: any) {
+  function buildActions(p: StuckPayment) {
     const actions: { label: string; onClick: () => void; variant?: 'destructive'; icon?: typeof Info }[] = [
-      { label: 'Детали', onClick: () => setProviderSheetId(p.paymentId as string), icon: Info },
+      { label: 'Детали', onClick: () => setProviderSheetId(p.paymentId), icon: Info },
     ]
-    if (canCapture && !isTerminalProviderStatus(p.providerRawStatus as string | undefined)) {
-      actions.push({ label: 'Захватить', onClick: () => setActionTarget({ id: p.paymentId as string, type: 'capture' }) })
+    if (canCapture && !isTerminalProviderStatus(p.providerRawStatus ?? undefined)) {
+      actions.push({ label: 'Захватить', onClick: () => setActionTarget({ id: p.paymentId, type: 'capture' }) })
     }
-    if (canCancel && !isTerminalProviderStatus(p.providerRawStatus as string | undefined)) {
-      actions.push({ label: 'Отменить', onClick: () => setActionTarget({ id: p.paymentId as string, type: 'cancel' }), variant: 'destructive' })
+    if (canCancel && !isTerminalProviderStatus(p.providerRawStatus ?? undefined)) {
+      actions.push({ label: 'Отменить', onClick: () => setActionTarget({ id: p.paymentId, type: 'cancel' }), variant: 'destructive' })
     }
     return actions
   }
@@ -101,20 +100,19 @@ export default function AdminPaymentsPage() {
         }
         density="compact"
         ariaLabel="Застрявшие платежи"
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        renderCard={(p: StuckPayment) => { const sp = p as any; return (
+        renderCard={(p: StuckPayment) => (
           <MobileDataCard
-            key={sp.paymentId}
-            title={formatKopecks(sp.amountKopecks as number)}
-            subtitle={`${sp.provider} · ${sp.providerRawStatus ?? '—'}`}
-            status={{ label: formatAgeHours(Number(sp.ageHours)), variant: 'outline' }}
+            key={p.paymentId}
+            title={formatKopecks(p.amountKopecks)}
+            subtitle={`${p.provider} · ${p.providerRawStatus ?? '—'}`}
+            status={{ label: formatAgeHours(p.ageHours), variant: 'outline' }}
             metadata={[
-              { icon: CreditCard, label: (sp.paymentId as string).slice(0, 8) + '…' },
-              ...(sp.holdExpiresAt ? [{ icon: Clock, label: `Холд до ${formatDateTime(sp.holdExpiresAt as string)}` }] : []),
+              { icon: CreditCard, label: p.paymentId.slice(0, 8) + '…' },
+              ...(p.holdExpiresAt ? [{ icon: Clock, label: `Холд до ${formatDateTime(p.holdExpiresAt)}` }] : []),
             ]}
-            actions={showActions ? buildActions(sp) : undefined}
+            actions={showActions ? buildActions(p) : undefined}
           />
-        )}}
+        )}
         renderTable={() => (
           <div className="rounded-2xl border overflow-hidden overflow-x-auto">
             <table className="w-full text-sm">
@@ -127,35 +125,34 @@ export default function AdminPaymentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                {(payments ?? []).map((p: StuckPayment) => { const sp = p as any; return (
-                  <tr key={sp.paymentId} className="hover:bg-surface-tinted/50 transition-colors">
-                    <td className="px-3 py-2"><CopyIdButton id={sp.paymentId as string} /></td>
-                    <td className="px-3 py-2"><CopyIdButton id={sp.bookingId as string} /></td>
-                    <td className="px-3 py-2">{sp.provider as string}</td>
-                    <td className="px-3 py-2">{formatKopecks(sp.amountKopecks as number)}</td>
-                    <td className="px-3 py-2">{formatAgeHours(Number(sp.ageHours))}</td>
+                {(payments ?? []).map((p: StuckPayment) => (
+                  <tr key={p.paymentId} className="hover:bg-surface-tinted/50 transition-colors">
+                    <td className="px-3 py-2"><CopyIdButton id={p.paymentId} /></td>
+                    <td className="px-3 py-2"><CopyIdButton id={p.bookingId} /></td>
+                    <td className="px-3 py-2">{p.provider}</td>
+                    <td className="px-3 py-2">{formatKopecks(p.amountKopecks)}</td>
+                    <td className="px-3 py-2">{formatAgeHours(p.ageHours)}</td>
                     <td className="px-3 py-2">
-                      {sp.providerRawStatus ? <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-surface-tinted">{sp.providerRawStatus as string}</span> : '—'}
+                      {p.providerRawStatus ? <span className="inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-mono bg-surface-tinted">{p.providerRawStatus}</span> : '—'}
                     </td>
-                    <td className="px-3 py-2 text-text-muted whitespace-nowrap">{sp.holdExpiresAt ? formatDateTime(sp.holdExpiresAt as string) : '—'}</td>
+                    <td className="px-3 py-2 text-text-muted whitespace-nowrap">{p.holdExpiresAt ? formatDateTime(p.holdExpiresAt) : '—'}</td>
                     {showActions && (
                       <td className="px-3 py-2">
                         <div className="flex gap-1">
-                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs" onClick={() => setProviderSheetId(sp.paymentId as string)}>Детали</Button>
-                          {canCapture && !isTerminalProviderStatus(sp.providerRawStatus as string | undefined) && (
+                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs" onClick={() => setProviderSheetId(p.paymentId)}>Детали</Button>
+                          {canCapture && !isTerminalProviderStatus(p.providerRawStatus ?? undefined) && (
                             <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-green-600 border-green-200"
-                              onClick={() => setActionTarget({ id: sp.paymentId as string, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
+                              onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
                           )}
-                          {canCancel && !isTerminalProviderStatus(sp.providerRawStatus as string | undefined) && (
+                          {canCancel && !isTerminalProviderStatus(p.providerRawStatus ?? undefined) && (
                             <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs text-red-600 border-red-200"
-                              onClick={() => setActionTarget({ id: sp.paymentId as string, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
+                              onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
                           )}
                         </div>
                       </td>
                     )}
                   </tr>
-                )})}
+                ))}
               </tbody>
             </table>
           </div>

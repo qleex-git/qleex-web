@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import { Download, Shield, Clock, Globe } from 'lucide-react'
+import type { AuditEvent } from '@/types/admin'
 
 const ACTIONS = [
   'CHANGE_USER_ROLE', 'CHANGE_USER_STATUS', 'CHANGE_PLATFORM_FEE',
@@ -20,9 +21,6 @@ const ACTIONS = [
   'REVIEW_MODERATED', 'AUDIT_EXPORTED', 'TICKET_REPLY_ADDED',
 ]
 const ENTITY_TYPES = ['USER', 'BOOKING', 'PAYMENT', 'TICKET', 'MASTER', 'REVIEW']
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AuditEvent = any
 
 export default function AdminAuditPage() {
   const [page, setPage] = useState(0)

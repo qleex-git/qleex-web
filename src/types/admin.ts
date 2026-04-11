@@ -21,7 +21,15 @@ export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto'
 
 // ─── Payments / Payouts ───────────────────────────────────────────────────────
 
-export type StuckPayment  = Record<string, unknown>
+export interface StuckPayment {
+  paymentId: string
+  bookingId: string
+  provider: string
+  amountKopecks: number
+  ageHours: number
+  providerRawStatus?: string | null
+  holdExpiresAt?: string | null
+}
 export type ProviderState = Record<string, unknown>
 export type PayoutDto     = components['schemas']['PayoutDto']
 export type PayoutStats   = components['schemas']['PayoutStatsDto']
