@@ -17,7 +17,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 interface Props {
   detail: TicketDetailType
-  onReply: (message: string) => void
+  onReply: (message: string, isInternal: boolean) => Promise<unknown>
   isReplying: boolean
   isStaff?: boolean
 }
@@ -32,11 +32,16 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [replies.length])
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!message.trim()) return
-    onReply(message.trim())
-    setMessage('')
+    try {
+      await onReply(message.trim(), isInternal)
+      setMessage('')
+      setIsInternal(false)
+    } catch {
+      // keep message + internal flag for retry
+    }
   }
 
   return (

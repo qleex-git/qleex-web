@@ -25,7 +25,7 @@ export default function MasterTicketDetailPage() {
     <div className="h-[calc(100dvh-8rem)]">
       <TicketDetail
         detail={detail}
-        onReply={(message) => addReply.mutate({ ticketId: id, message })}
+        onReply={(message) => addReply.mutateAsync({ ticketId: id, message })}
         isReplying={addReply.isPending}
       />
     </div>

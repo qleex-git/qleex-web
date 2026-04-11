@@ -54,11 +54,11 @@ describe('TicketDetail', () => {
   })
 
   it('reply form submits message', () => {
-    const onReply = vi.fn()
+    const onReply = vi.fn().mockResolvedValue(undefined)
     render(<TicketDetail detail={makeDetail()} onReply={onReply} isReplying={false} />)
     fireEvent.change(screen.getByTestId('reply-input'), { target: { value: 'My reply' } })
     fireEvent.submit(screen.getByTestId('reply-input').closest('form')!)
-    expect(onReply).toHaveBeenCalledWith('My reply')
+    expect(onReply).toHaveBeenCalledWith('My reply', false)
   })
 
   it('hides reply form for CLOSED ticket', () => {

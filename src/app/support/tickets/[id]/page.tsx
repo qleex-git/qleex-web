@@ -19,7 +19,8 @@ export default function SupportTicketDetailPage() {
   })
 
   const reply = useMutation({
-    mutationFn: (message: string) => supportApi.replyToTicket(id, message),
+    mutationFn: ({ message, isInternal }: { message: string; isInternal: boolean }) =>
+      supportApi.replyToTicket(id, message, isInternal),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['support', 'ticket', id] })
       qc.invalidateQueries({ queryKey: ['support', 'tickets'] })
@@ -93,7 +94,7 @@ export default function SupportTicketDetailPage() {
       <div className="h-[calc(100dvh-12rem)]">
         <TicketDetail
           detail={detail}
-          onReply={(message) => reply.mutate(message)}
+          onReply={(message, isInternal) => reply.mutateAsync({ message, isInternal })}
           isReplying={reply.isPending}
           isStaff
         />

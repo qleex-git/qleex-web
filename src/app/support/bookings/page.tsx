@@ -15,11 +15,9 @@ import { Badge } from '@/components/ui/badge'
 import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams'
 import { Search, Calendar, Clock, User } from 'lucide-react'
 import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
+import type { Booking } from '@/types/api'
 
 const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Booking = any
 
 export default function SupportBookingsPage() {
   const { filters, setFilter, activeCount } = useFilterParams({

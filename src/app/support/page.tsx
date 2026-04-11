@@ -4,15 +4,18 @@ import { useQuery } from '@tanstack/react-query'
 import { supportApi } from '@/lib/admin-api'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { CalendarDays, Users, MessageSquare, Calendar } from 'lucide-react'
 import Link from 'next/link'
 
 export default function SupportDashboardPage() {
-  const { data: bookings, isLoading } = useQuery({
+  const { data: bookings, isLoading, isError, refetch } = useQuery({
     queryKey: ['support', 'bookings', 0],
     queryFn: () => supportApi.listBookings(0).then((r) => r.data.data ?? []),
   })
+
+  if (isError && !bookings) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const pending = bookings?.filter((b) => b.status === 'PENDING') ?? []
   const confirmed = bookings?.filter((b) => b.status === 'CONFIRMED') ?? []

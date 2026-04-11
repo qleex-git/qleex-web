@@ -12,6 +12,7 @@ import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
 // Skeleton replaced with motion-shimmer
 import { Button } from '@/components/ui/button'
+import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { toast } from 'sonner'
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
@@ -38,7 +39,7 @@ export default function SupportTicketsPage() {
   const [type, setType] = useState('')
   const qc = useQueryClient()
 
-  const { data: tickets, isLoading } = useQuery({
+  const { data: tickets, isLoading, isError, refetch } = useQuery({
     queryKey: ['support', 'tickets', { status, type }],
     queryFn: () => supportApi.listTickets({
       ...(status ? { status } : {}),
@@ -53,7 +54,8 @@ export default function SupportTicketsPage() {
   })
 
   const reply = useMutation({
-    mutationFn: (message: string) => supportApi.replyToTicket(selectedId!, message),
+    mutationFn: ({ message, isInternal }: { message: string; isInternal: boolean }) =>
+      supportApi.replyToTicket(selectedId!, message, isInternal),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['support', 'ticket', selectedId] })
       qc.invalidateQueries({ queryKey: ['support', 'tickets'] })
@@ -78,6 +80,8 @@ export default function SupportTicketsPage() {
   }
 
   const activeFilterCount = [status, type].filter(Boolean).length
+
+  if (isError && !tickets) return <QueryErrorCard onRetry={() => void refetch()} />
 
   const list = (
     <div className="space-y-4">
@@ -135,7 +139,7 @@ export default function SupportTicketsPage() {
           </div>
           <TicketDetail
             detail={ticketDetail}
-            onReply={(msg) => reply.mutate(msg)}
+            onReply={(msg, isInternal) => reply.mutateAsync({ message: msg, isInternal })}
             isReplying={reply.isPending}
             isStaff
           />

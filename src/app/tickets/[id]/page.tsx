@@ -29,7 +29,7 @@ export default function TicketDetailPage() {
     <div className="mx-auto max-w-lg px-5 pt-8 sm:px-8 h-[calc(100dvh-var(--topbar-h)-2rem)]">
       <TicketDetail
         detail={detail}
-        onReply={(message) => addReply.mutate({ ticketId: id, message })}
+        onReply={(message) => addReply.mutateAsync({ ticketId: id, message })}
         isReplying={addReply.isPending}
       />
     </div>
