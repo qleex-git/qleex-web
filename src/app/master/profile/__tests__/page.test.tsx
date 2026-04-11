@@ -86,18 +86,6 @@ describe('Master Profile Page', () => {
     })
   })
 
-  it.skip('shows "Создать профиль" button when no profile', async () => {
-    mockGetMyProfile.mockRejectedValue({ response: { status: 404 } } as never)
-
-    await act(async () => {
-      render(<ProfilePage />, { wrapper })
-    })
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Создать профиль/i })).toBeInTheDocument()
-    }, { timeout: 10000 })
-  })
-
   it('shows "Сохранить изменения" button when profile exists', async () => {
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
 

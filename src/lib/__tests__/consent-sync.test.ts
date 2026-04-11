@@ -28,7 +28,7 @@ describe('consent-sync', () => {
   })
 
   it('syncConsentFromBackend uses auth endpoint when authenticated', async () => {
-    useAuthStore.setState({ user: { id: '1', role: 'CLIENT' } as never, isAuthenticated: true })
+    useAuthStore.setState({ user: { id: '1', role: 'CLIENT' } as never, accessToken: 'tok', isAuthenticated: true })
     await syncConsentFromBackend()
     expect(consentApi.getAuth).toHaveBeenCalled()
     expect(consentApi.getPublic).not.toHaveBeenCalled()
@@ -55,7 +55,7 @@ describe('consent-sync', () => {
   })
 
   it('writePreset calls auth endpoint when authenticated', async () => {
-    useAuthStore.setState({ user: { id: '1', role: 'CLIENT' } as never, isAuthenticated: true })
+    useAuthStore.setState({ user: { id: '1', role: 'CLIENT' } as never, accessToken: 'tok', isAuthenticated: true })
     await writePreset('ACCEPT_ALL')
     expect(consentApi.presetAuth).toHaveBeenCalledWith('ACCEPT_ALL')
   })

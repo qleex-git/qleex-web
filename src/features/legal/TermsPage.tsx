@@ -289,7 +289,7 @@ export function TermsPage() {
         'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 60%)',
         'radial-gradient(ellipse 80% 50% at 70% 0%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
         'radial-gradient(ellipse 60% 40% at 50% 100%, rgba(var(--raw-violet-rgb), 0.03) 0%, transparent 50%)',
-        'linear-gradient(180deg, #F5F0FF 0%, var(--q-surface-base) 40%, var(--q-surface-base) 100%)',
+        'linear-gradient(180deg, var(--q-surface-tinted) 0%, var(--q-surface-base) 40%, var(--q-surface-base) 100%)',
       ].join(', ') }} />
 
       {/* Hero */}

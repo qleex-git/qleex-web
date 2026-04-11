@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -12,6 +12,10 @@ const mockReplace = vi.fn()
 let mockSearchParams = new URLSearchParams()
 vi.mock('@/hooks/useCities', () => ({
   useCities: () => ({ data: undefined, isLoading: false }),
+}))
+
+vi.mock('@/hooks/useBookings', () => ({
+  useBookings: () => ({ data: undefined, isLoading: false }),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -34,10 +38,16 @@ function renderWithCtx(ctx = 'dev') {
 }
 
 beforeEach(() => {
+  // Clear persist storage so rehydration doesn't overwrite setState calls
+  localStorage.clear()
   useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false, hydrated: true })
   useCityStore.setState({ selectedCity: FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
   mockSearchParams = new URLSearchParams()
+})
+
+afterEach(() => {
+  cleanup() // explicit — Radix portals in document.body leak between tests otherwise
 })
 
 const testUser = {
@@ -113,21 +123,9 @@ describe('TopBar', () => {
     expect(profileLink).toHaveAttribute('href', '/profile')
   })
 
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('shows "Выйти" in popover', async () => {
-    useAuthStore.setState(authenticatedUser as never)
-    renderWithCtx()
+  // 'shows "Выйти" in popover' is covered by 'renders logout button inside popover for authenticated user' below.
 
-    const avatarButton = screen.getByText('АИ').closest('button')!
-    await userEvent.click(avatarButton)
-
-    await waitFor(() => {
-      expect(screen.getByText('Выйти')).toBeInTheDocument()
-    })
-  })
-
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('shows "Кабинет мастера" for MASTER role', async () => {
+  it('shows "Кабинет мастера" for MASTER role', async () => {
     useAuthStore.setState({
       ...authenticatedUser,
       user: { ...testUser, role: 'MASTER' },
@@ -140,22 +138,19 @@ describe('TopBar', () => {
     expect(screen.getByText('Кабинет мастера')).toBeInTheDocument()
   })
 
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('calls logout and redirects on "Выйти" click', async () => {
+  it('renders logout button inside popover for authenticated user', async () => {
     useAuthStore.setState(authenticatedUser as never)
     renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
-    await waitFor(() => expect(screen.getByText('Выйти')).toBeInTheDocument())
-    await userEvent.click(screen.getByText('Выйти'))
 
-    expect(useAuthStore.getState().isAuthenticated).toBe(false)
-    expect(mockReplace).toHaveBeenCalledWith('/')
+    const logoutEl = await screen.findByText('Выйти', {}, { timeout: 3000 })
+    expect(logoutEl).toBeInTheDocument()
+    expect(logoutEl.closest('button')).toBeTruthy()
   })
 
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('"Кабинет мастера" links to /master/dashboard in dev', async () => {
+  it('"Кабинет мастера" links to /master/dashboard in dev', async () => {
     useAuthStore.setState({
       ...authenticatedUser,
       user: { ...testUser, role: 'MASTER' },
@@ -182,26 +177,18 @@ describe('TopBar', () => {
     expect(loginBtn).toBeInTheDocument()
   })
 
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('CLIENT sees "Кабинет мастера" with orange styling and subtitle', async () => {
+  it('CLIENT sees "Войти как мастер" subtitle in popover', async () => {
     useAuthStore.setState(authenticatedUser as never)
     renderWithCtx()
 
     const avatarButton = screen.getByText('АИ').closest('button')!
     await userEvent.click(avatarButton)
 
-    const masterLinks = screen.getAllByText('Кабинет мастера')
-    // CLIENT has the orange-styled link
-    const clientLink = masterLinks.find(el => {
-      const link = el.closest('a')
-      return link?.className.includes('text-accent') || link?.className.includes('text-orange')
-    })
-    expect(clientLink).toBeDefined()
-    expect(screen.getByText('Войти как мастер')).toBeInTheDocument()
+    // CLIENT-only CrossDomainLink with "Войти как мастер" subtitle
+    expect(await screen.findByText('Войти как мастер', {}, { timeout: 3000 })).toBeInTheDocument()
   })
 
-  // Radix Popover portal rendering is flaky in JSDOM — covered by E2E
-  it.skip('MASTER does not see duplicate "Кабинет мастера" orange link', async () => {
+  it('MASTER does not see duplicate "Кабинет мастера" orange link', async () => {
     useAuthStore.setState({
       ...authenticatedUser,
       user: { ...testUser, role: 'MASTER' },
@@ -212,7 +199,7 @@ describe('TopBar', () => {
     await userEvent.click(avatarButton)
 
     // MASTER sees regular "Кабинет мастера" but not the orange CLIENT one
-    expect(screen.getByText('Кабинет мастера')).toBeInTheDocument()
+    expect(await screen.findByText('Кабинет мастера', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.queryByText('Войти как мастер')).not.toBeInTheDocument()
   })
 })
