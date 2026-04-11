@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
-import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
+import { buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminBottomNav } from '@/components/admin/AdminBottomNav'
 import { canAccessAdmin } from '@/lib/permissions'
@@ -13,14 +13,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, accessToken, hydrated } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const search = searchParams.toString()
 
   useEffect(() => {
     if (!hydrated) return
     if (!accessToken) { router.replace(buildLocalAuthUrl(pathname)); return }
     if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
-  }, [hydrated, accessToken, user, router, pathname, search])
+  }, [hydrated, accessToken, user, router, pathname])
 
   if (!hydrated || !accessToken) return null
   if (user && !canAccessAdmin(user.role)) return <AccessDenied />

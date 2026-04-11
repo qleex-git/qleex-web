@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
-import { buildFullPath, buildLocalAuthUrl } from '@/lib/urls'
+import { buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
 import { EmailVerificationBanner } from '@/components/master/EmailVerificationBanner'
@@ -14,8 +14,6 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const { isTMA } = useTMA()
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const search = searchParams.toString()
 
   // Public master pages — skip auth, render without chrome
   const isPublicPage = pathname === '/master/help'
@@ -26,7 +24,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
-  }, [hydrated, accessToken, user, router, pathname, search, isPublicPage])
+  }, [hydrated, accessToken, user, router, pathname, isPublicPage])
 
   if (isPublicPage) return <>{children}</>
 

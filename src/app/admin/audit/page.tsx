@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { adminApi } from '@/lib/admin-api'
+import { adminApi, handleStaffError } from '@/lib/admin-api'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
@@ -64,7 +65,10 @@ export default function AdminAuditPage() {
       a.download = `audit-${new Date().toISOString().slice(0, 10)}.csv`
       a.click()
       URL.revokeObjectURL(url)
-    } catch { /* ignore */ }
+      toast.success('Экспорт готов')
+    } catch (err) {
+      handleStaffError(err)
+    }
   }
 
   if (isError && !events) return <QueryErrorCard onRetry={() => void refetch()} />

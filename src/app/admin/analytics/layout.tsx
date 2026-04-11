@@ -40,7 +40,7 @@ export default function AnalyticsLayout({ children }: { children: React.ReactNod
                   'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
                   active
                     ? 'bg-surface-base text-foreground shadow-sm'
-                    : 'text-text-text-muted hover:text-foreground'
+                    : 'text-text-muted hover:text-foreground'
                 )}
               >
                 {tab.label}
