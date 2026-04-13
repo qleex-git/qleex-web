@@ -2,13 +2,23 @@
  * Tests for booking detail sub-sections.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 
 import { BookingInfoSection } from '../BookingInfoSection'
 import { BookingReceiptSection } from '../BookingReceiptSection'
 import { BookingReviewSection } from '../BookingReviewSection'
+import { BookingActionsSection } from '../BookingActionsSection'
+import { BookingStatusSection } from '../BookingStatusSection'
 import { Row } from '../../booking-steps/Row'
+import type { ActionsModel, StatusModel, PaymentModel } from '../bookingPolicy'
+
+vi.mock('@/hooks/useSalonMasters', () => ({
+  useSalonMasters: () => ({ data: [] }),
+}))
+vi.mock('@/hooks/useSalonCalendarBookings', () => ({
+  useAssignSalonMaster: () => ({ mutate: vi.fn(), isPending: false }),
+}))
 
 const booking = {
   id: 'b1', masterName: 'Анна', serviceTitle: 'Стрижка', status: 'CONFIRMED',
@@ -67,5 +77,281 @@ describe('Row', () => {
     render(<Row label="Услуга" value="Стрижка" />)
     expect(screen.getByText('Услуга')).toBeInTheDocument()
     expect(screen.getByText('Стрижка')).toBeInTheDocument()
+  })
+})
+
+/* ── BookingActionsSection ──────────────────────────────────────────── */
+
+const baseMutations = {
+  cancel: { isPending: false },
+  confirm: { isPending: false },
+  complete: { isPending: false },
+  noShow: { isPending: false },
+  arrive: { isPending: false },
+}
+
+function baseActionsModel(overrides: Partial<ActionsModel> = {}): ActionsModel {
+  return {
+    canCancel: false, canReschedule: false, canReview: false, canTip: false,
+    hasTip: false, canBookAgain: false, canConfirm: false, canArrive: false,
+    canComplete: false, canNoShow: false, canMasterCancel: false,
+    showClientCard: false, canChat: false, unreadChatCount: 0, showCalendar: false,
+    ...overrides,
+  }
+}
+
+function actionHandlers() {
+  return {
+    onCancel: vi.fn(), onConfirm: vi.fn(), onComplete: vi.fn(), onNoShow: vi.fn(),
+    onArrive: vi.fn(), onReschedule: vi.fn(), onReview: vi.fn(), onTip: vi.fn(),
+    onRebook: vi.fn(), onChat: vi.fn(), onClientCard: vi.fn(), onHelp: vi.fn(),
+  }
+}
+
+describe('BookingActionsSection', () => {
+  it('always renders help button', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel()} role="CLIENT" isMutating={false}
+        mutations={baseMutations} {...h}
+      />,
+    )
+    expect(screen.getByTestId('detail-help-btn')).toBeInTheDocument()
+  })
+
+  it('shows cancel button for CLIENT when canCancel', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ canCancel: true })} role="CLIENT" isMutating={false}
+        mutations={baseMutations} {...h}
+      />,
+    )
+    const btn = screen.getByTestId('detail-cancel-btn')
+    expect(btn).toBeInTheDocument()
+    fireEvent.click(btn)
+    expect(h.onCancel).toHaveBeenCalled()
+  })
+
+  it('shows master actions: confirm, complete, noShow', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ canConfirm: true, canComplete: true, canNoShow: true })}
+        role="MASTER" isMutating={false} mutations={baseMutations} {...h}
+      />,
+    )
+    expect(screen.getByTestId('detail-confirm-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-complete-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-noshow-btn')).toBeInTheDocument()
+  })
+
+  it('disables master action buttons when isMutating', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ canConfirm: true })}
+        role="MASTER" isMutating={true} mutations={baseMutations} {...h}
+      />,
+    )
+    expect(screen.getByTestId('detail-confirm-btn')).toBeDisabled()
+  })
+
+  it('shows chat button with unread badge', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ canChat: true, unreadChatCount: 3 })}
+        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+      />,
+    )
+    const btn = screen.getByTestId('detail-chat-btn')
+    expect(btn).toBeInTheDocument()
+    expect(btn.textContent).toContain('3')
+  })
+
+  it('shows tip sent message when hasTip', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ hasTip: true })}
+        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+      />,
+    )
+    expect(screen.getByTestId('detail-tip-sent')).toBeInTheDocument()
+  })
+
+  it('shows reschedule blocked reason', () => {
+    const h = actionHandlers()
+    render(
+      <BookingActionsSection
+        actionsModel={baseActionsModel({ rescheduleBlockedReason: 'Слишком поздно' })}
+        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+      />,
+    )
+    expect(screen.getByTestId('reschedule-blocked-reason')).toHaveTextContent('Слишком поздно')
+  })
+})
+
+/* ── BookingStatusSection ──────────────────────────────────────────── */
+
+function baseStatusModel(overrides: Partial<StatusModel> = {}): StatusModel {
+  return {
+    statusLabel: 'Подтверждено', statusVariant: 'default', statusExplain: 'Мастер подтвердил запись',
+    dateDisplay: '15 июн', timeDisplay: '10:00', endTime: '11:00',
+    bookingNumber: 'B-001', isActive: true,
+    showCancellationInfo: false, showLateCancellation: false,
+    ...overrides,
+  }
+}
+
+function basePaymentModel(overrides: Partial<PaymentModel> = {}): PaymentModel {
+  return {
+    showPayButton: false, showPromo: false, showBreakdown: false,
+    ...overrides,
+  }
+}
+
+describe('BookingStatusSection', () => {
+  it('renders service title and time', () => {
+    render(
+      <BookingStatusSection
+        booking={booking as never}
+        statusModel={baseStatusModel()}
+        paymentModel={basePaymentModel()}
+        calLoading={false}
+        payState="idle"
+        onDownloadCalendar={vi.fn()}
+        onPayment={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('detail-service-title')).toHaveTextContent('Стрижка')
+    expect(screen.getByTestId('detail-status-section')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-booking-number')).toHaveTextContent('B-001')
+  })
+
+  it('renders status badges and explanation', () => {
+    render(
+      <BookingStatusSection
+        booking={booking as never}
+        statusModel={baseStatusModel({ paymentStatusLabel: 'Оплачено', paymentStatusVariant: 'default' })}
+        paymentModel={basePaymentModel()}
+        calLoading={false}
+        payState="idle"
+        onDownloadCalendar={vi.fn()}
+        onPayment={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('Подтверждено')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-payment-status')).toHaveTextContent('Оплачено')
+    expect(screen.getByTestId('detail-status-explain')).toHaveTextContent('Мастер подтвердил запись')
+  })
+
+  it('shows calendar button for active booking', () => {
+    const onDownload = vi.fn()
+    render(
+      <BookingStatusSection
+        booking={booking as never}
+        statusModel={baseStatusModel()}
+        paymentModel={basePaymentModel()}
+        calLoading={false}
+        payState="idle"
+        onDownloadCalendar={onDownload}
+        onPayment={vi.fn()}
+      />,
+    )
+    const btn = screen.getByTestId('detail-calendar-btn')
+    fireEvent.click(btn)
+    expect(onDownload).toHaveBeenCalled()
+  })
+
+  it('shows pay button when showPayButton is true', () => {
+    const onPayment = vi.fn()
+    render(
+      <BookingStatusSection
+        booking={booking as never}
+        statusModel={baseStatusModel()}
+        paymentModel={basePaymentModel({ showPayButton: true })}
+        calLoading={false}
+        payState="idle"
+        onDownloadCalendar={vi.fn()}
+        onPayment={onPayment}
+      />,
+    )
+    const btn = screen.getByTestId('detail-pay-btn')
+    expect(btn).toBeInTheDocument()
+    fireEvent.click(btn)
+    expect(onPayment).toHaveBeenCalled()
+  })
+
+  it('shows cancellation info when enabled', () => {
+    render(
+      <BookingStatusSection
+        booking={booking as never}
+        statusModel={baseStatusModel({ showCancellationInfo: true, cancellationMessage: 'Бесплатная отмена до 9:00' })}
+        paymentModel={basePaymentModel()}
+        calLoading={false}
+        payState="idle"
+        onDownloadCalendar={vi.fn()}
+        onPayment={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('detail-cancellation-info')).toHaveTextContent('Бесплатная отмена до 9:00')
+  })
+})
+
+/* ── BookingAssignmentSection ──────────────────────────────────────── */
+
+// BookingAssignmentSection uses hooks internally — tested via mocks above.
+
+import { BookingAssignmentSection } from '../BookingAssignmentSection'
+
+describe('BookingAssignmentSection', () => {
+  it('renders with no masters and "Не назначен" selected', () => {
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId={null}
+        currentSalonMasterName={null}
+      />,
+    )
+    expect(screen.getByTestId('booking-assignment')).toBeInTheDocument()
+    const select = screen.getByTestId('assignment-select') as HTMLSelectElement
+    expect(select.value).toBe('__unassigned__')
+  })
+
+  it('renders label text', () => {
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId={null}
+        currentSalonMasterName={null}
+      />,
+    )
+    expect(screen.getByText('Мастер салона')).toBeInTheDocument()
+  })
+
+  it('shows inactive master text when currentSalonMasterId is set but not in list', () => {
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId="m-inactive"
+        currentSalonMasterName="Ольга"
+      />,
+    )
+    expect(screen.getByText(/Ольга/)).toBeInTheDocument()
+    expect(screen.getByText(/неактивен/)).toBeInTheDocument()
+  })
+
+  it('shows fallback text for inactive master with no name', () => {
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId="m-inactive"
+        currentSalonMasterName={null}
+      />,
+    )
+    expect(screen.getByText(/Неактивный мастер/)).toBeInTheDocument()
   })
 })

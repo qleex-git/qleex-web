@@ -1,0 +1,103 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { CatalogHero } from '../CatalogHero'
+import type { ServiceCategory } from '@/types/api'
+
+vi.mock('@/components/shared/GradientText', () => ({
+  GradientText: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+}))
+
+vi.mock('@/lib/utils', () => ({
+  cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
+}))
+
+function renderHero(overrides: Partial<React.ComponentProps<typeof CatalogHero>> = {}) {
+  const defaults = {
+    cityName: 'Екатеринбург',
+    masterCount: 50,
+    searchQuery: '',
+    onSearchChange: vi.fn(),
+    onSearch: vi.fn(),
+    viewMode: 'grid' as const,
+    onViewModeToggle: vi.fn(),
+    activeCategory: undefined as ServiceCategory | undefined,
+    onCategoryChange: vi.fn(),
+  }
+  return render(<CatalogHero {...defaults} {...overrides} />)
+}
+
+describe('CatalogHero', () => {
+  it('renders heading and subtitle', () => {
+    renderHero()
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('Каталог мастеров')).toBeInTheDocument()
+  })
+
+  it('renders master count text', () => {
+    renderHero({ masterCount: 123 })
+    // The count animates, just check that the city text is present
+    expect(screen.getByText(/красоты в Екатеринбург ждут вас/)).toBeInTheDocument()
+  })
+
+  it('does not show count when masterCount is 0 or undefined', () => {
+    renderHero({ masterCount: 0 })
+    expect(screen.queryByText(/ждут вас/)).not.toBeInTheDocument()
+  })
+
+  it('renders search input and calls onSearch on Enter', async () => {
+    const user = userEvent.setup()
+    const onSearch = vi.fn()
+    renderHero({ onSearch })
+
+    const input = screen.getByPlaceholderText('Стрижка, маникюр, массаж...')
+    expect(input).toBeInTheDocument()
+    await user.type(input, '{Enter}')
+    expect(onSearch).toHaveBeenCalled()
+  })
+
+  it('calls onSearchChange when typing', async () => {
+    const user = userEvent.setup()
+    const onSearchChange = vi.fn()
+    renderHero({ onSearchChange })
+
+    const input = screen.getByPlaceholderText('Стрижка, маникюр, массаж...')
+    await user.type(input, 'м')
+    expect(onSearchChange).toHaveBeenCalled()
+  })
+
+  it('renders category chips including "Все"', () => {
+    renderHero()
+    expect(screen.getByText('Все')).toBeInTheDocument()
+    expect(screen.getByText('Волосы')).toBeInTheDocument()
+    expect(screen.getByText('Ногти')).toBeInTheDocument()
+  })
+
+  it('calls onCategoryChange when category chip clicked', async () => {
+    const user = userEvent.setup()
+    const onCategoryChange = vi.fn()
+    renderHero({ onCategoryChange })
+
+    await user.click(screen.getByText('Волосы'))
+    expect(onCategoryChange).toHaveBeenCalledWith('HAIR')
+  })
+
+  it('calls onCategoryChange(undefined) when "Все" clicked', async () => {
+    const user = userEvent.setup()
+    const onCategoryChange = vi.fn()
+    renderHero({ onCategoryChange, activeCategory: 'HAIR' })
+
+    await user.click(screen.getByText('Все'))
+    expect(onCategoryChange).toHaveBeenCalledWith(undefined)
+  })
+
+  it('renders view mode toggle button', async () => {
+    const user = userEvent.setup()
+    const onViewModeToggle = vi.fn()
+    renderHero({ onViewModeToggle })
+
+    const toggleBtn = screen.getByLabelText('Показать карту')
+    await user.click(toggleBtn)
+    expect(onViewModeToggle).toHaveBeenCalled()
+  })
+})
