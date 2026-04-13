@@ -8,6 +8,7 @@ import { PackageSelector } from '@/components/shared/booking-steps/PackageSelect
 import { getPaymentBreakdown } from '@/features/bookings/paymentBreakdown'
 import { ShieldCheck, Calendar, Clock, CreditCard, Banknote, Sparkles, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import type { ConfirmViewModel, PaymentViewModel, PaymentActions } from './types'
 
 interface BookingStepConfirmProps {
@@ -79,7 +80,7 @@ export function BookingStepConfirm({
       </div>
 
       {/* ═══ PAYMENT ═══ */}
-      {effectivePrice > 0 && (
+      {isPaymentsEnabled() && effectivePrice > 0 && (
         <div className="space-y-2.5">
           <p className="text-[12px] font-medium text-text-deep">Способ оплаты</p>
 
@@ -279,11 +280,11 @@ export function BookingStepConfirm({
           ? 'Перенаправляем...'
           : isSubmitting
             ? 'Записываем...'
-            : effectivePrice > 0
-              ? payment.paymentMode === 'FULL_CARD'
+            : !isPaymentsEnabled() || effectivePrice <= 0
+              ? 'Подтвердить запись'
+              : payment.paymentMode === 'FULL_CARD'
                 ? `Оплатить ${breakdown.total.toLocaleString('ru-RU')} ₽`
-                : `Предоплата ${breakdown.cardNow.toLocaleString('ru-RU')} ₽`
-              : 'Подтвердить запись'}
+                : `Предоплата ${breakdown.cardNow.toLocaleString('ru-RU')} ₽`}
       </button>
     </div>
   )

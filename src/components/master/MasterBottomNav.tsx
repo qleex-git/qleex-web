@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import {
   LayoutDashboard,
   Calendar,
@@ -57,7 +58,7 @@ const SALON_MORE = [
   { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
   { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { shortPath: '/payouts', icon: Wallet, label: 'Выплаты' },
+  ...(isPaymentsEnabled() ? [{ shortPath: '/payouts', icon: Wallet, label: 'Выплаты' }] : []),
 ]
 
 function isActive(pathname: string, href: string) {

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import {
   LayoutDashboard,
   Users,
@@ -58,7 +59,9 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
   const ctx = useHostContext()
   const userRole = user?.role ?? ''
 
-  const allItems = variant === 'admin' ? ADMIN_NAV : SUPPORT_NAV
+  const paymentPaths = new Set(['/payments', '/payouts'])
+  const allItems = (variant === 'admin' ? ADMIN_NAV : SUPPORT_NAV)
+    .filter(i => isPaymentsEnabled() || !paymentPaths.has(i.shortPath))
   const shortItems = allItems.filter(i => !i.permission || hasPermission(userRole, i.permission))
   const title = variant === 'admin' ? 'Admin' : 'Support'
   const accent = variant === 'admin' ? 'text-purple-600' : 'text-blue-600'

@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
 import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield } from 'lucide-react'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
@@ -134,9 +135,9 @@ export default function ProfilePage() {
         <NavCard href="/profile/stats" icon={BarChart3} title="Моя статистика" subtitle="Визиты, расходы, избранное" />
         <NavCard href="/tickets" icon={HelpCircle} title="Помощь" subtitle="Мои обращения в поддержку" />
         <NavCard href="/profile/promo-codes" icon={Tag} title="Промокоды" subtitle="Персональные скидки и акции" />
-        <NavCard href="/profile/cards" icon={CreditCard} title="Сохранённые карты" subtitle="Управление способами оплаты" />
+        {isPaymentsEnabled() && <NavCard href="/profile/cards" icon={CreditCard} title="Сохранённые карты" subtitle="Управление способами оплаты" />}
         <NavCard href="/profile/notifications" icon={Bell} title="Уведомления" subtitle="Push, email, SMS — настройки каналов" />
-        <NavCard href="/profile/devices" icon={Smartphone} title="Доверенные устройства" subtitle="Устройства для быстрой оплаты" />
+        {isPaymentsEnabled() && <NavCard href="/profile/devices" icon={Smartphone} title="Доверенные устройства" subtitle="Устройства для быстрой оплаты" />}
         <NavCard icon={Shield} title="Конфиденциальность" subtitle="Аналитика, маркетинг, cookie" onClick={() => useConsentUiStore.getState().openPreferences()} />
       </div>
 

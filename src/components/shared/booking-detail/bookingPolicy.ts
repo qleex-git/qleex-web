@@ -1,5 +1,6 @@
 import { BOOKING_STATUS_META, PAYMENT_STATUS_META, getMasterActions, ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 import { getPaymentBreakdown, getPaymentBreakdownLabel, getPaymentModeLabel } from '@/features/bookings/paymentBreakdown'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { formatDateTime } from './utils'
 import type { Booking } from '@/types/api'
 
@@ -37,7 +38,9 @@ export function resolveStatusModel(booking: Booking): StatusModel {
   const { date, time } = formatDateTime(booking.startsAt)
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
   const isActive = ACTIVE_STATUSES.includes(booking.status)
-  const paymentMeta = booking.paymentStatus ? PAYMENT_STATUS_META[booking.paymentStatus] : undefined
+  const paymentMeta = isPaymentsEnabled() && booking.paymentStatus
+    ? PAYMENT_STATUS_META[booking.paymentStatus]
+    : undefined
 
   return {
     statusLabel: BOOKING_STATUS_META[booking.status].label,
@@ -58,6 +61,19 @@ export function resolveStatusModel(booking: Booking): StatusModel {
 }
 
 export function resolvePaymentModel(booking: Booking, role: 'CLIENT' | 'MASTER'): PaymentModel {
+  if (!isPaymentsEnabled()) {
+    return {
+      showPayButton: false,
+      depositUrl: undefined,
+      showPromo: false,
+      promoCode: undefined,
+      promoDiscount: undefined,
+      showBreakdown: false,
+      paymentModeLabel: undefined,
+      breakdownLabel: undefined,
+    }
+  }
+
   const bookingPromo = (booking as Record<string, unknown>).promo as { code: string; discountRubles: number; promoCodeId: string } | undefined
   const hasPrice = !!(booking.service && booking.service.price > 0)
 

@@ -18,6 +18,7 @@ import { useBookingLock } from '@/hooks/useBookingLock'
 import { cardEnter, statusHighlight } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { BOOKING_STATUS_META, PAYMENT_STATUS_META } from '@/features/bookings/statusMeta'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import type { Booking } from '@/types/api'
 import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
@@ -163,7 +164,7 @@ export function BookingCard({
               Поздняя отмена
             </span>
           )}
-          {booking.paymentStatus && PAYMENT_STATUS_META[booking.paymentStatus] && (
+          {isPaymentsEnabled() && booking.paymentStatus && PAYMENT_STATUS_META[booking.paymentStatus] && (
             <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium', {
               'bg-surface-gold text-text-gold': PAYMENT_STATUS_META[booking.paymentStatus]!.variant === 'secondary',
               'bg-state-success/10 text-state-success': PAYMENT_STATUS_META[booking.paymentStatus]!.variant === 'default',
@@ -225,7 +226,7 @@ export function BookingCard({
         </button>
       )}
 
-      {role === 'CLIENT' &&
+      {isPaymentsEnabled() && role === 'CLIENT' &&
         booking.paymentStatus === 'PENDING' &&
         booking.depositConfirmationUrl && (
           <button
