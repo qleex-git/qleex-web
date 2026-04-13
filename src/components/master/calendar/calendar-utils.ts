@@ -40,6 +40,9 @@ export interface CalendarBlock {
   hasIntakeForm?: boolean
   intakeResponseSubmitted?: boolean
   clientAlert?: string
+  // Live flow fields
+  elapsedMinutes?: number
+  isOverdue?: boolean
 }
 
 // ── Badge priority ────────────────────────────────────────��─────────
@@ -295,6 +298,8 @@ export function toCalendarBlock(booking: {
   recurringBookingId?: string | null
   hasIntakeForm?: boolean
   intakeResponseSubmitted?: boolean
+  elapsedMinutes?: number | null
+  isOverdue?: boolean | null
 }): CalendarBlock {
   return {
     id: booking.id,
@@ -323,6 +328,9 @@ export function toCalendarBlock(booking: {
     hasIntakeForm: booking.hasIntakeForm,
     intakeResponseSubmitted: booking.intakeResponseSubmitted,
     clientAlert: booking.client?.alert ?? undefined,
+    // Live flow
+    elapsedMinutes: booking.elapsedMinutes ?? undefined,
+    isOverdue: booking.isOverdue ?? undefined,
   }
 }
 

@@ -10,7 +10,7 @@ import {
 } from './calendar-utils'
 import {
   ShieldAlert, MessageCircle, CreditCard, Repeat, ClipboardList,
-  CircleCheck, AlertTriangle, User, Sparkles, Star,
+  CircleCheck, AlertTriangle, User, Sparkles, Star, Timer,
 } from 'lucide-react'
 
 /* ── Status labels ─────────────────────────────────────────────────── */
@@ -86,6 +86,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         'absolute rounded-lg border-l-[3px] px-2 text-left transition-all overflow-hidden cursor-pointer z-10 group',
         'hover:shadow-md hover:brightness-[0.97] active:scale-[0.99]',
         style.border, style.bg, style.extra,
+        block.isOverdue && 'ring-2 ring-state-error/40',
         isDragging && 'opacity-30',
         canDrag && 'touch-none',
       )}
@@ -129,10 +130,18 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
           </div>
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
-              <span className="text-[9px] text-foreground/45 font-medium truncate">
-                {timeStr}–{endStr} · {durationMin} мин
-              </span>
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status], block.status === 'CLIENT_ARRIVED' && 'animate-pulse')} />
+              {block.status === 'CLIENT_ARRIVED' && block.elapsedMinutes != null ? (
+                <span className={cn('text-[9px] font-medium truncate flex items-center gap-0.5', block.isOverdue ? 'text-state-error' : 'text-primary')}>
+                  <Timer size={9} className="shrink-0" />
+                  {block.elapsedMinutes} мин
+                  {block.isOverdue && ' · просрочено'}
+                </span>
+              ) : (
+                <span className="text-[9px] text-foreground/45 font-medium truncate">
+                  {timeStr}–{endStr} · {durationMin} мин
+                </span>
+              )}
             </div>
             {visibleBadges.length > 0 && (
               <div className="flex items-center gap-0.5 shrink-0" data-testid="badge-strip">

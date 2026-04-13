@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
+import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 
 interface NavItem { href: string; icon: React.ElementType; label: string }
 
@@ -55,6 +56,7 @@ export function MasterSidebar() {
   const router = useRouter()
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
+  const { data: teamUnread } = useTeamUnreadCount()
   const { data: myProfile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
@@ -118,6 +120,14 @@ export function MasterSidebar() {
                   active ? 'bg-white/25 text-white' : 'bg-primary text-white',
                 )}>
                   {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+              {href === '/team-chat' && teamUnread != null && teamUnread > 0 && (
+                <span className={cn(
+                  'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none',
+                  active ? 'bg-white/25 text-white' : 'bg-primary text-white',
+                )}>
+                  {teamUnread > 99 ? '99+' : teamUnread}
                 </span>
               )}
             </Link>
