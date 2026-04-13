@@ -1,9 +1,10 @@
 # Qleex Web
 
-[![Frontend CI](https://github.com/qleex-com/qleex-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/qleex-com/qleex-web/actions/workflows/frontend-ci.yml)
+[![Frontend CI](https://github.com/qleex-git/qleex-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/qleex-git/qleex-web/actions/workflows/frontend-ci.yml)
 
 Next.js 16 фронтенд для платформы записи к бьюти-мастерам.
 Работает как веб-сайт и как Telegram Mini App.
+Обслуживает 4 поддомена: `qleex.com` (клиент), `master.qleex.com` (мастер), `admin.qleex.com` (админ), `support.qleex.com` (поддержка).
 
 ---
 
@@ -15,16 +16,20 @@ Next.js 16 фронтенд для платформы записи к бьюти
 | React | 19 |
 | TypeScript | 5 |
 | Tailwind CSS | v4 |
-| shadcn/ui | Radix UI |
+| shadcn/ui + Radix UI | v3 |
 | TanStack Query | v5 |
 | Zustand | v5 (persist) |
 | React Hook Form + Zod | v7 + v4 |
 | Axios | v1 (JWT interceptors) |
 | recharts | v3 |
+| @dnd-kit | v6 (drag & drop) |
+| date-fns + react-day-picker | v4 + v9 |
 | next-themes | dark/light mode |
-| @telegram-apps/sdk-react | TMA SDK |
-| Sentry | v10 |
-| Vitest | v4 + RTL + MSW |
+| @telegram-apps/sdk-react | v3 (TMA SDK) |
+| @marsidev/react-turnstile | v1 (CAPTCHA) |
+| @sentry/nextjs | v10 |
+| Vitest + RTL + MSW | v4 + v16 + v2 |
+| Playwright | v1.58 (E2E) |
 
 ---
 
@@ -49,16 +54,22 @@ npm run dev
 ### 3. Тесты и lint
 
 ```bash
-npm test          # 1010 тестов (Vitest)
-npm run lint      # ESLint
-npm run build     # production build
+npm test                      # 2213 unit тестов (Vitest)
+npm run lint                  # ESLint
+npx tsc --noEmit              # TypeScript type check
+npm run build                 # production build
+npm run test:e2e              # 80 E2E тестов (Playwright)
+npm run test:e2e:visual       # visual regression (45 устройств)
+npm run build:analyze         # анализ бандла
 ```
 
-### 4. Генерация TypeScript-типов
+### 4. OpenAPI codegen
 
 ```bash
-# Требует запущенного бэкенда
-npm run gen:api
+# Требует запущенного бэкенда на :8080
+npm run gen:schema            # скачать openapi.yaml
+npm run gen:api               # сгенерировать TypeScript-типы
+npm run check:api-sync        # проверить синхронность (CI guard)
 ```
 
 ---
@@ -67,90 +78,95 @@ npm run gen:api
 
 ```
 src/
-├── app/
-│   ├── page.tsx                     — Главная
-│   ├── auth/page.tsx                — OTP-авторизация (телефон/email)
-│   ├── masters/
-│   │   ├── page.tsx                 — Каталог мастеров (поиск, фильтры, сортировка)
-│   │   └── [id]/page.tsx            — Профиль мастера + запись
-│   ├── bookings/page.tsx            — Мои записи (клиент)
-│   ├── profile/page.tsx             — Профиль пользователя
-│   ├── salons/[id]/page.tsx         — Страница салона
-│   ├── master/                      — Панель мастера
-│   │   ├── dashboard/page.tsx       — Дашборд
-│   │   ├── bookings/page.tsx        — Записи
-│   │   ├── profile/page.tsx         — Профиль
-│   │   ├── services/page.tsx        — Услуги
-│   │   ├── schedule/page.tsx        — Расписание
-│   │   ├── portfolio/page.tsx       — Портфолио
-│   │   ├── salon/page.tsx           — Управление салоном
-│   │   └── subscription/page.tsx    — Подписка
-│   ├── admin/                       — Панель администратора
-│   │   ├── page.tsx                 — Статистика
-│   │   ├── users/                   — Пользователи (список + детальная)
-│   │   ├── bookings/page.tsx        — Все записи
-│   │   ├── audit/page.tsx           — Аудит лог
-│   │   └── analytics/              — Аналитика
-│   │       ├── page.tsx             — Обзор
-│   │       ├── bookings/page.tsx    — Записи
-│   │       ├── users/page.tsx       — Пользователи
-│   │       ├── masters/page.tsx     — Мастера
-│   │       ├── services/page.tsx    — Услуги
-│   │       └── funnel/page.tsx      — Воронка
-│   └── support/                     — Панель поддержки
-│       ├── page.tsx                 — Дашборд
-│       ├── bookings/page.tsx        — Записи
-│       └── users/page.tsx           — Пользователи
+├── app/                         — Next.js App Router (91 страница)
+│   ├── page.tsx                 — Главная
+│   ├── auth/                    — OTP-авторизация (телефон/email/TMA)
+│   ├── masters/                 — Каталог + профиль мастера + запись
+│   ├── m/[slug]/                — Vanity URL (SSR)
+│   ├── salons/[id]/             — Страница салона (SSR)
+│   ├── bookings/                — Мои записи (клиент)
+│   ├── profile/                 — Профиль пользователя
+│   ├── favorites/               — Избранные мастера
+│   ├── notifications/           — Центр уведомлений
+│   ├── tickets/                 — Обращения в поддержку
+│   ├── master/                  — Панель мастера (13 страниц)
+│   │   ├── dashboard/           — Дашборд (KPI, графики)
+│   │   ├── bookings/            — Записи + управление
+│   │   ├── services/            — Услуги (CRUD, варианты, DnD)
+│   │   ├── schedule/            — Расписание + исключения + отпуск
+│   │   ├── portfolio/           — Портфолио (фото)
+│   │   ├── profile/             — Профиль + vanity URL
+│   │   ├── clients/             — CRM клиентов
+│   │   ├── earnings/            — Доходы + CSV экспорт
+│   │   ├── analytics/           — Аналитика мастера
+│   │   ├── salon/               — Управление салоном
+│   │   ├── subscription/        — Подписка
+│   │   └── help/                — Помощь
+│   ├── admin/                   — Панель администратора
+│   │   ├── page.tsx             — Дашборд + статистика
+│   │   ├── users/               — Пользователи (список + детальная)
+│   │   ├── bookings/            — Все записи (SplitView)
+│   │   ├── audit/               — Аудит лог
+│   │   ├── payments/            — Платежи + транзакции
+│   │   ├── payouts/             — Выплаты мастерам
+│   │   ├── portfolio/           — Модерация портфолио
+│   │   └── analytics/           — Аналитика (6 страниц)
+│   ├── support/                 — Панель поддержки
+│   │   ├── bookings/            — Записи
+│   │   ├── users/               — Пользователи
+│   │   ├── tickets/             — Тикеты (SplitView)
+│   │   ├── payouts/             — Выплаты
+│   │   └── analytics/           — Аналитика поддержки
+│   ├── help-center/             — Публичный FAQ
+│   ├── about/                   — О компании
+│   └── ~offline/                — PWA offline fallback
 ├── components/
-│   ├── layout/                      — TopBar, BottomNav, Providers
-│   ├── shared/                      — MasterCard, BookingCard, BookingSheet,
-│   │                                  ReviewCard, ReviewForm, SortChips, StarRating
-│   ├── master/                      — MasterSidebar
-│   ├── admin/                       — AdminSidebar, analytics charts (Line, Bar, Funnel, KPI)
-│   ├── auth/                        — CountrySheet, TurnstileWidget
-│   ├── analytics/                   — AnalyticsProvider
-│   └── ui/                          — shadcn/ui (button, card, dialog, input, sheet, tabs...)
-├── hooks/
-│   ├── useBookings.ts               — CRUD записей
-│   ├── useMasters.ts                — Каталог + профиль мастера
-│   ├── useReviews.ts                — Отзывы
-│   ├── useRequireAuth.ts            — Гард авторизации
-│   ├── useDebounce.ts               — Дебаунс для поиска
-│   └── admin/
-│       ├── useAnalytics.ts          — Хуки аналитики
-│       └── useDateRange.ts          — Диапазон дат
+│   ├── layout/                  — PageContainer, PageHeader, TopBar, BottomNav,
+│   │                              StickyActionBar, SplitViewLayout
+│   ├── shared/                  — MasterCard, BookingCard, DataSurface,
+│   │                              FilterDrawer, MobileDataCard, ReviewCard
+│   ├── master/                  — Компоненты кабинета мастера
+│   ├── admin/                   — AdminSidebar, аналитика (Line, Bar, Funnel, KPI)
+│   ├── auth/                    — CountrySheet, TurnstileWidget, PhoneInput
+│   ├── consent/                 — Управление согласиями (GDPR)
+│   └── ui/                      — shadcn/ui (40+ примитивов)
+├── features/                    — Feature-модули (auth, bookings, masters, home, help)
+├── hooks/                       — React хуки (bookings, masters, reviews, auth, admin, support)
 ├── lib/
-│   ├── axios.ts                     — Axios + Bearer interceptor + auto-refresh
-│   ├── api.ts                       — Все API методы (клиент/мастер)
-│   ├── admin-api.ts                 — API методы (admin/support)
-│   ├── device-id.ts                 — Генерация deviceId
-│   ├── analytics.ts                 — Трекинг событий
-│   ├── phone-countries.ts           — Страны + коды телефонов
-│   └── utils.ts                     — cn() и утилиты
+│   ├── axios.ts                 — Axios + Bearer + single-flight refresh
+│   ├── api.ts                   — API методы (клиент/мастер, 100+ функций)
+│   ├── admin-api.ts             — API методы (admin/support)
+│   ├── routes.ts                — Host-routing (single source of truth)
+│   ├── urls.ts                  — URL builders + cross-domain links
+│   ├── analytics.ts             — Event tracking + PII guard
+│   ├── server/                  — SSR data fetching + SEO metadata
+│   └── ...                      — device-id, haptics, phone-countries, upload, consent
 ├── stores/
-│   ├── auth.ts                      — Zustand: user, tokens, logout
-│   └── city.ts                      — Zustand: выбранный город
-└── types/
-    ├── api.ts                       — Типы API (временные, до gen:api)
-    └── admin.ts                     — Типы админки
+│   ├── auth.ts                  — Zustand: user, tokens, logout (persist)
+│   └── city.ts                  — Zustand: выбранный город (persist)
+├── types/
+│   ├── api-generated.ts         — Auto-generated из OpenAPI
+│   └── api.ts                   — Расширения и алиасы типов
+├── middleware.ts                — Host routing, CSP, security headers
+└── openapi.yaml                 — OpenAPI 3.1 схема (синхронизация с бэкендом)
 ```
 
 ---
 
 ## Маршрутизация и доступ
 
-| Путь | Доступ | Описание |
-|---|---|---|
-| `/` | Все | Главная страница |
-| `/auth` | Неавторизованные | OTP-авторизация |
-| `/masters` | Все | Каталог мастеров |
-| `/masters/[id]` | Все | Профиль мастера + запись |
-| `/salons/[id]` | Все | Страница салона |
-| `/bookings` | Авторизованные | Мои записи |
-| `/profile` | Авторизованные | Профиль пользователя |
-| `/master/*` | MASTER, ADMIN | Панель управления мастера |
-| `/admin/*` | ADMIN | Панель администратора |
-| `/support/*` | SUPPORT, ADMIN | Панель поддержки |
+Маршрутизация определяется через `src/lib/routes.ts` — единый источник правды для всех 4 поддоменов.
+
+| Домен | Префикс | Доступ | Описание |
+|---|---|---|---|
+| `qleex.com` | `/` | Все | Главная, каталог, профили мастеров |
+| `qleex.com` | `/auth` | Неавторизованные | OTP-авторизация |
+| `qleex.com` | `/bookings` | Авторизованные | Мои записи |
+| `qleex.com` | `/profile` | Авторизованные | Профиль пользователя |
+| `qleex.com` | `/favorites` | Авторизованные | Избранные мастера |
+| `master.qleex.com` | `/master/*` | MASTER, ADMIN | Панель управления мастера |
+| `admin.qleex.com` | `/admin/*` | ADMIN | Панель администратора |
+| `support.qleex.com` | `/support/*` | SUPPORT, ADMIN | Панель поддержки |
 
 ---
 
@@ -158,11 +174,13 @@ src/
 
 - **Phone/Email OTP**: ввод номера/email → одноразовый код → токены
 - **Telegram Mini App**: `Telegram.WebApp.initData` → `POST /auth/telegram` → токены
+- **Parallel accounts**: один телефон → CLIENT + MASTER (через `X-Registration-Context`)
 - Токены хранятся в `localStorage` через Zustand persist
 - Access token автоматически прикрепляется к каждому запросу (Axios interceptor)
-- При 401 — автоматический refresh, затем повтор запроса
+- При 401 — single-flight auto-refresh, затем повтор всех queued запросов
 - Device ID генерируется и передаётся при верификации
 - Rate limit 429 — обрабатывается с уведомлением пользователю
+- Cloudflare Turnstile CAPTCHA на странице авторизации
 
 ---
 
@@ -171,13 +189,67 @@ src/
 | Переменная | По умолчанию | Описание |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8080` | URL бэкенда |
+| `NEXT_PUBLIC_CLIENT_HOST` | `localhost` | Хост клиентского поддомена |
+| `NEXT_PUBLIC_MASTER_HOST` | `localhost` | Хост мастерского поддомена |
+| `NEXT_PUBLIC_ADMIN_HOST` | `localhost` | Хост админского поддомена |
+| `NEXT_PUBLIC_SUPPORT_HOST` | `localhost` | Хост поддержки |
+| `NEXT_PUBLIC_CLIENT_URL` | `http://localhost:3000` | URL для cross-domain ссылок |
+| `NEXT_PUBLIC_MASTER_URL` | `http://localhost:3000` | URL для cross-domain ссылок |
+| `NEXT_PUBLIC_ADMIN_URL` | `http://localhost:3000` | URL для cross-domain ссылок |
+| `NEXT_PUBLIC_SUPPORT_URL` | `http://localhost:3000` | URL для cross-domain ссылок |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | — | Cloudflare Turnstile (опционально) |
-| `SENTRY_DSN` | — | Sentry DSN (опционально) |
+| `NEXT_PUBLIC_SENTRY_DSN` | — | Sentry DSN (опционально) |
+| `SENTRY_AUTH_TOKEN` | — | Sentry auth для source maps |
+| `NEXT_PUBLIC_GA` | — | Google Analytics ID (опционально) |
 
 ---
 
 ## Тесты
 
-- **1010 unit тестов**, 105 тест-файлов (Vitest 4 + React Testing Library + MSW)
-- **80 E2E тестов** (Playwright: chromium + mobile-safari + visual)
-- CI: GitHub Actions (Node.js 22) — lint, typecheck, unit tests, E2E
+- **2213 unit тестов**, 296 тест-файлов (Vitest 4 + React Testing Library + MSW)
+- **80 E2E тестов** (Playwright: chromium 31 + mobile-safari 31 + visual 18)
+- **45-device visual regression** — от Galaxy S3 (320px) до 4K (3840px)
+- CI: GitHub Actions (Node.js 22) — lint, typecheck, unit tests, E2E, secret scan, license check
+
+---
+
+## Docker
+
+```bash
+# Production build
+docker build \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.qleex.com \
+  --build-arg NEXT_PUBLIC_CLIENT_HOST=qleex.com \
+  --build-arg NEXT_PUBLIC_MASTER_HOST=master.qleex.com \
+  --build-arg NEXT_PUBLIC_ADMIN_HOST=admin.qleex.com \
+  -t qleex-web .
+docker run -p 3000:3000 qleex-web
+```
+
+Multi-stage build: `node:22-alpine` → standalone Next.js output → ~400MB image.
+
+---
+
+## PWA
+
+- Installable progressive web app с offline fallback
+- Per-subdomain manifest (`manifest.webmanifest`, `manifest-master.webmanifest`)
+- Service worker: cache-first для статики, network-first для страниц, stale-while-revalidate для изображений
+- Push notifications через Web Push API
+
+---
+
+## OpenAPI / Swagger
+
+Фронтенд синхронизируется с бэкендом через OpenAPI codegen:
+
+1. `npm run gen:schema` — скачать `openapi.yaml` с запущенного бэкенда
+2. `npm run gen:api` — сгенерировать `src/types/api-generated.ts`
+3. CI guard: `check:api-sync` проверяет что типы не разошлись со схемой
+4. CI guard: `check:api-changelog` требует обновления `CHANGELOG_API.md` при изменении схемы
+
+---
+
+## Лицензия
+
+Proprietary. © 2026 Qleex. See [LICENSE](LICENSE).
