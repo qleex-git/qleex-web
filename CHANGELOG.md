@@ -13,6 +13,27 @@ _No unreleased changes._
 
 ---
 
+## [1.1.0] - 2026-04-14
+
+### Added
+
+- **PAYMENTS_ENABLED feature flag** — `NEXT_PUBLIC_PAYMENTS_ENABLED` (default: unset = off). Hides payment mode picker, saved cards, tips, payouts, promo codes in booking flow. Earnings display unaffected. ([d8618bf])
+- **Batch L: Team chat page** — `/master/team-chat` with messages, quick actions (Опаздываю, Нужна помощь, Клиент пришёл), input with Enter send. Salon owners only. ([f13ac69])
+- **Team chat unread badge** — MasterSidebar shows unread count on "Чат команды" link, polls only for salon owners. ([f13ac69])
+- **Live flow calendar** — `CalendarBookingBlock` shows elapsed timer for CLIENT_ARRIVED bookings, pulsing status dot, red overdue ring. ([f13ac69])
+- **131 new tests** — W4 (home/catalog/profile sections, 43 tests), W5 (booking detail/steps, 57 tests), W8 (calendar/chat/providers, 31 tests). ([5d985d0])
+
+### Fixed
+
+- **Team chat polling** — `useTeamUnreadCount` only polls for salon owners, preventing 403 spam for individual masters. ([2cdb0ec])
+- **Team chat guard** — `/master/team-chat` redirects non-salon-owners to dashboard. ([2cdb0ec])
+- **Reschedule timezone** — `RescheduleSheet` uses `booking.master.timezone` instead of hardcoded `"UTC"`. ([2cdb0ec])
+- **Booking confirm button** — label now accounts for gift card deduction. ([2cdb0ec])
+- **Status highlight leak** — `useStatusHighlight` uses `useRef` instead of module-level Map. ([2cdb0ec])
+- **Test mocks** — 4 test files updated with `isPaymentsEnabled` mock for payment badge tests. ([2cdb0ec])
+
+---
+
 ## [1.0.0] - 2026-04-13
 
 First production-ready release. Complete frontend for the Qleex instant beauty booking platform — a single Next.js application serving 4 subdomains: client, master, admin, and support.
@@ -215,6 +236,7 @@ Initial working prototype.
 
 ---
 
-[Unreleased]: https://github.com/qleex-git/qleex-web/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/qleex-git/qleex-web/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/qleex-git/qleex-web/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/qleex-git/qleex-web/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/qleex-git/qleex-web/releases/tag/v0.1.0
