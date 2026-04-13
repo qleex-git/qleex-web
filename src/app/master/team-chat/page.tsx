@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
+import { mastersApi } from '@/lib/api'
 import { useTeamMessages, useSendTeamMessage } from '@/hooks/useTeamChat'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -15,7 +18,21 @@ const QUICK_ACTIONS = [
 ]
 
 export default function TeamChatPage() {
-  const { data: messages, isLoading } = useTeamMessages(true)
+  const router = useRouter()
+  const { data: myProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    retry: false,
+  })
+  const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
+
+  useEffect(() => {
+    if (!profileLoading && myProfile && !isSalonOwner) {
+      router.replace('/master/dashboard')
+    }
+  }, [profileLoading, myProfile, isSalonOwner, router])
+
+  const { data: messages, isLoading } = useTeamMessages(isSalonOwner)
   const sendMutation = useSendTeamMessage()
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -25,6 +42,9 @@ export default function TeamChatPage() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [messages])
+
+  if (profileLoading || (!myProfile && !profileLoading)) return null
+  if (!isSalonOwner) return null
 
   const handleSend = () => {
     if (!input.trim()) return

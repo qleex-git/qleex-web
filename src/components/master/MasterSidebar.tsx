@@ -56,13 +56,13 @@ export function MasterSidebar() {
   const router = useRouter()
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
-  const { data: teamUnread } = useTeamUnreadCount()
   const { data: myProfile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
     retry: false,
   })
   const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
+  const { data: teamUnread } = useTeamUnreadCount(isSalonOwner)
 
   const resolve = (href: string) => toCtxPath('master', href, ctx)
   const isActive = (href: string) => {

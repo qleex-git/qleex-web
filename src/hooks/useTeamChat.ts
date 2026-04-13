@@ -21,10 +21,11 @@ export function useSendTeamMessage() {
   })
 }
 
-export function useTeamUnreadCount() {
+export function useTeamUnreadCount(enabled = true) {
   return useQuery({
     queryKey: ['team-chat', 'unread'],
     queryFn: () => salonsApi.getTeamUnread().then(r => r.data.data),
-    refetchInterval: 10000,
+    refetchInterval: enabled ? 10000 : false,
+    enabled,
   })
 }

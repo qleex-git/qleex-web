@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { resolveStatusModel, resolvePaymentModel, resolveActionsModel } from '../bookingPolicy'
 import type { Booking } from '@/types/api'
+
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
 
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
   return {

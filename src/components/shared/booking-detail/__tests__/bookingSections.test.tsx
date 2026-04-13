@@ -3,6 +3,8 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
 import React from 'react'
 
 import { BookingInfoSection } from '../BookingInfoSection'

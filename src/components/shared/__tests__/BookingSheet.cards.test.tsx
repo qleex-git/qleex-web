@@ -4,6 +4,8 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { MasterProfile, SavedPaymentMethod } from '@/types/api'
 
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
+
 const mockPush = vi.fn()
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),

@@ -4,6 +4,8 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Booking } from '@/types/api'
 
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
+
 const mockPush = vi.fn()
 vi.mock('next/navigation', async () => {
   const actual = await vi.importActual<object>('next/navigation')

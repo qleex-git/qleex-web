@@ -41,10 +41,13 @@ export function BookingStepConfirm({
   const { effectivePrice } = payment
   const [showExtras, setShowExtras] = useState(false)
   const promoAmount = payment.promoState.discount ?? 0
-  const priceAfterPromo = payment.paymentMode === 'FULL_CARD' && promoAmount > 0
-    ? effectivePrice - promoAmount
-    : effectivePrice
-  const breakdown = getPaymentBreakdown(priceAfterPromo, payment.paymentMode)
+  const giftDeduction = payment.giftCardState.deduction ?? 0
+  const priceAfterDiscounts = Math.max(0,
+    (payment.paymentMode === 'FULL_CARD' && promoAmount > 0
+      ? effectivePrice - promoAmount
+      : effectivePrice) - giftDeduction,
+  )
+  const breakdown = getPaymentBreakdown(priceAfterDiscounts, payment.paymentMode)
 
   return (
     <div key="confirm" className={cn('space-y-3.5', className)}>

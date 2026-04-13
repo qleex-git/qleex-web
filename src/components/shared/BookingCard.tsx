@@ -27,12 +27,11 @@ import { AlertTriangle, CalendarDays, Clock, CreditCard, Loader2, MessageCircle,
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-const prevStatuses = new Map<string, string>()
-
 function useStatusHighlight(id: string, status: string): boolean {
-  const prev = prevStatuses.get(id)
+  const prevRef = useRef<string | undefined>(undefined)
+  const prev = prevRef.current
   const changed = prev != null && prev !== status
-  prevStatuses.set(id, status)
+  prevRef.current = status
   return changed
 }
 

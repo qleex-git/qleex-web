@@ -4,6 +4,8 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Booking } from '@/types/api'
 
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
+
 vi.mock('@/hooks/useBookings', () => ({
   useCancelBooking: () => ({
     mutate: vi.fn(),

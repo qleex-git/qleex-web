@@ -263,7 +263,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
         >
           <RescheduleSheet
             booking={booking}
-            masterTimezone="UTC"
+            masterTimezone={booking.master?.timezone ?? 'Europe/Moscow'}
             onSuccess={() => {
               setRescheduleOpen(false)
               onOpenChange(false)
