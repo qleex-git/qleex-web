@@ -48,7 +48,7 @@ export function useBookingFlow({
   const [showCloseAlert, setShowCloseAlert] = useState(false)
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [saveNewCard, setSaveNewCard] = useState(false)
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>('FULL_CARD')
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(getDefaultPaymentMode())
   const [promoCode, setPromoCode] = useState<string | null>(null)
   const [promoDiscount, setPromoDiscount] = useState(0)
   const [giftCardCode, setGiftCardCode] = useState<string | null>(null)

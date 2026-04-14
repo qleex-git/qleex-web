@@ -9,6 +9,7 @@ import { Section, Field, FormInput, FormTextarea } from '@/components/master/Mas
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Package, Plus, Pencil, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -20,6 +21,7 @@ export default function PackagesPage() {
   const { data: profile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
   })
 
   const [showForm, setShowForm] = useState(false)
@@ -63,7 +65,10 @@ export default function PackagesPage() {
       price: Number(price),
       validDays: Number(validDays),
     }
-    if (!data.name || !data.serviceId || !data.price) return
+    if (!data.name || !data.serviceId || !data.price) {
+      toast.error('Заполните все обязательные поля: название, услуга и цена')
+      return
+    }
 
     if (editing) {
       update.mutate({ id: editing.id, data }, { onSuccess: closeForm })

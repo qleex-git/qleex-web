@@ -34,6 +34,8 @@ const POPOVER_ITEMS = [
   { href: '/notifications', icon: Bell,         label: 'Уведомления',  auth: true },
 ]
 
+const ACTIVE_STATUSES = new Set(['PENDING', 'CONFIRMED', 'CLIENT_ARRIVED'])
+
 export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
@@ -46,7 +48,6 @@ export function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
 
-  const ACTIVE_STATUSES = new Set(['PENDING', 'CONFIRMED', 'CLIENT_ARRIVED'])
   const { data: bookings } = useBookings(isAuthenticated)
   const activeCount = useMemo(
     () => bookings?.filter((b) => ACTIVE_STATUSES.has(b.status)).length ?? 0,

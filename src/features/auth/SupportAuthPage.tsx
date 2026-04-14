@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { ChevronLeft, LogOut, ShieldX, HeadphonesIcon, Loader2 } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
+import { extractError } from '@/app/auth/utils'
 
 type Step = 'phone' | 'otp' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
@@ -17,11 +18,6 @@ function formatPhone(d: string): string {
   if (d.length <= 6) return `(${d.slice(0,3)}) ${d.slice(3)}`
   if (d.length <= 8) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`
   return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,8)}-${d.slice(8,10)}`
-}
-
-function extractError(err: unknown, fb: string): string {
-  const e = err as { response?: { data?: { message?: string; error?: string } } }
-  return e?.response?.data?.message ?? e?.response?.data?.error ?? fb
 }
 
 export function SupportAuthPage({ returnTo }: SupportAuthPageProps) {
@@ -62,7 +58,7 @@ export function SupportAuthPage({ returnTo }: SupportAuthPageProps) {
       const me = await authApi.whoami()
       const user = me.data.data!
       setStep('role-check')
-      if (['SUPPORT','ADMIN','SUPER_ADMIN'].includes(user.role)) {
+      if (['SUPPORT','FINANCE','ADMIN','SUPER_ADMIN'].includes(user.role)) {
         setUser(user)
         setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
       } else {

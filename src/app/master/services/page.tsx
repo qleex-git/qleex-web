@@ -50,7 +50,7 @@ export default function MasterServicesPage() {
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
   })
 
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
 
@@ -62,7 +62,7 @@ export default function MasterServicesPage() {
 
   function openEdit(s: MasterService) {
     setEditing(s)
-    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: s.category as any, autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
+    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: s.category as FormData['category'], autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
     setShowForm(true)
   }
 
@@ -152,8 +152,7 @@ export default function MasterServicesPage() {
             </Field>
             <Field label="Категория" error={errors.category?.message}>
               <CategoryDropdown value={watch('category') as ServiceCategory | undefined} onChange={(v) => {
-                const event = { target: { name: 'category', value: v ?? '' } }
-                register('category').onChange(event as any)
+                setValue('category', (v ?? undefined) as FormData['category'], { shouldValidate: true })
               }} />
               <input type="hidden" {...register('category')} />
             </Field>
@@ -175,7 +174,7 @@ export default function MasterServicesPage() {
                 </div>
               </Field>
             </div>
-            <ToggleRow label="Автоподтверждение" description="Записи будут подтверждены автоматически" checked={!!watch('autoConfirm')} onChange={(v) => { const e = { target: { name: 'autoConfirm', value: v } }; register('autoConfirm').onChange(e as any) }} />
+            <ToggleRow label="Автоподтверждение" description="Записи будут подтверждены автоматически" checked={!!watch('autoConfirm')} onChange={(v) => setValue('autoConfirm', v, { shouldValidate: true })} />
             <Field label="Рекомендации после визита" error={errors.aftercareText?.message} hint="Клиент получит сообщение через 30 мин после завершения">
               <FormTextarea {...register('aftercareText')} placeholder="Инструкции для клиента после визита" rows={3} maxLength={1000} />
               <p className="text-[11px] text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>

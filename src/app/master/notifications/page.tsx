@@ -48,7 +48,8 @@ export default function MasterNotificationsPage() {
 
   useEffect(() => {
     if (isReady && notifications && hasUnread) {
-      markRead(undefined)
+      const timer = setTimeout(() => markRead(undefined), 3000)
+      return () => clearTimeout(timer)
     }
   }, [isReady, notifications, hasUnread, markRead])
 

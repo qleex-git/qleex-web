@@ -28,7 +28,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
 
   if (isPublicPage) return <>{children}</>
 
-  if (!hydrated || !accessToken || (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
+  if (!hydrated || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-surface-base">

@@ -11,7 +11,7 @@ import dynamic from 'next/dynamic'
 
 const AnalyticsLineChart = dynamic(
   () => import('@/components/admin/analytics/AnalyticsLineChart').then((m) => m.AnalyticsLineChart),
-  { ssr: false },
+  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-xl bg-surface-secondary" /> },
 )
 
 export default function ClientInsightsPage() {

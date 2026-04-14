@@ -9,9 +9,8 @@ import { TagsManager } from '@/components/master/TagsManager'
 import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, User } from 'lucide-react'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
-import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { toast } from 'sonner'
+import { useDebounce } from '@/hooks/useDebounce'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
@@ -21,15 +20,6 @@ const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
   { value: 'LOYAL', label: 'Постоянные' },
   { value: 'LAPSED', label: 'Давно не были' },
 ]
-
-function useDebounce(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
 
 export function SalonClientsPage() {
   const searchParams = useSearchParams()
@@ -41,7 +31,7 @@ export function SalonClientsPage() {
   const [staffFilter, setStaffFilter] = useState<string>('')
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
-  const [exporting, setExporting] = useState(false)
+  // export state removed — button disabled until salon export API is implemented
 
   const debouncedSearch = useDebounce(search, 300)
 
@@ -67,20 +57,16 @@ export function SalonClientsPage() {
 
   useEffect(() => { updateUrl({ q: debouncedSearch || '' }) }, [debouncedSearch, updateUrl])
 
-  // TODO: salon-specific export endpoint not yet implemented
-  async function handleExport() {
-    toast.info('Экспорт клиентов салона скоро будет доступен')
-  }
-
   return (
     <div className="space-y-5" data-testid="salon-clients-page">
       <PageHeader
         title="Клиенты салона"
         actions={
           <div className="flex gap-1.5">
-            <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
-              <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
+            <button disabled data-testid="export-btn"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Скоро будет доступно">
+              <Download size={14} /> CSV
             </button>
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
               className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">

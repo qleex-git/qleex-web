@@ -44,6 +44,9 @@ export const useAuthStore = create<AuthState>()(
         if (state) {
           state.isAuthenticated = !!state.accessToken
           state.hydrated = true
+        } else {
+          // Rehydration failed (corrupted/missing localStorage) — unblock the app
+          useAuthStore.setState({ hydrated: true })
         }
       },
     }

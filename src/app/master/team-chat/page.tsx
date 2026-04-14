@@ -22,6 +22,7 @@ export default function TeamChatPage() {
   const { data: myProfile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
     retry: false,
   })
   const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'

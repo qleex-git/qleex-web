@@ -42,8 +42,8 @@ export function useMastersList(filters: MasterFilters) {
     queryKey: ['masters', normalized, listingType],
     queryFn: () => mastersApi.list(filters).then((r) => r.data.data ?? []),
     select: (data) => {
-      if (listingType === 'salon') return data.filter(m => !!(m as any).salonId)
-      if (listingType === 'master') return data.filter(m => !(m as any).salonId)
+      if (listingType === 'salon') return data.filter(m => !!m.salonId)
+      if (listingType === 'master') return data.filter(m => !m.salonId)
       return data
     },
     placeholderData: keepPreviousData,

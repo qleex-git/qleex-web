@@ -9,6 +9,7 @@ import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/auth/PhoneInput'
+import { extractError } from '@/app/auth/utils'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -22,11 +23,6 @@ interface MasterAuthPageProps {
 }
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
-
-function extractError(err: unknown, fallback: string): string {
-  const axErr = err as { response?: { data?: { message?: string; error?: string } } }
-  return axErr?.response?.data?.message ?? axErr?.response?.data?.error ?? fallback
-}
 
 function isValidEmail(e: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)

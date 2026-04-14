@@ -13,6 +13,7 @@ import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import { SalonClientsPage } from '@/components/master/clients/SalonClientsPage'
+import { useDebounce } from '@/hooks/useDebounce'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
@@ -23,19 +24,11 @@ const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
   { value: 'LAPSED', label: 'Давно не были' },
 ]
 
-function useDebounce(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
-
 export default function ClientsPage() {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
     retry: false,
   })
 
