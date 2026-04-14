@@ -57,6 +57,7 @@ export default function MasterProfilePage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    staleTime: 30_000,
     retry: false,
   })
 
@@ -406,6 +407,7 @@ function MasterProfileLifecycleSection() {
   const { data: profile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
   })
 
   const deactivate = useMutation({

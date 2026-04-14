@@ -38,6 +38,7 @@ export default function MasterCalendarPage() {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
     retry: false,
   })
 

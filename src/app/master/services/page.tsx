@@ -48,6 +48,7 @@ export default function MasterServicesPage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    staleTime: 30_000,
   })
 
   const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<FormData>({

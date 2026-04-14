@@ -17,6 +17,7 @@ export default function MasterPortfolioPage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    staleTime: 30_000,
   })
 
   const add = useMutation({

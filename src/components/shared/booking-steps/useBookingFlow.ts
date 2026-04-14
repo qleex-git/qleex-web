@@ -75,7 +75,7 @@ export function useBookingFlow({
     setSlot(null)
     setSelectedCardId(null)
     setSaveNewCard(false)
-    setPaymentMode('FULL_CARD')
+    setPaymentMode(getDefaultPaymentMode())
     setPromoCode(null)
     setPromoDiscount(0)
     setGiftCardCode(null)
