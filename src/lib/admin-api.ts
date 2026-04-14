@@ -48,7 +48,7 @@ export function handleStaffError(err: unknown) {
 export const adminApi = {
   stats: () => api.get<ApiResponse<Stats>>('/admin/stats'),
 
-  listUsers: () => api.get<ApiResponse<AdminUser[]>>('/admin/users'),
+  listUsers: (page = 0) => api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page } }),
   getUser: (id: string) => api.get<ApiResponse<AdminUser>>(`/admin/users/${id}`),
   changeRole: (id: string, role: string, reason: string) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role, reason }),

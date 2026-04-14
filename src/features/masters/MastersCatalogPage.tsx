@@ -115,8 +115,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const seededRef = useRef(false)
   useEffect(() => {
     if (seededRef.current || !initialData) return
+    // Use selectedCity.name (client store) as the city key so the seeded cache
+    // matches the live query key. Falls back to initialQuery.city for first render.
+    const cityForSeed = selectedCity.name || initialQuery.city
     const serverFilters: MasterFilters = {
-      city: initialQuery.city,
+      city: cityForSeed,
       q: initialQuery.q,
       sort: initialQuery.sort ?? 'DEFAULT',
       category: initialQuery.category,

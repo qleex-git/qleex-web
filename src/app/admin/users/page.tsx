@@ -13,7 +13,7 @@ import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Search, ExternalLink, ShieldBan, ShieldCheck } from 'lucide-react'
+import { Search, ExternalLink, ShieldBan, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
@@ -29,13 +29,14 @@ export default function AdminUsersPage() {
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('all')
   const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
+  const [page, setPage] = useState(0)
   const qc = useQueryClient()
   const actor = useAuthStore((s) => s.user)
   const actorRole = actor?.role ?? ''
 
   const { data: users, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'users'],
-    queryFn: () => adminApi.listUsers().then((r) => r.data.data ?? []),
+    queryKey: ['admin', 'users', page],
+    queryFn: () => adminApi.listUsers(page).then((r) => r.data.data ?? []),
   })
 
   const changeStatus = useMutation({
@@ -214,6 +215,19 @@ export default function AdminUsersPage() {
           </div>
         )}
       />
+
+      {/* Pagination controls */}
+      <div className="flex items-center justify-between">
+        <Button variant="outline" size="sm" className="rounded-xl"
+          disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          <ChevronLeft size={14} className="mr-1" /> Назад
+        </Button>
+        <span className="text-xs text-text-muted">Страница {page + 1}</span>
+        <Button variant="outline" size="sm" className="rounded-xl"
+          disabled={(users ?? []).length < 50} onClick={() => setPage((p) => p + 1)}>
+          Вперёд <ChevronRight size={14} className="ml-1" />
+        </Button>
+      </div>
 
       <ReasonDialog
         open={statusTarget !== null}

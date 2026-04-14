@@ -156,8 +156,15 @@ export default function MasterCalendarPage() {
     )
   }
 
+  const dateLabel = selectedDate.toLocaleDateString('ru-RU', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+
   return (
     <div className="flex h-[calc(100dvh-var(--header-h,56px)-var(--nav-h,64px))] flex-col">
+
+      {/* Screen-reader announcement of date changes */}
+      <div aria-live="polite" className="sr-only">{dateLabel}</div>
 
       {/* ── Header bar ── */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 border-b border-border-rest/40">

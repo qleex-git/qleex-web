@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { adminApi } from '@/lib/admin-api'
@@ -14,7 +14,7 @@ import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Search, Calendar, Clock, User, CreditCard } from 'lucide-react'
+import { Search, Calendar, Clock, User, CreditCard, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
 
 const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
@@ -33,9 +33,11 @@ export default function AdminBookingsPage() {
     debounceKeys: ['q'],
   })
 
+  const [page, setPage] = useState(0)
+
   const { data: bookings, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'bookings', 0],
-    queryFn: () => adminApi.listBookings(0).then((r) => r.data.data ?? []),
+    queryKey: ['admin', 'bookings', page],
+    queryFn: () => adminApi.listBookings(page).then((r) => r.data.data ?? []),
   })
 
   const filtered = (bookings ?? []).filter((b) => {
@@ -142,6 +144,18 @@ export default function AdminBookingsPage() {
           </div>
         )}
       />
+      {/* Pagination controls */}
+      <div className="flex items-center justify-between pt-4">
+        <Button variant="outline" size="sm" className="rounded-xl"
+          disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          <ChevronLeft size={14} className="mr-1" /> Назад
+        </Button>
+        <span className="text-xs text-text-muted">Страница {page + 1}</span>
+        <Button variant="outline" size="sm" className="rounded-xl"
+          disabled={(bookings ?? []).length < 50} onClick={() => setPage((p) => p + 1)}>
+          Вперёд <ChevronRight size={14} className="ml-1" />
+        </Button>
+      </div>
     </div>
   )
 
