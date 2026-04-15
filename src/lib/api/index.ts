@@ -1,0 +1,41 @@
+// ─── Domain API modules ─────────────────────────────────────────────────────
+// Split from the monolithic api.ts for maintainability.
+// Each domain file exports its own API object(s) and types.
+
+export { authApi } from './auth'
+export { citiesApi, type CityDto } from './cities'
+export { mastersApi } from './masters'
+export { bookingsApi } from './bookings'
+export { reviewsApi } from './reviews'
+export { payoutsApi } from './payouts'
+export {
+  salonsApi,
+  salonMastersApi,
+  salonServicesApi,
+  salonCalendarApi,
+  type SalonMasterSchedulePayload,
+  type SalonMasterServicePayload,
+  type SalonServiceData,
+  type SalonMasterData,
+  type SalonCalendarColumn,
+  type SalonCalendarData,
+} from './salons'
+export { notificationsApi, pushApi } from './notifications'
+export {
+  cardsApi,
+  promoCodesApi,
+  giftCardsApi,
+  packagesApi,
+  devicesApi,
+} from './payments'
+export {
+  ticketsApi,
+  favoritesApi,
+  viewerContextApi,
+  waitlistApi,
+  bookingIntentsApi,
+  crmApi,
+  salonCrmApi,
+  chatApi,
+  intakeApi,
+} from './misc'

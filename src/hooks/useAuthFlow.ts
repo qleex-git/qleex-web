@@ -156,7 +156,6 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       } else {
         const meRes = await authApi.whoami()
         setUser(meRes.data.data!)
-        toast.success('Вы вошли!')
         completeAuth()
       }
     } catch (err) {
@@ -173,7 +172,6 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     try {
       const res = await authApi.updateMe({ name: nameValue.trim() })
       setUser(res.data.data!)
-      toast.success('Добро пожаловать!')
       completeAuth()
     } catch (err) {
       toast.error(extractError(err, 'Не удалось сохранить имя'))
@@ -188,7 +186,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       const res = await authApi.telegramIntent(registrationContext)
       const data = res.data.data!
       setTelegramSession(data.sessionToken)
-      window.open(data.deepLink, '_blank')
+      window.open(data.deepLink, '_blank', 'noopener,noreferrer')
       submittedRef.current = false
       setStep('telegram-otp')
       otpForm.reset()
@@ -213,7 +211,6 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       } else {
         const meRes = await authApi.whoami()
         setUser(meRes.data.data!)
-        toast.success('Вы вошли!')
         completeAuth()
       }
     } catch (err) {

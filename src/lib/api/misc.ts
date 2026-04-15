@@ -1,0 +1,210 @@
+import { api } from './helpers'
+import type {
+  ApiResponse,
+  MasterProfileSummary,
+  SupportTicket,
+  TicketCategory,
+  TicketDetail,
+  TicketReply,
+  TicketSeverity,
+  TicketSource,
+  TicketStatus,
+  TicketType,
+  Booking,
+  BirthdayItem,
+  ClientNote,
+  ClientSort,
+  ClientSegment,
+  ClientVisit,
+  CrmTag,
+  MasterClient,
+  ChatMessage,
+  ChatMessagesResponse,
+  ChatThreadInfo,
+  IntakeAnswer,
+  IntakeForm,
+  IntakeQuestion,
+  IntakeResponse,
+} from '@/types/api'
+
+// ─── Tickets ─────────────────────────────────────────────────────────────────
+
+export const ticketsApi = {
+  create: (data: {
+    type: TicketType; category?: TicketCategory; severity?: TicketSeverity;
+    source?: TicketSource; bookingId?: string; message: string; subject?: string
+  }) => api.post<ApiResponse<TicketDetail>>('/app/tickets', data),
+
+  list: (params?: { status?: TicketStatus; page?: number; size?: number }) =>
+    api.get<ApiResponse<SupportTicket[]>>('/app/tickets', { params }),
+
+  getById: (id: string) =>
+    api.get<ApiResponse<TicketDetail>>(`/app/tickets/${id}`),
+
+  addReply: (id: string, message: string) =>
+    api.post<ApiResponse<TicketReply>>(`/app/tickets/${id}/replies`, { message }),
+}
+
+// ─── Favorites ──────────────────────────────────────────────────────────────
+
+export const favoritesApi = {
+  list: () =>
+    api.get<ApiResponse<MasterProfileSummary[]>>('/app/favorites'),
+
+  listEnriched: () =>
+    api.get<ApiResponse<import('@/types/api').FavoriteMasterCard[]>>('/app/favorites/enriched'),
+
+  ids: () =>
+    api.get<ApiResponse<string[]>>('/app/favorites/ids'),
+
+  add: (masterId: string) =>
+    api.post<ApiResponse<null>>(`/app/favorites/${masterId}`),
+
+  remove: (masterId: string) =>
+    api.delete<ApiResponse<null>>(`/app/favorites/${masterId}`),
+}
+
+export const viewerContextApi = {
+  get: (masterId: string) =>
+    api.get<ApiResponse<import('@/types/api').ViewerContext>>(`/app/masters/${masterId}/viewer-context`),
+}
+
+// ─── Waitlist ───────────────────────────────────────────────────────────────
+
+export const waitlistApi = {
+  add: (data: import('@/types/api').AddToWaitlistRequest) =>
+    api.post<ApiResponse<import('@/types/api').WaitlistEntry>>('/app/waitlist', data),
+
+  list: () =>
+    api.get<ApiResponse<import('@/types/api').WaitlistEntry[]>>('/app/waitlist'),
+
+  remove: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/waitlist/${id}`),
+}
+
+// ─── Booking Intents ───────────────────────────────────────────────────────
+
+export const bookingIntentsApi = {
+  create: (data: { masterId: string; serviceId: string; variantId?: string; desiredStart: string }) =>
+    api.post<ApiResponse<{ id: string }>>('/app/booking-intents', data),
+
+  dismiss: (id: string) =>
+    api.delete('/app/booking-intents/' + id),
+}
+
+// ─── CRM ────────────────────────────────────────────────────────────────────
+
+interface PageResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+}
+
+export const crmApi = {
+  // Client list
+  getClients: (params?: { tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
+    api.get<ApiResponse<PageResponse<MasterClient>>>('/app/masters/me/clients', { params }),
+
+  getBirthdays: (days?: number) =>
+    api.get<ApiResponse<BirthdayItem[]>>('/app/masters/me/clients/birthdays', { params: { days: days ?? 7 } }),
+
+  // Client notes
+  getClientNote: (clientId: string) =>
+    api.get<ApiResponse<ClientNote | null>>(`/app/masters/me/client-notes/${clientId}`),
+
+  upsertClientNote: (clientId: string, data: {
+    note?: string; alert?: string; birthday?: string;
+    internalRating?: number; referralSource?: string;
+    clearAlert?: boolean; clearBirthday?: boolean;
+    clearInternalRating?: boolean; clearReferralSource?: boolean;
+  }) =>
+    api.put<ApiResponse<ClientNote>>(`/app/masters/me/client-notes/${clientId}`, data),
+
+  deleteClientNote: (clientId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/client-notes/${clientId}`),
+
+  // Tags
+  getTags: () =>
+    api.get<ApiResponse<CrmTag[]>>('/app/masters/me/tags'),
+
+  createTag: (data: { name: string; color?: string }) =>
+    api.post<ApiResponse<CrmTag>>('/app/masters/me/tags', data),
+
+  updateTag: (tagId: string, data: { name?: string; color?: string }) =>
+    api.put<ApiResponse<CrmTag>>(`/app/masters/me/tags/${tagId}`, data),
+
+  deleteTag: (tagId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/tags/${tagId}`),
+
+  assignTag: (clientId: string, tagId: string) =>
+    api.post<ApiResponse<CrmTag>>(`/app/masters/me/client-tags/${clientId}/${tagId}`),
+
+  removeTag: (clientId: string, tagId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/client-tags/${clientId}/${tagId}`),
+
+  // Booking note
+  updateBookingNote: (bookingId: string, data: { note: string | null }) =>
+    api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/note`, data),
+
+  getClientVisits: (clientId: string) =>
+    api.get<ApiResponse<ClientVisit[]>>(`/app/masters/me/clients/${clientId}/visits`),
+}
+
+// ─── Salon CRM ─────────────────────────────────────────────────────────────
+
+export const salonCrmApi = {
+  getClients: (params?: { salonMasterId?: string; tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
+    api.get<ApiResponse<PageResponse<MasterClient>>>('/app/salons/me/clients', { params }),
+
+  getBirthdays: (days?: number) =>
+    api.get<ApiResponse<BirthdayItem[]>>('/app/salons/me/clients/birthdays', { params: { days: days ?? 7 } }),
+
+  getClientVisits: (clientId: string) =>
+    api.get<ApiResponse<ClientVisit[]>>(`/app/salons/me/clients/${clientId}/visits`),
+}
+
+// ─── Chat ──────────────────────────────────────────────────────────────────
+
+export const chatApi = {
+  send: (bookingId: string, data: { message: string; clientMessageId?: string }) =>
+    api.post<ApiResponse<ChatMessage>>(`/app/bookings/${bookingId}/chat`, data),
+
+  list: (bookingId: string, params?: { afterMessageId?: string; limit?: number }) =>
+    api.get<ApiResponse<ChatMessagesResponse>>(`/app/bookings/${bookingId}/chat`, { params }),
+
+  markRead: (bookingId: string) =>
+    api.post<ApiResponse<{ count: number }>>(`/app/bookings/${bookingId}/chat/read`),
+
+  info: (bookingId: string) =>
+    api.get<ApiResponse<ChatThreadInfo>>(`/app/bookings/${bookingId}/chat/info`),
+
+  report: (bookingId: string, messageId: string) =>
+    api.post<ApiResponse<null>>(`/app/bookings/${bookingId}/chat/${messageId}/report`),
+}
+
+// ─── Intake Forms ──────────────────────────────────────────────────────
+
+export const intakeApi = {
+  // Master
+  create: (data: { serviceId: string; name: string; questions: IntakeQuestion[] }) =>
+    api.post<ApiResponse<IntakeForm>>('/app/masters/me/intake-forms', data),
+
+  update: (id: string, data: { serviceId: string; name: string; questions: IntakeQuestion[] }) =>
+    api.put<ApiResponse<IntakeForm>>(`/app/masters/me/intake-forms/${id}`, data),
+
+  delete: (id: string) => api.delete(`/app/masters/me/intake-forms/${id}`),
+
+  list: () => api.get<ApiResponse<IntakeForm[]>>('/app/masters/me/intake-forms'),
+
+  getResponse: (bookingId: string) =>
+    api.get<ApiResponse<IntakeResponse>>(`/app/masters/me/bookings/${bookingId}/intake`),
+
+  // Client
+  getForm: (bookingId: string) =>
+    api.get<ApiResponse<IntakeForm | null>>(`/app/bookings/${bookingId}/intake-form`),
+
+  submitResponse: (bookingId: string, answers: IntakeAnswer[]) =>
+    api.post<ApiResponse<IntakeResponse>>(`/app/bookings/${bookingId}/intake-response`, { answers }),
+}

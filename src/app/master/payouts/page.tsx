@@ -176,7 +176,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
   function handleSubmit() {
     setError(null)
     const data: UpdatePayoutSettings = {
-      method: method as any,
+      method: method as UpdatePayoutSettings['method'],
       isSelfEmployed,
       ...(method === 'CARD' ? { cardNumber: cardNumber.replace(/\s/g, '') } : {}),
       ...(method === 'BANK_ACCOUNT' ? { bankAccount, bik } : {}),
@@ -184,8 +184,9 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       ...(inn ? { inn } : {}),
     }
     update.mutate(data, {
-      onError: (err: any) => {
-        const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Проверьте данные'
+      onError: (err: unknown) => {
+        const axiosErr = err as { response?: { data?: { message?: string; error?: string } } }
+        const msg = axiosErr?.response?.data?.message ?? axiosErr?.response?.data?.error ?? 'Проверьте данные'
         setError(msg)
       },
     })

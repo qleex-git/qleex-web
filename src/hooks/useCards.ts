@@ -10,6 +10,7 @@ export function useCards() {
       const { data } = await cardsApi.list()
       return data.data ?? []
     },
+    gcTime: 0, // sensitive data — don't cache
   })
 }
 

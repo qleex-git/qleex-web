@@ -82,6 +82,17 @@ export function formatNextSlot(isoString: string, timezone?: string): string {
   return `${datePart} в ${time}`
 }
 
+/**
+ * Format 10-digit phone number (without +7 prefix) for display.
+ * E.g. "9001234567" -> "(900) 123-45-67"
+ */
+export function formatPhone(digits: string): string {
+  if (digits.length <= 3) return digits
+  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`
+  if (digits.length <= 8) return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8, 10)}`
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** UUID v4 regex validation */

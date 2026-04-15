@@ -11,7 +11,8 @@ import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { useAuthStore } from '@/stores/auth'
 import type { HostContext } from '@/lib/routes'
 
 export function Providers({
@@ -40,6 +41,16 @@ export function Providers({
         },
       })
   )
+
+  // Clear React Query cache on logout to prevent PII leakage on shared devices
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const prevAuth = useRef(isAuthenticated)
+  useEffect(() => {
+    if (prevAuth.current && !isAuthenticated) {
+      queryClient.clear()
+    }
+    prevAuth.current = isAuthenticated
+  }, [isAuthenticated, queryClient])
 
   return (
     <TMAProvider>

@@ -1,0 +1,192 @@
+import { api } from './helpers'
+import type {
+  ApiResponse,
+  Booking,
+  MasterPeakTimes,
+  MasterServiceBreakdown,
+  Salon,
+  SalonAnySlot,
+  SalonCatalogService,
+  SalonClientMix,
+  SalonDashboardStats,
+  SalonOccupancy,
+  SalonServiceOffering,
+  TeamChatMessage,
+  ScheduleException,
+  CreateScheduleExceptionRequest,
+  SetVacationRequest,
+  TimeBlock,
+  SalonMasterDetailStats,
+} from '@/types/api'
+
+export const salonsApi = {
+  getById: (id: string) =>
+    api.get<ApiResponse<Salon>>(`/public/salons/${id}`),
+
+  getMySalon: () =>
+    api.get<ApiResponse<Salon>>('/app/salons/me'),
+
+  deactivateSalon: () => api.put<ApiResponse<Salon>>('/app/salons/me/deactivate'),
+  activateSalon: () => api.put<ApiResponse<Salon>>('/app/salons/me/activate'),
+  requestSalonDeletion: () => api.delete<ApiResponse<Salon>>('/app/salons/me'),
+  restoreSalon: () => api.post<ApiResponse<Salon>>('/app/salons/me/restore'),
+
+  create: (data: { name: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
+    api.post<ApiResponse<Salon>>('/app/salons', data),
+
+  update: (data: { name?: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
+    api.put<ApiResponse<Salon>>('/app/salons/me', data),
+
+  inviteMaster: (userId: string) =>
+    api.post<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
+
+  removeMaster: (userId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/masters/${userId}`),
+
+  getStats: (from: string, to: string) =>
+    api.get<ApiResponse<SalonDashboardStats>>('/app/salons/me/stats', { params: { from, to } }),
+
+  getServiceBreakdown: (from: string, to: string) =>
+    api.get<ApiResponse<MasterServiceBreakdown>>('/app/salons/me/analytics/services', { params: { from, to } }),
+
+  getPeakTimes: (from: string, to: string) =>
+    api.get<ApiResponse<MasterPeakTimes>>('/app/salons/me/analytics/peak-times', { params: { from, to } }),
+
+  getClientMix: (from: string, to: string) =>
+    api.get<ApiResponse<SalonClientMix>>('/app/salons/me/analytics/client-mix', { params: { from, to } }),
+
+  getOccupancy: (from: string, to: string) =>
+    api.get<ApiResponse<SalonOccupancy>>('/app/salons/me/analytics/occupancy', { params: { from, to } }),
+
+  // Public salon booking
+  getPublicMasters: (salonId: string) =>
+    api.get<ApiResponse<SalonMasterData[]>>(`/public/salons/${salonId}/masters`),
+
+  getPublicServices: (salonId: string) =>
+    api.get<ApiResponse<SalonCatalogService[]>>(`/public/salons/${salonId}/services`),
+
+  getPublicServiceMasters: (salonId: string, serviceId: string) =>
+    api.get<ApiResponse<SalonServiceOffering[]>>(`/public/salons/${salonId}/services/${serviceId}/masters`),
+
+  getPublicAnySlots: (salonId: string, date: string, serviceId: string, sort?: string) =>
+    api.get<ApiResponse<SalonAnySlot[]>>(`/public/salons/${salonId}/any-slots`, { params: { date, serviceId, sort: sort?.toUpperCase() ?? 'EARLIEST' } }),
+
+  // Salon booking creation
+  createSalonBooking: (data: { salonId: string; salonMasterId: string; salonServiceId: string; startsAt: string; clientRequest?: string }) =>
+    api.post<ApiResponse<Booking>>('/app/salons/book', data),
+
+  // Team chat
+  getTeamMessages: (page?: number, size?: number) =>
+    api.get<ApiResponse<TeamChatMessage[]>>('/app/salons/me/team-chat', { params: { page: page ?? 0, size: size ?? 50 } }),
+
+  sendTeamMessage: (data: { message: string; bookingRefId?: string; quickAction?: string }) =>
+    api.post<ApiResponse<TeamChatMessage>>('/app/salons/me/team-chat', data),
+
+  getTeamUnread: () =>
+    api.get<ApiResponse<number>>('/app/salons/me/team-chat/unread'),
+}
+
+// ─── Salon Masters (virtual) ─────────────────────────────────────────────────
+
+export interface SalonMasterSchedulePayload { dayOfWeek: string; startTime: string; endTime: string }
+export interface SalonMasterServicePayload { salonServiceId: string; priceOverride?: number | null; durationOverride?: number | null }
+
+export type SalonServiceData = { id: string; title: string; price: number; durationMinutes: number; category?: string; description?: string; autoConfirm: boolean; aftercareText?: string; sortOrder: number; active: boolean }
+
+export const salonMastersApi = {
+  list: () =>
+    api.get<ApiResponse<SalonMasterData[]>>('/app/salons/me/salon-masters'),
+
+  create: (data: { displayName: string; avatarUrl?: string; bio?: string }) =>
+    api.post<ApiResponse<SalonMasterData>>('/app/salons/me/salon-masters', data),
+
+  update: (id: string, data: { displayName?: string; avatarUrl?: string; bio?: string }) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${id}`, data),
+
+  deactivate: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${id}`),
+
+  replaceSchedule: (id: string, slots: SalonMasterSchedulePayload[]) =>
+    api.put<ApiResponse<SalonMasterSchedulePayload[]>>(`/app/salons/me/salon-masters/${id}/schedule`, slots),
+
+  replaceServices: (id: string, services: SalonMasterServicePayload[]) =>
+    api.put<ApiResponse<SalonMasterServicePayload[]>>(`/app/salons/me/salon-masters/${id}/services`, services),
+
+  listPublic: (salonId: string) =>
+    api.get<ApiResponse<SalonMasterData[]>>(`/public/salons/${salonId}/masters`),
+
+  // ── Schedule management ──
+  getExceptions: (smId: string) =>
+    api.get<ApiResponse<ScheduleException[]>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions`),
+  upsertException: (smId: string, data: CreateScheduleExceptionRequest) =>
+    api.post<ApiResponse<ScheduleException>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions`, data),
+  deleteException: (smId: string, excId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${smId}/schedule-exceptions/${excId}`),
+  setVacation: (smId: string, data: SetVacationRequest) =>
+    api.put<ApiResponse<{ salonMaster: SalonMasterData; affectedBookingsCount: number }>>(`/app/salons/me/salon-masters/${smId}/vacation`, data),
+  setBuffer: (smId: string, bufferMinutes: number) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/buffer`, { bufferMinutes }),
+  getTimeBlocks: (smId: string, from: string, to: string) =>
+    api.get<ApiResponse<TimeBlock[]>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, { params: { from, to } }),
+  createTimeBlock: (smId: string, data: { startsAt: string; endsAt: string; reason?: string }) =>
+    api.post<ApiResponse<TimeBlock>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, data),
+  deleteTimeBlock: (smId: string, blockId: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/salon-masters/${smId}/time-blocks/${blockId}`),
+  getStats: (smId: string, from: string, to: string) =>
+    api.get<ApiResponse<SalonMasterDetailStats>>(`/app/salons/me/salon-masters/${smId}/stats`, { params: { from, to } }),
+}
+
+export const salonServicesApi = {
+  list: () =>
+    api.get<ApiResponse<SalonServiceData[]>>('/app/salons/me/services'),
+
+  create: (data: { title: string; price: number; durationMinutes: number; category?: string; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+    api.post<ApiResponse<SalonServiceData>>('/app/salons/me/services', data),
+
+  update: (id: string, data: { title?: string; price?: number; durationMinutes?: number; category?: string; description?: string; autoConfirm?: boolean; aftercareText?: string; sortOrder?: number }) =>
+    api.put<ApiResponse<SalonServiceData>>(`/app/salons/me/services/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/services/${id}`),
+}
+
+export interface SalonMasterData {
+  id: string
+  displayName: string
+  avatarUrl?: string | null
+  bio?: string | null
+  sortOrder: number
+  bufferMinutes: number
+  vacationStart?: string | null
+  vacationEnd?: string | null
+  onVacation: boolean
+  schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
+  services: { id?: string; salonServiceId: string; name: string; priceKopecks: number; durationMinutes: number; priceOverride?: number; durationOverride?: number }[]
+  createdAt: string
+}
+
+// ─── Salon Calendar ─────────────────────────────────────────────────────────
+
+export interface SalonCalendarColumn {
+  salonMasterId: string | null
+  displayName: string
+  avatarUrl: string | null
+  isUnassigned: boolean
+  schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
+  bookingCount: number
+  bookings: Booking[]
+}
+
+export interface SalonCalendarData {
+  columns: SalonCalendarColumn[]
+  totalBookings: number
+  unassignedCount: number
+}
+
+export const salonCalendarApi = {
+  getCalendar: (from: string, to: string, status?: string) =>
+    api.get<ApiResponse<SalonCalendarData>>('/app/salons/me/calendar', { params: { from, to, status } }),
+
+  assignMaster: (bookingId: string, salonMasterId: string | null) =>
+    api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/assign-master`, { salonMasterId }),
+}

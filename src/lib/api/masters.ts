@@ -1,0 +1,210 @@
+import { api, cleanParams } from './helpers'
+import type {
+  ApiResponse,
+  DayAvailability,
+  Earnings,
+  MasterAnalyticsDashboard,
+  MasterPeakTimes,
+  MasterProfile,
+  MasterProfileSummary,
+  MasterSchedule,
+  MasterService,
+  MasterServiceBreakdown,
+  MasterStats,
+  PortfolioPhoto,
+  PresignedUrlResponse,
+  RevenueByDay,
+  ScheduleException,
+  CreateScheduleExceptionRequest,
+  SetVacationRequest,
+  SetVacationResult,
+  ServiceVariant,
+  SlotDto,
+  SlugCheck,
+  Subscription,
+  TimeBlock,
+  VisitPhoto,
+  AnyMasterSlot,
+} from '@/types/api'
+
+export const mastersApi = {
+  list: (params: {
+    city?: string; salonId?: string; q?: string; sort?: string;
+    category?: string; priceMin?: number; priceMax?: number;
+    minRating?: number; availableToday?: boolean;
+    latitude?: number; longitude?: number; radiusKm?: number;
+  } = {}) =>
+    api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
+      params: cleanParams({
+        city: params.city,
+        salonId: params.salonId,
+        q: params.q,
+        sort: params.sort && params.sort !== 'DEFAULT' ? params.sort : undefined,
+        category: params.category,
+        priceMin: params.priceMin,
+        priceMax: params.priceMax,
+        minRating: params.minRating,
+        availableToday: params.availableToday || undefined,
+        latitude: params.latitude,
+        longitude: params.longitude,
+        radiusKm: params.radiusKm,
+      }),
+    }),
+
+  getById: (id: string) =>
+    api.get<ApiResponse<MasterProfile>>(`/public/masters/${id}`),
+
+  getSlots: (id: string, date: string, serviceId: string, variantId?: string) =>
+    api.get<ApiResponse<SlotDto[]>>(`/public/masters/${id}/slots`, {
+      params: cleanParams({ date, serviceId, variantId }),
+    }),
+
+  getNextSlot: (id: string, serviceId?: string) =>
+    api.get<ApiResponse<SlotDto | null>>(`/public/masters/${id}/next-slot`, {
+      params: cleanParams({ serviceId }),
+    }),
+
+  getMyProfile: () => api.get<ApiResponse<MasterProfile>>('/app/masters/me'),
+
+  deactivateProfile: () => api.put<ApiResponse<MasterProfile>>('/app/masters/me/deactivate'),
+  activateProfile: () => api.put<ApiResponse<MasterProfile>>('/app/masters/me/activate'),
+  requestProfileDeletion: () => api.delete<ApiResponse<MasterProfile>>('/app/masters/me'),
+  restoreProfile: () => api.post<ApiResponse<MasterProfile>>('/app/masters/me/restore'),
+
+  getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
+
+  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; profileType?: string }) =>
+    api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
+
+  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; profileType?: string }) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
+
+  addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+    api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
+
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+    api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
+
+  deleteService: (id: string, force = false) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/services/${id}`, { params: force ? { force: true } : {} }),
+
+  reorderServices: (serviceIds: string[]) =>
+    api.put<ApiResponse<MasterService[]>>(`/app/masters/me/services/reorder`, { serviceIds }),
+
+  replaceSchedule: (slots: Array<{ dayOfWeek: string; startTime: string; endTime: string }>) =>
+    api.put<ApiResponse<MasterSchedule[]>>('/app/masters/me/schedule', { slots }),
+
+  addPortfolioPhoto: (data: { url: string; sortOrder?: number; storageKey?: string }) =>
+    api.post<ApiResponse<PortfolioPhoto>>('/app/masters/me/portfolio', data),
+
+  getPresignedUploadUrl: (contentType: string, fileSize: number) =>
+    api.post<ApiResponse<PresignedUrlResponse>>('/app/upload/presigned-url', { contentType, fileSize }),
+
+  deletePortfolioPhoto: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),
+
+  getBySlug: (slug: string) =>
+    api.get<ApiResponse<MasterProfile>>(`/public/masters/by-slug/${encodeURIComponent(slug)}`),
+
+  updateSlug: (slug: string) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/slug', { slug }),
+
+  checkSlug: (slug: string) =>
+    api.get<ApiResponse<SlugCheck>>('/app/masters/me/slug/check', { params: { slug } }),
+
+  getEarnings: (from: string, to: string) =>
+    api.get<ApiResponse<Earnings>>('/app/masters/me/earnings', { params: { from, to } }),
+
+  getEarningsDaily: (from: string, to: string) =>
+    api.get<ApiResponse<RevenueByDay[]>>('/app/masters/me/earnings/daily', { params: { from, to } }),
+
+  exportEarningsCsv: (from: string, to: string) =>
+    api.get('/app/masters/me/earnings/export', { params: { from, to }, responseType: 'blob' }),
+
+  getSubscription: () =>
+    api.get<ApiResponse<Subscription | null>>('/app/masters/me/subscription'),
+
+  subscribe: () =>
+    api.post<ApiResponse<Subscription>>('/app/masters/me/subscription'),
+
+  cancelSubscription: () =>
+    api.delete<ApiResponse<Subscription>>('/app/masters/me/subscription'),
+
+  // Schedule exceptions
+  getScheduleExceptions: () =>
+    api.get<ApiResponse<ScheduleException[]>>('/app/masters/me/schedule-exceptions'),
+
+  addScheduleException: (data: CreateScheduleExceptionRequest) =>
+    api.post<ApiResponse<ScheduleException>>('/app/masters/me/schedule-exceptions', data),
+
+  deleteScheduleException: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/schedule-exceptions/${id}`),
+
+  // Vacation
+  setVacation: (data: SetVacationRequest) =>
+    api.put<ApiResponse<SetVacationResult>>('/app/masters/me/vacation', data),
+
+  // Public availability
+  getPublicAvailability: (masterId: string, from: string, to: string) =>
+    api.get<ApiResponse<DayAvailability[]>>(`/public/masters/${masterId}/availability`, {
+      params: { from, to },
+    }),
+
+  // Time blocks
+  createTimeBlock: (data: { startsAt: string; endsAt: string; reason?: string }) =>
+    api.post<ApiResponse<TimeBlock>>('/app/masters/me/time-blocks', data),
+
+  listTimeBlocks: (from: string, to: string) =>
+    api.get<ApiResponse<TimeBlock[]>>('/app/masters/me/time-blocks', { params: { from, to } }),
+
+  deleteTimeBlock: (id: string) =>
+    api.delete('/app/masters/me/time-blocks/' + id),
+
+  // Visit photos
+  requestPhotoUpload: (clientId: string, data: { bookingId: string; type: 'BEFORE' | 'AFTER'; contentType: string }) =>
+    api.post<ApiResponse<{ uploadUrl: string; photoId: string }>>(`/app/masters/me/clients/${clientId}/photos/upload-url`, data),
+
+  confirmPhotoUpload: (clientId: string, photoId: string) =>
+    api.post<ApiResponse<VisitPhoto>>(`/app/masters/me/clients/${clientId}/photos/${photoId}/confirm`),
+
+  listVisitPhotos: (clientId: string, bookingId?: string) =>
+    api.get<ApiResponse<VisitPhoto[]>>(`/app/masters/me/clients/${clientId}/photos`, { params: bookingId ? { bookingId } : {} }),
+
+  deleteVisitPhoto: (clientId: string, photoId: string) =>
+    api.delete(`/app/masters/me/clients/${clientId}/photos/${photoId}`),
+
+  // Client export
+  exportClients: () =>
+    api.get<ArrayBuffer>('/app/masters/me/clients/export', { responseType: 'arraybuffer' }),
+
+  // Service variants
+  createVariant: (serviceId: string, data: { name: string; price: number; durationMinutes: number }) =>
+    api.post<ApiResponse<ServiceVariant>>(`/app/masters/me/services/${serviceId}/variants`, data),
+
+  updateVariant: (serviceId: string, variantId: string, data: { name: string; price: number; durationMinutes: number }) =>
+    api.put<ApiResponse<ServiceVariant>>(`/app/masters/me/services/${serviceId}/variants/${variantId}`, data),
+
+  deleteVariant: (serviceId: string, variantId: string) =>
+    api.delete(`/app/masters/me/services/${serviceId}/variants/${variantId}`),
+
+  // Any-master slots
+  getAnyMasterSlots: (category: string, date: string, city?: string) =>
+    api.get<ApiResponse<AnyMasterSlot[]>>('/public/slots/any-master', { params: cleanParams({ category, date, city }) }),
+
+  // Portfolio (public + update)
+  getPortfolio: (masterId: string, serviceId?: string) =>
+    api.get<ApiResponse<PortfolioPhoto[]>>(`/public/masters/${masterId}/portfolio`, { params: serviceId ? { serviceId } : {} }),
+
+  updatePortfolioPhoto: (photoId: string, serviceId?: string) =>
+    api.put<ApiResponse<PortfolioPhoto>>(`/app/masters/me/portfolio/${photoId}`, { serviceId }),
+
+  // Analytics
+  getAnalyticsDashboard: (from: string, to: string) =>
+    api.get<ApiResponse<MasterAnalyticsDashboard>>('/app/masters/me/analytics/dashboard', { params: { from, to } }).then(r => r.data.data),
+
+  getAnalyticsServices: (from: string, to: string) =>
+    api.get<ApiResponse<MasterServiceBreakdown>>('/app/masters/me/analytics/services', { params: { from, to } }).then(r => r.data.data),
+
+  getAnalyticsPeakTimes: (from: string, to: string) =>
+    api.get<ApiResponse<MasterPeakTimes>>('/app/masters/me/analytics/peak-times', { params: { from, to } }).then(r => r.data.data),
+}

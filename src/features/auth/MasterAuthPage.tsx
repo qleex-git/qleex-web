@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth'
 import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/auth/PhoneInput'
 import { extractError } from '@/app/auth/utils'
+import { useResendTimer } from '@/hooks/useResendTimer'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -65,14 +66,8 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
 
   // Role + timer
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
-  const [resendTimer, setResendTimer] = useState(0)
+  const resendTimer = useResendTimer()
   const [isNewUser, setIsNewUser] = useState(false)
-
-  useEffect(() => {
-    if (resendTimer <= 0) return
-    const t = setTimeout(() => setResendTimer(resendTimer - 1), 1000)
-    return () => clearTimeout(t)
-  }, [resendTimer])
 
   /* ── Request OTP ───────────────────────────────────────────────── */
 
@@ -87,7 +82,7 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
         await authApi.requestEmailOtp(email)
       }
       setStep('otp')
-      setResendTimer(60)
+      resendTimer.start(60)
       toast.success('Код отправлен')
     } catch (err) {
       toast.error(extractError(err, 'Не удалось отправить код'))
@@ -191,7 +186,7 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
     try {
       await authApi.requestEmailOtp(setupEmail)
       setStep('email-otp')
-      setResendTimer(60)
+      resendTimer.start(60)
       toast.success('Код отправлен на ' + setupEmail)
     } catch (err) {
       toast.error(extractError(err, 'Не удалось отправить'))
@@ -241,11 +236,11 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
   /* ── Resend + Logout ───────────────────────────────────────────── */
 
   async function handleResend() {
-    if (resendTimer > 0) return
+    if (resendTimer.isActive) return
     try {
       if (mode === 'phone') await authApi.requestPhoneOtp(fullPhone!)
       else await authApi.requestEmailOtp(email)
-      setResendTimer(60)
+      resendTimer.start(60)
       toast.success('Код отправлен повторно')
     } catch (err) {
       toast.error(extractError(err, 'Ошибка'))
@@ -413,8 +408,8 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
                 {loading && <div className="flex justify-center"><Loader2 size={20} className="animate-spin text-white/40" /></div>}
 
                 <div className="text-center">
-                  {resendTimer > 0
-                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer} сек</p>
+                  {resendTimer.isActive
+                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
                     : <button onClick={handleResend} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">Отправить заново</button>}
                 </div>
               </div>
@@ -503,11 +498,11 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
                 {loading && <div className="flex justify-center"><Loader2 size={20} className="animate-spin text-white/40" /></div>}
 
                 <div className="text-center">
-                  {resendTimer > 0
-                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer} сек</p>
+                  {resendTimer.isActive
+                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
                     : <button onClick={async () => {
                         await authApi.requestEmailOtp(setupEmail)
-                        setResendTimer(60)
+                        resendTimer.start(60)
                         toast.success('Код отправлен повторно')
                       }} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">
                         Отправить заново

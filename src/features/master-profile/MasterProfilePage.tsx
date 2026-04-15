@@ -25,6 +25,14 @@ import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { useMasterProfilePageState } from '@/components/shared/MasterProfileView'
+import {
+  useMasterProfileData,
+  DAY_SHORT,
+  DAY_ORDER,
+  trimSeconds,
+  initials,
+  BADGE_LABELS,
+} from '@/hooks/useMasterProfileData'
 
 import { TrustBar } from './sections/TrustBar'
 import { PortfolioStrip } from './sections/PortfolioStrip'
@@ -36,39 +44,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 
 import type { MasterProfile, Review } from '@/types/api'
 
-/* ── Helpers ───────────────────────────────────────────────────────── */
-
-function trimSeconds(time: string): string {
-  return time.replace(/:\d{2}$/, '')
-}
-
-function toSectionReview(r: Review) {
-  return {
-    id: r.id,
-    rating: r.rating,
-    text: r.text,
-    clientName: r.clientName ?? 'Клиент',
-    createdAt: r.createdAt,
-    masterReply:
-      r.masterReply && r.masterReplyAt
-        ? { text: r.masterReply, createdAt: r.masterReplyAt }
-        : undefined,
-  }
-}
-
-function initials(name: string): string {
-  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-}
-
-function formatLastActive(iso: string): string | null {
-  const diff = Date.now() - new Date(iso).getTime()
-  const mins = Math.floor(diff / 60_000)
-  if (mins < 5) return 'Онлайн'
-  if (mins < 60) return `Был(а) ${mins} мин назад`
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return `Был(а) ${hours} ч назад`
-  return null
-}
+/* ── Social Icons ─────────────────────────────────────────────────── */
 
 function InstagramLogo({ size = 14, className }: { size?: number; className?: string }) {
   return (
@@ -84,21 +60,6 @@ function TikTokLogo({ size = 14, className }: { size?: number; className?: strin
       <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 0010.86 4.48v-7.15a8.16 8.16 0 005.58 2.18v-3.45a4.85 4.85 0 01-1.99-2.58 4.83 4.83 0 01-1.37-1.99h3.36z" />
     </svg>
   )
-}
-
-const BADGE_LABELS: Record<string, string> = {
-  experienced: 'Опытный мастер',
-  top_rated: 'Топ рейтинг',
-}
-
-const DAY_SHORT: Record<string, string> = {
-  MONDAY: 'Пн', TUESDAY: 'Вт', WEDNESDAY: 'Ср',
-  THURSDAY: 'Чт', FRIDAY: 'Пт', SATURDAY: 'Сб', SUNDAY: 'Вс',
-}
-const DAY_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const
-
-function getTodayKey(): string {
-  return new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
 }
 
 /* ── Props ─────────────────────────────────────────────────────────── */
@@ -132,6 +93,19 @@ export function MasterProfilePage({
 
   const { data: viewerCtx } = useViewerContext(masterId)
 
+  /* ── Derived data (extracted hook) ──────────────────────────────── */
+  const {
+    previewReviews,
+    activeServices,
+    scheduleMap,
+    todayKey,
+    lastActiveLabel,
+    isOnline,
+    visibleBadges,
+    specialty,
+    hasBio,
+  } = useMasterProfileData(master, reviews)
+
   /* ── Analytics ───────────────────────────────────────────────────── */
   const trackedRef = useRef(false)
   useEffect(() => {
@@ -141,10 +115,7 @@ export function MasterProfilePage({
     }
   }, [master, masterId, source])
 
-  /* ── Derived data ────────────────────────────────────────────────── */
-  const previewReviews = useMemo(() => (reviews?.slice(0, 3) ?? []).map(toSectionReview), [reviews])
-  const activeServices = useMemo(() => master.services.filter((s) => s.active), [master.services])
-
+  /* ── Local state ─────────────────────────────────────────────────── */
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
   const [shakeServices, setShakeServices] = useState(false)
   const [bioExpanded, setBioExpanded] = useState(false)
@@ -158,15 +129,6 @@ export function MasterProfilePage({
     viewerCtx?.lastBookedServiceTitle && viewerCtx.canBookAgain
       ? `${viewerCtx.lastBookedServiceTitle} · Повторить`
       : undefined
-
-  const scheduleMap = useMemo(() => new Map(master.schedule.map(s => [s.dayOfWeek, s])), [master.schedule])
-  const todayKey = getTodayKey()
-
-  const lastActiveLabel = master.lastActiveAt ? formatLastActive(master.lastActiveAt) : null
-  const isOnline = lastActiveLabel === 'Онлайн'
-  const visibleBadges = master.badges.filter(b => BADGE_LABELS[b])
-  const specialty = activeServices[0]?.title
-  const hasBio = master.bio && master.bio.length > 0
 
   /* ── Handlers ────────────────────────────────────────────────────── */
   const handleBack = () => { router.back() }
@@ -184,6 +146,32 @@ export function MasterProfilePage({
 
   const handleShowAllReviews = () => { setReviewsOpen(true) }
 
+  /* ── Schedule renderer (shared by mobile + desktop) ─────────────── */
+  const renderScheduleRows = (variant: 'mobile' | 'desktop') =>
+    master.schedule.length === 0 ? (
+      <p className={variant === 'mobile' ? 'p-4 text-[13px] text-text-muted' : 'text-[13px] text-text-muted'}>Не указано</p>
+    ) : (
+      DAY_ORDER.map((day, i) => {
+        const entry = scheduleMap.get(day)
+        const isToday = day === todayKey
+        return (
+          <div key={day} className={cn(
+            'flex items-center justify-between text-[13px]',
+            variant === 'mobile'
+              ? cn('px-4 py-2.5', i > 0 && 'border-t border-border-rest')
+              : 'rounded-lg px-3 py-2',
+            isToday && entry && 'bg-primary/5 font-medium text-primary',
+            isToday && !entry && 'text-text-muted',
+            !isToday && entry && 'text-text-secondary',
+            !isToday && !entry && 'text-text-placeholder',
+          )}>
+            <span>{DAY_SHORT[day]}</span>
+            {entry ? <span>{trimSeconds(entry.startTime)} – {trimSeconds(entry.endTime)}</span> : <span className="italic">Выходной</span>}
+          </div>
+        )
+      })
+    )
+
   /* ── Render ──────────────────────────────────────────────────────── */
 
   return (
@@ -193,7 +181,6 @@ export function MasterProfilePage({
         {/* ═══ PHOTO GRID HERO ═══ */}
         {master.portfolio.length > 0 ? (
           <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
-            {/* Back button — outside content area, left edge */}
             <button
               onClick={handleBack}
               className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
@@ -202,12 +189,10 @@ export function MasterProfilePage({
             >
               <ChevronLeft size={20} />
             </button>
-            {/* Grid — fixed height to prevent layout shift */}
             <div
               className="grid overflow-hidden rounded-2xl bg-surface-tinted lg:grid-cols-2 lg:gap-2"
               style={{ height: 480, aspectRatio: undefined }}
             >
-              {/* Main photo */}
               <div className="relative h-full min-h-0 overflow-hidden bg-surface-tinted">
                 <img
                   src={master.portfolio[0]?.url}
@@ -217,21 +202,14 @@ export function MasterProfilePage({
                   fetchPriority="high"
                 />
               </div>
-              {/* Side grid 2x2 */}
               <div className="hidden grid-cols-2 grid-rows-2 gap-2 lg:grid">
                 {master.portfolio.slice(1, 5).map((photo) => (
                   <div key={photo.id} className="relative overflow-hidden bg-surface-tinted">
-                    <img
-                      src={photo.url}
-                      alt={master.displayName}
-                      className="h-full w-full object-cover"
-                      loading="eager"
-                    />
+                    <img src={photo.url} alt={master.displayName} className="h-full w-full object-cover" loading="eager" />
                   </div>
                 ))}
               </div>
             </div>
-            {/* Mobile: horizontal scroll below */}
             {master.portfolio.length > 1 && (
               <div className="mt-2 lg:hidden">
                 <PortfolioStrip photos={master.portfolio} masterName={master.displayName} masterId={masterId} />
@@ -239,7 +217,6 @@ export function MasterProfilePage({
             )}
           </div>
         ) : (
-          /* No portfolio — gradient placeholder collage */
           <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
             <button
               onClick={handleBack}
@@ -249,14 +226,8 @@ export function MasterProfilePage({
             >
               <ChevronLeft size={20} />
             </button>
-            <div
-              className="grid overflow-hidden rounded-2xl lg:grid-cols-2 lg:gap-2"
-              style={{ height: 380 }}
-            >
-              <div
-                className="relative h-full"
-                style={{ background: 'linear-gradient(135deg, var(--raw-violet) 0%, rgba(var(--raw-gold-rgb), 0.6) 100%)' }}
-              >
+            <div className="grid overflow-hidden rounded-2xl lg:grid-cols-2 lg:gap-2" style={{ height: 380 }}>
+              <div className="relative h-full" style={{ background: 'linear-gradient(135deg, var(--raw-violet) 0%, rgba(var(--raw-gold-rgb), 0.6) 100%)' }}>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80">
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-60">
                     <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -274,7 +245,7 @@ export function MasterProfilePage({
                   'linear-gradient(135deg, rgba(var(--raw-gold-rgb), 0.2), rgba(var(--raw-violet-rgb), 0.25))',
                 ].map((bg, i) => (
                   <div key={i} style={{ background: bg }} />
-                  ))}
+                ))}
               </div>
             </div>
           </div>
@@ -464,27 +435,7 @@ export function MasterProfilePage({
             <div className="mt-8 pb-4 lg:hidden">
               <h2 className="font-display mb-4 text-[20px] font-semibold text-foreground">Расписание</h2>
               <div className="rounded-2xl border border-border-rest bg-white overflow-hidden">
-                {master.schedule.length === 0 ? (
-                  <p className="p-4 text-[13px] text-text-muted">Не указано</p>
-                ) : (
-                  DAY_ORDER.map((day, i) => {
-                    const entry = scheduleMap.get(day)
-                    const isToday = day === todayKey
-                    return (
-                      <div key={day} className={cn(
-                        'flex items-center justify-between px-4 py-2.5 text-[13px]',
-                        isToday && entry && 'bg-primary/5 font-medium text-primary',
-                        isToday && !entry && 'text-text-muted',
-                        !isToday && entry && 'text-text-secondary',
-                        !isToday && !entry && 'text-text-placeholder',
-                        i > 0 && 'border-t border-border-rest',
-                      )}>
-                        <span>{DAY_SHORT[day]}</span>
-                        {entry ? <span>{trimSeconds(entry.startTime)} – {trimSeconds(entry.endTime)}</span> : <span className="italic">Выходной</span>}
-                      </div>
-                    )
-                  })
-                )}
+                {renderScheduleRows('mobile')}
               </div>
             </div>
           </div>
@@ -528,26 +479,7 @@ export function MasterProfilePage({
                 <div className="rounded-2xl border border-border-rest bg-white p-5">
                   <h3 className="font-display text-[15px] font-semibold text-foreground">Расписание</h3>
                   <div className="mt-3 space-y-0.5">
-                    {master.schedule.length === 0 ? (
-                      <p className="text-[13px] text-text-muted">Не указано</p>
-                    ) : (
-                      DAY_ORDER.map(day => {
-                        const entry = scheduleMap.get(day)
-                        const isToday = day === todayKey
-                        return (
-                          <div key={day} className={cn(
-                            'flex items-center justify-between rounded-lg px-3 py-2 text-[13px]',
-                            isToday && entry && 'bg-primary/5 font-medium text-primary',
-                            isToday && !entry && 'text-text-muted',
-                            !isToday && entry && 'text-text-secondary',
-                            !isToday && !entry && 'text-text-placeholder',
-                          )}>
-                            <span>{DAY_SHORT[day]}</span>
-                            {entry ? <span>{trimSeconds(entry.startTime)} – {trimSeconds(entry.endTime)}</span> : <span className="italic">Выходной</span>}
-                          </div>
-                        )
-                      })
-                    )}
+                    {renderScheduleRows('desktop')}
                   </div>
                 </div>
 

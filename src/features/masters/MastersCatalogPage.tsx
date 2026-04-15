@@ -1,18 +1,17 @@
 'use client'
 
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMastersList, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
-import { useDebounce } from '@/hooks/useDebounce'
 import { useCityStore } from '@/stores/city'
-import { usePermission } from '@/hooks/usePermission'
+import { useCatalogFilters } from '@/hooks/useCatalogFilters'
+import { useCatalogGeo } from '@/hooks/useCatalogGeo'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { ScrollToTopButton } from '@/components/shared/ScrollToTopButton'
 import { cn } from '@/lib/utils'
-import { track } from '@/lib/analytics'
 import { SlidersHorizontal, MapPin, X } from 'lucide-react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -40,83 +39,32 @@ interface Props {
   readonly initialData: MasterProfileSummary[] | null
 }
 
-/* ── URL ↔ Filter sync ─────────────────────────────────────────── */
-
-function parseFiltersFromParams(params: URLSearchParams): {
-  sort: MasterSort; category?: ServiceCategory; priceMin?: number; priceMax?: number
-  minRating?: number; availableToday?: boolean
-  latitude?: number; longitude?: number; radiusKm?: number
-} {
-  return {
-    sort: (params.get('sort') as MasterSort) || 'DEFAULT',
-    category: (params.get('category') as ServiceCategory) || undefined,
-    priceMin: params.get('priceMin') ? Number(params.get('priceMin')) : undefined,
-    priceMax: params.get('priceMax') ? Number(params.get('priceMax')) : undefined,
-    minRating: params.get('minRating') ? Number(params.get('minRating')) : undefined,
-    availableToday: params.get('availableToday') === 'true' || undefined,
-    latitude: params.get('latitude') ? Number(params.get('latitude')) : undefined,
-    longitude: params.get('longitude') ? Number(params.get('longitude')) : undefined,
-    radiusKm: params.get('radiusKm') ? Number(params.get('radiusKm')) : undefined,
-  }
-}
-
-function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): number {
-  let n = 0
-  if (f.sort && f.sort !== 'DEFAULT') n++
-  if (f.category) n++
-  if (f.priceMin != null) n++
-  if (f.priceMax != null) n++
-  if (f.minRating != null) n++
-  if (f.availableToday) n++
-  if (f.latitude != null) n++
-  return n
-}
-
 /* ── Component ─────────────────────────────────────────────────── */
 
 export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const queryClient = useQueryClient()
   const { selectedCity } = useCityStore()
-  const searchParams = useSearchParams()
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
-  /* ── Local state ── */
-  const [query, setQuery] = useState(searchParams.get('q') ?? '')
-  const debouncedQuery = useDebounce(query.trim(), 300)
+  /* ── Filters hook ── */
+  const filters = useCatalogFilters({ cityName: selectedCity.name })
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
+  /* ── Geo hook ── */
+  const geo = useCatalogGeo({
+    nearbyActive: filters.nearbyActive,
+    currentSort: filters.urlFilters.sort,
+    updateUrl: filters.updateUrl,
+  })
+
   // TODO: Enable map view when implemented
   const viewMode = 'grid' as const
-  const [showGeoPrompt, setShowGeoPrompt] = useState(false)
-  const [geoError, setGeoError] = useState<string | null>(null)
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
-  const geoPermission = usePermission('geolocation')
-  const prevSortRef = useRef<MasterSort>('DEFAULT')
-
-  /* ── URL → filters ── */
-  const urlFilters = parseFiltersFromParams(searchParams)
-  const nearbyActive = urlFilters.latitude != null && urlFilters.longitude != null
-  const activeFilterCount = countActiveFilters(urlFilters)
-
-  const masterFilters: MasterFilters = {
-    city: selectedCity.name,
-    q: debouncedQuery || undefined,
-    sort: urlFilters.sort,
-    category: urlFilters.category,
-    priceMin: urlFilters.priceMin,
-    priceMax: urlFilters.priceMax,
-    minRating: urlFilters.minRating,
-    availableToday: urlFilters.availableToday,
-    latitude: urlFilters.latitude,
-    longitude: urlFilters.longitude,
-    radiusKm: urlFilters.radiusKm,
-  }
 
   /* ── SSR cache seeding ── */
   const seededRef = useRef(false)
   useEffect(() => {
     if (seededRef.current || !initialData) return
-    // Use selectedCity.name (client store) as the city key so the seeded cache
-    // matches the live query key. Falls back to initialQuery.city for first render.
     const cityForSeed = selectedCity.name || initialQuery.city
     const serverFilters: MasterFilters = {
       city: cityForSeed,
@@ -132,11 +80,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Data fetching ── */
-  const { data: masters, isLoading, error, refetch } = useMastersList(masterFilters)
+  const { data: masters, isLoading, error, refetch } = useMastersList(filters.masterFilters)
 
   const featured = useMemo(
-    () => (!debouncedQuery && masters ? masters.filter(m => m.featured) : []),
-    [masters, debouncedQuery],
+    () => (!filters.debouncedQuery && masters ? masters.filter(m => m.featured) : []),
+    [masters, filters.debouncedQuery],
   )
 
   const rest = useMemo(
@@ -150,109 +98,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     enabled: !isLoading,
   })
 
-  /* ── URL update utility ── */
-  const updateUrl = useCallback((updates: Record<string, string | undefined>) => {
-    const params = new URLSearchParams(searchParams.toString())
-    for (const [key, value] of Object.entries(updates)) {
-      if (value == null || value === '' || value === 'DEFAULT' || value === 'false') {
-        params.delete(key)
-      } else {
-        params.set(key, value)
-      }
-    }
-    const qs = params.toString()
-    router.replace(qs ? `?${qs}` : '?', { scroll: false })
-  }, [searchParams, router])
-
-  /* ── Handlers ── */
-
-  const handleSearch = useCallback(() => {
-    updateUrl({ q: query.trim() || undefined })
-  }, [query, updateUrl])
-
-  const handleCategoryChange = useCallback((cat: ServiceCategory | undefined) => {
-    updateUrl({ category: cat })
-  }, [updateUrl])
-
-  const handleFilterChange = useCallback((partial: Partial<MasterFilters>) => {
-    // Only update the keys that were actually changed (partial update)
-    const updates: Record<string, string | undefined> = {}
-    if ('sort' in partial) updates.sort = partial.sort
-    if ('category' in partial) updates.category = partial.category
-    if ('priceMin' in partial) updates.priceMin = partial.priceMin?.toString()
-    if ('priceMax' in partial) updates.priceMax = partial.priceMax?.toString()
-    if ('minRating' in partial) updates.minRating = partial.minRating?.toString()
-    if ('availableToday' in partial) updates.availableToday = partial.availableToday ? 'true' : undefined
-    if ('latitude' in partial) updates.latitude = partial.latitude?.toString()
-    if ('longitude' in partial) updates.longitude = partial.longitude?.toString()
-    if ('radiusKm' in partial) updates.radiusKm = partial.radiusKm?.toString()
-    updateUrl(updates)
-  }, [updateUrl])
-
-  const handleFilterReset = useCallback(() => {
-    setQuery('')
-    setGeoError(null)
-    router.replace('?', { scroll: false })
-  }, [router])
-
-  const applyGeoLocation = useCallback((coords: { lat: number; lng: number }) => {
-    setGeoError(null)
-    updateUrl({
-      latitude: coords.lat.toFixed(4),
-      longitude: coords.lng.toFixed(4),
-      radiusKm: '10',
-      sort: 'DISTANCE',
-    })
-  }, [updateUrl])
-
-  const handleNearbyToggle = useCallback(() => {
-    if (nearbyActive) {
-      const restoredSort = prevSortRef.current
-      updateUrl({
-        latitude: undefined,
-        longitude: undefined,
-        radiusKm: undefined,
-        sort: restoredSort !== 'DISTANCE' ? restoredSort : undefined,
-      })
-      setGeoError(null)
-    } else {
-      if (!navigator.geolocation) {
-        setGeoError('Геолокация не поддерживается')
-        return
-      }
-      prevSortRef.current = urlFilters.sort !== 'DISTANCE' ? urlFilters.sort : 'DEFAULT'
-
-      if (geoPermission.isGranted) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => applyGeoLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          () => setGeoError('Не удалось определить местоположение'),
-          { enableHighAccuracy: false, timeout: 10000 },
-        )
-      } else if (geoPermission.isDenied) {
-        setGeoError('Геолокация отключена. Включите в настройках браузера.')
-      } else {
-        setShowGeoPrompt(true)
-      }
-    }
-  }, [nearbyActive, urlFilters.sort, updateUrl, geoPermission, applyGeoLocation])
-
   /* ── Search analytics ── */
-  const lastSearchKeyRef = useRef('')
   useEffect(() => {
-    if (!masters || !debouncedQuery) return
-    const key = `${debouncedQuery}:${masters.length}`
-    if (key === lastSearchKeyRef.current) return
-    lastSearchKeyRef.current = key
-    if (masters.length === 0) {
-      track('search_no_results', { query: debouncedQuery })
-    } else {
-      track('search_performed', { query: debouncedQuery, resultCount: masters.length, city: selectedCity.name })
-    }
-  }, [masters, debouncedQuery, selectedCity.name])
-
-  const handleSearchResultClick = useCallback((masterId: string, position: number) => {
-    track('search_result_clicked', { masterId, position, query: debouncedQuery || '' })
-  }, [debouncedQuery])
+    filters.trackSearch(masters)
+  }, [masters, filters.debouncedQuery, selectedCity.name]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Escape key for filter panel ── */
   useEffect(() => {
@@ -263,17 +112,16 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   }, [mobileFiltersOpen])
 
   /* ── Computed ── */
-  const hasActiveFilters = activeFilterCount > 0 || !!debouncedQuery
   const totalCount = masters?.length ?? 0
 
   /* ── Filter content (rendered inside popover sheet) ── */
   const filterContent = (
     <CatalogFilters
-      filters={masterFilters}
-      onChange={handleFilterChange}
-      onReset={handleFilterReset}
-      hasGeo={geoPermission.isSupported}
-      onNearbyToggle={handleNearbyToggle}
+      filters={filters.masterFilters}
+      onChange={filters.handleFilterChange}
+      onReset={filters.handleFilterReset}
+      hasGeo={geo.geoPermission.isSupported}
+      onNearbyToggle={geo.handleNearbyToggle}
     />
   )
 
@@ -309,13 +157,13 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
           <CatalogHero
             cityName={selectedCity.name}
             masterCount={totalCount}
-            searchQuery={query}
-            onSearchChange={setQuery}
-            onSearch={handleSearch}
+            searchQuery={filters.query}
+            onSearchChange={filters.setQuery}
+            onSearch={filters.handleSearch}
             viewMode={viewMode}
             onViewModeToggle={() => { /* TODO: map view */ }}
-            activeCategory={urlFilters.category}
-            onCategoryChange={handleCategoryChange}
+            activeCategory={filters.urlFilters.category}
+            onCategoryChange={filters.handleCategoryChange}
           />
         </div>
 
@@ -326,7 +174,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               masters={featured}
               onTapMaster={(id) => {
                 const idx = featured.findIndex(m => m.id === id)
-                handleSearchResultClick(id, idx)
+                filters.handleSearchResultClick(id, idx)
                 const master = featured.find(m => m.id === id)
                 router.push(`/masters/${master?.slug || id}`)
               }}
@@ -351,9 +199,9 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             >
               <SlidersHorizontal size={16} />
               Фильтры
-              {activeFilterCount > 0 && (
+              {filters.activeFilterCount > 0 && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold">
-                  {activeFilterCount}
+                  {filters.activeFilterCount}
                 </span>
               )}
             </button>
@@ -438,13 +286,13 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                         <div>
                           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Сортировка</p>
                           <div className="flex flex-col gap-0.5">
-                            {(geoPermission.isSupported ? [...SORT_OPTIONS, GEO_SORT] : SORT_OPTIONS).map((opt) => (
+                            {(geo.geoPermission.isSupported ? [...SORT_OPTIONS, GEO_SORT] : SORT_OPTIONS).map((opt) => (
                               <button
                                 key={opt.value}
-                                onClick={() => handleFilterChange({ sort: opt.value })}
+                                onClick={() => filters.handleFilterChange({ sort: opt.value })}
                                 className={cn(
                                   'flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200',
-                                  (masterFilters.sort ?? 'DEFAULT') === opt.value
+                                  (filters.masterFilters.sort ?? 'DEFAULT') === opt.value
                                     ? 'bg-primary text-white'
                                     : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
                                 )}
@@ -461,11 +309,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Категория</p>
                           <div className="flex flex-wrap gap-2">
                             {CATEGORY_OPTIONS.filter(c => c.value !== 'OTHER').map((cat) => {
-                              const isActive = masterFilters.category === cat.value
+                              const isActive = filters.masterFilters.category === cat.value
                               return (
                                 <button
                                   key={cat.value}
-                                  onClick={() => handleFilterChange({ category: isActive ? undefined : cat.value })}
+                                  onClick={() => filters.handleFilterChange({ category: isActive ? undefined : cat.value })}
                                   className={cn(
                                     'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                                     isActive
@@ -489,8 +337,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                                 <label className="mb-1 block text-[11px] text-text-muted">от</label>
                                 <input
                                   type="number" min={0} placeholder="0"
-                                  value={masterFilters.priceMin ?? ''}
-                                  onChange={(e) => handleFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
+                                  value={filters.masterFilters.priceMin ?? ''}
+                                  onChange={(e) => filters.handleFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
                                   className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
                                 />
                               </div>
@@ -499,8 +347,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                                 <label className="mb-1 block text-[11px] text-text-muted">до</label>
                                 <input
                                   type="number" min={0} placeholder="∞"
-                                  value={masterFilters.priceMax ?? ''}
-                                  onChange={(e) => handleFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
+                                  value={filters.masterFilters.priceMax ?? ''}
+                                  onChange={(e) => filters.handleFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
                                   className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
                                 />
                               </div>
@@ -511,10 +359,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Быстрые фильтры</p>
                             <div className="flex flex-wrap gap-2">
                               <button
-                                onClick={() => handleFilterChange({ minRating: masterFilters.minRating ? undefined : 4 })}
+                                onClick={() => filters.handleFilterChange({ minRating: filters.masterFilters.minRating ? undefined : 4 })}
                                 className={cn(
                                   'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                                  masterFilters.minRating
+                                  filters.masterFilters.minRating
                                     ? 'border-border-gold bg-surface-gold text-text-gold'
                                     : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                                 )}
@@ -523,22 +371,22 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                                 <svg width="12" height="12" viewBox="0 0 14 14" className="fill-accent"><path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" /></svg>
                               </button>
                               <button
-                                onClick={() => handleFilterChange({ availableToday: masterFilters.availableToday ? undefined : true })}
+                                onClick={() => filters.handleFilterChange({ availableToday: filters.masterFilters.availableToday ? undefined : true })}
                                 className={cn(
                                   'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                                  masterFilters.availableToday
+                                  filters.masterFilters.availableToday
                                     ? 'border-border-focus bg-surface-tinted text-primary'
                                     : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                                 )}
                               >
                                 Сегодня
                               </button>
-                              {geoPermission.isSupported && (
+                              {geo.geoPermission.isSupported && (
                                 <button
-                                  onClick={handleNearbyToggle}
+                                  onClick={geo.handleNearbyToggle}
                                   className={cn(
                                     'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                                    nearbyActive
+                                    filters.nearbyActive
                                       ? 'border-border-focus bg-surface-tinted text-primary'
                                       : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                                   )}
@@ -555,7 +403,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                       {/* Footer */}
                       <div className="flex items-center justify-between border-t px-10 py-5" style={{ borderColor: 'rgba(var(--raw-violet-rgb), 0.06)' }}>
                         <button
-                          onClick={() => { handleFilterReset(); setMobileFiltersOpen(false) }}
+                          onClick={() => { filters.handleFilterReset(); setMobileFiltersOpen(false) }}
                           className="text-[13px] font-medium text-text-muted transition-colors hover:text-primary hover:underline"
                         >
                           Сбросить фильтры
@@ -606,10 +454,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               <div className="mb-6" />
 
               {/* Geo status */}
-              {geoError && (
-                <p data-testid="geo-error" className="mb-4 text-xs text-state-error">{geoError}</p>
+              {geo.geoError && (
+                <p data-testid="geo-error" className="mb-4 text-xs text-state-error">{geo.geoError}</p>
               )}
-              {nearbyActive && !geoError && (
+              {filters.nearbyActive && !geo.geoError && (
                 <p data-testid="geo-active" className="mb-4 flex items-center gap-1 text-xs text-text-muted">
                   <MapPin size={11} /> Используется ваше местоположение
                 </p>
@@ -638,11 +486,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               {!isLoading && !error && rest.length === 0 && featured.length === 0 && (
                 <div data-testid="masters-empty">
                 <CatalogEmptyState
-                  reason={hasActiveFilters ? 'no_results' : 'no_supply'}
+                  reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
                   cityName={selectedCity.name}
-                  onReset={hasActiveFilters ? handleFilterReset : undefined}
+                  onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
                   onBrowseAll={() => {
-                    setQuery('')
+                    filters.setQuery('')
                     router.replace('?', { scroll: false })
                   }}
                 />
@@ -674,7 +522,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                             {rowItems.map((master, ci) => {
                               const globalIdx = featured.length + vRow.index * grid.columnCount + ci
                               return (
-                                <div key={master.id} onClick={() => handleSearchResultClick(master.id, globalIdx)}>
+                                <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
                                   <MasterCard master={master} index={globalIdx} />
                                 </div>
                               )
@@ -688,7 +536,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                       {rest.map((master, i) => {
                         const globalIdx = featured.length + i
                         return (
-                          <div key={master.id} onClick={() => handleSearchResultClick(master.id, globalIdx)}>
+                          <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
                             <MasterCard master={master} index={globalIdx} />
                           </div>
                         )
@@ -709,10 +557,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
 
         {/* ── Overlays ── */}
         <LocationPrePrompt
-          open={showGeoPrompt}
-          onOpenChange={setShowGeoPrompt}
-          onLocationGranted={applyGeoLocation}
-          onDismiss={() => setGeoError(null)}
+          open={geo.showGeoPrompt}
+          onOpenChange={geo.setShowGeoPrompt}
+          onLocationGranted={geo.applyGeoLocation}
+          onDismiss={() => geo.setGeoError(null)}
         />
         <ScrollToTopButton page="masters" />
       </div>

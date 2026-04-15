@@ -2,22 +2,18 @@
 
 import { Suspense, useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useScrollIntoViewOnFocus } from '@/hooks/useScrollIntoViewOnFocus'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { authApi } from '@/lib/api'
 import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
-import { track } from '@/lib/analytics'
 import { useHostContext } from '@/hooks/useHostContext'
 import { useTMA } from '@/hooks/useTelegramApp'
 import { ensureTelegramLoggedIn } from '@/hooks/useTMAAutoLogin'
 import { sanitizeReturnTo } from '@/lib/routes'
 import type { HostContext } from '@/lib/routes'
-import { extractError, getDefaultRedirect } from './utils'
+import { useAuthFlow } from '@/hooks/useAuthFlow'
+import { getDefaultRedirect } from './utils'
 import {
   AuthIdentifierStep,
   AuthOtpStep,
@@ -27,14 +23,6 @@ import {
 import { MasterAuthPage } from '@/features/auth/MasterAuthPage'
 import { AdminAuthPage } from '@/features/auth/AdminAuthPage'
 import { SupportAuthPage } from '@/features/auth/SupportAuthPage'
-
-type Step = 'identifier' | 'otp' | 'telegram-otp' | 'name'
-type Mode = 'phone' | 'email'
-
-const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
-const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр') })
-type EmailForm = z.infer<typeof emailSchema>
-type OtpForm = z.infer<typeof otpSchema>
 
 function AuthInner() {
   const searchParams = useSearchParams()
@@ -60,28 +48,22 @@ function AuthInner() {
   const [tmaLoginFailed, setTmaLoginFailed] = useState(false)
   const tmaAttemptedRef = useRef(false)
 
-  const [step, setStep] = useState<Step>('identifier')
-  const [mode, setMode] = useState<Mode>('phone')
-  const [identifier, setIdentifier] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [nameValue, setNameValue] = useState('')
-  const [telegramSession, setTelegramSession] = useState('')
-  const [telegramLoading, setTelegramLoading] = useState(false)
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
-  const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
+  const router = useRouter()
+  const { isAuthenticated } = useAuthStore()
 
   const cardRef = useRef<HTMLDivElement>(null)
   useScrollIntoViewOnFocus(cardRef)
 
-  const [phone, setPhone] = useState<string | null>(null)
-  const [phoneReady, setPhoneReady] = useState(false)
+  // ── useAuthFlow hook — manages all auth state & mutations ──────────────
+  const flow = useAuthFlow({
+    registrationContext,
+    onComplete: () => {
+      router.replace(returnTo)
+      toast.success('Вы вошли!')
+    },
+  })
 
-  const submittedRef = useRef(false)
-
-  const { setTokens, setUser, isAuthenticated, logout } = useAuthStore()
-  const router = useRouter()
+  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
   // ── Subdomain-specific self-contained auth pages ─────────────────────
   if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
@@ -89,12 +71,6 @@ function AuthInner() {
   if (ctx === 'support') return <SupportAuthPage returnTo={returnTo} />
 
   // ── Client / Dev — standard auth flow below ─────────────────────────
-
-  // Client auth — always redirect after login (no role check needed)
-  function completeLogin() {
-    router.replace(returnTo)
-    toast.success('Вы вошли!')
-  }
 
   // ── TMA auto-login ──────────────────────────────────────────────────────
 
@@ -116,170 +92,8 @@ function AuthInner() {
   }, [isTMA, rawInitData, isAuthenticated])
 
   useEffect(() => {
-    if (isAuthenticated && step === 'identifier') router.replace(returnTo)
-  }, [isAuthenticated, step, returnTo, router])
-
-  // ── Forms ───────────────────────────────────────────────────────────────
-
-  const emailForm = useForm<EmailForm>({ resolver: zodResolver(emailSchema) })
-  const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) })
-  const otpValue = otpForm.watch('code')
-
-  function switchMode(m: Mode) {
-    setMode(m)
-    setPhone(null)
-    setPhoneReady(false)
-    emailForm.reset()
-    track('auth_mode_switch', { mode: m })
-  }
-
-  // ── Mutations ───────────────────────────────────────────────────────────
-
-  async function submitPhone() {
-    if (!phone || !phoneReady) return
-    setLoading(true)
-    try {
-      await authApi.requestPhoneOtp(phone, turnstileToken)
-      setTurnstileToken(null)
-      setIdentifier(phone)
-      submittedRef.current = false
-      setStep('otp')
-      toast.success('Код отправлен')
-      track('otp_requested', { mode: 'phone' })
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить код'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function submitEmail({ email }: EmailForm) {
-    setLoading(true)
-    try {
-      await authApi.requestEmailOtp(email, turnstileToken)
-      setTurnstileToken(null)
-      setIdentifier(email)
-      submittedRef.current = false
-      setStep('otp')
-      toast.success('Код отправлен')
-      track('otp_requested', { mode: 'email' })
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить код'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function submitOtp({ code }: OtpForm) {
-    setLoading(true)
-    try {
-      const res = mode === 'phone'
-        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext)
-        : await authApi.verifyEmailOtp(identifier, code, registrationContext)
-      const tokens = res.data.data!
-      setTokens(tokens.accessToken, tokens.refreshToken)
-      track('auth_success', { mode })
-
-      if (tokens.newUser) {
-        setStep('name')
-      } else {
-        const meRes = await authApi.whoami()
-        const user = meRes.data.data!
-        setUser(user)
-        completeLogin()
-      }
-    } catch (err) {
-      toast.error(extractError(err, 'Неверный код'))
-      track('auth_failed', { mode })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function submitName() {
-    if (!nameValue.trim()) return
-    setLoading(true)
-    try {
-      const res = await authApi.updateMe({ name: nameValue.trim() })
-      const user = res.data.data!
-      setUser(user)
-      completeLogin()
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось сохранить имя'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function startTelegramLogin() {
-    setTelegramLoading(true)
-    try {
-      const res = await authApi.telegramIntent(registrationContext)
-      const data = res.data.data!
-      setTelegramSession(data.sessionToken)
-      window.open(data.deepLink, '_blank', 'noopener,noreferrer')
-      submittedRef.current = false
-      setStep('telegram-otp')
-      otpForm.reset()
-      track('telegram_intent_requested')
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось начать вход через Telegram'), { duration: 5000 })
-    } finally {
-      setTelegramLoading(false)
-    }
-  }
-
-  async function submitTelegramOtp({ code }: OtpForm) {
-    setLoading(true)
-    try {
-      const res = await authApi.telegramVerify(telegramSession, code)
-      const tokens = res.data.data!
-      setTokens(tokens.accessToken, tokens.refreshToken)
-      track('auth_success', { mode: 'telegram' })
-
-      if (tokens.newUser) {
-        setStep('name')
-      } else {
-        const meRes = await authApi.whoami()
-        const user = meRes.data.data!
-        setUser(user)
-        completeLogin()
-      }
-    } catch (err) {
-      toast.error(extractError(err, 'Неверный код'))
-      track('auth_failed', { mode: 'telegram' })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // ── OTP auto-submit ─────────────────────────────────────────────────────
-
-  // Latest callback refs to avoid stale closures in the stable handleOtpAutoSubmit
-  const submitOtpRef = useRef(submitOtp)
-  submitOtpRef.current = submitOtp
-  const submitTelegramOtpRef = useRef(submitTelegramOtp)
-  submitTelegramOtpRef.current = submitTelegramOtp
-
-  const handleOtpAutoSubmit = useCallback(() => {
-    if (submittedRef.current || loading) return
-    submittedRef.current = true
-    const fn = step === 'telegram-otp' ? submitTelegramOtpRef.current : submitOtpRef.current
-    otpForm.handleSubmit(fn)().catch(() => { submittedRef.current = false })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, loading])
-
-  useEffect(() => {
-    if (otpValue?.length === 6 && /^\d{6}$/.test(otpValue)) handleOtpAutoSubmit()
-  }, [otpValue, handleOtpAutoSubmit])
-
-  // ── OTP back handler ────────────────────────────────────────────────────
-
-  function handleOtpBack() {
-    submittedRef.current = false
-    setStep('identifier')
-    otpForm.reset()
-  }
+    if (isAuthenticated && flow.step === 'identifier') router.replace(returnTo)
+  }, [isAuthenticated, flow.step, returnTo, router])
 
   // ── TMA early returns ───────────────────────────────────────────────────
 
@@ -315,28 +129,28 @@ function AuthInner() {
 
   const authSteps = (
     <>
-      {step === 'identifier' && (
+      {flow.step === 'identifier' && (
         <AuthIdentifierStep
-          viewModel={{ mode, ctx, loading, canSubmitOtp, phone, phoneReady, emailForm }}
-          telegram={{ available: !isTMA, loading: telegramLoading }}
-          turnstile={{ token: turnstileToken, onSuccess: setTurnstileToken, onExpire: () => setTurnstileToken(null) }}
-          onModeSwitch={switchMode}
-          onSubmitPhone={submitPhone}
-          onSubmitEmail={submitEmail}
-          onStartTelegram={startTelegramLogin}
-          onPhoneChange={setPhone}
-          onPhoneReady={setPhoneReady}
+          viewModel={{ mode: flow.mode, ctx, loading: flow.loading, canSubmitOtp: flow.canSubmitOtp, phone: flow.phone, phoneReady: flow.phoneReady, emailForm: flow.emailForm }}
+          telegram={{ available: !isTMA, loading: flow.telegramLoading }}
+          turnstile={{ token: null, onSuccess: flow.setTurnstileToken, onExpire: () => flow.setTurnstileToken(null) }}
+          onModeSwitch={flow.switchMode}
+          onSubmitPhone={flow.submitPhone}
+          onSubmitEmail={flow.submitEmail}
+          onStartTelegram={flow.startTelegramLogin}
+          onPhoneChange={flow.setPhone}
+          onPhoneReady={flow.setPhoneReady}
           onBack={() => router.replace(returnTo)}
         />
       )}
-      {step === 'otp' && (
-        <AuthOtpStep identifier={identifier} otpForm={otpForm} loading={loading} onSubmit={submitOtp} onBack={handleOtpBack} />
+      {flow.step === 'otp' && (
+        <AuthOtpStep identifier={flow.identifier} otpForm={flow.otpForm} loading={flow.loading} onSubmit={flow.submitOtp} onBack={flow.handleOtpBack} />
       )}
-      {step === 'telegram-otp' && (
-        <AuthTelegramOtpStep otpForm={otpForm} loading={loading} onSubmit={submitTelegramOtp} onBack={handleOtpBack} />
+      {flow.step === 'telegram-otp' && (
+        <AuthTelegramOtpStep otpForm={flow.otpForm} loading={flow.loading} onSubmit={flow.submitTelegramOtp} onBack={flow.handleOtpBack} />
       )}
-      {step === 'name' && (
-        <AuthNameStep name={nameValue} loading={loading} onNameChange={setNameValue} onSubmit={submitName} />
+      {flow.step === 'name' && (
+        <AuthNameStep name={flow.nameValue} loading={flow.loading} onNameChange={flow.setNameValue} onSubmit={flow.submitName} />
       )}
     </>
   )

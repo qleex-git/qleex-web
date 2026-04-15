@@ -1,24 +1,20 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { ChevronLeft, LogOut, ShieldX, Loader2 } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { extractError } from '@/app/auth/utils'
+import { useOtpInput } from '@/hooks/useOtpInput'
+import { useResendTimer } from '@/hooks/useResendTimer'
+import { formatPhone } from '@/lib/format'
 
 type Step = 'phone' | 'otp' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
 interface AdminAuthPageProps { returnTo: string }
-
-function formatPhone(d: string): string {
-  if (d.length <= 3) return d
-  if (d.length <= 6) return `(${d.slice(0,3)}) ${d.slice(3)}`
-  if (d.length <= 8) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`
-  return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,8)}-${d.slice(8,10)}`
-}
 
 export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
   const router = useRouter()
@@ -26,35 +22,15 @@ export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
   const [step, setStep] = useState<Step>('phone')
   const [digits, setDigits] = useState('')
   const [loading, setLoading] = useState(false)
-  const [otpValues, setOtpValues] = useState(['','','','','',''])
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
-  const [resendTimer, setResendTimer] = useState(0)
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([])
+  const resendTimer = useResendTimer()
   const fullPhone = `+7${digits}`
-
-  useEffect(() => { if (resendTimer > 0) { const t = setTimeout(() => setResendTimer(r => r - 1), 1000); return () => clearTimeout(t) } }, [resendTimer])
-
-  async function requestOtp() {
-    if (digits.length < 10) return; setLoading(true)
-    try { await authApi.requestPhoneOtp(fullPhone); setStep('otp'); setResendTimer(60); toast.success('Код отправлен') }
-    catch (err) { toast.error(extractError(err, 'Ошибка')) } finally { setLoading(false) }
-  }
-
-  function otpDigit(i: number, v: string) {
-    if (!/^\d?$/.test(v)) return
-    const n = [...otpValues]; n[i] = v; setOtpValues(n)
-    if (v && i < 5) otpRefs.current[i+1]?.focus()
-    if (v && i === 5) { const c = n.join(''); if (c.length === 6) verifyOtp(c) }
-  }
-  function otpKey(i: number, e: React.KeyboardEvent) { if (e.key === 'Backspace' && !otpValues[i] && i > 0) otpRefs.current[i-1]?.focus() }
-  function otpPaste(e: React.ClipboardEvent) { e.preventDefault(); const p = e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6); if (p.length===6) { setOtpValues(p.split('')); otpRefs.current[5]?.focus(); verifyOtp(p) } }
 
   const verifyOtp = useCallback(async (code: string) => {
     setLoading(true)
     try {
       const res = await authApi.verifyPhoneOtp(fullPhone, code)
       const tokens = res.data.data!
-      // Temporarily store tokens so whoami interceptor works
       setTokens(tokens.accessToken, tokens.refreshToken)
       const me = await authApi.whoami()
       const user = me.data.data!
@@ -63,16 +39,23 @@ export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
         setUser(user)
         setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
       } else {
-        // Role denied — immediately clear tokens
         logout()
         setRoleResult('denied')
       }
-    } catch (err) { toast.error(extractError(err, 'Неверный код')); setOtpValues(['','','','','','']); otpRefs.current[0]?.focus() }
+    } catch (err) { toast.error(extractError(err, 'Неверный код')); otp.reset() }
     finally { setLoading(false) }
   }, [fullPhone]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  function doLogout() { logout(); setStep('phone'); setDigits(''); setOtpValues(['','','','','','']); setRoleResult('loading') }
-  async function resend() { if (resendTimer > 0) return; try { await authApi.requestPhoneOtp(fullPhone); setResendTimer(60); toast.success('Код отправлен') } catch { toast.error('Ошибка') } }
+  const otp = useOtpInput(verifyOtp)
+
+  async function requestOtp() {
+    if (digits.length < 10) return; setLoading(true)
+    try { await authApi.requestPhoneOtp(fullPhone); setStep('otp'); resendTimer.start(60); toast.success('Код отправлен') }
+    catch (err) { toast.error(extractError(err, 'Ошибка')) } finally { setLoading(false) }
+  }
+
+  function doLogout() { logout(); setStep('phone'); setDigits(''); otp.reset(); setRoleResult('loading') }
+  async function resend() { if (resendTimer.isActive) return; try { await authApi.requestPhoneOtp(fullPhone); resendTimer.start(60); toast.success('Код отправлен') } catch { toast.error('Ошибка') } }
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[#fafafa]">
@@ -105,20 +88,20 @@ export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
 
             {step === 'otp' && (
               <div className="space-y-5">
-                <button onClick={() => { setStep('phone'); setOtpValues(['','','','','','']) }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => { setStep('phone'); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
                   <h2 className="text-[18px] font-semibold text-foreground">Код подтверждения</h2>
                   <p className="mt-1 text-[14px] text-text-muted">+7 {formatPhone(digits)}</p>
                 </div>
-                <div className="flex justify-center gap-2" onPaste={otpPaste}>
-                  {otpValues.map((v, i) => (
-                    <input key={i} ref={el => { otpRefs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v}
-                      onChange={e => otpDigit(i, e.target.value)} onKeyDown={e => otpKey(i, e)} autoFocus={i === 0}
+                <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
+                  {otp.values.map((v, i) => (
+                    <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v}
+                      onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0}
                       className="h-12 w-10 rounded-lg border border-border-rest text-center text-[18px] font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
                   ))}
                 </div>
                 {loading && <div className="flex justify-center"><Loader2 size={18} className="animate-spin text-text-muted" /></div>}
-                <div className="text-center">{resendTimer > 0 ? <p className="text-[13px] text-text-placeholder">Повторно через {resendTimer} сек</p> : <button onClick={resend} className="text-[13px] text-text-muted underline hover:text-foreground">Отправить заново</button>}</div>
+                <div className="text-center">{resendTimer.isActive ? <p className="text-[13px] text-text-placeholder">Повторно через {resendTimer.remaining} сек</p> : <button onClick={resend} className="text-[13px] text-text-muted underline hover:text-foreground">Отправить заново</button>}</div>
               </div>
             )}
 
