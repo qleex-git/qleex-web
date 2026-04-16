@@ -8,6 +8,13 @@ vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
+const mockRefreshSession = vi.fn()
+
+vi.mock('../auth-session', () => ({
+  refreshSession: (...args: unknown[]) => mockRefreshSession(...args),
+  destroySession: vi.fn(() => Promise.resolve()),
+}))
+
 const API_BASE = 'http://localhost:8080/api/v1'
 
 const server = setupServer()
@@ -16,6 +23,7 @@ let locationHrefSpy: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   server.listen({ onUnhandledRequest: 'bypass' })
+  mockRefreshSession.mockReset()
   useAuthStore.setState({
     user: null,
     accessToken: null,
@@ -71,8 +79,8 @@ describe('axios instance', () => {
   })
 
   it('retries with new token on 401 + successful refresh', async () => {
-    useAuthStore.getState().setTokens('old-token', 'my-refresh')
-    localStorage.setItem('qleex-device-id', 'dev-123')
+    useAuthStore.getState().setTokens('old-token', '')
+    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
     let callCount = 0
 
     server.use(
@@ -84,48 +92,28 @@ describe('axios instance', () => {
         }
         return HttpResponse.json({ error: 'unauthorized' }, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, () => {
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
     )
 
     const res = await api.get('/protected')
     expect(res.data.data).toBe('ok')
     expect(callCount).toBe(2)
     expect(useAuthStore.getState().accessToken).toBe('new-token')
-    expect(useAuthStore.getState().refreshToken).toBe('new-refresh')
   })
 
-  it('sends deviceId in refresh request body', async () => {
-    useAuthStore.getState().setTokens('expired', 'my-refresh')
-    localStorage.setItem('qleex-device-id', 'dev-456')
-    let refreshBody: Record<string, unknown> = {}
+  it('calls refreshSession on 401', async () => {
+    useAuthStore.getState().setTokens('expired', '')
+    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
 
     server.use(
       http.get(`${API_BASE}/protected`, ({ request }) => {
-        const auth = request.headers.get('Authorization')
-        if (auth === 'Bearer new-token') {
+        if (request.headers.get('Authorization') === 'Bearer new-token')
           return HttpResponse.json({ success: true, data: 'ok' })
-        }
         return HttpResponse.json({ error: 'unauthorized' }, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, async ({ request }) => {
-        refreshBody = await request.json() as Record<string, unknown>
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
     )
 
     await api.get('/protected')
-    expect(refreshBody).toEqual({
-      refreshToken: 'my-refresh',
-      deviceId: 'dev-456',
-    })
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
 
   it('clears tokens when refresh fails on 401', async () => {
@@ -176,8 +164,10 @@ describe('axios instance', () => {
   // --- Single-flight refresh tests ---
 
   it('single-flight: 3 parallel 401s trigger only 1 refresh', async () => {
-    useAuthStore.getState().setTokens('expired', 'my-refresh')
-    let refreshCallCount = 0
+    useAuthStore.getState().setTokens('expired', '')
+    mockRefreshSession.mockImplementation(
+      () => new Promise((r) => setTimeout(() => r({ accessToken: 'new-token', refreshToken: 'new-rt' }), 50))
+    )
 
     server.use(
       http.get(`${API_BASE}/a`, ({ request }) => {
@@ -195,14 +185,6 @@ describe('axios instance', () => {
           return HttpResponse.json({ success: true, data: 'c' })
         return HttpResponse.json({}, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, async () => {
-        refreshCallCount++
-        await new Promise((r) => setTimeout(r, 50))
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
     )
 
     const [a, b, c] = await Promise.all([
@@ -214,25 +196,18 @@ describe('axios instance', () => {
     expect(a.data.data).toBe('a')
     expect(b.data.data).toBe('b')
     expect(c.data.data).toBe('c')
-    expect(refreshCallCount).toBe(1)
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
 
   it('single-flight: refresh fails → entire queue rejects + logout', async () => {
-    useAuthStore.getState().setTokens('expired', 'my-refresh')
-    let refreshCallCount = 0
+    useAuthStore.getState().setTokens('expired', '')
+    mockRefreshSession.mockImplementation(
+      () => new Promise((r) => setTimeout(() => r(null), 50))
+    )
 
     server.use(
-      http.get(`${API_BASE}/a`, () => {
-        return HttpResponse.json({}, { status: 401 })
-      }),
-      http.get(`${API_BASE}/b`, () => {
-        return HttpResponse.json({}, { status: 401 })
-      }),
-      http.post(`${API_BASE}/auth/refresh`, async () => {
-        refreshCallCount++
-        await new Promise((r) => setTimeout(r, 50))
-        return HttpResponse.json({ error: 'invalid' }, { status: 401 })
-      })
+      http.get(`${API_BASE}/a`, () => HttpResponse.json({}, { status: 401 })),
+      http.get(`${API_BASE}/b`, () => HttpResponse.json({}, { status: 401 })),
     )
 
     const results = await Promise.allSettled([
@@ -242,40 +217,26 @@ describe('axios instance', () => {
 
     expect(results[0].status).toBe('rejected')
     expect(results[1].status).toBe('rejected')
-    expect(refreshCallCount).toBe(1)
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
     expect(useAuthStore.getState().accessToken).toBeNull()
-    expect(useAuthStore.getState().refreshToken).toBeNull()
-    // forceLogout() clears tokens; page reacts via auth state (no hard redirect)
   })
 
-  it('single-flight: no refresh token → logout without calling refresh', async () => {
+  it('single-flight: refreshSession returns null → logout', async () => {
     useAuthStore.getState().setTokens('expired', '')
-    useAuthStore.setState({ refreshToken: null })
-    // No refresh_token set
-    let refreshCalled = false
+    mockRefreshSession.mockResolvedValue(null)
 
     server.use(
-      http.get(`${API_BASE}/protected`, () => {
-        return HttpResponse.json({}, { status: 401 })
-      }),
-      http.post(`${API_BASE}/auth/refresh`, () => {
-        refreshCalled = true
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
+      http.get(`${API_BASE}/protected`, () => HttpResponse.json({}, { status: 401 })),
     )
 
     await api.get('/protected').catch(() => {})
 
-    expect(refreshCalled).toBe(false)
     expect(useAuthStore.getState().accessToken).toBeNull()
-    // forceLogout() clears tokens; no hard redirect
   })
 
   it('single-flight: does not loop on 401 after retry', async () => {
-    useAuthStore.getState().setTokens('expired', 'my-refresh')
+    useAuthStore.getState().setTokens('expired', '')
+    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
     let endpointCalls = 0
 
     server.use(
@@ -283,23 +244,18 @@ describe('axios instance', () => {
         endpointCalls++
         return HttpResponse.json({}, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, () => {
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
     )
 
     await api.get('/always-401').catch(() => {})
-
     // original + 1 retry = 2, no infinite loop
     expect(endpointCalls).toBe(2)
   })
 
   it('request during in-flight refresh joins queue', async () => {
-    useAuthStore.getState().setTokens('expired', 'my-refresh')
-    let refreshCallCount = 0
+    useAuthStore.getState().setTokens('expired', '')
+    mockRefreshSession.mockImplementation(
+      () => new Promise((r) => setTimeout(() => r({ accessToken: 'new-token', refreshToken: 'new-rt' }), 50))
+    )
 
     server.use(
       http.get(`${API_BASE}/a`, ({ request }) => {
@@ -312,14 +268,6 @@ describe('axios instance', () => {
           return HttpResponse.json({ success: true, data: 'b' })
         return HttpResponse.json({}, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, async () => {
-        refreshCallCount++
-        await new Promise((r) => setTimeout(r, 50)) // simulate network delay
-        return HttpResponse.json({
-          success: true,
-          data: { accessToken: 'new-token', refreshToken: 'new-refresh' },
-        })
-      })
     )
 
     // Start /a, then /b slightly later — both should use same refresh
@@ -332,6 +280,6 @@ describe('axios instance', () => {
 
     expect(a.data.data).toBe('a')
     expect(b.data.data).toBe('b')
-    expect(refreshCallCount).toBe(1)
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
 })

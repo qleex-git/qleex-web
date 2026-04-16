@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { authApi } from '@/lib/api'
 import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
+import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
 import { extractError } from '@/app/auth/utils'
 
@@ -148,6 +149,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         ? await authApi.verifyPhoneOtp(identifier, code, registrationContext)
         : await authApi.verifyEmailOtp(identifier, code, registrationContext)
       const tokens = res.data.data!
+      await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
 
@@ -210,6 +212,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     try {
       const res = await authApi.telegramVerify(telegramSession, code)
       const tokens = res.data.data!
+      await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode: 'telegram' })
 

@@ -62,10 +62,9 @@ describe('analytics', () => {
     expect((body as { events: unknown[] }).events.length).toBe(10)
   })
 
-  it('track() uses /app/events when authenticated', () => {
-    localStorage.setItem('qleex-auth', JSON.stringify({
-      state: { accessToken: 'my-token' },
-    }))
+  it('track() uses /app/events when authenticated', async () => {
+    const { useAuthStore } = await import('@/stores/auth')
+    useAuthStore.setState({ accessToken: 'tok', isAuthenticated: true } as never)
 
     for (let i = 0; i < 10; i++) {
       track('auth_event_' + i)

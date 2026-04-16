@@ -1,5 +1,6 @@
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
+import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
 
 let loginPromise: Promise<boolean> | null = null
@@ -10,6 +11,7 @@ export function ensureTelegramLoggedIn(rawInitData: string): Promise<boolean> {
     try {
       const res = await authApi.loginTelegram(rawInitData)
       const tokens = res.data.data!
+      await createSession(tokens.refreshToken)
       useAuthStore.getState().setTokens(tokens.accessToken, tokens.refreshToken)
       if (!tokens.newUser) {
         const me = await authApi.whoami()

@@ -30,6 +30,11 @@ vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('@/lib/auth-session', () => ({
+  createSession: vi.fn(() => Promise.resolve()),
+  destroySession: vi.fn(() => Promise.resolve()),
+}))
+
 import AuthPage from '../page'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'

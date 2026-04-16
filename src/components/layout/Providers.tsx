@@ -11,6 +11,7 @@ import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
+import { refreshSession } from '@/lib/auth-session'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import type { HostContext } from '@/lib/routes'
@@ -29,6 +30,25 @@ export function Providers({
   const isClientHost = hostContext === 'client' || hostContext === 'dev'
 
   useEffect(() => { registerServiceWorker() }, [])
+
+  // Silent refresh: on page load, if user is persisted but no AT in memory,
+  // exchange the HttpOnly RT cookie for a fresh access token.
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const hasUser = useAuthStore((s) => !!s.user)
+  const hasToken = useAuthStore((s) => !!s.accessToken)
+  const refreshedRef = useRef(false)
+  useEffect(() => {
+    if (!hydrated || !hasUser || hasToken || refreshedRef.current) return
+    refreshedRef.current = true
+    refreshSession().then((result) => {
+      if (result) {
+        useAuthStore.getState().setAccessToken(result.accessToken)
+      } else {
+        // RT cookie expired or missing — logout clears cookie + state
+        useAuthStore.getState().logout()
+      }
+    })
+  }, [hydrated, hasUser, hasToken])
 
   const [queryClient] = useState(
     () =>

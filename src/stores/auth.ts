@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { destroySession } from '@/lib/auth-session'
 import type { User } from '@/types/api'
 
 interface AuthState {
@@ -8,6 +9,7 @@ interface AuthState {
   refreshToken: string | null
   hydrated: boolean
   setTokens: (access: string, refresh: string) => void
+  setAccessToken: (access: string) => void
   setUser: (user: User) => void
   logout: () => void
   isAuthenticated: boolean
@@ -21,31 +23,33 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       hydrated: false,
       isAuthenticated: false,
-      setTokens: (accessToken, refreshToken) => {
-        set({ accessToken, refreshToken, isAuthenticated: true })
+      setTokens: (accessToken, _refreshToken) => {
+        // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state
+        set({ accessToken, isAuthenticated: true })
+      },
+      setAccessToken: (accessToken) => {
+        set({ accessToken, isAuthenticated: true })
       },
       setUser: (user) => set({ user }),
       logout: () => {
+        destroySession() // Clear HttpOnly RT cookie (fire-and-forget)
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),
     {
       name: 'qleex-auth',
+      // Only persist user — tokens are NOT stored in localStorage anymore.
+      // RT lives in HttpOnly cookie, AT lives in-memory only.
       partialize: (state) => ({
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
         user: state.user,
       }),
-      // Why: Zustand persist restores tokens from localStorage asynchronously.
-      // Without this gate, useRequireAuth and master/layout see isAuthenticated=false
-      // on the initial render and flash-redirect to /auth before hydration completes.
-      // hydrated=true signals that persisted state is loaded and safe to act on.
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.isAuthenticated = !!state.accessToken
+          // After rehydration, isAuthenticated is based on persisted user.
+          // AT will be obtained via silent refresh from RT cookie.
+          state.isAuthenticated = !!state.user
           state.hydrated = true
         } else {
-          // Rehydration failed (corrupted/missing localStorage) — unblock the app
           useAuthStore.setState({ hydrated: true })
         }
       },

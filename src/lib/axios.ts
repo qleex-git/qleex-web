@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { toast } from 'sonner'
 import { track } from './analytics'
 import { getDeviceId } from './device-id'
+import { refreshSession } from './auth-session'
 import { useAuthStore } from '@/stores/auth'
 
 // Type-safe _retry flag on config
@@ -37,7 +38,7 @@ function processQueue(error: unknown | null, token: string | null) {
 }
 
 function forceLogout() {
-  useAuthStore.getState().logout()
+  useAuthStore.getState().logout() // logout() calls destroySession() internally
   // Don't hard-redirect to /auth — let the page handle auth state.
   // Protected pages show AuthSheet via useRequireAuth; public pages stay put.
 }
@@ -84,28 +85,19 @@ api.interceptors.response.use(
 
       isRefreshing = true
       try {
-        const refreshToken = useAuthStore.getState().refreshToken
-        if (!refreshToken) {
+        // Refresh via server-side route — RT is in HttpOnly cookie
+        const result = await refreshSession()
+        if (!result) {
           processQueue(error, null)
           forceLogout()
           return Promise.reject(error)
         }
 
-        const { data } = await axios.post(`${API_BASE}/api/v1/auth/refresh`, {
-          refreshToken,
-          deviceId: getDeviceId(),
-        })
+        useAuthStore.getState().setAccessToken(result.accessToken)
 
-        const payload = data?.data
-        if (!payload?.accessToken || !payload?.refreshToken) {
-          throw new Error('Invalid refresh response')
-        }
-
-        useAuthStore.getState().setTokens(payload.accessToken, payload.refreshToken)
-
-        processQueue(null, payload.accessToken)
+        processQueue(null, result.accessToken)
         original.headers = original.headers ?? {}
-        original.headers.Authorization = `Bearer ${payload.accessToken}`
+        original.headers.Authorization = `Bearer ${result.accessToken}`
         return api(original)
       } catch (refreshError) {
         processQueue(refreshError, null)

@@ -1,4 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('@/lib/auth-session', () => ({
+  destroySession: vi.fn(() => Promise.resolve()),
+}))
+
 import { useAuthStore } from '../auth'
 
 describe('useAuthStore', () => {
@@ -14,15 +19,22 @@ describe('useAuthStore', () => {
   it('starts unauthenticated', () => {
     const state = useAuthStore.getState()
     expect(state.accessToken).toBeNull()
-    expect(state.refreshToken).toBeNull()
     expect(state.user).toBeNull()
   })
 
-  it('setTokens stores tokens in Zustand state', () => {
+  it('setTokens stores access token in memory (refresh token ignored)', () => {
     useAuthStore.getState().setTokens('access-123', 'refresh-456')
     const state = useAuthStore.getState()
     expect(state.accessToken).toBe('access-123')
-    expect(state.refreshToken).toBe('refresh-456')
+    // RT is stored in HttpOnly cookie, not in store
+    expect(state.refreshToken).toBeNull()
+    expect(state.isAuthenticated).toBe(true)
+  })
+
+  it('setAccessToken stores only access token', () => {
+    useAuthStore.getState().setAccessToken('at-new')
+    const state = useAuthStore.getState()
+    expect(state.accessToken).toBe('at-new')
     expect(state.isAuthenticated).toBe(true)
   })
 
@@ -50,7 +62,6 @@ describe('useAuthStore', () => {
     useAuthStore.getState().logout()
     const state = useAuthStore.getState()
     expect(state.accessToken).toBeNull()
-    expect(state.refreshToken).toBeNull()
     expect(state.user).toBeNull()
     expect(state.isAuthenticated).toBe(false)
   })

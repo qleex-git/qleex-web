@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { ChevronLeft, LogOut, ShieldX, HeadphonesIcon, Loader2 } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
+import { createSession } from '@/lib/auth-session'
 import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
@@ -31,7 +32,8 @@ export function SupportAuthPage({ returnTo }: SupportAuthPageProps) {
     try {
       const res = await authApi.verifyPhoneOtp(fullPhone, code)
       const tokens = res.data.data!
-      // Temporarily set tokens to make whoami() call authenticated
+      // Store RT in HttpOnly cookie, AT in memory for whoami() call
+      await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       const me = await authApi.whoami()
       const user = me.data.data!

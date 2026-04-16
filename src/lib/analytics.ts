@@ -1,5 +1,6 @@
 import { api } from './axios'
 import { getCurrentHostContext } from './urls'
+import { useAuthStore } from '@/stores/auth'
 import { useConsentStore } from '@/stores/consent'
 import { MARKETING_SINKS } from './marketing-sinks'
 
@@ -50,15 +51,8 @@ function getPlatform(): string {
   return 'web'
 }
 
-function getAccessToken(): string | null {
-  try {
-    const raw = localStorage.getItem('qleex-auth')
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed?.state?.accessToken ?? null
-  } catch {
-    return null
-  }
+function isLoggedIn(): boolean {
+  return useAuthStore.getState().isAuthenticated
 }
 
 function extractOrigin(url: string): string {
@@ -77,8 +71,7 @@ async function flush() {
 
   const batch = queue.splice(0, 50)
 
-  const token = getAccessToken()
-  const endpoint = token ? '/app/events' : '/public/events'
+  const endpoint = isLoggedIn() ? '/app/events' : '/public/events'
 
   try {
     await api.post(endpoint, { events: batch })

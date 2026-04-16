@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { ChevronLeft, LogOut, UserPlus, ShieldX, Loader2, Mail, Phone, AlertTriangle } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
+import { createSession } from '@/lib/auth-session'
 import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/auth/PhoneInput'
 import { extractError } from '@/app/auth/utils'
@@ -136,6 +137,7 @@ export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPage
         ? await authApi.verifyPhoneOtp(fullPhone!, code, registrationContext)
         : await authApi.verifyEmailOtp(email, code, registrationContext)
       const tokens = res.data.data!
+      await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       if (tokens.newUser) {
         setIsNewUser(true)

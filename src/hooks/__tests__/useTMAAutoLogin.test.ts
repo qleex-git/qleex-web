@@ -27,6 +27,10 @@ vi.mock('@/lib/analytics', () => ({
   track: (...args: unknown[]) => mockTrack(...args),
 }))
 
+vi.mock('@/lib/auth-session', () => ({
+  createSession: vi.fn(() => Promise.resolve()),
+}))
+
 describe('ensureTelegramLoggedIn', () => {
   beforeEach(() => {
     _resetLoginPromise()
