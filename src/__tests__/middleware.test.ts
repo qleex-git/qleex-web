@@ -268,9 +268,9 @@ describe('Security headers', () => {
     expect(res.headers.get('X-Frame-Options')).toBe('DENY')
   })
 
-  it('client: no X-Frame-Options (CSP frame-ancestors handles it)', () => {
+  it('client: X-Frame-Options SAMEORIGIN (allows TMA embedding)', () => {
     const res = middleware(createRequest('/masters', 'qleex.com'))
-    expect(res.headers.get('X-Frame-Options')).toBeNull()
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN')
   })
 
   // COEP + CORP (admin)

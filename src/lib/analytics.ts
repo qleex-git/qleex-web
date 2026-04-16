@@ -87,7 +87,7 @@ async function flush() {
   }
 }
 
-const PII_PATTERNS = ['email', 'phone', 'token', 'password', 'otp', 'secret', 'authorization', 'access_key', 'refresh']
+const PII_PATTERNS = ['email', 'phone', 'token', 'password', 'otp', 'secret', 'authorization', 'access_key', 'refresh', 'name', 'address']
 
 function warnPii(properties: Record<string, unknown> | undefined): void {
   if (!properties || process.env.NODE_ENV === 'production') return

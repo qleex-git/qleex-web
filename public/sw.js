@@ -46,10 +46,20 @@ self.addEventListener('push', (event) => {
   }))
 })
 
+function safeNotificationUrl(raw) {
+  if (typeof raw !== 'string') return '/'
+  if (raw.startsWith('/') && !raw.startsWith('//')) return raw
+  try {
+    const parsed = new URL(raw)
+    if (parsed.origin === self.location.origin) return raw
+  } catch { /* ignore */ }
+  return '/'
+}
+
 // Notification click: navigate via canonical metadata
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = event.notification.data?.url || '/'
+  const url = safeNotificationUrl(event.notification.data?.url)
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then((clients) => {

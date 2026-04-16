@@ -15,6 +15,10 @@ const ga4Sink: MarketingSink = {
 
   load: ({ gaId, nonce }) => {
     if (ga4Loaded || typeof document === 'undefined') return
+    if (!/^G-[A-Z0-9]{4,}$/.test(gaId)) {
+      console.error('[marketing-sinks] Invalid GA4 ID format, refusing to inject script')
+      return
+    }
 
     const gtag = document.createElement('script')
     gtag.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`

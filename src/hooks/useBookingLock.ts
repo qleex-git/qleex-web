@@ -1,17 +1,35 @@
 import type { Booking } from '@/types/api'
 
+const LOCK_TIMEOUT_MS = 30_000
+
 const inFlight = new Map<string, string>()
 const pendingPatch = new Map<string, Partial<Booking>>()
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
+
+function clearTimer(id: string) {
+  const t = timers.get(id)
+  if (t) {
+    clearTimeout(t)
+    timers.delete(id)
+  }
+}
 
 export function useBookingLock() {
   return {
     isLocked: (id: string) => inFlight.has(id),
     getAction: (id: string) => inFlight.get(id),
     lock: (id: string, action: string, patch: Partial<Booking>) => {
+      clearTimer(id)
       inFlight.set(id, action)
       pendingPatch.set(id, patch)
+      timers.set(id, setTimeout(() => {
+        inFlight.delete(id)
+        pendingPatch.delete(id)
+        timers.delete(id)
+      }, LOCK_TIMEOUT_MS))
     },
     unlock: (id: string) => {
+      clearTimer(id)
       inFlight.delete(id)
       pendingPatch.delete(id)
     },

@@ -61,7 +61,7 @@ describe('useVisitPhotos', () => {
 describe('useUploadVisitPhoto', () => {
   it('runs full 3-step upload pipeline on success', async () => {
     vi.mocked(mastersApi.requestPhotoUpload).mockResolvedValue(
-      mkResp({ uploadUrl: 'https://s3/upload', photoId: 'p1' }),
+      mkResp({ uploadUrl: 'https://storage.yandexcloud.net/qleex/upload', photoId: 'p1' }),
     )
     vi.mocked(fetch).mockResolvedValue({ ok: true } as Response)
     vi.mocked(mastersApi.confirmPhotoUpload).mockResolvedValue({} as never)
@@ -75,14 +75,14 @@ describe('useUploadVisitPhoto', () => {
     expect(mastersApi.requestPhotoUpload).toHaveBeenCalledWith('c1', {
       bookingId: 'b1', type: 'BEFORE', contentType: 'image/jpeg',
     })
-    expect(fetch).toHaveBeenCalledWith('https://s3/upload', expect.objectContaining({ method: 'PUT' }))
+    expect(fetch).toHaveBeenCalledWith('https://storage.yandexcloud.net/qleex/upload', expect.objectContaining({ method: 'PUT' }))
     expect(mastersApi.confirmPhotoUpload).toHaveBeenCalledWith('c1', 'p1')
     expect(toast.success).toHaveBeenCalledWith('Фото загружено')
   })
 
   it('shows error toast when S3 PUT fails', async () => {
     vi.mocked(mastersApi.requestPhotoUpload).mockResolvedValue(
-      mkResp({ uploadUrl: 'https://s3/upload', photoId: 'p1' }),
+      mkResp({ uploadUrl: 'https://storage.yandexcloud.net/qleex/upload', photoId: 'p1' }),
     )
     vi.mocked(fetch).mockResolvedValue({ ok: false } as Response)
 

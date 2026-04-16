@@ -8,10 +8,16 @@ export function normalizeSocialHandle(raw: string | undefined | null): string {
     .replace(/\/.*$/, '')
 }
 
+const SAFE_HANDLE_RE = /^[A-Za-z0-9._\-]{1,100}$/
+
 export function instagramUrl(handle: string): string {
-  return `https://instagram.com/${handle}`
+  const clean = normalizeSocialHandle(handle)
+  if (!clean || !SAFE_HANDLE_RE.test(clean)) return '#'
+  return `https://instagram.com/${encodeURIComponent(clean)}`
 }
 
 export function tiktokUrl(handle: string): string {
-  return `https://tiktok.com/@${handle}`
+  const clean = normalizeSocialHandle(handle)
+  if (!clean || !SAFE_HANDLE_RE.test(clean)) return '#'
+  return `https://tiktok.com/@${encodeURIComponent(clean)}`
 }

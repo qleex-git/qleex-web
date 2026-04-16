@@ -27,7 +27,7 @@ function MasterBookingsPageInner() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const apiStatus = statusFilter === 'all' ? undefined : statusFilter
-  const { data: bookings, isLoading, refetch } = useBookings(apiStatus ?? true)
+  const { data: bookings, isLoading, refetch } = useBookings(apiStatus)
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()

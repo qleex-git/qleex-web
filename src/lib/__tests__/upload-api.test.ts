@@ -47,7 +47,7 @@ describe('uploadImageToS3', () => {
 
   it('uploads to presigned URL with correct headers and returns publicUrl + key', async () => {
     mockGetPresign.mockResolvedValue({
-      data: { data: { uploadUrl: 'https://s3/upload', publicUrl: 'https://cdn/x.jpg', key: 'photos/x.jpg' } },
+      data: { data: { uploadUrl: 'https://storage.yandexcloud.net/qleex/upload', publicUrl: 'https://cdn/x.jpg', key: 'photos/x.jpg' } },
     } as never)
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValue({ ok: true } as Response)
@@ -58,7 +58,7 @@ describe('uploadImageToS3', () => {
     expect(result).toEqual({ publicUrl: 'https://cdn/x.jpg', key: 'photos/x.jpg' })
     expect(mockGetPresign).toHaveBeenCalledWith('image/jpeg', 1024)
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://s3/upload',
+      'https://storage.yandexcloud.net/qleex/upload',
       expect.objectContaining({
         method: 'PUT',
         body: file,
@@ -69,7 +69,7 @@ describe('uploadImageToS3', () => {
 
   it('throws when S3 PUT fails', async () => {
     mockGetPresign.mockResolvedValue({
-      data: { data: { uploadUrl: 'https://s3/upload', publicUrl: 'https://cdn/x.jpg', key: 'k' } },
+      data: { data: { uploadUrl: 'https://storage.yandexcloud.net/qleex/upload', publicUrl: 'https://cdn/x.jpg', key: 'k' } },
     } as never)
     vi.mocked(fetch).mockResolvedValue({ ok: false, status: 403, statusText: 'Forbidden' } as Response)
 

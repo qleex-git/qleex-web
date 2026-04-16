@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error(error)
+    if (process.env.NODE_ENV !== 'production') console.error(error)
     track('error_boundary', { digest: error.digest, route: 'root' })
   }, [error])
 

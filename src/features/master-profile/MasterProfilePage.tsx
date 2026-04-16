@@ -111,7 +111,7 @@ export function MasterProfilePage({
   useEffect(() => {
     if (master && !trackedRef.current) {
       trackedRef.current = true
-      track('master_profile_viewed', { masterId, masterName: master.displayName, city: master.city, slug: master.slug, source })
+      track('master_profile_viewed', { masterId, slug: master.slug, source })
     }
   }, [master, masterId, source])
 

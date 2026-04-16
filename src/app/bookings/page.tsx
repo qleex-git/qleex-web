@@ -72,7 +72,7 @@ function BookingsPageInner() {
 
   const tabs = [
     { value: 'upcoming' as const, label: 'Предстоящие', count: upcoming.length },
-    { value: 'history' as const, label: 'История', count: 0 },
+    { value: 'history' as const, label: 'История', count: history.length },
   ]
 
   /* ── Skeleton / auth guard ──────────────────────────────────────── */

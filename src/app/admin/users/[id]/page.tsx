@@ -54,7 +54,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     mutationFn: ({ role, reason }: { role: string; reason: string }) =>
       adminApi.changeRole(id, role, reason),
     onSuccess: (res) => {
-      qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
+      qc.setQueryData(['admin', 'user', id], res.data.data!)
       qc.invalidateQueries({ queryKey: ['admin', 'users'] })
       toast.success('Роль обновлена')
       setPendingRole(null)
@@ -66,7 +66,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     mutationFn: ({ status, reason }: { status: string; reason: string }) =>
       adminApi.changeStatus(id, status, reason),
     onSuccess: (res) => {
-      qc.setQueryData(['admin', 'user', id], { data: { data: res.data.data } })
+      qc.setQueryData(['admin', 'user', id], res.data.data!)
       qc.invalidateQueries({ queryKey: ['admin', 'users'] })
       toast.success('Статус обновлён')
       setPendingStatus(null)

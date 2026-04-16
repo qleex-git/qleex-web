@@ -45,6 +45,10 @@ vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
 
+vi.mock('@/lib/payments-enabled', () => ({
+  isPaymentsEnabled: () => true,
+}))
+
 vi.mock('@/lib/haptics', () => ({
   hapticSuccess: vi.fn(),
 }))
@@ -356,7 +360,7 @@ describe('BookingSheet', () => {
     expect(screen.getByTestId('payment-mode-deposit-cash')).toBeInTheDocument()
   })
 
-  it('does not send paymentMode in payload when flag is off', async () => {
+  it('sends default paymentMode in payload when canSelectPaymentMode is off', async () => {
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
     renderSheet({ initialServiceId: 's1' })
 
@@ -365,7 +369,7 @@ describe('BookingSheet', () => {
 
     await waitFor(() => {
       expect(mockMutateAsync).toHaveBeenCalledWith(
-        expect.objectContaining({ paymentMode: 'FULL_CARD' })
+        expect.objectContaining({ paymentMode: 'DEPOSIT_PLUS_CASH' })
       )
     })
   })

@@ -13,6 +13,10 @@ vi.mock('next/navigation', () => ({
 
 let mockUserRole = 'ADMIN'
 
+vi.mock('@/lib/payments-enabled', () => ({
+  isPaymentsEnabled: () => true,
+}))
+
 vi.mock('@/stores/auth', () => ({
   useAuthStore: (...args: unknown[]) => {
     const state = { user: { role: mockUserRole }, logout: mockLogout }

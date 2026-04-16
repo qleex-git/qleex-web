@@ -74,6 +74,7 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           <img
             src={master.avatarUrl}
             alt={master.displayName}
+            loading="lazy"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

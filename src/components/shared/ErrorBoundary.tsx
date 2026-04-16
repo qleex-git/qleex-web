@@ -25,10 +25,11 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('ErrorBoundary caught:', error, info)
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('ErrorBoundary caught:', error, info)
+    }
     track('error_boundary', {
-      message: error.message,
-      componentStack: info.componentStack?.slice(0, 500),
+      digest: (error as Error & { digest?: string }).digest,
     })
   }
 

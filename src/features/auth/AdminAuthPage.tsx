@@ -31,6 +31,7 @@ export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
     try {
       const res = await authApi.verifyPhoneOtp(fullPhone, code)
       const tokens = res.data.data!
+      // Temporarily set tokens to make whoami() call authenticated
       setTokens(tokens.accessToken, tokens.refreshToken)
       const me = await authApi.whoami()
       const user = me.data.data!
@@ -39,10 +40,11 @@ export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
         setUser(user)
         setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
       } else {
+        // Role not allowed — immediately clear stored tokens
         logout()
         setRoleResult('denied')
       }
-    } catch (err) { toast.error(extractError(err, 'Неверный код')); otp.reset() }
+    } catch (err) { logout(); toast.error(extractError(err, 'Неверный код')); otp.reset() }
     finally { setLoading(false) }
   }, [fullPhone]) // eslint-disable-line react-hooks/exhaustive-deps
 

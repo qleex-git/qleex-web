@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
+import { isAllowedUploadUrl } from '@/lib/upload-api'
 import { toast } from 'sonner'
 
 export const VISIT_PHOTOS_KEY = (clientId: string) => ['visit-photos', clientId] as const
@@ -29,7 +30,10 @@ export function useUploadVisitPhoto() {
       })
       const { uploadUrl, photoId } = res.data.data!
 
-      // Step 2: Upload to S3 via presigned URL (raw fetch, no auth header)
+      // Step 2: Validate + upload to S3 via presigned URL (raw fetch, no auth header)
+      if (!isAllowedUploadUrl(uploadUrl)) {
+        throw new Error('Upload blocked: disallowed host')
+      }
       const putRes = await fetch(uploadUrl, {
         method: 'PUT',
         headers: { 'Content-Type': file.type },

@@ -4,8 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { MapPin, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const DADATA_URL = 'https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/address'
-const DADATA_TOKEN = process.env.NEXT_PUBLIC_DADATA_TOKEN ?? ''
+const DADATA_PROXY = '/api/dadata'
 
 interface Suggestion {
   value: string
@@ -48,16 +47,12 @@ export function AddressInput({ value, onChange, placeholder = 'Начните в
   }, [])
 
   const fetchSuggestions = useCallback(async (q: string) => {
-    if (!DADATA_TOKEN || q.length < 3) { setSuggestions([]); return }
+    if (q.length < 3) { setSuggestions([]); return }
     setLoading(true)
     try {
-      const res = await fetch(DADATA_URL, {
+      const res = await fetch(DADATA_PROXY, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': `Token ${DADATA_TOKEN}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: q, count: 7 }),
       })
       if (res.ok) {
@@ -87,27 +82,6 @@ export function AddressInput({ value, onChange, placeholder = 'Начните в
     onChange(s.value, lat, lng)
     setOpen(false)
     setSuggestions([])
-  }
-
-  // Fallback: no DaData token — just a regular input
-  if (!DADATA_TOKEN) {
-    return (
-      <div className="relative">
-        <MapPin size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <input
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); onChange(e.target.value) }}
-          placeholder={placeholder}
-          disabled={disabled}
-          className={cn(
-            'h-11 w-full rounded-xl border bg-surface-base pl-10 pr-4 text-[14px] text-foreground outline-none transition-colors',
-            'placeholder:text-muted-foreground/50',
-            'focus:border-primary focus:ring-2 focus:ring-primary/10',
-            error ? 'border-state-error' : 'border-border-rest',
-          )}
-        />
-      </div>
-    )
   }
 
   return (

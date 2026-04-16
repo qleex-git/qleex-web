@@ -124,7 +124,6 @@ api.interceptors.response.use(
       })
     } else if (
       error.code === 'ERR_NETWORK' &&
-      error.code !== 'ERR_CANCELED' &&
       !axios.isCancel(error)
     ) {
       track('network_error', {

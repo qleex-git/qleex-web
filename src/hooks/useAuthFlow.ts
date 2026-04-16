@@ -167,10 +167,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   }
 
   async function submitName() {
-    if (!nameValue.trim()) return
+    const trimmed = nameValue.trim()
+    if (!trimmed) return
+    if (trimmed.length > 100) { toast.error('Имя слишком длинное (макс. 100 символов)'); return }
     setLoading(true)
     try {
-      const res = await authApi.updateMe({ name: nameValue.trim() })
+      const res = await authApi.updateMe({ name: trimmed })
       setUser(res.data.data!)
       completeAuth()
     } catch (err) {
@@ -186,7 +188,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       const res = await authApi.telegramIntent(registrationContext)
       const data = res.data.data!
       setTelegramSession(data.sessionToken)
-      window.open(data.deepLink, '_blank', 'noopener,noreferrer')
+      const deepLink = data.deepLink
+      if (typeof deepLink === 'string' && deepLink.startsWith('https://t.me/')) {
+        window.open(deepLink, '_blank', 'noopener,noreferrer')
+      } else {
+        throw new Error('Invalid deep link')
+      }
       submittedRef.current = false
       setStep('telegram-otp')
       otpForm.reset()
