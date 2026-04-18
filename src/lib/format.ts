@@ -36,6 +36,27 @@ export function formatDateTime(iso: string, full = false): string {
   })
 }
 
+/**
+ * Render a booking's startsAt in the master's timezone, not the viewer's. Admin/support
+ * staff operate from different regions than the master they are investigating — without
+ * forcing the zone, a Moscow operator reading a Novosibirsk booking (UTC+7) sees the
+ * wall-clock time shifted by 4 hours, which breaks no-show and dispute workflows.
+ */
+const TIMEZONE_FALLBACK = 'Europe/Moscow'
+
+export function formatDateTimeInTz(
+  iso: string,
+  timezone: string | null | undefined,
+  variant: 'short' | 'long' = 'short',
+): string {
+  const tz = timezone || TIMEZONE_FALLBACK
+  const d = new Date(iso)
+  const opts: Intl.DateTimeFormatOptions = variant === 'long'
+    ? { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: tz }
+    : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz }
+  return d.toLocaleString('ru-RU', opts)
+}
+
 /** 3.5 → "3 ч 30 мин", 0.5 → "30 мин", 48 → "2 д", 0 → "<1 ч" */
 export function formatAgeHours(hours: number): string {
   if (hours <= 0) return '<1 ч'

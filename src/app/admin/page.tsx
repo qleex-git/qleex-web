@@ -9,6 +9,7 @@ import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Users, Briefcase, CalendarDays, Clock, Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateTimeInTz } from '@/lib/format'
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING: 'Ожидает', CONFIRMED: 'Подтверждена', COMPLETED: 'Завершена',
@@ -130,7 +131,7 @@ export default function AdminDashboardPage() {
                 title={b.masterName}
                 subtitle={b.serviceTitle}
                 status={{ label: STATUS_LABELS[b.status] ?? b.status, variant: STATUS_BADGE_VARIANT[b.status] ?? 'outline' }}
-                metadata={[{ icon: Calendar, label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }]}
+                metadata={[{ icon: Calendar, label: formatDateTimeInTz(b.startsAt, b.master?.timezone) }]}
               />
             )}
             renderTable={() => (
@@ -149,7 +150,7 @@ export default function AdminDashboardPage() {
                         <td className="px-5 py-3 font-medium text-foreground">{b.masterName}</td>
                         <td className="px-5 py-3 text-text-muted">{b.serviceTitle}</td>
                         <td className="px-5 py-3 text-text-muted">
-                          {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          {formatDateTimeInTz(b.startsAt, b.master?.timezone)}
                         </td>
                         <td className="px-5 py-3">
                           <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium', STATUS_COLORS[b.status] ?? 'bg-surface-tinted text-text-muted')}>

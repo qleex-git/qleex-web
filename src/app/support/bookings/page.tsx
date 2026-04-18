@@ -16,6 +16,7 @@ import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams
 import { Search, Calendar, Clock, User } from 'lucide-react'
 import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
 import type { Booking } from '@/types/api'
+import { formatDateTimeInTz } from '@/lib/format'
 
 const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
 
@@ -80,9 +81,7 @@ export default function SupportBookingsPage() {
             status={{ label: getBookingStatusMeta(b.status).shortLabel, variant: getBookingStatusMeta(b.status).variant }}
             metadata={[{
               icon: Calendar,
-              label: new Date(b.startsAt).toLocaleString('ru-RU', {
-                day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-              }),
+              label: formatDateTimeInTz(b.startsAt, b.master?.timezone),
             }]}
             onClick={() => setSelectedBooking(b)}
           />
@@ -103,9 +102,7 @@ export default function SupportBookingsPage() {
                     <td className="px-3 py-2 font-medium text-sm">{b.masterName}</td>
                     <td className="px-3 py-2 text-text-muted text-sm">{b.serviceTitle}</td>
                     <td className="px-3 py-2 text-text-muted text-sm">
-                      {new Date(b.startsAt).toLocaleString('ru-RU', {
-                        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-                      })}
+                      {formatDateTimeInTz(b.startsAt, b.master?.timezone)}
                     </td>
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getBookingStatusMeta(b.status).colorClass}`}>
@@ -143,11 +140,11 @@ export default function SupportBookingsPage() {
                 </div>
                 <div className="flex items-center gap-2 text-text-muted">
                   <Calendar className="h-4 w-4 shrink-0" />
-                  {new Date(selectedBooking.startsAt).toLocaleString('ru-RU', {
-                    weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-                  })}
+                  {formatDateTimeInTz(selectedBooking.startsAt, selectedBooking.master?.timezone, 'long')}
                   {' — '}
-                  {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(selectedBooking.endsAt).toLocaleString('ru-RU', {
+                    hour: '2-digit', minute: '2-digit', timeZone: selectedBooking.master?.timezone || 'Europe/Moscow',
+                  })}
                 </div>
                 <div className="flex items-center gap-2 text-text-muted">
                   <Clock className="h-4 w-4 shrink-0" /> {dur} мин

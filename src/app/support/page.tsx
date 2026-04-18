@@ -8,6 +8,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { CalendarDays, Users, MessageSquare, Calendar } from 'lucide-react'
 import Link from 'next/link'
+import { formatDateTimeInTz } from '@/lib/format'
 
 export default function SupportDashboardPage() {
   const { data: bookings, isLoading, isError, refetch } = useQuery({
@@ -82,7 +83,7 @@ export default function SupportDashboardPage() {
                 key={b.id}
                 title={b.masterName}
                 subtitle={b.serviceTitle}
-                metadata={[{ icon: Calendar, label: new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }]}
+                metadata={[{ icon: Calendar, label: formatDateTimeInTz(b.startsAt, b.master?.timezone) }]}
               />
             )}
             renderTable={() => (
@@ -101,7 +102,7 @@ export default function SupportDashboardPage() {
                         <td className="px-5 py-3 font-medium text-foreground">{b.masterName}</td>
                         <td className="px-5 py-3 text-text-muted">{b.serviceTitle}</td>
                         <td className="px-5 py-3 text-text-muted">
-                          {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          {formatDateTimeInTz(b.startsAt, b.master?.timezone)}
                         </td>
                       </tr>
                     ))}
