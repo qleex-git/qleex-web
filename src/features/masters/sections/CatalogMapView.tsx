@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
+import Map, { Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '@/components/shared/MapView.css'
 import { PricePillPin } from '@/components/shared/QleexMapPin'
@@ -12,6 +12,7 @@ import { MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MAP_STYLE_URL } from '@/lib/location/tile-config'
+import { createClusterer, type ClusterablePoint } from '@/lib/location/clustering'
 import type { BBox } from '@/lib/location/types'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -77,8 +78,15 @@ export function CatalogMapView({
 }: CatalogMapViewProps) {
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const mapRef = useRef<MapRef | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+
+  // Viewport tracked for cluster computation. We seed with city center
+  // + initial zoom so the first render has clusters ready; subsequent
+  // `onMove` updates bump this. Kept in state so React re-clusters on
+  // every pan/zoom (cheap — 500 points * 1ms per getClusters call).
+  const [viewport, setViewport] = useState<{ bbox: BBox; zoom: number } | null>(null)
 
   // Masters with coordinates (type guard narrows to GeoMaster)
   const geoMasters = useMemo(
@@ -93,6 +101,44 @@ export function CatalogMapView({
     () => geoMasters.find((m) => m.id === selectedId) ?? null,
     [geoMasters, selectedId],
   )
+
+  // Clusterer rebuilt only when the set of geoMasters changes — not on
+  // every pan/zoom. `getClusters(bbox, zoom)` is the cheap per-render
+  // call.
+  const clusterer = useMemo(
+    () =>
+      createClusterer<GeoMaster>(
+        geoMasters.map<ClusterablePoint<GeoMaster>>((m) => ({
+          id: m.id,
+          lat: m.latitude,
+          lng: m.longitude,
+          payload: m,
+        })),
+        { minClusterSize: 2 },
+      ),
+    [geoMasters],
+  )
+
+  // At zoom >= 14 we never cluster — the user has zoomed in far enough
+  // that individual pins are manageable. Below 14 we let the clusterer
+  // decide per-cell.
+  const INDIVIDUAL_ZOOM = 14
+
+  const clusterEntries = useMemo(() => {
+    if (!viewport) return null
+    if (viewport.zoom >= INDIVIDUAL_ZOOM) return null
+    return clusterer.getClusters(viewport.bbox, viewport.zoom)
+  }, [clusterer, viewport])
+
+  const handleClusterExpand = useCallback((lat: number, lng: number, expansionZoom: number) => {
+    const map = mapRef.current
+    if (!map) return
+    map.easeTo({
+      center: [lng, lat],
+      zoom: Math.max(expansionZoom, (map.getZoom?.() ?? 12) + 1),
+      duration: 300,
+    })
+  }, [])
 
   // Map center: user location > city center > default
   const mapCenter = useMemo(() => {
@@ -144,6 +190,7 @@ export function CatalogMapView({
   const mapElement = (
     <Map
       key={cityName}
+      ref={mapRef}
       initialViewState={{
         longitude: mapCenter.lng,
         latitude: mapCenter.lat,
@@ -155,6 +202,18 @@ export function CatalogMapView({
       touchPitch={false}
       pitchWithRotate={false}
       onClick={() => setSelectedId(null)}
+      onMove={(e) => {
+        const bounds = e.target.getBounds()
+        setViewport({
+          bbox: {
+            minLat: bounds.getSouth(),
+            minLng: bounds.getWest(),
+            maxLat: bounds.getNorth(),
+            maxLng: bounds.getEast(),
+          },
+          zoom: e.target.getZoom(),
+        })
+      }}
       onMoveEnd={(e) => {
         if (!onViewportChange) return
         // react-map-gl forwards the maplibre event; .target is the Map.
@@ -189,8 +248,43 @@ export function CatalogMapView({
         </div>
       )}
 
-      {/* Master pins */}
-      {geoMasters.map((master) => {
+      {/* Cluster pins — Yandex-style circles with count, rendered when
+          zoomed out. Tapping expands the cluster. Renders *instead* of
+          individual pins so the map never ships both for the same point. */}
+      {clusterEntries?.filter((e) => e.kind === 'CLUSTER').map((cluster) => {
+        if (cluster.kind !== 'CLUSTER') return null
+        return (
+          <Marker
+            key={cluster.id}
+            longitude={cluster.center.lng}
+            latitude={cluster.center.lat}
+            anchor="center"
+            onClick={(e) => {
+              e.originalEvent.stopPropagation()
+              handleClusterExpand(cluster.center.lat, cluster.center.lng, cluster.expansionZoom)
+            }}
+          >
+            <button
+              type="button"
+              aria-label={`Группа из ${cluster.count} мастеров — нажмите, чтобы развернуть`}
+              onClick={(e) => {
+                e.stopPropagation()
+                handleClusterExpand(cluster.center.lat, cluster.center.lng, cluster.expansionZoom)
+              }}
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-white text-[13px] font-bold text-primary shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {cluster.count}
+            </button>
+          </Marker>
+        )
+      })}
+
+      {/* Individual pins — rendered at zoom >= 14 (cluster null) OR
+          for cluster entries that stayed singular in their cell. */}
+      {(clusterEntries === null
+        ? geoMasters
+        : clusterEntries.flatMap((e) => (e.kind === 'INDIVIDUAL' ? [e.point.payload] : []))
+      ).map((master) => {
         const isSelected = master.id === selectedId
         const isHovered = master.id === hoveredId
         const label = getMinPriceLabel(master)
