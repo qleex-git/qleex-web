@@ -9,7 +9,10 @@ import type { Salon } from '@/types/api'
 import type { AccessNotes, Location } from '@/lib/location/types'
 import { LocationCard } from '@/components/location/LocationCard'
 import { LocationPicker } from '@/components/location/LocationPicker'
+import { QualityScoreBar } from '@/components/location/QualityScoreBar'
+import { SalonExternalMapLinks } from './SalonExternalMapLinks'
 import { readinessForLocation } from '@/lib/location/arrival-readiness'
+import { computeLocationQualityScore } from '@/lib/location/quality'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 
@@ -47,6 +50,21 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
 
   const location = salonToLocation(salon)
   const readiness = location ? readinessForLocation(location, true) : undefined
+  // Optimistic quality score + suggestions — same helper as the
+  // LocationPicker Step 3, so the owner sees a matching number here and
+  // in the edit dialog. listingConsistency stays null on the client (we
+  // don't know phone/hours); the full Yandex-ready grade appears in
+  // `/admin/location-quality`.
+  const quality = location
+    ? computeLocationQualityScore({
+        precisionLevel: location.precisionLevel,
+        geoSource: location.geoSource,
+        accessNotes: location.accessNotes,
+        landmark: location.landmarkFallback,
+        confidence: salon.confidence,
+        geoUpdatedAt: salon.geoUpdatedAt,
+      })
+    : null
 
   return (
     <div className="space-y-3">
@@ -64,14 +82,25 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
       </div>
 
       {location ? (
-        <LocationCard
-          location={location}
-          context="salon_onboarding"
-          entityType="salon"
-          entityId={salon.id as string | undefined}
-          arrivalReadiness={readiness}
-          compact
-        />
+        <>
+          <LocationCard
+            location={location}
+            context="salon_onboarding"
+            entityType="salon"
+            entityId={salon.id as string | undefined}
+            arrivalReadiness={readiness}
+            compact
+          />
+          {quality && <QualityScoreBar score={quality} />}
+          {salon.id && (
+            <div className="mt-1">
+              <p className="mb-2 text-[12px] text-text-muted">
+                Поделитесь салоном на внешних картах — клиенты увидят ваш листинг:
+              </p>
+              <SalonExternalMapLinks salonId={salon.id as string} />
+            </div>
+          )}
+        </>
       ) : (
         <p className="rounded-xl border border-dashed border-border-rest bg-surface-tinted/50 p-4 text-center text-[13px] text-text-muted">
           Адрес салона не указан. Клиенты видят салон в каталоге только с адресом.

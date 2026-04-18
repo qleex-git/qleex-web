@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { SEGMENT_META } from '@/lib/crm'
 import { BADGE_CONFIG, initials, pluralize } from './utils'
 import { LocationCard } from '@/components/location/LocationCard'
+import { SaveStudioSuggestion } from '@/components/booking/SaveStudioSuggestion'
 import type { Location } from '@/lib/location/types'
 import type { Booking, ClientSegment } from '@/types/api'
 
@@ -59,6 +60,13 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
             compact
           />
         )}
+
+        <SaveStudioSuggestion
+          bookingId={booking.id}
+          masterDisplayName={booking.masterName}
+          hasAddress={!!booking.master.address}
+          status={booking.status}
+        />
       </div>
     )
   }
