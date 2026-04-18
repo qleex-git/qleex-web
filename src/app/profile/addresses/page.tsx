@@ -285,18 +285,27 @@ function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
     lng: row.longitude,
     precisionLevel: row.precisionLevel,
     placeLabel: row.label,
+    // The picker doesn't round-trip geoSource; we re-mark edits as
+    // DADATA when the user re-picks from DaData (saved via
+    // `normalizeSource` above), so the default here is MANUAL.
     geoSource: 'MANUAL',
     accessNotes: (row.accessNotes ?? undefined) as Location['accessNotes'],
+    // Landmark is shipped by the backend (Phase 1 column) — pass it
+    // through so the picker's Step 3 preview can show the "Рядом с
+    // м. Тверская" fallback when confidence is low.
+    landmarkFallback: row.landmark ?? undefined,
     isRouteSafeToOpen: true,
     isPubliclyVisible: false,
   }
 }
 
 /**
- * Normalise the picker's GeoSource to the one the saved-addresses API
- * accepts. The picker emits a broader set of codes (includes
- * `GEOCODER_REVERSE` + `ADMIN_OVERRIDE`); we map those into what the
- * backend enum supports on write.
+ * Normalise the picker's frontend GeoSource to the 4-value backend enum
+ * (`MANUAL | BROWSER | GEOCODER | IMPORT`). The picker emits a broader
+ * set (including `DADATA` and `GEOCODER_REVERSE`); both DaData variants
+ * map to `GEOCODER` so the server accepts them without a 400. Without
+ * this mapping, saving a DaData-picked address from the picker returns
+ * HTTP 400 with "Cannot deserialize value of type GeoSource".
  */
 function normalizeSource(
   source: Location['geoSource'],
@@ -304,9 +313,12 @@ function normalizeSource(
   switch (source) {
     case 'DADATA':
     case 'GEOCODER_REVERSE':
+      return 'GEOCODER'
     case 'BROWSER':
+      return 'BROWSER'
+    case 'IMPORT':
+    case 'ADMIN_OVERRIDE':
     case 'MANUAL':
-      return source
     default:
       return 'MANUAL'
   }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/axios'
@@ -282,7 +282,10 @@ function MetricPill({ label, value, max }: { label: string; value: number; max: 
 
 function useDebounced<T>(value: T, delay: number): T {
   const [v, setV] = useState(value)
-  useMemo(() => {
+  // Must be useEffect, not useMemo: useMemo doesn't run the cleanup
+  // return value, so the previous timeout would leak on every render
+  // and fire stale values. useEffect's cleanup properly cancels.
+  useEffect(() => {
     const t = window.setTimeout(() => setV(value), delay)
     return () => window.clearTimeout(t)
   }, [value, delay])

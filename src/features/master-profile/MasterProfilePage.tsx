@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
+import { readinessForLocation } from '@/lib/location/arrival-readiness'
 import { useMasterProfilePageState } from '@/components/shared/MasterProfileView'
 import {
   useMasterProfileData,
@@ -332,6 +333,7 @@ export function MasterProfilePage({
                     context="master_profile_public"
                     entityType="master"
                     entityId={master.id}
+                    arrivalReadiness={readinessForLocation(loc, false)}
                   />
                 </div>
               ) : null

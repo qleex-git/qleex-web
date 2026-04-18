@@ -78,20 +78,24 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   distanceKm?: number
   latitude?: number
   longitude?: number
-  // Location OS (Phase 2). Once openapi.yaml re-generates these become part of
+  // Location OS (Phase 2+). Once openapi.yaml re-generates these become part of
   // the base schema; until then they widen the bridge type for new UI.
   precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
   shortAddress?: string
+  landmark?: string | null
+  confidence?: number | null
 }
 export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
   deletionRequestedAt?: string | null
   deletionFinalizedAt?: string | null
   isActive?: boolean
-  // Location OS (Phase 2) — see comment above.
+  // Location OS (Phase 2+) — see comment above.
   precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
   shortAddress?: string
   accessNotes?: Record<string, string | null> | null
+  landmark?: string | null
+  confidence?: number | null
 }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']

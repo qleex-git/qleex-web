@@ -31,7 +31,10 @@ export interface UpsertSavedAddressInput {
   latitude: number
   longitude: number
   precisionLevel?: SavedAddressApi['precisionLevel']
-  geoSource?: 'MANUAL' | 'DADATA' | 'BROWSER' | 'GEOCODER_REVERSE'
+  // Backend enum values (Kotlin `GeoSource.kt`: MANUAL | BROWSER | GEOCODER | IMPORT).
+  // Frontend picker emits a wider set (DADATA, GEOCODER_REVERSE, …); see
+  // `normalizeSource()` for the front→back mapping used on write.
+  geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'
   accessNotes?: Record<string, string>
   landmark?: string
   confidence?: number
