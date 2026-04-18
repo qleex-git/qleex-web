@@ -1,0 +1,55 @@
+'use client'
+
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { Location, RecentAddress } from '@/lib/location/types'
+
+/**
+ * Recent addresses — client-only LRU stored in localStorage.
+ *
+ * Privacy: never leaves the browser. Saved addresses (HOME/WORK/OTHER)
+ * live on the server in user_saved_addresses and show up as distinct
+ * chips with explicit consent copy; recents are an ephemeral speed-up
+ * and cleared on logout.
+ */
+
+const MAX_RECENT = 5
+
+function hashLocation(loc: Location): string {
+  const short = loc.shortAddress || loc.displayAddress
+  const lat = loc.lat != null ? loc.lat.toFixed(3) : 'x'
+  const lng = loc.lng != null ? loc.lng.toFixed(3) : 'x'
+  return `${short}|${lat}|${lng}`
+}
+
+interface RecentAddressesState {
+  recents: RecentAddress[]
+  add: (loc: Location) => void
+  remove: (hash: string) => void
+  clear: () => void
+}
+
+export const useRecentAddresses = create<RecentAddressesState>()(
+  persist(
+    (set) => ({
+      recents: [],
+      add: (loc) => {
+        if (!loc.displayAddress) return
+        const hash = hashLocation(loc)
+        set((state) => {
+          const filtered = state.recents.filter((r) => r.hash !== hash)
+          const next: RecentAddress = { hash, location: loc, usedAt: new Date().toISOString() }
+          return { recents: [next, ...filtered].slice(0, MAX_RECENT) }
+        })
+      },
+      remove: (hash) =>
+        set((state) => ({ recents: state.recents.filter((r) => r.hash !== hash) })),
+      clear: () => set({ recents: [] }),
+    }),
+    {
+      name: 'qleex-recent-addresses',
+      // Only persist recents — no derived state.
+      partialize: (state) => ({ recents: state.recents }),
+    },
+  ),
+)

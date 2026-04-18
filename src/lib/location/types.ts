@@ -113,3 +113,95 @@ export interface RecentAddress {
   location: Location
   usedAt: string
 }
+
+// ────────────────────────────────────────────────────────────────────────
+// Derived states (mirror of com.qleex.location.*)
+//
+// These are computed by the backend on read and optionally recomputed on
+// the client for optimistic previews in LocationPicker / admin dashboard.
+// Keep the shape in lockstep with:
+//   * com.qleex.location.ArrivalReadiness (enum)
+//   * com.qleex.location.ListingConsistency (data class)
+//   * com.qleex.location.LocationQualityScore (data class)
+//   * com.qleex.location.DegradedMode (sealed class)
+// ────────────────────────────────────────────────────────────────────────
+
+/**
+ * Is the address "arrival-ready" — can a client realistically show up without
+ * the master having to walk them in? Drives the badge on master profile,
+ * salon edit, booking detail and admin quality dashboard.
+ */
+export type ArrivalReadiness =
+  | 'READY'             // EXACT + entrance filled + high confidence + fresh
+  | 'NEEDS_DETAILS'     // EXACT but accessNotes incomplete
+  | 'LOW_CONFIDENCE'    // pin set but geocoder unsure
+  | 'STALE'             // geo_updated_at > 180d
+  | 'PRIVACY_HIDDEN'    // viewer sees GENERALIZED projection
+
+export type ListingIssue =
+  | 'NAME_UNCANONICAL'
+  | 'ADDRESS_NON_DADATA'
+  | 'NO_LANDMARK'
+  | 'NO_ENTRANCE'
+  | 'NO_PHONE'
+  | 'NO_HOURS'
+  | 'COORDINATES_STALE'
+
+/** Salon-only grade for Yandex Maps / 2GIS / Google Business Profile readiness. */
+export interface ListingConsistency {
+  score: number           // 0..100
+  issues: ListingIssue[]
+}
+
+export type QualitySuggestionCode =
+  | 'ADD_ENTRANCE'
+  | 'VERIFY_COORDS'
+  | 'UPDATE_STALE'
+  | 'ADD_LANDMARK'
+  | 'NORMALIZE_DADATA'
+
+export interface QualitySuggestion {
+  code: QualitySuggestionCode
+  message: string
+  scoreImpact: number
+}
+
+export interface LocationQualityBreakdown {
+  precision: number    // 0..30
+  source: number       // 0..15
+  recency: number      // 0..15
+  accessNotes: number  // 0..20
+  landmark: number     // 0..10
+  confidence: number   // 0..10
+}
+
+/** Composite 0..100 score + actionable nudges. */
+export interface LocationQualityScore {
+  score: number
+  breakdown: LocationQualityBreakdown
+  arrivalReadiness: ArrivalReadiness
+  listingConsistency: ListingConsistency | null
+  suggestions: QualitySuggestion[]
+}
+
+/**
+ * First-class failure modes for the map/routing pipeline. When the user
+ * hits one of these, we render a graceful fallback instead of a blank map.
+ */
+export type DegradedMode =
+  | { kind: 'TILES_FAILED'; retryAfter?: number }
+  | { kind: 'GEOCODER_FAILED' }
+  | { kind: 'PROVIDER_UNAVAILABLE'; provider: string }
+  | { kind: 'NO_EXACT_COORDS' }
+
+/** Route opening choice: from+mode+provider remembered in localStorage. */
+export interface RoutePlan {
+  from: {
+    type: 'CURRENT' | 'HOME' | 'WORK' | 'SAVED' | 'MANUAL'
+    location: Location
+  }
+  to: Location
+  mode: 'CAR' | 'PUBLIC' | 'WALK' | 'TAXI'
+  provider: 'YANDEX_MAPS' | 'YANDEX_GO' | '2GIS' | 'GOOGLE_MAPS' | 'IOS_MAPS' | 'ANDROID_GEO'
+  fallback: 'SHOW_AREA' | null
+}

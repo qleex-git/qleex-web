@@ -55,8 +55,28 @@ const REVERSE_CACHE_LIMIT = 32          // LRU ceiling
 
 const reverseCache = new Map<string, AddressSuggestion | null>()
 
+/**
+ * Tracks currently-in-flight reverse requests so a new drag gesture can
+ * cancel the previous one instead of racing two parallel roundtrips. Key
+ * is shared with the cache so we can coalesce a cached hit vs. a stale
+ * in-flight result.
+ */
+const reverseInflight = new Map<string, AbortController>()
+
+/** `AbortController` error name we want to swallow silently. */
+const ABORT_ERROR_NAME = 'AbortError'
+
 function reverseKey(p: LatLng): string {
   return `${p.lat.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}|${p.lng.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}`
+}
+
+/**
+ * Abort every in-flight reverse-geocode request. Exposed so pages that
+ * unmount mid-drag (e.g. picker close) can free DaData quota immediately.
+ */
+export function abortPendingReverseGeocodes(): void {
+  for (const [, controller] of reverseInflight) controller.abort()
+  reverseInflight.clear()
 }
 
 export async function reverseGeocode(
@@ -66,12 +86,23 @@ export async function reverseGeocode(
   const key = reverseKey(point)
   if (reverseCache.has(key)) return reverseCache.get(key) ?? null
 
+  // Drag-and-release patterns fire reverseGeocode for intermediate pin
+  // positions in rapid succession. Abort any older request on the same
+  // rounded key so the newest gesture wins.
+  reverseInflight.get(key)?.abort()
+
+  const localController = new AbortController()
+  reverseInflight.set(key, localController)
+  const signal = opts.signal
+    ? anySignal([opts.signal, localController.signal])
+    : localController.signal
+
   try {
     const res = await fetch(`${DADATA_ROUTE}?op=reverse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lat: point.lat, lon: point.lng, count: 1 }),
-      signal: opts.signal,
+      signal,
     })
     if (!res.ok) {
       // Cache negative result briefly so a dragging user doesn't retry every frame.
@@ -82,9 +113,42 @@ export async function reverseGeocode(
     const first = (data.suggestions ?? [])[0] as AddressSuggestion | undefined
     rememberReverse(key, first ?? null)
     return first ?? null
-  } catch {
+  } catch (err: unknown) {
+    if (isAbortError(err)) return null
     return null
+  } finally {
+    // Only clear the registry entry if we're still the owner — a newer
+    // caller may have overwritten it while we were awaiting.
+    if (reverseInflight.get(key) === localController) {
+      reverseInflight.delete(key)
+    }
   }
+}
+
+function isAbortError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'name' in err &&
+    (err as { name?: unknown }).name === ABORT_ERROR_NAME
+}
+
+/**
+ * Minimal `AbortSignal.any(...)` polyfill for environments that still run
+ * Node 18 without the spec helper. Aborts as soon as any input does.
+ */
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  if (typeof AbortSignal !== 'undefined' && 'any' in AbortSignal) {
+    return (AbortSignal as typeof AbortSignal & {
+      any: (sigs: AbortSignal[]) => AbortSignal
+    }).any(signals)
+  }
+  const combined = new AbortController()
+  for (const sig of signals) {
+    if (sig.aborted) {
+      combined.abort(sig.reason)
+      break
+    }
+    sig.addEventListener('abort', () => combined.abort(sig.reason), { once: true })
+  }
+  return combined.signal
 }
 
 function rememberReverse(key: string, value: AddressSuggestion | null) {

@@ -1,0 +1,319 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { ChevronLeft, Plus, Pencil, Trash2, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { useRequireAuth } from '@/hooks/useRequireAuth'
+import {
+  useSavedAddresses,
+  useCreateSavedAddress,
+  useUpdateSavedAddress,
+  useDeleteSavedAddress,
+  type SavedAddressApi,
+  type UpsertSavedAddressInput,
+} from '@/hooks/useSavedAddresses'
+import { SavedAddressChip } from '@/components/location/SavedAddressChip'
+import { LocationPicker } from '@/components/location/LocationPicker'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import type { Location } from '@/lib/location/types'
+
+/**
+ * `/profile/addresses` — CRUD for the client's saved Home/Work/Other
+ * addresses. API + hooks pre-existed (Phase 0); this page finally wires
+ * them to UI. Uses `LocationPicker` for add + edit so the picker's
+ * DaData/drag/geolocate flow is consistent with every other address
+ * surface.
+ *
+ * Privacy copy (152-ФЗ) is explicit at the bottom so the client knows
+ * the data never leaves their session.
+ */
+
+type EditorMode =
+  | { kind: 'closed' }
+  | { kind: 'create'; initialLabel: SavedAddressApi['label'] }
+  | { kind: 'edit'; row: SavedAddressApi }
+
+export default function ProfileAddressesPage() {
+  useRequireAuth()
+  const list = useSavedAddresses()
+  const create = useCreateSavedAddress()
+  const update = useUpdateSavedAddress()
+  const del = useDeleteSavedAddress()
+
+  const [editor, setEditor] = useState<EditorMode>({ kind: 'closed' })
+
+  const addresses = list.data ?? []
+  const hasHome = addresses.some((a) => a.label === 'HOME')
+  const hasWork = addresses.some((a) => a.label === 'WORK')
+
+  const openAdd = (label: SavedAddressApi['label']) =>
+    setEditor({ kind: 'create', initialLabel: label })
+
+  const openEdit = (row: SavedAddressApi) => setEditor({ kind: 'edit', row })
+
+  const close = () => setEditor({ kind: 'closed' })
+
+  const handleConfirm = async (location: Location) => {
+    // The picker doesn't know which label we're saving — editor state
+    // carries that. HOME/WORK rows are unique per user at the DB level,
+    // so a duplicate triggers a BusinessRuleException surfaced as 409.
+    const input: UpsertSavedAddressInput = {
+      label:
+        editor.kind === 'create'
+          ? editor.initialLabel
+          : editor.kind === 'edit'
+            ? editor.row.label
+            : 'OTHER',
+      title: location.placeLabel === 'OTHER' ? location.shortAddress : undefined,
+      address: location.displayAddress,
+      shortAddress: location.shortAddress,
+      latitude: location.lat ?? 0,
+      longitude: location.lng ?? 0,
+      precisionLevel: location.precisionLevel,
+      geoSource: normalizeSource(location.geoSource),
+      accessNotes: location.accessNotes as Record<string, string> | undefined,
+    }
+
+    try {
+      if (editor.kind === 'edit') {
+        await update.mutateAsync({ id: editor.row.id, input })
+        toast.success('Адрес обновлён')
+      } else {
+        await create.mutateAsync(input)
+        toast.success('Адрес сохранён')
+      }
+      close()
+    } catch (err: unknown) {
+      const message = extractMessage(err) ?? 'Не удалось сохранить адрес'
+      toast.error(message)
+    }
+  }
+
+  const handleDelete = async (row: SavedAddressApi) => {
+    const confirmed = confirm(`Удалить адрес «${labelText(row.label, row.title)}»?`)
+    if (!confirmed) return
+    try {
+      await del.mutateAsync({ id: row.id, label: row.label })
+      toast.success('Адрес удалён')
+    } catch (err: unknown) {
+      const message = extractMessage(err) ?? 'Не удалось удалить адрес'
+      toast.error(message)
+    }
+  }
+
+  return (
+    <div className="mx-auto min-h-screen max-w-xl bg-surface-default px-4 pb-20 pt-4">
+      <header className="mb-6 flex items-center gap-3">
+        <Link
+          href="/profile"
+          aria-label="Назад к профилю"
+          className="rounded-full p-1.5 hover:bg-surface-tinted"
+        >
+          <ChevronLeft size={18} />
+        </Link>
+        <h1 className="text-lg font-semibold">Мои адреса</h1>
+      </header>
+
+      {!hasHome && !hasWork && addresses.length === 0 && !list.isLoading && (
+        <EmptyState onAddHome={() => openAdd('HOME')} />
+      )}
+
+      <div className="space-y-2">
+        {addresses.map((row) => (
+          <AddressRow
+            key={row.id}
+            row={row}
+            onEdit={() => openEdit(row)}
+            onDelete={() => handleDelete(row)}
+            deleting={del.isPending}
+          />
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-2">
+        {!hasHome && (
+          <button
+            type="button"
+            onClick={() => openAdd('HOME')}
+            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
+          >
+            <Plus size={16} /> Добавить дом
+          </button>
+        )}
+        {!hasWork && (
+          <button
+            type="button"
+            onClick={() => openAdd('WORK')}
+            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
+          >
+            <Plus size={16} /> Добавить работу
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => openAdd('OTHER')}
+          className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
+        >
+          <Plus size={16} /> Другой адрес
+        </button>
+      </div>
+
+      <PrivacyCopy />
+
+      <Dialog open={editor.kind !== 'closed'} onOpenChange={(open) => !open && close()}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {editor.kind === 'edit'
+                ? `Редактировать «${labelText(editor.row.label, editor.row.title)}»`
+                : 'Новый адрес'}
+            </DialogTitle>
+          </DialogHeader>
+          {editor.kind !== 'closed' && (
+            <LocationPicker
+              context="client_saved_addresses"
+              askArrivalNotes
+              arrivalIntent="at_home"
+              initial={
+                editor.kind === 'edit'
+                  ? apiRowToLocation(editor.row)
+                  : { placeLabel: editor.initialLabel === 'HOME' ? 'HOME' : editor.initialLabel === 'WORK' ? 'WORK' : 'OTHER' }
+              }
+              onConfirm={handleConfirm}
+              onCancel={close}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+/** ─── Pieces ───────────────────────────────────────────────────────── */
+
+function EmptyState({ onAddHome }: { onAddHome: () => void }) {
+  return (
+    <div className="mt-8 rounded-2xl border border-border-rest bg-white p-6 text-center">
+      <h2 className="text-base font-semibold">Сохраните часто используемые адреса</h2>
+      <p className="mt-2 text-sm text-text-muted">
+        Дом, работа и любимые студии — быстрый доступ в каталоге и при записи.
+      </p>
+      <button
+        type="button"
+        onClick={onAddHome}
+        className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+      >
+        <Plus size={16} /> Добавить дом
+      </button>
+    </div>
+  )
+}
+
+function AddressRow({
+  row,
+  onEdit,
+  onDelete,
+  deleting,
+}: {
+  row: SavedAddressApi
+  onEdit: () => void
+  onDelete: () => void
+  deleting: boolean
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-3">
+      <SavedAddressChip
+        variant="row"
+        label={row.label}
+        title={row.title ?? undefined}
+        address={row.address}
+        onClick={onEdit}
+        className="flex-1 border-none bg-transparent p-0"
+      />
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label="Редактировать"
+          className="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-tinted hover:text-primary"
+        >
+          <Pencil size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={deleting}
+          aria-label="Удалить"
+          className="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-tinted hover:text-state-error disabled:opacity-50"
+        >
+          {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function PrivacyCopy() {
+  return (
+    <p className="mt-8 text-[12px] leading-relaxed text-text-muted">
+      Адреса хранятся только в вашем аккаунте. Вы можете удалить их в любой момент.
+      Мы не передаём адреса третьим лицам, не показываем мастерам и не используем для рекламы.
+    </p>
+  )
+}
+
+/** ─── Mapping helpers ──────────────────────────────────────────────── */
+
+function labelText(label: SavedAddressApi['label'], title?: string | null): string {
+  if (title) return title
+  switch (label) {
+    case 'HOME':
+      return 'Дом'
+    case 'WORK':
+      return 'Работа'
+    case 'OTHER':
+      return 'Другой адрес'
+  }
+}
+
+function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
+  return {
+    displayAddress: row.address,
+    shortAddress: row.shortAddress ?? undefined,
+    lat: row.latitude,
+    lng: row.longitude,
+    precisionLevel: row.precisionLevel,
+    placeLabel: row.label,
+    geoSource: 'MANUAL',
+    accessNotes: (row.accessNotes ?? undefined) as Location['accessNotes'],
+    isRouteSafeToOpen: true,
+    isPubliclyVisible: false,
+  }
+}
+
+/**
+ * Normalise the picker's GeoSource to the one the saved-addresses API
+ * accepts. The picker emits a broader set of codes (includes
+ * `GEOCODER_REVERSE` + `ADMIN_OVERRIDE`); we map those into what the
+ * backend enum supports on write.
+ */
+function normalizeSource(
+  source: Location['geoSource'],
+): UpsertSavedAddressInput['geoSource'] {
+  switch (source) {
+    case 'DADATA':
+    case 'GEOCODER_REVERSE':
+    case 'BROWSER':
+    case 'MANUAL':
+      return source
+    default:
+      return 'MANUAL'
+  }
+}
+
+function extractMessage(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined
+  const e = err as { response?: { data?: { message?: string; error?: string } }; message?: string }
+  return e.response?.data?.message ?? e.response?.data?.error ?? e.message
+}

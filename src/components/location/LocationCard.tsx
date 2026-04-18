@@ -4,11 +4,12 @@ import { cn } from '@/lib/utils'
 import { MapPin, Copy, Check } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import type { Location } from '@/lib/location/types'
+import type { ArrivalReadiness, Location } from '@/lib/location/types'
 import type { LocationContext } from '@/lib/location/analytics'
 import { MapThumbnail } from './MapThumbnail'
 import { PrecisionBadge } from './PrecisionBadge'
 import { DirectionsButton } from './DirectionsButton'
+import { ArrivalReadinessBadge } from './ArrivalReadinessBadge'
 
 interface LocationCardProps {
   location: Location | null | undefined
@@ -19,6 +20,10 @@ interface LocationCardProps {
   showMap?: boolean
   /** Compact layout for booking detail sheet / list rows. */
   compact?: boolean
+  /** Optional pre-computed arrival readiness. Caller derives via
+   *  `readinessForLocation(location, viewerIsOwnerOrStaff)` when it has
+   *  the viewer context. If omitted, the badge is hidden. */
+  arrivalReadiness?: ArrivalReadiness
   className?: string
   /** Extra content slot (e.g., arrival notes accordion) — renders below
    *  the address, above the action row. */
@@ -38,6 +43,7 @@ export function LocationCard({
   entityId,
   showMap = true,
   compact = false,
+  arrivalReadiness,
   className,
   children,
 }: LocationCardProps) {
@@ -101,6 +107,7 @@ export function LocationCard({
           )}
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <PrecisionBadge level={location.precisionLevel} compact />
+            {arrivalReadiness && <ArrivalReadinessBadge state={arrivalReadiness} compact />}
           </div>
         </div>
       </div>
