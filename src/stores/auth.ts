@@ -32,7 +32,13 @@ export const useAuthStore = create<AuthState>()(
       },
       setUser: (user) => set({ user }),
       logout: () => {
-        destroySession() // Clear HttpOnly RT cookie (fire-and-forget)
+        // Clear HttpOnly RT cookie. If the server call fails the local state is
+        // still wiped so the tab cannot act as an authenticated client, but we
+        // surface the error so ops can investigate a server-side auth outage.
+        destroySession().catch((err) => {
+          // eslint-disable-next-line no-console
+          console.error('[auth] destroySession failed', err)
+        })
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),

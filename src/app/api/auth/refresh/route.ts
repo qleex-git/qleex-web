@@ -5,7 +5,30 @@ const RT_COOKIE = 'qleex_rt'
 const RT_MAX_AGE = 30 * 24 * 60 * 60
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
+// Blunt rate limit per IP: 30 requests / minute. Refresh is legitimate when the
+// AT expires (≤96/day per tab), so 30/min is well above benign headroom.
+const RATE_WINDOW_MS = 60_000
+const RATE_MAX = 30
+const rateBuckets = new Map<string, { count: number; resetAt: number }>()
+
+function rateLimit(ip: string): boolean {
+  const now = Date.now()
+  const entry = rateBuckets.get(ip)
+  if (!entry || entry.resetAt < now) {
+    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    return true
+  }
+  if (entry.count >= RATE_MAX) return false
+  entry.count += 1
+  return true
+}
+
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  if (!rateLimit(ip)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
+
   const refreshToken = req.cookies.get(RT_COOKIE)?.value
   if (!refreshToken) {
     return NextResponse.json({ error: 'No session' }, { status: 401 })
@@ -40,15 +63,16 @@ export async function POST(req: NextRequest) {
     return errRes
   }
 
-  // Rotate RT cookie with new token
+  // Rotate RT cookie with new token. RT is deliberately omitted from the JSON
+  // body: the client only needs AT in JS, the RT lives solely in the HttpOnly
+  // cookie. Echoing it in the response body needlessly widens the exposure.
   const res = NextResponse.json({
     accessToken: payload.accessToken,
-    refreshToken: payload.refreshToken,
   })
   res.cookies.set(RT_COOKIE, payload.refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/api/auth',
     maxAge: RT_MAX_AGE,
   })

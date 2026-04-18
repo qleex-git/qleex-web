@@ -27,19 +27,30 @@ import { AlertTriangle, CalendarDays, Clock, CreditCard, Loader2, MessageCircle,
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-function useStatusHighlight(id: string, status: string): boolean {
-  const prevRef = useRef<string | undefined>(undefined)
-  const prev = prevRef.current
-  const changed = prev != null && prev !== status
-  prevRef.current = status
-  return changed
+// Derive "status just changed" flag across renders without mutating refs in the
+// render body (React 19 rules-of-refs). Using setState during render is the
+// officially-blessed pattern for state derived from props — React discards the
+// intermediate render and does not cascade.
+function useStatusHighlight(_id: string, status: string): boolean {
+  const [prevStatus, setPrevStatus] = useState<string | undefined>(undefined)
+  if (prevStatus !== status) {
+    setPrevStatus(status)
+    return prevStatus != null
+  }
+  return false
 }
 
-function formatDateTime(iso: string) {
+function formatDateTime(iso: string, timeZone?: string) {
   const d = new Date(iso)
+  const opts: Intl.DateTimeFormatOptions = timeZone
+    ? { day: 'numeric', month: 'long', weekday: 'short', timeZone }
+    : { day: 'numeric', month: 'long', weekday: 'short' }
+  const timeOpts: Intl.DateTimeFormatOptions = timeZone
+    ? { hour: '2-digit', minute: '2-digit', timeZone }
+    : { hour: '2-digit', minute: '2-digit' }
   return {
-    date: d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }),
-    time: d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    date: d.toLocaleDateString('ru-RU', opts),
+    time: d.toLocaleTimeString('ru-RU', timeOpts),
   }
 }
 
@@ -81,10 +92,12 @@ export function BookingCard({
 
   useEffect(() => { if (!motionOK) markSeen(booking.id) }, [motionOK, booking.id, markSeen])
 
-  const { date, time } = formatDateTime(booking.startsAt)
+  const masterTz = booking.master?.timezone
+  const { date, time } = formatDateTime(booking.startsAt, masterTz)
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', {
     hour: '2-digit',
     minute: '2-digit',
+    ...(masterTz ? { timeZone: masterTz } : {}),
   })
   const canCancel = role === 'CLIENT' && booking.canCancel
   const statusMeta = BOOKING_STATUS_META[booking.status]

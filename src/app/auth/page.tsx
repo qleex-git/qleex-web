@@ -65,16 +65,15 @@ function AuthInner() {
 
   const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
-  // ── Subdomain-specific self-contained auth pages ─────────────────────
-  if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
-  if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />
-  if (ctx === 'support') return <SupportAuthPage returnTo={returnTo} />
-
-  // ── Client / Dev — standard auth flow below ─────────────────────────
+  // Subdomain-specific auth pages are rendered below; these hooks still need to be
+  // declared unconditionally to satisfy the Rules of Hooks. They no-op for those
+  // contexts via the guards inside.
+  const isSubdomainCtx = ctx === 'master' || ctx === 'admin' || ctx === 'support'
 
   // ── TMA auto-login ──────────────────────────────────────────────────────
 
   useEffect(() => {
+    if (isSubdomainCtx) return
     if (isTMA !== true || !rawInitData || tmaAttemptedRef.current) return
     if (isAuthenticated) return
     tmaAttemptedRef.current = true
@@ -89,11 +88,19 @@ function AuthInner() {
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isTMA, rawInitData, isAuthenticated])
+  }, [isTMA, rawInitData, isAuthenticated, isSubdomainCtx])
 
   useEffect(() => {
+    if (isSubdomainCtx) return
     if (isAuthenticated && flow.step === 'identifier') router.replace(returnTo)
-  }, [isAuthenticated, flow.step, returnTo, router])
+  }, [isAuthenticated, flow.step, returnTo, router, isSubdomainCtx])
+
+  // ── Subdomain-specific self-contained auth pages ─────────────────────
+  if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
+  if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />
+  if (ctx === 'support') return <SupportAuthPage returnTo={returnTo} />
+
+  // ── Client / Dev — standard auth flow below ─────────────────────────
 
   // ── TMA early returns ───────────────────────────────────────────────────
 

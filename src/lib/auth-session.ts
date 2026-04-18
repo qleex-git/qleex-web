@@ -14,8 +14,11 @@ export async function createSession(refreshToken: string): Promise<void> {
   })
 }
 
-/** Exchange RT cookie for a new access token. Returns null if no session. */
-export async function refreshSession(): Promise<{ accessToken: string; refreshToken: string } | null> {
+/** Exchange RT cookie for a new access token. Returns null if no session.
+ *  The rotated refresh token lives only in the HttpOnly cookie — the server
+ *  deliberately omits it from the JSON body, so the client never holds it.
+ */
+export async function refreshSession(): Promise<{ accessToken: string } | null> {
   try {
     const res = await fetch('/api/auth/refresh', {
       method: 'POST',
@@ -24,8 +27,8 @@ export async function refreshSession(): Promise<{ accessToken: string; refreshTo
     })
     if (!res.ok) return null
     const data = await res.json()
-    if (!data.accessToken || !data.refreshToken) return null
-    return { accessToken: data.accessToken, refreshToken: data.refreshToken }
+    if (!data.accessToken) return null
+    return { accessToken: data.accessToken }
   } catch {
     return null
   }

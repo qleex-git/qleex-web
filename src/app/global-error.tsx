@@ -49,6 +49,8 @@ export default function GlobalError({
             >
               Попробовать снова
             </button>
+            {/* Intentional full reload: global-error renders when the app
+                router is broken, so Link cannot be trusted. eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{

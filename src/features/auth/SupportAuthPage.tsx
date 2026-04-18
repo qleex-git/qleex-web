@@ -11,15 +11,18 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { formatPhone } from '@/lib/format'
+import { sanitizeReturnTo } from '@/lib/routes'
 
 type Step = 'phone' | 'otp' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
 interface SupportAuthPageProps { returnTo: string }
 
-export function SupportAuthPage({ returnTo }: SupportAuthPageProps) {
+export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps) {
   const router = useRouter()
   const { setTokens, setUser, logout } = useAuthStore()
+  // Defense-in-depth: re-sanitise to avoid trust-boundary dependency on caller.
+  const returnTo = sanitizeReturnTo(rawReturnTo, '/support', 'support')
   const [step, setStep] = useState<Step>('phone')
   const [digits, setDigits] = useState('')
   const [loading, setLoading] = useState(false)

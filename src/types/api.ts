@@ -27,6 +27,11 @@ export type Booking              = components['schemas']['BookingDto'] & {
   arrivedAt?: string | null
   elapsedMinutes?: number | null
   overdue?: boolean
+  // Timezone enrichment: backend exposes master.timezone but it is not yet in the
+  // embedded BookingMasterDto schema. Widen the embedded master type here so UI
+  // code can rely on the field without a TS error, falling back to Europe/Moscow
+  // when the field is absent.
+  master: components['schemas']['BookingDto']['master'] & { timezone?: string }
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
@@ -45,6 +50,8 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   nextSlotAt?: string
   timezone?: string
   distanceKm?: number
+  latitude?: number
+  longitude?: number
 }
 export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   profileType?: 'INDIVIDUAL' | 'SALON_OWNER'

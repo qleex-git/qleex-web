@@ -11,15 +11,19 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { formatPhone } from '@/lib/format'
+import { sanitizeReturnTo } from '@/lib/routes'
 
 type Step = 'phone' | 'otp' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
 interface AdminAuthPageProps { returnTo: string }
 
-export function AdminAuthPage({ returnTo }: AdminAuthPageProps) {
+export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const router = useRouter()
   const { setTokens, setUser, logout } = useAuthStore()
+  // Defense-in-depth: sanitise here regardless of caller. Open-redirect safety
+  // must not depend on a single upstream call site doing the right thing.
+  const returnTo = sanitizeReturnTo(rawReturnTo, '/admin', 'admin')
   const [step, setStep] = useState<Step>('phone')
   const [digits, setDigits] = useState('')
   const [loading, setLoading] = useState(false)

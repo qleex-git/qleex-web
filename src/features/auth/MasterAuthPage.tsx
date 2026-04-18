@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/auth/PhoneInput'
 import { extractError } from '@/app/auth/utils'
 import { useResendTimer } from '@/hooks/useResendTimer'
+import { sanitizeReturnTo } from '@/lib/routes'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -38,9 +39,11 @@ const BTN_STYLE = { background: 'var(--raw-violet)', boxShadow: '0 4px 20px rgba
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function MasterAuthPage({ registrationContext, returnTo }: MasterAuthPageProps) {
+export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: MasterAuthPageProps) {
   const router = useRouter()
   const { setTokens, setUser, logout } = useAuthStore()
+  // Defense-in-depth: re-sanitise to avoid trust-boundary dependency on caller.
+  const returnTo = sanitizeReturnTo(rawReturnTo, '/master', 'master')
 
   const [step, setStep] = useState<Step>('identifier')
   const [mode, setMode] = useState<Mode>('phone')
