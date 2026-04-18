@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { sameOrigin } from '@/lib/server/bff-security'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
 const RT_COOKIE = 'qleex_rt'
@@ -22,18 +23,6 @@ function rateLimit(ip: string): boolean {
   if (entry.count >= RATE_MAX) return false
   entry.count += 1
   return true
-}
-
-function sameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin')
-  const host = req.headers.get('host')
-  if (!origin || !host) return false
-  try {
-    const u = new URL(origin)
-    return u.host === host
-  } catch {
-    return false
-  }
 }
 
 export async function POST(req: NextRequest) {

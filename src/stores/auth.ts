@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { destroySession } from '@/lib/auth-session'
+import { useRecentAddresses } from './useRecentAddresses'
 import type { User } from '@/types/api'
 
 interface AuthState {
@@ -39,6 +40,9 @@ export const useAuthStore = create<AuthState>()(
           // eslint-disable-next-line no-console
           console.error('[auth] destroySession failed', err)
         })
+        // Wipe on-device PII so a shared device does not leak the previous
+        // user's location history to the next signed-in account.
+        useRecentAddresses.getState().clear()
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),

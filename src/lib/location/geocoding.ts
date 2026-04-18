@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth'
 import type { LatLng } from './types'
 
 /**
@@ -9,6 +10,16 @@ import type { LatLng } from './types'
  */
 
 const DADATA_ROUTE = '/api/dadata'
+
+/**
+ * The BFF requires a Bearer access token so only authenticated clients can
+ * drive the proxy. Reading from the store keeps us aligned with axios's
+ * interceptor, which is the single source of truth for the live AT.
+ */
+function authHeaders(): Record<string, string> {
+  const token = useAuthStore.getState().accessToken
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
 
 export interface AddressSuggestion {
   value: string              // full display address
@@ -34,7 +45,7 @@ export async function searchAddress(
   try {
     const res = await fetch(DADATA_ROUTE, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ query, count, ...(locations ? { locations } : {}) }),
       signal,
     })
@@ -100,7 +111,7 @@ export async function reverseGeocode(
   try {
     const res = await fetch(`${DADATA_ROUTE}?op=reverse`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ lat: point.lat, lon: point.lng, count: 1 }),
       signal,
     })

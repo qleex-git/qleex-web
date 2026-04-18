@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { internalApiBase, sameOrigin } from '@/lib/server/bff-security'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
 const RT_COOKIE = 'qleex_rt'
 const RT_MAX_AGE = 30 * 24 * 60 * 60
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
 // Blunt rate limit per IP: 30 requests / minute. Refresh is legitimate when the
 // AT expires (≤96/day per tab), so 30/min is well above benign headroom.
@@ -24,6 +24,10 @@ function rateLimit(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: 'Cross-origin request rejected' }, { status: 403 })
+  }
+
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!rateLimit(ip)) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
@@ -42,7 +46,7 @@ export async function POST(req: NextRequest) {
     // No body is fine — deviceId is optional
   }
 
-  const backendRes = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+  const backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken, deviceId }),

@@ -45,6 +45,14 @@ function rateLimit(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  // Require a Bearer access token so the proxy can only be driven by signed-in
+  // users of the platform. The backend enforces AT validity for its own APIs;
+  // here we block unauthenticated scrapers from burning DaData quota.
+  const authHeader = req.headers.get('authorization') ?? ''
+  if (!/^Bearer\s+[A-Za-z0-9._-]{20,}$/.test(authHeader)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!rateLimit(ip)) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
