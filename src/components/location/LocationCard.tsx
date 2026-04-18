@@ -1,11 +1,12 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { MapPin, Copy, Check } from 'lucide-react'
+import { MapPin, Copy, Check, AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import type { ArrivalReadiness, Location } from '@/lib/location/types'
+import type { ArrivalReadiness, DegradedMode, Location } from '@/lib/location/types'
 import type { LocationContext } from '@/lib/location/analytics'
+import { describeDegraded } from '@/lib/location/degraded-mode'
 import { MapThumbnail } from './MapThumbnail'
 import { PrecisionBadge } from './PrecisionBadge'
 import { DirectionsButton } from './DirectionsButton'
@@ -24,6 +25,10 @@ interface LocationCardProps {
    *  `readinessForLocation(location, viewerIsOwnerOrStaff)` when it has
    *  the viewer context. If omitted, the badge is hidden. */
   arrivalReadiness?: ArrivalReadiness
+  /** First-class failure mode — when present, the card renders a
+   *  graceful fallback (no silent blank thumb). Derive via
+   *  `detectDegradedMode(...)` from `@/lib/location/degraded-mode`. */
+  degradedMode?: DegradedMode | null
   className?: string
   /** Extra content slot (e.g., arrival notes accordion) — renders below
    *  the address, above the action row. */
@@ -44,6 +49,7 @@ export function LocationCard({
   showMap = true,
   compact = false,
   arrivalReadiness,
+  degradedMode = null,
   className,
   children,
 }: LocationCardProps) {
@@ -72,10 +78,19 @@ export function LocationCard({
   }
 
   const hasCoords = location.lat != null && location.lng != null
+  // Landmark-first display: when the stored address is missing OR the
+  // viewer only sees a GENERALIZED projection, the landmark text carries
+  // most of the useful information. Prefer it as the primary line in
+  // AREA + no-address cases so the card never ships "undefined"-like text.
   const displayText =
-    location.precisionLevel === 'AREA' && location.landmarkFallback
+    !location.displayAddress && location.landmarkFallback
       ? location.landmarkFallback
-      : location.displayAddress
+      : location.precisionLevel === 'AREA' && location.landmarkFallback
+        ? location.landmarkFallback
+        : location.displayAddress || location.landmarkFallback || 'Адрес скрыт до подтверждения'
+
+  const isTilesFailed = degradedMode?.kind === 'TILES_FAILED'
+  const showThumbnail = showMap && hasCoords && !isTilesFailed
 
   return (
     <div
@@ -85,12 +100,25 @@ export function LocationCard({
         className,
       )}
     >
-      {showMap && hasCoords && (
+      {showThumbnail && (
         <MapThumbnail
           center={{ lat: location.lat!, lng: location.lng! }}
           precisionLevel={location.precisionLevel}
           className={cn('mb-3', compact ? 'h-32' : 'h-44')}
         />
+      )}
+
+      {degradedMode && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'mb-3 flex items-start gap-2 rounded-xl border border-state-warning/30 bg-state-warning/10 px-3 py-2 text-[12px] text-state-warning',
+          )}
+        >
+          <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 leading-relaxed">{describeDegraded(degradedMode)}</span>
+        </div>
       )}
 
       <div className="flex items-start gap-2">

@@ -6,6 +6,8 @@ import { AlertTriangle, MapPin, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SEGMENT_META } from '@/lib/crm'
 import { BADGE_CONFIG, initials, pluralize } from './utils'
+import { LocationCard } from '@/components/location/LocationCard'
+import type { Location } from '@/lib/location/types'
 import type { Booking, ClientSegment } from '@/types/api'
 
 interface BookingInfoSectionProps {
@@ -15,35 +17,48 @@ interface BookingInfoSectionProps {
 
 export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
   if (role === 'CLIENT' && booking.master) {
+    const masterLocation = bookingMasterLocation(booking)
     return (
-      <div data-testid="detail-master-section" className="flex items-center gap-3">
-        <Avatar className="h-12 w-12 shrink-0">
-          <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
-          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-            {initials(booking.masterName)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <p data-testid="detail-master-name" className="font-semibold truncate">{booking.masterName}</p>
-            {booking.master.badges?.map((badge) => {
-              const cfg = BADGE_CONFIG[badge]
-              if (!cfg) return null
-              const Icon = cfg.icon
-              return (
-                <Badge key={badge} className={cn('rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
-                  <Icon size={10} />
-                  {cfg.label}
-                </Badge>
-              )
-            })}
+      <div data-testid="detail-master-section" className="space-y-3">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-12 w-12 shrink-0">
+            <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {initials(booking.masterName)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <p data-testid="detail-master-name" className="font-semibold truncate">{booking.masterName}</p>
+              {booking.master.badges?.map((badge) => {
+                const cfg = BADGE_CONFIG[badge]
+                if (!cfg) return null
+                const Icon = cfg.icon
+                return (
+                  <Badge key={badge} className={cn('rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
+                    <Icon size={10} />
+                    {cfg.label}
+                  </Badge>
+                )
+              })}
+            </div>
+            {booking.master.city && (
+              <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-text-muted">
+                <MapPin size={12} /> {booking.master.city}
+              </p>
+            )}
           </div>
-          {booking.master.city && (
-            <p data-testid="detail-master-city" className="flex items-center gap-1 text-sm text-text-muted">
-              <MapPin size={12} /> {booking.master.city}
-            </p>
-          )}
         </div>
+
+        {masterLocation && (
+          <LocationCard
+            location={masterLocation}
+            context="booking_detail"
+            entityType="master"
+            entityId={booking.master.id as string | undefined}
+            compact
+          />
+        )}
       </div>
     )
   }
@@ -160,4 +175,47 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
   }
 
   return null
+}
+
+/**
+ * Build the `Location` for the master attached to a booking, respecting
+ * the backend's Phase 5 address gate.
+ *
+ * Backend rule (`BookingDto.from` in `com.qleex.bookings.dto`):
+ *   * CONFIRMED / CLIENT_ARRIVED / COMPLETED → full address + lat/lng +
+ *     accessNotes
+ *   * PENDING / CANCELLED / NO_SHOW → all exact fields null, only
+ *     landmark/shortAddress (derived from landmark)
+ *
+ * We trust that gate and just pipe whatever the server sent into the
+ * card. When neither address nor landmark is present we return null so
+ * the parent skips rendering entirely — never a blank card.
+ */
+function bookingMasterLocation(booking: Booking): Location | null {
+  const m = booking.master
+  if (!m) return null
+  const hasAddress = typeof m.address === 'string' && m.address.trim().length > 0
+  const hasLandmark = typeof m.landmark === 'string' && m.landmark.trim().length > 0
+  if (!hasAddress && !hasLandmark) return null
+
+  const accessNotes =
+    m.accessNotes && typeof m.accessNotes === 'object'
+      ? Object.fromEntries(
+          Object.entries(m.accessNotes).filter(([, v]) => typeof v === 'string'),
+        )
+      : undefined
+
+  return {
+    displayAddress: m.address ?? m.landmark ?? '',
+    shortAddress: m.shortAddress ?? undefined,
+    lat: m.latitude ?? undefined,
+    lng: m.longitude ?? undefined,
+    precisionLevel: m.precisionLevel ?? (hasAddress ? 'EXACT' : 'AREA'),
+    placeLabel: 'MASTER_STUDIO',
+    geoSource: 'DADATA',
+    accessNotes: Object.keys(accessNotes ?? {}).length > 0 ? accessNotes : undefined,
+    landmarkFallback: m.landmark ?? undefined,
+    isRouteSafeToOpen: m.latitude != null && m.longitude != null,
+    isPubliclyVisible: hasAddress,
+  }
 }

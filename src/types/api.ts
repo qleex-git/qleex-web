@@ -31,7 +31,21 @@ export type Booking              = components['schemas']['BookingDto'] & {
   // embedded BookingMasterDto schema. Widen the embedded master type here so UI
   // code can rely on the field without a TS error, falling back to Europe/Moscow
   // when the field is absent.
-  master: components['schemas']['BookingDto']['master'] & { timezone?: string }
+  master: components['schemas']['BookingDto']['master'] & {
+    timezone?: string
+    // Phase 5 privacy-gated geo fields — populated only when the booking
+    // status is CONFIRMED / CLIENT_ARRIVED / COMPLETED and the viewer is
+    // the client or the master. For PENDING / CANCELLED / NO_SHOW these
+    // are all null (backend `BookingDto.from` gate). Landmark is always
+    // safe to ship.
+    address?: string | null
+    latitude?: number | null
+    longitude?: number | null
+    shortAddress?: string | null
+    landmark?: string | null
+    accessNotes?: Record<string, unknown> | null
+    precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
+  }
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']

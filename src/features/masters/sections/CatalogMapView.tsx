@@ -194,6 +194,17 @@ export function CatalogMapView({
         const isSelected = master.id === selectedId
         const isHovered = master.id === hoveredId
         const label = getMinPriceLabel(master)
+        const priceLabel = label || master.displayName.split(' ')[0]
+        const ariaLabel = [
+          master.displayName,
+          master.averageRating != null ? `рейтинг ${master.averageRating.toFixed(1)}` : null,
+          label,
+          master.distanceKm != null
+            ? `${master.distanceKm < 1 ? `${Math.round(master.distanceKm * 1000)} м` : `${master.distanceKm.toFixed(1)} км`}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(', ')
         return (
           <Marker
             key={master.id}
@@ -206,11 +217,24 @@ export function CatalogMapView({
             }}
           >
             <div
+              role="button"
+              tabIndex={0}
+              aria-label={ariaLabel}
+              aria-pressed={isSelected}
               onMouseEnter={() => setHoveredId(master.id)}
               onMouseLeave={() => setHoveredId(null)}
+              onFocus={() => setHoveredId(master.id)}
+              onBlur={() => setHoveredId(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  handlePinClick(master.id)
+                }
+              }}
+              className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-full"
             >
               <PricePillPin
-                label={label || master.displayName.split(' ')[0]}
+                label={priceLabel}
                 isSelected={isSelected}
                 isHovered={isHovered}
               />
@@ -242,6 +266,10 @@ export function CatalogMapView({
   )
 
   // Desktop: split view (list + map)
+  const mapRegionLabel = `Карта мастеров: ${geoMasters.length} ${
+    geoMasters.length === 1 ? 'мастер' : 'мастеров'
+  } на карте`
+
   if (isDesktop) {
     return (
       <div className="flex gap-6" style={{ height: 'calc(100vh - 280px)', minHeight: 500 }}>
@@ -273,7 +301,11 @@ export function CatalogMapView({
         </div>
 
         {/* Right: map */}
-        <div className="relative flex-1 overflow-hidden rounded-2xl border border-border-rest">
+        <div
+          role="region"
+          aria-label={mapRegionLabel}
+          className="relative flex-1 overflow-hidden rounded-2xl border border-border-rest"
+        >
           {mapElement}
           {overlay}
         </div>
@@ -284,14 +316,18 @@ export function CatalogMapView({
   // Mobile: fullscreen map with bottom card on selection
   return (
     <div className="relative" style={{ height: 'calc(100vh - 200px)', minHeight: 400 }}>
-      <div className="relative h-full overflow-hidden rounded-2xl border border-border-rest">
+      <div
+        role="region"
+        aria-label={mapRegionLabel}
+        className="relative h-full overflow-hidden rounded-2xl border border-border-rest"
+      >
         {mapElement}
         {overlay}
       </div>
 
       {/* Mobile: compact card slides up on pin tap */}
       {selectedMaster && (
-        <div className="absolute inset-x-3 bottom-3 z-20 animate-in slide-in-from-bottom-4 duration-200">
+        <div className="absolute inset-x-3 bottom-3 z-20 motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-200">
           <button
             type="button"
             onClick={() => handleNavigate(selectedMaster.id)}
