@@ -329,7 +329,7 @@ export function MasterProfilePage({
                 <div className="mt-4 lg:hidden">
                   <LocationCard
                     location={loc}
-                    context="master_profile_edit"
+                    context="master_profile_public"
                     entityType="master"
                     entityId={master.id}
                   />

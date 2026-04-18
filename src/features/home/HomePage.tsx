@@ -14,6 +14,7 @@ import { HeroSection } from '@/features/home/sections/HeroSection'
 import { CategoriesSection } from '@/features/home/sections/CategoriesSection'
 import { RecommendedSection } from '@/features/home/sections/RecommendedSection'
 import { NewMastersSection } from '@/features/home/sections/NewMastersSection'
+import { NearbySection } from '@/features/home/sections/NearbySection'
 import { CollectionsSection } from '@/features/home/sections/CollectionsSection'
 import { HowItWorksSection } from '@/features/home/sections/HowItWorksSection'
 import { CtaBannerSection } from '@/features/home/sections/CtaBannerSection'
@@ -106,6 +107,10 @@ export default function HomePage() {
         />
 
         <CategoriesSection />
+
+        {/* Phase 7 — location-aware discovery. Silent when user hasn't
+            granted geolocation AND has no HOME saved address. */}
+        <NearbySection />
 
         <RecommendedSection
           page={recPage}
