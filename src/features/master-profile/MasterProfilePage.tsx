@@ -24,6 +24,7 @@ import { useViewerContext } from '@/hooks/useViewerContext'
 import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
+import { LazyMapView } from '@/components/shared/LazyMapView'
 import { useMasterProfilePageState } from '@/components/shared/MasterProfileView'
 import {
   useMasterProfileData,
@@ -320,6 +321,18 @@ export function MasterProfilePage({
               )}
             </div>
 
+            {/* Map (mobile only — desktop has it in sidebar) */}
+            {master.latitude != null && master.longitude != null && (
+              <div className="mt-4 overflow-hidden rounded-2xl border border-border-rest lg:hidden" style={{ height: 192 }}>
+                <LazyMapView
+                  center={{ lat: master.latitude, lng: master.longitude }}
+                  zoom={15}
+                  markers={[{ id: master.id, lat: master.latitude, lng: master.longitude }]}
+                  interactive={false}
+                />
+              </div>
+            )}
+
             {/* Action buttons */}
             <div className="mt-4 flex gap-2">
               <FavoriteButton masterId={masterId} masterName={master.displayName} size="md" source="profile" variant="labeled" />
@@ -501,6 +514,18 @@ export function MasterProfilePage({
                         </a>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {/* Map (desktop sidebar) */}
+                {master.latitude != null && master.longitude != null && (
+                  <div className="overflow-hidden rounded-2xl border border-border-rest" style={{ height: 220 }}>
+                    <LazyMapView
+                      center={{ lat: master.latitude, lng: master.longitude }}
+                      zoom={15}
+                      markers={[{ id: master.id, lat: master.latitude, lng: master.longitude }]}
+                      interactive={false}
+                    />
                   </div>
                 )}
               </div>

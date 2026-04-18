@@ -21,9 +21,9 @@ function getWeekKey(date: Date): string {
  */
 function getWeekRangeISO(date: Date): { from: string; to: string } {
   const monday = startOfWeek(date, { weekStartsOn: 1, locale: ru })
-  monday.setHours(0, 0, 0, 0)
+  monday.setUTCHours(0, 0, 0, 0)
   const nextMonday = addDays(monday, 7)
-  nextMonday.setHours(0, 0, 0, 0)
+  nextMonday.setUTCHours(0, 0, 0, 0)
 
   return {
     from: monday.toISOString(),

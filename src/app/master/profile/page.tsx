@@ -37,6 +37,9 @@ const schema = z.object({
   bio: z.string().optional(),
   city: z.string().min(1, 'Выберите город'),
   address: z.string().min(1, 'Укажите адрес').max(500),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  geoSource: z.enum(['MANUAL', 'BROWSER', 'GEOCODER', 'IMPORT']).optional(),
   avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
   cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
   socialInstagram: z.string().max(100).optional().or(z.literal('')),
@@ -70,6 +73,7 @@ export default function MasterProfilePage() {
       reset({
         displayName: profile.displayName, bio: profile.bio ?? '', city: profile.city,
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
+        latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
         minAdvanceMinutes: profile.minAdvanceMinutes ?? 120, maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
@@ -82,6 +86,7 @@ export default function MasterProfilePage() {
       const payload = {
         displayName: data.displayName, bio: data.bio || undefined, city: data.city, cityId: matchedCity?.id,
         address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
+        latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
         minAdvanceMinutes: data.minAdvanceMinutes ?? undefined, maxAdvanceDays: data.maxAdvanceDays ?? undefined,
@@ -172,9 +177,20 @@ export default function MasterProfilePage() {
 
           <Field label="Адрес" error={errors.address?.message} required hint="Клиенты увидят адрес в вашем профиле">
             <AddressInput
+              key={profile?.id ?? 'new'}
               value={watch('address') ?? ''}
               onChange={(val, lat, lng) => {
                 setValue('address', val, { shouldDirty: true, shouldValidate: true })
+                if (lat != null && lng != null) {
+                  setValue('latitude', lat, { shouldDirty: true })
+                  setValue('longitude', lng, { shouldDirty: true })
+                  setValue('geoSource', 'GEOCODER', { shouldDirty: true })
+                } else {
+                  // Free-form typing — clear stale coordinates
+                  setValue('latitude', undefined, { shouldDirty: true })
+                  setValue('longitude', undefined, { shouldDirty: true })
+                  setValue('geoSource', undefined, { shouldDirty: true })
+                }
               }}
               error={!!errors.address}
             />

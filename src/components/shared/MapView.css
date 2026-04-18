@@ -1,0 +1,31 @@
+/* Override MapLibre default popup styling */
+.qleex-map-popup .maplibregl-popup-content {
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+.qleex-map-popup .maplibregl-popup-close-button {
+  z-index: 10;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  font-size: 16px;
+  color: var(--foreground);
+}
+
+.qleex-map-popup .maplibregl-popup-close-button:hover {
+  background: var(--q-surface-tinted);
+}
+
+.qleex-map-popup .maplibregl-popup-tip {
+  border-top-color: white;
+}

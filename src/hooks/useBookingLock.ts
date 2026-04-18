@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 import type { Booking } from '@/types/api'
 
 const LOCK_TIMEOUT_MS = 30_000
@@ -43,4 +44,17 @@ export function applyPendingPatches(bookings: Booking[]): Booking[] {
     const patch = pendingPatch.get(b.id)
     return patch ? { ...b, ...patch } : b
   })
+}
+
+/**
+ * Apply pending patches to ALL booking cache entries (flat + status-scoped).
+ * Use in onMutate optimistic updates to cover ['bookings'] and ['bookings', { status }].
+ */
+export function applyPendingPatchesToAllBookingQueries(qc: QueryClient): void {
+  if (pendingPatch.size === 0) return
+  const entries = qc.getQueriesData<Booking[]>({ queryKey: ['bookings'] })
+  for (const [key, data] of entries) {
+    if (!Array.isArray(data)) continue
+    qc.setQueryData<Booking[]>(key, applyPendingPatches(data))
+  }
 }

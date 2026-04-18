@@ -73,10 +73,10 @@ export const mastersApi = {
 
   getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
 
-  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; profileType?: string }) =>
+  createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; address?: string; latitude?: number; longitude?: number; geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; socialInstagram?: string; socialTiktok?: string; minAdvanceMinutes?: number; maxAdvanceDays?: number; profileType?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; profileType?: string }) =>
+  updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; address?: string; latitude?: number; longitude?: number; geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; socialInstagram?: string; socialTiktok?: string; minAdvanceMinutes?: number; maxAdvanceDays?: number; profileType?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>

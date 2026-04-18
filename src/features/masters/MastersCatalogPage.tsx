@@ -23,7 +23,13 @@ import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { FeaturedSection } from './sections/FeaturedSection'
 import { CatalogEmptyState } from './sections/CatalogEmptyState'
 import { FooterSection } from '@/features/home/sections/FooterSection'
+import dynamic from 'next/dynamic'
 import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
+
+const LazyCatalogMapView = dynamic(
+  () => import('./sections/CatalogMapView').then((m) => ({ default: m.CatalogMapView })),
+  { ssr: false, loading: () => <div className="h-[70vh] animate-pulse rounded-2xl bg-surface-tinted" /> },
+)
 
 /* ── Types (keep — SSR page.tsx depends on these exports) ──────── */
 
@@ -58,8 +64,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     updateUrl: filters.updateUrl,
   })
 
-  // TODO: Enable map view when implemented
-  const viewMode = 'grid' as const
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid')
 
   /* ── SSR cache seeding ── */
   const seededRef = useRef(false)
@@ -161,7 +166,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             onSearchChange={filters.setQuery}
             onSearch={filters.handleSearch}
             viewMode={viewMode}
-            onViewModeToggle={() => { /* TODO: map view */ }}
+            onViewModeToggle={() => setViewMode((v) => (v === 'grid' ? 'map' : 'grid'))}
             activeCategory={filters.urlFilters.category}
             onCategoryChange={filters.handleCategoryChange}
           />
@@ -450,7 +455,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
 
             {/* ── Content area ── */}
             <main>
-              {/* Spacer before grid */}
+              {/* Spacer before content */}
               <div className="mb-6" />
 
               {/* Geo status */}
@@ -461,6 +466,26 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 <p data-testid="geo-active" className="mb-4 flex items-center gap-1 text-xs text-text-muted">
                   <MapPin size={11} /> Используется ваше местоположение
                 </p>
+              )}
+
+              {/* ── MAP VIEW ── */}
+              {viewMode === 'map' && !isLoading && (
+                <LazyCatalogMapView
+                  masters={rest}
+                  userLocation={filters.nearbyActive && filters.masterFilters.latitude != null && filters.masterFilters.longitude != null
+                    ? { lat: filters.masterFilters.latitude, lng: filters.masterFilters.longitude }
+                    : null}
+                  cityName={selectedCity.name}
+                  onMasterClick={(id, idx) => {
+                    filters.handleSearchResultClick(id, idx)
+                    const master = rest.find(m => m.id === id)
+                    router.push(`/masters/${master?.slug || id}`)
+                  }}
+                  isLoading={isLoading}
+                  radiusKm={filters.masterFilters.radiusKm ? Number(filters.masterFilters.radiusKm) : undefined}
+                  onRadiusChange={(km) => filters.handleFilterChange({ radiusKm: km })}
+                  nearbyActive={filters.nearbyActive}
+                />
               )}
 
               {/* Loading state */}
@@ -497,8 +522,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 </div>
               )}
 
-              {/* ── Virtualized grid ── */}
-              {!isLoading && rest.length > 0 && (
+              {/* ── Virtualized grid (grid mode only) ── */}
+              {viewMode === 'grid' && !isLoading && rest.length > 0 && (
                 <>
                   {grid.active ? (
                     <div role="list" style={{ height: grid.totalHeight, position: 'relative' }}>

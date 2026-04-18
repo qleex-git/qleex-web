@@ -69,5 +69,5 @@ export function useOpenBookingFromQuery(options: {
       .finally(() => {
         clearOpenParam()
       })
-  }, [openId, isLoading, bookings]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [openId, isLoading, bookings, setSelectedBooking, setActiveTab, activeStatuses, router, searchParams])
 }

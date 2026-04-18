@@ -161,6 +161,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         completeAuth()
       }
     } catch (err) {
+      submittedRef.current = false
       toast.error(extractError(err, 'Неверный код'))
       track('auth_failed', { mode })
     } finally {

@@ -11,7 +11,7 @@ export function useSalonCalendarBookings(selectedDate: Date, enabled = true) {
 
   return useQuery({
     queryKey: [...SALON_CALENDAR_KEY, weekKey],
-    queryFn: () => salonCalendarApi.getCalendar(from, to).then((r) => r.data.data!),
+    queryFn: () => salonCalendarApi.getCalendar(from, to).then((r) => r.data.data ?? { columns: [], totalBookings: 0, unassignedCount: 0 }),
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: true,

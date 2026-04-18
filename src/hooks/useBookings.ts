@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { bookingsApi } from '@/lib/api'
-import { useBookingLock, applyPendingPatches } from '@/hooks/useBookingLock'
+import { useBookingLock, applyPendingPatchesToAllBookingQueries } from '@/hooks/useBookingLock'
 import { hapticSuccess } from '@/lib/haptics'
 import { CALENDAR_KEY } from '@/hooks/useCalendarBookings'
 import { track } from '@/lib/analytics'
@@ -53,7 +53,7 @@ export function useCancelBooking() {
       await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
       const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
       lock(id, 'cancel', { status: 'CANCELLED' })
-      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      applyPendingPatchesToAllBookingQueries(qc)
       track('booking_optimistic_applied', { actionId, action: 'cancel', bookingId: id })
       return { prev, actionId, startTime }
     },
@@ -98,7 +98,7 @@ export function useConfirmBooking() {
       await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
       const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
       lock(id, 'confirm', { status: 'CONFIRMED' })
-      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      applyPendingPatchesToAllBookingQueries(qc)
       track('booking_optimistic_applied', { actionId, action: 'confirm', bookingId: id })
       return { prev, actionId, startTime }
     },
@@ -144,7 +144,7 @@ export function useArriveBooking() {
       await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
       const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
       lock(id, 'arrive', { status: 'CLIENT_ARRIVED' })
-      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      applyPendingPatchesToAllBookingQueries(qc)
       track('booking_optimistic_applied', {
         actionId, action: 'arrive', bookingId: id,
         role: 'master', from_status: 'CONFIRMED', to_status: 'CLIENT_ARRIVED',
@@ -193,7 +193,7 @@ export function useCompleteBooking() {
       await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
       const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
       lock(id, 'complete', { status: 'COMPLETED' })
-      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      applyPendingPatchesToAllBookingQueries(qc)
       track('booking_optimistic_applied', { actionId, action: 'complete', bookingId: id })
       return { prev, actionId, startTime }
     },
@@ -239,7 +239,7 @@ export function useNoShow() {
       await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
       const prev = qc.getQueryData<Booking[]>(BOOKINGS_KEY)
       lock(id, 'noShow', { status: 'NO_SHOW' })
-      qc.setQueryData<Booking[]>(BOOKINGS_KEY, (old) => applyPendingPatches(old ?? []))
+      applyPendingPatchesToAllBookingQueries(qc)
       track('booking_optimistic_applied', { actionId, action: 'noShow', bookingId: id })
       return { prev, actionId, startTime }
     },

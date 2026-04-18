@@ -20,11 +20,14 @@ export function useChat(bookingId: string, enabled: boolean) {
   const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([])
   const lastMessageIdRef = useRef<string | null>(null)
   const initialLoadDone = useRef(false)
+  // Accumulated full message list across incremental polls
+  const accumulatedMessagesRef = useRef<ChatMessage[]>([])
 
-  // Reset incremental cursor when bookingId changes or chat is re-enabled
+  // Reset incremental cursor and accumulated list when bookingId changes or chat is re-enabled
   useEffect(() => {
     initialLoadDone.current = false
     lastMessageIdRef.current = null
+    accumulatedMessagesRef.current = []
   }, [bookingId])
 
   const { data, isLoading, refetch } = useQuery({
@@ -39,10 +42,19 @@ export function useChat(bookingId: string, enabled: boolean) {
       if (!response) return null
 
       if (!initialLoadDone.current) {
+        // Full initial load — replace accumulated list
         initialLoadDone.current = true
+        accumulatedMessagesRef.current = response.messages ?? []
+      } else {
+        // Incremental poll — append only new messages (deduplicate by id)
+        const existingIds = new Set(accumulatedMessagesRef.current.map((m) => m.id))
+        const newMessages = (response.messages ?? []).filter((m) => !existingIds.has(m.id))
+        if (newMessages.length > 0) {
+          accumulatedMessagesRef.current = [...accumulatedMessagesRef.current, ...newMessages]
+        }
       }
 
-      return response
+      return { ...response, messages: accumulatedMessagesRef.current }
     },
     enabled,
     refetchInterval: enabled ? 5000 : false,

@@ -1,0 +1,45 @@
+.qleex-dadata-container {
+  position: relative;
+}
+
+.qleex-dadata-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 50;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid var(--q-border-rest);
+  background-color: white;
+  padding: 4px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.qleex-dadata-suggestion {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--foreground);
+  transition: background-color 0.15s;
+  cursor: pointer;
+}
+
+.qleex-dadata-suggestion:hover {
+  background-color: var(--q-surface-tinted);
+}
+
+.qleex-dadata-suggestion--current {
+  background-color: var(--q-surface-tinted);
+}
+
+.qleex-dadata-highlight {
+  font-weight: 600;
+  color: var(--q-primary);
+}
