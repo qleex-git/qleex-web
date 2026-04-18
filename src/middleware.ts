@@ -32,12 +32,17 @@ function buildCsp(ctx: HostContext, nonce: string): string {
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com`,
+    // tiles.openfreemap.org serves the vector tile JSON + glyph PBFs for CatalogMapView
+    // / LazyMapView. Both are fetched via XHR and therefore need connect-src coverage.
+    // (The raster PNG tiles go through img-src via the `https:` allowance above.)
+    // DaData suggestions go through /api/dadata proxy — not listed here.
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org`,
     "font-src 'self' data:",
     "frame-src 'none'",
     frameAncestors,
     "form-action 'self'",
-    "worker-src 'self'",
+    // maplibre-gl creates its worker from a blob URL; without blob: the map silently fails to render in prod.
+    "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     ...(isDev ? [] : ['upgrade-insecure-requests']),
