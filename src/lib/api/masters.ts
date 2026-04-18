@@ -33,6 +33,14 @@ export const mastersApi = {
     category?: string; priceMin?: number; priceMax?: number;
     minRating?: number; availableToday?: boolean;
     latitude?: number; longitude?: number; radiusKm?: number;
+    /**
+     * Viewport bounding box — `"minLat,minLng,maxLat,maxLng"`. Composes
+     * AND with `radiusKm` when both are present; server caps at 500
+     * results. Derive the string via `bboxQueryParam(bbox)` from
+     * `@/lib/location/clustering` so precision stays consistent between
+     * call sites.
+     */
+    bbox?: string;
   } = {}) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
       params: cleanParams({
@@ -48,6 +56,7 @@ export const mastersApi = {
         latitude: params.latitude,
         longitude: params.longitude,
         radiusKm: params.radiusKm,
+        bbox: params.bbox,
       }),
     }),
 

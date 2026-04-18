@@ -12,6 +12,7 @@ import { MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { MAP_STYLE_URL } from '@/lib/location/tile-config'
+import type { BBox } from '@/lib/location/types'
 import type { MasterProfileSummary } from '@/types/api'
 
 type GeoMaster = MasterProfileSummary & { latitude: number; longitude: number }
@@ -47,6 +48,17 @@ interface CatalogMapViewProps {
   radiusKm?: number
   onRadiusChange?: (km: number) => void
   nearbyActive?: boolean
+  /**
+   * Fires on map `moveend` with the currently visible bounding box.
+   * Parent composes this with `useSearchThisArea` + SearchThisAreaBanner
+   * to drive bbox-scoped re-fetches (Yandex-style "Искать в этой области").
+   */
+  onViewportChange?: (bbox: BBox) => void
+  /**
+   * Slotted inside the map container (overlay layer). Typical use:
+   * `<SearchThisAreaBanner visible={...} onClick={...} />`.
+   */
+  overlay?: React.ReactNode
 }
 
 const RADIUS_OPTIONS = [1, 3, 5, 10] as const
@@ -60,6 +72,8 @@ export function CatalogMapView({
   radiusKm,
   onRadiusChange,
   nearbyActive,
+  onViewportChange,
+  overlay,
 }: CatalogMapViewProps) {
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -141,6 +155,17 @@ export function CatalogMapView({
       touchPitch={false}
       pitchWithRotate={false}
       onClick={() => setSelectedId(null)}
+      onMoveEnd={(e) => {
+        if (!onViewportChange) return
+        // react-map-gl forwards the maplibre event; .target is the Map.
+        const bounds = e.target.getBounds()
+        onViewportChange({
+          minLat: bounds.getSouth(),
+          minLng: bounds.getWest(),
+          maxLat: bounds.getNorth(),
+          maxLng: bounds.getEast(),
+        })
+      }}
     >
       <NavigationControl position="top-right" showCompass={false} />
 
@@ -248,8 +273,9 @@ export function CatalogMapView({
         </div>
 
         {/* Right: map */}
-        <div className="flex-1 overflow-hidden rounded-2xl border border-border-rest">
+        <div className="relative flex-1 overflow-hidden rounded-2xl border border-border-rest">
           {mapElement}
+          {overlay}
         </div>
       </div>
     )
@@ -258,8 +284,9 @@ export function CatalogMapView({
   // Mobile: fullscreen map with bottom card on selection
   return (
     <div className="relative" style={{ height: 'calc(100vh - 200px)', minHeight: 400 }}>
-      <div className="h-full overflow-hidden rounded-2xl border border-border-rest">
+      <div className="relative h-full overflow-hidden rounded-2xl border border-border-rest">
         {mapElement}
+        {overlay}
       </div>
 
       {/* Mobile: compact card slides up on pin tap */}
