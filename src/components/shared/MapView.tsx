@@ -5,8 +5,7 @@ import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './MapView.css'
 import { cn } from '@/lib/utils'
-
-const MAP_STYLE_URL = '/map-style-qleex.json'
+import { MAP_STYLE_URL } from '@/lib/location/tile-config'
 
 // Default: Ekaterinburg (app default city)
 const DEFAULT_CENTER = { lat: 56.8389, lng: 60.6057 }

@@ -1,0 +1,135 @@
+'use client'
+
+import { cn } from '@/lib/utils'
+import { MapPin, Copy, Check } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import type { Location } from '@/lib/location/types'
+import type { LocationContext } from '@/lib/location/analytics'
+import { MapThumbnail } from './MapThumbnail'
+import { PrecisionBadge } from './PrecisionBadge'
+import { DirectionsButton } from './DirectionsButton'
+
+interface LocationCardProps {
+  location: Location | null | undefined
+  context: LocationContext
+  entityType: 'master' | 'salon' | 'saved_address'
+  entityId?: string
+  /** If false, hide the thumbnail and render just text + precision chip. */
+  showMap?: boolean
+  /** Compact layout for booking detail sheet / list rows. */
+  compact?: boolean
+  className?: string
+  /** Extra content slot (e.g., arrival notes accordion) — renders below
+   *  the address, above the action row. */
+  children?: React.ReactNode
+}
+
+/**
+ * Unified "where is this?" display. Used on master profile, salon page,
+ * booking detail, home "рядом с вами" card. Obeys `Location.precisionLevel`
+ * automatically — no caller ever has to decide whether to show exact
+ * coordinates.
+ */
+export function LocationCard({
+  location,
+  context,
+  entityType,
+  entityId,
+  showMap = true,
+  compact = false,
+  className,
+  children,
+}: LocationCardProps) {
+  const [copied, setCopied] = useState(false)
+
+  function handleCopy() {
+    if (!location?.displayAddress) return
+    navigator.clipboard.writeText(location.displayAddress)
+    setCopied(true)
+    toast.success('Адрес скопирован')
+    window.setTimeout(() => setCopied(false), 2000)
+  }
+
+  if (!location) {
+    return (
+      <div
+        className={cn(
+          'flex items-center gap-2 rounded-2xl border border-border-rest bg-surface-tinted/50 p-3 text-[13px] text-text-muted',
+          className,
+        )}
+      >
+        <MapPin size={14} />
+        <span>Адрес не указан</span>
+      </div>
+    )
+  }
+
+  const hasCoords = location.lat != null && location.lng != null
+  const displayText =
+    location.precisionLevel === 'AREA' && location.landmarkFallback
+      ? location.landmarkFallback
+      : location.displayAddress
+
+  return (
+    <div
+      className={cn(
+        'overflow-hidden rounded-2xl border border-border-rest bg-white',
+        compact ? 'p-3' : 'p-4',
+        className,
+      )}
+    >
+      {showMap && hasCoords && (
+        <MapThumbnail
+          center={{ lat: location.lat!, lng: location.lng! }}
+          precisionLevel={location.precisionLevel}
+          className={cn('mb-3', compact ? 'h-32' : 'h-44')}
+        />
+      )}
+
+      <div className="flex items-start gap-2">
+        <MapPin size={16} className="mt-0.5 shrink-0 text-text-muted" />
+        <div className="min-w-0 flex-1">
+          <p className={cn('break-words font-medium text-foreground', compact ? 'text-[13px]' : 'text-[14px]')}>
+            {displayText}
+          </p>
+          {location.shortAddress && location.shortAddress !== displayText && (
+            <p className="mt-0.5 text-[12px] text-text-muted">{location.shortAddress}</p>
+          )}
+          {location.landmarkFallback && location.precisionLevel !== 'AREA' && (
+            <p className="mt-0.5 text-[11px] text-text-muted">{location.landmarkFallback}</p>
+          )}
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <PrecisionBadge level={location.precisionLevel} compact />
+          </div>
+        </div>
+      </div>
+
+      {children && <div className="mt-3">{children}</div>}
+
+      <div className={cn('mt-3 flex flex-wrap items-center gap-2', compact && 'mt-2')}>
+        <DirectionsButton
+          destination={hasCoords ? { lat: location.lat!, lng: location.lng! } : null}
+          displayAddress={location.displayAddress}
+          context={context}
+          entityType={entityType}
+          entityId={entityId}
+          enabled={location.isRouteSafeToOpen}
+          variant={compact ? 'compact' : 'default'}
+        />
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full border border-border-interactive bg-white font-medium text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted',
+            compact ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]',
+          )}
+          aria-label="Скопировать адрес"
+        >
+          {copied ? <Check size={compact ? 12 : 14} /> : <Copy size={compact ? 12 : 14} />}
+          {copied ? 'Скопировано' : 'Скопировать'}
+        </button>
+      </div>
+    </div>
+  )
+}

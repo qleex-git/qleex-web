@@ -11,11 +11,10 @@ import { MasterCard } from '@/components/shared/MasterCard'
 import { MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { MAP_STYLE_URL } from '@/lib/location/tile-config'
 import type { MasterProfileSummary } from '@/types/api'
 
 type GeoMaster = MasterProfileSummary & { latitude: number; longitude: number }
-
-const MAP_STYLE_URL = '/map-style-qleex.json'
 
 /** Known city centers (fallback when no user geolocation) */
 const CITY_CENTERS: Record<string, { lat: number; lng: number }> = {
