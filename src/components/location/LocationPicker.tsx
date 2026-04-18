@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
-import { Search, Navigation, MapPin, Check, ChevronLeft, Loader2 } from 'lucide-react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
+import { Search, Navigation, MapPin, Check, ChevronLeft, Loader2, Clock, Home, Briefcase, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import type { Location, LatLng, AccessNotes, GeoSource } from '@/lib/location/types'
+import type { Location, LatLng, AccessNotes, GeoSource, PlaceLabel, RecentAddress } from '@/lib/location/types'
 import type { LocationContext, PickerMethod } from '@/lib/location/analytics'
 import {
   trackLocationPickerOpened,
@@ -19,8 +19,14 @@ import {
   isHighConfidence,
   type AddressSuggestion,
 } from '@/lib/location/geocoding'
+import { computeLocationQualityScore } from '@/lib/location/quality'
+import { computeArrivalReadiness } from '@/lib/location/arrival-readiness'
+import { useSavedAddresses, type SavedAddressApi } from '@/hooks/useSavedAddresses'
+import { useRecentAddresses } from '@/stores/useRecentAddresses'
 import { LazyMapView } from '@/components/shared/LazyMapView'
 import { ArrivalDetailsForm } from './picker/ArrivalDetailsForm'
+import { ArrivalReadinessBadge } from './ArrivalReadinessBadge'
+import { QualityScoreBar } from './QualityScoreBar'
 
 type Step = 'choose' | 'search' | 'map' | 'confirm'
 
@@ -64,6 +70,7 @@ export function LocationPicker({
   const [method, setMethod] = useState<PickerMethod>('dadata')
   const [draft, setDraft] = useState<Partial<Location>>(initial ?? {})
   const [accessNotes, setAccessNotes] = useState<AccessNotes>(initial?.accessNotes ?? {})
+  const addRecent = useRecentAddresses((s) => s.add)
 
   useEffect(() => {
     trackLocationPickerOpened({ context })
@@ -76,6 +83,20 @@ export function LocationPicker({
       if (m === 'dadata') setStep('search')
       else if (m === 'drag') setStep('map')
       else if (m === 'geolocate') setStep('map') // handled inside map step with auto-geolocate
+    },
+    [context],
+  )
+
+  const pickFromStored = useCallback(
+    (seed: Partial<Location>, m: PickerMethod) => {
+      setMethod(m)
+      trackLocationPickerMethod({ method: m, context })
+      setDraft(seed)
+      setAccessNotes(seed.accessNotes ?? {})
+      // Saved/recent skip the refine step — the coordinates were already
+      // validated when the user picked the address originally. They can
+      // still edit via the "Назад" button.
+      setStep('confirm')
     },
     [context],
   )
@@ -135,12 +156,20 @@ export function LocationPicker({
       context,
       method,
     })
+    // Feed the recents LRU so the next picker open surfaces this address
+    // as a quick-pick chip. Only when coordinates are usable — we don't
+    // want a pure text address in recents.
+    if (loc.lat != null && loc.lng != null && loc.displayAddress) {
+      addRecent(loc)
+    }
     onConfirm(loc)
-  }, [draft, accessNotes, context, method, onConfirm])
+  }, [draft, accessNotes, context, method, onConfirm, addRecent])
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      {step === 'choose' && <ChooseMethodStep onChoose={chooseMethod} />}
+      {step === 'choose' && (
+        <ChooseMethodStep onChoose={chooseMethod} onPickStored={pickFromStored} />
+      )}
       {step === 'search' && (
         <SearchStep
           initialQuery={draft.displayAddress ?? ''}
@@ -175,18 +204,131 @@ export function LocationPicker({
 
 // ─── Step 1: Choose Method ───────────────────────────────────────────
 
-function ChooseMethodStep({ onChoose }: { onChoose: (m: PickerMethod) => void }) {
+function ChooseMethodStep({
+  onChoose,
+  onPickStored,
+}: {
+  onChoose: (m: PickerMethod) => void
+  onPickStored: (seed: Partial<Location>, method: PickerMethod) => void
+}) {
+  const saved = useSavedAddresses()
+  const recents = useRecentAddresses((s) => s.recents)
+
+  const home = saved.data?.find((r) => r.label === 'HOME')
+  const work = saved.data?.find((r) => r.label === 'WORK')
+  const otherSaved = useMemo(
+    () => (saved.data?.filter((r) => r.label === 'OTHER') ?? []).slice(0, 3),
+    [saved.data],
+  )
+  const visibleRecents = useMemo(() => recents.slice(0, 3), [recents])
+
+  const hasAnyChip = home || work || otherSaved.length > 0 || visibleRecents.length > 0
+
   return (
-    <div className="space-y-2">
-      <MethodButton icon={Search} label="Ввести адрес" onClick={() => onChoose('dadata')} />
-      <MethodButton
-        icon={Navigation}
-        label="Моя геолокация"
-        onClick={() => onChoose('geolocate')}
-      />
-      <MethodButton icon={MapPin} label="Выбрать на карте" onClick={() => onChoose('drag')} />
+    <div className="space-y-3">
+      {hasAnyChip && (
+        <div
+          role="group"
+          aria-label="Быстрый выбор сохранённых или недавних адресов"
+          className="flex flex-wrap gap-2"
+        >
+          {home && (
+            <ChipButton
+              icon={Home}
+              label="Дом"
+              onClick={() => onPickStored(apiToLocationSeed(home), 'saved')}
+            />
+          )}
+          {work && (
+            <ChipButton
+              icon={Briefcase}
+              label="Работа"
+              onClick={() => onPickStored(apiToLocationSeed(work), 'saved')}
+            />
+          )}
+          {otherSaved.map((row) => (
+            <ChipButton
+              key={row.id}
+              icon={Star}
+              label={row.title ?? 'Адрес'}
+              onClick={() => onPickStored(apiToLocationSeed(row), 'saved')}
+            />
+          ))}
+          {visibleRecents.map((r) => (
+            <ChipButton
+              key={r.hash}
+              icon={Clock}
+              label={r.location.shortAddress || shortenAddress(r.location.displayAddress)}
+              onClick={() => onPickStored(recentToSeed(r), 'recent')}
+            />
+          ))}
+        </div>
+      )}
+      <div className="space-y-2">
+        <MethodButton icon={Search} label="Ввести адрес" onClick={() => onChoose('dadata')} />
+        <MethodButton
+          icon={Navigation}
+          label="Моя геолокация"
+          onClick={() => onChoose('geolocate')}
+        />
+        <MethodButton icon={MapPin} label="Выбрать на карте" onClick={() => onChoose('drag')} />
+      </div>
     </div>
   )
+}
+
+/** Compact chip that falls back to icon-only when truncated on narrow screens. */
+function ChipButton({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: React.ComponentType<{ size?: number; className?: string }>
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex max-w-[220px] items-center gap-1.5 truncate rounded-full border border-border-rest bg-white px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+    >
+      <Icon size={12} className="shrink-0 text-primary" />
+      <span className="truncate">{label}</span>
+    </button>
+  )
+}
+
+function apiToLocationSeed(row: SavedAddressApi): Partial<Location> {
+  const placeLabel: PlaceLabel | undefined =
+    row.label === 'HOME' ? 'HOME' : row.label === 'WORK' ? 'WORK' : 'OTHER'
+  // accessNotes may contain null values from the API; filter to string entries
+  // so the picker's AccessNotes type is satisfied.
+  const notes = Object.fromEntries(
+    Object.entries(row.accessNotes ?? {}).filter(([, v]) => typeof v === 'string'),
+  ) as AccessNotes
+  return {
+    displayAddress: row.address,
+    shortAddress: row.shortAddress ?? undefined,
+    lat: row.latitude,
+    lng: row.longitude,
+    precisionLevel: row.precisionLevel,
+    placeLabel,
+    geoSource: 'DADATA' as GeoSource,
+    accessNotes: Object.keys(notes).length > 0 ? notes : undefined,
+    landmarkFallback: row.landmark ?? undefined,
+    isRouteSafeToOpen: row.latitude != null && row.longitude != null,
+    isPubliclyVisible: false, // saved addresses are private to the owner
+  }
+}
+
+function recentToSeed(r: RecentAddress): Partial<Location> {
+  return { ...r.location }
+}
+
+function shortenAddress(full?: string): string {
+  if (!full) return 'Адрес'
+  return full.split(',').slice(0, 2).join(',').trim()
 }
 
 function MethodButton({
@@ -379,6 +521,34 @@ function ConfirmStep({
   arrivalIntent: 'at_home' | 'studio'
   onCancel?: () => void
 }) {
+  // Optimistic quality + readiness — recomputed on every accessNotes edit
+  // so the owner sees the impact of adding entrance / floor / intercom.
+  const quality = useMemo(
+    () =>
+      computeLocationQualityScore({
+        precisionLevel: draft.precisionLevel,
+        geoSource: draft.geoSource,
+        accessNotes,
+        landmark: draft.landmarkFallback,
+        // We don't have a confidence field on the picker draft yet;
+        // DaData quality feeds into precisionLevel already, so passing
+        // `null` here just skips the confidence contribution.
+        confidence: null,
+        geoUpdatedAt: new Date().toISOString(),
+      }),
+    [draft.precisionLevel, draft.geoSource, accessNotes, draft.landmarkFallback],
+  )
+
+  const readiness = useMemo(
+    () =>
+      computeArrivalReadiness({
+        precisionLevel: draft.precisionLevel,
+        accessNotes,
+        viewerIsOwnerOrStaff: true, // picker is always the owner's view
+      }),
+    [draft.precisionLevel, accessNotes],
+  )
+
   return (
     <div className="space-y-3">
       <StepHeader title="Проверьте адрес" onBack={onBack} />
@@ -390,6 +560,9 @@ function ConfirmStep({
             {draft.landmarkFallback && (
               <p className="mt-0.5 text-[12px] text-text-muted">{draft.landmarkFallback}</p>
             )}
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <ArrivalReadinessBadge state={readiness} compact />
+            </div>
           </div>
         </div>
       </div>
@@ -400,6 +573,7 @@ function ConfirmStep({
           intent={arrivalIntent}
         />
       )}
+      <QualityScoreBar score={quality} />
       <div className="flex gap-2 pt-1">
         {onCancel && (
           <button
