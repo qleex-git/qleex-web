@@ -34,7 +34,28 @@ export const salonsApi = {
   create: (data: { name: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
     api.post<ApiResponse<Salon>>('/app/salons', data),
 
-  update: (data: { name?: string; logoUrl?: string; primaryColor?: string; description?: string }) =>
+  /**
+   * Partial update of the caller's salon. The backend `UpdateSalonDto`
+   * accepts all fields optionally and validates geo via
+   * `GeoFieldValidator` (pair + range + address-when-coords +
+   * accessNotes ≤200 + confidence 0..1).
+   */
+  update: (data: {
+    name?: string
+    logoUrl?: string
+    primaryColor?: string
+    description?: string
+    address?: string
+    shortAddress?: string
+    city?: string
+    latitude?: number
+    longitude?: number
+    precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
+    geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'
+    accessNotes?: Record<string, unknown>
+    landmark?: string
+    confidence?: number
+  }) =>
     api.put<ApiResponse<Salon>>('/app/salons/me', data),
 
   inviteMaster: (userId: string) =>

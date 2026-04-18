@@ -20,6 +20,7 @@ import { handleMutationError } from '@/lib/handle-mutation-error'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
+import { SalonLocationSection } from '@/components/salon/SalonLocationSection'
 
 export default function SalonPage() {
   const queryClient = useQueryClient()
@@ -198,6 +199,17 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
             >
               {update.isPending ? 'Сохраняем...' : 'Сохранить'}
             </Button>
+          </Section>
+
+          {/* Location (Phase 2C) — salon address + access notes on a
+              separate section so the edit form above stays focused on
+              branding fields. */}
+          <Section title="Где находится салон" description="Адрес, который увидят клиенты в каталоге и на карте">
+            {/* Server-side response is the full Salon including geo
+                fields; the local SalonData interface is a narrower view
+                for the branding form above, so we widen through unknown
+                to feed the section. */}
+            <SalonLocationSection salon={salon! as unknown as import('@/types/api').Salon} />
           </Section>
         </div>
       )}

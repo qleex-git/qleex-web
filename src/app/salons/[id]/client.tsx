@@ -9,6 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Building2, Users, Clock, Palmtree } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SalonBookingSheet } from '@/components/shared/SalonBookingSheet'
+import { LocationCard } from '@/components/location/LocationCard'
+import type { Location } from '@/lib/location/types'
 import type { Salon, SalonCatalogService } from '@/types/api'
 import type { SalonMasterData } from '@/lib/api'
 
@@ -84,6 +86,19 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
             {s.masterCount} {pluralMasters(s.masterCount)}
           </p>
         </div>
+
+        {/* ═══ LOCATION ═══ */}
+        {salonHasLocation(s) && (
+          <section className="mt-8">
+            <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Адрес</h2>
+            <LocationCard
+              location={salonToPublicLocation(s)}
+              context="salon_page"
+              entityType="salon"
+              entityId={s.id as string | undefined}
+            />
+          </section>
+        )}
 
         {/* ═══ SERVICES ═══ */}
         <section className="mt-8">
@@ -198,4 +213,35 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
       )}
     </button>
   )
+}
+
+/**
+ * True when the salon carries a usable address for the public LocationCard.
+ * We need at minimum a text address; lat/lng improve the card (render
+ * thumbnail + route button) but are not required.
+ */
+function salonHasLocation(s: Salon): boolean {
+  return !!s.address && s.address.trim().length > 0
+}
+
+/**
+ * Narrow the Salon row into the public-facing Location shape. Salons
+ * default to `EXACT` precision — they're public businesses — so
+ * `isPubliclyVisible` + `isRouteSafeToOpen` are both true when
+ * coordinates are present.
+ */
+function salonToPublicLocation(s: Salon): Location {
+  const hasCoords = s.latitude != null && s.longitude != null
+  return {
+    displayAddress: s.address ?? '',
+    shortAddress: s.shortAddress ?? undefined,
+    lat: s.latitude ?? undefined,
+    lng: s.longitude ?? undefined,
+    precisionLevel: s.precisionLevel ?? 'EXACT',
+    placeLabel: 'SALON',
+    geoSource: 'DADATA', // display-side default; server-side source isn't needed on the client
+    landmarkFallback: s.landmark ?? undefined,
+    isRouteSafeToOpen: hasCoords,
+    isPubliclyVisible: true,
+  }
 }

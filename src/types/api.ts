@@ -41,6 +41,18 @@ export type Salon                = components['schemas']['SalonDto'] & {
   deletionRequestedAt?: string | null
   deletionFinalizedAt?: string | null
   isActive?: boolean
+  // Phase 3 geo fields — widen until openapi.yaml re-generates.
+  address?: string | null
+  shortAddress?: string | null
+  city?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
+  geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT' | null
+  geoUpdatedAt?: string | null
+  landmark?: string | null
+  confidence?: number | null
+  accessNotes?: Record<string, unknown> | null
 }
 
 // ─── Master profile ───────────────────────────────────────────────────────────
