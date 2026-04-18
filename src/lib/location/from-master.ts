@@ -19,9 +19,10 @@ export interface LegacyMasterLocationFields {
   address?: string | null
   latitude?: number | null
   longitude?: number | null
-  precisionLevel?: PrecisionLevel | null
+  precisionLevel?: PrecisionLevel | string | null
   /** Optional already-provided short form; falls back to `address`. */
   shortAddress?: string | null
+  accessNotes?: Record<string, string | null> | null
 }
 
 function decimalsOf(n: number): number {
@@ -35,8 +36,9 @@ export function locationFromMaster(m: LegacyMasterLocationFields): Location | nu
   const hasCoords = m.latitude != null && m.longitude != null
   if (!hasAddress && !hasCoords) return null
 
+  const providedLevel = (m.precisionLevel ?? null) as PrecisionLevel | null
   const level: PrecisionLevel =
-    m.precisionLevel ??
+    providedLevel ??
     (!hasCoords
       ? 'NONE'
       : Math.max(decimalsOf(m.latitude!), decimalsOf(m.longitude!)) <= 3
@@ -44,6 +46,15 @@ export function locationFromMaster(m: LegacyMasterLocationFields): Location | nu
         : 'EXACT')
 
   const isPublic = level === 'EXACT' || level === 'GENERALIZED'
+
+  // Normalise accessNotes: strip nulls/empties so the UI does not render
+  // dangling labels for empty entries.
+  const accessNotes = m.accessNotes
+    ? Object.fromEntries(
+        Object.entries(m.accessNotes).filter(([, v]) => typeof v === 'string' && v.length > 0),
+      )
+    : undefined
+
   return {
     displayAddress: m.address ?? '',
     shortAddress: m.shortAddress ?? undefined,
@@ -51,6 +62,7 @@ export function locationFromMaster(m: LegacyMasterLocationFields): Location | nu
     lng: hasCoords ? m.longitude! : undefined,
     precisionLevel: level,
     geoSource: 'IMPORT',
+    accessNotes: accessNotes && Object.keys(accessNotes).length > 0 ? accessNotes : undefined,
     isRouteSafeToOpen: hasCoords,
     isPubliclyVisible: isPublic,
   }
