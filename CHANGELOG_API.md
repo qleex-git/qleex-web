@@ -24,6 +24,29 @@
 
 <!-- Добавляй сюда новые изменения до следующего релиза -->
 
+### Breaking
+
+- `SalonMasterServiceDto.priceKopecks` (int, копейки) переименован в `price`
+  (int, рубли) для соответствия общей конвенции API ("money-in-rubles"). Соседние
+  DTO (`MasterServiceDto.price`, `SalonServiceDto.price`) уже используют рубли —
+  это выравнивает поведение.
+
+### Added
+
+Типизированные клиенты для ранее незадокументированных эндпоинтов:
+
+- `GET /api/v1/public/salons/search` — публичный поиск салонов
+- `GET /api/v1/public/salons/{salonId}/open-in/{provider}` — deep-link в карты
+- `GET /api/v1/admin/location-quality` — админ-репорт по качеству геоданных
+- `/api/v1/admin/salons/export/*` — CSV/XLSX-экспорт салонов (admin)
+- `/api/v1/app/me/addresses/**` — 5 роутов для сохранённых адресов клиента
+
+Широкие DTO (`MasterProfileDto`, `MasterProfileSummaryDto`,
+`UpsertMasterProfileDto`) получили полный набор geo/privacy/confidence-полей,
+которые уже существовали на бэкенде, но отсутствовали в спецификации:
+`precisionLevel`, `shortAddress`, `landmark`, `accessNotes`, `confidence`,
+`distanceKm`, `avgResponseMinutes`, `lastActiveAt`, `createdAt`, `profileType`.
+
 ---
 
 ## [1.0.0] - 2026-03-01
