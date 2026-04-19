@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/me/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me": {
         parameters: {
             query?: never;
@@ -380,9 +396,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update"];
+        put: operations["update_1"];
         post?: never;
-        delete: operations["delete"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -396,9 +412,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_1"];
+        put: operations["update_2"];
         post?: never;
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1156,7 +1172,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/masters/me/time-blocks": {
+    "/api/v1/app/me/addresses": {
         parameters: {
             query?: never;
             header?: never;
@@ -1166,6 +1182,38 @@ export interface paths {
         get: operations["list"];
         put?: never;
         post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/addresses/from-booking/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["saveFromBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/time-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1309,7 +1357,7 @@ export interface paths {
         };
         get: operations["myMasterPackages"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1323,9 +1371,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1709,7 +1757,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1771,9 +1819,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2372,6 +2420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/salons/{salonId}/open-in/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openInExternalMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/salons/{salonId}/masters": {
         parameters: {
             query?: never;
@@ -2412,6 +2476,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getSalonAnySlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/salons/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchSalons"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2811,7 +2891,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2923,7 +3003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3147,7 +3227,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3620,6 +3700,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/salons/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/salons/alerts": {
         parameters: {
             query?: never;
@@ -3772,6 +3868,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getStuckPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/location-quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4254,7 +4366,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4286,7 +4398,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4402,6 +4514,23 @@ export interface components {
             logoUrl?: string;
             primaryColor?: string;
             description?: string;
+            address?: string;
+            shortAddress?: string;
+            city?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            /** @enum {string} */
+            precisionLevel?: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
+            /** @enum {string} */
+            geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            accessNotes?: {
+                [key: string]: unknown;
+            };
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
         };
         ApiResponseSalonDto: {
             success: boolean;
@@ -4428,6 +4557,23 @@ export interface components {
             reviewCount: number;
             /** Format: date-time */
             createdAt: string;
+            address?: string;
+            shortAddress?: string;
+            city?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            precisionLevel: string;
+            geoSource?: string;
+            /** Format: date-time */
+            geoUpdatedAt?: string;
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
+            accessNotes?: {
+                [key: string]: unknown;
+            };
         };
         UpdateSalonServiceDto: {
             title?: string;
@@ -4518,7 +4664,7 @@ export interface components {
             salonServiceId: string;
             name: string;
             /** Format: int32 */
-            priceKopecks: number;
+            price: number;
             /** Format: int32 */
             durationMinutes: number;
             /** Format: int32 */
@@ -4643,6 +4789,62 @@ export interface components {
             /** Format: date-time */
             deletionScheduledAt?: string;
         };
+        UpsertSavedAddressDto: {
+            /** @enum {string} */
+            label: "HOME" | "WORK" | "OTHER";
+            title?: string;
+            address: string;
+            shortAddress?: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** @enum {string} */
+            precisionLevel?: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
+            /** @enum {string} */
+            geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            accessNotes?: {
+                [key: string]: unknown;
+            };
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
+        };
+        ApiResponseSavedAddressDto: {
+            success: boolean;
+            data?: components["schemas"]["SavedAddressDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SavedAddressDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            label: "HOME" | "WORK" | "OTHER";
+            title?: string;
+            address: string;
+            shortAddress?: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** @enum {string} */
+            precisionLevel: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
+            accessNotes?: {
+                [key: string]: unknown;
+            };
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         UpsertMasterProfileDto: {
             displayName: string;
             avatarUrl?: string;
@@ -4655,12 +4857,21 @@ export interface components {
             /** Format: int32 */
             bufferMinutes?: number;
             address?: string;
+            shortAddress?: string;
             /** Format: double */
             latitude?: number;
             /** Format: double */
             longitude?: number;
             /** @enum {string} */
             geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            /** @enum {string} */
+            precisionLevel?: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
+            accessNotes?: {
+                [key: string]: string;
+            };
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
             socialInstagram?: string;
             socialTiktok?: string;
             /** Format: int32 */
@@ -4719,10 +4930,18 @@ export interface components {
             /** Format: int32 */
             favoritesCount: number;
             address?: string;
+            shortAddress?: string;
             /** Format: double */
             latitude?: number;
             /** Format: double */
             longitude?: number;
+            precisionLevel: string;
+            accessNotes?: {
+                [key: string]: unknown;
+            };
+            landmark?: string;
+            /** Format: double */
+            confidence?: number;
             socialInstagram?: string;
             socialTiktok?: string;
             /** Format: int32 */
@@ -5243,6 +5462,18 @@ export interface components {
             avatarUrl?: string;
             city?: string;
             badges: string[];
+            address?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            shortAddress?: string;
+            landmark?: string;
+            accessNotes?: {
+                [key: string]: unknown;
+            };
+            precisionLevel: string;
+            timezone: string;
         };
         BookingPromoDto: {
             code: string;
@@ -5602,9 +5833,9 @@ export interface components {
             /** @enum {string} */
             effectiveCategory: "PAYMENT" | "NO_SHOW" | "QUALITY" | "LATENESS" | "TECHNICAL" | "SAFETY" | "ACCOUNT" | "OTHER";
             /** @enum {string} */
-            effectiveSeverity: "STANDARD" | "URGENT" | "SAFETY";
-            /** @enum {string} */
             effectiveSource: "BOOKING_DETAIL" | "PROFILE" | "DIRECT";
+            /** @enum {string} */
+            effectiveSeverity: "STANDARD" | "URGENT" | "SAFETY";
         };
         ApiResponseTicketDetailDto: {
             success: boolean;
@@ -5843,6 +6074,7 @@ export interface components {
             masterId: string;
             /** @enum {string} */
             paymentMode?: "FULL_CARD" | "DEPOSIT_PLUS_CASH";
+            additionalServiceIds?: string[];
         };
         ApiResponsePromoValidationResultDto: {
             success: boolean;
@@ -6334,15 +6566,15 @@ export interface components {
             id: string;
             /** Format: uuid */
             paymentId: string;
-            /** Format: int32 */
+            /** Format: int64 */
             grossAmountKopecks: number;
             /** Format: int32 */
             grossAmount: number;
-            /** Format: int32 */
+            /** Format: int64 */
             platformFeeKopecks: number;
             /** Format: int32 */
             platformFee: number;
-            /** Format: int32 */
+            /** Format: int64 */
             netAmountKopecks: number;
             /** Format: int32 */
             netAmount: number;
@@ -6646,27 +6878,27 @@ export interface components {
             number?: number;
             first?: boolean;
             last?: boolean;
-            pageable?: components["schemas"]["PageableObject"];
-            sort?: components["schemas"]["SortObject"];
             /** Format: int32 */
             numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
             empty?: boolean;
         };
         PageableObject: {
             /** Format: int64 */
             offset?: number;
             /** Format: int32 */
-            pageNumber?: number;
-            /** Format: int32 */
             pageSize?: number;
-            paged?: boolean;
-            sort?: components["schemas"]["SortObject"];
+            /** Format: int32 */
+            pageNumber?: number;
             unpaged?: boolean;
+            sort?: components["schemas"]["SortObject"];
+            paged?: boolean;
         };
         SortObject: {
             empty?: boolean;
-            sorted?: boolean;
             unsorted?: boolean;
+            sorted?: boolean;
         };
         ApiResponseListBookingDto: {
             success: boolean;
@@ -6754,6 +6986,16 @@ export interface components {
             topServices: string[];
             /** Format: date-time */
             createdAt: string;
+            address?: string;
+            shortAddress?: string;
+            landmark?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            precisionLevel: string;
+            /** Format: double */
+            distanceKm?: number;
         };
         ApiResponseListSalonCatalogServiceDto: {
             success: boolean;
@@ -6877,6 +7119,22 @@ export interface components {
             durationMinutes: number;
             reason?: string;
         };
+        ApiResponseSalonSearchResultDto: {
+            success: boolean;
+            data?: components["schemas"]["SalonSearchResultDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        SalonSearchResultDto: {
+            items: components["schemas"]["SalonListingDto"][];
+            /** Format: int64 */
+            total: number;
+            truncated: boolean;
+        };
         ApiResponseListMasterProfileSummaryDto: {
             success: boolean;
             data?: components["schemas"]["MasterProfileSummaryDto"][];
@@ -6913,6 +7171,13 @@ export interface components {
             /** Format: date-time */
             nextSlotAt?: string;
             timezone?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            precisionLevel: string;
+            shortAddress?: string;
+            landmark?: string;
             /** Format: double */
             distanceKm?: number;
             /** Format: double */
@@ -7271,10 +7536,10 @@ export interface components {
             number?: number;
             first?: boolean;
             last?: boolean;
-            pageable?: components["schemas"]["PageableObject"];
-            sort?: components["schemas"]["SortObject"];
             /** Format: int32 */
             numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
             empty?: boolean;
         };
         ApiResponseListClientVisitDto: {
@@ -7594,6 +7859,16 @@ export interface components {
             /** Format: int64 */
             memberSinceDays: number;
             topServiceName?: string;
+        };
+        ApiResponseListSavedAddressDto: {
+            success: boolean;
+            data?: components["schemas"]["SavedAddressDto"][];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
         };
         ApiResponseViewerContextDto: {
             success: boolean;
@@ -8130,10 +8405,10 @@ export interface components {
             number?: number;
             first?: boolean;
             last?: boolean;
-            pageable?: components["schemas"]["PageableObject"];
-            sort?: components["schemas"]["SortObject"];
             /** Format: int32 */
             numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            sort?: components["schemas"]["SortObject"];
             empty?: boolean;
         };
         AdminSalonDetailDto: {
@@ -8328,6 +8603,72 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
+        };
+        ApiResponseLocationQualityPageDto: {
+            success: boolean;
+            data?: components["schemas"]["LocationQualityPageDto"];
+            message?: string;
+            error?: string;
+            errorCode?: string;
+            details?: {
+                [key: string]: string;
+            };
+        };
+        ListingConsistency: {
+            /** Format: int32 */
+            score: number;
+            issues: ("NAME_UNCANONICAL" | "ADDRESS_NON_DADATA" | "NO_LANDMARK" | "NO_ENTRANCE" | "NO_PHONE" | "NO_HOURS" | "COORDINATES_STALE")[];
+        };
+        LocationQualityBreakdown: {
+            /** Format: int32 */
+            precision: number;
+            /** Format: int32 */
+            source: number;
+            /** Format: int32 */
+            recency: number;
+            /** Format: int32 */
+            accessNotes: number;
+            /** Format: int32 */
+            landmark: number;
+            /** Format: int32 */
+            confidence: number;
+            /** Format: int32 */
+            total: number;
+        };
+        LocationQualityPageDto: {
+            items: components["schemas"]["LocationQualityRowDto"][];
+            /** Format: int64 */
+            total: number;
+            truncated: boolean;
+            /** Format: int32 */
+            threshold: number;
+        };
+        LocationQualityRowDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "MASTER" | "SALON";
+            name: string;
+            city?: string;
+            /** Format: uuid */
+            ownerUserId: string;
+            /** Format: int32 */
+            score: number;
+            breakdown: components["schemas"]["LocationQualityBreakdown"];
+            /** @enum {string} */
+            arrivalReadiness: "READY" | "NEEDS_DETAILS" | "LOW_CONFIDENCE" | "STALE" | "PRIVACY_HIDDEN";
+            listingConsistency?: components["schemas"]["ListingConsistency"];
+            suggestions: components["schemas"]["QualitySuggestion"][];
+            precisionLevel: string;
+            /** Format: date-time */
+            lastUpdatedAt?: string;
+        };
+        QualitySuggestion: {
+            /** @enum {string} */
+            code: "ADD_ENTRANCE" | "VERIFY_COORDS" | "UPDATE_STALE" | "ADD_LANDMARK" | "NORMALIZE_DADATA";
+            message: string;
+            /** Format: int32 */
+            scoreImpact: number;
         };
         AdminBookingDetailDto: {
             booking: components["schemas"]["BookingDto"];
@@ -9517,6 +9858,52 @@ export interface operations {
             };
         };
     };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertSavedAddressDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedAddressDto"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getMyProfile: {
         parameters: {
             query?: never;
@@ -9993,7 +10380,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10019,7 +10406,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10039,7 +10426,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -10065,7 +10452,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -11457,6 +11844,72 @@ export interface operations {
     };
     list: {
         parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSavedAddressDto"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertSavedAddressDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedAddressDto"];
+                };
+            };
+        };
+    };
+    saveFromBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSavedAddressDto"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
             query: {
                 from: string;
                 to: string;
@@ -11478,7 +11931,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11788,7 +12241,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -11812,7 +12265,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -11832,7 +12285,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -12522,7 +12975,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -12624,7 +13077,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -12647,7 +13100,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -13576,6 +14029,27 @@ export interface operations {
             };
         };
     };
+    openInExternalMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salonId: string;
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getPublicSalonMasters: {
         parameters: {
             query?: never;
@@ -13650,6 +14124,37 @@ export interface operations {
             };
         };
     };
+    searchSalons: {
+        parameters: {
+            query?: {
+                query?: string;
+                city?: string;
+                sort?: string;
+                latitude?: number;
+                longitude?: number;
+                radiusKm?: number;
+                bbox?: string;
+                minRating?: number;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonSearchResultDto"];
+                };
+            };
+        };
+    };
     listMasters: {
         parameters: {
             query?: {
@@ -13665,6 +14170,7 @@ export interface operations {
                 latitude?: number;
                 longitude?: number;
                 radiusKm?: number;
+                bbox?: string;
             };
             header?: never;
             path?: never;
@@ -14219,7 +14725,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14365,7 +14871,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 page?: number;
@@ -14676,7 +15182,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 bookingId?: string;
@@ -15353,6 +15859,27 @@ export interface operations {
             };
         };
     };
+    exportCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv;charset=UTF-8": string;
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+        };
+    };
     getAllSalonAlerts: {
         parameters: {
             query?: never;
@@ -15574,6 +16101,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListMapStringObject"];
+                };
+            };
+        };
+    };
+    list_7: {
+        parameters: {
+            query?: {
+                threshold?: number;
+                kind?: "MASTER" | "SALON";
+                city?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLocationQualityPageDto"];
                 };
             };
         };
@@ -16246,7 +16799,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -16288,7 +16841,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;

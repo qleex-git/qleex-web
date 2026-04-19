@@ -78,7 +78,7 @@ describe('FavoritesPage', () => {
         completedBookingsCount: 0,
         canBookAgain: false,
         favoritedAt: '2026-03-01T00:00:00Z',
-      } as FavoriteMasterCard,
+      } as unknown as FavoriteMasterCard,
     ]
     render(<FavoritesPage />)
     expect(screen.getByText('Мария')).toBeInTheDocument()

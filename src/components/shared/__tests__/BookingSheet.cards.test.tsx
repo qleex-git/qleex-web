@@ -121,6 +121,7 @@ const master: MasterProfile = {
   favoritesCount: 0, profileType: 'INDIVIDUAL',
   minAdvanceMinutes: 60,
   maxAdvanceDays: 60,
+  precisionLevel: 'NONE',
 }
 
 function renderSheet() {

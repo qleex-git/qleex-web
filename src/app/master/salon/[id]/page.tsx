@@ -348,7 +348,7 @@ export default function SalonMasterDetailPage() {
             {master.services.map((s, i) => (
               <div key={s.id ?? i} className="flex items-center justify-between text-[13px]">
                 <span className="min-w-0 flex-1 truncate text-foreground">{s.name}</span>
-                <span className="shrink-0 text-foreground/50">{(s.priceKopecks / 100).toLocaleString('ru-RU')} ₽ · {s.durationMinutes} мин</span>
+                <span className="shrink-0 text-foreground/50">{s.price.toLocaleString('ru-RU')} ₽ · {s.durationMinutes} мин</span>
               </div>
             ))}
           </div>

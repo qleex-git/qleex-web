@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { SwipeableBookingCard } from '../SwipeableBookingCard'
+import type { Booking } from '@/types/api'
 
 // Mock swipe action hook
 let mockSwipeState = { swiping: false, offset: 0, triggered: false, revealed: false }
@@ -24,7 +25,7 @@ vi.mock('@/components/shared/BookingCard', () => ({
   ),
 }))
 
-const makeBooking = (overrides = {}) => ({
+const makeBooking = (overrides = {}): Booking => ({
   id: 'b1',
   clientId: 'c1',
   masterId: 'm1',
@@ -38,7 +39,7 @@ const makeBooking = (overrides = {}) => ({
   price: 1000,
   createdAt: '2026-03-01T10:00:00Z',
   lateCancellation: false,
-  master: { id: 'm1', displayName: 'Master', badges: [] },
+  master: { id: 'm1', displayName: 'Master', badges: [], precisionLevel: 'NONE', timezone: 'Europe/Moscow' },
   service: { id: 's1', title: 'Haircut', durationMinutes: 60, price: 2000 },
   cancellation: { canCancelFree: false, freeUntil: undefined, message: '' },
   hasReview: false,
@@ -61,7 +62,7 @@ const makeBooking = (overrides = {}) => ({
   bookingNumber: 'Q-00001',
   overdue: false,
   ...overrides,
-})
+}) as unknown as Booking
 
 describe('SwipeableBookingCard', () => {
   const onCancel = vi.fn()

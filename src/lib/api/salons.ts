@@ -182,7 +182,8 @@ export interface SalonMasterData {
   vacationEnd?: string | null
   onVacation: boolean
   schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
-  services: { id?: string; salonServiceId: string; name: string; priceKopecks: number; durationMinutes: number; priceOverride?: number; durationOverride?: number }[]
+  // `price` is in rubles (API convention). `priceOverride` is the master-level override, also rubles.
+  services: { id?: string; salonServiceId: string; name: string; price: number; durationMinutes: number; priceOverride?: number; durationOverride?: number }[]
   createdAt: string
 }
 

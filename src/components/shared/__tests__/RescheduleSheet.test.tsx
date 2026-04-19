@@ -64,7 +64,7 @@ const baseBooking: Booking = {
   status: 'PENDING',
   lateCancellation: false,
   createdAt: '2024-01-01T00:00:00Z',
-  master: { id: 'm1', displayName: 'Анна', avatarUrl: undefined, city: 'Москва', badges: [] },
+  master: { id: 'm1', displayName: 'Анна', avatarUrl: undefined, city: 'Москва', badges: [], precisionLevel: 'NONE', timezone: 'Europe/Moscow' },
   service: { id: 's1', title: 'Маникюр', durationMinutes: 60, price: 2000 },
   cancellation: { canCancelFree: true, freeUntil: '2099-06-01T10:00:00Z', message: '' },
   hasReview: false,

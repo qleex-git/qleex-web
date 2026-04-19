@@ -65,6 +65,7 @@ export default function FavoritesPage() {
         badges: b.master.badges ?? [],
         onVacation: false,
         favoritesCount: 0, profileType: 'INDIVIDUAL',
+        precisionLevel: 'NONE',
       } as MasterProfileSummary)
       if (result.length >= 4) break
     }

@@ -361,6 +361,45 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseUserDto"
+  /api/v1/app/me/addresses/{id}:
+    put:
+      tags:
+      - user-saved-address-controller
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSavedAddressDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSavedAddressDto"
+    delete:
+      tags:
+      - user-saved-address-controller
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
   /api/v1/app/masters/me:
     get:
       tags:
@@ -762,7 +801,7 @@ paths:
     put:
       tags:
       - package-controller
-      operationId: update
+      operationId: update_1
       parameters:
       - name: id
         in: path
@@ -786,7 +825,7 @@ paths:
     delete:
       tags:
       - package-controller
-      operationId: delete
+      operationId: delete_1
       parameters:
       - name: id
         in: path
@@ -801,7 +840,7 @@ paths:
     put:
       tags:
       - intake-form-controller
-      operationId: update_1
+      operationId: update_2
       parameters:
       - name: id
         in: path
@@ -825,7 +864,7 @@ paths:
     delete:
       tags:
       - intake-form-controller
-      operationId: delete_1
+      operationId: delete_2
       parameters:
       - name: id
         in: path
@@ -1974,11 +2013,59 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/v1/app/me/addresses:
+    get:
+      tags:
+      - user-saved-address-controller
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListSavedAddressDto"
+    post:
+      tags:
+      - user-saved-address-controller
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSavedAddressDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSavedAddressDto"
+  /api/v1/app/me/addresses/from-booking/{bookingId}:
+    post:
+      tags:
+      - user-saved-address-controller
+      operationId: saveFromBooking
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSavedAddressDto"
   /api/v1/app/masters/me/time-blocks:
     get:
       tags:
       - time-block-controller
-      operationId: list
+      operationId: list_1
       parameters:
       - name: from
         in: query
@@ -2002,7 +2089,7 @@ paths:
     post:
       tags:
       - time-block-controller
-      operationId: create
+      operationId: create_1
       requestBody:
         content:
           application/json:
@@ -2214,7 +2301,7 @@ paths:
     post:
       tags:
       - package-controller
-      operationId: create_1
+      operationId: create_2
       requestBody:
         content:
           application/json:
@@ -2232,7 +2319,7 @@ paths:
     get:
       tags:
       - intake-form-controller
-      operationId: list_1
+      operationId: list_2
       responses:
         "200":
           description: OK
@@ -2243,7 +2330,7 @@ paths:
     post:
       tags:
       - intake-form-controller
-      operationId: create_2
+      operationId: create_3
       requestBody:
         content:
           application/json:
@@ -2890,7 +2977,7 @@ paths:
     post:
       tags:
       - booking-intent-controller
-      operationId: create_3
+      operationId: create_4
       requestBody:
         content:
           application/json:
@@ -2983,7 +3070,7 @@ paths:
     get:
       tags:
       - admin-promo-code-controller
-      operationId: list_2
+      operationId: list_3
       parameters:
       - name: page
         in: query
@@ -3009,7 +3096,7 @@ paths:
     post:
       tags:
       - admin-promo-code-controller
-      operationId: create_4
+      operationId: create_5
       requestBody:
         content:
           application/json:
@@ -3966,6 +4053,26 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSalonReviewsPageDto"
+  /api/v1/public/salons/{salonId}/open-in/{provider}:
+    get:
+      tags:
+      - salon-external-map-controller
+      operationId: openInExternalMap
+      parameters:
+      - name: salonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
   /api/v1/public/salons/{salonId}/masters:
     get:
       tags:
@@ -4063,6 +4170,78 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListSalonAnySlotDto"
+  /api/v1/public/salons/search:
+    get:
+      tags:
+      - salon-controller
+      operationId: searchSalons
+      parameters:
+      - name: query
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: DEFAULT
+      - name: latitude
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: longitude
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: radiusKm
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: minRating
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 200
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSalonSearchResultDto"
   /api/v1/public/masters:
     get:
       tags:
@@ -4152,6 +4331,11 @@ paths:
         schema:
           type: integer
           format: int32
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           description: OK
@@ -4780,7 +4964,7 @@ paths:
     get:
       tags:
       - recurring-booking-controller
-      operationId: list_3
+      operationId: list_4
       responses:
         "200":
           description: OK
@@ -4892,7 +5076,7 @@ paths:
     get:
       tags:
       - notification-controller
-      operationId: list_4
+      operationId: list_5
       parameters:
       - name: page
         in: query
@@ -5212,7 +5396,7 @@ paths:
     get:
       tags:
       - visit-photo-controller
-      operationId: list_5
+      operationId: list_6
       parameters:
       - name: clientId
         in: path
@@ -5794,6 +5978,23 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListSalonAlertDto"
+  /api/v1/admin/salons/export.csv:
+    get:
+      tags:
+      - admin-salon-export-controller
+      operationId: exportCsv
+      responses:
+        "200":
+          description: OK
+          content:
+            text/csv;charset=UTF-8:
+              schema:
+                type: string
+                format: byte
+            text/csv; charset=UTF-8:
+              schema:
+                type: string
+                format: byte
   /api/v1/admin/salons/alerts:
     get:
       tags:
@@ -6041,6 +6242,53 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListMapStringObject"
+  /api/v1/admin/location-quality:
+    get:
+      tags:
+      - admin-location-quality-controller
+      operationId: list_7
+      parameters:
+      - name: threshold
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 60
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - MASTER
+          - SALON
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 100
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseLocationQualityPageDto"
   /api/v1/admin/bookings:
     get:
       tags:
@@ -6784,7 +7032,7 @@ paths:
     delete:
       tags:
       - time-block-controller
-      operationId: delete_2
+      operationId: delete_3
       parameters:
       - name: id
         in: path
@@ -6818,7 +7066,7 @@ paths:
     delete:
       tags:
       - visit-photo-controller
-      operationId: delete_3
+      operationId: delete_4
       parameters:
       - name: clientId
         in: path
@@ -7017,6 +7265,54 @@ components:
           type: string
         description:
           type: string
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        shortAddress:
+          type: string
+          maxLength: 200
+          minLength: 0
+        city:
+          type: string
+          maxLength: 100
+          minLength: 0
+        latitude:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        longitude:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        precisionLevel:
+          type: string
+          enum:
+          - EXACT
+          - GENERALIZED
+          - AREA
+          - NONE
+        geoSource:
+          type: string
+          enum:
+          - MANUAL
+          - BROWSER
+          - GEOCODER
+          - IMPORT
+        accessNotes:
+          type: object
+          additionalProperties: {}
+        landmark:
+          type: string
+          maxLength: 500
+          minLength: 0
+        confidence:
+          type: number
+          format: double
+          maximum: 1.0
+          minimum: 0.0
     ApiResponseSalonDto:
       type: object
       properties:
@@ -7062,11 +7358,39 @@ components:
         createdAt:
           type: string
           format: date-time
+        address:
+          type: string
+        shortAddress:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        precisionLevel:
+          type: string
+        geoSource:
+          type: string
+        geoUpdatedAt:
+          type: string
+          format: date-time
+        landmark:
+          type: string
+        confidence:
+          type: number
+          format: double
+        accessNotes:
+          type: object
+          additionalProperties: {}
       required:
       - createdAt
       - id
       - masterCount
       - name
+      - precisionLevel
       - primaryColor
       - reviewCount
     UpdateSalonServiceDto:
@@ -7283,7 +7607,7 @@ components:
           format: uuid
         name:
           type: string
-        priceKopecks:
+        price:
           type: integer
           format: int32
         durationMinutes:
@@ -7298,7 +7622,7 @@ components:
       required:
       - durationMinutes
       - name
-      - priceKopecks
+      - price
       - salonServiceId
     SetVacationDto:
       type: object
@@ -7551,6 +7875,141 @@ components:
       - id
       - role
       - status
+    UpsertSavedAddressDto:
+      type: object
+      properties:
+        label:
+          type: string
+          enum:
+          - HOME
+          - WORK
+          - OTHER
+        title:
+          type: string
+          maxLength: 100
+          minLength: 0
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        shortAddress:
+          type: string
+          maxLength: 200
+          minLength: 0
+        latitude:
+          type: number
+          format: double
+          maximum: 90.0
+          minimum: -90.0
+        longitude:
+          type: number
+          format: double
+          maximum: 180.0
+          minimum: -180.0
+        precisionLevel:
+          type: string
+          enum:
+          - EXACT
+          - GENERALIZED
+          - AREA
+          - NONE
+        geoSource:
+          type: string
+          enum:
+          - MANUAL
+          - BROWSER
+          - GEOCODER
+          - IMPORT
+        accessNotes:
+          type: object
+          additionalProperties: {}
+        landmark:
+          type: string
+          maxLength: 500
+          minLength: 0
+        confidence:
+          type: number
+          format: double
+          maximum: 1.0
+          minimum: 0.0
+      required:
+      - address
+      - label
+      - latitude
+      - longitude
+    ApiResponseSavedAddressDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SavedAddressDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SavedAddressDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          enum:
+          - HOME
+          - WORK
+          - OTHER
+        title:
+          type: string
+        address:
+          type: string
+        shortAddress:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        precisionLevel:
+          type: string
+          enum:
+          - EXACT
+          - GENERALIZED
+          - AREA
+          - NONE
+        accessNotes:
+          type: object
+          additionalProperties: {}
+        landmark:
+          type: string
+        confidence:
+          type: number
+          format: double
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - address
+      - createdAt
+      - id
+      - label
+      - latitude
+      - longitude
+      - precisionLevel
+      - updatedAt
     UpsertMasterProfileDto:
       type: object
       properties:
@@ -7590,6 +8049,10 @@ components:
           type: string
           maxLength: 500
           minLength: 0
+        shortAddress:
+          type: string
+          maxLength: 200
+          minLength: 0
         latitude:
           type: number
           format: double
@@ -7603,6 +8066,26 @@ components:
           - BROWSER
           - GEOCODER
           - IMPORT
+        precisionLevel:
+          type: string
+          enum:
+          - EXACT
+          - GENERALIZED
+          - AREA
+          - NONE
+        accessNotes:
+          type: object
+          additionalProperties:
+            type: string
+        landmark:
+          type: string
+          maxLength: 500
+          minLength: 0
+        confidence:
+          type: number
+          format: double
+          maximum: 1.0
+          minimum: 0.0
         socialInstagram:
           type: string
           maxLength: 100
@@ -7724,10 +8207,22 @@ components:
           format: int32
         address:
           type: string
+        shortAddress:
+          type: string
         latitude:
           type: number
           format: double
         longitude:
+          type: number
+          format: double
+        precisionLevel:
+          type: string
+        accessNotes:
+          type: object
+          additionalProperties: {}
+        landmark:
+          type: string
+        confidence:
           type: number
           format: double
         socialInstagram:
@@ -7762,6 +8257,7 @@ components:
       - minAdvanceMinutes
       - onVacation
       - portfolio
+      - precisionLevel
       - premium
       - profileCompleteness
       - profileType
@@ -7994,7 +8490,9 @@ components:
       properties:
         slug:
           type: string
-          minLength: 1
+          maxLength: 50
+          minLength: 3
+          pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]$"
       required:
       - slug
     CreateMasterServiceDto:
@@ -8950,10 +9448,31 @@ components:
           type: array
           items:
             type: string
+        address:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        shortAddress:
+          type: string
+        landmark:
+          type: string
+        accessNotes:
+          type: object
+          additionalProperties: {}
+        precisionLevel:
+          type: string
+        timezone:
+          type: string
       required:
       - badges
       - displayName
       - id
+      - precisionLevel
+      - timezone
     BookingPromoDto:
       type: object
       properties:
@@ -9547,7 +10066,8 @@ components:
       properties:
         phone:
           type: string
-          minLength: 1
+          maxLength: 20
+          minLength: 0
         channel:
           type: string
           enum:
@@ -9785,18 +10305,18 @@ components:
           - SAFETY
           - ACCOUNT
           - OTHER
-        effectiveSeverity:
-          type: string
-          enum:
-          - STANDARD
-          - URGENT
-          - SAFETY
         effectiveSource:
           type: string
           enum:
           - BOOKING_DETAIL
           - PROFILE
           - DIRECT
+        effectiveSeverity:
+          type: string
+          enum:
+          - STANDARD
+          - URGENT
+          - SAFETY
       required:
       - effectiveCategory
       - effectiveSeverity
@@ -10353,6 +10873,11 @@ components:
           enum:
           - FULL_CARD
           - DEPOSIT_PLUS_CASH
+        additionalServiceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
       required:
       - code
       - masterId
@@ -11420,19 +11945,19 @@ components:
           format: uuid
         grossAmountKopecks:
           type: integer
-          format: int32
+          format: int64
         grossAmount:
           type: integer
           format: int32
         platformFeeKopecks:
           type: integer
-          format: int32
+          format: int64
         platformFee:
           type: integer
           format: int32
         netAmountKopecks:
           type: integer
-          format: int32
+          format: int64
         netAmount:
           type: integer
           format: int32
@@ -12167,13 +12692,13 @@ components:
           type: boolean
         last:
           type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
         pageable:
           $ref: "#/components/schemas/PageableObject"
         sort:
           $ref: "#/components/schemas/SortObject"
-        numberOfElements:
-          type: integer
-          format: int32
         empty:
           type: boolean
     PageableObject:
@@ -12182,26 +12707,26 @@ components:
         offset:
           type: integer
           format: int64
-        pageNumber:
-          type: integer
-          format: int32
         pageSize:
           type: integer
           format: int32
-        paged:
+        pageNumber:
+          type: integer
+          format: int32
+        unpaged:
           type: boolean
         sort:
           $ref: "#/components/schemas/SortObject"
-        unpaged:
+        paged:
           type: boolean
     SortObject:
       type: object
       properties:
         empty:
           type: boolean
-        sorted:
-          type: boolean
         unsorted:
+          type: boolean
+        sorted:
           type: boolean
     ApiResponseListBookingDto:
       type: object
@@ -12381,11 +12906,29 @@ components:
         createdAt:
           type: string
           format: date-time
+        address:
+          type: string
+        shortAddress:
+          type: string
+        landmark:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        precisionLevel:
+          type: string
+        distanceKm:
+          type: number
+          format: double
       required:
       - createdAt
       - id
       - masterCount
       - name
+      - precisionLevel
       - reviewCount
       - topServices
     ApiResponseListSalonCatalogServiceDto:
@@ -12643,6 +13186,41 @@ components:
       - salonMasterId
       - salonMasterName
       - startsAt
+    ApiResponseSalonSearchResultDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/SalonSearchResultDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    SalonSearchResultDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalonListingDto"
+        total:
+          type: integer
+          format: int64
+        truncated:
+          type: boolean
+      required:
+      - items
+      - total
+      - truncated
     ApiResponseListMasterProfileSummaryDto:
       type: object
       properties:
@@ -12715,6 +13293,18 @@ components:
           format: date-time
         timezone:
           type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        precisionLevel:
+          type: string
+        shortAddress:
+          type: string
+        landmark:
+          type: string
         distanceKm:
           type: number
           format: double
@@ -12737,6 +13327,7 @@ components:
       - featured
       - id
       - onVacation
+      - precisionLevel
       - premium
       - profileType
       - reviewCount
@@ -13470,13 +14061,13 @@ components:
           type: boolean
         last:
           type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
         pageable:
           $ref: "#/components/schemas/PageableObject"
         sort:
           $ref: "#/components/schemas/SortObject"
-        numberOfElements:
-          type: integer
-          format: int32
         empty:
           type: boolean
     ApiResponseListClientVisitDto:
@@ -14177,6 +14768,27 @@ components:
       - totalBookings
       - totalSpentKopecks
       - uniqueMasters
+    ApiResponseListSavedAddressDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedAddressDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
     ApiResponseViewerContextDto:
       type: object
       properties:
@@ -15276,13 +15888,13 @@ components:
           type: boolean
         last:
           type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
         pageable:
           $ref: "#/components/schemas/PageableObject"
         sort:
           $ref: "#/components/schemas/SortObject"
-        numberOfElements:
-          type: integer
-          format: int32
         empty:
           type: boolean
     AdminSalonDetailDto:
@@ -15693,6 +16305,170 @@ components:
             type: string
       required:
       - success
+    ApiResponseLocationQualityPageDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: "#/components/schemas/LocationQualityPageDto"
+        message:
+          type: string
+        error:
+          type: string
+        errorCode:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - success
+    ListingConsistency:
+      type: object
+      properties:
+        score:
+          type: integer
+          format: int32
+        issues:
+          type: array
+          items:
+            type: string
+            enum:
+            - NAME_UNCANONICAL
+            - ADDRESS_NON_DADATA
+            - NO_LANDMARK
+            - NO_ENTRANCE
+            - NO_PHONE
+            - NO_HOURS
+            - COORDINATES_STALE
+      required:
+      - issues
+      - score
+    LocationQualityBreakdown:
+      type: object
+      properties:
+        precision:
+          type: integer
+          format: int32
+        source:
+          type: integer
+          format: int32
+        recency:
+          type: integer
+          format: int32
+        accessNotes:
+          type: integer
+          format: int32
+        landmark:
+          type: integer
+          format: int32
+        confidence:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+      required:
+      - accessNotes
+      - confidence
+      - landmark
+      - precision
+      - recency
+      - source
+      - total
+    LocationQualityPageDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocationQualityRowDto"
+        total:
+          type: integer
+          format: int64
+        truncated:
+          type: boolean
+        threshold:
+          type: integer
+          format: int32
+      required:
+      - items
+      - threshold
+      - total
+      - truncated
+    LocationQualityRowDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - MASTER
+          - SALON
+        name:
+          type: string
+        city:
+          type: string
+        ownerUserId:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          format: int32
+        breakdown:
+          $ref: "#/components/schemas/LocationQualityBreakdown"
+        arrivalReadiness:
+          type: string
+          enum:
+          - READY
+          - NEEDS_DETAILS
+          - LOW_CONFIDENCE
+          - STALE
+          - PRIVACY_HIDDEN
+        listingConsistency:
+          $ref: "#/components/schemas/ListingConsistency"
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualitySuggestion"
+        precisionLevel:
+          type: string
+        lastUpdatedAt:
+          type: string
+          format: date-time
+      required:
+      - arrivalReadiness
+      - breakdown
+      - id
+      - kind
+      - name
+      - ownerUserId
+      - precisionLevel
+      - score
+      - suggestions
+    QualitySuggestion:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - ADD_ENTRANCE
+          - VERIFY_COORDS
+          - UPDATE_STALE
+          - ADD_LANDMARK
+          - NORMALIZE_DADATA
+        message:
+          type: string
+        scoreImpact:
+          type: integer
+          format: int32
+      required:
+      - code
+      - message
+      - scoreImpact
     AdminBookingDetailDto:
       type: object
       properties:

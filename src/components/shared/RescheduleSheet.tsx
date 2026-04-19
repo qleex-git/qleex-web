@@ -105,7 +105,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             paymentAction: result?.paymentAction,
           })
           if (result?.newBooking?.depositConfirmationUrl) {
-            redirectToPayment(result.newBooking)
+            redirectToPayment(result.newBooking as unknown as Booking)
           } else {
             onSuccess()
           }

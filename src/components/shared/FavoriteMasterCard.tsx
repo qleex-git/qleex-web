@@ -17,7 +17,6 @@ import { Clock, MapPin } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { formatNextSlot } from '@/lib/format'
 import type { FavoriteMasterCard as FavoriteMasterCardType } from '@/types/api'
-import type { MasterProfileSummary } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
 const GRADIENTS = [
@@ -63,7 +62,7 @@ function pluralize(n: number, one: string, few: string, many: string) {
 
 export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardType; index?: number }) {
   const router = useRouter()
-  const master: MasterProfileSummary = card.master
+  const master = card.master
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
   const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })

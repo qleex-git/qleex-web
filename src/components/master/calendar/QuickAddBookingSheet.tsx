@@ -178,9 +178,9 @@ export function QuickAddBookingSheet({
               className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
             >
               <option value="">Выберите услугу</option>
-              {services.map((s: { id?: string; name: string; priceKopecks: number; durationMinutes: number }) => (
+              {services.map((s: { id?: string; name: string; price: number; durationMinutes: number }) => (
                 <option key={s.id} value={s.id!}>
-                  {s.name} — {s.durationMinutes} мин · {Math.round(s.priceKopecks / 100)} ₽
+                  {s.name} — {s.durationMinutes} мин · {s.price} ₽
                 </option>
               ))}
             </select>
