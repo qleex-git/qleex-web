@@ -23,8 +23,6 @@ import Link from 'next/link'
 import { SalonLocationSection } from '@/components/salon/SalonLocationSection'
 
 export default function SalonPage() {
-  const queryClient = useQueryClient()
-
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),

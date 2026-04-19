@@ -6,7 +6,7 @@ import { TicketList } from '@/components/shared/TicketList'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRouter } from 'next/navigation'
-import { HelpCircle } from 'lucide-react'
+
 
 export default function TicketsPage() {
   const auth = useRequireAuth()

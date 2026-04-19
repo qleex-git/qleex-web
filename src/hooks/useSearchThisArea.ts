@@ -64,7 +64,9 @@ export function useSearchThisArea(params: {
   // doesn't immediately reappear.
   useEffect(() => {
     if (initialBbox) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- parent-driven bbox reset
       setCommittedBbox(initialBbox)
+       
       setPendingBbox(null)
     }
   }, [initialBbox?.minLat, initialBbox?.minLng, initialBbox?.maxLat, initialBbox?.maxLng]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect } from 'react'
-import { addDays, format, startOfWeek } from 'date-fns'
+import { addDays, format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { CalendarTimeGrid } from './CalendarTimeGrid'
 import { CalendarBookingBlock } from './CalendarBookingBlock'

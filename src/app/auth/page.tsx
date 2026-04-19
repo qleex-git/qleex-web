@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { Suspense, useState, useMemo, useRef, useEffect } from 'react'
 import { useScrollIntoViewOnFocus } from '@/hooks/useScrollIntoViewOnFocus'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -62,8 +62,6 @@ function AuthInner() {
       toast.success('Вы вошли!')
     },
   })
-
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
   // Subdomain-specific auth pages are rendered below; these hooks still need to be
   // declared unconditionally to satisfy the Rules of Hooks. They no-op for those

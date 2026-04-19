@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
@@ -7,7 +13,7 @@ import { salonsApi } from '@/lib/api'
 import { useSalonCatalog } from '@/hooks/useSalonBooking'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Building2, Users, Clock, Palmtree } from 'lucide-react'
-import { cn } from '@/lib/utils'
+
 import { SalonBookingSheet } from '@/components/shared/SalonBookingSheet'
 import { LocationCard } from '@/components/location/LocationCard'
 import type { Location } from '@/lib/location/types'

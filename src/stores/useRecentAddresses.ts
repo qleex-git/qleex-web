@@ -50,6 +50,10 @@ export const useRecentAddresses = create<RecentAddressesState>()(
       name: 'qleex-recent-addresses',
       // Only persist recents — no derived state.
       partialize: (state) => ({ recents: state.recents }),
+      // Bump when RecentAddress / Location shape changes. Older payloads are
+      // dropped so we never render a malformed address from a prior schema.
+      version: 1,
+      migrate: () => ({ recents: [] as RecentAddress[] }),
     },
   ),
 )

@@ -22,8 +22,12 @@ export function SalonMasterSheet({ open, onOpenChange, master, onSave, isPending
 
   useEffect(() => {
     if (open) {
+      // Sheet-open hydration: reset form fields from the current master snapshot.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sheet-open sync from server
       setDisplayName(master?.displayName ?? '')
+       
       setAvatarUrl(master?.avatarUrl ?? '')
+       
       setBio(master?.bio ?? '')
     }
   }, [open, master])

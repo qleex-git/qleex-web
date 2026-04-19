@@ -19,13 +19,9 @@ import { CityPicker } from '@/components/shared/CitySheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
 import { cn } from '@/lib/utils'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuthSheetStore } from '@/stores/auth-sheet'
-
-const NAV_ITEMS = [
-  { href: '/bookings', label: 'Мои записи', auth: false, requiresAuth: true },
-]
 
 const POPOVER_ITEMS = [
   { href: '/favorites',     icon: Heart,        label: 'Избранное',    auth: true },
@@ -43,8 +39,6 @@ export function TopBar() {
   const openAuth = useAuthSheetStore((s) => s.openAuth)
   const pathname = usePathname()
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const search = searchParams.toString()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
 

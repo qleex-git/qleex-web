@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState, useMemo } from 'react'
 import { useSalonAnalyticsPage } from '@/hooks/useSalonAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
@@ -8,7 +14,7 @@ import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineCh
 import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
-import { DeltaBadge } from '@/components/master/dashboard/shared'
+
 import { CalendarDays, TrendingUp, Users, Star, CheckCircle, UserX, Repeat, BarChart3, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'

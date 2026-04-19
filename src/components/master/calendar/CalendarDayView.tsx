@@ -16,7 +16,7 @@ import {
 } from './calendar-utils'
 import { useConfirmBooking, useArriveBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { Plus } from 'lucide-react'
+
 import type { Booking } from '@/types/api'
 
 interface CalendarDayViewProps {

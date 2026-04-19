@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import Link from 'next/link'
 import { Clock, Briefcase, Trash2, Pencil, Palmtree } from 'lucide-react'
 import { cn } from '@/lib/utils'

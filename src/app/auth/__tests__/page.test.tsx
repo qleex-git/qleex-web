@@ -42,7 +42,6 @@ import { useAuthStore } from '@/stores/auth'
 const mockRequestEmailOtp = vi.mocked(authApi.requestEmailOtp)
 const mockVerifyEmailOtp = vi.mocked(authApi.verifyEmailOtp)
 const mockTelegramIntent = vi.mocked(authApi.telegramIntent)
-const mockTelegramVerify = vi.mocked(authApi.telegramVerify)
 const mockWhoami = vi.mocked(authApi.whoami)
 const mockUpdateMe = vi.mocked(authApi.updateMe)
 

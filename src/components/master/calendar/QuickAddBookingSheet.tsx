@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState, useMemo, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useCreateBooking } from '@/hooks/useBookings'
@@ -37,13 +43,15 @@ export function QuickAddBookingSheet({
 
   // Form state
   const [clientQuery, setClientQuery] = useState('')
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null)
+  const [, setSelectedClientId] = useState<string | null>(null)
   const [selectedClientName, setSelectedClientName] = useState<string | null>(null)
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
   const [selectedMasterId, setSelectedMasterId] = useState<string | null>(salonMasterId)
   const [time, setTime] = useState(startsAt ? format(startsAt, 'HH:mm') : '10:00')
 
-  // Sync form state when props change (e.g., clicking different empty slot)
+  // Sync form state when props change (e.g., clicking a different empty slot).
+  // The sheet stays mounted across slot selections, so props drive a full reset here.
+  /* eslint-disable react-hooks/set-state-in-effect -- prop-driven sheet reset */
   useEffect(() => {
     setSelectedMasterId(salonMasterId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
@@ -52,6 +60,7 @@ export function QuickAddBookingSheet({
     setSelectedClientId(null)
     setSelectedClientName(null)
   }, [startsAt, salonMasterId])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Client search
   const { data: clientsPage } = useClients(clientQuery.length >= 2 ? { q: clientQuery, size: 8 } : undefined)

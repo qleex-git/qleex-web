@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useMemo, useRef, useEffect, useState, memo } from 'react'
 import { isSameDay, format } from 'date-fns'
 import { ru } from 'date-fns/locale'
@@ -53,7 +59,10 @@ export function CalendarSalonWeekView({
   const didScroll = useRef(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const days = getWeekDays(date)
-  const today = new Date()
+  // Memo-stable "today" — a fresh `new Date()` on every render otherwise re-triggers
+  // downstream useMemos that list `today` in their deps. Stable within the component's
+  // lifetime is fine here; the week view isn't long-lived enough for day rollover.
+  const today = useMemo(() => new Date(), [])
 
   // Filter columns
   const visibleColumns = useMemo(() => {

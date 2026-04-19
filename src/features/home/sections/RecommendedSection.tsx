@@ -14,7 +14,7 @@ interface RecommendedSectionProps {
   readonly totalPages: number
 }
 
-export function RecommendedSection({ page, onPageChange, totalPages: _externalTotal }: RecommendedSectionProps) {
+export function RecommendedSection({}: RecommendedSectionProps) {
   const { selectedCity } = useCityStore()
   const { data: masters, isLoading } = useMastersList({ city: selectedCity.name, sort: 'RATING' })
 

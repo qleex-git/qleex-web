@@ -58,3 +58,22 @@ export function applyPendingPatchesToAllBookingQueries(qc: QueryClient): void {
     qc.setQueryData<Booking[]>(key, applyPendingPatches(data))
   }
 }
+
+/** Entry shape returned by getQueriesData — re-exported to type onMutate context. */
+export type BookingQuerySnapshots = ReturnType<QueryClient['getQueriesData']>
+
+/**
+ * Snapshot every booking-scoped cache entry (base + filtered) before an optimistic
+ * mutation so onError can restore all of them. Snapshotting only the base key misses
+ * filtered variants like ['bookings', { status: 'PENDING' }] — the filtered view
+ * would stay in its optimistic state until the next invalidation fires.
+ */
+export function snapshotAllBookingQueries(qc: QueryClient): BookingQuerySnapshots {
+  return qc.getQueriesData({ queryKey: ['bookings'] })
+}
+
+export function restoreAllBookingQueries(qc: QueryClient, snapshots: BookingQuerySnapshots): void {
+  for (const [key, data] of snapshots) {
+    qc.setQueryData(key, data)
+  }
+}

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useSalonServices, useCreateSalonService, useUpdateSalonService, useDeleteSalonService } from '@/hooks/useSalonServices'
-import { cn } from '@/lib/utils'
+
 import type { SalonServiceData } from '@/lib/api'
 
 const CATEGORIES: { value: string; label: string }[] = [
@@ -148,6 +148,7 @@ function ServiceFormSheet({
   const [autoConfirm, setAutoConfirm] = useState(false)
 
   // Sync form state when sheet opens
+  /* eslint-disable react-hooks/set-state-in-effect -- sheet-open form hydration from server or defaults */
   useEffect(() => {
     if (!open) return
     if (service) {
@@ -166,6 +167,7 @@ function ServiceFormSheet({
       setAutoConfirm(false)
     }
   }, [open, service])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const canSave = title.trim().length > 0 && price > 0 && duration >= 5
   const isPending = create.isPending || update.isPending

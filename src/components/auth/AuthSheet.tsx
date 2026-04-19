@@ -34,7 +34,6 @@ interface AuthSheetProps {
 
 /* ── Step progress dots ───────────────────────────────────────────── */
 
-const STEP_ORDER = ['identifier', 'otp', 'telegram-otp', 'name'] as const
 const DOT_STEPS = ['identifier', 'otp', 'name'] as const // visual dots (otp and telegram-otp share same dot)
 
 function StepDots({ step }: { step: string }) {

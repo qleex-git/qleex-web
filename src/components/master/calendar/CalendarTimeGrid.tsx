@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, memo } from 'react'
+import { useEffect, useState, memo } from 'react'
 import { cn } from '@/lib/utils'
 import { HOUR_HEIGHT_PX, type GridConfig, type WorkingInterval } from './calendar-utils'
 

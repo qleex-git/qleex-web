@@ -1,7 +1,5 @@
-import { Section, FormInput } from '@/components/master/MasterForm'
-import { Button } from '@/components/ui/button'
+import { Section } from '@/components/master/MasterForm'
 import { cn } from '@/lib/utils'
-import { CalendarOff, X } from 'lucide-react'
 import { formatDate, formatWeekday, type ExceptionEntry } from './schedule-utils'
 
 interface ExceptionCalendarProps {
@@ -22,16 +20,7 @@ interface ExceptionCalendarProps {
 export function ExceptionCalendar({
   calendarDays,
   exceptionMap,
-  customHoursDate,
-  customStart,
-  customEnd,
   onToggleDayOff,
-  onOpenCustomHours,
-  onCustomStartChange,
-  onCustomEndChange,
-  onSaveCustomHours,
-  onCloseCustomHours,
-  isSaving,
 }: ExceptionCalendarProps) {
   return (
     <Section title="Выходные дни" description="Нажмите на дату чтобы отметить выходной">
@@ -40,7 +29,6 @@ export function ExceptionCalendar({
           {calendarDays.map((dateStr) => {
             const exc = exceptionMap.get(dateStr)
             const isDayOff = exc?.type === 'DAY_OFF'
-            const isCustom = exc?.type === 'CUSTOM_HOURS'
             return (
               <button
                 key={dateStr}

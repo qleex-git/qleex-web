@@ -43,7 +43,9 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
         })
       }
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sheet-open sync from server
     setAssignments(map)
+     
     setExpandedId(null)
   }, [open, master])
 

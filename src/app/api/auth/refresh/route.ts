@@ -1,35 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { internalApiBase, sameOrigin } from '@/lib/server/bff-security'
+import { internalApiBase, resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
 const RT_COOKIE = 'qleex_rt'
 const RT_MAX_AGE = 30 * 24 * 60 * 60
 
-// Blunt rate limit per IP: 30 requests / minute. Refresh is legitimate when the
-// AT expires (≤96/day per tab), so 30/min is well above benign headroom.
+// Refresh is legitimate when the AT expires (≤96/day per tab), so 30/min is well
+// above benign headroom. Redis-backed rate limit keeps counters consistent across
+// Node instances; falls back to in-memory when REDIS_URL is absent.
 const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 30
-const rateBuckets = new Map<string, { count: number; resetAt: number }>()
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now()
-  const entry = rateBuckets.get(ip)
-  if (!entry || entry.resetAt < now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
-    return true
-  }
-  if (entry.count >= RATE_MAX) return false
-  entry.count += 1
-  return true
-}
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: 'Cross-origin request rejected' }, { status: 403 })
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(ip)) {
+  const ip = resolveClientIp(req)
+  const limit = await checkRateLimit({ bucket: 'bff:refresh', identifier: ip, windowMs: RATE_WINDOW_MS, max: RATE_MAX })
+  if (!limit.allowed) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 

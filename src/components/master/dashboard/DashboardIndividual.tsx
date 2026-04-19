@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
 import { cn } from '@/lib/utils'
@@ -180,7 +180,7 @@ export function DashboardIndividual() {
 /* ── Earnings Section ─────────────────────────────────────────────── */
 
 function EarningsSection() {
-  const { preset, period, onChangePreset, prev, next, isCurrentPeriod } = usePeriodSelector('month')
+  const { period, onChangePreset } = usePeriodSelector('month')
 
   const { from, to } = period
   const { data: earnings, isLoading } = useEarnings(from, to)

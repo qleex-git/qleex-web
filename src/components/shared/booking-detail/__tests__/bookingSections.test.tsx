@@ -2,10 +2,19 @@
  * Tests for booking detail sub-sections.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react'
 
 vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+// BookingInfoSection (and some siblings) mount SaveStudioSuggestion which reads
+// useQueryClient(); without a provider the hook throws. All tests here share one
+// silent client so mutations/queries don't retry against a non-existent API.
+function render(ui: React.ReactElement) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  return rtlRender(React.createElement(QueryClientProvider, { client: qc }, ui))
+}
 
 import { BookingInfoSection } from '../BookingInfoSection'
 import { BookingReceiptSection } from '../BookingReceiptSection'

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
-import { Button } from '@/components/ui/button'
+
 import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor'
 import { DAYS, defaultSchedule, type Schedule } from '@/app/master/schedule/schedule-utils'
 import type { SalonMasterData, SalonMasterSchedulePayload } from '@/lib/api'
@@ -24,8 +24,11 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
       for (const slot of master.schedule) {
         s[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
       }
+      // Hydrate the sheet's editable schedule on open from server data.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sheet-open sync
       setSchedule(s)
     } else if (open) {
+       
       setSchedule(defaultSchedule())
     }
   }, [open, master])

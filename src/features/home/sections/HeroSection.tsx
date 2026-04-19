@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { searchServices, SERVICES_WITH_ALIASES } from '@/features/home/service-aliases'
+import { searchServices } from '@/features/home/service-aliases'
 
 /* ── Mini calendar helpers ────────────────────────────────────────── */
 
@@ -62,7 +62,6 @@ interface HeroSectionProps {
 export function HeroSection({
   isAuthenticated,
   searchService,
-  searchCity,
   onSearchServiceChange,
   onSearchCityChange,
   onSearch,

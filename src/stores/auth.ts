@@ -24,8 +24,9 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       hydrated: false,
       isAuthenticated: false,
-      setTokens: (accessToken, _refreshToken) => {
-        // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state
+      setTokens: (accessToken) => {
+        // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state.
+        // The second arg in the interface is kept for call-site symmetry only; ignored here.
         set({ accessToken, isAuthenticated: true })
       },
       setAccessToken: (accessToken) => {
@@ -37,7 +38,7 @@ export const useAuthStore = create<AuthState>()(
         // still wiped so the tab cannot act as an authenticated client, but we
         // surface the error so ops can investigate a server-side auth outage.
         destroySession().catch((err) => {
-          // eslint-disable-next-line no-console
+           
           console.error('[auth] destroySession failed', err)
         })
         // Wipe on-device PII so a shared device does not leak the previous
@@ -53,6 +54,15 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         user: state.user,
       }),
+      // Bump when the User shape changes. Older payloads that don't match the
+      // current User type are dropped rather than rehydrated into a broken state —
+      // the next silent refresh via RT cookie will repopulate it.
+      version: 1,
+      migrate: (persisted: unknown) => {
+        const p = persisted as { user?: unknown } | null
+        if (!p?.user || typeof p.user !== 'object') return { user: null } as Partial<AuthState>
+        return p as Partial<AuthState>
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           // After rehydration, isAuthenticated is based on persisted user.

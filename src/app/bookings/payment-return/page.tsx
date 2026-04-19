@@ -23,6 +23,14 @@ export default function PaymentReturnPage() {
   const pollingStartRef = useRef<number>(0)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Ref-mirror handleTimeout so the setTimeout callback always invokes the latest
+  // closure. Under React Strict Mode or Fast Refresh the original reference can
+  // become stale — the timeout would then call into a prior mount's setState.
+  const handleTimeoutRef = useRef(handleTimeout)
+  useEffect(() => {
+    handleTimeoutRef.current = handleTimeout
+  })
+
   useEffect(() => {
     const id = initPolling()
     if (!id) return // state stays 'idle' → show fallback
@@ -31,7 +39,7 @@ export default function PaymentReturnPage() {
     // that enables the query below.
     bookingIdRef.current = id
     pollingStartRef.current = Date.now()
-    timeoutRef.current = setTimeout(handleTimeout, POLLING_TIMEOUT_MS)
+    timeoutRef.current = setTimeout(() => handleTimeoutRef.current(), POLLING_TIMEOUT_MS)
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
     }

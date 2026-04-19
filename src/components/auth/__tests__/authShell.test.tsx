@@ -47,12 +47,12 @@ import { AuthSheetHost } from '../AuthSheetHost'
 
 describe('AuthSheet', () => {
   it('renders identifier step when open', () => {
-    render(<AuthSheet open={true} onOpenChange={vi.fn()} />)
+    render(<AuthSheet open={true} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
     expect(screen.getByTestId('identifier-step')).toBeInTheDocument()
   })
 
   it('passes open=false to container without crash', () => {
-    const { container } = render(<AuthSheet open={false} onOpenChange={vi.fn()} />)
+    const { container } = render(<AuthSheet open={false} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
     expect(container).toBeTruthy()
   })
 })

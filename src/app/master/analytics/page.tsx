@@ -10,7 +10,7 @@ import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChar
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
 import { SalonAnalyticsPage } from '@/components/master/analytics/SalonAnalyticsPage'
-import { CalendarDays, TrendingUp, Users, Star, CheckCircle, XCircle, Repeat } from 'lucide-react'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export default function MasterAnalyticsPage() {

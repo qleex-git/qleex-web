@@ -28,7 +28,7 @@ function generatePresets(step: number): string[] {
  * Hours: type 1-2 digits, auto-advance to minutes.
  * Minutes: type 1-2 digits, commit on blur/Enter.
  */
-export function TimeInput({ value, onChange, disabled, className, step = 30, ...rest }: TimeInputProps) {
+export function TimeInput({ value, onChange, disabled, className, step = 30 }: TimeInputProps) {
   const parts = (value || '00:00').split(':')
   const valH = parts[0] ?? '00'
   const valM = parts[1] ?? '00'
@@ -46,11 +46,15 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, ...
 
   const presets = generatePresets(step)
 
-  // Sync from parent when value changes externally (but not during active editing)
+  // Sync from parent when value changes externally (but not during active editing).
+  // Controlled/uncontrolled hybrid: `value` is the source of truth, local h/m are
+  // the editable buffers between commits — needs to re-sync on external changes.
   useEffect(() => {
     if (editingRef.current) return
     const p = (value || '00:00').split(':')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external prop → local buffer sync
     setHText(p[0] ?? '00')
+     
     setMText(p[1] ?? '00')
   }, [value])
 

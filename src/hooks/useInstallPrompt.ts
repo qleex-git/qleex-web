@@ -40,8 +40,9 @@ export function useInstallPrompt() {
   const [canInstall, setCanInstall] = useState(false)
   const [showIosHint, setShowIosHint] = useState(false)
 
-  // Defer localStorage/navigator access to useEffect to avoid SSR hydration mismatch
+  // Defer localStorage/navigator access to useEffect to avoid SSR hydration mismatch.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only detection after mount
     setShowIosHint(shouldShowIosHint())
   }, [])
 

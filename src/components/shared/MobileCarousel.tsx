@@ -49,6 +49,9 @@ export function MobileCarousel({
     if (!emblaApi) return
     emblaApi.on('select', onSelect)
     emblaApi.on('reInit', onSelect)
+    // Prime nav state on mount from embla's current snapshot — can't defer via
+    // event loop without a flash of wrong chevron state on first paint.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial nav-state prime from carousel API
     onSelect()
     return () => {
       emblaApi.off('select', onSelect)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMastersList, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
@@ -16,13 +16,13 @@ import { SlidersHorizontal, MapPin, X } from 'lucide-react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { SORT_OPTIONS, GEO_SORT, CATEGORY_OPTIONS } from '@/features/masters/constants'
-import { pluralMasters } from '@/features/masters/constants'
+
 import { CatalogHero } from './sections/CatalogHero'
 import { CatalogFilters } from './sections/CatalogFilters'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { FeaturedSection } from './sections/FeaturedSection'
 import { CatalogEmptyState } from './sections/CatalogEmptyState'
-import { FooterSection } from '@/features/home/sections/FooterSection'
+
 import dynamic from 'next/dynamic'
 import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
 

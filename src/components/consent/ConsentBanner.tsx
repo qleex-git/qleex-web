@@ -203,7 +203,7 @@ export function ConsentBanner() {
   const prevShowRef = useRef(showBanner)
 
   // Combined effect: track mount animation + leaving state
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => {
     const wasShowing = prevShowRef.current
     prevShowRef.current = showBanner

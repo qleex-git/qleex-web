@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
-import { FooterSection } from '@/features/home/sections/FooterSection'
+
 
 const VALUES = [
   {

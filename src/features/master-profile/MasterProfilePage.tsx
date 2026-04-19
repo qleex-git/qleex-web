@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useEffect, useRef, useMemo, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -404,6 +410,8 @@ export function MasterProfilePage({
             {/* Mobile-only: Book button */}
             <div className="mt-6 pb-2 lg:hidden">
                 <button
+                  // Share one ref between mobile/desktop buttons: only the visible one writes.
+                  // eslint-disable-next-line react-hooks/immutability -- intentional shared ref, non-active viewport skips write
                   ref={(el) => { if (el && window.innerWidth < 1024) (bookBtnRef as React.MutableRefObject<HTMLButtonElement | null>).current = el }}
                   data-testid="master-profile-book-btn"
                   className={cn(
@@ -475,6 +483,8 @@ export function MasterProfilePage({
                     <p className="text-[13px] text-text-muted">{selectedService.title}</p>
                   )}
                   <button
+                    // Share one ref between mobile/desktop buttons: only the visible one writes.
+                    // eslint-disable-next-line react-hooks/immutability -- intentional shared ref, non-active viewport skips write
                     ref={(el) => { if (el && window.innerWidth >= 1024) (bookBtnRef as React.MutableRefObject<HTMLButtonElement | null>).current = el }}
                     data-testid="master-profile-book-btn-desktop"
                     className={cn(

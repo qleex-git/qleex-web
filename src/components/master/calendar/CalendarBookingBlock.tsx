@@ -13,17 +13,6 @@ import {
   CircleCheck, AlertTriangle, User, Sparkles, Star, Timer,
 } from 'lucide-react'
 
-/* ── Status labels ─────────────────────────────────────────────────── */
-
-const STATUS_LABELS: Record<BookingStatus, string> = {
-  PENDING: 'Ожидает',
-  CONFIRMED: 'Подтверждена',
-  CLIENT_ARRIVED: 'Клиент на месте',
-  COMPLETED: 'Завершена',
-  CANCELLED: 'Отменена',
-  NO_SHOW: 'Неявка',
-}
-
 const STATUS_DOT: Record<BookingStatus, string> = {
   PENDING: 'bg-amber-500',
   CONFIRMED: 'bg-emerald-500',

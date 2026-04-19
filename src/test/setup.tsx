@@ -149,3 +149,9 @@ vi.mock('@/hooks/useTelegramApp', () => ({
   useTMA: () => ({ isTMA: false, rawInitData: undefined }),
   TMAProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
+
+// `server-only` throws during import in any non-server bundling context. Vitest is
+// neither a Server Component nor a Client Component build, so it trips the guard
+// even for server-only modules we want to unit-test (e.g. rate-limit, redis).
+// Replacing it with a no-op lets those tests run; the runtime guard is unaffected.
+vi.mock('server-only', () => ({}))

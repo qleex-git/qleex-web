@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { CalendarDays, CalendarPlus, Clock, Activity } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 import type { PaymentState } from '@/hooks/usePayment'

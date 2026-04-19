@@ -17,7 +17,7 @@ describe('PendingProfileDeletionBanner', () => {
         scheduledAt="2025-07-15T00:00:00Z"
         entityLabel="профиль"
         restoreFn={vi.fn(() => Promise.resolve())}
-        queryKeys={[]}
+        queryKeysToInvalidate={[]}
       />,
     ))
     expect(container.firstChild).toBeTruthy()

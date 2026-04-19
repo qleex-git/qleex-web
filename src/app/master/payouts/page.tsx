@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { usePayouts, usePayoutSummary, usePayoutSettings, useUpdatePayoutSettings } from '@/hooks/usePayouts'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Wallet, ArrowRight, AlertCircle, Check, Clock, XCircle, Loader2 } from 'lucide-react'
+import { Wallet, ArrowRight, AlertCircle, Check, Clock, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UpdatePayoutSettings, PayoutSettingsDto } from '@/types/api'
 

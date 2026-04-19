@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useValidatePromo, useBestPromo } from '@/hooks/usePromoCode'
 import { X, Loader2, Tag, Check } from 'lucide-react'
 import type { PaymentMode } from '@/types/api'
@@ -70,22 +70,29 @@ export function PromoCodeInput({
     return { kind: 'manual' as const }
   })()
 
+  // Latest-prop refs: onClear is not memoized by every caller, so including it in
+  // effect deps would re-fire on every parent render. Refs give us the current
+  // function without subscribing to it.
+  const onClearRef = useRef(onClear)
+  useEffect(() => {
+    onClearRef.current = onClear
+  })
+
   useEffect(() => {
     if (paymentMode !== 'FULL_CARD') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- derive "hidden" state from prop
       setState({ kind: 'hidden' })
-      onClear()
-      return
+      onClearRef.current()
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentMode])
 
   useEffect(() => {
     if (paymentMode !== 'FULL_CARD') return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset to "checking" on service change
     setState({ kind: 'checking' })
-    onClear()
+    onClearRef.current()
     setInputValue('')
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceId])
+  }, [serviceId, paymentMode])
 
   const renderState = state.kind === 'applied' || state.kind === 'manual' ? state : derivedState
 

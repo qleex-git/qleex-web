@@ -71,7 +71,7 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
 }
 
 function PhotoSlot({
-  label, photos, type, clientId, bookingId, uploading, onUpload, onDelete, deleting,
+  label, photos, bookingId, uploading, onUpload, onDelete, deleting,
 }: {
   label: string
   photos: VisitPhoto[]

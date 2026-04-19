@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { resolveClientIp } from '@/lib/server/bff-security'
+import { checkRateLimit } from '@/lib/server/rate-limit'
 
 /**
  * DaData proxy. Two operations:
@@ -27,22 +29,10 @@ const ALLOWED_REVERSE_PARAMS = new Set(['radius_meters', 'language'])
 
 // Per-IP rate limit for both operations. Reverse is usually drag-driven so
 // we are generous; the 400ms debounce + in-memory dedup in the client should
-// keep real traffic far under this.
+// keep real traffic far under this. Redis-backed so counters survive across
+// Node instances; falls back to in-memory when REDIS_URL is absent.
 const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 60
-const rateBuckets = new Map<string, { count: number; resetAt: number }>()
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now()
-  const entry = rateBuckets.get(ip)
-  if (!entry || entry.resetAt < now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
-    return true
-  }
-  if (entry.count >= RATE_MAX) return false
-  entry.count += 1
-  return true
-}
 
 export async function POST(req: NextRequest) {
   // Require a Bearer access token so the proxy can only be driven by signed-in
@@ -53,8 +43,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (!rateLimit(ip)) {
+  const ip = resolveClientIp(req)
+  const limit = await checkRateLimit({ bucket: 'bff:dadata', identifier: ip, windowMs: RATE_WINDOW_MS, max: RATE_MAX })
+  if (!limit.allowed) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 

@@ -1,11 +1,17 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState, useCallback, useRef } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
-import { ChevronLeft, ChevronRight, X, Camera } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Camera } from 'lucide-react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { track } from '@/lib/analytics'
-import { cn } from '@/lib/utils'
+
 import type { PortfolioPhoto } from '@/types/api'
 
 interface PortfolioStripProps {
@@ -16,7 +22,7 @@ interface PortfolioStripProps {
 
 export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripProps) {
   const [fullscreenOpen, setFullscreenOpen] = useState(false)
-  const [fullscreenIndex, setFullscreenIndex] = useState(0)
+  const [, setFullscreenIndex] = useState(0)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   const [emblaRef] = useEmblaCarousel({

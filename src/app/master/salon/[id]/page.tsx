@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -67,11 +73,16 @@ export default function SalonMasterDetailPage() {
 
   useEffect(() => {
     if (!master?.schedule || scheduleSynced) return
+    // Initial sync of server schedule into editable local state. The `scheduleSynced`
+    // flag ensures this runs exactly once when the server data arrives — subsequent
+    // edits are user-driven and must not be overwritten by the fetched snapshot.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot server→local hydration
     setScheduleSynced(true)
     const next = defaultSchedule()
     for (const slot of master.schedule) {
       next[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
     }
+     
     setSchedule(next)
   }, [master, scheduleSynced])
 
@@ -134,8 +145,13 @@ export default function SalonMasterDetailPage() {
   const [vacSynced, setVacSynced] = useState(false)
   useEffect(() => {
     if (master && !vacSynced) {
+      // One-shot server→local hydration of vacation range; user edits after this must not
+      // be overwritten when the master fetch revalidates.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot server→local hydration
       setVacSynced(true)
+       
       setVacStart(master.vacationStart ?? '')
+       
       setVacEnd(master.vacationEnd ?? '')
     }
   }, [master, vacSynced])
@@ -155,7 +171,7 @@ export default function SalonMasterDetailPage() {
   const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [])
   const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [])
   const { data: timeBlocks } = useSalonMasterTimeBlocks(smId, blockFrom, blockTo)
-  const createTimeBlock = useCreateSalonMasterTimeBlock(smId)
+  useCreateSalonMasterTimeBlock(smId)
   const deleteTimeBlock = useDeleteSalonMasterTimeBlock(smId)
   const [timeBlockDate, setTimeBlockDate] = useState<string | null>(null)
 

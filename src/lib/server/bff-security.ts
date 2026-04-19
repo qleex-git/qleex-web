@@ -34,3 +34,25 @@ export function sameOrigin(req: NextRequest): boolean {
     return false
   }
 }
+
+/**
+ * Best-effort client IP resolution for rate-limit / anti-abuse purposes.
+ *
+ * Order: Cloudflare → explicit `x-real-ip` from the reverse proxy → leftmost XFF
+ * entry. The leftmost XFF entry is attacker-controllable if the proxy chain is
+ * misconfigured, so in production qleex.com's edge must set `cf-connecting-ip`
+ * or `x-real-ip`; treat the XFF fallback as "better than nothing" rather than
+ * a security boundary.
+ */
+export function resolveClientIp(req: NextRequest): string {
+  const cf = req.headers.get('cf-connecting-ip')?.trim()
+  if (cf) return cf
+  const real = req.headers.get('x-real-ip')?.trim()
+  if (real) return real
+  const xff = req.headers.get('x-forwarded-for')
+  if (xff) {
+    const first = xff.split(',')[0]?.trim()
+    if (first) return first
+  }
+  return 'unknown'
+}

@@ -1,9 +1,15 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { StarRating } from '@/components/shared/StarRating'
+
 import { TrustSignals } from '@/components/shared/TrustSignals'
 import { Instagram, MapPin, Music2, ShieldCheck, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'

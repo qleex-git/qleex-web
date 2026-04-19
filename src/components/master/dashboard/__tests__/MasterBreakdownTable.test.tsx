@@ -37,7 +37,6 @@ describe('MasterBreakdownTable', () => {
     render(<MasterBreakdownTable rows={sampleRows} />)
     // Click "Записи" column header in desktop table
     const table = screen.getByTestId('master-breakdown-table')
-    const header = table.querySelector('th')!
     const bookingsHeader = Array.from(table.querySelectorAll('th')).find(th => th.textContent?.includes('Записи'))!
     fireEvent.click(bookingsHeader)
     const rows = screen.getAllByTestId(/^breakdown-row-/)

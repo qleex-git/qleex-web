@@ -1,5 +1,10 @@
 'use client'
 
+/* eslint-disable react-hooks/incompatible-library --
+ * react-hook-form uses ref patterns the React Compiler can't analyze. Warning
+ * reports "Compilation Skipped" for the affected component — expected, not a bug.
+ */
+
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'

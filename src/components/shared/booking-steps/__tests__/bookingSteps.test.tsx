@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
@@ -43,7 +43,7 @@ vi.mock('@/components/shared/CardSelector', () => ({
 }))
 
 vi.mock('@/features/bookings/paymentBreakdown', () => ({
-  getPaymentBreakdown: (_price: number, _mode: string) => ({ total: 1500, cardNow: 500, cashToMaster: 1000 }),
+  getPaymentBreakdown: () => ({ total: 1500, cardNow: 500, cashToMaster: 1000 }),
 }))
 
 const services = [
@@ -241,8 +241,6 @@ describe('BookingStepDate', () => {
   it('calls onDateChange when a day is clicked', () => {
     const onDateChange = vi.fn()
     // Use a future date so it's not disabled
-    const futureMonth = new Date(today.getFullYear(), today.getMonth() + 1, 15)
-    const futureStr = `${futureMonth.getFullYear()}-${String(futureMonth.getMonth() + 1).padStart(2, '0')}-15`
     render(
       <BookingStepDate
         date=""

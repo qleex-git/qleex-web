@@ -1,5 +1,11 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element --
+ * User-uploaded avatars/portfolio photos served from backend. Migrate to
+ * next/image once the backend image hostname is added to next.config.ts
+ * remotePatterns (currently only localhost is whitelisted).
+ */
+
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { ResponsiveSheet } from './ResponsiveSheet'
 import { useSalonCatalog, useSalonServiceMasters, useSalonAnySlots } from '@/hooks/useSalonBooking'
@@ -8,8 +14,7 @@ import { salonsApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Clock, User, ChevronLeft, Check, Palmtree, CalendarDays } from 'lucide-react'
 import { toast } from 'sonner'
-import type { SalonCatalogService, SalonServiceOffering, SalonAnySlot, SlotDto } from '@/types/api'
-import type { SalonMasterData } from '@/lib/api'
+import type { SalonServiceOffering, SalonAnySlot } from '@/types/api'
 
 type Step = 'service' | 'master' | 'time' | 'confirm' | 'done'
 
@@ -35,7 +40,7 @@ function todayStr(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceId, initialMasterId }: SalonBookingSheetProps) {
+export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceId }: SalonBookingSheetProps) {
   const [step, setStep] = useState<Step>(initialServiceId ? 'master' : 'service')
   const [serviceId, setServiceId] = useState<string | null>(initialServiceId ?? null)
   const [selectedMaster, setSelectedMaster] = useState<SalonServiceOffering | null>(null)
@@ -44,8 +49,11 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const [selectedSlot, setSelectedSlot] = useState<SalonAnySlot | null>(null)
   const [sortMode, setSortMode] = useState<'earliest' | 'cheapest' | 'recommended'>('earliest')
 
-  // Reset state when sheet opens with new params
+  // Reset state when the sheet transitions from closed → open, re-seeding from props.
+  // Tracking the previous-open state via ref avoids resetting on every re-render while
+  // the sheet stays open.
   const prevOpenRef = useRef(false)
+  /* eslint-disable react-hooks/set-state-in-effect -- sheet open-edge reset from props */
   useEffect(() => {
     if (open && !prevOpenRef.current) {
       setStep(initialServiceId ? 'master' : 'service')
@@ -58,6 +66,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     }
     prevOpenRef.current = open
   }, [open, initialServiceId])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const { data: catalog } = useSalonCatalog(salonId)
   const { data: masters } = useSalonServiceMasters(salonId, serviceId)
@@ -251,7 +260,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               <div className="flex flex-col items-center py-8 text-center">
                 <CalendarDays size={28} className="text-foreground/20 mb-2" />
                 <p className="text-[14px] text-foreground/50">Нет свободных слотов на эту дату</p>
-                <p className="text-[12px] text-foreground/40 mt-1">Попробуйте другую дату или выберите "Любой мастер"</p>
+                <p className="text-[12px] text-foreground/40 mt-1">Попробуйте другую дату или выберите «Любой мастер»</p>
               </div>
             )}
 

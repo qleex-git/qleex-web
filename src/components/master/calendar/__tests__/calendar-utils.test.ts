@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   bookingTopPx, bookingHeightPx, resolveOverlaps, computeGridConfig,
   getDayRange, getWeekDays, getWorkingIntervals, clipBlockToDay,
-  blockLeftPercent, blockWidthPercent, formatDayLabel, formatBlockTime,
+  blockLeftPercent, blockWidthPercent, formatBlockTime,
   toCalendarBlock, resolveBadges, maxBadgesForHeight,
   computeWorkloadPercent, snapToGrid, pxToMinutes,
   HOUR_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX, MAX_OVERLAP_COLUMNS,

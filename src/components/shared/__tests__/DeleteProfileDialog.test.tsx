@@ -19,7 +19,7 @@ describe('DeleteProfileDialog', () => {
         description="This is irreversible"
         confirmWord="DELETE"
         mutationFn={vi.fn()}
-        queryKeys={[]}
+        queryKeysToInvalidate={[]}
         successMessage="Deleted"
       />,
     ))

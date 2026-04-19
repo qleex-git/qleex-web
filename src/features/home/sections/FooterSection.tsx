@@ -3,10 +3,9 @@
 import Link from 'next/link'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
-import { useAuthSheetStore } from '@/stores/auth-sheet'
+
 
 export function FooterSection() {
-  const openAuth = useAuthSheetStore((s) => s.openAuth)
   return (
     <footer className="border-t border-border-rest bg-surface-footer">
       {/* Main footer content */}

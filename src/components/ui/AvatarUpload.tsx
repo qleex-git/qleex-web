@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { Camera, Loader2, X } from 'lucide-react'
+import { Camera, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { validateImageFile } from '@/lib/upload-api'
 import { useUpload } from '@/hooks/useUpload'

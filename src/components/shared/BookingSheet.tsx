@@ -58,7 +58,6 @@ export function BookingSheet({
     stepMotion,
     titles,
     contentRef,
-    servicesStep,
     variantStep,
     dateStep,
     slotStep,

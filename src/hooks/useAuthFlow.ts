@@ -244,7 +244,13 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     if (submittedRef.current || loading) return
     submittedRef.current = true
     const fn = step === 'telegram-otp' ? submitTelegramOtpRef.current : submitOtpRef.current
-    otpForm.handleSubmit(fn)().catch(() => { submittedRef.current = false })
+    // Keep the gate locked until the submission fully settles (success OR failure).
+    // Resetting inside `.catch` used to fire before the inner submitOtp's `finally`
+    // had flipped `loading` back to false, opening a narrow window where a rapid
+    // clear+retype could enter the guard before the spinner caught up. `.finally`
+    // runs after both paths settle; on success the component unmounts before the
+    // next auto-submit check can fire, on failure the user is free to retype.
+    otpForm.handleSubmit(fn)().finally(() => { submittedRef.current = false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, loading])
 

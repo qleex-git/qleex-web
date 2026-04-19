@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -132,7 +132,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
   /* ── Verify OTP ────────────────────────────────────────────────── */
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   const submitOtp = useCallback(async (code: string) => {
     setLoading(true)
     try {
@@ -149,7 +149,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
         const meRes = await authApi.whoami()
         const user = meRes.data.data!
         setUser(user)
-        checkRole(user.role, !!user.email)
+        checkRole(user.role)
       }
     } catch (err) {
       toast.error(extractError(err, 'Неверный код'))
@@ -174,7 +174,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
       if (isNewUser && mode === 'phone') {
         setStep('email-setup')
       } else {
-        checkRole(user.role, !!user.email)
+        checkRole(user.role)
       }
     } catch (err) {
       toast.error(extractError(err, 'Не удалось сохранить'))
@@ -208,7 +208,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
       const meRes = await authApi.whoami()
       const user = meRes.data.data!
       setUser(user)
-      checkRole(user.role, true)
+      checkRole(user.role)
     } catch (err) {
       toast.error(extractError(err, 'Неверный код'))
       setSetupOtpValues(['', '', '', '', '', ''])
@@ -222,12 +222,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
   function skipEmailSetup() {
     const { user } = useAuthStore.getState()
-    if (user) checkRole(user.role, !!user.email)
+    if (user) checkRole(user.role)
   }
 
   /* ── Role check ────────────────────────────────────────────────── */
 
-  function checkRole(role: string, hasEmail: boolean) {
+  function checkRole(role: string) {
     setStep('role-check')
     if (['MASTER', 'ADMIN', 'SUPER_ADMIN'].includes(role)) {
       setRoleResult('allowed')

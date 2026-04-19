@@ -43,6 +43,19 @@ export const useCityStore = create<CityState>()(
       selectedCity: FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')!,
       setCity: (city) => set({ selectedCity: city }),
     }),
-    { name: 'qleex-city' },
+    {
+      name: 'qleex-city',
+      // Bump when the persisted shape changes so stale payloads from older clients
+      // don't silently rehydrate into an invalid state (e.g. missing `timezone`).
+      version: 1,
+      migrate: (persisted: unknown) => {
+        const p = persisted as { selectedCity?: Partial<City> } | null
+        const fallback = FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')!
+        if (!p?.selectedCity?.id || !p.selectedCity.timezone) {
+          return { selectedCity: fallback } as CityState
+        }
+        return { selectedCity: { ...fallback, ...p.selectedCity } as City } as CityState
+      },
+    },
   ),
 )

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { salonServicesApi, type SalonServiceData } from '@/lib/api'
+import { salonServicesApi } from '@/lib/api'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 

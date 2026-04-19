@@ -2,8 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { RefreshCw, Home, AlertTriangle, Copy } from 'lucide-react'
-import { toast } from 'sonner'
+import { RefreshCw, Home, AlertTriangle } from 'lucide-react'
 import { track } from '@/lib/analytics'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

@@ -5,7 +5,7 @@ import React from 'react'
 import { CalendarTimeGrid } from '../CalendarTimeGrid'
 import { HOUR_HEIGHT_PX } from '../calendar-utils'
 
-const config = { startHour: 9, endHour: 18, heightPx: 9 * HOUR_HEIGHT_PX }
+const config = { startHour: 9, endHour: 18, totalRows: 9, heightPx: 9 * HOUR_HEIGHT_PX }
 
 describe('CalendarTimeGrid', () => {
   it('renders time labels for each hour', () => {

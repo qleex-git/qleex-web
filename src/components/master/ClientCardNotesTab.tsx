@@ -64,19 +64,28 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
     [clientId, upsert],
   )
 
-  const makeHandler = (
-    field: 'note' | 'alert' | 'formula',
-    setValue: (s: string) => void,
-    timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>,
-    setSaveState: (s: SaveState) => void,
-  ) => (text: string) => {
-    setValue(text)
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => save(field, text, setSaveState), 1500)
-  }
+  // Factory that produces a debounced onChange handler. Refs are only passed
+  // through — .current is touched inside the returned closure (on user input),
+  // never during render — so the react-hooks/refs warning is a false positive here.
+  const makeHandler = useCallback(
+    (
+      field: 'note' | 'alert' | 'formula',
+      setValue: (s: string) => void,
+      timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>,
+      setSaveState: (s: SaveState) => void,
+    ) => (text: string) => {
+      setValue(text)
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => save(field, text, setSaveState), 1500)
+    },
+    [save],
+  )
 
+  // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleNoteChange = makeHandler('note', setNoteValue, noteTimerRef, setNoteSaveState)
+  // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleAlertChange = makeHandler('alert', setAlertValue, alertTimerRef, setAlertSaveState)
+  // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleFormulaChange = makeHandler('formula', setFormulaValue, formulaTimerRef, setFormulaSaveState)
 
   const handleBlur = (field: 'note' | 'alert' | 'formula', value: string, serverValue: string, timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>, setSaveState: (s: SaveState) => void) => {
@@ -93,10 +102,15 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   }
 
   useEffect(() => {
+    // Capture ref values at effect run so cleanup reads the same timers we set up,
+    // not whatever a later render might have changed them to.
+    const noteT = noteTimerRef
+    const alertT = alertTimerRef
+    const formulaT = formulaTimerRef
     return () => {
-      if (noteTimerRef.current) clearTimeout(noteTimerRef.current)
-      if (alertTimerRef.current) clearTimeout(alertTimerRef.current)
-      if (formulaTimerRef.current) clearTimeout(formulaTimerRef.current)
+      if (noteT.current) clearTimeout(noteT.current)
+      if (alertT.current) clearTimeout(alertT.current)
+      if (formulaT.current) clearTimeout(formulaT.current)
     }
   }, [])
 

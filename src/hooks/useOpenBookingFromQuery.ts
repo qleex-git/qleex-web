@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { toast } from 'sonner'
 import { bookingsApi } from '@/lib/api'
 import type { Booking } from '@/types/api'
@@ -16,6 +16,9 @@ export function useOpenBookingFromQuery(options: {
   const { bookings, isLoading, setSelectedBooking, setActiveTab, activeStatuses } = options
   const searchParams = useSearchParams()
   const router = useRouter()
+  // usePathname instead of window.location: SSR-safe (window is undefined during
+  // server render) and aligned with the App Router — no hydration mismatch risk.
+  const pathname = usePathname()
   const resolvedRef = useRef(false)
 
   const openId = searchParams.get('open')
@@ -27,7 +30,7 @@ export function useOpenBookingFromQuery(options: {
       const params = new URLSearchParams(searchParams.toString())
       params.delete('open')
       const qs = params.toString()
-      router.replace(qs ? `?${qs}` : window.location.pathname, { scroll: false })
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     }
 
     if (!UUID_REGEX.test(openId)) {
@@ -69,5 +72,5 @@ export function useOpenBookingFromQuery(options: {
       .finally(() => {
         clearOpenParam()
       })
-  }, [openId, isLoading, bookings, setSelectedBooking, setActiveTab, activeStatuses, router, searchParams])
+  }, [openId, isLoading, bookings, setSelectedBooking, setActiveTab, activeStatuses, router, searchParams, pathname])
 }

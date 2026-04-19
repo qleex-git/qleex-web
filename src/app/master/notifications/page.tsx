@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'

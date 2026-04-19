@@ -19,7 +19,7 @@ export function BookingAssignmentSection({
   const { data: masters = [] } = useSalonMasters()
   const assign = useAssignSalonMaster()
 
-  const activeMasters = masters.filter((m: SalonMasterData) => true) // all from API are active
+  const activeMasters = masters.filter(() => true) // all from API are active
 
   // If current master is not in list (inactive/deleted), show read-only
   const currentIsInactive = currentSalonMasterId != null && !activeMasters.some(

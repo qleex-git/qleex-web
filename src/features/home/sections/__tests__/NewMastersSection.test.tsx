@@ -33,8 +33,9 @@ const makeMaster = (id: string, name: string, slug?: string): MasterProfileSumma
   badges: [],
   onVacation: false,
   favoritesCount: 0,
+  profileType: 'INDIVIDUAL',
   slug,
-} as MasterProfileSummary)
+} as unknown as MasterProfileSummary)
 
 describe('NewMastersSection', () => {
   it('renders heading', () => {
