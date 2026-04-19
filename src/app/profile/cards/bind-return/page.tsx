@@ -1,12 +1,12 @@
 'use client'
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
 import { useBindingStatus } from '@/hooks/useCards'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { Button } from '@/components/ui/button'
 
-export default function BindReturnPage() {
+function BindReturnContent() {
   useRequireAuth()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -57,5 +57,17 @@ export default function BindReturnPage() {
       <p className="font-medium">Проверяем привязку карты...</p>
       <p className="text-sm text-text-muted">Это может занять несколько секунд</p>
     </div>
+  )
+}
+
+export default function BindReturnPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    }>
+      <BindReturnContent />
+    </Suspense>
   )
 }

@@ -1,11 +1,12 @@
 'use client'
 
+import { Suspense } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { CreateTicketForm } from '@/components/shared/CreateTicketForm'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { TicketSource } from '@/types/api'
 
-export default function NewTicketPage() {
+function NewTicketContent() {
   const auth = useRequireAuth()
   const router = useRouter()
   const params = useSearchParams()
@@ -26,5 +27,13 @@ export default function NewTicketPage() {
         onSuccess={() => router.push('/tickets')}
       />
     </div>
+  )
+}
+
+export default function NewTicketPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-lg px-5 pt-8 pb-8 sm:px-8" />}>
+      <NewTicketContent />
+    </Suspense>
   )
 }

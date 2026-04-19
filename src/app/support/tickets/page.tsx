@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { supportApi } from '@/lib/admin-api'
@@ -29,7 +29,7 @@ const TYPE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'GENERAL', label: 'Вопросы' },
 ]
 
-export default function SupportTicketsPage() {
+function SupportTicketsContent() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -163,5 +163,13 @@ export default function SupportTicketsPage() {
         </div>
       }
     />
+  )
+}
+
+export default function SupportTicketsPage() {
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <SupportTicketsContent />
+    </Suspense>
   )
 }

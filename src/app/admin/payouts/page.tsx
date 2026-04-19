@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
@@ -62,7 +62,7 @@ function downloadPayoutsCSV(payouts: PayoutDto[], from: string, to: string) {
   URL.revokeObjectURL(url)
 }
 
-export default function AdminPayoutsPage() {
+function AdminPayoutsContent() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -270,5 +270,13 @@ export default function AdminPayoutsPage() {
         }}
       />
     </div>
+  )
+}
+
+export default function AdminPayoutsPage() {
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <AdminPayoutsContent />
+    </Suspense>
   )
 }

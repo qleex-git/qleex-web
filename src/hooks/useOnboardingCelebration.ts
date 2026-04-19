@@ -3,6 +3,8 @@ import { track } from '@/lib/analytics'
 
 function shouldCelebrate(userId: string | undefined, completeness: number | undefined): boolean {
   if (!userId || completeness == null || completeness < 100) return false
+  // useMemo runs during SSR render in App Router client components — guard localStorage access.
+  if (typeof window === 'undefined') return false
   const key = `onboarding:profile-complete:v1:${userId}`
   return !localStorage.getItem(key)
 }

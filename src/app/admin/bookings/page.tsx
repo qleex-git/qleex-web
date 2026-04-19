@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { Suspense, useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { adminApi } from '@/lib/admin-api'
@@ -20,7 +20,7 @@ import { formatDateTimeInTz } from '@/lib/format'
 
 const STATUSES = ['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']
 
-export default function AdminBookingsPage() {
+function AdminBookingsContent() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -227,5 +227,13 @@ export default function AdminBookingsPage() {
         </div>
       }
     />
+  )
+}
+
+export default function AdminBookingsPage() {
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <AdminBookingsContent />
+    </Suspense>
   )
 }
