@@ -74,7 +74,7 @@ export function BottomNavShell({
                   <Icon size={20} strokeWidth={active ? 2.5 : 1.8} />
                   {badge != null && badge > 0 && <NotificationBadge count={badge} />}
                 </div>
-                <span className="text-[10px] font-medium truncate">{label}</span>
+                <span className="text-xs font-medium truncate">{label}</span>
               </Link>
             )
           })}
@@ -93,7 +93,7 @@ export function BottomNavShell({
                 <MoreHorizontal size={20} strokeWidth={moreActive ? 2.5 : 1.8} />
                 {moreBadge != null && moreBadge > 0 && <NotificationBadge count={moreBadge} />}
               </div>
-              <span className="text-[10px] font-medium">Ещё</span>
+              <span className="text-xs font-medium">Ещё</span>
             </button>
           )}
         </div>
