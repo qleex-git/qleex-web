@@ -181,7 +181,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 const idx = featured.findIndex(m => m.id === id)
                 filters.handleSearchResultClick(id, idx)
                 const master = featured.find(m => m.id === id)
-                router.push(`/masters/${master?.slug || id}`)
+                router.push(`/masters/${encodeURIComponent(master?.slug || id)}`)
               }}
             />
           </div>
@@ -469,7 +469,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                   onMasterClick={(id, idx) => {
                     filters.handleSearchResultClick(id, idx)
                     const master = rest.find(m => m.id === id)
-                    router.push(`/masters/${master?.slug || id}`)
+                    router.push(`/masters/${encodeURIComponent(master?.slug || id)}`)
                   }}
                   isLoading={isLoading}
                   radiusKm={filters.masterFilters.radiusKm ? Number(filters.masterFilters.radiusKm) : undefined}

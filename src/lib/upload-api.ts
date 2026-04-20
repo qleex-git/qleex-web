@@ -5,17 +5,23 @@ import { mastersApi } from './api'
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 
-// Allowed upload hosts: MinIO (local) + Yandex Object Storage (prod).
-// localhost/127.0.0.1 are dev-only; in prod the backend issues only Yandex storage URLs,
-// so the dev hosts cannot match a real presigned URL even if shipped.
-const ALLOWED_UPLOAD_HOSTS = ['storage.yandexcloud.net', 'localhost', '127.0.0.1']
+// Allowed upload hosts:
+//   - prod: ONLY Yandex Object Storage. A misconfigured backend that issues presigned
+//     URLs to attacker-controlled subdomains must not be honoured by the client.
+//   - dev/test: MinIO via localhost / 127.0.0.1.
+// Gate the loopback hosts on NODE_ENV so a stray prod build with bad envs cannot
+// be steered to a local host even if a presigned URL points there.
+const PROD_UPLOAD_HOSTS = ['storage.yandexcloud.net']
+const DEV_UPLOAD_HOSTS = [...PROD_UPLOAD_HOSTS, 'localhost', '127.0.0.1']
 
 export function isAllowedUploadUrl(url: string): boolean {
   try {
     const parsed = new URL(url)
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+    if (parsed.protocol === 'http:' && process.env.NODE_ENV === 'production') return false
     const { hostname } = parsed
-    return ALLOWED_UPLOAD_HOSTS.some(
+    const allowedHosts = process.env.NODE_ENV === 'production' ? PROD_UPLOAD_HOSTS : DEV_UPLOAD_HOSTS
+    return allowedHosts.some(
       (h) => hostname === h || hostname.endsWith(`.${h}`),
     )
   } catch {

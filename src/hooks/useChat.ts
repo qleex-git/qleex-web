@@ -23,11 +23,18 @@ export function useChat(bookingId: string, enabled: boolean) {
   // Accumulated full message list across incremental polls
   const accumulatedMessagesRef = useRef<ChatMessage[]>([])
 
-  // Reset incremental cursor and accumulated list when bookingId changes or chat is re-enabled
+  // Reset incremental cursor and accumulated list on bookingId change AND on unmount.
+  // Without the cleanup, an in-flight queryFn that resolves after unmount could leave
+  // the module-level refs in a stale state for the next mount of the same booking.
   useEffect(() => {
     initialLoadDone.current = false
     lastMessageIdRef.current = null
     accumulatedMessagesRef.current = []
+    return () => {
+      initialLoadDone.current = false
+      lastMessageIdRef.current = null
+      accumulatedMessagesRef.current = []
+    }
   }, [bookingId])
 
   const { data, isLoading, refetch } = useQuery({

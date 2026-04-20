@@ -11,8 +11,30 @@ function generateNonce(): string {
   return btoa(binary)
 }
 
-function buildCsp(ctx: HostContext, nonce: string): string {
-  const isDev = process.env.NODE_ENV === 'development'
+/**
+ * "Permissive dev CSP" gate.
+ *
+ * NODE_ENV alone is not enough — a misconfigured staging deploy with
+ * NODE_ENV=development would silently turn off CSP enforcement (audit S-FE-MED-1).
+ * Require BOTH conditions to relax CSP:
+ *   1. NODE_ENV !== 'production'
+ *   2. Request host is localhost / 127.0.0.1 / *.local / qleex.test
+ * Anything else (including `next start` on a real qleex.com domain) gets the
+ * enforced production CSP, even if NODE_ENV happens to be wrong.
+ */
+function isPermissiveCspContext(host: string): boolean {
+  if (process.env.NODE_ENV === 'production') return false
+  const h = host.toLowerCase().split(':')[0]
+  return h === 'localhost'
+    || h === '127.0.0.1'
+    || h.endsWith('.local')
+    || h.endsWith('.localhost')
+    || h === 'qleex.test'
+    || h.endsWith('.qleex.test')
+}
+
+function buildCsp(ctx: HostContext, nonce: string, host: string): string {
+  const isDev = isPermissiveCspContext(host)
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
   const apiOrigin = apiUrl.replace(/\/api.*$/, '')
 
@@ -68,13 +90,11 @@ function buildCsp(ctx: HostContext, nonce: string): string {
   return directives.join('; ')
 }
 
-function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string): void {
-  const isDev = process.env.NODE_ENV === 'development'
-  const cspHeader = process.env.NODE_ENV === 'development'
-    ? 'Content-Security-Policy-Report-Only'
-    : 'Content-Security-Policy'
+function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, host: string): void {
+  const isDev = isPermissiveCspContext(host)
+  const cspHeader = isDev ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy'
 
-  res.headers.set(cspHeader, buildCsp(ctx, nonce))
+  res.headers.set(cspHeader, buildCsp(ctx, nonce, host))
   res.headers.set('X-Content-Type-Options', 'nosniff')
   res.headers.set('X-DNS-Prefetch-Control', 'off')
 
@@ -162,13 +182,14 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
 // ─── Middleware ───────────────────────────────────────────────────────
 
 export function middleware(request: NextRequest) {
+  const host = request.headers.get('host') || ''
   const { decision, ruleId, ctx } = decideDebug({
-    hostHeader: request.headers.get('host') || '',
+    hostHeader: host,
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
   })
 
-  const isDev = process.env.NODE_ENV === 'development'
+  const isDev = isPermissiveCspContext(host)
   const nonce = isDev ? '' : generateNonce()
   const res = applyDecision(decision, request, nonce || undefined)
 
@@ -178,7 +199,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Security headers + CSP per host
-  setSecurityHeaders(res, ctx, nonce)
+  setSecurityHeaders(res, ctx, nonce, host)
 
   if (process.env.NODE_ENV !== 'production') {
     res.headers.set('x-route-rule', ruleId)

@@ -368,13 +368,28 @@ describe('Security headers', () => {
     expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
   })
 
-  it('development: uses Content-Security-Policy-Report-Only', () => {
+  it('development on localhost: uses Content-Security-Policy-Report-Only', () => {
+    const orig = process.env.NODE_ENV
+    ;(process.env as Record<string, string | undefined>).NODE_ENV = 'development'
+    try {
+      // Permissive CSP requires NODE_ENV !== 'production' AND a dev-style host.
+      // qleex.com (prod-like host) gets the enforced policy even with NODE_ENV=development.
+      const res = middleware(createRequest('/masters', 'localhost:3000'))
+      expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
+      expect(res.headers.get('Content-Security-Policy')).toBeNull()
+    } finally {
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = orig
+    }
+  })
+
+  it('S-FE-MED-1: NODE_ENV=development on prod-like host still enforces CSP', () => {
     const orig = process.env.NODE_ENV
     ;(process.env as Record<string, string | undefined>).NODE_ENV = 'development'
     try {
       const res = middleware(createRequest('/masters', 'qleex.com'))
-      expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
-      expect(res.headers.get('Content-Security-Policy')).toBeNull()
+      // Mis-deployed staging with NODE_ENV=development must NOT silently drop enforcement.
+      expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
+      expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
     } finally {
       ;(process.env as Record<string, string | undefined>).NODE_ENV = orig
     }

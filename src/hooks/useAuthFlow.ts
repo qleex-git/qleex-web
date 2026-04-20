@@ -240,6 +240,13 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const submitTelegramOtpRef = useRef(submitTelegramOtp)
   submitTelegramOtpRef.current = submitTelegramOtp
 
+  // react-hook-form's `handleSubmit` is stable across renders, but ESLint can't prove
+  // that — pin via a ref so we can drop the exhaustive-deps suppression. Using
+  // otpForm in deps directly would re-create handleOtpAutoSubmit on every form-state
+  // change (touched, errors) and reopen the rapid-retype race the comment describes.
+  const handleSubmitRef = useRef(otpForm.handleSubmit)
+  handleSubmitRef.current = otpForm.handleSubmit
+
   const handleOtpAutoSubmit = useCallback(() => {
     if (submittedRef.current || loading) return
     submittedRef.current = true
@@ -250,8 +257,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     // clear+retype could enter the guard before the spinner caught up. `.finally`
     // runs after both paths settle; on success the component unmounts before the
     // next auto-submit check can fire, on failure the user is free to retype.
-    otpForm.handleSubmit(fn)().finally(() => { submittedRef.current = false })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    handleSubmitRef.current(fn)().finally(() => { submittedRef.current = false })
   }, [step, loading])
 
   useEffect(() => {

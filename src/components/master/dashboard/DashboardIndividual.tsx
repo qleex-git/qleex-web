@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
+import { useToday, useTodayDateString } from '@/hooks/useToday'
 import { cn } from '@/lib/utils'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { mastersApi } from '@/lib/api'
@@ -36,22 +37,27 @@ export function DashboardIndividual() {
     user?.id, stats?.profileCompleteness,
   )
 
-  const today = new Date().toDateString()
+  const today = useTodayDateString()
+  const todayDate = useToday()
 
   const todayBookings = useMemo(
     () =>
-      (bookings ?? [])
-        .filter(b => new Date(b.startsAt).toDateString() === today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
-        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
+      today == null
+        ? []
+        : (bookings ?? [])
+          .filter(b => new Date(b.startsAt).toDateString() === today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+          .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
     [bookings, today],
   )
 
   const upcoming = useMemo(
     () =>
-      (bookings ?? [])
-        .filter(b => new Date(b.startsAt).toDateString() !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
-        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-        .slice(0, 5),
+      today == null
+        ? []
+        : (bookings ?? [])
+          .filter(b => new Date(b.startsAt).toDateString() !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+          .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+          .slice(0, 5),
     [bookings, today],
   )
 
@@ -70,8 +76,8 @@ export function DashboardIndividual() {
           <h1 data-testid="master-dashboard-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
             Дашборд
           </h1>
-          <p className="mt-0.5 text-[13px] text-foreground/50">
-            {new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+          <p suppressHydrationWarning className="mt-0.5 text-[13px] text-foreground/50">
+            {todayDate?.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) ?? '\u00A0'}
           </p>
         </div>
         <Link

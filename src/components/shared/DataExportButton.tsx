@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { z } from 'zod'
 import { authApi } from '@/lib/api'
 import { toast } from 'sonner'
 import {
@@ -17,17 +18,30 @@ import {
 import { Button } from '@/components/ui/button'
 import { Download, Loader2 } from 'lucide-react'
 
+// Validated shape of the error body returned by /auth/export-my-data when rate-limited.
+// JSON.parse + unchecked cast would happily hand a user-controlled blob downstream
+// — Zod narrows the types and drops anything that doesn't match the schema.
+const ExportErrorSchema = z.object({
+  error: z.string().optional(),
+  details: z
+    .object({
+      nextAvailableAt: z.string().optional(),
+    })
+    .optional(),
+})
+
 async function parseBlobError(err: unknown): Promise<string | null> {
   try {
     const data = (err as { response?: { data?: Blob } })?.response?.data
     if (!data || typeof data.text !== 'function') return null
     const text = await data.text()
-    const parsed = JSON.parse(text) as { error?: string; details?: { nextAvailableAt?: string } }
-    if (parsed.details?.nextAvailableAt) {
-      const next = new Date(parsed.details.nextAvailableAt).toLocaleString('ru-RU')
+    const parsed = ExportErrorSchema.safeParse(JSON.parse(text))
+    if (!parsed.success) return null
+    if (parsed.data.details?.nextAvailableAt) {
+      const next = new Date(parsed.data.details.nextAvailableAt).toLocaleString('ru-RU')
       return `Экспорт будет доступен после ${next}`
     }
-    return parsed.error || null
+    return parsed.data.error || null
   } catch {
     return null
   }

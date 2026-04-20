@@ -2,12 +2,12 @@
 
 import { Clock, Users, CalendarDays } from 'lucide-react'
 import type { MasterTrust } from '@/types/api'
+import { useToday } from '@/hooks/useToday'
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-function getMemberMonths(iso: string): number {
+function getMemberMonths(iso: string, now: Date): number {
   const date = new Date(iso)
-  const now = new Date()
   const diffMs = now.getTime() - date.getTime()
   return Math.floor(diffMs / (1000 * 60 * 60 * 24 * 30.44))
 }
@@ -43,11 +43,14 @@ interface InfoCard {
 /* ── Component ────────────────────────────────────────────────────── */
 
 export function TrustBar({ trust, avgResponseMinutes }: TrustBarProps) {
+  const today = useToday()
   if (!trust) return null
+  // Defer member-months math to post-hydration so server and client agree.
+  if (!today) return null
 
   const cards: InfoCard[] = []
 
-  const memberMonths = getMemberMonths(trust.memberSince)
+  const memberMonths = getMemberMonths(trust.memberSince, today)
   const isNew = memberMonths < 1
 
   if (trust.completedBookings > 0) {

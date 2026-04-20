@@ -160,12 +160,12 @@ export function CatalogMapView({
 
   const handleBook = useCallback((id: string) => {
     const master = geoMasters.find((m) => m.id === id)
-    router.push(`/masters/${master?.slug || id}`)
+    router.push(`/masters/${encodeURIComponent(master?.slug || id)}`)
   }, [router, geoMasters])
 
   const handleNavigate = useCallback((id: string) => {
     const master = geoMasters.find((m) => m.id === id)
-    router.push(`/masters/${master?.slug || id}`)
+    router.push(`/masters/${encodeURIComponent(master?.slug || id)}`)
   }, [router, geoMasters])
 
   // Empty state

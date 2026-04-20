@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useRef, type CSSProperties } from 'react'
+import { useState, useRef, useEffect, useMemo, type CSSProperties } from 'react'
 import Link from 'next/link'
+import { useToday } from '@/hooks/useToday'
 import { GradientText } from '@/components/shared/GradientText'
 import { CityPicker } from '@/components/shared/CitySheet'
 import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
@@ -33,8 +34,7 @@ function fmtDate(d: Date) {
 
 /* ── Quick date chips ─────────────────────────────────────────────── */
 
-function getQuickDates() {
-  const now = new Date()
+function getQuickDates(now: Date) {
   const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1)
   const dayAfter = new Date(now); dayAfter.setDate(now.getDate() + 2)
   const weekday = (d: Date) => d.toLocaleDateString('ru-RU', { weekday: 'short' })
@@ -75,20 +75,41 @@ export function HeroSection({
   const [dateOpen, setDateOpen] = useState(false)
   const [selDate, setSelDate] = useState<Date | null>(null)
 
-  const now = new Date()
-  const [calM, setCalM] = useState(now.getMonth())
-  const [calY, setCalY] = useState(now.getFullYear())
-  const days = calendarDays(calY, calM)
-  const isCur = calY === now.getFullYear() && calM === now.getMonth()
+  // SSR-safe "now": server emits null, client populates after mount. Calendar grid and
+  // quick-date chips below are guarded on `today` so they render only after hydration.
+  const today = useToday()
+  const [calM, setCalM] = useState<number | null>(null)
+  const [calY, setCalY] = useState<number | null>(null)
+  useEffect(() => {
+    if (today != null && calM == null) {
+      // Initialise calendar to current month exactly once after hydration —
+      // the cascading-render warning here is the intended SSR-safety pattern.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCalM(today.getMonth())
+      setCalY(today.getFullYear())
+    }
+  }, [today, calM])
+  const days = calM != null && calY != null ? calendarDays(calY, calM) : []
+  const isCur = today != null && calM != null && calY === today.getFullYear() && calM === today.getMonth()
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const prevMonth = () => { if (calM === 0) { setCalM(11); setCalY(y => y - 1) } else setCalM(m => m - 1) }
-  const nextMonth = () => { if (calM === 11) { setCalM(0); setCalY(y => y + 1) } else setCalM(m => m + 1) }
+  const prevMonth = () => {
+    if (calM == null || calY == null) return
+    if (calM === 0) { setCalM(11); setCalY(calY - 1) } else setCalM(calM - 1)
+  }
+  const nextMonth = () => {
+    if (calM == null || calY == null) return
+    if (calM === 11) { setCalM(0); setCalY(calY + 1) } else setCalM(calM + 1)
+  }
 
-  const pickDate = (day: number) => { setSelDate(new Date(calY, calM, day)); setDateOpen(false) }
+  const pickDate = (day: number) => {
+    if (calM == null || calY == null) return
+    setSelDate(new Date(calY, calM, day))
+    setDateOpen(false)
+  }
   const pickService = (label: string) => { onSearchServiceChange(label); setSvcOpen(false) }
 
-  const quickDates = getQuickDates()
+  const quickDates = useMemo(() => (today ? getQuickDates(today) : []), [today])
   const filtered = searchServices(searchService)
 
   return (
@@ -224,7 +245,7 @@ export function HeroSection({
                   <div className="p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <button onClick={prevMonth} className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-surface-tinted text-sm">‹</button>
-                      <span className="text-[13px] font-semibold text-foreground">{MONTHS[calM]} {calY}</span>
+                      <span className="text-[13px] font-semibold text-foreground">{calM != null ? MONTHS[calM] : ''} {calY ?? ''}</span>
                       <button onClick={nextMonth} className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-surface-tinted text-sm">›</button>
                     </div>
                     <div className="grid grid-cols-7 text-center">
@@ -233,8 +254,8 @@ export function HeroSection({
                       ))}
                       {days.map((day, i) => {
                         if (day === null) return <span key={`e${i}`} />
-                        const past = isCur && day < now.getDate()
-                        const isToday = isCur && day === now.getDate()
+                        const past = isCur && today != null && day < today.getDate()
+                        const isToday = isCur && today != null && day === today.getDate()
                         const sel = selDate && selDate.getDate() === day && selDate.getMonth() === calM && selDate.getFullYear() === calY
                         return (
                           <button

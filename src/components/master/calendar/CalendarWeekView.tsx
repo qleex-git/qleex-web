@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect } from 'react'
+import { useTodayDateString } from '@/hooks/useToday'
 import { CalendarTimeGrid } from './CalendarTimeGrid'
 import { CalendarBookingBlock } from './CalendarBookingBlock'
 import {
@@ -21,7 +22,8 @@ interface CalendarWeekViewProps {
 export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: CalendarWeekViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const days = getWeekDays(date)
-  const todayStr = new Date().toDateString()
+  // SSR-safe: server emits no "today" highlight; client adds it post-hydration.
+  const todayStr = useTodayDateString() ?? ''
 
   // Column headers
   const columnHeaders = useMemo(() => days.map(d => ({

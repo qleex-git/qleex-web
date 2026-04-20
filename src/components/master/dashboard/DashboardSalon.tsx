@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useToday } from '@/hooks/useToday'
 import { CalendarDays, Settings, Star, TrendingUp, Users, UserX, User } from 'lucide-react'
 import { usePeriodSelector } from '@/components/master/PeriodSelector'
 import { PeriodSelector } from '@/components/master/PeriodSelector'
@@ -253,14 +254,15 @@ export function DashboardSalon() {
 }
 
 function SalonHeader() {
+  const today = useToday()
   return (
     <div className="flex items-center justify-between">
       <div>
         <h1 data-testid="salon-dashboard-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
           Дашборд салона
         </h1>
-        <p className="mt-0.5 text-[13px] text-foreground/50">
-          {new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+        <p suppressHydrationWarning className="mt-0.5 text-[13px] text-foreground/50">
+          {today?.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) ?? '\u00A0'}
         </p>
       </div>
       <Link

@@ -10,6 +10,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
+import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
@@ -30,10 +31,9 @@ function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
-function isNewMaster(createdAt?: string): boolean {
-  if (!createdAt) return false
+function isNewMaster(createdAt: string | undefined, now: Date | null): boolean {
+  if (!createdAt || !now) return false
   const created = new Date(createdAt)
-  const now = new Date()
   const diffDays = (now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24)
   return diffDays <= 30
 }
@@ -42,6 +42,7 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
   const router = useRouter()
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
+  const today = useToday()
   const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })
 
   useEffect(() => { if (!motionOK) markSeen(master.id) }, [motionOK, master.id, markSeen])
@@ -107,7 +108,7 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
             В отпуске
           </div>
-        ) : isNewMaster(master.createdAt) && (
+        ) : isNewMaster(master.createdAt, today) && (
           <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
 
@@ -214,7 +215,7 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           </p>
         )}
 
-        {isNewMaster(master.createdAt) && (
+        {isNewMaster(master.createdAt, today) && (
           <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
         )}
 

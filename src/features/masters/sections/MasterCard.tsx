@@ -9,12 +9,13 @@
 import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
 import { CARD_GRADIENTS } from '@/features/masters/constants'
+import { useToday } from '@/hooks/useToday'
 
 /* ── Time formatting ──────────────────────────────────────────────── */
 
-function formatNextSlot(iso: string): string {
+function formatNextSlot(iso: string, now: Date | null): string {
+  if (!now) return ''
   const d = new Date(iso)
-  const now = new Date()
   const diffH = Math.round((d.getTime() - now.getTime()) / 3600000)
 
   if (diffH <= 0) return 'Свободен сейчас'
@@ -29,10 +30,9 @@ function initials(name: string): string {
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
-function isNewMaster(createdAt?: string): boolean {
-  if (!createdAt) return false
+function isNewMaster(createdAt: string | undefined, now: Date | null): boolean {
+  if (!createdAt || !now) return false
   const created = new Date(createdAt)
-  const now = new Date()
   const diffDays = (now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24)
   return diffDays <= 30
 }
@@ -67,6 +67,7 @@ interface MasterCardProps {
 /* ── Component ────────────────────────────────────────────────────── */
 
 export function MasterCard({ master, featured, index, onTap, onBook }: MasterCardProps) {
+  const today = useToday()
   const activeServices = master.services.filter(s => s.active)
   const specialty = activeServices[0]?.title
   const minPrice = activeServices
@@ -133,7 +134,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
           <div className="absolute left-3 top-3 z-10 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
             В отпуске
           </div>
-        ) : isNewMaster(master.createdAt) && (
+        ) : isNewMaster(master.createdAt, today) && (
           <span className="absolute right-3 top-3 z-10 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
 
@@ -185,11 +186,11 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
         {master.nextSlotAt && !master.onVacation && (
           <div className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-state-success">
             <Clock size={13} className="shrink-0" />
-            <span>{formatNextSlot(master.nextSlotAt)}</span>
+            <span suppressHydrationWarning>{formatNextSlot(master.nextSlotAt, today)}</span>
           </div>
         )}
 
-        {isNewMaster(master.createdAt) && (
+        {isNewMaster(master.createdAt, today) && (
           <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
         )}
 

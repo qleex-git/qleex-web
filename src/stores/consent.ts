@@ -91,6 +91,7 @@ export const useConsentStore = create<ConsentState>()(
           analyticsMode: 'OFF',
           marketing: 'UNDECIDED',
           consentVersion: 0,
+          policyVersion: 0,
         }),
     }),
     {

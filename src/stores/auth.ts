@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { destroySession } from '@/lib/auth-session'
 import { useRecentAddresses } from './useRecentAddresses'
+import { clearAllSeenIds } from '@/hooks/useSeenIds'
 import type { User } from '@/types/api'
 
 interface AuthState {
@@ -44,6 +45,9 @@ export const useAuthStore = create<AuthState>()(
         // Wipe on-device PII so a shared device does not leak the previous
         // user's location history to the next signed-in account.
         useRecentAddresses.getState().clear()
+        // Reset module-level "seen" sets (master cards, etc.) so the next user
+        // sees fresh entry animations instead of inheriting prior session state.
+        clearAllSeenIds()
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),

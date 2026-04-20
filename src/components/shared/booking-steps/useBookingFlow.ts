@@ -58,6 +58,11 @@ export function useBookingFlow({
   const [prefillApplied, setPrefillApplied] = useState(false)
 
   const contentRef = useRef<HTMLDivElement>(null)
+  // Re-entrancy guard: TMA MainButton can fire onClick twice in rapid succession when the
+  // user double-taps. Without the ref, both calls win the early-return race and we'd POST
+  // /bookings twice — backend would reject one with a slot-conflict, but the user sees a
+  // confusing error toast for what looks like a successful booking.
+  const confirmingRef = useRef(false)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     master.id, date, service?.id ?? '', selectedVariant?.id,
@@ -191,6 +196,8 @@ export function useBookingFlow({
 
   async function handleConfirm() {
     if (!service || !slot) return
+    if (confirmingRef.current) return
+    confirmingRef.current = true
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
       track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
@@ -223,6 +230,8 @@ export function useBookingFlow({
       }
     } catch {
       // error handled in hook's onError
+    } finally {
+      confirmingRef.current = false
     }
   }
 
