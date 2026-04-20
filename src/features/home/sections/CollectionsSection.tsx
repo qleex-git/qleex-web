@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { COLLECTIONS } from '@/features/home/constants'
 import type { CollectionData, CollectionFilter } from '@/features/home/types'
 import type { MasterFilters } from '@/hooks/useMasters'
+import { mastersApi } from '@/lib/api'
 import { useCityStore } from '@/stores/city'
 
 const COLLECTION_COUNT_STALE_MS = 5 * 60_000
@@ -32,7 +33,6 @@ function CollectionCard({ collection }: { collection: CollectionData }) {
   const { data: masters } = useQuery({
     queryKey: ['collection-count', cityName, collection.filter],
     queryFn: async () => {
-      const { mastersApi } = await import('@/lib/api')
       const res = await mastersApi.list(masterFilters)
       return res.data.data ?? []
     },
