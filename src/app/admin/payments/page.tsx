@@ -5,6 +5,13 @@ import { useFilterParams, numberCodec } from '@/hooks/useFilterParams'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { AccessDenied } from '@/components/admin/AccessDenied'
@@ -159,29 +166,43 @@ export default function AdminPaymentsPage() {
         )}
       />
 
-      {providerSheetId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setProviderSheetId(null)}>
-          <div className="bg-surface-base rounded-2xl border shadow-lg w-full max-w-2xl mx-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">Статус провайдера</h3>
-              <Button variant="ghost" size="sm" onClick={() => setProviderSheetId(null)}>Закрыть</Button>
-            </div>
+      <Dialog
+        open={!!providerSheetId}
+        onOpenChange={(open) => { if (!open) setProviderSheetId(null) }}
+      >
+        <DialogContent className="max-w-2xl max-h-[85svh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Статус провайдера</DialogTitle>
+            <DialogDescription>
+              Сырое состояние платежа у платёжного провайдера для диагностики.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
             {providerLoading && <div className="py-8 text-center text-text-muted">Загрузка...</div>}
             {providerError && <div className="py-8 text-center text-state-error">Ошибка загрузки</div>}
             {providerState && !providerLoading && (
-              <>
-                <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-surface-tinted rounded-xl p-4">
-                  {JSON.stringify(providerState, null, 2)}
-                </pre>
-                <Button variant="outline" size="sm" className="rounded-xl"
-                  onClick={() => { navigator.clipboard.writeText(JSON.stringify(providerState, null, 2)); toast.success('Скопировано') }}>
+              <pre className="overflow-auto whitespace-pre-wrap break-all font-mono text-xs max-h-96 bg-surface-tinted rounded-xl p-4">
+                {JSON.stringify(providerState, null, 2)}
+              </pre>
+            )}
+            <div className="flex justify-end gap-2">
+              {providerState && !providerLoading && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl"
+                  onClick={() => { navigator.clipboard.writeText(JSON.stringify(providerState, null, 2)); toast.success('Скопировано') }}
+                >
                   Скопировать
                 </Button>
-              </>
-            )}
+              )}
+              <Button variant="ghost" size="sm" onClick={() => setProviderSheetId(null)}>
+                Закрыть
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       <ReasonDialog
         open={actionTarget !== null}
