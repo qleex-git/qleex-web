@@ -102,13 +102,6 @@ export function CatalogEmptyState({
         </div>
       )}
 
-      {/* Float animation keyframe */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
-        }
-      `}} />
     </div>
   )
 }

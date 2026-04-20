@@ -20,12 +20,12 @@ describe('validateImageFile', () => {
     expect(validateImageFile(makeFile('a.jpg', 'image/jpeg'))).toBeNull()
     expect(validateImageFile(makeFile('a.png', 'image/png'))).toBeNull()
     expect(validateImageFile(makeFile('a.webp', 'image/webp'))).toBeNull()
-    expect(validateImageFile(makeFile('a.gif', 'image/gif'))).toBeNull()
   })
 
   it('rejects disallowed types', () => {
     expect(validateImageFile(makeFile('a.pdf', 'application/pdf'))).toContain('форматы')
     expect(validateImageFile(makeFile('a.svg', 'image/svg+xml'))).toContain('форматы')
+    expect(validateImageFile(makeFile('a.gif', 'image/gif'))).toContain('форматы')
   })
 
   it('rejects files larger than 5 MB', () => {

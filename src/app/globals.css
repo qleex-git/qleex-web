@@ -329,3 +329,60 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   opacity: 0.4;
   cursor: pointer;
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Extracted component animations (moved out of inline <style>
+   blocks so CSP no longer needs style-src 'unsafe-inline' for
+   <style> elements).
+   ───────────────────────────────────────────────────────────── */
+
+/* HomePage hero */
+@keyframes c3FadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes c3Shimmer {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+@keyframes c3Float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* MastersCatalogPage vanity drawer (desktop filters) */
+@keyframes vanitySlideUp {
+  from { transform: translateY(100%); opacity: 0.8; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes vanityOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* CatalogEmptyState float */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* FeaturedSection carousel */
+.featured-track {
+  scroll-behavior: auto;
+}
+.featured-track[data-animating="true"] .featured-card {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.featured-card {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.featured-arrow {
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.featured-arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+.featured-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}

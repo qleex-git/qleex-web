@@ -214,16 +214,6 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             {/* Desktop: Vanity Drawer — rising bottom panel */}
             {isDesktop && mobileFiltersOpen && (
               <>
-                <style dangerouslySetInnerHTML={{ __html: `
-                  @keyframes vanitySlideUp {
-                    from { transform: translateY(100%); opacity: 0.8; }
-                    to   { transform: translateY(0);    opacity: 1; }
-                  }
-                  @keyframes vanityOverlayIn {
-                    from { opacity: 0; }
-                    to   { opacity: 1; }
-                  }
-                `}} />
                 <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Фильтры">
                   {/* Overlay */}
                   <div

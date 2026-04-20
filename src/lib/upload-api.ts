@@ -1,9 +1,13 @@
 import { mastersApi } from './api'
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
+// Kept in sync with backend MediaUploadPolicy.ALLOWED_IMAGE_TYPES.
+// GIF intentionally excluded — image processing pipeline does not handle animated formats.
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 
-// Allowed upload hosts: MinIO (local) + Yandex Object Storage (prod)
+// Allowed upload hosts: MinIO (local) + Yandex Object Storage (prod).
+// localhost/127.0.0.1 are dev-only; in prod the backend issues only Yandex storage URLs,
+// so the dev hosts cannot match a real presigned URL even if shipped.
 const ALLOWED_UPLOAD_HOSTS = ['storage.yandexcloud.net', 'localhost', '127.0.0.1']
 
 export function isAllowedUploadUrl(url: string): boolean {
@@ -19,9 +23,16 @@ export function isAllowedUploadUrl(url: string): boolean {
   }
 }
 
+/**
+ * UX-only validation. `file.type` is browser-controlled and easily spoofed —
+ * NEVER rely on this for security. Backend enforces:
+ *   - Content-Type whitelist on the presigned-URL request (UploadController)
+ *   - Magic-byte verification on the uploaded object (ImageProcessingHandler.kt)
+ * This function exists to surface a friendly error before the user waits on a network round-trip.
+ */
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_TYPES.includes(file.type)) {
-    return 'Допустимые форматы: JPEG, PNG, WebP, GIF'
+    return 'Допустимые форматы: JPEG, PNG, WebP'
   }
   if (file.size > MAX_FILE_SIZE) {
     return 'Файл не должен превышать 5 МБ'

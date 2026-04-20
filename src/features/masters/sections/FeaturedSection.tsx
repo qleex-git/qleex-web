@@ -12,28 +12,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { MasterProfileSummary } from '@/types/api'
 
-/* ── Carousel animation styles ───────────────────────────────────── */
-
-const CAROUSEL_STYLES = `
-  .featured-track {
-    scroll-behavior: auto;
-  }
-  .featured-track[data-animating="true"] .featured-card {
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .featured-card {
-    transition: transform 0.3s ease, opacity 0.3s ease;
-  }
-  .featured-arrow {
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .featured-arrow:hover {
-    transform: translateY(-50%) scale(1.08);
-  }
-  .featured-arrow:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-`
+/* Carousel animation styles live in app/globals.css (see `.featured-*` rules). */
 
 /* ── Vitrine gradient palette ────────────────────────────────────── */
 
@@ -106,8 +85,6 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
 
   return (
     <section className="py-8 sm:py-10">
-      <style dangerouslySetInnerHTML={{ __html: CAROUSEL_STYLES }} />
-
       {/* ── Heading with gold accent + page dots ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">

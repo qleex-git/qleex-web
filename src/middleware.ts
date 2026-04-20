@@ -27,10 +27,26 @@ function buildCsp(ctx: HostContext, nonce: string): string {
     ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
     : "frame-ancestors 'none'"
 
+  // Why split style-src into -elem / -attr:
+  //  - style-src-elem 'self' blocks <style> tags injected by third parties / XSS
+  //    (all our animation keyframes now live in app/globals.css).
+  //  - style-src-attr 'unsafe-inline' is required — React inline style={{...}},
+  //    Tailwind arbitrary style attrs, Radix/MapLibre runtime styling all set
+  //    DOM `style` attributes. We cannot remove that without a major rewrite.
+  //  Fallback behavior: browsers without CSP3 element/attr split fall back
+  //  to style-src (declared last) which permits inline for compatibility.
+  const styleDirectives = isDev
+    ? ["style-src 'self' 'unsafe-inline'"]
+    : [
+        "style-src-elem 'self'",
+        "style-src-attr 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+      ]
+
   const directives = [
     "default-src 'self'",
     scriptSrc,
-    "style-src 'self' 'unsafe-inline'",
+    ...styleDirectives,
     "img-src 'self' data: blob: https:",
     // tiles.openfreemap.org serves the vector tile JSON + glyph PBFs for CatalogMapView
     // / LazyMapView. Both are fetched via XHR and therefore need connect-src coverage.
