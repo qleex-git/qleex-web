@@ -282,8 +282,10 @@ export function HeroSection({
             <>
               <p className="text-sm text-text-secondary">Записывайтесь, получайте напоминания и управляйте визитами — прямо в Telegram</p>
               <a
-                href="#"
-                className="relative inline-flex items-center rounded-full border border-border-interactive bg-white py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+                href="https://t.me/QleexBot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative inline-flex max-w-full items-center rounded-full border border-border-interactive bg-white py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
               >
                 <svg width="44" height="44" viewBox="0 0 240 240" fill="none" className="absolute left-0 top-1/2 -translate-y-1/2 shrink-0">
                   <circle cx="120" cy="120" r="120" fill="url(#tgGrad)" />

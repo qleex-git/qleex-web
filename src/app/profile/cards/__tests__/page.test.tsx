@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const mockBack = vi.fn()
 vi.mock('next/navigation', () => ({
@@ -29,8 +30,17 @@ import { useCards } from '@/hooks/useCards'
 
 const mockUseCards = vi.mocked(useCards)
 
+let qc: QueryClient
+
+function renderWithQuery(ui: React.ReactElement) {
+  return render(
+    <QueryClientProvider client={qc}>{ui}</QueryClientProvider>
+  )
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 })
 
 const card1 = {
@@ -57,7 +67,7 @@ describe('CardsPage', () => {
   it('shows loading state', () => {
     mockUseCards.mockReturnValue({ data: [], isLoading: true } as never)
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     const skeletons = document.querySelectorAll('.animate-pulse')
     expect(skeletons.length).toBeGreaterThan(0)
@@ -66,7 +76,7 @@ describe('CardsPage', () => {
   it('shows empty state when no cards', () => {
     mockUseCards.mockReturnValue({ data: [], isLoading: false } as never)
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     expect(screen.getByText('Нет сохранённых карт')).toBeInTheDocument()
     expect(screen.getByText('Добавить карту')).toBeInTheDocument()
@@ -75,7 +85,7 @@ describe('CardsPage', () => {
   it('shows list of cards', () => {
     mockUseCards.mockReturnValue({ data: [card1, card2], isLoading: false } as never)
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     expect(screen.getByText(/Visa \*4242/)).toBeInTheDocument()
     expect(screen.getByText(/MasterCard \*8888/)).toBeInTheDocument()
@@ -85,7 +95,7 @@ describe('CardsPage', () => {
     mockUseCards.mockReturnValue({ data: [card1], isLoading: false } as never)
     mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://securepay.tinkoff.ru/pay' })
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     fireEvent.click(screen.getByText('Добавить карту'))
 
@@ -95,7 +105,7 @@ describe('CardsPage', () => {
   it('set default card calls mutation', () => {
     mockUseCards.mockReturnValue({ data: [card1, card2], isLoading: false } as never)
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     // SavedCardItem renders with onSetDefault, we verify the handler is wired
     // by checking the component rendered (integration tested via SavedCardItem tests)
@@ -106,7 +116,7 @@ describe('CardsPage', () => {
     mockUseCards.mockReturnValue({ data: [], isLoading: false } as never)
     mockMutateAsyncBind.mockResolvedValue({ confirmationUrl: 'https://securepay.tinkoff.ru/pay' })
 
-    render(<CardsPage />)
+    renderWithQuery(<CardsPage />)
 
     fireEvent.click(screen.getByText('Добавить карту'))
 

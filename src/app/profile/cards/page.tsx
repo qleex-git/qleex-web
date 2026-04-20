@@ -1,5 +1,7 @@
 'use client'
+import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Plus, CreditCard } from 'lucide-react'
 import { useCards, useBindCard, useSetDefaultCard, useRemoveCard } from '@/hooks/useCards'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
@@ -8,14 +10,23 @@ import { isAllowedPaymentUrl } from '@/hooks/usePayment'
 import { SavedCardItem } from '@/components/shared/SavedCardItem'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+import type { SavedPaymentMethod } from '@/types/api'
+
+const UNDO_WINDOW_MS = 5000
 
 export default function CardsPage() {
   useRequireAuth()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { data: cards = [], isLoading } = useCards()
   const bindCard = useBindCard()
   const setDefault = useSetDefaultCard()
   const removeCard = useRemoveCard()
+
+  // Tracks pending Gmail-style deletes: card id → timeout handle. The server
+  // call fires only after UNDO_WINDOW_MS, giving the user a real undo that
+  // cancels the request instead of trying to reverse a server-side deactivation.
+  const pendingDeletesRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
   const handleBind = async () => {
     try {
@@ -29,18 +40,37 @@ export default function CardsPage() {
   }
 
   const handleRemove = (id: string) => {
-    removeCard.mutate(id, {
-      onSuccess: () => {
-        toast('Карта удалена', {
-          action: {
-            label: 'Отменить',
-            onClick: () => {
-              // Can't undo server-side deactivation, just refetch
-            },
-          },
-        })
+    const current = queryClient.getQueryData<SavedPaymentMethod[]>(['cards'])
+    if (!current?.some(c => c.id === id)) return
+
+    // Optimistic UI — hide the card immediately.
+    queryClient.setQueryData<SavedPaymentMethod[]>(['cards'], prev => prev?.filter(c => c.id !== id) ?? [])
+
+    // Schedule the real deletion.
+    const timer = setTimeout(() => {
+      pendingDeletesRef.current.delete(id)
+      removeCard.mutate(id, {
+        onError: () => {
+          toast.error('Не удалось удалить карту')
+          queryClient.invalidateQueries({ queryKey: ['cards'] })
+        },
+      })
+    }, UNDO_WINDOW_MS)
+    pendingDeletesRef.current.set(id, timer)
+
+    toast('Карта удалена', {
+      duration: UNDO_WINDOW_MS,
+      action: {
+        label: 'Отменить',
+        onClick: () => {
+          const pending = pendingDeletesRef.current.get(id)
+          if (!pending) return
+          clearTimeout(pending)
+          pendingDeletesRef.current.delete(id)
+          // Refetch to restore the card from the server (it was never actually deleted).
+          queryClient.invalidateQueries({ queryKey: ['cards'] })
+        },
       },
-      onError: () => toast.error('Не удалось удалить карту'),
     })
   }
 

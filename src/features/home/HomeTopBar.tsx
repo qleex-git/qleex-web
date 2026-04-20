@@ -64,9 +64,9 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
       }}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <a href="#" className="text-2xl font-semibold sm:text-[28px]">
+        <Link href="/" className="text-2xl font-semibold sm:text-[28px]">
           <GradientText>Qleex</GradientText>
-        </a>
+        </Link>
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex">
