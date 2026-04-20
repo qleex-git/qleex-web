@@ -163,6 +163,9 @@ export const salonCrmApi = {
 
   getClientVisits: (clientId: string) =>
     api.get<ApiResponse<ClientVisit[]>>(`/app/salons/me/clients/${clientId}/visits`),
+
+  exportClients: () =>
+    api.get<ArrayBuffer>('/app/salons/me/clients/export', { responseType: 'arraybuffer' }),
 }
 
 // ─── Chat ──────────────────────────────────────────────────────────────────

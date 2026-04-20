@@ -3188,6 +3188,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/salons/me/clients/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportSalonClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/salons/me/clients/{clientId}/visits": {
         parameters: {
             query?: never;
@@ -4505,7 +4521,7 @@ export interface components {
         AdminBookingDetailDto: {
             booking: components["schemas"]["BookingDto"];
             cancelledBy?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountAmountKopecks: number;
             isLateCancellation: boolean;
             paymentMode: string;
@@ -4531,7 +4547,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             description?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountCapKopecks?: number;
             /** @enum {string} */
             discountType: "PERCENT" | "FIXED";
@@ -4545,7 +4561,7 @@ export interface components {
             maxUsesPerUser: number;
             /** Format: int32 */
             maxUsesTotal?: number;
-            /** Format: int32 */
+            /** Format: int64 */
             minOrderKopecks: number;
             /** Format: uuid */
             ownerUserId?: string;
@@ -6960,7 +6976,7 @@ export interface components {
         CreatePromoCodeDto: {
             code: string;
             description?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountCapKopecks?: number;
             /** @enum {string} */
             discountType: "PERCENT" | "FIXED";
@@ -6970,7 +6986,7 @@ export interface components {
             maxUsesPerUser: number;
             /** Format: int32 */
             maxUsesTotal?: number;
-            /** Format: int32 */
+            /** Format: int64 */
             minOrderKopecks: number;
             /** Format: uuid */
             ownerUserId?: string;
@@ -8007,7 +8023,7 @@ export interface components {
         };
         PromoValidationResultDto: {
             code: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountKopecks: number;
             discountLabel?: string;
             /** Format: int32 */
@@ -8083,7 +8099,7 @@ export interface components {
         RecoverySuggestion: {
             /** Format: int32 */
             durationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             priceKopecks: number;
             reason: string;
             salonMasterAvatarUrl?: string;
@@ -8281,7 +8297,7 @@ export interface components {
             durationMinutes: number;
             /** Format: date-time */
             endsAt: string;
-            /** Format: int32 */
+            /** Format: int64 */
             priceKopecks: number;
             reason?: string;
             /** Format: uuid */
@@ -8316,11 +8332,11 @@ export interface components {
             masterCount: number;
             /** Format: int32 */
             maxDurationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             maxPriceKopecks: number;
             /** Format: int32 */
             minDurationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             minPriceKopecks: number;
             name: string;
         };
@@ -8575,7 +8591,7 @@ export interface components {
             /** Format: int32 */
             durationMinutes: number;
             onVacation: boolean;
-            /** Format: int32 */
+            /** Format: int64 */
             priceKopecks: number;
             salonMasterAvatarUrl?: string;
             /** Format: uuid */
@@ -14772,6 +14788,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListBirthdayDto"];
+                };
+            };
+        };
+    };
+    exportSalonClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };

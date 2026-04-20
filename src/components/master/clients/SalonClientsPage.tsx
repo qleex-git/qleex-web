@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useInfiniteSalonClients, useSalonBirthdays } from '@/hooks/useSalonClientCrm'
 import { useSalonMasters } from '@/hooks/useSalonMasters'
+import { salonCrmApi } from '@/lib/api'
 import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
 import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, User } from 'lucide-react'
@@ -11,6 +12,7 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useDebounce } from '@/hooks/useDebounce'
+import { toast } from 'sonner'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
@@ -31,7 +33,7 @@ export function SalonClientsPage() {
   const [staffFilter, setStaffFilter] = useState<string>('')
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
-  // export state removed — button disabled until salon export API is implemented
+  const [exporting, setExporting] = useState(false)
 
   const debouncedSearch = useDebounce(search, 300)
 
@@ -57,16 +59,36 @@ export function SalonClientsPage() {
 
   useEffect(() => { updateUrl({ q: debouncedSearch || '' }) }, [debouncedSearch, updateUrl])
 
+  async function handleExport() {
+    setExporting(true)
+    try {
+      const res = await salonCrmApi.exportClients()
+      const blob = new Blob([res.data], { type: 'text/csv' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `salon_clients_${new Date().toISOString().split('T')[0]}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+      toast.success('Экспорт загружен')
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number } }
+      if (axiosErr?.response?.status === 409) toast.error('Экспорт доступен раз в час')
+      else toast.error('Ошибка экспорта')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="space-y-5" data-testid="salon-clients-page">
       <PageHeader
         title="Клиенты салона"
         actions={
           <div className="flex gap-1.5">
-            <button disabled data-testid="export-btn"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Скоро будет доступно">
-              <Download size={14} /> CSV
+            <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+              <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
             </button>
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
               className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
