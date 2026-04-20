@@ -94,20 +94,20 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 export const COLLECTIONS: readonly CollectionData[] = [
   {
     title: 'Лучшие барберы',
-    desc: 'Топ мужских мастеров с рейтингом 4.9+',
-    count: 48,
+    desc: 'Топ мужских мастеров по рейтингу',
+    filter: { category: 'HAIR', q: 'барбер', sort: 'RATING' },
     gradient: 'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 60%, var(--raw-violet) 100%)',
   },
   {
     title: 'Премиум-маникюр',
     desc: 'Nail-арт, японский маникюр, покрытие',
-    count: 124,
+    filter: { category: 'NAILS', sort: 'RATING' },
     gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 50%, #F5D0FE 100%)',
   },
   {
     title: 'SPA выходного дня',
     desc: 'Массаж, обёртывания, уход за кожей',
-    count: 67,
+    filter: { category: 'MASSAGE', sort: 'RATING' },
     gradient: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 50%, #FFF8E7 100%)',
   },
 ] as const

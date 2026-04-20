@@ -2,22 +2,41 @@
  * Smoke tests for static/near-static home page sections.
  * These components render predefined content with minimal dynamic logic.
  */
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/hooks/useScrollReveal', () => ({ useScrollReveal: () => ({ ref: { current: null }, visible: true }) }))
 vi.mock('@/stores/auth-sheet', () => ({ useAuthSheetStore: vi.fn((sel) => sel ? sel({ openAuth: vi.fn() }) : { openAuth: vi.fn() }) }))
 vi.mock('@/hooks/useHostContext', () => ({ useHostContext: () => 'client' }))
+vi.mock('@/stores/city', () => ({
+  useCityStore: vi.fn(() => ({ selectedCity: { id: 'ekb', name: 'Екатеринбург' } })),
+}))
+vi.mock('@/lib/api', () => ({
+  mastersApi: { list: vi.fn().mockResolvedValue({ data: { success: true, data: [] } }) },
+}))
 
 import { CollectionsSection } from '../CollectionsSection'
 import { HowItWorksSection } from '../HowItWorksSection'
 import { FaqSection } from '../FaqSection'
 import { CtaBannerSection } from '../CtaBannerSection'
 
+let qc: QueryClient
+
+function renderWithQuery(ui: React.ReactElement) {
+  return render(
+    <QueryClientProvider client={qc}>{ui}</QueryClientProvider>
+  )
+}
+
+beforeEach(() => {
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+})
+
 describe('CollectionsSection', () => {
   it('renders collection cards', () => {
-    render(<CollectionsSection />)
+    renderWithQuery(<CollectionsSection />)
     const text = document.body.textContent ?? ''
     expect(text.length).toBeGreaterThan(50)
   })

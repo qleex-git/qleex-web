@@ -23,9 +23,15 @@ export interface CategoryData {
   readonly icon: string
 }
 
+export interface CollectionFilter {
+  readonly category?: 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
+  readonly q?: string
+  readonly sort?: 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
+}
+
 export interface CollectionData {
   readonly title: string
   readonly desc: string
-  readonly count: number
+  readonly filter: CollectionFilter
   readonly gradient: string
 }
