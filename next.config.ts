@@ -9,14 +9,19 @@ const withBundleAnalyzer = withBundleAnalyzerInit({
 const nextConfig: NextConfig = {
   output: "standalone",
   productionBrowserSourceMaps: false,
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: "http://localhost:8080/api/:path*",
-      },
-    ];
-  },
+  // No `/api/:path*` → backend rewrite (audit S-FE-MED-4).
+  //
+  // Browser API calls go through `lib/axios.ts`, which uses an absolute
+  // `${NEXT_PUBLIC_API_URL}/api/v1` baseURL, so the rewrite was never
+  // reached from production traffic. Leaving a catch-all `/api/:path*`
+  // proxy meant any future `/api/foo` path we forgot to cover with a
+  // Next.js route handler would silently bypass the BFF layer's auth,
+  // CSRF (`sameOrigin`), and Redis-backed rate limits — exactly the
+  // trust-boundary footgun the audit flagged.
+  //
+  // Same-origin `/api/auth/{session,refresh,logout}`, `/api/dadata`,
+  // and `/api/csp-report` each have an explicit Next.js route handler
+  // under `src/app/api/`, which owns their security posture.
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
