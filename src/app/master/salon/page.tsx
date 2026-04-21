@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi, mastersApi, type SalonMasterData } from '@/lib/api'
+import type { Salon } from '@/types/api'
 import { Building2, Copy, Check, Users, Settings, Plus, Scissors } from 'lucide-react'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { Button } from '@/components/ui/button'
@@ -79,14 +80,10 @@ const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
 
 /* ── Dashboard ────────────────────────────────────────────────────── */
 
-interface SalonData {
-  id: string
-  name: string
-  logoUrl?: string | null
-  primaryColor: string
-  description?: string | null
-  masterCount: number
-}
+// Use the generated OpenAPI type as the single source of truth — avoids
+// the earlier narrower-local-interface + double-cast footgun. Branding form
+// fields below only read a subset; extra fields ride along for free.
+type SalonData = Salon
 
 function SalonDashboard({ salon }: { salon: SalonData }) {
   const queryClient = useQueryClient()
@@ -203,11 +200,12 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
               separate section so the edit form above stays focused on
               branding fields. */}
           <Section title="Где находится салон" description="Адрес, который увидят клиенты в каталоге и на карте">
-            {/* Server-side response is the full Salon including geo
-                fields; the local SalonData interface is a narrower view
-                for the branding form above, so we widen through unknown
-                to feed the section. */}
-            <SalonLocationSection salon={salon! as unknown as import('@/types/api').Salon} />
+            {/* SalonData is the full Salon type from OpenAPI — no double-cast
+                through unknown (re-audit N15). The earlier `salon! as unknown
+                as Salon` path hid a silent divergence risk: if the local
+                interface ever fell behind the generated type, the cast would
+                still compile. Now the two are one. */}
+            <SalonLocationSection salon={salon} />
           </Section>
         </div>
       )}

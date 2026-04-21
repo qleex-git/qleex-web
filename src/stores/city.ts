@@ -48,13 +48,29 @@ export const useCityStore = create<CityState>()(
       // Bump when the persisted shape changes so stale payloads from older clients
       // don't silently rehydrate into an invalid state (e.g. missing `timezone`).
       version: 1,
+      // Explicit field pick (re-audit N22): the previous `{...fallback,
+      // ...p.selectedCity}` spread let ANY field in the persisted payload
+      // rehydrate, including stale or hostile keys that a future deserializer
+      // might trust. Picking known City fields by name makes the storage
+      // contract explicit and prunes unknown keys on read.
       migrate: (persisted: unknown) => {
         const p = persisted as { selectedCity?: Partial<City> } | null
         const fallback = FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')!
-        if (!p?.selectedCity?.id || !p.selectedCity.timezone) {
+        const saved = p?.selectedCity
+        if (!saved?.id || !saved.timezone || !saved.name || !saved.slug) {
           return { selectedCity: fallback } as CityState
         }
-        return { selectedCity: { ...fallback, ...p.selectedCity } as City } as CityState
+        const picked: City = {
+          id: saved.id,
+          name: saved.name,
+          slug: saved.slug,
+          timezone: saved.timezone,
+          region: saved.region ?? null,
+          isPopular: saved.isPopular,
+          activeMasterCount: saved.activeMasterCount,
+          availability: saved.availability,
+        }
+        return { selectedCity: picked } as CityState
       },
     },
   ),

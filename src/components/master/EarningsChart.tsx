@@ -56,9 +56,13 @@ export function EarningsChart({ data }: EarningsChartProps) {
               backgroundColor: '#fff',
               fontSize: 12,
             }}
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          formatter={(value: any, name: any) => {
-              if (name === 'totalRubles' && value != null) return [`${Number(value).toLocaleString('ru-RU')} ₽`, 'Сумма']
+            formatter={(value, name) => {
+              // Recharts passes ValueType (number | string | (number | string)[])
+              // for value and NameType (number | string) for name. We only format
+              // the totalRubles series; anything else is passed through unchanged.
+              if (name === 'totalRubles' && value != null && typeof value !== 'object') {
+                return [`${Number(value).toLocaleString('ru-RU')} ₽`, 'Сумма']
+              }
               return [value ?? 0, name]
             }}
           />

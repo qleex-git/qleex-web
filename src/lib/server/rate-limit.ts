@@ -17,10 +17,26 @@ import { getRedis } from './redis'
  * Redis errors fail-open (allow the request) with a logged warning: rate limiting
  * is defense-in-depth, not the only control, and blocking all users because Redis
  * blips is worse than letting a small burst through.
+ *
+ * However, a sustained Redis outage under high traffic would let an unbounded
+ * attack through for as long as the outage lasts. The circuit breaker below
+ * flips to fail-CLOSED (deny) once three Redis calls fail within a short
+ * window: better to shed load than to let a DoS probe flood unrestricted.
+ * The breaker auto-resets after `CIRCUIT_OPEN_MS` so a transient blip heals
+ * without operator action.
  */
 
 const memoryBuckets = new Map<string, { count: number; resetAt: number }>()
 let loggedFallbackInProd = false
+
+// Circuit breaker state for Redis failures. Module-scoped so a single process
+// shares one view; multi-instance coordination would need Redis itself, which
+// is the dependency we're guarding against.
+const CIRCUIT_THRESHOLD = 3
+const CIRCUIT_WINDOW_MS = 5_000
+const CIRCUIT_OPEN_MS = 30_000
+const recentErrors: number[] = []
+let circuitOpenUntil = 0
 
 export interface RateLimitOptions {
   /** Logical bucket name — keeps different routes from sharing counters (e.g. 'bff:session'). */
@@ -50,6 +66,14 @@ export async function checkRateLimit(opts: RateLimitOptions): Promise<RateLimitR
     return memoryCheck(opts)
   }
 
+  // If the breaker is open, fail CLOSED: reject without touching Redis. This
+  // prevents an outage from becoming a free-for-all while we wait for Redis
+  // to come back online.
+  const now = Date.now()
+  if (now < circuitOpenUntil) {
+    return { allowed: false, remaining: 0 }
+  }
+
   const key = redisKey(opts)
   try {
     const count = await redis.incr(key)
@@ -61,7 +85,21 @@ export async function checkRateLimit(opts: RateLimitOptions): Promise<RateLimitR
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.warn(`[rate-limit] Redis error for ${opts.bucket}, failing open:`, msg)
+    registerRedisError(now)
     return { allowed: true, remaining: -1 }
+  }
+}
+
+function registerRedisError(now: number): void {
+  // Drop stale entries outside the detection window.
+  while (recentErrors.length > 0 && now - recentErrors[0] > CIRCUIT_WINDOW_MS) {
+    recentErrors.shift()
+  }
+  recentErrors.push(now)
+  if (recentErrors.length >= CIRCUIT_THRESHOLD) {
+    circuitOpenUntil = now + CIRCUIT_OPEN_MS
+    recentErrors.length = 0
+    console.warn(`[rate-limit] circuit OPEN for ${CIRCUIT_OPEN_MS}ms — Redis appears down, rate-limit is failing closed`)
   }
 }
 
@@ -86,4 +124,6 @@ function redisKey(opts: RateLimitOptions): string {
 export function __resetMemoryBucketsForTests(): void {
   memoryBuckets.clear()
   loggedFallbackInProd = false
+  recentErrors.length = 0
+  circuitOpenUntil = 0
 }

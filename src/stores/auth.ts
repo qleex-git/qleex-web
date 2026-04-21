@@ -62,8 +62,19 @@ export const useAuthStore = create<AuthState>()(
       // current User type are dropped rather than rehydrated into a broken state —
       // the next silent refresh via RT cookie will repopulate it.
       version: 1,
-      migrate: (persisted: unknown) => {
+      // IMPORTANT: route by `version`. Zustand passes the persisted version as
+      // the second argument; earlier iterations ignored it and ran a single
+      // validator for every payload. When we bump to v2, the v0→v1 logic must
+      // NOT run again on v1 payloads — the switch below makes each migration
+      // step explicit and additive (re-audit N16).
+      migrate: (persisted: unknown, version: number) => {
         const p = persisted as { user?: unknown } | null
+        // v0: pre-versioning. Same shape-check as below, keyed on version.
+        if (version === 0) {
+          if (!p?.user || typeof p.user !== 'object') return { user: null } as Partial<AuthState>
+          return p as Partial<AuthState>
+        }
+        // v1 (current): validate shape and drop anything that doesn't match.
         if (!p?.user || typeof p.user !== 'object') return { user: null } as Partial<AuthState>
         return p as Partial<AuthState>
       },

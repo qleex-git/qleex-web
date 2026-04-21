@@ -1,6 +1,6 @@
 import 'server-only'
+import { internalApiBase } from './bff-security'
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 const DEFAULT_TIMEOUT = 5000
 
 interface FetchOptions {
@@ -27,7 +27,11 @@ export async function publicFetch<T>(
   const timer = setTimeout(() => controller.abort(), timeout)
 
   try {
-    const res = await fetch(`${API_BASE}/api/v1/public${path}`, {
+    // internalApiBase() resolves to API_INTERNAL_URL (server-only) in prod;
+    // falls back to NEXT_PUBLIC_API_URL only in dev. Keeps SSR fetches on a
+    // server-side trust boundary — matches the posture the BFF route handlers
+    // adopted in `bff-security.ts` (audit C3 / re-audit N18).
+    const res = await fetch(`${internalApiBase()}/api/v1/public${path}`, {
       signal: controller.signal,
       next: { revalidate },
     })
