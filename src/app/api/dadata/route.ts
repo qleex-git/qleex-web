@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveClientIp } from '@/lib/server/bff-security'
+import { resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 /**
@@ -35,6 +35,14 @@ const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 60
 
 export async function POST(req: NextRequest) {
+  // sameOrigin() matches the posture of session/refresh/logout. A valid Bearer
+  // is still enough to authorise the proxy call, but cross-origin callers who
+  // somehow obtained a token cannot relay through our DaData quota — keeps
+  // parity with the rest of the BFF surface (audit batch 9 N24).
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: 'Cross-origin request rejected' }, { status: 403 })
+  }
+
   // Require a Bearer access token so the proxy can only be driven by signed-in
   // users of the platform. The backend enforces AT validity for its own APIs;
   // here we block unauthenticated scrapers from burning DaData quota.
