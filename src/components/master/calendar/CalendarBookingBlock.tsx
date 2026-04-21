@@ -121,13 +121,13 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
             <div className="flex items-center gap-1.5 min-w-0">
               <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status], block.status === 'CLIENT_ARRIVED' && 'animate-pulse')} />
               {block.status === 'CLIENT_ARRIVED' && block.elapsedMinutes != null ? (
-                <span className={cn('text-[9px] font-medium truncate flex items-center gap-0.5', block.isOverdue ? 'text-state-error' : 'text-primary')}>
+                <span className={cn('text-[11px] font-medium truncate flex items-center gap-0.5', block.isOverdue ? 'text-state-error' : 'text-primary')}>
                   <Timer size={9} className="shrink-0" />
                   {block.elapsedMinutes} мин
                   {block.isOverdue && ' · просрочено'}
                 </span>
               ) : (
-                <span className="text-[9px] text-foreground/45 font-medium truncate">
+                <span className="text-[11px] text-foreground/45 font-medium truncate">
                   {timeStr}–{endStr} · {durationMin} мин
                 </span>
               )}
@@ -168,7 +168,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
           </div>
           <div className="flex items-center gap-1.5">
             <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
-            <span className="text-[9px] text-foreground/45 font-medium">
+            <span className="text-[11px] text-foreground/45 font-medium">
               {timeStr}–{endStr}
             </span>
             {visibleBadges.length > 0 && (
@@ -202,7 +202,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
               )}
             </div>
           )}
-          <span className="shrink-0 text-[9px] text-foreground/50 font-medium">
+          <span className="shrink-0 text-[11px] text-foreground/50 font-medium">
             {timeStr}
           </span>
         </div>
@@ -212,7 +212,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         /* ── Micro: just time ── */
         <div className="flex h-full items-center min-w-0">
           <span className={cn('h-1.5 w-1.5 rounded-full shrink-0 mr-1', STATUS_DOT[block.status])} />
-          <p className="text-[9px] font-medium leading-tight truncate text-foreground/60">
+          <p className="text-[11px] font-medium leading-tight truncate text-foreground/60">
             {timeStr}
           </p>
         </div>

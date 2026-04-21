@@ -366,9 +366,10 @@ export function CatalogMapView({
 
   if (isDesktop) {
     return (
-      <div className="flex gap-6" style={{ height: 'calc(100vh - 280px)', minHeight: 500 }}>
-        {/* Left: scrollable list */}
-        <div className="w-[400px] shrink-0 overflow-y-auto pr-2" style={{ scrollbarGutter: 'stable' }}>
+      <div className="flex gap-6" style={{ height: 'calc(100dvh - 280px)', minHeight: 500 }}>
+        {/* Left: scrollable list — 320 px on tablets (768-1023 px) so the map
+            keeps >= 400 px, 400 px on desktop for richer card detail. */}
+        <div className="w-[320px] lg:w-[400px] shrink-0 overflow-y-auto pr-2" style={{ scrollbarGutter: 'stable' }}>
           <div className="space-y-4">
             {masters.map((master, i) => (
               <div

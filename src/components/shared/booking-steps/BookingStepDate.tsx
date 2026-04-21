@@ -132,46 +132,52 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
         </button>
       </div>
 
-      {/* Day-of-week headers */}
-      <div className="grid grid-cols-7 gap-1">
-        {DAY_LABELS.map(d => (
-          <div key={d} className="py-1 text-center text-[12px] font-medium text-text-muted">
-            {d}
-          </div>
-        ))}
-      </div>
+      {/* Horizontal-scroll escape hatch at narrow widths — same pattern used
+          in ExceptionCalendar / TimeBlocksSection. 7 columns × h-11 cells at
+          320 px viewport only leaves ~40 px per cell before gap, so we let
+          the row scroll and keep cells at a comfortable tap-target size. */}
+      <div className="overflow-x-auto -mx-1 px-1 sm:overflow-visible sm:mx-0 sm:px-0">
+        {/* Day-of-week headers */}
+        <div className="grid grid-cols-7 gap-1 min-w-[308px]">
+          {DAY_LABELS.map(d => (
+            <div key={d} className="py-1 text-center text-[12px] font-medium text-text-muted">
+              {d}
+            </div>
+          ))}
+        </div>
 
-      {/* Day cells */}
-      <div className="grid grid-cols-7 gap-1">
-        {calendarDays.map(({ dateStr, date: cellDate, inMonth }) => {
+        {/* Day cells */}
+        <div className="grid grid-cols-7 gap-1 min-w-[308px]">
+          {calendarDays.map(({ dateStr, date: cellDate, inMonth }) => {
           const isPast = dateStr < minDate
           const isClosed = closedDates.has(dateStr)
           const isDisabled = isPast || !inMonth || isClosed
           const isSelected = dateStr === date
           const isToday = dateStr === today
 
-          return (
-            <button
-              key={dateStr}
-              data-testid={isSelected ? 'booking-date-selected' : undefined}
-              onClick={() => !isDisabled && handleSelectDay(dateStr)}
-              disabled={isDisabled}
-              className={cn(
-                'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
-                isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
-                !isSelected && isToday && inMonth && !isClosed && 'border border-primary/30 text-primary',
-                !isSelected && !isToday && inMonth && !isPast && !isClosed && 'text-foreground hover:bg-surface-tinted',
-                isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',
-                (isPast || !inMonth) && 'text-text-placeholder/30 cursor-default',
-              )}
-            >
-              {cellDate.getDate()}
-              {isToday && !isSelected && inMonth && !isClosed && (
-                <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
-              )}
-            </button>
-          )
-        })}
+            return (
+              <button
+                key={dateStr}
+                data-testid={isSelected ? 'booking-date-selected' : undefined}
+                onClick={() => !isDisabled && handleSelectDay(dateStr)}
+                disabled={isDisabled}
+                className={cn(
+                  'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
+                  isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
+                  !isSelected && isToday && inMonth && !isClosed && 'border border-primary/30 text-primary',
+                  !isSelected && !isToday && inMonth && !isPast && !isClosed && 'text-foreground hover:bg-surface-tinted',
+                  isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',
+                  (isPast || !inMonth) && 'text-text-placeholder/30 cursor-default',
+                )}
+              >
+                {cellDate.getDate()}
+                {isToday && !isSelected && inMonth && !isClosed && (
+                  <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
+                )}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Legend */}

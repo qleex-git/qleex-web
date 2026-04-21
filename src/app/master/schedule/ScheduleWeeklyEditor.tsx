@@ -56,19 +56,22 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                   {label}
                 </span>
                 {day.enabled && (
-                  <div className="flex items-center gap-2 ml-auto">
+                  // Narrower TimeInputs on phones (w-[88px]) so the row fits
+                  // on 320 px viewports: toggle 44 + label 24 + gap 8 + 88 +
+                  // separator 16 + 88 ≈ 268 px within p-4 card padding.
+                  <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
                     <TimeInput
                       value={day.startTime}
                       aria-label={`Начало рабочего дня, ${label}`}
                       onChange={(v) => onSetTime(key, 'startTime', v)}
-                      className="w-[100px]"
+                      className="w-[88px] sm:w-[100px]"
                     />
                     <span className="text-foreground/30 text-sm">—</span>
                     <TimeInput
                       value={day.endTime}
                       aria-label={`Конец рабочего дня, ${label}`}
                       onChange={(v) => onSetTime(key, 'endTime', v)}
-                      className="w-[100px]"
+                      className="w-[88px] sm:w-[100px]"
                     />
                   </div>
                 )}

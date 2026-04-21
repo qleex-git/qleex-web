@@ -287,7 +287,10 @@ export function RouteChoiceSheet({
         {/* MODE */}
         <fieldset>
           <legend className="mb-1.5 text-[12px] font-medium text-text-muted">Как ехать</legend>
-          <div className="grid grid-cols-4 gap-1.5">
+          {/* 4 columns fits only marginally on 320 px. Bumping py-2 → py-2.5
+              plus min-h-[44px] to guarantee HIG tap-target height; gap reduced
+              at narrow widths to claw back the space. */}
+          <div className="grid grid-cols-4 gap-1 sm:gap-1.5">
             {MODES.map((m) => {
               const Icon = m.icon
               const selected = m.id === mode
@@ -298,7 +301,7 @@ export function RouteChoiceSheet({
                   onClick={() => setMode(m.id)}
                   aria-pressed={selected}
                   className={cn(
-                    'flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-medium transition-colors',
+                    'flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-medium transition-colors min-h-[44px]',
                     selected
                       ? 'border-primary bg-primary/5 text-primary'
                       : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',

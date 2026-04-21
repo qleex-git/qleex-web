@@ -281,7 +281,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                     <div className="flex items-center gap-1 mt-0.5 text-[10px] text-foreground/50">
                       {isAnyMaster && <span className="min-w-0 truncate">{slot.salonMasterName}</span>}
                       {slot.reason && (
-                        <span className="text-[9px] font-medium text-primary">{slot.reason}</span>
+                        <span className="text-[11px] font-medium text-primary">{slot.reason}</span>
                       )}
                       <span className="shrink-0">{(slot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</span>
                     </div>
