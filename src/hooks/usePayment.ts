@@ -1,6 +1,5 @@
 'use client'
 import { useState, useCallback, useRef } from 'react'
-import type { Booking } from '@/types/api'
 
 export type PaymentState = 'idle' | 'redirecting' | 'polling' | 'success' | 'failed' | 'timeout'
 
@@ -35,7 +34,11 @@ export function usePayment() {
   const redirectInProgressRef = useRef(false)
 
   // Call before redirecting to payment provider. Returns false if url fails allowlist or already redirecting.
-  const redirectToPayment = useCallback((booking: Booking): boolean => {
+  // Accepts any booking-shaped value with id + optional depositConfirmationUrl — so both the
+  // extended frontend `Booking` and the generated `BookingDto` from the API pass without casts.
+  // The prior parameter type was `Booking`, which forced every caller to double-cast the server
+  // response `as unknown as Booking`, silently masking any future field divergence.
+  const redirectToPayment = useCallback((booking: { id: string; depositConfirmationUrl?: string | null }): boolean => {
     // Synchronous lock — prevents double-click race before setState re-render
     if (redirectInProgressRef.current) return false
     const url = booking.depositConfirmationUrl

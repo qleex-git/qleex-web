@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { publicFetch } from '@/lib/server/public-api'
 import { salonMetadata } from '@/lib/server/metadata'
@@ -20,5 +21,11 @@ export default async function SalonPublicPage(
   const { id } = await params
   const salon = await publicFetch<Salon>(`/salons/${id}`)
   if (!salon) notFound()
-  return <SalonDetailClient salonId={id} initialSalon={salon} />
+  // SalonDetailClient uses useSearchParams(); App Router requires a
+  // Suspense boundary around any client component that reads search params.
+  return (
+    <Suspense fallback={null}>
+      <SalonDetailClient salonId={id} initialSalon={salon} />
+    </Suspense>
+  )
 }

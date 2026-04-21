@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback, useEffect } from 'react'
+import { Suspense, useState, useMemo, useCallback, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
@@ -43,9 +43,15 @@ export default function ClientsPage() {
     )
   }
 
-  return profile?.profileType === 'SALON_OWNER'
-    ? <SalonClientsPage />
-    : <IndividualClientsPage />
+  if (profile?.profileType === 'SALON_OWNER') return <SalonClientsPage />
+  // IndividualClientsPage uses useSearchParams(); App Router requires a
+  // Suspense boundary so the search-params subscription never suspends
+  // the whole page tree.
+  return (
+    <Suspense fallback={<div className="h-24 rounded-2xl motion-shimmer" />}>
+      <IndividualClientsPage />
+    </Suspense>
+  )
 }
 
 function IndividualClientsPage() {

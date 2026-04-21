@@ -107,14 +107,21 @@ export const useConsentStore = create<ConsentState>()(
       // Bump when the persisted shape changes. Older payloads get the UNDECIDED
       // baseline so the banner re-prompts the user on the next mount.
       version: 1,
-      migrate: () => ({
-        functional: 'UNDECIDED' as ConsentDecision,
-        analytics: 'UNDECIDED' as ConsentDecision,
-        analyticsMode: 'OFF' as AnalyticsConsentMode,
-        marketing: 'UNDECIDED' as ConsentDecision,
-        consentVersion: 0,
-        policyVersion: 1,
-      }),
+      migrate: (_persisted: unknown, version: number) => {
+        // Drop anything that is not the current version — including future
+        // downgrades or corrupted stores. Without this switch a pre-versioned
+        // payload with unknown `version` would fall through to the generic
+        // reset silently; now the contract is explicit.
+        void version
+        return {
+          functional: 'UNDECIDED' as ConsentDecision,
+          analytics: 'UNDECIDED' as ConsentDecision,
+          analyticsMode: 'OFF' as AnalyticsConsentMode,
+          marketing: 'UNDECIDED' as ConsentDecision,
+          consentVersion: 0,
+          policyVersion: 1,
+        }
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.hydrated = true

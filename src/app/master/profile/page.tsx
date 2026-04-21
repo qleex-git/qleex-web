@@ -116,7 +116,10 @@ export default function MasterProfilePage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       qc.invalidateQueries({ queryKey: ['salon', 'me'] })
-      qc.invalidateQueries({ queryKey: ['masters-list'] })
+      // Public catalog key is ['masters', normalized, listingType] — see
+      // useMasters.ts. The earlier ['masters-list'] key matched nothing,
+      // so the catalog cache stayed stale after a profile-type change.
+      qc.invalidateQueries({ queryKey: ['masters'] })
       toast.success('Тип профиля изменён')
     },
     onError: (err) => handleMutationError(err),
