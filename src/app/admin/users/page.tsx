@@ -184,12 +184,12 @@ export default function AdminUsersPage() {
                     <td className="px-3 py-2">
                       <div className="flex gap-1">
                         <Link href={`/admin/users/${u.id}`}>
-                          <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs">Открыть</Button>
+                          <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs">Открыть</Button>
                         </Link>
                         {canChangeUserStatus(actorRole) && u.status === 'ACTIVE' && (
                           <Button
                             variant="outline" size="sm"
-                            className="rounded-lg h-7 text-xs text-orange-600 border-orange-200"
+                            className="rounded-lg h-9 text-xs text-orange-600 border-orange-200"
                             onClick={() => setStatusTarget({ id: u.id, status: 'SUSPENDED' })}
                             disabled={changeStatus.isPending}
                           >
@@ -199,7 +199,7 @@ export default function AdminUsersPage() {
                         {canChangeUserStatus(actorRole) && u.status === 'SUSPENDED' && (
                           <Button
                             variant="outline" size="sm"
-                            className="rounded-lg h-7 text-xs text-green-600 border-green-200"
+                            className="rounded-lg h-9 text-xs text-green-600 border-green-200"
                             onClick={() => setStatusTarget({ id: u.id, status: 'ACTIVE' })}
                             disabled={changeStatus.isPending}
                           >

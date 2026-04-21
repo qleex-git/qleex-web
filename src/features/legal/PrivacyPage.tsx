@@ -206,7 +206,7 @@ export function PrivacyPage() {
   }, [])
 
   return (
-    <div className="relative min-h-screen text-foreground">
+    <div className="relative min-h-dvh text-foreground">
       {/* Full-page subtle background */}
       <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
         'radial-gradient(ellipse 100% 70% at 30% 0%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 60%)',

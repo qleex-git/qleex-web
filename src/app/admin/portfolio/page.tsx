@@ -111,7 +111,7 @@ export default function AdminPortfolioPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-lg h-7 text-xs text-red-600 border-red-200"
+                      className="rounded-lg h-9 text-xs text-red-600 border-red-200"
                       onClick={() => setModerateTarget({ photoId: photo.id, status: 'REJECTED' })}
                       disabled={moderate.isPending}
                     >
@@ -122,7 +122,7 @@ export default function AdminPortfolioPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-lg h-7 text-xs text-green-600 border-green-200"
+                      className="rounded-lg h-9 text-xs text-green-600 border-green-200"
                       onClick={() => setModerateTarget({ photoId: photo.id, status: 'APPROVED' })}
                       disabled={moderate.isPending}
                     >

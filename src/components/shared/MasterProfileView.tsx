@@ -132,7 +132,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
   return (
     <>
-      <div className="min-h-screen bg-surface-base">
+      <div className="min-h-dvh bg-surface-base">
         {/* ═══ FLOATING NAV — glass overlays on hero ═══ */}
         <div className="fixed left-0 right-0 top-0 z-40 flex items-center justify-between px-4 pt-[calc(0.75rem+var(--sai-top))]">
           <Link
@@ -317,7 +317,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
       {/* ═══ ALL REVIEWS — Dialog on desktop, Sheet on mobile ═══ */}
       {isDesktop ? (
         <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto rounded-2xl border border-border-rest p-0">
+          <DialogContent className="max-w-lg max-h-[80svh] overflow-y-auto rounded-2xl border border-border-rest p-0">
             <DialogHeader className="px-6 pt-6 pb-2">
               <DialogTitle className="font-display text-lg">
                 Отзывы ({reviews?.length ?? 0})
@@ -352,7 +352,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
 
 export function MasterProfileSkeleton() {
   return (
-    <div className="min-h-screen bg-surface-base">
+    <div className="min-h-dvh bg-surface-base">
       {/* Hero skeleton */}
       <Skeleton className="h-64 w-full rounded-none sm:h-72" />
 

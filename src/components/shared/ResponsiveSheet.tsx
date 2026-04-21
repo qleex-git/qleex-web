@@ -76,7 +76,7 @@ export function ResponsiveSheet({
     return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
-          className="max-h-[90vh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0"
+          className="max-h-[90svh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0"
           onEscapeKeyDown={handleEscape}
         >
           <DialogHeader className="flex flex-row items-center gap-2 px-6 pb-2 pt-6">

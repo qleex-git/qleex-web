@@ -72,7 +72,7 @@ export default function HomePage() {
   return (
     <>
       <div
-        className="relative min-h-screen bg-surface-base text-foreground"
+        className="relative min-h-dvh bg-surface-base text-foreground"
       >
         <HomeTopBar
           scrollY={scrollY}

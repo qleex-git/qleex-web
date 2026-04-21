@@ -81,7 +81,7 @@ export function TeamChatSheet({ open, onOpenChange }: TeamChatSheetProps) {
                     {msg.bookingRefLabel}
                   </span>
                 )}
-                <p className={cn('text-[9px]', msg.isMine ? 'text-white/50' : 'text-foreground/30')}>
+                <p className={cn('text-[11px]', msg.isMine ? 'text-white/50' : 'text-foreground/30')}>
                   {new Date(msg.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>

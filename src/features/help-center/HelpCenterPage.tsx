@@ -107,7 +107,7 @@ function Accordion({ item }: { item: FaqItem }) {
 
 export function HelpCenterPage() {
   return (
-    <div className="relative min-h-screen text-foreground">
+    <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
       <div
         className="pointer-events-none fixed inset-0 -z-20"

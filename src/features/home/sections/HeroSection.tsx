@@ -153,7 +153,7 @@ export function HeroSection({
                     </span>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="start" sideOffset={8} className="w-80 rounded-2xl border border-border-rest p-0 shadow-2xl overflow-hidden">
+                <PopoverContent align="start" sideOffset={8} className="w-[min(20rem,calc(100vw-1rem))] rounded-2xl border border-border-rest p-0 shadow-2xl overflow-hidden">
                   <div className="p-3 pb-2">
                     <input
                       ref={inputRef}
@@ -222,7 +222,7 @@ export function HeroSection({
                     </span>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="end" sideOffset={8} className="w-[296px] rounded-2xl border border-border-rest p-0 shadow-2xl overflow-hidden">
+                <PopoverContent align="end" sideOffset={8} className="w-[min(18.5rem,calc(100vw-1rem))] rounded-2xl border border-border-rest p-0 shadow-2xl overflow-hidden">
                   {/* Quick picks */}
                   <div className="flex gap-2 border-b border-border-rest p-3">
                     {quickDates.map(q => {

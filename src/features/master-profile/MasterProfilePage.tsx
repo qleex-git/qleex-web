@@ -185,7 +185,7 @@ export function MasterProfilePage({
 
   return (
     <>
-      <div className="min-h-screen bg-surface-base">
+      <div className="min-h-dvh bg-surface-base">
 
         {/* ═══ PHOTO GRID HERO ═══ */}
         {master.portfolio.length > 0 ? (

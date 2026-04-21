@@ -27,44 +27,50 @@ export function TimeBlocksSection({
 
   return (
     <Section title="Блокировка времени" description="Заблокируйте конкретные часы, когда вы недоступны">
-      <div className="grid grid-cols-7 gap-1">
-        {calendarDays.map((dateStr) => {
-          const blocks = blocksByDate.get(dateStr)
-          const hasBlocks = blocks && blocks.length > 0
+      {/* Horizontal-scroll escape hatch at narrow widths — same pattern as
+          ExceptionCalendar. A 7-column grid cannot fit both a readable block
+          label and a ≥44×52 px touch target inside a 320 px viewport, so we
+          preserve both by letting the row scroll horizontally on mobile. */}
+      <div className="overflow-x-auto -mx-1 px-1 sm:overflow-visible sm:mx-0 sm:px-0">
+        <div className="grid grid-cols-7 gap-1 min-w-[336px]">
+          {calendarDays.map((dateStr) => {
+            const blocks = blocksByDate.get(dateStr)
+            const hasBlocks = blocks && blocks.length > 0
 
-          return (
-            <button
-              key={`block-${dateStr}`}
-              onClick={() => onOpenSheet(dateStr)}
-              className={cn(
-                'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-[11px] sm:text-xs border transition-colors min-h-[52px]',
-                hasBlocks
-                  ? 'border-amber-400/40 bg-amber-50/60 hover:bg-amber-50'
-                  : 'border-transparent hover:bg-surface-tinted',
-              )}
-            >
-              <span className="font-medium text-foreground">{formatDate(dateStr)}</span>
-              <span className="hidden sm:inline text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
+            return (
+              <button
+                key={`block-${dateStr}`}
+                onClick={() => onOpenSheet(dateStr)}
+                className={cn(
+                  'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-[11px] sm:text-xs border transition-colors min-h-[52px]',
+                  hasBlocks
+                    ? 'border-amber-400/40 bg-amber-50/60 hover:bg-amber-50'
+                    : 'border-transparent hover:bg-surface-tinted',
+                )}
+              >
+                <span className="font-medium text-foreground">{formatDate(dateStr)}</span>
+                <span className="hidden sm:inline text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
 
-              {hasBlocks && (
-                <div className="mt-1 w-full space-y-0.5">
-                  {blocks.map((block) => (
-                    <div key={block.id} className="flex items-center gap-0.5 rounded-md bg-amber-100/80 px-0.5 py-px">
-                      <Clock size={8} className="shrink-0 text-amber-600/60 hidden sm:block" />
-                      <span className="flex-1 truncate text-[9px] sm:text-[10px] font-medium text-amber-800">
-                        {formatBlockTime(block.startsAt)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                {hasBlocks && (
+                  <div className="mt-1 w-full space-y-0.5">
+                    {blocks.map((block) => (
+                      <div key={block.id} className="flex items-center gap-0.5 rounded-md bg-amber-100/80 px-0.5 py-px">
+                        <Clock size={8} className="shrink-0 text-amber-600/60 hidden sm:block" />
+                        <span className="flex-1 truncate text-[10px] sm:text-[11px] font-medium text-amber-800">
+                          {formatBlockTime(block.startsAt)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-              {!hasBlocks && (
-                <Plus size={12} className="mt-0.5 text-muted-foreground/20" />
-              )}
-            </button>
-          )
-        })}
+                {!hasBlocks && (
+                  <Plus size={12} className="mt-0.5 text-muted-foreground/20" />
+                )}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </Section>
   )

@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function MasterProfileSkeleton() {
   return (
-    <div className="min-h-screen bg-surface-base">
+    <div className="min-h-dvh bg-surface-base">
       {/* Hero skeleton */}
       <Skeleton className="h-72 w-full rounded-none sm:h-80 lg:h-[420px]" />
 

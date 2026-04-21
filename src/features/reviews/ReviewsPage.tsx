@@ -47,7 +47,7 @@ function Stars({ count }: { count: number }) {
 
 export function ReviewsPage() {
   return (
-    <div className="relative min-h-screen text-foreground">
+    <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
       <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
         'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',

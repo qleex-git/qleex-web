@@ -56,7 +56,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
   return (
     <div
-      className="min-h-screen bg-surface-base"
+      className="min-h-dvh bg-surface-base"
       style={{ '--salon-color': s.primaryColor } as React.CSSProperties}
     >
       {/* Ambient gradient */}

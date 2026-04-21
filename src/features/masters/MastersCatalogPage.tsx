@@ -133,7 +133,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   /* ── Render ── */
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="masters">
-      <div className="relative min-h-screen overflow-hidden">
+      <div className="relative min-h-dvh overflow-hidden">
         {/* ── Page-wide ambient gradient (like homepage) ── */}
         <div
           className="pointer-events-none absolute inset-0"

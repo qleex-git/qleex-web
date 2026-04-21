@@ -241,7 +241,7 @@ function AdminPayoutsContent() {
                       {canRetry && (
                         <td className="px-3 py-2">
                           {p.status === 'FAILED' && (
-                            <Button variant="outline" size="sm" className="rounded-lg h-7 text-xs"
+                            <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs"
                               disabled={retryPayout.isPending}
                               onClick={(e) => { e.stopPropagation(); setRetryTarget(p.id) }}>
                               Повторить

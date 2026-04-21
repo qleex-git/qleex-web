@@ -242,12 +242,15 @@ export function TimeInput({ value, onChange, disabled, className, step = 30 }: T
           autoComplete="off"
           className="h-full w-7 bg-transparent text-left text-[15px] font-semibold text-foreground outline-none placeholder:text-foreground/20"
         />
-        {/* Clock icon */}
+        {/* Clock icon — full-height hit area so touch users get the full 44 px
+            vertical reach of the containing chip. `px-3` extends the tappable
+            region horizontally; the visual icon stays small. */}
         <button
           type="button"
           tabIndex={-1}
+          aria-label="Открыть список времени"
           onMouseDown={(e) => { e.preventDefault(); setOpen(!open) }}
-          className="mr-1.5 ml-auto shrink-0 rounded-md p-0.5 text-foreground/30 hover:text-foreground/60"
+          className="ml-auto flex h-full shrink-0 items-center px-3 text-foreground/30 hover:text-foreground/60"
         >
           <Clock size={13} />
         </button>

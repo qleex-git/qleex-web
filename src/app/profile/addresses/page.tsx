@@ -103,7 +103,7 @@ export default function ProfileAddressesPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl bg-surface-default px-4 pb-20 pt-4">
+    <div className="mx-auto min-h-dvh max-w-xl bg-surface-default px-4 pb-20 pt-4">
       <header className="mb-6 flex items-center gap-3">
         <Link
           href="/profile"
