@@ -60,6 +60,14 @@ jobs:
           echo '${{ secrets.YC_SA_JSON_CREDENTIALS }}' \
             | docker login --username json_key --password-stdin cr.yandex
 
+      # IMPORTANT — runtime secrets NOT shipped as build args:
+      #   API_INTERNAL_URL, DADATA_TOKEN, REDIS_URL, SENTRY_AUTH_TOKEN, OTP_PEPPER
+      # These are server-only, needed at runtime only, and live in
+      #   /opt/qleex/.env.prod on the VM (loaded by docker-compose).
+      # Rotating them requires editing .env.prod + `docker compose up -d`;
+      # a rebuild is NOT required. Verify .env.prod presence after VM
+      # setup; a missing API_INTERNAL_URL throws at first BFF call
+      # (see bff-security.ts).  (re-audit N19)
       - name: Build & push frontend image
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
         uses: docker/build-push-action@v6

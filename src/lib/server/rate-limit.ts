@@ -103,8 +103,26 @@ function registerRedisError(now: number): void {
   }
 }
 
+// How often to sweep expired entries from the in-memory fallback. The
+// sweep cost is O(n) over the whole Map, so we amortise it — every 1000
+// calls, drop entries whose window has closed. Without this, a DNS or
+// IP-churn workload on a Redis-less deploy grows the Map unboundedly
+// until the process restarts (re-audit N21).
+const MEMORY_PRUNE_EVERY_N_CALLS = 1000
+let memoryCallCounter = 0
+
+function maybePruneMemoryBuckets(now: number): void {
+  memoryCallCounter += 1
+  if (memoryCallCounter < MEMORY_PRUNE_EVERY_N_CALLS) return
+  memoryCallCounter = 0
+  for (const [key, entry] of memoryBuckets) {
+    if (entry.resetAt < now) memoryBuckets.delete(key)
+  }
+}
+
 function memoryCheck(opts: RateLimitOptions): RateLimitResult {
   const now = Date.now()
+  maybePruneMemoryBuckets(now)
   const key = `${opts.bucket}:${opts.identifier}`
   const entry = memoryBuckets.get(key)
   if (!entry || entry.resetAt < now) {
@@ -126,4 +144,5 @@ export function __resetMemoryBucketsForTests(): void {
   loggedFallbackInProd = false
   recentErrors.length = 0
   circuitOpenUntil = 0
+  memoryCallCounter = 0
 }
