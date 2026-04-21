@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { TimeInput } from '@/components/master/TimeInput'
 import { useAddToWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
 import { Loader2 } from 'lucide-react'
 
@@ -90,25 +91,30 @@ export function WaitlistSheet({
               Нет свободных слотов. Встаньте в очередь — мы уведомим, когда появится место.
             </p>
             <div className="grid grid-cols-2 gap-3">
+              {/* TimeInput is the canonical 24h-format picker used on the
+                  schedule page. Native <input type="time"> rendered as 12h
+                  on some iOS Safari / non-WebKit locales even with our
+                  AM/PM-hiding CSS, so every time selector on the client
+                  surface now goes through this single component. */}
               <div>
-                <Label htmlFor="wl-from" className="text-xs">С (необяз.)</Label>
-                <input
-                  id="wl-from"
-                  type="time"
-                  value={timeFrom}
-                  onChange={(e) => setTimeFrom(e.target.value)}
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                />
+                <Label className="text-xs">С (необяз.)</Label>
+                <div className="mt-1">
+                  <TimeInput
+                    value={timeFrom}
+                    onChange={setTimeFrom}
+                    aria-label="Желаемое время, с"
+                  />
+                </div>
               </div>
               <div>
-                <Label htmlFor="wl-to" className="text-xs">До (необяз.)</Label>
-                <input
-                  id="wl-to"
-                  type="time"
-                  value={timeTo}
-                  onChange={(e) => setTimeTo(e.target.value)}
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                />
+                <Label className="text-xs">До (необяз.)</Label>
+                <div className="mt-1">
+                  <TimeInput
+                    value={timeTo}
+                    onChange={setTimeTo}
+                    aria-label="Желаемое время, до"
+                  />
+                </div>
               </div>
             </div>
             <Button className="w-full" onClick={handleJoin} disabled={isLoading}>

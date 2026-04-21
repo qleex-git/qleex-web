@@ -299,36 +299,13 @@ html {
   -webkit-user-select: text !important;
 }
 
-/* Force 24h format on time inputs (hide AM/PM) */
-input[type="time"] {
-  text-align: center;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-input[type="time"]::-webkit-datetime-edit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-input[type="time"]::-webkit-datetime-edit-ampm-field {
-  display: none !important;
-  width: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-input[type="time"]::-webkit-datetime-edit-hour-field,
-input[type="time"]::-webkit-datetime-edit-minute-field {
-  padding: 2px 1px;
-}
-input[type="time"]::-webkit-datetime-edit-text {
-  padding: 0 1px;
-}
-input[type="time"]::-webkit-calendar-picker-indicator {
-  opacity: 0.4;
-  cursor: pointer;
-}
+/* Native <input type="time"> intentionally NOT used anywhere on the client
+   surface — iOS Safari + non-WebKit browsers render it 12h-AM/PM in some
+   locales even with ::-webkit-datetime-edit-ampm-field hidden, and users
+   saw the value flip when re-opening. All time selectors go through
+   components/master/TimeInput.tsx (a two-field HH:MM input with a 24h
+   preset dropdown). If you ever find yourself reaching for
+   <input type="time">, import TimeInput instead. */
 
 /* ─────────────────────────────────────────────────────────────
    Extracted component animations (moved out of inline <style>
