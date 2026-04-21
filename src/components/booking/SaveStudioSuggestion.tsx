@@ -49,7 +49,7 @@ export function SaveStudioSuggestion({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const res = await api.post(`/api/v1/app/me/addresses/from-booking/${bookingId}`)
+      const res = await api.post(`/app/me/addresses/from-booking/${bookingId}`)
       return res.data?.data
     },
     onSuccess: () => {

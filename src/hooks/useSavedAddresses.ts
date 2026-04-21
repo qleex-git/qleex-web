@@ -46,7 +46,7 @@ export function useSavedAddresses() {
   return useQuery({
     queryKey: QUERY_KEY,
     queryFn: async (): Promise<SavedAddressApi[]> => {
-      const res = await api.get('/api/v1/app/me/addresses')
+      const res = await api.get('/app/me/addresses')
       return res.data?.data ?? []
     },
     staleTime: 60_000,
@@ -57,7 +57,7 @@ export function useCreateSavedAddress() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (input: UpsertSavedAddressInput): Promise<SavedAddressApi> => {
-      const res = await api.post('/api/v1/app/me/addresses', input)
+      const res = await api.post('/app/me/addresses', input)
       return res.data.data
     },
     onSuccess: (created) => {
@@ -77,7 +77,7 @@ export function useUpdateSavedAddress() {
       id: string
       input: UpsertSavedAddressInput
     }): Promise<SavedAddressApi> => {
-      const res = await api.put(`/api/v1/app/me/addresses/${id}`, input)
+      const res = await api.put(`/app/me/addresses/${id}`, input)
       return res.data.data
     },
     onSuccess: () => {
@@ -90,7 +90,7 @@ export function useDeleteSavedAddress() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, label }: { id: string; label: SavedAddressApi['label'] }) => {
-      await api.delete(`/api/v1/app/me/addresses/${id}`)
+      await api.delete(`/app/me/addresses/${id}`)
       return label
     },
     onSuccess: (label) => {

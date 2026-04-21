@@ -64,7 +64,7 @@ export default function AdminLocationQualityPage() {
   const query = useQuery({
     queryKey: ['admin', 'location-quality', threshold, kind || 'ALL', debouncedCity || 'ALL'] as const,
     queryFn: async (): Promise<PageDto> => {
-      const res = await api.get('/api/v1/admin/location-quality', {
+      const res = await api.get('/admin/location-quality', {
         params: {
           threshold,
           ...(kind ? { kind } : {}),
