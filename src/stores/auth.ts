@@ -69,14 +69,23 @@ export const useAuthStore = create<AuthState>()(
       // step explicit and additive (re-audit N16).
       migrate: (persisted: unknown, version: number) => {
         const p = persisted as { user?: unknown } | null
-        // v0: pre-versioning. Same shape-check as below, keyed on version.
-        if (version === 0) {
-          if (!p?.user || typeof p.user !== 'object') return { user: null } as Partial<AuthState>
+        const dropped = { user: null } as Partial<AuthState>
+        const validated = (): Partial<AuthState> => {
+          if (!p?.user || typeof p.user !== 'object') return dropped
           return p as Partial<AuthState>
         }
-        // v1 (current): validate shape and drop anything that doesn't match.
-        if (!p?.user || typeof p.user !== 'object') return { user: null } as Partial<AuthState>
-        return p as Partial<AuthState>
+        switch (version) {
+          case 0: // pre-versioning payload — same shape rules as v1
+            return validated()
+          case 1: // current
+            return validated()
+          default:
+            // Unknown/future version (corrupted store, downgrade, manual
+            // edit). Drop rather than trust — a silent refresh via the RT
+            // cookie will repopulate. Without this the old logic fell
+            // through to v1 rules and rehydrated untrusted shape.
+            return dropped
+        }
       },
       onRehydrateStorage: () => (state) => {
         if (state) {

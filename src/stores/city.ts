@@ -60,15 +60,27 @@ export const useCityStore = create<CityState>()(
         if (!saved?.id || !saved.timezone || !saved.name || !saved.slug) {
           return { selectedCity: fallback } as CityState
         }
+        // Validate optional fields — an untrusted payload could set e.g.
+        // `activeMasterCount: "evil"` or `availability: "UNSUPPORTED"` and
+        // still satisfy the required-fields check above.
+        const isPopular = typeof saved.isPopular === 'boolean' ? saved.isPopular : undefined
+        const activeMasterCount =
+          typeof saved.activeMasterCount === 'number' && Number.isFinite(saved.activeMasterCount)
+            ? saved.activeMasterCount
+            : undefined
+        const availability =
+          saved.availability === 'SUPPORTED_WITH_SUPPLY' || saved.availability === 'SUPPORTED_NO_SUPPLY'
+            ? saved.availability
+            : undefined
         const picked: City = {
           id: saved.id,
           name: saved.name,
           slug: saved.slug,
           timezone: saved.timezone,
-          region: saved.region ?? null,
-          isPopular: saved.isPopular,
-          activeMasterCount: saved.activeMasterCount,
-          availability: saved.availability,
+          region: typeof saved.region === 'string' ? saved.region : null,
+          isPopular,
+          activeMasterCount,
+          availability,
         }
         return { selectedCity: picked } as CityState
       },
