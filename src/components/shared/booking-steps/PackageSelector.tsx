@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { packagesApi } from '@/lib/api'
 import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
+import { showPackagesUi } from '@/lib/payment-visibility'
 import { Package } from 'lucide-react'
 import type { ClientPackage } from '@/types/api'
 
@@ -38,6 +39,8 @@ export function PackageSelector({
     return () => { cancelled = true }
   }, [masterId, serviceId])
 
+  // Offline Settlement Mode — defense-in-depth after hooks.
+  if (!showPackagesUi()) return null
   if (!loaded || packages.length === 0) return null
 
   if (selectedPackageId) {

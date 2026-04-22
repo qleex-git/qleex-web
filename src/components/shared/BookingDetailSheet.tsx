@@ -1,6 +1,6 @@
 'use client'
 
-import { isPaymentsEnabled } from '@/lib/payments-enabled'
+import { showTipsUi } from '@/lib/payment-visibility'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
@@ -226,7 +226,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
                     },
                   })
                 }
-                if (isPaymentsEnabled() && booking.canTip) {
+                if (showTipsUi() && booking.canTip) {
                   setTipOpen(true)
                 } else {
                   onOpenChange(false)
@@ -237,7 +237,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
         </ResponsiveSheet>
       )}
 
-      {isPaymentsEnabled() && booking.canTip && (
+      {showTipsUi() && booking.canTip && (
         <ResponsiveSheet
           open={tipOpen}
           onOpenChange={setTipOpen}

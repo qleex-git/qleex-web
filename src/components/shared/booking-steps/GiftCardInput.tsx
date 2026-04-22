@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { giftCardsApi } from '@/lib/api'
 import { track } from '@/lib/analytics'
+import { showGiftCardsUi } from '@/lib/payment-visibility'
 import { Gift, X, Loader2 } from 'lucide-react'
 
 export function GiftCardInput({
@@ -21,6 +22,9 @@ export function GiftCardInput({
   const [code, setCode] = useState('')
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Offline Settlement Mode — defense-in-depth after hooks.
+  if (!showGiftCardsUi()) return null
 
   async function handleCheck() {
     if (!code.trim()) return

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Receipt } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { Booking } from '@/types/api'
 
 interface BookingReceiptSectionProps {
@@ -41,6 +42,8 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
   const [open, setOpen] = useState(false)
   const receipt = booking.receipt
   if (!receipt) return null
+  // Offline Settlement Mode — no platform receipt exists; defense-in-depth.
+  if (!showPaymentProcessingUi()) return null
 
   const cardLabel = formatCardLabel(receipt.cardType, receipt.cardLast4)
 

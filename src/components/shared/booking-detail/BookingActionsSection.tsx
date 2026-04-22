@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Loader2, MessageCircle } from 'lucide-react'
+import { showTipsUi } from '@/lib/payment-visibility'
 import type { ActionsModel } from './bookingPolicy'
 
 interface MutationStates {
@@ -112,7 +113,7 @@ export function BookingActionsSection({
         </Button>
       )}
 
-      {am.canTip && (
+      {showTipsUi() && am.canTip && (
         <Button
           data-testid="detail-tip-btn"
           variant="outline"
@@ -123,7 +124,7 @@ export function BookingActionsSection({
         </Button>
       )}
 
-      {am.hasTip && (
+      {showTipsUi() && am.hasTip && (
         <p data-testid="detail-tip-sent" className="text-xs text-green-600 text-center">
           Чаевые отправлены
         </p>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useValidatePromo, useBestPromo } from '@/hooks/usePromoCode'
+import { showPromoCodesUi } from '@/lib/payment-visibility'
 import { X, Loader2, Tag, Check } from 'lucide-react'
 import type { PaymentMode } from '@/types/api'
 
@@ -135,6 +136,11 @@ export function PromoCodeInput({
       setState({ kind: 'manual', error: 'Ошибка проверки промокода' })
     }
   }, [inputValue, serviceId, masterId, paymentMode, validatePromo, onApply])
+
+  // Offline Settlement Mode — defense-in-depth after all hooks (Rules of
+  // Hooks). Caller (BookingStepConfirm) gates mount; this protects future
+  // unwrapped call sites.
+  if (!showPromoCodesUi()) return null
 
   if (renderState.kind === 'hidden') return null
 

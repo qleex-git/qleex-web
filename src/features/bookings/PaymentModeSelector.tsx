@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils'
 import { getPaymentBreakdown } from '@/features/bookings/paymentBreakdown'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { PaymentMode } from '@/types/api'
 
 interface PaymentModeSelectorProps {
@@ -11,6 +12,7 @@ interface PaymentModeSelectorProps {
 }
 
 export function PaymentModeSelector({ value, onChange, servicePrice }: PaymentModeSelectorProps) {
+  if (!showPaymentProcessingUi()) return null
   const fullCard = getPaymentBreakdown(servicePrice, 'FULL_CARD')
   const depositCash = getPaymentBreakdown(servicePrice, 'DEPOSIT_PLUS_CASH')
 

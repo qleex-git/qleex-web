@@ -18,7 +18,7 @@ vi.mock('@/hooks/usePublicAvailability', () => ({
 }))
 
 vi.mock('@/lib/payments-enabled', () => ({
-  isPaymentsEnabled: () => false,
+  isPaymentsEnabled: () => true,
 }))
 
 vi.mock('@/lib/api', () => ({

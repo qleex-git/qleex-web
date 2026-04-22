@@ -9,6 +9,7 @@ import { getPaymentBreakdown } from '@/features/bookings/paymentBreakdown'
 import { ShieldCheck, Calendar, Clock, CreditCard, Banknote, Sparkles, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { ConfirmViewModel, PaymentViewModel, PaymentActions } from './types'
 
 interface BookingStepConfirmProps {
@@ -82,8 +83,18 @@ export function BookingStepConfirm({
         )}
       </div>
 
-      {/* ═══ PAYMENT ═══ */}
-      {isPaymentsEnabled() && effectivePrice > 0 && (
+      {/* ═══ PAYMENT / OFFLINE SETTLEMENT ═══ */}
+      {!showPaymentProcessingUi() && effectivePrice > 0 && (
+        <div
+          role="note"
+          data-testid="pay-at-visit-info"
+          className="rounded-2xl border border-border-rest bg-surface-tinted px-4 py-3 text-[13px] text-text-deep"
+        >
+          Оплата при визите
+        </div>
+      )}
+
+      {showPaymentProcessingUi() && effectivePrice > 0 && (
         <div className="space-y-2.5">
           <p className="text-[12px] font-medium text-text-deep">Способ оплаты</p>
 

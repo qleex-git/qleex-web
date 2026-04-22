@@ -277,7 +277,7 @@ export function BookingCard({
       )}
 
       {/* ═══ RECEIPT ═══ */}
-      {booking.receipt && (
+      {isPaymentsEnabled() && booking.receipt && (
         <div data-testid="booking-card-receipt" className="flex items-center gap-2 rounded-xl bg-surface-tinted px-3 py-2.5 text-[12px] text-text-secondary">
           <CreditCard size={13} className="shrink-0 text-text-muted" />
           <span className="font-medium">{booking.receipt.total.toLocaleString('ru-RU')} ₽</span>

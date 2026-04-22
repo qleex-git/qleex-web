@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CalendarDays, CalendarPlus, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { showPaymentProcessingUi, showPromoCodesUi } from '@/lib/payment-visibility'
 import type { Booking } from '@/types/api'
 import type { PaymentState } from '@/hooks/usePayment'
 import type { StatusModel, PaymentModel } from './bookingPolicy'
@@ -84,7 +85,7 @@ export function BookingStatusSection({
           <Badge variant={sm.statusVariant as 'default' | 'secondary' | 'destructive' | 'outline'} className="text-xs">
             {sm.statusLabel}
           </Badge>
-          {sm.paymentStatusLabel && (
+          {showPaymentProcessingUi() && sm.paymentStatusLabel && (
             <Badge data-testid="detail-payment-status" variant={sm.paymentStatusVariant as 'default' | 'secondary' | 'destructive' | 'outline'} className="text-xs">
               {sm.paymentStatusLabel}
             </Badge>
@@ -131,7 +132,7 @@ export function BookingStatusSection({
       ) : null}
 
       {/* Payment button */}
-      {pm.showPayButton && (
+      {showPaymentProcessingUi() && pm.showPayButton && (
         <Button
           data-testid="detail-pay-btn"
           className="w-full rounded-xl"
@@ -143,14 +144,14 @@ export function BookingStatusSection({
       )}
 
       {/* Promo discount */}
-      {pm.showPromo && (
+      {showPromoCodesUi() && pm.showPromo && (
         <p data-testid="detail-promo-discount" className="text-sm text-green-600 dark:text-green-400 text-center font-medium">
           Скидка {pm.promoDiscount} ₽ · {pm.promoCode}
         </p>
       )}
 
       {/* Payment breakdown */}
-      {pm.showBreakdown && (
+      {showPaymentProcessingUi() && pm.showBreakdown && (
         <>
           {pm.paymentModeLabel && (
             <p data-testid="detail-payment-mode" className="text-xs text-text-muted text-center">

@@ -2,6 +2,7 @@
 import { CreditCard, Star, Trash2, MoreVertical } from 'lucide-react'
 import type { SavedPaymentMethod } from '@/types/api'
 import { Button } from '@/components/ui/button'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +26,7 @@ interface SavedCardItemProps {
 }
 
 export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemProps) {
+  if (!showPaymentProcessingUi()) return null
   const brand = card.cardType ? (CARD_BRANDS[card.cardType] ?? card.cardType) : 'Карта'
   const expiry = card.cardExpiryMonth && card.cardExpiryYear
     ? `${String(card.cardExpiryMonth).padStart(2, '0')}/${String(card.cardExpiryYear).slice(-2)}`

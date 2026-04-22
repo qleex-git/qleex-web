@@ -1,5 +1,6 @@
 'use client'
 import { CreditCard, Plus } from 'lucide-react'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { SavedPaymentMethod } from '@/types/api'
 
 interface CardSelectorProps {
@@ -17,6 +18,7 @@ export function CardSelector({
   saveNewCard,
   onSaveNewCardChange,
 }: CardSelectorProps) {
+  if (!showPaymentProcessingUi()) return null
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">Способ оплаты</p>

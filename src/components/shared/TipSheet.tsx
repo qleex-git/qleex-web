@@ -9,6 +9,7 @@ import { useTipMaster } from '@/hooks/useTips'
 import { useCards } from '@/hooks/useCards'
 import { CardSelector } from '@/components/shared/CardSelector'
 import { getDeviceId } from '@/lib/device-id'
+import { showTipsUi } from '@/lib/payment-visibility'
 
 const TIP_MIN = 50
 const PRESETS = [5, 10, 20]
@@ -35,6 +36,10 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
         .filter((p) => p.amount >= TIP_MIN && p.amount <= maxTipAmount),
     [servicePrice, maxTipAmount],
   )
+
+  // Offline Settlement Mode — defense-in-depth after hooks (Rules of Hooks).
+  // Caller (BookingDetailSheet) gates mount; this protects unwrapped sites.
+  if (!showTipsUi()) return null
 
   const resolvedAmount = selected === 'custom'
     ? parseInt(customAmount, 10) || 0

@@ -7,6 +7,7 @@ import { usePayment } from '@/hooks/usePayment'
 import { useCards } from '@/hooks/useCards'
 import { getDeviceId } from '@/lib/device-id'
 import { canSelectPaymentMode, getDefaultPaymentMode } from '@/lib/features'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { getPaymentBreakdown, getPaymentBreakdownLabel } from '@/features/bookings/paymentBreakdown'
 import { useAuthStore } from '@/stores/auth'
 import { useAuthSheetStore } from '@/stores/auth-sheet'
@@ -200,19 +201,25 @@ export function useBookingFlow({
     confirmingRef.current = true
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
-      track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
+      const paymentsOn = isPaymentsEnabled()
+      if (paymentsOn) {
+        track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
+      }
       const result = await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
-        paymentMode,
-        ...(promoCode ? { promoCode } : {}),
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
-        ...(selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
-        ...(!selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
         ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
-        ...(giftCardCode ? { giftCardCode } : {}),
-        ...(selectedPackageId ? { clientPackageId: selectedPackageId } : {}),
+        // Payment-specific fields — omitted in Offline Settlement Mode so the
+        // backend mutation stays payment-free even though the policy-off
+        // backend would also ignore them.
+        ...(paymentsOn && { paymentMode }),
+        ...(paymentsOn && promoCode ? { promoCode } : {}),
+        ...(paymentsOn && selectedCardId ? { savedPaymentMethodId: selectedCardId, deviceId: getDeviceId() } : {}),
+        ...(paymentsOn && !selectedCardId && saveNewCard ? { savePaymentMethod: true, deviceId: getDeviceId() } : {}),
+        ...(paymentsOn && giftCardCode ? { giftCardCode } : {}),
+        ...(paymentsOn && selectedPackageId ? { clientPackageId: selectedPackageId } : {}),
       })
       track('booking_success', { masterId: master.id, serviceId: service.id })
       clearRef()
