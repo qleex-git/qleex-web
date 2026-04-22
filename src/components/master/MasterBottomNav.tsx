@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { isPaymentsEnabled } from '@/lib/payments-enabled'
+import { showPayoutUi } from '@/lib/payment-visibility'
 import {
   LayoutDashboard,
   Calendar,
@@ -51,14 +51,16 @@ const SALON_PRIMARY = [
   { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
-const SALON_MORE = [
-  { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
-  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
-  { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
-  { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  ...(isPaymentsEnabled() ? [{ shortPath: '/payouts', icon: Wallet, label: 'Выплаты' }] : []),
+type MoreItem = { shortPath: string; icon: typeof Bell; label: string; visible: boolean }
+
+const SALON_MORE_DEFS: MoreItem[] = [
+  { shortPath: '/notifications', icon: Bell, label: 'Уведомления',     visible: true },
+  { shortPath: '/dashboard',     icon: LayoutDashboard, label: 'Дашборд', visible: true },
+  { shortPath: '/bookings',      icon: CalendarDays, label: 'Записи',   visible: true },
+  { shortPath: '/services',      icon: Briefcase, label: 'Услуги',      visible: true },
+  { shortPath: '/reviews',       icon: Star, label: 'Отзывы',           visible: true },
+  { shortPath: '/analytics',     icon: TrendingUp, label: 'Аналитика',  visible: true },
+  { shortPath: '/payouts',       icon: Wallet, label: 'Выплаты',        visible: showPayoutUi() },
 ]
 
 function isActive(pathname: string, href: string) {
@@ -76,7 +78,9 @@ export function MasterBottomNav() {
   const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
 
   const primaryDef = isSalonOwner ? SALON_PRIMARY : INDIVIDUAL_PRIMARY
-  const moreDef = isSalonOwner ? SALON_MORE : INDIVIDUAL_MORE
+  const moreDef = isSalonOwner
+    ? SALON_MORE_DEFS.filter(i => i.visible)
+    : INDIVIDUAL_MORE
 
   const primaryTabs: NavItem[] = primaryDef.map(({ shortPath, icon, label }) => ({
     href: toCtxPath('master', shortPath, ctx),

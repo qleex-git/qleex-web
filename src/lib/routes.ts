@@ -221,6 +221,66 @@ const ADMIN_POLICY: HostPolicy = {
 
 export const HOST_POLICIES: HostPolicy[] = [CLIENT_POLICY, MASTER_POLICY, ADMIN_POLICY]
 
+// ─── Offline Settlement Mode — payment routes per host context ──────
+//
+// When NEXT_PUBLIC_PAYMENTS_ENABLED !== 'true', these routes are denied by
+// middleware and returned to the per-context fallback. Split by host so the
+// fallback stays same-origin (no cross-host redirect hop, no loop).
+
+export const PAYMENT_ROUTES_BY_CONTEXT: Record<
+  Exclude<HostContext, 'dev'>,
+  Array<{ type: MatchType; value: string }>
+> = {
+  client: [
+    { type: 'prefix', value: '/profile/cards' },
+    { type: 'prefix', value: '/profile/promo-codes' },
+    { type: 'prefix', value: '/profile/gift-cards' },
+    { type: 'prefix', value: '/bookings/payment-return' },
+  ],
+  master: [
+    // short paths (rewrite sources) + long paths (canonical targets)
+    { type: 'exact', value: '/subscription' },
+    { type: 'exact', value: '/payouts' },
+    { type: 'exact', value: '/packages' },
+    { type: 'prefix', value: '/master/subscription' },
+    { type: 'prefix', value: '/master/payouts' },
+    { type: 'prefix', value: '/master/packages' },
+  ],
+  admin: [
+    { type: 'prefix', value: '/admin/payments' },
+    { type: 'prefix', value: '/admin/payouts' },
+    { type: 'prefix', value: '/admin/analytics/revenue' },
+    { type: 'prefix', value: '/admin/analytics/subscriptions' },
+  ],
+  support: [
+    { type: 'prefix', value: '/support/payouts' },
+  ],
+}
+
+const PAYMENT_FALLBACK_BY_CONTEXT: Record<Exclude<HostContext, 'dev'>, string> = {
+  client: '/',
+  master: '/dashboard',
+  admin: '/dashboard',
+  support: '/dashboard',
+}
+
+export function isOfflineSettlementMode(): boolean {
+  return process.env.NEXT_PUBLIC_PAYMENTS_ENABLED !== 'true'
+}
+
+export function isPaymentPath(
+  ctx: Exclude<HostContext, 'dev'>,
+  pathname: string,
+): boolean {
+  return PAYMENT_ROUTES_BY_CONTEXT[ctx].some(r =>
+    r.type === 'exact' ? pathname === r.value : matchesPrefix(pathname, r.value),
+  )
+}
+
+export function getPaymentFallback(ctx: Exclude<HostContext, 'dev'>): string {
+  return PAYMENT_FALLBACK_BY_CONTEXT[ctx]
+}
+
 // ─── Policy lookup ───────────────────────────────────────────────────
 
 const HOSTNAME_TO_POLICY = new Map<string, HostPolicy>()
@@ -326,6 +386,14 @@ export function sanitizeReturnTo(
     const allowed = RETURN_TO_POLICY.allowedPrefixes[hostContext]
     const isAllowed = allowed.some(prefix => matchesPrefix(normalized, prefix) || normalized === prefix)
     if (!isAllowed) return fallback
+  }
+
+  // Offline Settlement Mode — reject payment paths so post-login doesn't
+  // bounce through the middleware payment-deny redirect and silently drop
+  // the user's intent. The primary risk vector is `master` context where
+  // RETURN_TO_POLICY.allowedPrefixes.master explicitly lists `/subscription`.
+  if (hostContext && isOfflineSettlementMode()) {
+    if (isPaymentPath(hostContext, normalized)) return fallback
   }
 
   return normalized

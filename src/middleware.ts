@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { decideDebug, type Decision, type HostContext } from '@/lib/routes'
+import {
+  decideDebug,
+  getPaymentFallback,
+  isOfflineSettlementMode,
+  isPaymentPath,
+  resolveHostContext,
+  type Decision,
+  type HostContext,
+} from '@/lib/routes'
 
 // ─── Security headers ───────────────────────────────────────────────
 
@@ -183,6 +191,20 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
 
 export function middleware(request: NextRequest) {
   const host = request.headers.get('host') || ''
+
+  // Offline Settlement Mode — deny payment routes per host context before any
+  // rewrite/canonical rule can land us inside a payment page. Same-origin
+  // redirect avoids cross-host hop and loop risk (dashboard/root are not in
+  // PAYMENT_ROUTES_BY_CONTEXT — invariant verified in routes.test.ts).
+  const preCtx = resolveHostContext(host)
+  if (preCtx !== 'dev' && isOfflineSettlementMode()
+      && isPaymentPath(preCtx, request.nextUrl.pathname)) {
+    return NextResponse.redirect(
+      new URL(getPaymentFallback(preCtx), request.nextUrl.origin),
+      302,
+    )
+  }
+
   const { decision, ruleId, ctx } = decideDebug({
     hostHeader: host,
     pathname: request.nextUrl.pathname,

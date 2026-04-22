@@ -68,11 +68,18 @@ window.getComputedStyle = function (elt: Element, pseudoElt?: string | null) {
   return style
 }
 
+// Offline Settlement Mode: default env to 'true' so legacy tests assuming
+// payments-on keep passing. Individual flag=false tests use vi.stubEnv()
+// in beforeEach; the afterEach below restores the default via unstubAllEnvs.
+vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
+
 afterEach(() => {
   cleanup()
   localStorage.clear()
   sessionStorage.clear()
   ioInstances.length = 0
+  vi.unstubAllEnvs()
+  vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
 })
 
 // Mock next/navigation

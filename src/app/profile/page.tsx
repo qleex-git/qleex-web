@@ -5,7 +5,10 @@ import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
 import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield } from 'lucide-react'
-import { isPaymentsEnabled } from '@/lib/payments-enabled'
+import {
+  showPaymentProcessingUi,
+  showPromoCodesUi,
+} from '@/lib/payment-visibility'
 import { useRouter } from 'next/navigation'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
@@ -128,18 +131,43 @@ export default function ProfilePage() {
       </div>
 
       {/* ═══ NAVIGATION CARDS ═══ */}
-      <div className="mt-6 space-y-3">
-        {(user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
-          <NavCard href="/master/dashboard" icon={LayoutDashboard} title="Кабинет мастера" subtitle="Управление записями и профилем" />
-        )}
-        <NavCard href="/profile/stats" icon={BarChart3} title="Моя статистика" subtitle="Визиты, расходы, избранное" />
-        <NavCard href="/tickets" icon={HelpCircle} title="Помощь" subtitle="Мои обращения в поддержку" />
-        <NavCard href="/profile/promo-codes" icon={Tag} title="Промокоды" subtitle="Персональные скидки и акции" />
-        {isPaymentsEnabled() && <NavCard href="/profile/cards" icon={CreditCard} title="Сохранённые карты" subtitle="Управление способами оплаты" />}
-        <NavCard href="/profile/notifications" icon={Bell} title="Уведомления" subtitle="Push, email, SMS — настройки каналов" />
-        {isPaymentsEnabled() && <NavCard href="/profile/devices" icon={Smartphone} title="Доверенные устройства" subtitle="Устройства для быстрой оплаты" />}
-        <NavCard icon={Shield} title="Конфиденциальность" subtitle="Аналитика, маркетинг, cookie" onClick={() => useConsentUiStore.getState().openPreferences()} />
-      </div>
+      {(() => {
+        const isStaff = user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+        type NavItem = {
+          key: string
+          href?: string
+          onClick?: () => void
+          icon: typeof BarChart3
+          title: string
+          subtitle: string
+          visible: boolean
+        }
+        const items: NavItem[] = [
+          { key: 'master',  href: '/master/dashboard',      icon: LayoutDashboard, title: 'Кабинет мастера',       subtitle: 'Управление записями и профилем', visible: isStaff },
+          { key: 'stats',   href: '/profile/stats',         icon: BarChart3,       title: 'Моя статистика',        subtitle: 'Визиты, расходы, избранное',     visible: true },
+          { key: 'tickets', href: '/tickets',               icon: HelpCircle,      title: 'Помощь',                subtitle: 'Мои обращения в поддержку',      visible: true },
+          { key: 'promo',   href: '/profile/promo-codes',   icon: Tag,             title: 'Промокоды',             subtitle: 'Персональные скидки и акции',    visible: showPromoCodesUi() },
+          { key: 'cards',   href: '/profile/cards',         icon: CreditCard,      title: 'Сохранённые карты',     subtitle: 'Управление способами оплаты',    visible: showPaymentProcessingUi() },
+          { key: 'notifs',  href: '/profile/notifications', icon: Bell,            title: 'Уведомления',           subtitle: 'Push, email, SMS — настройки каналов', visible: true },
+          { key: 'devices', href: '/profile/devices',       icon: Smartphone,      title: 'Доверенные устройства', subtitle: 'Устройства для быстрой оплаты',  visible: showPaymentProcessingUi() },
+          { key: 'consent', onClick: () => useConsentUiStore.getState().openPreferences(), icon: Shield, title: 'Конфиденциальность', subtitle: 'Аналитика, маркетинг, cookie', visible: true },
+        ]
+        const visible = items.filter(i => i.visible)
+        return (
+          <div className="mt-6 space-y-3">
+            {visible.map(item => (
+              <NavCard
+                key={item.key}
+                href={item.href}
+                onClick={item.onClick}
+                icon={item.icon}
+                title={item.title}
+                subtitle={item.subtitle}
+              />
+            ))}
+          </div>
+        )
+      })()}
 
       {/* ═══ DATA EXPORT ═══ */}
       <div className="mt-6">
