@@ -167,7 +167,7 @@ export function HeroSection({
                     />
                   </div>
                   <div className="max-h-60 overflow-y-auto px-2 pb-2">
-                    <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+                    <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-widest text-text-muted">
                       {searchService ? `Найдено: ${filtered.length}` : 'Популярные услуги'}
                     </p>
                     {filtered.length === 0 && (

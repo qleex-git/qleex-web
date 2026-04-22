@@ -213,8 +213,8 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
       )}
       <p className="text-[11px] font-medium text-foreground truncate w-full text-center">{master.displayName}</p>
       {master.onVacation && (
-        <span className="flex items-center gap-0.5 text-[9px] text-accent">
-          <Palmtree size={8} /> Отпуск
+        <span className="flex items-center gap-0.5 text-[11px] text-accent">
+          <Palmtree size={9} /> Отпуск
         </span>
       )}
     </button>

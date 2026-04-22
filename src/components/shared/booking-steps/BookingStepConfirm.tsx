@@ -133,7 +133,7 @@ export function BookingStepConfirm({
                     </div>
                   </div>
                   {payment.paymentMode === 'FULL_CARD' && (
-                    <span className="absolute -top-1.5 right-3 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold text-white leading-none">
+                    <span className="absolute -top-1.5 right-3 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white leading-none">
                       Рекомендуем
                     </span>
                   )}

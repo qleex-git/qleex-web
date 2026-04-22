@@ -229,7 +229,7 @@ function DesktopWeekView({
                       </span>
                     )}
                     <span className={cn(
-                      'text-[9px] font-medium truncate max-w-[50px]',
+                      'text-[11px] font-medium truncate max-w-[50px]',
                       mc.isUnassigned ? 'text-amber-700' : 'text-foreground/70',
                     )}>
                       {mc.isUnassigned ? 'Нр' : mc.displayName.split(' ')[0]}

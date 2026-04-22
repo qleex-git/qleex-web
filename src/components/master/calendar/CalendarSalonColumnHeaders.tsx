@@ -76,17 +76,17 @@ export function CalendarSalonColumnHeaders({ columns, minColumnWidth }: Calendar
             </span>
             <div className="flex items-center gap-1">
               {col.bookingCount > 0 && (
-                <span className="text-[9px] text-muted-foreground">{col.bookingCount} зап.</span>
+                <span className="text-[11px] text-muted-foreground">{col.bookingCount} зап.</span>
               )}
               {col.workloadPercent != null && (
-                <span className={cn('text-[9px] font-semibold', workloadColor(col.workloadPercent))}
+                <span className={cn('text-[11px] font-semibold', workloadColor(col.workloadPercent))}
                   data-testid="workload-percent"
                 >
                   {col.workloadPercent}%
                 </span>
               )}
               {col.workloadPercent == null && !col.isUnassigned && (
-                <span className="text-[9px] text-muted-foreground">—</span>
+                <span className="text-[11px] text-muted-foreground">—</span>
               )}
             </div>
             {/* Mini progress bar — desktop only */}

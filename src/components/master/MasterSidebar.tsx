@@ -81,7 +81,7 @@ export function MasterSidebar() {
         <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">
           Qleex
         </span>
-        <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[9px] font-bold text-primary">
+        <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">
           Master
         </span>
       </div>
@@ -116,7 +116,7 @@ export function MasterSidebar() {
               {label}
               {href === '/bookings' && unread != null && unread > 0 && (
                 <span className={cn(
-                  'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none',
+                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
                   active ? 'bg-white/25 text-white' : 'bg-primary text-white',
                 )}>
                   {unread > 99 ? '99+' : unread}
@@ -124,7 +124,7 @@ export function MasterSidebar() {
               )}
               {href === '/team-chat' && teamUnread != null && teamUnread > 0 && (
                 <span className={cn(
-                  'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none',
+                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
                   active ? 'bg-white/25 text-white' : 'bg-primary text-white',
                 )}>
                   {teamUnread > 99 ? '99+' : teamUnread}
@@ -154,7 +154,7 @@ export function MasterSidebar() {
               {label}
               {href === '/notifications' && unread != null && unread > 0 && (
                 <span className={cn(
-                  'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none',
+                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
                   active ? 'bg-white/25 text-white' : 'bg-primary text-white',
                 )}>
                   {unread > 99 ? '99+' : unread}
