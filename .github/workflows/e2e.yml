@@ -33,7 +33,7 @@ jobs:
       # V1 fail with "extension postgis is not available" and the backend
       # never became healthy; Playwright then hit the wait-loop timeout.
       postgres:
-        image: postgis/postgis:18-3.5
+        image: postgis/postgis:18-3.6
         env:
           POSTGRES_DB: qleex
           POSTGRES_USER: qleex
