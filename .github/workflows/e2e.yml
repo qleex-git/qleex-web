@@ -27,8 +27,13 @@ jobs:
     if: github.actor != 'dependabot[bot]'
 
     services:
+      # postgis/postgis image (not plain postgres:18) because backend V1
+      # migration runs `CREATE EXTENSION postgis` — masters/salons store
+      # geography(Point,4326). The older `postgres:18` service made Flyway
+      # V1 fail with "extension postgis is not available" and the backend
+      # never became healthy; Playwright then hit the wait-loop timeout.
       postgres:
-        image: postgres:18
+        image: postgis/postgis:18-3.5
         env:
           POSTGRES_DB: qleex
           POSTGRES_USER: qleex
