@@ -1,21 +1,18 @@
 import { writeFileSync } from 'fs'
-import yaml from 'js-yaml'
 
 // Springdoc serialises DTO properties in classpath-scan order — stable within
 // one JVM run but non-deterministic across process restarts. We canonicalise
 // by sorting every map's keys recursively so the committed file is stable and
 // the matching CI drift check on the backend side diffs cleanly.
 //
-// Cross-repo note (re-audit N17):
-// This emitter is js-yaml; qleex-backend/scripts/dump-openapi.sh uses PyYAML.
-// Both produce semantically identical content (same recursive key sort over the
-// same /v3/api-docs.yaml source) but textually different output due to distinct
-// quoting / escaping / line-break conventions. Intentionally not byte-unified —
-// each repo's CI only diffs its own committed copy against its own live spec,
-// and the frontend's `check:api-sync` (yaml ↔ api-generated.ts) is the gate that
-// actually matters here. If a shared canonical snapshot is ever needed, swap
-// both emitters to a JSON-intermediate round-trip (Python `json.dumps` / JS
-// `JSON.stringify` with sorted keys).
+// Cross-repo canonical form (re-audit N17):
+// Both this script and qleex-backend/scripts/dump-openapi.sh now emit the
+// SAME byte-identical canonical JSON: recursive key-sort then
+// `JSON.stringify(sorted, null, 2)` on the JS side /
+// `json.dumps(..., sort_keys=True, indent=2)` on the Python side. Those two
+// produce identical output for the same input because JSON is deterministic
+// when keys are sorted. A diff between the two committed copies across repos
+// is now meaningful (semantic content drift) rather than emitter noise.
 function sortDeep(node) {
   if (node && typeof node === 'object' && !Array.isArray(node)) {
     return Object.fromEntries(
@@ -26,12 +23,13 @@ function sortDeep(node) {
   return node
 }
 
-const url = process.env.OPENAPI_URL ?? 'http://localhost:8080/v3/api-docs.yaml'
+const url = process.env.OPENAPI_URL ?? 'http://localhost:8080/v3/api-docs'
 
 const res = await fetch(url)
 if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText} — is the backend running?`)
 
-const raw = await res.text()
-const canonical = yaml.dump(sortDeep(yaml.load(raw)), { lineWidth: 100000, sortKeys: false })
-writeFileSync('src/openapi.yaml', canonical)
-console.log('✓ src/openapi.yaml updated from', url, '(canonicalised)')
+const raw = await res.json()
+// Trailing newline for POSIX-friendliness; matches the Python emitter.
+const canonical = JSON.stringify(sortDeep(raw), null, 2) + '\n'
+writeFileSync('src/openapi.json', canonical)
+console.log('✓ src/openapi.json updated from', url, '(canonicalised)')

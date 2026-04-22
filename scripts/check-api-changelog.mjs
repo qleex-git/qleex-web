@@ -2,17 +2,17 @@
 /**
  * check-api-changelog.mjs
  *
- * CI guard: if src/openapi.yaml changed in this commit/PR,
+ * CI guard: if src/openapi.json changed in this commit/PR,
  * CHANGELOG_API.md must also have been updated.
  *
  * Usage: node scripts/check-api-changelog.mjs
- * Exit 0 — OK (openapi.yaml unchanged, or both files changed)
- * Exit 1 — openapi.yaml changed but CHANGELOG_API.md was not touched
+ * Exit 0 — OK (openapi.json unchanged, or both files changed)
+ * Exit 1 — openapi.json changed but CHANGELOG_API.md was not touched
  */
 
 import { execSync } from 'node:child_process'
 
-const SCHEMA_FILE = 'src/openapi.yaml'
+const SCHEMA_FILE = 'src/openapi.json'
 const CHANGELOG_FILE = 'CHANGELOG_API.md'
 
 // In a GitHub Actions PR, compare base → head.

@@ -14,8 +14,8 @@
     "test:e2e:visual": "npx playwright test --project=visual",
     "test:e2e:update-snapshots": "npx playwright test --project=visual --update-snapshots",
     "gen:schema": "node scripts/fetch-openapi.mjs",
-    "gen:api": "openapi-typescript src/openapi.yaml -o src/types/api-generated.ts",
-    "check:api-sync": "npm run gen:api && git diff --exit-code src/openapi.yaml src/types/api-generated.ts",
+    "gen:api": "openapi-typescript src/openapi.json -o src/types/api-generated.ts",
+    "check:api-sync": "npm run gen:api && git diff --exit-code src/openapi.json src/types/api-generated.ts",
     "check:api-changelog": "node scripts/check-api-changelog.mjs"
   },
   "dependencies": {
