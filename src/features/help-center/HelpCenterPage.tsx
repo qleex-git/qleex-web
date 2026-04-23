@@ -3,10 +3,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 
 interface FaqItem {
   q: string
   a: string
+  /** Hidden in Offline Settlement Mode. */
+  requiresPayments?: boolean
 }
 
 const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items: FaqItem[] }[] = [
@@ -25,7 +28,7 @@ const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items:
       { q: 'Как записаться к мастеру?', a: 'Найдите мастера в каталоге, выберите услугу и свободное время — запись займёт не больше 30 секунд.' },
       { q: 'Можно ли отменить запись?', a: 'Да, вы можете отменить запись в разделе «Мои записи». Обратите внимание на политику отмены конкретного мастера.' },
       { q: 'Как перенести запись?', a: 'Откройте запись в разделе «Мои записи» и нажмите «Перенести». Выберите новое время из доступных слотов.' },
-      { q: 'Как работает оплата?', a: 'Оплата производится онлайн банковской картой. Средства списываются после оказания услуги или удерживаются как депозит — зависит от настроек мастера.' },
+      { q: 'Как работает оплата?', a: 'Оплата производится онлайн банковской картой. Средства списываются после оказания услуги или удерживаются как депозит — зависит от настроек мастера.', requiresPayments: true },
     ],
   },
   {
@@ -106,6 +109,11 @@ function Accordion({ item }: { item: FaqItem }) {
 }
 
 export function HelpCenterPage() {
+  const paymentsOn = showPaymentProcessingUi()
+  const sections = SECTIONS.map(s => ({
+    ...s,
+    items: s.items.filter(i => paymentsOn || !i.requiresPayments),
+  }))
   return (
     <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
@@ -149,7 +157,7 @@ export function HelpCenterPage() {
       {/* FAQ sections — with gradient-tinted cards */}
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 sm:pb-24">
         <div className="space-y-8">
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <div key={section.title} className="group">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">

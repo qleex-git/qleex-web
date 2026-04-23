@@ -2,10 +2,18 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 
 /* ── Quick Actions ──────────────────────────────────────────────────── */
 
-const QUICK_ACTIONS = [
+interface QuickAction {
+  label: string
+  href: string
+  icon: React.ReactNode
+  requiresPayments?: boolean
+}
+
+const QUICK_ACTIONS: QuickAction[] = [
   {
     label: 'Отменить / перенести',
     href: '/bookings',
@@ -23,6 +31,7 @@ const QUICK_ACTIONS = [
         <rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" />
       </svg>
     ),
+    requiresPayments: true,
   },
   {
     label: 'Доступ к аккаунту',
@@ -46,43 +55,54 @@ const QUICK_ACTIONS = [
 
 /* ── Topic Cards ────────────────────────────────────────────────────── */
 
-const TOPICS = [
+interface Topic {
+  title: string
+  description: string
+  href: string
+  gradient: string
+  icon: React.ReactNode
+  requiresPayments?: boolean
+}
+
+const TOPICS: Topic[] = [
   {
     title: 'Запись и бронирование',
     description: 'Как записаться, отменить или перенести визит к мастеру.',
     href: '/help-center',
     gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.06) 0%, rgba(192, 132, 252, 0.04) 100%)',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>,
   },
   {
     title: 'Оплата и возвраты',
     description: 'Депозит, полная оплата, возврат средств, подарочные сертификаты.',
     href: '/help-center',
     gradient: 'linear-gradient(145deg, rgba(var(--raw-gold-rgb), 0.06) 0%, rgba(var(--raw-gold-rgb), 0.02) 100%)',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" /></svg>,
+    requiresPayments: true,
   },
   {
     title: 'Аккаунт и профиль',
     description: 'Вход, настройки, привязка Telegram, удаление аккаунта.',
     href: '/help-center',
     gradient: 'linear-gradient(145deg, rgba(192, 132, 252, 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
   },
   {
     title: 'Безопасность и данные',
     description: 'Защита данных, приватность, управление согласиями.',
     href: '/help-center',
     gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.04) 0%, rgba(var(--raw-gold-rgb), 0.04) 100%)',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
   },
-]
-
-const TOPIC_ICONS = [
-  <svg key="cal" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>,
-  <svg key="card" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" /></svg>,
-  <svg key="user" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
-  <svg key="shield" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
 ]
 
 /* ── Page ────────────────────────────────────────────────────────────── */
 
 export function HelpPage() {
+  const paymentsOn = showPaymentProcessingUi()
+  const quickActions = QUICK_ACTIONS.filter(a => paymentsOn || !a.requiresPayments)
+  const topics = TOPICS.filter(t => paymentsOn || !t.requiresPayments)
+
   return (
     <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
@@ -113,7 +133,7 @@ export function HelpPage() {
       {/* Quick Actions — glass cards */}
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {QUICK_ACTIONS.map((action) => (
+          {quickActions.map((action) => (
             <Link
               key={action.label}
               href={action.href}
@@ -132,7 +152,7 @@ export function HelpPage() {
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
         <h2 className="mb-6 text-lg font-bold">Популярные темы</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {TOPICS.map((topic, i) => (
+          {topics.map((topic) => (
             <Link
               key={topic.title}
               href={topic.href}
@@ -144,7 +164,7 @@ export function HelpPage() {
               />
               <div className="relative">
                 <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
-                  {TOPIC_ICONS[i]}
+                  {topic.icon}
                 </div>
                 <h3 className="text-base font-semibold group-hover:text-primary">{topic.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{topic.description}</p>

@@ -22,6 +22,7 @@ import {
 } from '@/lib/permissions'
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
 import { isStaffRole } from '@/lib/staff'
+import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 
 const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
@@ -183,8 +184,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <FeaturedSection masterProfileId={user.masterProfileId} featured={user.featured ?? false} />
       )}
 
-      {/* Platform fee — only for masters */}
-      {canChangePlatformFee(actorRole) && user.role === 'MASTER' && (
+      {/* Platform fee — only for masters; hidden in Offline Settlement Mode. */}
+      {showCommissionUi() && canChangePlatformFee(actorRole) && user.role === 'MASTER' && (
         <PlatformFeeSection
           userId={id}
           currentFee={user.platformFeePercent ?? 0}
@@ -193,8 +194,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         />
       )}
 
-      {/* Payout settings — only for masters with verify permission */}
-      {hasPermission(actorRole, 'VERIFY_PAYOUT_SETTINGS') && user.role === 'MASTER' && (
+      {/* Payout settings — only for masters with verify permission; hidden in
+          Offline Settlement Mode. */}
+      {showPayoutUi() && hasPermission(actorRole, 'VERIFY_PAYOUT_SETTINGS') && user.role === 'MASTER' && (
         <PayoutSettingsSection masterId={user.id} actorRole={actorRole} />
       )}
 

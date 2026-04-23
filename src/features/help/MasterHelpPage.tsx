@@ -2,10 +2,18 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { showPayoutUi, showPaymentProcessingUi } from '@/lib/payment-visibility'
 
 /* ── Quick Actions ──────────────────────────────────────────────────── */
 
-const QUICK_ACTIONS = [
+interface QuickAction {
+  label: string
+  href: string
+  icon: React.ReactNode
+  requiresPayout?: boolean
+}
+
+const QUICK_ACTIONS: QuickAction[] = [
   {
     label: 'Настроить расписание',
     href: '/master/schedule',
@@ -15,6 +23,7 @@ const QUICK_ACTIONS = [
     label: 'Вопрос по выплате',
     href: '/master/tickets/new?subject=payout',
     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" /></svg>,
+    requiresPayout: true,
   },
   {
     label: 'Изменить услуги',
@@ -30,7 +39,16 @@ const QUICK_ACTIONS = [
 
 /* ── Topic Cards ────────────────────────────────────────────────────── */
 
-const TOPICS = [
+interface Topic {
+  title: string
+  description: string
+  href: string
+  gradient: string
+  icon: React.ReactNode
+  requiresPayments?: boolean
+}
+
+const TOPICS: Topic[] = [
   {
     title: 'Расписание и исключения',
     description: 'Рабочие часы, выходные, отпуск, исключения по дням.',
@@ -51,6 +69,7 @@ const TOPICS = [
     href: '/help-center',
     gradient: 'linear-gradient(145deg, rgba(192, 132, 252, 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
     icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" /></svg>,
+    requiresPayments: true,
   },
   {
     title: 'Профиль и портфолио',
@@ -64,6 +83,8 @@ const TOPICS = [
 /* ── Page ────────────────────────────────────────────────────────────── */
 
 export function MasterHelpPage() {
+  const quickActions = QUICK_ACTIONS.filter(a => !a.requiresPayout || showPayoutUi())
+  const topics = TOPICS.filter(t => !t.requiresPayments || showPaymentProcessingUi())
   return (
     <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
@@ -94,7 +115,7 @@ export function MasterHelpPage() {
       {/* Quick Actions — glass cards */}
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {QUICK_ACTIONS.map((action) => (
+          {quickActions.map((action) => (
             <Link
               key={action.label}
               href={action.href}
@@ -113,7 +134,7 @@ export function MasterHelpPage() {
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
         <h2 className="mb-6 text-lg font-bold">Популярные темы</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {TOPICS.map((topic) => (
+          {topics.map((topic) => (
             <Link
               key={topic.title}
               href={topic.href}
