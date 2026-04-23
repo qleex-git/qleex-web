@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   stripPort,
   matchesPrefix,
@@ -16,6 +16,10 @@ import {
   HOST_POLICIES,
   RETURN_TO_POLICY,
   FUTURE_HOSTS,
+  PAYMENT_ROUTES_BY_CONTEXT,
+  isOfflineSettlementMode,
+  isPaymentPath,
+  getPaymentFallback,
   type DecideInput,
 } from '../routes'
 
@@ -574,5 +578,143 @@ describe('trailing slash with query', () => {
     const result = decideDebug({ hostHeader: 'qleex.com', pathname: '/dashboard/', search: '?tab=x' })
     expect(result.ruleId).toBe('trailing-slash')
     expect(result.decision).toEqual({ kind: 'redirect', status: 308, location: '/dashboard?tab=x' })
+  })
+})
+
+// ─── Offline Settlement Mode — payment route gating ──────────────────
+
+describe('isOfflineSettlementMode', () => {
+  beforeEach(() => { vi.unstubAllEnvs() })
+  it('returns false when flag explicitly "true"', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
+    expect(isOfflineSettlementMode()).toBe(false)
+  })
+  it('returns true when flag is "false"', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    expect(isOfflineSettlementMode()).toBe(true)
+  })
+  it('returns true when flag is unset (falsy default)', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', '')
+    expect(isOfflineSettlementMode()).toBe(true)
+  })
+})
+
+describe('isPaymentPath — host-scoped payment routes', () => {
+  it.each([
+    ['client', '/profile/cards', true],
+    ['client', '/profile/cards/bind-return', true],
+    ['client', '/profile/promo-codes', true],
+    ['client', '/profile/gift-cards', true],
+    ['client', '/bookings/payment-return', true],
+    ['client', '/profile', false],
+    ['client', '/bookings', false],
+    ['client', '/', false],
+    ['client', '/dashboard', false], // fallback path, must never match
+  ] as const)('client %s → %s', (ctx, path, expected) => {
+    expect(isPaymentPath(ctx, path)).toBe(expected)
+  })
+
+  it.each([
+    ['master', '/subscription', true],
+    ['master', '/payouts', true],
+    ['master', '/packages', true],
+    ['master', '/master/subscription', true],
+    ['master', '/master/subscription/plans', true], // prefix match
+    ['master', '/master/payouts', true],
+    ['master', '/master/payouts/abc-123', true],
+    ['master', '/master/packages', true],
+    ['master', '/subscriptions', false], // extra s — not matching 'exact /subscription'
+    ['master', '/dashboard', false],
+    ['master', '/', false],
+    ['master', '/master/dashboard', false],
+  ] as const)('master %s → %s', (ctx, path, expected) => {
+    expect(isPaymentPath(ctx, path)).toBe(expected)
+  })
+
+  it.each([
+    ['admin', '/admin/payments', true],
+    ['admin', '/admin/payouts', true],
+    ['admin', '/admin/payouts/abc-123', true],
+    ['admin', '/admin/analytics/revenue', true],
+    ['admin', '/admin/analytics/subscriptions', true],
+    ['admin', '/admin/analytics', false],
+    ['admin', '/admin/users', false],
+    ['admin', '/dashboard', false],
+  ] as const)('admin %s → %s', (ctx, path, expected) => {
+    expect(isPaymentPath(ctx, path)).toBe(expected)
+  })
+
+  it.each([
+    ['support', '/support/payouts', true],
+    ['support', '/support/payouts/abc', true],
+    ['support', '/support/tickets', false],
+    ['support', '/dashboard', false],
+  ] as const)('support %s → %s', (ctx, path, expected) => {
+    expect(isPaymentPath(ctx, path)).toBe(expected)
+  })
+
+  it('host-mismatched path — client payment path under master ctx → not matched', () => {
+    expect(isPaymentPath('master', '/profile/cards')).toBe(false)
+  })
+
+  it('master payment path under client ctx → not matched (decideDebug deny-rule handles cross-host)', () => {
+    expect(isPaymentPath('client', '/master/payouts')).toBe(false)
+  })
+})
+
+describe('getPaymentFallback', () => {
+  it.each([
+    ['client', '/'],
+    ['master', '/dashboard'],
+    ['admin', '/dashboard'],
+    ['support', '/dashboard'],
+  ] as const)('%s → %s', (ctx, expected) => {
+    expect(getPaymentFallback(ctx)).toBe(expected)
+  })
+
+  it('invariant — fallback path is NEVER itself in PAYMENT_ROUTES_BY_CONTEXT[ctx]', () => {
+    (['client', 'master', 'admin', 'support'] as const).forEach(ctx => {
+      const fallback = getPaymentFallback(ctx)
+      const isInRoutes = PAYMENT_ROUTES_BY_CONTEXT[ctx].some(r =>
+        r.type === 'exact' ? fallback === r.value : matchesPrefix(fallback, r.value),
+      )
+      expect(isInRoutes, `${ctx} fallback ${fallback} must not match payment routes`).toBe(false)
+    })
+  })
+})
+
+describe('sanitizeReturnTo — Offline Settlement Mode hardening', () => {
+  beforeEach(() => { vi.unstubAllEnvs() })
+
+  it('flag=on — /subscription allowed for master ctx (legacy behavior)', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
+    expect(sanitizeReturnTo('/subscription', '/dashboard', 'master')).toBe('/subscription')
+  })
+
+  it('flag=off — /subscription dropped to fallback for master ctx', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    expect(sanitizeReturnTo('/subscription', '/dashboard', 'master')).toBe('/dashboard')
+  })
+
+  it('flag=off — /master/payouts dropped even when allowedPrefixes would permit it', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    // master allowedPrefixes doesn't literally include /master/payouts so this would
+    // already be rejected by allowedPrefixes check. Covered here for completeness —
+    // ensures new Offline branch fires even if future allowedPrefixes expansion
+    // admits more payment paths.
+    expect(sanitizeReturnTo('/master/payouts', '/dashboard', 'master')).toBe('/dashboard')
+  })
+
+  it('flag=off — non-payment path still survives', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    expect(sanitizeReturnTo('/dashboard', '/dashboard', 'master')).toBe('/dashboard')
+    expect(sanitizeReturnTo('/bookings', '/', 'client')).toBe('/bookings')
+  })
+
+  it('flag=off — admin + /admin/payouts (not in allowedPrefixes.admin anyway) → fallback', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    // allowedPrefixes.admin only has ['/dashboard'], so already rejected. The Offline
+    // branch doesn't change behavior here but must not throw.
+    expect(sanitizeReturnTo('/admin/payouts', '/dashboard', 'admin')).toBe('/dashboard')
   })
 })
