@@ -70,7 +70,10 @@ export function useBookingFlow({
   )
   const createBooking = useCreateBooking()
   const { state: payState, redirectToPayment } = usePayment()
-  const { data: savedCards = [] } = useCards()
+  // Offline Settlement Mode — no payment methods in use, skip the
+  // GET /payment-methods network call. Hook is still invoked for Rules of
+  // Hooks stability; the `enabled: false` path short-circuits the fetch.
+  const { data: savedCards = [] } = useCards({ enabled: isPaymentsEnabled() })
   const { trackIntent, dismissIntent, clearRef } = useBookingIntent()
 
   function reset() {

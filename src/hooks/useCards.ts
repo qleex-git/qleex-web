@@ -3,13 +3,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { cardsApi } from '@/lib/api'
 import type { SavedPaymentMethod } from '@/types/api'
 
-export function useCards() {
+export function useCards(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['cards'],
     queryFn: async () => {
       const { data } = await cardsApi.list()
       return data.data ?? []
     },
+    // Default true for backward compat; callers gate explicitly in Offline
+    // Settlement Mode to avoid a pointless GET /payment-methods per mount.
+    enabled: options?.enabled ?? true,
     gcTime: 0, // sensitive data — don't cache
   })
 }

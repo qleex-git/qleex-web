@@ -25,6 +25,11 @@ export function PackageSelector({
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
+    // Offline Settlement Mode — no client packages exist, skip the GET
+    // /packages network call. Parent (BookingStepConfirm) also gates mount,
+    // so in practice this branch is unreachable; guard is defense-in-depth
+    // for future unwrapped callers.
+    if (!showPackagesUi()) return
     let cancelled = false
     packagesApi.myPackages().then((res) => {
       if (cancelled) return

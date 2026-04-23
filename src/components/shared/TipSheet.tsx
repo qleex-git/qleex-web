@@ -28,7 +28,11 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [saveNewCard, setSaveNewCard] = useState(false)
   const tip = useTipMaster()
-  const { data: savedCards = [] } = useCards()
+  // Belt-and-suspenders: TipSheet is lazy-mounted only when showTipsUi() is
+  // true (BookingActionsSection gates the trigger button), so in practice
+  // this always has the same value as showTipsUi(). Still pass it to useCards
+  // so a future unguarded caller cannot trigger the GET /payment-methods.
+  const { data: savedCards = [] } = useCards({ enabled: showTipsUi() })
 
   const presets = useMemo(
     () =>
