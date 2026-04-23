@@ -18,6 +18,7 @@ import { Section } from '@/components/master/MasterForm'
 import { CalendarDays, TrendingUp, Users, Star, CheckCircle, UserX, Repeat, BarChart3, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
+import { showCommissionUi } from '@/lib/payment-visibility'
 
 const WORKLOAD_META = {
   UNDERUTILIZED: { label: 'Низкая', className: 'bg-amber-50 text-amber-700' },
@@ -64,16 +65,28 @@ export function SalonAnalyticsPage() {
 
         {d && (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="analytics-kpis">
-              <KPICard title="Записей" value={d.totalBookings} icon={<CalendarDays size={16} />} delta={d.deltaBookingsPercent} />
-              <KPICard title="Выручка" value={`${(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`} icon={<TrendingUp size={16} />} delta={d.deltaGmvPercent} />
-              <KPICard title="Завершено" value={`${d.completedBookings}${d.completionRate != null ? ` (${Math.round(d.completionRate)}%)` : ''}`} icon={<CheckCircle size={16} />} />
-              <KPICard title="Рейтинг" value={d.avgRating?.toFixed(1) ?? '—'} icon={<Star size={16} />} />
-              <KPICard title="Клиенты" value={d.uniqueClients} icon={<Users size={16} />} />
-              <KPICard title="Мастера" value={d.activeMasterCount} icon={<Users size={16} />} />
-              <KPICard title="Неявки" value={d.noShowCount} icon={<UserX size={16} />} />
-              <KPICard title="Комиссия" value={`${(d.platformFeeKopecks / 100).toLocaleString('ru-RU')} ₽`} icon={<TrendingUp size={16} />} />
-            </div>
+            {(() => {
+              // Filtered-array KPI row — Commission card hidden in Offline
+              // Settlement Mode; grid always renders grid-cols-4 (visible count
+              // is 7 or 8, both fit cleanly on a 4-column grid row).
+              type KpiDef = { id: string; el: React.ReactNode; visible: boolean }
+              const kpis: KpiDef[] = [
+                { id: 'bookings',  visible: true,              el: <KPICard title="Записей"   value={d.totalBookings}                                                                     icon={<CalendarDays size={16} />} delta={d.deltaBookingsPercent} /> },
+                { id: 'gmv',       visible: true,              el: <KPICard title="Выручка"   value={`${(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`}                                 icon={<TrendingUp  size={16} />} delta={d.deltaGmvPercent} /> },
+                { id: 'completed', visible: true,              el: <KPICard title="Завершено" value={`${d.completedBookings}${d.completionRate != null ? ` (${Math.round(d.completionRate)}%)` : ''}`} icon={<CheckCircle size={16} />} /> },
+                { id: 'rating',    visible: true,              el: <KPICard title="Рейтинг"   value={d.avgRating?.toFixed(1) ?? '—'}                                                       icon={<Star        size={16} />} /> },
+                { id: 'clients',   visible: true,              el: <KPICard title="Клиенты"   value={d.uniqueClients}                                                                     icon={<Users       size={16} />} /> },
+                { id: 'masters',   visible: true,              el: <KPICard title="Мастера"   value={d.activeMasterCount}                                                                 icon={<Users       size={16} />} /> },
+                { id: 'noshow',    visible: true,              el: <KPICard title="Неявки"    value={d.noShowCount}                                                                       icon={<UserX       size={16} />} /> },
+                { id: 'fee',       visible: showCommissionUi(), el: <KPICard title="Комиссия" value={`${(d.platformFeeKopecks / 100).toLocaleString('ru-RU')} ₽`}                          icon={<TrendingUp  size={16} />} /> },
+              ]
+              const visible = kpis.filter(k => k.visible)
+              return (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="analytics-kpis">
+                  {visible.map(k => <div key={k.id}>{k.el}</div>)}
+                </div>
+              )
+            })()}
 
             {/* Insight labels */}
             <div className="flex flex-wrap gap-2 mt-3">
@@ -311,8 +324,8 @@ export function SalonAnalyticsPage() {
               </div>
             )}
 
-            {/* Fee breakdown */}
-            {d && (
+            {/* Fee breakdown — hidden in Offline Settlement Mode. */}
+            {d && showCommissionUi() && (
               <div>
                 <p className="text-[13px] font-medium text-foreground mb-2">Финансы</p>
                 <div className="grid grid-cols-3 gap-2">

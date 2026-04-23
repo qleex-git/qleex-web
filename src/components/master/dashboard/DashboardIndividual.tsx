@@ -15,6 +15,7 @@ import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 import Link from 'next/link'
 import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2 } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
+import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
 import { EarningsChart } from '@/components/master/EarningsChart'
 import type { Booking } from '@/types/api'
@@ -208,22 +209,45 @@ function EarningsSection() {
 
       <PeriodSelector value={period} onChange={handlePeriodChange} />
 
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-14 rounded-xl motion-shimmer" />
-          ))}
-        </div>
-      ) : earnings ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <EarningStat label="Общая сумма" value={earnings.total} />
-          <EarningStat label="Комиссия" value={earnings.platformFee} muted />
-          <EarningStat label="К выплате" value={earnings.payout} accent />
-          <EarningStat label="Средний чек" value={earnings.avgCheckRubles} />
-        </div>
-      ) : (
-        <p className="text-[14px] text-foreground/50">Нет данных</p>
-      )}
+      {(() => {
+        // Offline Settlement Mode: commission + payout hidden; master still
+        // sees gross earnings + avg check. Filtered-array pattern keeps the
+        // grid layout stable (grid-cols-2 when collapsed, grid-cols-4 when full).
+        type StatDef = { id: string; label: string; value: number; muted?: boolean; accent?: boolean; visible: boolean }
+        const statDefs: StatDef[] = earnings
+          ? [
+              { id: 'total',      label: 'Общая сумма',  value: earnings.total,          visible: true },
+              { id: 'commission', label: 'Комиссия',     value: earnings.platformFee,    muted: true,  visible: showCommissionUi() },
+              { id: 'payout',     label: 'К выплате',    value: earnings.payout,         accent: true, visible: showPayoutUi() },
+              { id: 'avg',        label: 'Средний чек',  value: earnings.avgCheckRubles, visible: true },
+            ]
+          : []
+        const visibleStats = statDefs.filter(s => s.visible)
+        const skeletonCount = visibleStats.length > 0 ? visibleStats.length : 4
+        const gridClass = skeletonCount === 2
+          ? 'grid grid-cols-2 gap-3'
+          : 'grid grid-cols-2 gap-3 sm:grid-cols-4'
+
+        if (isLoading) {
+          return (
+            <div className={gridClass}>
+              {Array.from({ length: skeletonCount }).map((_, i) => (
+                <div key={i} className="h-14 rounded-xl motion-shimmer" />
+              ))}
+            </div>
+          )
+        }
+        if (!earnings) {
+          return <p className="text-[14px] text-foreground/50">Нет данных</p>
+        }
+        return (
+          <div className={gridClass}>
+            {visibleStats.map(s => (
+              <EarningStat key={s.id} label={s.label} value={s.value} muted={s.muted} accent={s.accent} />
+            ))}
+          </div>
+        )
+      })()}
 
       {earnings && earnings.bookingsCount > 0 && (
         <p className="text-[12px] text-foreground/50">
