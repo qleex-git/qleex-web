@@ -27,7 +27,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "http", hostname: "localhost" },
       { protocol: "http", hostname: "127.0.0.1" },
-      // TODO: добавить S3/CDN hostname при подключении storage
+      // Yandex Object Storage: path-scoped to the qleex-media bucket so the
+      // Next.js Image Optimizer cannot proxy arbitrary buckets on the same host.
+      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-media/**" },
+      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-media-staging/**" },
+      // Own CDN: wildcard acceptable since we control the origin.
+      { protocol: "https", hostname: "cdn.qleex.com", pathname: "/**" },
     ],
   },
   async headers() {

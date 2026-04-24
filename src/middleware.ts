@@ -8,6 +8,7 @@ import {
   type Decision,
   type HostContext,
 } from '@/lib/routes'
+import { isStagingHost } from '@/lib/urls'
 
 // ─── Security headers ───────────────────────────────────────────────
 
@@ -215,8 +216,9 @@ export function middleware(request: NextRequest) {
   const nonce = isDev ? '' : generateNonce()
   const res = applyDecision(decision, request, nonce || undefined)
 
-  // SEO: prevent indexing on non-client hosts
-  if (ctx === 'master' || ctx === 'admin') {
+  // SEO: prevent indexing on non-client hosts AND on every staging subdomain
+  // (staging wins over ctx — client.staging.qleex.com must not be indexed).
+  if (ctx === 'master' || ctx === 'admin' || isStagingHost(host)) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet')
   }
 

@@ -161,6 +161,27 @@ export function isSupportHost(): boolean {
   return h === getSupportHost() && getSupportHost() !== 'localhost'
 }
 
+// ─── Staging detection (for robots noindex across all contexts) ──────
+
+const STAGING_HOST_PATTERN = /(^|\.)staging\.qleex\.com(:\d+)?$/i
+
+/**
+ * Is this a staging deployment? True if either:
+ *   (a) NEXT_PUBLIC_STAGING === 'true' (explicit; wins on previews/local)
+ *   (b) the request host matches *.staging.qleex.com (DNS fallback)
+ *
+ * Used by robots.ts and middleware.ts to block crawler indexing on all
+ * staging subdomains without touching prod or dev.
+ *
+ * Must be false in prod — document NEXT_PUBLIC_STAGING=true only for staging
+ * deploys. Explicit host-pattern fallback protects against a missing env var.
+ */
+export function isStagingHost(host: string | null | undefined): boolean {
+  if (process.env.NEXT_PUBLIC_STAGING === 'true') return true
+  if (!host) return false
+  return STAGING_HOST_PATTERN.test(host)
+}
+
 // ─── SSR host context (from middleware headers, with fallback) ────────
 
 const VALID_CONTEXTS = new Set<string>(['client', 'master', 'admin', 'dev', 'support'])

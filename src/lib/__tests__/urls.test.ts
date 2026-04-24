@@ -19,6 +19,7 @@ import {
   getAuthUrl,
   buildCrossDomainHref,
   isSupportHost,
+  isStagingHost,
   toCtxPath,
   getPostLogoutHref,
   DEV_INTERNAL_PREFIXES,
@@ -422,6 +423,64 @@ describe('getPostLogoutHref', () => {
       href: '/auth',
       isExternal: false,
     })
+  })
+})
+
+// ─── isStagingHost ─────────────────────────────────────────────────
+
+describe('isStagingHost', () => {
+  it('matches bare staging.qleex.com', () => {
+    expect(isStagingHost('staging.qleex.com')).toBe(true)
+  })
+
+  it('matches subdomains of staging.qleex.com', () => {
+    expect(isStagingHost('master.staging.qleex.com')).toBe(true)
+    expect(isStagingHost('admin.staging.qleex.com')).toBe(true)
+    expect(isStagingHost('www.staging.qleex.com')).toBe(true)
+  })
+
+  it('matches with explicit port', () => {
+    expect(isStagingHost('staging.qleex.com:3000')).toBe(true)
+    expect(isStagingHost('master.staging.qleex.com:443')).toBe(true)
+  })
+
+  it('does NOT match prod apex or prod subdomains', () => {
+    expect(isStagingHost('qleex.com')).toBe(false)
+    expect(isStagingHost('master.qleex.com')).toBe(false)
+    expect(isStagingHost('admin.qleex.com')).toBe(false)
+    expect(isStagingHost('www.qleex.com')).toBe(false)
+  })
+
+  it('does NOT match lookalikes trying to spoof staging', () => {
+    // staging.qleex.com.evil.tld — ensure regex is anchored at end
+    expect(isStagingHost('staging.qleex.com.evil.tld')).toBe(false)
+    // fake-staging.qleex.com — ensure the literal "staging" segment is bounded
+    expect(isStagingHost('fake-staging.qleex.com')).toBe(false)
+  })
+
+  it('does NOT match localhost or dev', () => {
+    expect(isStagingHost('localhost')).toBe(false)
+    expect(isStagingHost('localhost:3000')).toBe(false)
+    expect(isStagingHost('127.0.0.1')).toBe(false)
+  })
+
+  it('returns false for null/undefined/empty host', () => {
+    expect(isStagingHost(null)).toBe(false)
+    expect(isStagingHost(undefined)).toBe(false)
+    expect(isStagingHost('')).toBe(false)
+  })
+
+  it('NEXT_PUBLIC_STAGING=true wins regardless of host', () => {
+    vi.stubEnv('NEXT_PUBLIC_STAGING', 'true')
+    expect(isStagingHost('qleex.com')).toBe(true)
+    expect(isStagingHost('localhost')).toBe(true)
+    expect(isStagingHost(null)).toBe(true)
+  })
+
+  it('NEXT_PUBLIC_STAGING=false does not force-enable on prod hosts', () => {
+    vi.stubEnv('NEXT_PUBLIC_STAGING', 'false')
+    expect(isStagingHost('qleex.com')).toBe(false)
+    expect(isStagingHost('staging.qleex.com')).toBe(true) // host pattern still matches
   })
 })
 
