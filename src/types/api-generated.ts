@@ -292,22 +292,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/analytics/subscriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["subscriptions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/analytics/support": {
         parameters: {
             query?: never;
@@ -2495,22 +2479,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/masters/me/subscription": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSubscription"];
-        put?: never;
-        post: operations["subscribe"];
-        delete: operations["cancelSubscription"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6195,26 +6163,6 @@ export interface components {
             message?: string;
             success: boolean;
         };
-        ApiResponseSubscriptionAnalyticsDto: {
-            data?: components["schemas"]["SubscriptionAnalyticsDto"];
-            details?: {
-                [key: string]: string;
-            };
-            error?: string;
-            errorCode?: string;
-            message?: string;
-            success: boolean;
-        };
-        ApiResponseSubscriptionDto: {
-            data?: components["schemas"]["SubscriptionDto"];
-            details?: {
-                [key: string]: string;
-            };
-            error?: string;
-            errorCode?: string;
-            message?: string;
-            success: boolean;
-        };
         ApiResponseSupportAnalyticsDto: {
             data?: components["schemas"]["SupportAnalyticsDto"];
             details?: {
@@ -8837,29 +8785,6 @@ export interface components {
         SubmitIntakeResponseDto: {
             answers: components["schemas"]["IntakeAnswerDto"][];
         };
-        SubscriptionAnalyticsDto: {
-            avgRevenuePerPlanKopecks: {
-                [key: string]: number;
-            };
-            /** Format: int64 */
-            commissionRevenueKopecks: number;
-            meta: components["schemas"]["AnalyticsResponseMeta"];
-            planDistribution: {
-                [key: string]: number;
-            };
-        };
-        SubscriptionDto: {
-            /** Format: date-time */
-            endsAt?: string;
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            plan: "FREE" | "PREMIUM";
-            /** Format: date-time */
-            startsAt: string;
-            /** @enum {string} */
-            status: "ACTIVE" | "CANCELLED" | "EXPIRED";
-        };
         SupportAnalyticsDto: {
             agentWorkload: components["schemas"]["AgentWorkloadDto"][];
             /** Format: double */
@@ -9817,29 +9742,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseServiceAnalyticsDto"];
-                };
-            };
-        };
-    };
-    subscriptions: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSubscriptionAnalyticsDto"];
                 };
             };
         };
@@ -13570,66 +13472,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMasterStatsDto"];
-                };
-            };
-        };
-    };
-    getSubscription: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSubscriptionDto"];
-                };
-            };
-        };
-    };
-    subscribe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSubscriptionDto"];
-                };
-            };
-        };
-    };
-    cancelSubscription: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSubscriptionDto"];
                 };
             };
         };

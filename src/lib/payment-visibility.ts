@@ -22,9 +22,6 @@ export const paymentVisibility = {
   /** Payouts: history, settings, bank credentials, tax (ИНН, самозанятый). */
   get payout() { return isPaymentsEnabled() },
 
-  /** Subscription plans (master). */
-  get subscription() { return isPaymentsEnabled() },
-
   /** Service packages (master CRUD + client selector). */
   get packages() { return isPaymentsEnabled() },
 
@@ -41,7 +38,6 @@ export const paymentVisibility = {
 export const showPaymentProcessingUi = () => paymentVisibility.paymentProcessing
 export const showCommissionUi = () => paymentVisibility.commission
 export const showPayoutUi = () => paymentVisibility.payout
-export const showSubscriptionUi = () => paymentVisibility.subscription
 export const showPackagesUi = () => paymentVisibility.packages
 export const showTipsUi = () => paymentVisibility.tips
 export const showPromoCodesUi = () => paymentVisibility.promoCodes

@@ -49,7 +49,6 @@ export type Booking              = components['schemas']['BookingDto'] & {
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
-export type Subscription         = components['schemas']['SubscriptionDto']
 export type Salon                = components['schemas']['SalonDto'] & {
   description?: string | null
   deletionRequestedAt?: string | null
@@ -156,9 +155,6 @@ export type AnyMasterSlot = components['schemas']['AnyMasterSlotDto']
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
 export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
-
-export type SubscriptionPlan   = NonNullable<components['schemas']['SubscriptionDto']['plan']>
-export type SubscriptionStatus = NonNullable<components['schemas']['SubscriptionDto']['status']>
 
 // ─── Support Tickets (Batch 3) ──────────────────────────────────────────────
 

@@ -67,11 +67,8 @@ describe('middleware — Offline Settlement Mode payment-route deny', () => {
   // ─── Master host ─────────────────────────────────────────────────────
   describe('master host (master.qleex.com)', () => {
     it.each([
-      '/subscription',
       '/payouts',
       '/packages',
-      '/master/subscription',
-      '/master/subscription/plans',
       '/master/payouts',
       '/master/payouts/abc-123',
       '/master/packages',
@@ -104,7 +101,6 @@ describe('middleware — Offline Settlement Mode payment-route deny', () => {
       '/admin/payouts',
       '/admin/payouts/abc-123',
       '/admin/analytics/revenue',
-      '/admin/analytics/subscriptions',
     ])('%s → 302 /dashboard', (path) => {
       const res = middleware(req(path, 'admin.qleex.com'))
       expectPaymentRedirect(res, 'admin.qleex.com', '/dashboard')
@@ -151,7 +147,7 @@ describe('middleware — Offline Settlement Mode payment-route deny', () => {
     })
 
     it('master payment path on master host → redirect stays on master.qleex.com', () => {
-      const res = middleware(req('/master/subscription', 'master.qleex.com'))
+      const res = middleware(req('/master/payouts', 'master.qleex.com'))
       expect(res.headers.get('location')?.startsWith('https://master.qleex.com')).toBe(true)
     })
 

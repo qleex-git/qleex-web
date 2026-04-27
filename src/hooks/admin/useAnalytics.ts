@@ -104,13 +104,6 @@ export function useGeographicAnalytics(from: string, to: string) {
   })
 }
 
-export function useSubscriptionAnalytics(from: string, to: string) {
-  return useQuery({
-    queryKey: ['analytics', 'subscriptions', from, to],
-    queryFn: async () => (await analyticsApi.subscriptions(from, to)).data.data!,
-  })
-}
-
 export function useSearchAnalytics(from: string, to: string) {
   return useQuery({
     queryKey: ['analytics', 'search', from, to],

@@ -159,15 +159,6 @@ export interface GeographicAnalytics {
   cities: Array<{ city: string; bookings: number; revenueKopecks: number; masters: number; growthPercent: number | null }>
 }
 
-// ─── Subscription Analytics ──────────────────────────────────────────────────────
-
-export interface SubscriptionAnalytics {
-  meta: AnalyticsResponseMeta
-  planDistribution: Record<string, number>
-  commissionRevenueKopecks: number
-  avgRevenuePerPlanKopecks: Record<string, number>
-}
-
 // ─── Search Analytics ────────────────────────────────────────────────────────────
 
 export interface SearchAnalytics {

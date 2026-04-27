@@ -153,7 +153,6 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/services' }, target: 'master' },
     { match: { type: 'exact', value: '/schedule' }, target: 'master' },
     { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
-    { match: { type: 'exact', value: '/subscription' }, target: 'master' },
     { match: { type: 'exact', value: '/salon' }, target: 'master' },
     { match: { type: 'exact', value: '/clients' }, target: 'master' },
   ],
@@ -175,7 +174,6 @@ const MASTER_POLICY: HostPolicy = {
     '/clients': '/master/clients',
     '/portfolio': '/master/portfolio',
     '/profile': '/master/profile',
-    '/subscription': '/master/subscription',
     '/salon': '/master/salon',
     '/payouts': '/master/payouts',
     '/packages': '/master/packages',
@@ -211,7 +209,6 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/services' }, target: 'master' },
     { match: { type: 'exact', value: '/schedule' }, target: 'master' },
     { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
-    { match: { type: 'exact', value: '/subscription' }, target: 'master' },
     { match: { type: 'exact', value: '/salon' }, target: 'master' },
   ],
   rootRedirect: '/dashboard',
@@ -239,10 +236,8 @@ export const PAYMENT_ROUTES_BY_CONTEXT: Record<
   ],
   master: [
     // short paths (rewrite sources) + long paths (canonical targets)
-    { type: 'exact', value: '/subscription' },
     { type: 'exact', value: '/payouts' },
     { type: 'exact', value: '/packages' },
-    { type: 'prefix', value: '/master/subscription' },
     { type: 'prefix', value: '/master/payouts' },
     { type: 'prefix', value: '/master/packages' },
   ],
@@ -250,7 +245,6 @@ export const PAYMENT_ROUTES_BY_CONTEXT: Record<
     { type: 'prefix', value: '/admin/payments' },
     { type: 'prefix', value: '/admin/payouts' },
     { type: 'prefix', value: '/admin/analytics/revenue' },
-    { type: 'prefix', value: '/admin/analytics/subscriptions' },
   ],
   support: [
     { type: 'prefix', value: '/support/payouts' },
@@ -357,7 +351,7 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   allowedPrefixes: {
     client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets'],
     master: ['/dashboard', '/calendar', '/services', '/schedule', '/bookings',
-             '/portfolio', '/profile', '/subscription', '/salon', '/notifications', '/tickets'],
+             '/portfolio', '/profile', '/salon', '/notifications', '/tickets'],
     admin: ['/dashboard'],
     support: ['/dashboard'],
   },
@@ -390,8 +384,7 @@ export function sanitizeReturnTo(
 
   // Offline Settlement Mode — reject payment paths so post-login doesn't
   // bounce through the middleware payment-deny redirect and silently drop
-  // the user's intent. The primary risk vector is `master` context where
-  // RETURN_TO_POLICY.allowedPrefixes.master explicitly lists `/subscription`.
+  // the user's intent.
   if (hostContext && isOfflineSettlementMode()) {
     if (isPaymentPath(hostContext, normalized)) return fallback
   }

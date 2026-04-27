@@ -30,7 +30,6 @@ describe('payment-visibility — Offline Settlement Mode policy', () => {
       ['paymentProcessing'],
       ['commission'],
       ['payout'],
-      ['subscription'],
       ['packages'],
       ['tips'],
       ['promoCodes'],
@@ -44,7 +43,6 @@ describe('payment-visibility — Offline Settlement Mode policy', () => {
       ['showPaymentProcessingUi'],
       ['showCommissionUi'],
       ['showPayoutUi'],
-      ['showSubscriptionUi'],
       ['showPackagesUi'],
       ['showTipsUi'],
       ['showPromoCodesUi'],
@@ -71,7 +69,6 @@ describe('payment-visibility — Offline Settlement Mode policy', () => {
       expect(m.paymentVisibility.paymentProcessing).toBe(false)
       expect(m.paymentVisibility.commission).toBe(false)
       expect(m.paymentVisibility.payout).toBe(false)
-      expect(m.paymentVisibility.subscription).toBe(false)
       expect(m.paymentVisibility.packages).toBe(false)
       expect(m.paymentVisibility.tips).toBe(false)
       expect(m.paymentVisibility.promoCodes).toBe(false)
@@ -90,7 +87,6 @@ describe('payment-visibility — Offline Settlement Mode policy', () => {
       expect(m.showPaymentProcessingUi()).toBe(false)
       expect(m.showCommissionUi()).toBe(false)
       expect(m.showPayoutUi()).toBe(false)
-      expect(m.showSubscriptionUi()).toBe(false)
       expect(m.showPackagesUi()).toBe(false)
       expect(m.showTipsUi()).toBe(false)
       expect(m.showPromoCodesUi()).toBe(false)

@@ -21,7 +21,6 @@ import type {
   ServiceVariant,
   SlotDto,
   SlugCheck,
-  Subscription,
   TimeBlock,
   VisitPhoto,
   AnyMasterSlot,
@@ -129,15 +128,6 @@ export const mastersApi = {
 
   exportEarningsCsv: (from: string, to: string) =>
     api.get('/app/masters/me/earnings/export', { params: { from, to }, responseType: 'blob' }),
-
-  getSubscription: () =>
-    api.get<ApiResponse<Subscription | null>>('/app/masters/me/subscription'),
-
-  subscribe: () =>
-    api.post<ApiResponse<Subscription>>('/app/masters/me/subscription'),
-
-  cancelSubscription: () =>
-    api.delete<ApiResponse<Subscription>>('/app/masters/me/subscription'),
 
   // Schedule exceptions
   getScheduleExceptions: () =>

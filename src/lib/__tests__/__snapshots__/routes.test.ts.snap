@@ -66,13 +66,6 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "status": 302,
   },
   {
-    "input": "qleex.com/subscription",
-    "kind": "redirect",
-    "location": "https://master.qleex.com/subscription",
-    "ruleId": "deny",
-    "status": 302,
-  },
-  {
     "input": "qleex.com/salon",
     "kind": "redirect",
     "location": "https://master.qleex.com/salon",
@@ -140,12 +133,6 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "destination": "/master/profile",
     "input": "master.qleex.com/profile",
-    "kind": "rewrite",
-    "ruleId": "rewrite",
-  },
-  {
-    "destination": "/master/subscription",
-    "input": "master.qleex.com/subscription",
     "kind": "rewrite",
     "ruleId": "rewrite",
   },

@@ -282,7 +282,6 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/services', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/services' } },
   { host: 'qleex.com', path: '/schedule', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/schedule' } },
   { host: 'qleex.com', path: '/portfolio', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/portfolio' } },
-  { host: 'qleex.com', path: '/subscription', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/subscription' } },
   { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/salon' } },
   // Deny → master with strip
   { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
@@ -299,7 +298,6 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/bookings', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/bookings' } },
   { host: 'master.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/portfolio' } },
   { host: 'master.qleex.com', path: '/profile', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/profile' } },
-  { host: 'master.qleex.com', path: '/subscription', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/subscription' } },
   { host: 'master.qleex.com', path: '/salon', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/salon' } },
   // Root redirect
   { host: 'master.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
@@ -615,15 +613,11 @@ describe('isPaymentPath — host-scoped payment routes', () => {
   })
 
   it.each([
-    ['master', '/subscription', true],
     ['master', '/payouts', true],
     ['master', '/packages', true],
-    ['master', '/master/subscription', true],
-    ['master', '/master/subscription/plans', true], // prefix match
     ['master', '/master/payouts', true],
     ['master', '/master/payouts/abc-123', true],
     ['master', '/master/packages', true],
-    ['master', '/subscriptions', false], // extra s — not matching 'exact /subscription'
     ['master', '/dashboard', false],
     ['master', '/', false],
     ['master', '/master/dashboard', false],
@@ -636,7 +630,6 @@ describe('isPaymentPath — host-scoped payment routes', () => {
     ['admin', '/admin/payouts', true],
     ['admin', '/admin/payouts/abc-123', true],
     ['admin', '/admin/analytics/revenue', true],
-    ['admin', '/admin/analytics/subscriptions', true],
     ['admin', '/admin/analytics', false],
     ['admin', '/admin/users', false],
     ['admin', '/dashboard', false],
@@ -685,16 +678,6 @@ describe('getPaymentFallback', () => {
 
 describe('sanitizeReturnTo — Offline Settlement Mode hardening', () => {
   beforeEach(() => { vi.unstubAllEnvs() })
-
-  it('flag=on — /subscription allowed for master ctx (legacy behavior)', () => {
-    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
-    expect(sanitizeReturnTo('/subscription', '/dashboard', 'master')).toBe('/subscription')
-  })
-
-  it('flag=off — /subscription dropped to fallback for master ctx', () => {
-    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
-    expect(sanitizeReturnTo('/subscription', '/dashboard', 'master')).toBe('/dashboard')
-  })
 
   it('flag=off — /master/payouts dropped even when allowedPrefixes would permit it', () => {
     vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
