@@ -1,3 +1,6 @@
+# ── Build stage ───────────────────────────────────────────────────────
+# Builder image — full toolchain. Не pin'им digest — собираемый артефакт
+# идентичен между patch-версиями Node 22.x.
 FROM node:22-alpine AS builder
 WORKDIR /app
 
@@ -36,15 +39,25 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
 
 RUN npm run build
 
-FROM node:22-alpine
+# ── Runtime stage ─────────────────────────────────────────────────────
+# Pinned digest (verified 2026-04-28 от docker hub library/node).
+# Renovate должен обновлять digest вместе с тегом — добавить renovate.json (W4).
+FROM node:22-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+# Используем встроенного non-root user `node` (uid/gid 1000) из образа node:22-alpine.
+# COPY с --chown=node:node чтобы dest-пути принадлежали node, не root.
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 
+# Healthcheck (используется при `docker run` без orchestrator probes).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O- http://localhost:3000/ || exit 1
+
+USER node
 ARG NEXT_PUBLIC_COMMIT_SHA=""
 LABEL org.opencontainers.image.revision=$NEXT_PUBLIC_COMMIT_SHA
 

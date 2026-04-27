@@ -143,6 +143,7 @@ const CLIENT_POLICY: HostPolicy = {
     { type: 'prefix', value: '/m' },
     { type: 'exact', value: '/bookings' },
     { type: 'exact', value: '/profile' },
+    { type: 'exact', value: '/settings/privacy' },
     { type: 'prefix', value: '/salons' },
   ],
   rewrites: {},
@@ -164,7 +165,10 @@ const CLIENT_POLICY: HostPolicy = {
 const MASTER_POLICY: HostPolicy = {
   hostnames: ['master.qleex.com', 'master.localhost'],
   context: 'master',
-  allow: [{ type: 'exact', value: '/auth' }],
+  allow: [
+    { type: 'exact', value: '/auth' },
+    { type: 'exact', value: '/settings/privacy' },
+  ],
   rewrites: {
     '/dashboard': '/master/dashboard',
     '/services': '/master/services',
@@ -174,6 +178,7 @@ const MASTER_POLICY: HostPolicy = {
     '/clients': '/master/clients',
     '/portfolio': '/master/portfolio',
     '/profile': '/master/profile',
+    '/settings/privacy': '/master/settings/privacy',
     '/salon': '/master/salon',
     '/payouts': '/master/payouts',
     '/packages': '/master/packages',
@@ -206,6 +211,7 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'prefix', value: '/salons' }, target: 'client' },
     { match: { type: 'exact', value: '/bookings' }, target: 'client' },
     { match: { type: 'exact', value: '/profile' }, target: 'client' },
+    { match: { type: 'exact', value: '/settings/privacy' }, target: 'client' },
     { match: { type: 'exact', value: '/services' }, target: 'master' },
     { match: { type: 'exact', value: '/schedule' }, target: 'master' },
     { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
@@ -349,9 +355,9 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   paramName: 'returnTo',
   maxLength: 256,
   allowedPrefixes: {
-    client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets'],
+    client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets', '/settings/privacy'],
     master: ['/dashboard', '/calendar', '/services', '/schedule', '/bookings',
-             '/portfolio', '/profile', '/salon', '/notifications', '/tickets'],
+             '/portfolio', '/profile', '/salon', '/notifications', '/tickets', '/settings/privacy'],
     admin: ['/dashboard'],
     support: ['/dashboard'],
   },

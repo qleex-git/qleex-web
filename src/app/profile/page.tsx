@@ -4,7 +4,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock } from 'lucide-react'
 import {
   showPaymentProcessingUi,
   showPromoCodesUi,
@@ -151,6 +151,7 @@ export default function ProfilePage() {
           { key: 'notifs',  href: '/profile/notifications', icon: Bell,            title: 'Уведомления',           subtitle: 'Push, email, SMS — настройки каналов', visible: true },
           { key: 'devices', href: '/profile/devices',       icon: Smartphone,      title: 'Доверенные устройства', subtitle: 'Устройства для быстрой оплаты',  visible: showPaymentProcessingUi() },
           { key: 'consent', onClick: () => useConsentUiStore.getState().openPreferences(), icon: Shield, title: 'Конфиденциальность', subtitle: 'Аналитика, маркетинг, cookie', visible: true },
+          { key: 'privacy', href: '/settings/privacy', icon: Lock, title: 'Данные и удаление аккаунта', subtitle: 'Скачать данные, удалить аккаунт, права 152-ФЗ', visible: true },
         ]
         const visible = items.filter(i => i.visible)
         return (
