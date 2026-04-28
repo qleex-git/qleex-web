@@ -125,9 +125,11 @@ jobs:
 
       - name: Verify signature (Cosign)
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
+        # Pin owner explicitly — see deploy.yml comment for the
+        # fork-impersonation rationale.
         run: |
           cosign verify \
-            --certificate-identity-regexp '^https://github\.com/.+/qleex-web/\.github/workflows/deploy-frontend\.yml@refs/heads/master$' \
+            --certificate-identity-regexp '^https://github\.com/qleex-git/qleex-web/\.github/workflows/deploy-frontend\.yml@refs/heads/master$' \
             --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
             "${{ steps.vars.outputs.image }}@${{ steps.build.outputs.digest }}"
 
