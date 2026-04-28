@@ -22,10 +22,12 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     environment: production
     permissions:
       contents: read
+      # Required by Cosign keyless signing (Sigstore OIDC → Fulcio cert).
+      id-token: write
 
     steps:
       - name: Checkout
@@ -69,6 +71,7 @@ jobs:
       # setup; a missing API_INTERNAL_URL throws at first BFF call
       # (see bff-security.ts).  (re-audit N19)
       - name: Build & push frontend image
+        id: build
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
         uses: docker/build-push-action@v6
         with:
@@ -91,6 +94,44 @@ jobs:
             NEXT_PUBLIC_GA4_ID=${{ secrets.NEXT_PUBLIC_GA4_ID || '' }}
             NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '' }}
             NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
+
+      # Trivy IMAGE scan: blocks deploy if pushed image has HIGH/CRITICAL
+      # CVEs with available fixes. ignore-unfixed: same gating policy as
+      # backend deploy + frontend-ci fs-scan.
+      - name: Trivy IMAGE scan
+        if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.vars.outputs.image }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+          format: table
+          scanners: vuln
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 10
+
+      - name: Install Cosign
+        if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v2.4.1'
+
+      - name: Sign image (Cosign keyless)
+        if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
+        run: |
+          cosign sign --yes \
+            "${{ steps.vars.outputs.image }}@${{ steps.build.outputs.digest }}"
+
+      - name: Verify signature (Cosign)
+        if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
+        run: |
+          cosign verify \
+            --certificate-identity-regexp '^https://github\.com/.+/qleex-web/\.github/workflows/deploy-frontend\.yml@refs/heads/master$' \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+            "${{ steps.vars.outputs.image }}@${{ steps.build.outputs.digest }}"
 
       - name: Deploy on VM
         if: steps.vars.outputs.infra_ready == 'true'

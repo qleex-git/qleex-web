@@ -57,6 +57,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # `npm audit` blocks on HIGH/CRITICAL vulns in production deps.
+      # `--omit=dev` excludes devDependencies (build tooling) — those
+      # live in CI/build sandboxes only and have a different threat
+      # model than runtime dependencies. `--audit-level=high` matches
+      # Trivy's gating threshold (see docker scan in deploy-frontend).
+      - name: npm audit (production deps)
+        run: npm audit --audit-level=high --omit=dev
+
       - name: License Check
         run: |
           npx license-checker \
@@ -81,3 +89,16 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # CycloneDX SBOM of resolved npm dependencies (production only).
+      # Uploaded as a CI artifact for security review run-over-run; once
+      # we cut releases via tags, the same step attaches the SBOM to
+      # the GitHub Release.
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          format: cyclonedx-json
+          output-file: sbom-frontend.cdx.json
+          artifact-name: sbom-frontend
+          upload-artifact: true
+          upload-release-assets: true
