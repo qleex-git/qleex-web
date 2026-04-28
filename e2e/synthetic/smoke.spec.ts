@@ -16,32 +16,39 @@ import { test, expect } from '@playwright/test'
 const BASE = process.env.BASE_URL ?? 'https://qleex.com'
 
 test.describe('synthetic smoke', () => {
-  test('home renders hero and search bar', async ({ page }) => {
+  test('home renders hero heading', async ({ page }) => {
     const response = await page.goto(BASE)
     expect(response?.status(), `home returned ${response?.status()}`).toBe(200)
-    // Single load-bearing assertion: the search input is the canonical
-    // landing affordance — its absence is a clear regression signal.
-    await expect(page.getByRole('searchbox')).toBeVisible({ timeout: 10_000 })
+    // The H1 inside HeroSection is always visible on initial load
+    // (the "search input" is `type="text"` inside a Popover that
+    // only renders when the user clicks the trigger — not a stable
+    // synthetic check). The H1 text is locale-stable; if it ever
+    // changes, update this assertion alongside.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({
+      timeout: 10_000,
+    })
   })
 
-  test('catalog renders and lists masters', async ({ page }) => {
+  test('catalog renders cards or empty-state', async ({ page }) => {
     const response = await page.goto(`${BASE}/masters`)
     expect(response?.status(), `catalog returned ${response?.status()}`).toBe(200)
-    // The catalog grid is keyed off `[data-testid^="master-card"]` — same
-    // selector used by `catalog.spec.ts`. Either at least one card or the
-    // empty-state container must be present (no flicker case where both
-    // are absent).
+    // MasterCard exposes inner test-ids (`master-card-name`,
+    // `master-card-book-btn`) but no outer wrapper — `^=` matches
+    // those inner nodes. Empty-state has its own testid. Either
+    // path is a healthy render.
     await expect(
       page.locator('[data-testid^="master-card"], [data-testid="masters-empty"]')
         .first(),
     ).toBeVisible({ timeout: 15_000 })
   })
 
-  test('auth login page renders and shows the OTP entry', async ({ page }) => {
+  test('auth page renders mode tabs', async ({ page }) => {
     const response = await page.goto(`${BASE}/auth`)
     expect(response?.status(), `auth returned ${response?.status()}`).toBe(200)
-    // OTP-first flow: identifier input is what users see at /auth.
-    await expect(page.getByPlaceholder(/телефон|email/i)).toBeVisible({
+    // Tabs are always present, regardless of phone/email mode.
+    // We assert on the phone tab — its testid is stable across
+    // releases (used by auth.spec.ts).
+    await expect(page.getByTestId('auth-mode-phone')).toBeVisible({
       timeout: 10_000,
     })
   })
