@@ -1,0 +1,86 @@
+name: Synthetic Uptime
+
+# Production smoke check — runs Playwright against qleex.com every
+# 15 min. Fails fast (~30s budget) and pages oncall via Telegram on
+# failure. Independent of `e2e.yml` which exercises an in-CI backend
+# stack on every PR.
+#
+# Telegram alerting works without Alertmanager — we POST directly to
+# the Bot API so the synthetic loop keeps running even if the
+# monitoring stack itself is degraded (the whole point of synthetic
+# monitoring is to be independent of the system being monitored).
+
+on:
+  schedule:
+    # Every 15 minutes (`*/15` aligned to wall-clock quarters).
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Skip overlapping runs — if one synthetic takes longer than 15min
+  # for any reason, we don't want a queue building up.
+  group: synthetic-uptime
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Synthetic smoke (qleex.com)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers (chromium only)
+        run: npx playwright install --with-deps chromium
+
+      - name: Run synthetic smoke
+        id: smoke
+        env:
+          BASE_URL: ${{ secrets.SYNTHETIC_BASE_URL || 'https://qleex.com' }}
+        run: |
+          # Run only the synthetic suite — avoids a 30-minute full
+          # e2e run on every cron tick.
+          npx playwright test e2e/synthetic \
+            --project=chromium \
+            --reporter=line
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-traces-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
+
+      # Pings a Telegram chat on failure so on-call hears about an
+      # outage even if Alertmanager itself is down. Uses the same bot
+      # token as `alertmanager.yml` reuse via a separate secret slot
+      # to keep credential rotation independent.
+      - name: Notify Telegram on failure
+        if: failure() && env.TG_TOKEN != ''
+        env:
+          TG_TOKEN: ${{ secrets.TG_SYNTHETIC_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_SYNTHETIC_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS \
+            -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT}" \
+            -d "parse_mode=HTML" \
+            --data-urlencode "text=🚨 <b>Synthetic smoke failed</b>%0Aqleex.com production routes returned non-200 or missing key elements.%0A<a href=\"${RUN_URL}\">View run</a>"
