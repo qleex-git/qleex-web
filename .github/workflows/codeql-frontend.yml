@@ -2,6 +2,11 @@ name: CodeQL — Frontend
 
 # CodeQL static analysis for TypeScript/JavaScript.
 # Runs on PRs to master, pushes to master, and weekly.
+#
+# OPS NOTE — Private repo + GitHub Advanced Security:
+# CodeQL analyze upload to Code Scanning requires GHAS on private
+# repos (HTTP 403 without). Either enable GHAS or remove this
+# workflow; ESLint + npm audit + Semgrep already cover the OSS gap.
 
 on:
   push:

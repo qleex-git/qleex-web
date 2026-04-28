@@ -96,8 +96,9 @@ jobs:
             NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
 
       # Trivy IMAGE scan: blocks deploy if pushed image has HIGH/CRITICAL
-      # CVEs with available fixes. ignore-unfixed: same gating policy as
-      # backend deploy + frontend-ci fs-scan.
+      # CVEs with available fixes. Auth via docker config from earlier
+      # `docker login cr.yandex` step — see deploy.yml comment for why
+      # TRIVY_USERNAME/PASSWORD env are not used here.
       - name: Trivy IMAGE scan
         if: steps.vars.outputs.infra_ready == 'true' && steps.vars.outputs.skip_build != 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -108,9 +109,6 @@ jobs:
           ignore-unfixed: true
           format: table
           scanners: vuln
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         timeout-minutes: 10
 
       - name: Install Cosign

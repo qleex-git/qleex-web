@@ -6,6 +6,12 @@ name: Dependabot Auto-Merge
 #   3. have a green required CI run
 #
 # Never auto-merges majors or minors — those need a human read.
+#
+# Ops prerequisites (one-time, set in GitHub repo Settings):
+#   • Settings → Actions → General → Workflow permissions:
+#     "Allow GitHub Actions to create and approve pull requests"
+#   • Settings → General → Pull Requests: "Allow auto-merge"
+#   • Settings → Branches → master: required status checks pinned to CI
 
 on:
   pull_request:
