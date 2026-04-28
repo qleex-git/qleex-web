@@ -26,15 +26,23 @@ const mockUseAuthStore = vi.mocked(useAuthStore)
 
 beforeEach(() => vi.clearAllMocks())
 
-const activeClient = {
+// W3 audit-fix: typed escape hatch вместо `as never` (которое полностью отключало typing).
+// `unknown as Parameters<...>[0]` точнее сужает intent — мы делаем mock возврата useAuthStore.
+// Если sig changes — TS ругнётся на mockReturnValue argument, не silently accept.
+type AuthMock = { user: unknown; hydrated: boolean }
+function mockAuth(partial: AuthMock): ReturnType<typeof useAuthStore> {
+  return partial as unknown as ReturnType<typeof useAuthStore>
+}
+
+const activeClient = mockAuth({
   user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' },
   hydrated: true,
-}
+})
 
 describe('PrivacySettingsPage', () => {
   it('shows skeleton while auth not hydrated', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({ user: null, hydrated: false } as never)
+    mockUseAuthStore.mockReturnValue(mockAuth({ user: null, hydrated: false }))
 
     render(<PrivacySettingsPage />)
 
@@ -43,7 +51,7 @@ describe('PrivacySettingsPage', () => {
 
   it('returns null when not authenticated', () => {
     mockUseRequireAuth.mockReturnValue(false)
-    mockUseAuthStore.mockReturnValue({ user: null, hydrated: true } as never)
+    mockUseAuthStore.mockReturnValue(mockAuth({ user: null, hydrated: true }))
 
     const { container } = render(<PrivacySettingsPage />)
 
@@ -52,7 +60,7 @@ describe('PrivacySettingsPage', () => {
 
   it('renders page title and back link', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue(activeClient as never)
+    mockUseAuthStore.mockReturnValue(activeClient)
 
     render(<PrivacySettingsPage />)
 
@@ -62,7 +70,7 @@ describe('PrivacySettingsPage', () => {
 
   it('renders DataExportButton in export section', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue(activeClient as never)
+    mockUseAuthStore.mockReturnValue(activeClient)
 
     render(<PrivacySettingsPage />)
 
@@ -72,7 +80,7 @@ describe('PrivacySettingsPage', () => {
 
   it('renders DeleteAccountDialog trigger when user is ACTIVE', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue(activeClient as never)
+    mockUseAuthStore.mockReturnValue(activeClient)
 
     render(<PrivacySettingsPage />)
 
@@ -81,10 +89,10 @@ describe('PrivacySettingsPage', () => {
 
   it('hides DeleteAccountDialog trigger when user is PENDING_DELETION', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue({
+    mockUseAuthStore.mockReturnValue(mockAuth({
       user: { name: 'Иван', role: 'CLIENT', status: 'PENDING_DELETION', phone: '+79991234567' },
       hydrated: true,
-    } as never)
+    }))
 
     render(<PrivacySettingsPage />)
 
@@ -94,7 +102,7 @@ describe('PrivacySettingsPage', () => {
 
   it('renders DPO contact email', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue(activeClient as never)
+    mockUseAuthStore.mockReturnValue(activeClient)
 
     render(<PrivacySettingsPage />)
 
@@ -105,7 +113,7 @@ describe('PrivacySettingsPage', () => {
 
   it('renders policy explanation section with retention info', () => {
     mockUseRequireAuth.mockReturnValue(true)
-    mockUseAuthStore.mockReturnValue(activeClient as never)
+    mockUseAuthStore.mockReturnValue(activeClient)
 
     render(<PrivacySettingsPage />)
 

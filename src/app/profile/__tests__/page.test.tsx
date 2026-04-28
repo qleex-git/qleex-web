@@ -1,20 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import React from 'react'
 
 vi.mock('@/hooks/useRequireAuth', () => ({ useRequireAuth: vi.fn() }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: vi.fn() }))
-vi.mock('@/components/shared/DeleteAccountDialog', () => ({
-  DeleteAccountDialog: ({ trigger }: { trigger: React.ReactNode }) => <>{trigger}</>,
-}))
+// W3 audit-fix: DataExportButton + DeleteAccountDialog больше не используются на /profile
+// (вынесены в /settings/privacy). Оставлен только PendingDeletionBanner.
 vi.mock('@/components/shared/PendingDeletionBanner', () => ({
   PendingDeletionBanner: ({ user }: { user: { status: string } }) =>
     user.status === 'PENDING_DELETION'
       ? <div data-testid="pending-deletion-banner">Баннер удаления</div>
       : null,
-}))
-vi.mock('@/components/shared/DataExportButton', () => ({
-  DataExportButton: () => <button data-testid="data-export-trigger">Скачать мои данные</button>,
 }))
 
 import ProfilePage from '../page'
@@ -72,13 +67,16 @@ describe('ProfilePage', () => {
     expect(screen.getByText('Выйти')).toBeInTheDocument()
   })
 
-  it('shows "Удалить аккаунт" button when status is ACTIVE', () => {
+  it('shows "Данные и удаление аккаунта" link to /settings/privacy when status is ACTIVE', () => {
+    // W3 audit-fix: inline DataExportButton + DeleteAccountDialog убраны из profile,
+    // теперь они на dedicated /settings/privacy. Profile показывает NavCard-link.
     mockUseRequireAuth.mockReturnValue(true)
     mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
-    expect(screen.getByTestId('delete-account-trigger')).toBeInTheDocument()
+    const link = screen.getByText('Данные и удаление аккаунта').closest('a')
+    expect(link).toHaveAttribute('href', '/settings/privacy')
   })
 
   it('shows pending deletion banner when status is PENDING_DELETION', () => {

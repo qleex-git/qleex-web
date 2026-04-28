@@ -55,7 +55,7 @@ COPY --from=builder --chown=node:node /app/public ./public
 
 # Healthcheck (используется при `docker run` без orchestrator probes).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget -q -O- http://localhost:3000/ || exit 1
+  CMD wget -q -O- http://localhost:3000/healthz || exit 1
 
 USER node
 ARG NEXT_PUBLIC_COMMIT_SHA=""

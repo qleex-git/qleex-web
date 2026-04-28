@@ -4,15 +4,13 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, Trash2, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock } from 'lucide-react'
 import {
   showPaymentProcessingUi,
   showPromoCodesUi,
 } from '@/lib/payment-visibility'
 import { useRouter } from 'next/navigation'
-import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
-import { DataExportButton } from '@/components/shared/DataExportButton'
 import { useConsentUiStore } from '@/stores/consent-ui'
 
 const ROLE_LABEL: Record<string, string> = {
@@ -170,13 +168,11 @@ export default function ProfilePage() {
         )
       })()}
 
-      {/* ═══ DATA EXPORT ═══ */}
+      {/* ═══ LOGOUT ═══ */}
+      {/* Data export + account deletion live в /settings/privacy (W2 audit-fix:
+          убран duplicate чтобы не было double rate-limit hits + чтобы права 152-ФЗ
+          были сгруппированы на одной focused page). */}
       <div className="mt-6">
-        <DataExportButton />
-      </div>
-
-      {/* ═══ LOGOUT + DELETE ═══ */}
-      <div className="mt-6 space-y-3">
         <button
           onClick={handleLogout}
           className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
@@ -184,20 +180,6 @@ export default function ProfilePage() {
           <LogOut size={16} />
           Выйти
         </button>
-
-        {user.status === 'ACTIVE' && (
-          <DeleteAccountDialog
-            trigger={
-              <button
-                data-testid="delete-account-trigger"
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
-              >
-                <Trash2 size={16} />
-                Удалить аккаунт
-              </button>
-            }
-          />
-        )}
       </div>
     </div>
   )
