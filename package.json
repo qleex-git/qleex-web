@@ -67,7 +67,8 @@
     "js-yaml": "4.1.1",
     "valibot": "1.2.0",
     "express-rate-limit": "8.2.2",
-    "uuid": "14.0.0"
+    "uuid": "14.0.0",
+    "postcss": "8.5.10"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^16.1.6",
