@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Static chunks (all routes, gzip)",
+    "//": "Next.js 16 App Router emits hashed chunks under .next/static/chunks/. Total gz bytes is the cleanest comparable metric per build. Per-route 'first-load JS' from `next build` output is more granular but requires parsing the build summary; size-limit polls the file system, so we measure the same artefact CI ships.",
+    "path": ".next/static/chunks/**/*.js",
+    "limit": "1.5 MB",
+    "gzip": true
+  },
+  {
+    "name": "Polyfills + framework",
+    "//": "Next.js groups its runtime + polyfills under named chunks; if these grow we want to know before regular page chunks dilute the signal.",
+    "path": ".next/static/chunks/{webpack,framework,main,polyfills,react-refresh}-*.js",
+    "limit": "150 KB",
+    "gzip": true
+  }
+]

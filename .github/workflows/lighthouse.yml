@@ -1,0 +1,64 @@
+name: Lighthouse CI
+
+# W7.4 — runs Lighthouse against production routes after every
+# successful Frontend CI pipeline on master, and on demand. Three
+# runs per route, median compared to the budgets in
+# `lighthouserc.json`. Failures post the assertion summary; reports
+# upload to Lighthouse temporary public storage (7-day TTL) — link
+# attached to the run output.
+#
+# This workflow is intentionally NOT a pre-merge gate: lighthouse
+# runs against the deployed prod URL, not a PR preview. Once
+# preview-deploys-per-PR (W7.4 follow-up) are wired, switch the
+# trigger to `pull_request` with a per-PR base URL.
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Frontend CI"]
+    branches: [master]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit production routes
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.13.x
+
+      - name: Run Lighthouse CI
+        run: lhci autorun --config=./lighthouserc.json
+        env:
+          # @lhci/cli reads `LHCI_BUILD_CONTEXT__*` from env to label
+          # uploads. Default to GH-Actions-provided context.
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+          LHCI_BUILD_CONTEXT__COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+
+      - name: Upload Lighthouse artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports-${{ github.run_id }}
+          path: |
+            .lighthouseci/
+          retention-days: 14

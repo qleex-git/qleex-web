@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# W7.7 — pre-commit hook: lints staged files via lint-staged.
+# Bypass for emergency: `git commit --no-verify` (rare; CI still gates).
+npx --no-install lint-staged
+

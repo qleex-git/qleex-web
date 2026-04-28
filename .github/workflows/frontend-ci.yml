@@ -90,6 +90,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # W7.5 — size-limit budgets are evaluated against the build
+      # output written above. Failure means a chunk exceeded the
+      # configured gz-byte budget; bump intentionally in
+      # `.size-limit.json` (with rationale) or trim the regression.
+      - name: Bundle size budget (size-limit)
+        run: npx size-limit
+
       # CycloneDX SBOM of resolved npm dependencies (production only).
       # Uploaded as a CI artifact for security review run-over-run; once
       # we cut releases via tags, the same step attaches the SBOM to

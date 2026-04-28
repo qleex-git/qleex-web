@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# W7.7 — commit-msg hook: enforces Conventional Commits via commitlint.
+# Conventional Commits format: <type>(scope): <subject>
+# Reference: https://www.conventionalcommits.org/
+npx --no-install commitlint --edit "$1"
+
