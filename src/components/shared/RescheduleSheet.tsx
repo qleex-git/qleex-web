@@ -165,6 +165,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
           )}
 
           <input
+            aria-label="Дата переноса"
             data-testid="reschedule-date-input"
             type="date"
             min={todayISO()}

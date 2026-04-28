@@ -100,6 +100,7 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
       </div>
 
       <textarea
+        aria-label="Сообщение"
         data-testid="ticket-message"
         value={message}
         onChange={(e) => setMessage(e.target.value)}

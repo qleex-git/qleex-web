@@ -28,6 +28,7 @@ export function BookingStepServices({
       )}
       {services.map((s) => (
         <button
+          aria-label={s.title}
           key={s.id}
           data-testid={`booking-service-${s.id}`}
           onClick={() => onSelectService(s)}

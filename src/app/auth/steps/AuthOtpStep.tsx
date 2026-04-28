@@ -43,7 +43,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack }: 
             autoComplete="one-time-code"
             aria-label="Код подтверждения"
             className="h-13 rounded-2xl text-center text-2xl tracking-[0.5em] font-mono bg-surface-tinted border-0 focus-visible:ring-1"
-            autoFocus
+            autoFocus // eslint-disable-line jsx-a11y/no-autofocus
             {...otpForm.register('code')}
           />
           {otpForm.formState.errors.code && (

@@ -50,6 +50,7 @@ export function DateRangePicker({
         <div className="flex items-center gap-1.5">
           <input
             type="date"
+            aria-label="Дата от"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
             className="rounded-lg border bg-surface-base px-2 py-1.5 text-xs"
@@ -57,6 +58,7 @@ export function DateRangePicker({
           <span className="text-xs text-text-muted">—</span>
           <input
             type="date"
+            aria-label="Дата до"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
             className="rounded-lg border bg-surface-base px-2 py-1.5 text-xs"

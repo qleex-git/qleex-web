@@ -10,7 +10,7 @@ import type { Booking } from '@/types/api'
 
 interface SwipeableBookingCardProps {
   booking: Booking
-  role?: 'CLIENT' | 'MASTER'
+  userRole?: 'CLIENT' | 'MASTER'
   index?: number
   onCancel: (id: string) => void
   onUndo?: (id: string) => void
@@ -22,7 +22,7 @@ const CANCELLABLE: Booking['status'][] = ['PENDING', 'CONFIRMED']
 
 export function SwipeableBookingCard({
   booking,
-  role = 'CLIENT',
+  userRole = 'CLIENT',
   index,
   onCancel,
   cancelPending = false,
@@ -32,7 +32,7 @@ export function SwipeableBookingCard({
   const { reduced } = useMotion()
 
   const canSwipe =
-    role === 'CLIENT' &&
+    userRole === 'CLIENT' &&
     CANCELLABLE.includes(booking.status) &&
     !cancelPending
 
@@ -84,7 +84,7 @@ export function SwipeableBookingCard({
           }
         }}
       >
-        <BookingCard booking={booking} role={role} index={index} onTap={onTap} />
+        <BookingCard booking={booking} userRole={userRole} index={index} onTap={onTap} />
       </div>
 
       {/* A11y hint for mobile */}

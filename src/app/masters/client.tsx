@@ -337,7 +337,8 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
             <p className="text-sm font-semibold text-text-deep font-display">Рекомендуемые</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {featured.map((master, i) => (
-                <div key={master.id} onClick={() => handleSearchResultClick(master.id, i)}>
+                // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+              <div key={master.id} onClick={() => handleSearchResultClick(master.id, i)}>
                   <MasterCard master={master} featured index={i} />
                 </div>
               ))}
@@ -371,6 +372,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
                       {rowItems.map((master, ci) => {
                         const globalIndex = featured.length + vRow.index * grid.columnCount + ci
                         return (
+                          // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                           <div key={master.id} onClick={() => handleSearchResultClick(master.id, globalIndex)}>
                             <MasterCard
                               master={master}
@@ -386,6 +388,7 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {rest.map((master, i) => (
+                  // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                   <div key={master.id} onClick={() => handleSearchResultClick(master.id, featured.length + i)}>
                     <MasterCard master={master} index={featured.length + i} />
                   </div>

@@ -140,7 +140,7 @@ export function AuthIdentifierStep({
             onReady={onPhoneReady}
             onSubmit={onSubmitPhone}
             disabled={loading}
-            autoFocus
+            autoFocus // eslint-disable-line jsx-a11y/no-autofocus
           />
         )}
 
@@ -151,7 +151,7 @@ export function AuthIdentifierStep({
               type="email"
               inputMode="email"
               placeholder="you@example.com"
-              autoFocus
+              autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               data-testid="auth-email-input"
               aria-label="Электронная почта"
               className={cn(
@@ -189,6 +189,7 @@ export function AuthIdentifierStep({
               disabled={telegram.loading || loading}
               data-testid="auth-mode-telegram"
               title="Telegram"
+              aria-label="Войти через Telegram"
               className={cn(
                 'flex h-12 w-12 items-center justify-center rounded-full border border-border-interactive transition-colors hover:border-border-focus hover:bg-surface-tinted',
                 telegram.loading && 'animate-pulse',

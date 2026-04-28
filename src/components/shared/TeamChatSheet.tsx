@@ -107,6 +107,7 @@ export function TeamChatSheet({ open, onOpenChange }: TeamChatSheetProps) {
         {/* Input */}
         <div className="flex gap-2 px-2 py-2 border-t border-border-rest">
           <input
+            aria-label="Сообщение"
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}

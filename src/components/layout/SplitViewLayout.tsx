@@ -57,6 +57,7 @@ export function SplitViewLayout({
   return (
     <>
       {/* Desktop: side-by-side */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
         className={cn('hidden lg:grid gap-0', className)}
         style={{ gridTemplateColumns: hasDetail ? `1fr ${detailWidthPx}px` : '1fr' }}

@@ -13,11 +13,11 @@ import type { Booking, ClientSegment } from '@/types/api'
 
 interface BookingInfoSectionProps {
   booking: Booking
-  role: 'CLIENT' | 'MASTER'
+  userRole: 'CLIENT' | 'MASTER'
 }
 
-export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
-  if (role === 'CLIENT' && booking.master) {
+export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProps) {
+  if (userRole === 'CLIENT' && booking.master) {
     const masterLocation = bookingMasterLocation(booking)
     return (
       <div data-testid="detail-master-section" className="space-y-3">
@@ -71,7 +71,7 @@ export function BookingInfoSection({ booking, role }: BookingInfoSectionProps) {
     )
   }
 
-  if (role === 'MASTER') {
+  if (userRole === 'MASTER') {
     return (
       <div data-testid="detail-client-section" className="space-y-2">
         <div className="flex items-start justify-between">

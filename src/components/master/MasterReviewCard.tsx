@@ -79,11 +79,12 @@ export function MasterReviewCard({ review }: { review: Review }) {
             <div className="space-y-2">
               <textarea
                 value={editText}
+                aria-label="Редактировать ответ"
                 onChange={e => setEditText(e.target.value)}
                 maxLength={500}
                 rows={3}
                 className="w-full resize-none rounded-lg border border-border-rest bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
-                autoFocus
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               />
               <div className="flex gap-2">
                 <button onClick={handleSaveEdit} disabled={saving || !editText.trim()}

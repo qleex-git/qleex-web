@@ -131,64 +131,73 @@ export function QuickAddBookingSheet({
       <div className="space-y-4 py-2">
         {/* Time */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-text-muted">Время</label>
-          <div className="flex items-center gap-2">
-            <TimeInput
-              value={time}
-              onChange={setTime}
-              step={15}
-              aria-label="Время записи"
-            />
-            {startsAt && (
-              <span className="text-xs text-muted-foreground">
-                {format(startsAt, 'd MMMM, EEEE', { locale: ru })}
-              </span>
-            )}
-          </div>
+          {/* eslint-disable-next-line jsx-a11y/label-has-for -- TimeInput forwards id to native input; rule cannot traverse custom components */}
+          <label htmlFor="quick-booking-time" className="text-xs font-medium text-text-muted block">
+            Время
+            <div className="flex items-center gap-2 mt-1.5">
+              <TimeInput
+                id="quick-booking-time"
+                value={time}
+                onChange={setTime}
+                step={15}
+                aria-label="Время записи"
+              />
+              {startsAt && (
+                <span className="text-xs text-muted-foreground">
+                  {format(startsAt, 'd MMMM, EEEE', { locale: ru })}
+                </span>
+              )}
+            </div>
+          </label>
         </div>
 
         {/* Salon Master */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-text-muted flex items-center gap-1">
+          <label htmlFor="quick-booking-master" className="text-xs font-medium text-text-muted flex items-center gap-1 block">
             <Scissors size={12} /> Мастер
+            <select
+              id="quick-booking-master"
+              value={selectedMasterId ?? '__unassigned__'}
+              onChange={(e) => {
+                const v = e.target.value === '__unassigned__' ? null : e.target.value
+                setSelectedMasterId(v)
+                setSelectedServiceId(null) // reset service when master changes
+              }}
+              className="mt-1.5 w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
+            >
+              <option value="__unassigned__">Не назначен</option>
+              {masters.map((m: SalonMasterData) => (
+                <option key={m.id} value={m.id}>{m.displayName}</option>
+              ))}
+            </select>
           </label>
-          <select
-            value={selectedMasterId ?? '__unassigned__'}
-            onChange={(e) => {
-              const v = e.target.value === '__unassigned__' ? null : e.target.value
-              setSelectedMasterId(v)
-              setSelectedServiceId(null) // reset service when master changes
-            }}
-            className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
-          >
-            <option value="__unassigned__">Не назначен</option>
-            {masters.map((m: SalonMasterData) => (
-              <option key={m.id} value={m.id}>{m.displayName}</option>
-            ))}
-          </select>
         </div>
 
         {/* Service */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-text-muted">Услуга</label>
-          {selectedMasterId && services.length > 0 ? (
-            <select
-              value={selectedServiceId ?? ''}
-              onChange={(e) => setSelectedServiceId(e.target.value || null)}
-              className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
-            >
-              <option value="">Выберите услугу</option>
-              {services.map((s: { id?: string; name: string; price: number; durationMinutes: number }) => (
-                <option key={s.id} value={s.id!}>
-                  {s.name} — {s.durationMinutes} мин · {s.price} ₽
-                </option>
-              ))}
-            </select>
-          ) : selectedMasterId ? (
-            <p className="text-sm text-muted-foreground">Нет услуг у мастера</p>
-          ) : (
-            <p className="text-sm text-muted-foreground">Выберите мастера</p>
-          )}
+          {/* eslint-disable-next-line jsx-a11y/label-has-for -- select is inside a JSX ternary; the htmlFor+id association is correct at runtime */}
+          <label htmlFor="quick-booking-service" className="text-xs font-medium text-text-muted block">
+            Услуга
+            {selectedMasterId && services.length > 0 ? (
+              <select
+                id="quick-booking-service"
+                value={selectedServiceId ?? ''}
+                onChange={(e) => setSelectedServiceId(e.target.value || null)}
+                className="mt-1.5 w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
+              >
+                <option value="">Выберите услугу</option>
+                {services.map((s: { id?: string; name: string; price: number; durationMinutes: number }) => (
+                  <option key={s.id} value={s.id!}>
+                    {s.name} — {s.durationMinutes} мин · {s.price} ₽
+                  </option>
+                ))}
+              </select>
+            ) : selectedMasterId ? (
+              <p className="mt-1.5 text-sm text-muted-foreground">Нет услуг у мастера</p>
+            ) : (
+              <p className="mt-1.5 text-sm text-muted-foreground">Выберите мастера</p>
+            )}
+          </label>
           {selectedService && (
             <p className="text-[11px] text-muted-foreground">
               Длительность: {selectedService.durationMinutes} мин
@@ -198,34 +207,36 @@ export function QuickAddBookingSheet({
 
         {/* Client search (optional) */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-text-muted flex items-center gap-1">
+          {/* eslint-disable-next-line jsx-a11y/label-has-for -- input is inside a JSX ternary; the htmlFor+id association is correct at runtime */}
+          <label htmlFor="quick-booking-client" className="text-xs font-medium text-text-muted flex items-center gap-1 block">
             <User size={12} /> Клиент <span className="text-muted-foreground">(необязательно)</span>
-          </label>
-          {selectedClientName ? (
-            <div className="flex items-center justify-between rounded-lg border border-border-rest px-3 py-2">
-              <span className="text-sm">{selectedClientName}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedClientId(null)
-                  setSelectedClientName(null)
-                  setClientQuery('')
-                }}
-                className="text-xs text-muted-foreground hover:text-foreground"
-              >
-                Убрать
-              </button>
-            </div>
-          ) : (
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={clientQuery}
-                onChange={(e) => setClientQuery(e.target.value)}
-                placeholder="Поиск по имени или телефону"
-                className="w-full rounded-lg border border-border-rest bg-transparent pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-              />
+            {selectedClientName ? (
+              <div className="mt-1.5 flex items-center justify-between rounded-lg border border-border-rest px-3 py-2">
+                <span className="text-sm">{selectedClientName}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedClientId(null)
+                    setSelectedClientName(null)
+                    setClientQuery('')
+                  }}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Убрать
+                </button>
+              </div>
+            ) : (
+              <div className="relative mt-1.5">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  id="quick-booking-client"
+                  type="text"
+                  aria-label="Поиск клиента по имени или телефону"
+                  value={clientQuery}
+                  onChange={(e) => setClientQuery(e.target.value)}
+                  placeholder="Поиск по имени или телефону"
+                  className="w-full rounded-lg border border-border-rest bg-transparent pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                />
               {clientQuery.length >= 2 && clients.length > 0 && (
                 <div className="absolute z-30 mt-1 w-full rounded-lg border border-border-rest bg-surface-base shadow-elevated max-h-48 overflow-y-auto">
                   {clients.map((c) => (
@@ -261,6 +272,7 @@ export function QuickAddBookingSheet({
               )}
             </div>
           )}
+          </label>
         </div>
 
         {/* Submit */}

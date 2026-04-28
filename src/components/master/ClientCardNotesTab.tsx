@@ -128,10 +128,12 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
     <div data-testid="notes-tab" className="space-y-5 py-2">
       {/* ═══ ALERT ═══ */}
       <div>
-        <label className="flex items-center gap-1 text-[11px] font-semibold text-state-error/80 uppercase tracking-wide mb-1">
+        <label htmlFor="client-note-alert" className="flex items-center gap-1 text-[11px] font-semibold text-state-error/80 uppercase tracking-wide mb-1">
           <AlertTriangle size={11} /> Предупреждение
-        </label>
+        
         <textarea
+          id="client-note-alert"
+          aria-label="Предупреждение"
           data-testid="alert-textarea"
           className="w-full rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-state-error/30 min-h-[60px]"
           rows={2}
@@ -141,15 +143,19 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
           onChange={(e) => handleAlertChange(e.target.value)}
           onBlur={() => handleBlur('alert', alertValue, serverAlert, alertTimerRef, setAlertSaveState)}
         />
+        </label>
         <SaveStatus state={alertSaveState} />
       </div>
 
       {/* ═══ NOTES ═══ */}
       <div>
-        <label className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide mb-1 block">
+        {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+        <label htmlFor="client-note-notes" className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide mb-1 block">
           Заметки
         </label>
         <textarea
+          id="client-note-notes"
+          aria-label="Заметки"
           data-testid="notes-textarea"
           className="w-full rounded-lg border border-border-rest bg-white px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[120px]"
           rows={5}
@@ -168,7 +174,8 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
       {/* ═══ FORMULA ═══ */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide">
+          {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+          <label htmlFor="client-note-formula" className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide">
             Формула / Рецептура
           </label>
           {formulaValue && (
@@ -182,6 +189,8 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
           )}
         </div>
         <textarea
+          id="client-note-formula"
+          aria-label="Формула / Рецептура"
           data-testid="formula-textarea"
           className="w-full rounded-lg border border-border-rest bg-white px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[80px] font-mono"
           rows={3}

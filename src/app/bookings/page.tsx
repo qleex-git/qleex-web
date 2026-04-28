@@ -146,6 +146,7 @@ function BookingsPageInner() {
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
+              aria-label="Поиск по мастеру"
               value={masterQuery}
               onChange={(e) => setMasterQuery(e.target.value)}
               placeholder="Поиск по мастеру"
@@ -212,7 +213,7 @@ function BookingsPageInner() {
                 <SwipeableBookingCard
                   key={b.id}
                   booking={b}
-                  role="CLIENT"
+                  userRole="CLIENT"
                   index={i}
                   onCancel={(id) => cancelMutation.mutate({ id })}
                   cancelPending={cancelMutation.isPending}
@@ -221,7 +222,7 @@ function BookingsPageInner() {
               ))}
 
               {activeTab === 'history' && filtered.map((b, i) => (
-                <BookingCard key={b.id} booking={b} role="CLIENT" index={i} onTap={() => setSelectedBooking(b)} />
+                <BookingCard key={b.id} booking={b} userRole="CLIENT" index={i} onTap={() => setSelectedBooking(b)} />
               ))}
             </div>
           )}

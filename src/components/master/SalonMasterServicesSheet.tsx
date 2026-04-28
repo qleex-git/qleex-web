@@ -141,8 +141,10 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                   <p className="text-[11px] font-medium text-muted-foreground">Переопределить для этого мастера (необязательно)</p>
                   <div className="flex gap-3">
                     <div className="flex-1">
-                      <label className="text-[10px] text-muted-foreground mb-1 block">Цена (₽)</label>
+                      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                      <label htmlFor={`override-price-${svc.id}`} className="text-[10px] text-muted-foreground mb-1 block">Цена (₽)</label>
                       <FormInput
+                        id={`override-price-${svc.id}`}
                         type="number"
                         min={0}
                         value={assignment.priceOverride ?? ''}
@@ -154,8 +156,10 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                       />
                     </div>
                     <div className="flex-1">
-                      <label className="text-[10px] text-muted-foreground mb-1 block">Длит. (мин)</label>
+                      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                      <label htmlFor={`override-duration-${svc.id}`} className="text-[10px] text-muted-foreground mb-1 block">Длит. (мин)</label>
                       <FormInput
+                        id={`override-duration-${svc.id}`}
                         type="number"
                         min={5}
                         step={5}

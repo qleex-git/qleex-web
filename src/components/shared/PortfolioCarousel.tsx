@@ -109,10 +109,12 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
 
   return (
     <div className="pb-4">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         role="region"
         aria-roledescription="carousel"
         aria-label={masterName ? `Портфолио ${masterName}` : 'Портфолио'}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className="relative outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"

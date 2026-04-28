@@ -175,7 +175,7 @@ export function DashboardIndividual() {
           <h2 className="font-display text-[18px] font-semibold text-foreground">Ближайшие</h2>
           <div className="mt-3 space-y-2">
             {upcoming.map((b, i) => (
-              <BookingCard key={b.id} booking={b} role="MASTER" index={i} />
+              <BookingCard key={b.id} booking={b} userRole="MASTER" index={i} />
             ))}
           </div>
         </section>

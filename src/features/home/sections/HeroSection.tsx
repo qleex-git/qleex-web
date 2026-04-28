@@ -161,9 +161,10 @@ export function HeroSection({
                       value={searchService}
                       onChange={e => onSearchServiceChange(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') { setSvcOpen(false); onSearch() } }}
+                      aria-label="Поиск мастеров"
                       placeholder="Что ищете?"
                       className="h-10 w-full rounded-xl border-none bg-[#F4F2F7] px-4 text-sm font-medium text-foreground placeholder:text-text-muted/60 focus:bg-[#EEEAF4] focus:outline-none"
-                      autoFocus
+                      autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                     />
                   </div>
                   <div className="max-h-60 overflow-y-auto px-2 pb-2">

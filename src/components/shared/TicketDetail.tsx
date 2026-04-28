@@ -139,8 +139,10 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
       {ticket.status !== 'CLOSED' && (
         <form onSubmit={handleSubmit} className="border-t pt-3 space-y-2">
           {isStaff && (
-            <label className="flex items-center gap-2 text-xs text-text-muted">
+            <label htmlFor="ticket-internal-checkbox" className="flex items-center gap-2 text-xs text-text-muted">
               <input
+                id="ticket-internal-checkbox"
+                aria-label="Внутренняя заметка"
                 type="checkbox"
                 checked={isInternal}
                 onChange={(e) => setIsInternal(e.target.checked)}
@@ -151,6 +153,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
           )}
           <div className="flex gap-2">
             <textarea
+              aria-label="Текст ответа"
               data-testid="reply-input"
               value={message}
               onChange={(e) => setMessage(e.target.value)}

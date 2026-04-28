@@ -151,6 +151,7 @@ export function BookingStepConfirm({
                 </button>
 
                 <button
+                  aria-label="Предоплата + наличные"
                   type="button"
                   data-testid="payment-mode-deposit-cash"
                   onClick={() => paymentActions.onPaymentModeChange('DEPOSIT_PLUS_CASH')}
@@ -192,17 +193,20 @@ export function BookingStepConfirm({
           )}
 
           {payment.savedCards.length === 0 && (
-            <label className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-surface-tinted">
-              <input
-                type="checkbox"
-                checked={payment.saveNewCard}
-                onChange={(e) => paymentActions.onSaveNewCardChange(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-border-interactive accent-primary"
-              />
-              <span className="text-[12px] text-text-deep">Сохранить карту для быстрой оплаты</span>
-            </label>
+            <>
+              {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+              <label className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-surface-tinted">
+                <input
+                  aria-label="Сохранить карту для быстрой оплаты"
+                  type="checkbox"
+                  checked={payment.saveNewCard}
+                  onChange={(e) => paymentActions.onSaveNewCardChange(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-border-interactive accent-primary"
+                />
+                <span className="text-[12px] text-text-deep">Сохранить карту для быстрой оплаты</span>
+              </label>
+            </>
           )}
-
           {payment.paymentMode === 'FULL_CARD' && (
             <PromoCodeInput
               serviceId={serviceId}
@@ -260,6 +264,7 @@ export function BookingStepConfirm({
       {/* ═══ CLIENT REQUEST ═══ */}
       <input
         data-testid="booking-client-request"
+        aria-label="Пожелания к записи"
         type="text"
         value={clientRequest}
         onChange={(e) => onClientRequestChange(e.target.value)}

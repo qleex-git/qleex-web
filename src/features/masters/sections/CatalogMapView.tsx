@@ -372,6 +372,7 @@ export function CatalogMapView({
         <div className="w-[320px] lg:w-[400px] shrink-0 overflow-y-auto pr-2" style={{ scrollbarGutter: 'stable' }}>
           <div className="space-y-4">
             {masters.map((master, i) => (
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
               <div
                 key={master.id}
                 onClick={() => onMasterClick(master.id, i)}

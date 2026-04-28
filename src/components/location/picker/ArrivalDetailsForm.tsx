@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { AccessNotes } from '@/lib/location/types'
@@ -108,10 +108,13 @@ function LabeledInput({
   placeholder?: string
   inputMode?: 'numeric' | 'text'
 }) {
+  const id = useId()
   return (
-    <label className="block">
+    <label htmlFor={id} className="block">
       <span className="mb-1 block text-[11px] font-medium text-text-muted">{label}</span>
       <input
+        id={id}
+        aria-label={label}
         type="text"
         inputMode={inputMode}
         value={value}
@@ -136,10 +139,13 @@ function LabeledTextarea({
   placeholder?: string
   maxLength?: number
 }) {
+  const id = useId()
   return (
-    <label className="block">
+    <label htmlFor={id} className="block">
       <span className="mb-1 block text-[11px] font-medium text-text-muted">{label}</span>
       <textarea
+        id={id}
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

@@ -26,6 +26,7 @@ export function Section({ title, description, children, className }: SectionProp
 
 interface FieldProps {
   label: string
+  htmlFor?: string
   hint?: string
   error?: string
   required?: boolean
@@ -33,10 +34,11 @@ interface FieldProps {
   className?: string
 }
 
-export function Field({ label, hint, error, required, children, className }: FieldProps) {
+export function Field({ label, htmlFor, hint, error, required, children, className }: FieldProps) {
   return (
     <div className={className}>
-      <label className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-foreground">
+      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+      <label htmlFor={htmlFor} className="mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-foreground">
         {label}
         {required && <span className="text-primary">*</span>}
       </label>

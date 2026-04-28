@@ -58,6 +58,7 @@ export function ReasonDialog({
             <div className="space-y-3">
               <p>{description}</p>
               <textarea
+                aria-label="Причина"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}

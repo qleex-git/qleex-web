@@ -203,7 +203,7 @@ describe('BookingDetailSheet', () => {
 
   it('renders confirm/complete for master PENDING booking', () => {
     render(
-      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-confirm-btn')).toHaveTextContent('Подтвердить')
@@ -213,7 +213,7 @@ describe('BookingDetailSheet', () => {
   it('renders arrive/noshow/cancel for master CONFIRMED booking', () => {
     const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', canCancel: false }
     render(
-      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-arrive-btn')).toHaveTextContent('Клиент пришёл')
@@ -323,7 +323,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-client-name')).toHaveTextContent('Мария Петрова')
@@ -339,7 +339,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-client-name')).toHaveTextContent('Клиент')
@@ -356,7 +356,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-client-local')).toHaveTextContent('У вас: 4 визита')
@@ -372,7 +372,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-client-global')).toBeInTheDocument()
@@ -390,7 +390,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('signal-trusted')).toHaveTextContent('Постоянный клиент')
@@ -450,7 +450,7 @@ describe('BookingDetailSheet', () => {
       },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-action-hint')).toHaveTextContent('Рекомендуем предоплату')
@@ -462,7 +462,7 @@ describe('BookingDetailSheet', () => {
   it('renders complete only for master CLIENT_ARRIVED booking', () => {
     const arrived: Booking = { ...baseBooking, status: 'CLIENT_ARRIVED', canCancel: false }
     render(
-      <BookingDetailSheet booking={arrived} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={arrived} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('detail-complete-btn')).toHaveTextContent('Завершить визит')
@@ -492,7 +492,7 @@ describe('BookingDetailSheet', () => {
   it('calls arrive mutation when arrive button clicked', () => {
     const confirmed: Booking = { ...baseBooking, status: 'CONFIRMED', canCancel: false }
     render(
-      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={confirmed} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     fireEvent.click(screen.getByTestId('detail-arrive-btn'))
@@ -663,7 +663,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, alert: 'АЛЛЕРГИЯ НА АММИАК', completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('crm-alert')).toHaveTextContent('АЛЛЕРГИЯ НА АММИАК')
@@ -675,7 +675,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, completedBookings: 1, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()
@@ -687,7 +687,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, segment: 'LOYAL', completedBookings: 5, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('crm-segment')).toHaveTextContent('Постоянный')
@@ -699,7 +699,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, completedBookings: 1, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [{ id: 't1', name: 'VIP', color: '#EF4444' }, { id: 't2', name: 'Аллергик' }] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     const tagBadges = screen.getAllByTestId('crm-tag')
@@ -714,7 +714,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, internalRating: 4, completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('crm-rating')).toBeInTheDocument()
@@ -726,7 +726,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, lastVisitNotes: '8% оксид, тон 7.1', completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('crm-last-notes')).toHaveTextContent('8% оксид, тон 7.1')
@@ -738,7 +738,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, completedBookings: 3, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.queryByTestId('crm-last-notes')).not.toBeInTheDocument()
@@ -746,7 +746,7 @@ describe('BookingDetailSheet', () => {
 
   it('shows master note textarea for MASTER role', () => {
     render(
-      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.getByTestId('master-note-input')).toBeInTheDocument()
@@ -758,7 +758,7 @@ describe('BookingDetailSheet', () => {
       client: { ...baseBooking.client!, alert: 'SECRET ALERT', segment: 'LOYAL', completedBookings: 5, noShowCount: 0, recentNoShowCount: 0, lateCancellationCount: 0, riskLevel: 'NONE', signals: [], tags: [{ id: 't1', name: 'VIP' }] },
     }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="CLIENT" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="CLIENT" />,
       { wrapper }
     )
     expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()
@@ -769,7 +769,7 @@ describe('BookingDetailSheet', () => {
   it('hides CRM when client is null', () => {
     const booking: Booking = { ...baseBooking, client: undefined }
     render(
-      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} role="MASTER" />,
+      <BookingDetailSheet booking={booking} open={true} onOpenChange={vi.fn()} userRole="MASTER" />,
       { wrapper }
     )
     expect(screen.queryByTestId('crm-alert')).not.toBeInTheDocument()

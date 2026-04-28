@@ -35,6 +35,7 @@ export default function SupportUsersPage() {
       <div className="relative flex-1">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
+          aria-label="Поиск пользователей"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && setSearch(input)}
@@ -92,6 +93,7 @@ export default function SupportUsersPage() {
               <tbody className="divide-y">
                 {users?.map((u) => (
                   <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
+                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <td className="px-3 py-2">
                       <div>
                         <p className="font-medium text-sm">{primaryIdentifier(u)}</p>

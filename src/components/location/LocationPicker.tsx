@@ -392,10 +392,11 @@ function SearchStep({
       <div className="relative">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <input
-          autoFocus
+          autoFocus // eslint-disable-line jsx-a11y/no-autofocus
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Город"
           placeholder="Улица, дом"
           className="w-full rounded-xl border border-border-rest bg-white py-3 pl-9 pr-3 text-[14px] focus:outline-none focus:ring-1 focus:ring-primary/20"
         />

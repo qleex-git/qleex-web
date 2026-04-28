@@ -139,10 +139,12 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
 
         {analytics === 'GRANTED' && (
           <div className="ml-4 space-y-2 rounded-lg bg-surface-tinted p-3">
-            <label className="flex items-center gap-2 text-sm">
+            <label htmlFor="analytics-mode-reduced" aria-label="Сокращённая аналитика" className="flex items-center gap-2 text-sm">
               <input
+                id="analytics-mode-reduced"
                 type="radio"
                 name="analyticsMode"
+                aria-label="Сокращённая аналитика"
                 checked={analyticsMode === 'REDUCED'}
                 onChange={() => setAnalyticsMode('REDUCED')}
                 className="accent-primary"
@@ -152,10 +154,12 @@ function PreferencesView({ onBack }: { onBack: () => void }) {
                 <span className="block text-xs text-text-muted">Обезличенные агрегированные данные</span>
               </span>
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label htmlFor="analytics-mode-full" aria-label="Полная аналитика" className="flex items-center gap-2 text-sm">
               <input
+                id="analytics-mode-full"
                 type="radio"
                 name="analyticsMode"
+                aria-label="Полная аналитика"
                 checked={analyticsMode === 'FULL'}
                 onChange={() => setAnalyticsMode('FULL')}
                 className="accent-primary"

@@ -279,12 +279,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             key={i}
             ref={el => { refs.current[i] = el }}
             type="text"
+            aria-label={`Цифра OTP ${i + 1}`}
             inputMode="numeric"
             maxLength={1}
             value={val}
             onChange={e => handlers.onChange(i, e.target.value)}
             onKeyDown={e => handlers.onKeyDown(i, e)}
-            autoFocus={i === 0}
+            autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
             className="h-14 w-11 rounded-xl text-center text-[20px] font-bold text-white outline-none transition-all focus:ring-2 focus:ring-[var(--raw-violet)]/50"
             style={INPUT_STYLE}
           />
@@ -349,12 +350,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {/* Phone input */}
                 {mode === 'phone' && (
                   <div>
+                    {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
                     <label className="mb-2 block text-[13px] font-medium text-white/50">Номер телефона</label>
                     <PhoneInput
                       onChange={setFullPhone}
                       onReady={setPhoneReady}
                       onSubmit={handleRequestOtp}
-                      autoFocus
+                      autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                       variant="dark"
                     />
                   </div>
@@ -363,6 +365,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {/* Email input */}
                 {mode === 'email' && (
                   <div>
+                    {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
                     <label className="mb-2 block text-[13px] font-medium text-white/50">Email</label>
                     <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
                       <Mail size={16} className="shrink-0 text-white/30" />
@@ -370,9 +373,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                         type="email"
                         value={email}
                         onChange={e => setEmail(e.target.value)}
+                        aria-label="Email"
                         placeholder="your@email.com"
                         className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
-                        autoFocus
+                        autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                         onKeyDown={e => { if (e.key === 'Enter') handleRequestOtp() }}
                       />
                     </div>
@@ -432,10 +436,11 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   value={nameValue}
                   onChange={e => setNameValue(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') handleSubmitName() }}
+                  aria-label="Имя и фамилия"
                   placeholder="Имя и фамилия"
                   className="w-full rounded-xl px-4 py-3 text-[15px] text-white placeholder:text-white/25 outline-none focus:ring-2 focus:ring-[var(--raw-violet)]/50"
                   style={INPUT_STYLE}
-                  autoFocus
+                  autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                 />
                 <button onClick={handleSubmitName} disabled={!nameValue.trim() || loading} className={BTN} style={BTN_STYLE}>
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Продолжить'}
@@ -463,9 +468,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     value={setupEmail}
                     onChange={e => setSetupEmail(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') handleRequestSetupEmailOtp() }}
+                    aria-label="Email"
                     placeholder="your@email.com"
                     className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
-                    autoFocus
+                    autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                   />
                 </div>
 

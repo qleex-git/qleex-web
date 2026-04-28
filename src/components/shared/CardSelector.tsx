@@ -26,13 +26,16 @@ export function CardSelector({
       {cards.map((card) => (
         <label
           key={card.id}
+          htmlFor={`payment-card-${card.id}`}
           className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
             selectedCardId === card.id ? 'border-primary bg-primary/5' : 'hover:bg-surface-tinted'
           }`}
         >
           <input
+            id={`payment-card-${card.id}`}
             type="radio"
             name="payment-method"
+            aria-label={`${card.cardType ?? 'Карта'} *${card.cardLast4 ?? '****'}`}
             className="sr-only"
             checked={selectedCardId === card.id}
             onChange={() => onSelectCard(card.id)}
@@ -56,13 +59,16 @@ export function CardSelector({
 
       {/* New card option */}
       <label
+        htmlFor="payment-new-card"
         className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
           selectedCardId === null ? 'border-primary bg-primary/5' : 'hover:bg-surface-tinted'
         }`}
       >
         <input
+          id="payment-new-card"
           type="radio"
           name="payment-method"
+          aria-label="Новая карта"
           className="sr-only"
           checked={selectedCardId === null}
           onChange={() => onSelectCard(null)}
@@ -80,9 +86,11 @@ export function CardSelector({
 
       {/* Save checkbox — only when "New card" is selected */}
       {selectedCardId === null && (
-        <label className="flex items-center gap-2 pl-3 pt-1">
+        <label htmlFor="payment-save-card" className="flex items-center gap-2 pl-3 pt-1">
           <input
+            id="payment-save-card"
             type="checkbox"
+            aria-label="Сохранить карту для быстрой оплаты"
             checked={saveNewCard}
             onChange={(e) => onSaveNewCardChange(e.target.checked)}
             className="h-4 w-4 rounded border-muted-foreground/30"

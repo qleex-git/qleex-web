@@ -33,6 +33,7 @@ export function DesktopFilterDrawer({
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Фильтры">
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
         className="absolute inset-0"
         style={{
@@ -137,23 +138,31 @@ export function DesktopFilterDrawer({
                 <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Цена</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
-                    <label className="mb-1 block text-[11px] text-text-muted">от</label>
-                    <input
-                      type="number" min={0} placeholder="0"
-                      value={filters.priceMin ?? ''}
-                      onChange={(e) => onFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-                      className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
-                    />
+                    <label htmlFor="desktop-filter-price-min" className="mb-1 block text-[11px] text-text-muted">
+                      от
+                      <input
+                        id="desktop-filter-price-min"
+                        type="number" min={0} placeholder="0"
+                        aria-label="Минимальная цена"
+                        value={filters.priceMin ?? ''}
+                        onChange={(e) => onFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                      />
+                    </label>
                   </div>
                   <span className="mt-5 text-text-muted">—</span>
                   <div className="flex-1">
-                    <label className="mb-1 block text-[11px] text-text-muted">до</label>
-                    <input
-                      type="number" min={0} placeholder="∞"
-                      value={filters.priceMax ?? ''}
-                      onChange={(e) => onFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-                      className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
-                    />
+                    <label htmlFor="desktop-filter-price-max" className="mb-1 block text-[11px] text-text-muted">
+                      до
+                      <input
+                        id="desktop-filter-price-max"
+                        type="number" min={0} placeholder="∞"
+                        aria-label="Максимальная цена"
+                        value={filters.priceMax ?? ''}
+                        onChange={(e) => onFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                      />
+                    </label>
                   </div>
                   <span className="mt-5 text-[13px] text-text-muted">₽</span>
                 </div>

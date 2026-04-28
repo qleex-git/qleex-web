@@ -78,6 +78,7 @@ export function GiftCardInput({
     <div className="space-y-2">
       <div className="flex gap-2">
         <input
+          aria-label="Код сертификата"
           data-testid="gift-card-input"
           type="text"
           value={code}

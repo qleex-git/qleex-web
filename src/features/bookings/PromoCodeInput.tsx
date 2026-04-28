@@ -194,6 +194,7 @@ export function PromoCodeInput({
     <div data-testid="promo-manual" className="space-y-2">
       <div className="flex gap-2">
         <input
+          aria-label="Промокод"
           data-testid="promo-input"
           type="text"
           value={inputValue}

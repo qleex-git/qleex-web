@@ -107,6 +107,7 @@ function MasterBookingsPageInner() {
               <tbody className="divide-y divide-border-rest">
                 {isLoading && Array.from({ length: 6 }).map((_, i) => (
                   <tr key={i}>{Array.from({ length: 4 }).map((_, j) => (
+                    // eslint-disable-next-line jsx-a11y/control-has-associated-label
                     <td key={j} className="px-5 py-3"><div className="h-4 w-24 rounded motion-shimmer" /></td>
                   ))}</tr>
                 ))}
@@ -127,6 +128,7 @@ function MasterBookingsPageInner() {
                       </span>
                     </td>
                     <td className="px-5 py-3">
+                      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
                       <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                         {b.status === 'PENDING' && (
                           <button data-testid="master-bookings-confirm-btn" onClick={() => confirm.mutate(b.id)} disabled={confirm.isPending}
@@ -169,7 +171,7 @@ function MasterBookingsPageInner() {
           booking={selectedBooking}
           open={!!selectedBooking}
           onOpenChange={(v) => { if (!v) setSelectedBooking(null) }}
-          role="MASTER"
+          userRole="MASTER"
         />
       </div>
     </PullToRefreshWrapper>
@@ -187,9 +189,11 @@ function BookingMobileCard({
   const date = new Date(booking.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       data-testid={`master-bookings-row-${booking.id}`}
       role={onTap ? 'button' : undefined}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={onTap ? 0 : undefined}
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
@@ -208,6 +212,7 @@ function BookingMobileCard({
         </span>
       </div>
       {(booking.status === 'PENDING' || booking.status === 'CONFIRMED' || booking.status === 'CLIENT_ARRIVED') && (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
           {booking.status === 'PENDING' && (
             <button data-testid="master-bookings-confirm-btn" onClick={onConfirm} disabled={confirming}

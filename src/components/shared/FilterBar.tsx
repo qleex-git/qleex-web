@@ -247,10 +247,12 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
         {icon}
         {label}
         {active && onClear && (
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <span
             role="button"
             aria-label={`Убрать фильтр ${label}`}
             data-testid="filter-clear"
+            tabIndex={0}
             onClick={(e) => { e.stopPropagation(); onClear() }}
             className="ml-0.5 rounded-full p-0.5 hover:bg-primary/10"
           >

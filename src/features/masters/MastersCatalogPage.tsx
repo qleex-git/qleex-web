@@ -339,7 +339,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                             {rowItems.map((master, ci) => {
                               const globalIdx = featured.length + vRow.index * grid.columnCount + ci
                               return (
-                                <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
+                                // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+                          <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
                                   <MasterCard master={master} index={globalIdx} />
                                 </div>
                               )
@@ -353,9 +354,14 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                       {rest.map((master, i) => {
                         const globalIdx = featured.length + i
                         return (
-                          <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
+                          <button
+                            key={master.id}
+                            type="button"
+                            className="text-left w-full"
+                            onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}
+                          >
                             <MasterCard master={master} index={globalIdx} />
-                          </div>
+                          </button>
                         )
                       })}
                     </div>

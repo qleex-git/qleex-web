@@ -21,6 +21,7 @@ export function PaymentModeSelector({ value, onChange, servicePrice }: PaymentMo
       <p className="text-sm font-medium">Способ оплаты</p>
 
       <button
+        aria-label="Всё картой"
         type="button"
         data-testid="payment-mode-full-card"
         onClick={() => onChange('FULL_CARD')}
@@ -43,6 +44,7 @@ export function PaymentModeSelector({ value, onChange, servicePrice }: PaymentMo
       </button>
 
       <button
+        aria-label="Предоплата + наличные"
         type="button"
         data-testid="payment-mode-deposit-cash"
         onClick={() => onChange('DEPOSIT_PLUS_CASH')}

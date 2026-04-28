@@ -34,6 +34,7 @@ export function CrossDomainLink({
       ? link.props
       : { href: link.href, rel: 'noopener noreferrer' as const }
     return (
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
       <a {...anchorProps} className={className} onClick={onClick}>
         {children}
       </a>

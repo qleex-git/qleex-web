@@ -115,6 +115,7 @@ export function CatalogHero({
           />
           <input
             type="text"
+            aria-label="Поиск мастеров"
             placeholder="Стрижка, маникюр, массаж..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}

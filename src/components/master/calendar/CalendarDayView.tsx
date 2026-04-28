@@ -164,6 +164,7 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
           showNowLine={isToday}
         >
           {/* Clickable grid background for empty slot creation */}
+          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
           <div
             className="absolute inset-0 cursor-pointer"
             onClick={handleGridClick}
@@ -185,6 +186,7 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
                   }}
                 >
                   <PopoverTrigger asChild>
+                    {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
                     <div
                       onMouseEnter={() => handleBlockHover(block.id)}
                       onMouseLeave={handleBlockLeave}

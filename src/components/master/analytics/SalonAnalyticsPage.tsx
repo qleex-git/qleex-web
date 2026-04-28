@@ -166,6 +166,7 @@ export function SalonAnalyticsPage() {
             {d.masters.map(m => {
               const occ = occupancy.data?.masters.find(o => o.salonMasterId === m.salonMasterId)
               return (
+                // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                 <div
                   key={m.salonMasterId}
                   className="flex items-center gap-3 rounded-xl border border-border-rest bg-white p-3 cursor-pointer hover:bg-surface-tinted/30 transition-colors"

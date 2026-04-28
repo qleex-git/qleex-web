@@ -69,12 +69,12 @@ function initials(name: string) {
 
 export function BookingCard({
   booking,
-  role = 'CLIENT',
+  userRole = 'CLIENT',
   index,
   onTap,
 }: {
   booking: Booking
-  role?: 'CLIENT' | 'MASTER'
+  userRole?: 'CLIENT' | 'MASTER'
   index?: number
   onTap?: () => void
 }) {
@@ -99,14 +99,15 @@ export function BookingCard({
     minute: '2-digit',
     ...(masterTz ? { timeZone: masterTz } : {}),
   })
-  const canCancel = role === 'CLIENT' && booking.canCancel
+  const canCancel = userRole === 'CLIENT' && booking.canCancel
   const statusMeta = BOOKING_STATUS_META[booking.status]
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       data-testid={`booking-card-${booking.id}`}
       role={onTap ? 'button' : undefined}
-      tabIndex={onTap ? 0 : undefined}
+      tabIndex={onTap ? 0 : undefined} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
       className={cn(
@@ -121,7 +122,7 @@ export function BookingCard({
       {/* ═══ HEADER: avatar + name + status ═══ */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          {role === 'CLIENT' && booking.master && (
+          {userRole === 'CLIENT' && booking.master && (
             <Avatar data-testid="booking-card-avatar" className="h-11 w-11 shrink-0">
               <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
               <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
@@ -129,7 +130,7 @@ export function BookingCard({
               </AvatarFallback>
             </Avatar>
           )}
-          {role === 'MASTER' && (
+          {userRole === 'MASTER' && (
             <Avatar data-testid="booking-card-avatar" className="h-11 w-11 shrink-0">
               {booking.client?.avatarUrl && <AvatarImage src={booking.client.avatarUrl} alt={booking.client?.name ?? 'Клиент'} />}
               <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
@@ -140,9 +141,9 @@ export function BookingCard({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <p data-testid="booking-card-master" className="font-display font-semibold text-foreground truncate">
-                {role === 'CLIENT' ? booking.masterName : (booking.client?.name || 'Клиент')}
+                {userRole === 'CLIENT' ? booking.masterName : (booking.client?.name || 'Клиент')}
               </p>
-              {role === 'MASTER' && booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
+              {userRole === 'MASTER' && booking.client?.riskLevel && booking.client.riskLevel !== 'NONE' && (
                 <AlertTriangle
                   data-testid="client-warning-icon"
                   size={14}
@@ -151,7 +152,7 @@ export function BookingCard({
               )}
             </div>
             <p data-testid="booking-card-service" className="text-[13px] text-text-secondary truncate">{booking.serviceTitle}</p>
-            {role === 'MASTER' && booking.client?.signals && booking.client.signals.length > 0 && (
+            {userRole === 'MASTER' && booking.client?.signals && booking.client.signals.length > 0 && (
               <p data-testid="booking-card-signal" className="text-[11px] text-text-muted truncate">
                 {booking.client.signals.includes('trusted_regular') && 'Постоянный клиент'}
                 {booking.client.signals.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && 'Уже был у вас'}
@@ -238,7 +239,7 @@ export function BookingCard({
         </button>
       )}
 
-      {isPaymentsEnabled() && role === 'CLIENT' &&
+      {isPaymentsEnabled() && userRole === 'CLIENT' &&
         booking.paymentStatus === 'PENDING' &&
         booking.depositConfirmationUrl && (
           <button
@@ -250,7 +251,7 @@ export function BookingCard({
           </button>
         )}
 
-      {role === 'CLIENT' && booking.canReview && (
+      {userRole === 'CLIENT' && booking.canReview && (
         <>
           <button
             ref={reviewBtnRef}
@@ -288,7 +289,7 @@ export function BookingCard({
       )}
 
       {/* ═══ REVIEW ═══ */}
-      {role === 'CLIENT' && booking.review && (
+      {userRole === 'CLIENT' && booking.review && (
         <div data-testid="booking-card-review" className="flex items-center gap-2 text-[12px] text-text-secondary">
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (

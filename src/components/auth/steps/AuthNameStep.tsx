@@ -28,7 +28,7 @@ export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthName
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit() } }}
-          autoFocus
+          autoFocus // eslint-disable-line jsx-a11y/no-autofocus
           className="h-14 w-full rounded-2xl border border-border-interactive bg-surface-base px-5 text-center text-lg font-medium text-foreground outline-none transition-all placeholder:text-text-placeholder focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]"
         />
 

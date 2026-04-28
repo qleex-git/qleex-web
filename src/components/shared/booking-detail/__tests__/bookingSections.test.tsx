@@ -43,12 +43,12 @@ const booking = {
 
 describe('BookingInfoSection', () => {
   it('renders master name for CLIENT role', () => {
-    render(<BookingInfoSection booking={booking as never} role="CLIENT" />)
+    render(<BookingInfoSection booking={booking as never} userRole="CLIENT" />)
     expect(screen.getByText('Анна')).toBeInTheDocument()
   })
 
   it('renders booking info for MASTER role', () => {
-    render(<BookingInfoSection booking={booking as never} role="MASTER" />)
+    render(<BookingInfoSection booking={booking as never} userRole="MASTER" />)
     const text = document.body.textContent ?? ''
     // MASTER sees client info
     expect(text).toContain('Клиент')
@@ -124,7 +124,7 @@ describe('BookingActionsSection', () => {
     const h = actionHandlers()
     render(
       <BookingActionsSection
-        actionsModel={baseActionsModel()} role="CLIENT" isMutating={false}
+        actionsModel={baseActionsModel()} userRole="CLIENT" isMutating={false}
         mutations={baseMutations} {...h}
       />,
     )
@@ -135,7 +135,7 @@ describe('BookingActionsSection', () => {
     const h = actionHandlers()
     render(
       <BookingActionsSection
-        actionsModel={baseActionsModel({ canCancel: true })} role="CLIENT" isMutating={false}
+        actionsModel={baseActionsModel({ canCancel: true })} userRole="CLIENT" isMutating={false}
         mutations={baseMutations} {...h}
       />,
     )
@@ -150,7 +150,7 @@ describe('BookingActionsSection', () => {
     render(
       <BookingActionsSection
         actionsModel={baseActionsModel({ canConfirm: true, canComplete: true, canNoShow: true })}
-        role="MASTER" isMutating={false} mutations={baseMutations} {...h}
+        userRole="MASTER" isMutating={false} mutations={baseMutations} {...h}
       />,
     )
     expect(screen.getByTestId('detail-confirm-btn')).toBeInTheDocument()
@@ -163,7 +163,7 @@ describe('BookingActionsSection', () => {
     render(
       <BookingActionsSection
         actionsModel={baseActionsModel({ canConfirm: true })}
-        role="MASTER" isMutating={true} mutations={baseMutations} {...h}
+        userRole="MASTER" isMutating={true} mutations={baseMutations} {...h}
       />,
     )
     expect(screen.getByTestId('detail-confirm-btn')).toBeDisabled()
@@ -174,7 +174,7 @@ describe('BookingActionsSection', () => {
     render(
       <BookingActionsSection
         actionsModel={baseActionsModel({ canChat: true, unreadChatCount: 3 })}
-        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+        userRole="CLIENT" isMutating={false} mutations={baseMutations} {...h}
       />,
     )
     const btn = screen.getByTestId('detail-chat-btn')
@@ -187,7 +187,7 @@ describe('BookingActionsSection', () => {
     render(
       <BookingActionsSection
         actionsModel={baseActionsModel({ hasTip: true })}
-        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+        userRole="CLIENT" isMutating={false} mutations={baseMutations} {...h}
       />,
     )
     expect(screen.getByTestId('detail-tip-sent')).toBeInTheDocument()
@@ -198,7 +198,7 @@ describe('BookingActionsSection', () => {
     render(
       <BookingActionsSection
         actionsModel={baseActionsModel({ rescheduleBlockedReason: 'Слишком поздно' })}
-        role="CLIENT" isMutating={false} mutations={baseMutations} {...h}
+        userRole="CLIENT" isMutating={false} mutations={baseMutations} {...h}
       />,
     )
     expect(screen.getByTestId('reschedule-blocked-reason')).toHaveTextContent('Слишком поздно')

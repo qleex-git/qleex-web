@@ -146,7 +146,7 @@ export function AuthIdentifierStep({
             onReady={onPhoneReady}
             onSubmit={onSubmitPhone}
             disabled={loading}
-            autoFocus
+            autoFocus // eslint-disable-line jsx-a11y/no-autofocus
           />
         )}
 
@@ -157,7 +157,7 @@ export function AuthIdentifierStep({
               type="email"
               inputMode="email"
               placeholder="you@example.com"
-              autoFocus
+              autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               data-testid="auth-email-input"
               aria-label="Электронная почта"
               className={cn(
@@ -193,6 +193,7 @@ export function AuthIdentifierStep({
               disabled={telegram.loading || loading}
               data-testid="auth-mode-telegram"
               title="Telegram"
+              aria-label="Войти через Telegram"
               className={cn(
                 'flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted transition-colors hover:bg-surface-tinted',
                 telegram.loading && 'animate-pulse',
@@ -206,6 +207,7 @@ export function AuthIdentifierStep({
           <button
             disabled
             title="Google — скоро"
+            aria-label="Войти через Google (скоро)"
             className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted opacity-50 cursor-not-allowed"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" xmlns="http://www.w3.org/2000/svg">
@@ -218,6 +220,7 @@ export function AuthIdentifierStep({
           <button
             disabled
             title="Apple — скоро"
+            aria-label="Войти через Apple (скоро)"
             className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-surface-tinted opacity-50 cursor-not-allowed"
           >
             <svg viewBox="0 0 16 16" className="h-6 w-6 fill-foreground" xmlns="http://www.w3.org/2000/svg">

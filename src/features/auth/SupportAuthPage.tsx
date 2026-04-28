@@ -83,12 +83,14 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
             {step === 'phone' && (
               <div className="space-y-5">
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Телефон</label>
+                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                  <label htmlFor="support-phone-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Телефон</label>
                   <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
                     <span className="shrink-0 text-[15px] font-medium text-text-muted">+7</span>
-                    <input type="tel" inputMode="numeric" value={formatPhone(digits)} onChange={e => setDigits(e.target.value.replace(/\D/g,'').slice(0,10))}
+                    <input id="support-phone-input" type="tel" inputMode="numeric" aria-label="Номер телефона" value={formatPhone(digits)} onChange={e => setDigits(e.target.value.replace(/\D/g,'').slice(0,10))}
                       onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="(900) 123-45-67"
-                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus />
+                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                      />
                   </div>
                 </div>
                 <button onClick={requestOtp} disabled={digits.length < 10 || loading}
@@ -107,8 +109,8 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (
-                    <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v}
-                      onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0}
+                    <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v} aria-label={`Цифра ${i + 1} кода подтверждения`}
+                      onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
                       className="h-12 w-10 rounded-xl border border-border-rest text-center text-[18px] font-bold text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20" />
                   ))}
                 </div>

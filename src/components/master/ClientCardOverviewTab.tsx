@@ -108,11 +108,14 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 
       {/* Alert */}
       <div data-testid="alert-section" className="space-y-1">
-        <label className="text-xs font-medium text-text-muted flex items-center gap-1">
+        {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+        <label htmlFor="overview-alert-input" className="text-xs font-medium text-text-muted flex items-center gap-1">
           <AlertTriangle size={12} />
           Предупреждение
         </label>
         <input
+          id="overview-alert-input"
+          aria-label="Предупреждение"
           data-testid="alert-input"
           type="text"
           className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -125,8 +128,11 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 
       {/* Birthday */}
       <div data-testid="birthday-section" className="space-y-1">
-        <p className="text-xs font-medium text-text-muted">Дата рождения</p>
+        {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+        <label htmlFor="overview-birthday-input" className="text-xs font-medium text-text-muted">Дата рождения</label>
         <input
+          id="overview-birthday-input"
+          aria-label="Дата рождения"
           data-testid="birthday-input"
           type="date"
           className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"

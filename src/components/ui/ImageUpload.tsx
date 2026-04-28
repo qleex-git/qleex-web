@@ -121,7 +121,7 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
 
       {displayError && <p className="text-xs text-destructive">{displayError}</p>}
 
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleChange} />
+      <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить изображение" className="hidden" onChange={handleChange} />
     </div>
   )
 }

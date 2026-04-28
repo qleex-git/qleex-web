@@ -27,7 +27,7 @@ export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthName
           onChange={(e) => onNameChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit() } }}
           className="h-13 rounded-2xl text-center text-lg bg-surface-tinted border-0 focus-visible:ring-1"
-          autoFocus
+          autoFocus // eslint-disable-line jsx-a11y/no-autofocus
         />
         <Button
           data-testid="auth-name-submit-btn"

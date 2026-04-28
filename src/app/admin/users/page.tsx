@@ -82,6 +82,7 @@ export default function AdminUsersPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск по телефону, email..."
+          aria-label="Поиск пользователей"
           className="pl-8 rounded-xl h-9"
         />
       </div>
@@ -162,6 +163,7 @@ export default function AdminUsersPage() {
               <tbody className="divide-y">
                 {filtered.map((u) => (
                   <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
+                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <td className="px-3 py-2">
                       <div>
                         <p className="font-medium text-sm">{primaryIdentifier(u)}</p>

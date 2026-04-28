@@ -117,7 +117,7 @@ export function AvatarUpload({
 
       {displayError && <p className="text-[11px] text-destructive">{displayError}</p>}
 
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleChange} />
+      <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить фото профиля" className="hidden" onChange={handleChange} />
     </div>
   )
 }

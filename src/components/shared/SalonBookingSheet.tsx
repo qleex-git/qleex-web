@@ -217,6 +217,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             {/* Date picker */}
             <div>
               <input
+                aria-label="Дата записи"
                 type="date"
                 value={date}
                 min={todayStr()}

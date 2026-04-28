@@ -290,7 +290,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
           <input
             type="tel"
             inputMode="numeric"
-            autoFocus={autoFocus}
+            autoFocus={autoFocus} // eslint-disable-line jsx-a11y/no-autofocus
             data-testid="auth-phone-input"
             aria-label="Номер телефона"
             value={filled}

@@ -58,7 +58,7 @@ export function CountrySheet({ open, onOpenChange, selected, onSelect }: Country
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по названию или коду..."
               className="pl-9 rounded-xl h-10"
-              autoFocus
+              autoFocus // eslint-disable-line jsx-a11y/no-autofocus
             />
           </div>
         </SheetHeader>

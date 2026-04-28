@@ -168,6 +168,7 @@ export function MasterBreakdownTable({ rows }: Props) {
         {sorted.map(row => {
           const hasActivity = row.totalBookings > 0
           return (
+            // eslint-disable-next-line jsx-a11y/no-static-element-interactions
             <div
               key={row.salonMasterId}
               className={cn(
@@ -175,7 +176,7 @@ export function MasterBreakdownTable({ rows }: Props) {
                 !hasActivity && 'opacity-50',
               )}
               onClick={() => router.push(`/master/salon/${row.salonMasterId}`)}
-              tabIndex={0}
+              tabIndex={0} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
               onKeyDown={(e) => { if (e.key === 'Enter') router.push(`/master/salon/${row.salonMasterId}`) }}
               data-testid={`breakdown-card-${row.salonMasterId}`}
             >

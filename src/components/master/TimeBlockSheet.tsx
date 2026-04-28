@@ -88,23 +88,33 @@ export function TimeBlockSheet({ open, onOpenChange, date, existingBlocks = [], 
           )}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-semibold text-foreground">Начало</label>
-              <TimeInput value={startTime} onChange={setStartTime} aria-label="Время начала" />
+              {/* eslint-disable-next-line jsx-a11y/label-has-for -- TimeInput forwards id to native input; rule cannot traverse custom components */}
+              <label htmlFor="time-block-start" className="text-[13px] font-semibold text-foreground block">
+                Начало
+                <TimeInput id="time-block-start" value={startTime} onChange={setStartTime} aria-label="Время начала" />
+              </label>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[13px] font-semibold text-foreground">Конец</label>
-              <TimeInput value={endTime} onChange={setEndTime} aria-label="Время окончания" />
+              {/* eslint-disable-next-line jsx-a11y/label-has-for -- TimeInput forwards id to native input; rule cannot traverse custom components */}
+              <label htmlFor="time-block-end" className="text-[13px] font-semibold text-foreground block">
+                Конец
+                <TimeInput id="time-block-end" value={endTime} onChange={setEndTime} aria-label="Время окончания" />
+              </label>
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-[13px] font-semibold text-foreground">Причина <span className="text-muted-foreground/60 font-normal">(необязательно)</span></label>
-            <Input
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Обед, личные дела..."
-              maxLength={100}
-              className="rounded-xl"
-            />
+            {/* eslint-disable-next-line jsx-a11y/label-has-for -- shadcn Input forwards id to native input; rule cannot traverse custom components */}
+            <label htmlFor="time-block-reason" className="text-[13px] font-semibold text-foreground block">
+              Причина <span className="text-muted-foreground/60 font-normal">(необязательно)</span>
+              <Input
+                id="time-block-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Обед, личные дела..."
+                maxLength={100}
+                className="mt-1.5 rounded-xl"
+              />
+            </label>
           </div>
           <Button className="w-full rounded-xl h-11 font-semibold" onClick={handleCreate} disabled={create.isPending}>
             {create.isPending ? 'Сохраняем...' : 'Заблокировать'}

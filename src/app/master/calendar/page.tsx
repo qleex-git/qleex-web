@@ -249,7 +249,7 @@ export default function MasterCalendarPage() {
         booking={selectedBooking}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        role="MASTER"
+        userRole="MASTER"
         isSalonOwner={isSalonOwner}
       />
 

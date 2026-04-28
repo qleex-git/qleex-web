@@ -83,12 +83,12 @@ export default function AdminAuditPage() {
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
-      <input type="text" placeholder="Actor ID" value={actorId}
+      <input type="text" placeholder="Actor ID" aria-label="Actor ID" value={actorId}
         onChange={(e) => { setActorId(e.target.value); setPage(0) }}
         className="w-full md:w-36 rounded-lg border bg-surface-base px-3 py-1.5 text-sm" />
-      <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
+      <input type="date" aria-label="Дата от" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
-      <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
+      <input type="date" aria-label="Дата до" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
       {activeFilterCount > 0 && (
         <button onClick={resetFilters} className="text-sm text-text-muted hover:text-foreground px-2 py-1.5">Сбросить</button>

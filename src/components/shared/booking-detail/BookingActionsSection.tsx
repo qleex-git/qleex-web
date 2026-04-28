@@ -16,7 +16,7 @@ interface MutationStates {
 
 interface BookingActionsSectionProps {
   actionsModel: ActionsModel
-  role: 'CLIENT' | 'MASTER'
+  userRole: 'CLIENT' | 'MASTER'
   isMutating: boolean
   mutations: MutationStates
   onCancel: () => void
@@ -35,7 +35,7 @@ interface BookingActionsSectionProps {
 
 export function BookingActionsSection({
   actionsModel: am,
-  role,
+  userRole,
   isMutating,
   mutations,
   onCancel,
@@ -54,7 +54,7 @@ export function BookingActionsSection({
   return (
     <div className="space-y-2 pt-1">
       {/* CLIENT actions */}
-      {am.canCancel && role === 'CLIENT' && (
+      {am.canCancel && userRole === 'CLIENT' && (
         <Button
           data-testid="detail-cancel-btn"
           variant="outline"

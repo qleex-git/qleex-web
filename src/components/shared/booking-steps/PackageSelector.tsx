@@ -74,10 +74,10 @@ export function PackageSelector({
 
   return (
     <div className="space-y-1.5">
-      <label className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
         <Package size={12} />
         Мои пакеты
-      </label>
+      </p>
       <div className="flex flex-wrap gap-1.5">
         {packages.map((p) => (
           <button

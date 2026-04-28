@@ -85,7 +85,7 @@ describe('BookingCard', () => {
   })
 
   it('renders fallback "Клиент" for MASTER role without client data', () => {
-    render(<BookingCard booking={baseBooking} role="MASTER" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="MASTER" />, { wrapper })
     expect(screen.getByText('Клиент')).toBeInTheDocument()
   })
 
@@ -118,13 +118,13 @@ describe('BookingCard', () => {
   })
 
   it('shows cancel button for CLIENT with PENDING booking', () => {
-    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     expect(screen.getByText('Отменить запись')).toBeInTheDocument()
   })
 
   it('hides cancel button for COMPLETED booking', () => {
     const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false }
-    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={completed} userRole="CLIENT" />, { wrapper })
     expect(screen.queryByText('Отменить запись')).not.toBeInTheDocument()
   })
 
@@ -149,34 +149,34 @@ describe('BookingCard', () => {
 
   it('shows review button for COMPLETED booking as CLIENT when canReview', () => {
     const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
-    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={completed} userRole="CLIENT" />, { wrapper })
     expect(screen.getByText('Оставить отзыв')).toBeInTheDocument()
   })
 
   it('hides review button when canReview is false', () => {
     const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: false }
-    render(<BookingCard booking={completed} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={completed} userRole="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
   })
 
   it('does not show review button for PENDING booking', () => {
-    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
   })
 
   it('does not show review button for MASTER role', () => {
     const completed: Booking = { ...baseBooking, status: 'COMPLETED', canReview: true }
-    render(<BookingCard booking={completed} role="MASTER" />, { wrapper })
+    render(<BookingCard booking={completed} userRole="MASTER" />, { wrapper })
     expect(screen.queryByText('Оставить отзыв')).not.toBeInTheDocument()
   })
 
   it('shows cancellation message for active booking', () => {
-    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     expect(screen.getByText('Бесплатная отмена до 14.03 10:00')).toBeInTheDocument()
   })
 
   it('shows master avatar', () => {
-    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     expect(screen.getByTestId('booking-card-avatar')).toBeInTheDocument()
   })
 
@@ -231,13 +231,13 @@ describe('BookingCard', () => {
       paymentStatus: 'PENDING',
       depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
-    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="CLIENT" />, { wrapper })
     expect(screen.getByText('Оплатить')).toBeInTheDocument()
   })
 
   it('does not show "Оплатить" button when paymentStatus is PENDING but no depositConfirmationUrl', () => {
     const booking: Booking = { ...baseBooking, paymentStatus: 'PENDING' }
-    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
   })
 
@@ -247,7 +247,7 @@ describe('BookingCard', () => {
       paymentStatus: 'PENDING',
       depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
-    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="MASTER" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
   })
 
@@ -258,13 +258,13 @@ describe('BookingCard', () => {
       paymentStatus: 'CAPTURED',
       depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
-    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="CLIENT" />, { wrapper })
     expect(screen.queryByText('Оплатить')).not.toBeInTheDocument()
   })
 
   // M3 tests
   it('cancel button inherits default h-11 (no size="sm")', () => {
-    render(<BookingCard booking={baseBooking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     const cancelBtn = screen.getByTestId('booking-card-cancel-btn')
     expect(cancelBtn.className).not.toContain('h-8')
   })
@@ -275,7 +275,7 @@ describe('BookingCard', () => {
       paymentStatus: 'PENDING',
       depositConfirmationUrl: 'https://securepay.tinkoff.ru/v2/Pay',
     }
-    render(<BookingCard booking={booking} role="CLIENT" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="CLIENT" />, { wrapper })
     const payBtn = screen.getByText('Оплатить').closest('button')!
     expect(payBtn.className).not.toContain('h-8')
   })
@@ -291,7 +291,7 @@ describe('BookingCard', () => {
         riskLevel: 'NONE', signals: ['trusted_regular'], actionHint: undefined, tags: [],
       },
     }
-    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="MASTER" />, { wrapper })
     expect(screen.getByText('Мария Петрова')).toBeInTheDocument()
     expect(screen.getByTestId('booking-card-signal')).toHaveTextContent('Постоянный клиент')
   })
@@ -318,7 +318,7 @@ describe('BookingCard', () => {
         actionHint: 'Рекомендуем предоплату', tags: [],
       },
     }
-    render(<BookingCard booking={booking} role="MASTER" />, { wrapper })
+    render(<BookingCard booking={booking} userRole="MASTER" />, { wrapper })
     const icon = screen.getByTestId('client-warning-icon')
     expect(icon).toBeInTheDocument()
     expect(icon.getAttribute('class')).toContain('text-state-error')

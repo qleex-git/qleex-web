@@ -37,7 +37,8 @@ export function BookingAssignmentSection({
 
   return (
     <div data-testid="booking-assignment" className="space-y-1.5">
-      <label className="text-xs font-medium text-text-muted">Мастер салона</label>
+      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+      <label htmlFor="assignment-select" className="text-xs font-medium text-text-muted">Мастер салона</label>
 
       {currentIsInactive ? (
         <p className="text-sm text-foreground/70">

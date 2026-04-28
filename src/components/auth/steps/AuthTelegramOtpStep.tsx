@@ -45,7 +45,7 @@ export function AuthTelegramOtpStep({ otpForm, loading, onSubmit, onBack }: Auth
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label="Код подтверждения"
-            autoFocus
+            autoFocus // eslint-disable-line jsx-a11y/no-autofocus
             className="h-16 w-full rounded-2xl border border-border-interactive bg-surface-base text-center font-mono text-3xl font-semibold tracking-[0.5em] text-foreground outline-none transition-all placeholder:text-border-interactive placeholder:tracking-[0.35em] focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]"
             {...otpForm.register('code')}
           />

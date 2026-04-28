@@ -136,6 +136,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
             return (
               <article
                 key={master.id}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
                 role="button"
                 tabIndex={0}
                 onClick={() => onTapMaster(master.id)}

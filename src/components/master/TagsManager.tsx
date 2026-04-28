@@ -87,13 +87,14 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
                     onChange={(e) => setEditName(e.target.value)}
                     className="h-8 text-sm flex-1"
                     maxLength={30}
-                    autoFocus
+                    autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                     onKeyDown={(e) => e.key === 'Enter' && handleUpdate()}
                   />
                   <div className="flex gap-1">
                     {PRESET_COLORS.map((c) => (
                       <button
                         key={c}
+                        aria-label={`Цвет ${c}`}
                         className="w-4 h-4 rounded-full border-2"
                         style={{ backgroundColor: c, borderColor: editColor === c ? '#000' : 'transparent' }}
                         onClick={() => setEditColor(c)}
@@ -146,7 +147,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 maxLength={30}
-                autoFocus
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                 onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               />
               <div className="flex gap-1.5">
@@ -154,6 +155,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
                   <button
                     key={c}
                     data-testid="color-option"
+                    aria-label={`Цвет ${c}`}
                     className="w-6 h-6 rounded-full border-2"
                     style={{ backgroundColor: c, borderColor: newColor === c ? '#000' : 'transparent' }}
                     onClick={() => setNewColor(c)}

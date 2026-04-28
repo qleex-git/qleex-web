@@ -152,9 +152,11 @@ function Filters({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-rest bg-white p-3">
-      <label className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-threshold" className="flex flex-col gap-1 text-[12px] text-text-muted">
         Порог
         <input
+          id="lq-threshold"
+          aria-label="Порог"
           type="number"
           min={0}
           max={100}
@@ -166,9 +168,10 @@ function Filters({
           className="w-24 rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-[13px]"
         />
       </label>
-      <label className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-kind" className="flex flex-col gap-1 text-[12px] text-text-muted">
         Тип
         <select
+          id="lq-kind"
           value={kind}
           onChange={(e) => onKindChange(e.target.value as Kind | '')}
           className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-[13px]"
@@ -178,9 +181,11 @@ function Filters({
           <option value="SALON">Салон</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-city" className="flex flex-col gap-1 text-[12px] text-text-muted">
         Город
         <input
+          id="lq-city"
+          aria-label="Город"
           type="text"
           value={city}
           onChange={(e) => onCityChange(e.target.value)}

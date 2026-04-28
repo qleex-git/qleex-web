@@ -56,11 +56,11 @@ interface BookingDetailSheetProps {
   booking: Booking | null
   open: boolean
   onOpenChange: (open: boolean) => void
-  role?: 'CLIENT' | 'MASTER'
+  userRole?: 'CLIENT' | 'MASTER'
   isSalonOwner?: boolean
 }
 
-export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT', isSalonOwner = false }: BookingDetailSheetProps) {
+export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CLIENT', isSalonOwner = false }: BookingDetailSheetProps) {
   const router = useRouter()
   const cancel = useCancelBooking()
   const confirm = useConfirmBooking()
@@ -81,8 +81,8 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
   if (!booking) return null
 
   const statusModel = resolveStatusModel(booking)
-  const paymentModel = resolvePaymentModel(booking, role)
-  const actionsModel = resolveActionsModel(booking, role)
+  const paymentModel = resolvePaymentModel(booking, userRole)
+  const actionsModel = resolveActionsModel(booking, userRole)
   const isMutating = arrive.isPending || confirm.isPending || complete.isPending || noShow.isPending || cancel.isPending
 
   // ── Mutation handlers ───────────────────────────────────────────────────
@@ -135,9 +135,9 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
         context="booking-detail"
       >
         <div className="space-y-4 py-2">
-          <BookingInfoSection booking={booking} role={role} />
+          <BookingInfoSection booking={booking} userRole={userRole} />
 
-          {role === 'MASTER' && isSalonOwner && (
+          {userRole === 'MASTER' && isSalonOwner && (
             <BookingAssignmentSection
               bookingId={booking.id}
               currentSalonMasterId={booking.salonMasterId ?? null}
@@ -157,14 +157,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
 
           {booking.receipt && <BookingReceiptSection booking={booking} />}
 
-          {role === 'CLIENT' && booking.review && <BookingReviewSection booking={booking} />}
+          {userRole === 'CLIENT' && booking.review && <BookingReviewSection booking={booking} />}
 
           {/* Master note autosave */}
-          {role === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
+          {userRole === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
 
           <BookingActionsSection
             actionsModel={actionsModel}
-            role={role}
+            userRole={userRole}
             isMutating={isMutating}
             mutations={{ cancel, confirm, complete, noShow, arrive }}
             onCancel={handleCancel}
@@ -273,7 +273,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, role = 'CLIENT
         </ResponsiveSheet>
       )}
 
-      {role === 'MASTER' && booking.client && (
+      {userRole === 'MASTER' && booking.client && (
         <ClientCardSheet
           clientId={booking.clientId}
           open={clientCardOpen}
@@ -328,8 +328,11 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
 
   return (
     <div data-testid="master-note" className="space-y-1">
-      <label className="text-xs font-medium text-text-muted">Заметка к записи</label>
+      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+      <label htmlFor="booking-master-note" className="text-xs font-medium text-text-muted">Заметка к записи</label>
       <textarea
+        id="booking-master-note"
+        aria-label="Заметка к записи"
         data-testid="master-note-input"
         className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
         rows={2}

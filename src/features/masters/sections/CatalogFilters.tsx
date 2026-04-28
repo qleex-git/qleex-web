@@ -100,27 +100,35 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
         </p>
         <div className="flex items-center gap-3">
           <div className="flex-1">
-            <label className="mb-1 block text-[11px] text-text-muted">от</label>
-            <input
-              type="number"
-              min={0}
-              placeholder="0"
-              value={filters.priceMin ?? ''}
-              onChange={(e) => onChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-              className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
-            />
+            <label htmlFor="catalog-price-min" className="mb-1 block text-[11px] text-text-muted">
+              от
+              <input
+                id="catalog-price-min"
+                type="number"
+                aria-label="Минимальная цена"
+                min={0}
+                placeholder="0"
+                value={filters.priceMin ?? ''}
+                onChange={(e) => onChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+              />
+            </label>
           </div>
           <span className="mt-5 text-text-muted">—</span>
           <div className="flex-1">
-            <label className="mb-1 block text-[11px] text-text-muted">до</label>
-            <input
-              type="number"
-              min={0}
-              placeholder="∞"
-              value={filters.priceMax ?? ''}
-              onChange={(e) => onChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-              className="h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
-            />
+            <label htmlFor="catalog-price-max" className="mb-1 block text-[11px] text-text-muted">
+              до
+              <input
+                id="catalog-price-max"
+                type="number"
+                aria-label="Максимальная цена"
+                min={0}
+                placeholder="∞"
+                value={filters.priceMax ?? ''}
+                onChange={(e) => onChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+              />
+            </label>
           </div>
           <span className="mt-5 text-[13px] text-text-muted">₽</span>
         </div>

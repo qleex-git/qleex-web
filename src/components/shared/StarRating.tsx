@@ -23,6 +23,7 @@ export function StarRating({
   const px = SIZES[size]
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <span
       className={cn('inline-flex gap-0.5', interactive && 'cursor-pointer')}
       role={interactive ? 'radiogroup' : 'img'}
@@ -32,6 +33,7 @@ export function StarRating({
       {[1, 2, 3, 4, 5].map((star) => {
         const fill = Math.min(1, Math.max(0, display - (star - 1)))
         return (
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
           <span
             key={star}
             className={cn('relative shrink-0 flex items-center justify-center min-h-11 min-w-11', !interactive && 'min-h-0 min-w-0')}

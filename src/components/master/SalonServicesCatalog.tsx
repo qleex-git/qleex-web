@@ -215,8 +215,9 @@ function ServiceFormSheet({
           </Field>
         </div>
 
-        <Field label="Категория">
+        <Field label="Категория" htmlFor="salon-service-category">
           <select
+            id="salon-service-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm"
@@ -226,8 +227,10 @@ function ServiceFormSheet({
           </select>
         </Field>
 
-        <Field label="Описание">
+        <Field label="Описание" htmlFor="salon-service-description">
           <textarea
+            id="salon-service-description"
+            aria-label="Описание услуги"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Описание услуги..."
@@ -237,8 +240,8 @@ function ServiceFormSheet({
           />
         </Field>
 
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={autoConfirm} onChange={(e) => setAutoConfirm(e.target.checked)} className="rounded" />
+        <label htmlFor="salon-service-autoconfirm" className="flex items-center gap-2 cursor-pointer">
+          <input id="salon-service-autoconfirm" aria-label="Автоподтверждение записи" type="checkbox" checked={autoConfirm} onChange={(e) => setAutoConfirm(e.target.checked)} className="rounded" />
           <span className="text-[13px] text-foreground">Автоподтверждение записи</span>
         </label>
 

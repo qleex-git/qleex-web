@@ -270,9 +270,11 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
         <FormInput value={inn} onChange={e => setInn(e.target.value)} placeholder="1234567890" maxLength={12} />
       </Field>
 
+      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
       <label className="flex items-center gap-2.5 rounded-xl px-1 py-2">
         <input
           type="checkbox"
+          aria-label="Я самозанятый"
           checked={isSelfEmployed}
           onChange={e => setIsSelfEmployed(e.target.checked)}
           className="h-4 w-4 rounded border-border-rest accent-primary"

@@ -11,6 +11,7 @@ interface TimeInputProps {
   className?: string
   'aria-label'?: string
   step?: number
+  id?: string
 }
 
 function generatePresets(step: number): string[] {
@@ -28,7 +29,7 @@ function generatePresets(step: number): string[] {
  * Hours: type 1-2 digits, auto-advance to minutes.
  * Minutes: type 1-2 digits, commit on blur/Enter.
  */
-export function TimeInput({ value, onChange, disabled, className, step = 30 }: TimeInputProps) {
+export function TimeInput({ value, onChange, disabled, className, step = 30, id, 'aria-label': ariaLabel }: TimeInputProps) {
   const parts = (value || '00:00').split(':')
   const valH = parts[0] ?? '00'
   const valM = parts[1] ?? '00'
@@ -212,8 +213,10 @@ export function TimeInput({ value, onChange, disabled, className, step = 30 }: T
         {/* Hours */}
         <input
           ref={hRef}
+          id={id}
           type="text"
           inputMode="numeric"
+          aria-label={ariaLabel ? `${ariaLabel} — часы` : 'Часы'}
           value={hText}
           onChange={handleHChange}
           onBlur={handleHBlur}
@@ -231,6 +234,7 @@ export function TimeInput({ value, onChange, disabled, className, step = 30 }: T
           ref={mRef}
           type="text"
           inputMode="numeric"
+          aria-label={ariaLabel ? `${ariaLabel} — минуты` : 'Минуты'}
           value={mText}
           onChange={handleMChange}
           onBlur={handleMBlur}

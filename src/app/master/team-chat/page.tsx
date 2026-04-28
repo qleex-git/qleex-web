@@ -123,6 +123,7 @@ export default function TeamChatPage() {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
+            aria-label="Сообщение"
             placeholder="Сообщение..."
             className="flex-1 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/20"
           />

@@ -86,6 +86,7 @@ export function TopBar() {
               <Search size={16} className="shrink-0 text-muted" />
               <input
                 type="text"
+                aria-label="Поиск мастеров"
                 placeholder="Услуга, мастер..."
                 className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
               />
@@ -286,6 +287,7 @@ export function TopBar() {
           <button
             className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
               <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -301,6 +303,7 @@ export function TopBar() {
             <Search size={16} className="shrink-0 text-muted" />
             <input
               type="text"
+              aria-label="Поиск мастеров"
               placeholder="Услуга, мастер, салон..."
               className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
             />
