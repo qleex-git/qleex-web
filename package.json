@@ -82,7 +82,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
-    "jsdom": "^25.0.1",
+    "jsdom": "^28.1.0",
     "msw": "^2.12.10",
     "openapi-typescript": "7.13.0",
     "shadcn": "^3.8.5",
