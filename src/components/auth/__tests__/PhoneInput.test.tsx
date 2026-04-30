@@ -13,6 +13,18 @@ function renderInput(props?: Partial<Parameters<typeof PhoneInput>[0]>) {
   )
 }
 
+/**
+ * `userEvent`'s default `delay: 0` still inserts a `setTimeout(0)` between
+ * keystrokes, which under heavy parallel test load (319 test files) can
+ * compound into multi-second `waitFor` timeouts and flaky failures. Passing
+ * `delay: null` makes typing strictly synchronous from the test's POV —
+ * each keystroke fires its event in the same microtask. This removes the
+ * load-sensitivity without changing what's being asserted.
+ */
+function makeUser() {
+  return userEvent.setup({ delay: null })
+}
+
 beforeEach(() => vi.clearAllMocks())
 
 describe('PhoneInput', () => {
@@ -24,7 +36,7 @@ describe('PhoneInput', () => {
   })
 
   it('auto-detects Russia on "8" prefix', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -36,7 +48,7 @@ describe('PhoneInput', () => {
   })
 
   it('calls onChange with full E.164 phone', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -47,7 +59,7 @@ describe('PhoneInput', () => {
   })
 
   it('calls onReady(true) when phone complete', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -58,7 +70,7 @@ describe('PhoneInput', () => {
   })
 
   it('calls onReady(false) when digits deleted after complete input', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -74,7 +86,7 @@ describe('PhoneInput', () => {
   })
 
   it('calls onChange(null) on clear', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -88,7 +100,7 @@ describe('PhoneInput', () => {
   })
 
   it('calls onSubmit on Enter when ready', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -101,7 +113,7 @@ describe('PhoneInput', () => {
   })
 
   it('does NOT call onSubmit on Enter when not ready', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -111,7 +123,7 @@ describe('PhoneInput', () => {
   })
 
   it('backspace clears digits then country', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -131,7 +143,7 @@ describe('PhoneInput', () => {
   })
 
   it('clear button resets state', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const input = screen.getByTestId('auth-phone-input')
     await user.click(input)
@@ -151,7 +163,7 @@ describe('PhoneInput', () => {
   })
 
   it('country picker opens and allows selection', async () => {
-    const user = userEvent.setup()
+    const user = makeUser()
     renderInput()
     const pickerBtn = screen.getByTestId('auth-country-picker-btn')
     await user.click(pickerBtn)
