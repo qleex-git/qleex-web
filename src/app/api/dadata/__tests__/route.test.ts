@@ -129,6 +129,23 @@ describe('/api/dadata POST — hardened proxy', () => {
     expect(res.status).toBe(400)
   })
 
+  it.each([
+    ['null body', null],
+    ['array body', [1, 2, 3]],
+    ['number body', 42],
+    ['string body', 'oops'],
+  ])('returns 400 when body is %s (not a JSON object)', async (_label, payload) => {
+    vi.stubEnv('DADATA_TOKEN', 'fake-token')
+    const req = makeReq({ body: payload })
+    const res = await POST(req)
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'Body must be a JSON object' })
+    // Critically: must NOT crash with TypeError. Pre-fix, body=null raised
+    // "Cannot read properties of null (reading 'query')" on the downstream
+    // index inside handleSuggest.
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
   it('returns empty suggestions for query shorter than 3 chars', async () => {
     vi.stubEnv('DADATA_TOKEN', 'fake-token')
     const req = makeReq({ body: { query: 'мо' } })

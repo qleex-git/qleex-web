@@ -97,12 +97,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ suggestions: [] })
   }
 
-  let body: Record<string, unknown>
+  let parsed: unknown
   try {
-    body = await req.json()
+    parsed = await req.json()
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
+  // `req.json()` succeeds for any valid JSON, including `null`, arrays,
+  // and primitives. The downstream handlers index into `body.query` /
+  // `body.lat`, which throws on `null` and gives garbage on the others.
+  // A 400 with shape-check is the user-friendly outcome.
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return NextResponse.json({ error: 'Body must be a JSON object' }, { status: 400 })
+  }
+  const body = parsed as Record<string, unknown>
 
   const op = req.nextUrl.searchParams.get('op')
   if (op === 'reverse') {
