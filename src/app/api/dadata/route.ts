@@ -13,7 +13,6 @@ import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const SUGGEST_URL = 'https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/address'
 const GEOLOCATE_URL = 'https://suggestions.dadata.ru/suggestions/api/4_1/rs/geolocate/address'
-const DADATA_TOKEN = process.env.DADATA_TOKEN ?? ''
 
 const MAX_QUERY_LENGTH = 200
 const MAX_COUNT = 10
@@ -33,6 +32,37 @@ const ALLOWED_REVERSE_PARAMS = new Set(['radius_meters', 'language'])
 // Node instances; falls back to in-memory when REDIS_URL is absent.
 const RATE_WINDOW_MS = 60_000
 const RATE_MAX = 60
+
+/**
+ * Read the DaData token at request time, not module-load time. Lets test
+ * harnesses flip the env between cases via `vi.stubEnv`. In prod the env
+ * is fixed for the process lifetime, so the read is cheap.
+ */
+function getToken(): string {
+  return process.env.DADATA_TOKEN ?? ''
+}
+
+/**
+ * Once-per-process WARN when the token is missing AND a real request hits
+ * the route. Without this, an ops-side rotation that drops the env var
+ * would silently degrade autocomplete to "no suggestions" with zero log
+ * signal — easy to miss until users complain.
+ */
+let tokenMissingWarned = false
+function warnOnceTokenMissing() {
+  if (!tokenMissingWarned) {
+    tokenMissingWarned = true
+    console.warn(
+      '[dadata] DADATA_TOKEN is not set — suggest/reverse calls will return empty arrays. ' +
+        'Set DADATA_TOKEN in the environment to enable address autocomplete.',
+    )
+  }
+}
+
+/** Test-only: reset the once-per-process WARN flag between cases. */
+export function __resetTokenWarnedForTests() {
+  tokenMissingWarned = false
+}
 
 export async function POST(req: NextRequest) {
   // sameOrigin() matches the posture of session/refresh/logout. A valid Bearer
@@ -57,7 +87,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 
-  if (!DADATA_TOKEN) {
+  const token = getToken()
+  if (!token) {
+    warnOnceTokenMissing()
+    // Empty-suggestions degrade keeps the UX usable (input still accepts free
+    // text, map still drops a pin) instead of surfacing a 500 to end-users.
+    // Both consumers — searchAddress + reverseGeocode in lib/location/geocoding —
+    // already treat `suggestions: []` as "no autocomplete available".
     return NextResponse.json({ suggestions: [] })
   }
 
@@ -70,12 +106,12 @@ export async function POST(req: NextRequest) {
 
   const op = req.nextUrl.searchParams.get('op')
   if (op === 'reverse') {
-    return handleReverse(body)
+    return handleReverse(body, token)
   }
-  return handleSuggest(body)
+  return handleSuggest(body, token)
 }
 
-async function handleSuggest(body: Record<string, unknown>): Promise<NextResponse> {
+async function handleSuggest(body: Record<string, unknown>, token: string): Promise<NextResponse> {
   const query = typeof body.query === 'string' ? body.query.slice(0, MAX_QUERY_LENGTH) : ''
   if (query.length < 3) {
     return NextResponse.json({ suggestions: [] })
@@ -93,12 +129,16 @@ async function handleSuggest(body: Record<string, unknown>): Promise<NextRespons
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'Authorization': `Token ${DADATA_TOKEN}`,
+      'Authorization': `Token ${token}`,
     },
     body: JSON.stringify({ query, count, ...extra }),
   })
 
   if (!res.ok) {
+    // Log status only — DaData error bodies can echo the request payload
+    // (which contains the user's typed query). Keeping context out of the
+    // log avoids accidental PII leak through the shared log pipeline.
+    console.warn(`[dadata] suggest upstream non-OK: ${res.status}`)
     return NextResponse.json({ suggestions: [] }, { status: 502 })
   }
 
@@ -106,7 +146,7 @@ async function handleSuggest(body: Record<string, unknown>): Promise<NextRespons
   return NextResponse.json({ suggestions: data.suggestions ?? [] })
 }
 
-async function handleReverse(body: Record<string, unknown>): Promise<NextResponse> {
+async function handleReverse(body: Record<string, unknown>, token: string): Promise<NextResponse> {
   const lat = typeof body.lat === 'number' ? body.lat : NaN
   const lon = typeof body.lon === 'number' ? body.lon : NaN
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -124,12 +164,13 @@ async function handleReverse(body: Record<string, unknown>): Promise<NextRespons
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'Authorization': `Token ${DADATA_TOKEN}`,
+      'Authorization': `Token ${token}`,
     },
     body: JSON.stringify({ lat, lon, count, ...extra }),
   })
 
   if (!res.ok) {
+    console.warn(`[dadata] reverse upstream non-OK: ${res.status}`)
     return NextResponse.json({ suggestions: [] }, { status: 502 })
   }
 
