@@ -1,0 +1,28 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/masters",
+        "http://localhost:3000/auth"
+      ],
+      "numberOfRuns": 2,
+      "settings": {
+        "preset": "desktop",
+        "//": "PR runs use 2 instead of 3 to keep wall-clock under 5min on a cold runner. Median of 2 is statistically poor, but the assertion thresholds are the LOWER bound — false negatives are the cost we accept for fast feedback. Production lighthouse.yml runs 3."
+      }
+    },
+    "assert": {
+      "//": "PR budgets are looser than production (lighthouserc.json). Cold CI runner + no CDN + localhost serving Next means absolute scores trail prod by ~10 points. We assert that NO route falls off a cliff; trend tracking lives in the prod runs.",
+      "assertions": {
+        "categories:performance":   ["warn", { "minScore": 0.70 }],
+        "categories:accessibility": ["error", { "minScore": 0.90 }],
+        "categories:seo":           ["warn", { "minScore": 0.85 }],
+        "categories:best-practices":["warn", { "minScore": 0.85 }]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}

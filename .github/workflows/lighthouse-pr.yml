@@ -1,0 +1,105 @@
+name: Lighthouse (PR)
+
+# W7.4-followup — Lighthouse runs against the PR's built bundle on
+# every PR, not just against prod after merge. Catches perf/a11y
+# regressions before they ship.
+#
+# How it differs from `lighthouse.yml`:
+#   - `lighthouse.yml`     → triggers on `workflow_run` of master CI,
+#                             audits the live https://qleex.com URL.
+#   - `lighthouse-pr.yml`  → triggers on PR, builds the PR's code,
+#                             serves it on localhost, audits via
+#                             `lighthouserc.pr.json` (loosened budgets
+#                             vs production-tuned config).
+#
+# Why a separate config: PR runs are stochastic (cold runner,
+# anti-DDoS jitter, no CDN warmup) — production budgets would
+# false-fail the PR. The PR config asserts the LOWER bound that's
+# always achievable; production runs assert the steady-state target.
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: lighthouse-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Lighthouse audit (PR build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        # Lockfile-strict so PR audits the exact resolved tree the
+        # author committed.
+        run: npm ci
+
+      - name: Build production bundle
+        # Lighthouse needs production code path (minified, tree-shaken,
+        # source-map-disabled). `npm run build` produces .next/.
+        run: npm run build
+        env:
+          # Skip the Sentry source-map upload during CI build — no
+          # token, would just warn-spam the log.
+          SENTRY_NO_INJECT: '1'
+          # Stub public envs that would otherwise force Next to abort.
+          NEXT_PUBLIC_API_URL: 'http://localhost:8080'
+
+      - name: Start production server
+        # `next start` defaults to :3000. Detach + tail boot log so
+        # the wait-loop captures startup errors. 15s start timeout
+        # is generous for the CI runner.
+        run: |
+          nohup npx next start -p 3000 > next-start.log 2>&1 &
+          echo $! > next-start.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/ -o /dev/null; then
+              echo "next start ready after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::next start did not bind :3000 within 30s"
+          tail -50 next-start.log
+          exit 1
+
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.13.x
+
+      - name: Run Lighthouse against localhost
+        run: lhci autorun --config=./lighthouserc.pr.json
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.event.pull_request.head.sha }}
+
+      - name: Stop next start
+        if: always()
+        run: |
+          if [ -f next-start.pid ]; then
+            kill "$(cat next-start.pid)" 2>/dev/null || true
+          fi
+
+      - name: Upload Lighthouse artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-pr-${{ github.event.pull_request.number }}
+          path: |
+            .lighthouseci/
+            next-start.log
+          retention-days: 7
