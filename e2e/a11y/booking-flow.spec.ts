@@ -8,11 +8,10 @@ import AxeBuilder from '@axe-core/playwright'
  * lose revenue. Asserts each visible step (service select → time
  * slot → confirm) has no critical/serious violations.
  *
- * Single auth/seed guarded under playwright global setup. `fixme`
- * keeps the spec discoverable but skipped until the flow is verified
- * clean against axe under WCAG 2.1 AA. The booking flow uses
- * Radix Dialog + Sheet + RadioGroup, which historically generate
- * the most axe-noise.
+ * Status (W7.2-tokens 2026-05-04): color-contrast tokens fixed at
+ * design-token layer. Outstanding blocker: catalog/master-profile
+ * dependency — same seed requirement as the other two specs. Flip
+ * `fixme` after the e2e harness wires `e2e` profile + seed setup.
  */
 test.describe.fixme('a11y: booking flow', () => {
   test('booking flow steps have no critical/serious axe violations', async ({ page }) => {

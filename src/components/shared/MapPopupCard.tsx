@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { MapPin, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MasterProfileSummary } from '@/types/api'
@@ -45,11 +46,13 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
         className="relative block h-[140px] w-full overflow-hidden"
       >
         {master.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          // F101: 280×140 popup card thumbnail.
+          <Image
             src={master.avatarUrl}
             alt={master.displayName}
-            className="h-full w-full object-cover"
+            fill
+            sizes="280px"
+            className="object-cover"
           />
         ) : (
           <div

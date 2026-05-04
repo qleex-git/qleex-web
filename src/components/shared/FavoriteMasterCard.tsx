@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useEffect } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
@@ -109,10 +106,12 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
       {/* ═══ IMAGE ZONE ═══ */}
       <div className="relative aspect-[3/2] overflow-hidden">
         {master.avatarUrl ? (
-          <img
+          <Image
             src={master.avatarUrl}
             alt={master.displayName}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div
@@ -225,11 +224,6 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
             </div>
           ) : null
         })()}
-
-        {/* Premium badge */}
-        {master.premium && (
-          <span className="mt-2 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-accent">Premium</span>
-        )}
 
         {/* Featured badge */}
         {master.featured && (

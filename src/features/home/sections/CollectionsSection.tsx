@@ -91,9 +91,10 @@ export function CollectionsSection() {
                 {card}
                 <Link
                   href="/masters"
+                  aria-label="Все мастера в каталоге"
                   className="absolute -right-6 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-border-interactive bg-white text-text-deep shadow-lg transition-all hover:bg-surface-tinted hover:shadow-xl"
                 >
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
                     <path d="M7 4l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>

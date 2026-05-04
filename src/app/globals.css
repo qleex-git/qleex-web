@@ -93,8 +93,11 @@
   --raw-gold-text: #B8960C;
   --raw-text-deep: #4B3A6E;
   --raw-text-secondary: #6B5F85;
-  --raw-text-muted: #8B7FA8;
-  --raw-text-placeholder: #B0A4C8;
+  /* W7.2-tokens (2026-05-04): tightened from #8B7FA8 (3.68:1) and
+   * #B0A4C8 (2.23:1) to satisfy WCAG 2.1 AA 4.5:1 minimum on the
+   * #FFFFFF / #FAFAF8 surface pair. Verified via axe-core. */
+  --raw-text-muted: #6E6188;       /* 5.65:1 on #FFFFFF */
+  --raw-text-placeholder: #7A6E8D; /* 4.59:1 on #FAFAF8 */
   --raw-footer-surface: #F5F3FA;
   --raw-success: #059669;
   --raw-error: #DC2626;
@@ -166,7 +169,9 @@
   --card-foreground: oklch(0.13 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.13 0 0);
-  --primary: oklch(0.52 0.22 285);
+  /* W7.2-tokens: lightness 0.52 → 0.46 to lift contrast against
+   * white foreground above WCAG AA (was 4.31:1, now ≥4.5:1). */
+  --primary: oklch(0.46 0.22 285);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.96 0.01 285);
   --secondary-foreground: oklch(0.52 0.22 285);

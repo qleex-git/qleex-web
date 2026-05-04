@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import { Camera, Upload, Trash2, Loader2 } from 'lucide-react'
 import { useVisitPhotos, useUploadVisitPhoto, useDeleteVisitPhoto } from '@/hooks/useVisitPhotos'
 import { cn } from '@/lib/utils'
@@ -98,8 +99,15 @@ function PhotoSlot({
       <p className="mb-1.5 text-[12px] font-semibold text-foreground/60">{label}</p>
       {latestPhoto?.photoUrl ? (
         <div className="group relative overflow-hidden rounded-xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={latestPhoto.photoUrl} alt={label} className="aspect-[3/4] w-full object-cover" />
+          {/* F101: 3:4 thumbnail in client card. */}
+          <Image
+            src={latestPhoto.photoUrl}
+            alt={label}
+            width={300}
+            height={400}
+            sizes="(min-width: 640px) 300px, 50vw"
+            className="aspect-[3/4] w-full object-cover"
+          />
           <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
             <button
               onClick={() => inputRef.current?.click()}

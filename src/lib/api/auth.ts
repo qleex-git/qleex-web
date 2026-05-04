@@ -45,6 +45,14 @@ export const authApi = {
       withRegContext(context),
     ),
 
+  /**
+   * F128 — DEPRECATED. Production callers must use `refreshSession()` from
+   * `@/lib/auth-session` (which proxies through the BFF route at
+   * `/api/auth/refresh`, where the RT lives in an HttpOnly cookie). This
+   * method exists only for tests that exercise the legacy direct-axios path
+   * and bypasses the BFF — never call from product code.
+   * @deprecated Use refreshSession() from @/lib/auth-session
+   */
   refresh: (refreshToken: string) =>
     api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken, deviceId: getDeviceId() }),
 

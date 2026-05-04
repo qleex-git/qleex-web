@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { ResponsiveSheet } from './ResponsiveSheet'
 import { useSalonCatalog, useSalonServiceMasters, useSalonAnySlots } from '@/hooks/useSalonBooking'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -188,7 +185,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 )}
               >
                 {m.salonMasterAvatarUrl ? (
-                  <img src={m.salonMasterAvatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                  <Image src={m.salonMasterAvatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
                     {m.salonMasterName.charAt(0)}

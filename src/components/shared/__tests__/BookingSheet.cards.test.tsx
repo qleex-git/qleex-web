@@ -113,7 +113,6 @@ const master: MasterProfile = {
   schedule: [],
   portfolio: [],
   reviewCount: 0,
-  premium: false,
   createdAt: '2024-01-01T00:00:00Z',
   profileCompleteness: 50,
   bufferMinutes: 0,

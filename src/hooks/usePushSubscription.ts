@@ -20,6 +20,9 @@ export function usePushSubscription() {
   const [isLoading, setIsLoading] = useState(false)
   const isSupported = typeof window !== 'undefined' && 'PushManager' in window && 'serviceWorker' in navigator
   const reconciled = useRef(false)
+  // F113: cancel-on-unmount guard so the async `reconcile()` chain does not
+  // call `setIsSubscribed` after the component unmounts.
+  const cancelled = useRef(false)
 
   // Check current state on mount
   useEffect(() => {
@@ -32,7 +35,12 @@ export function usePushSubscription() {
     // Reconcile browser subscription with backend
     if (!reconciled.current) {
       reconciled.current = true
-      reconcile()
+      // F113: explicit `void` — `reconcile` is fire-and-forget. The internal
+      // try/catch swallows; we only need to ensure unmount race is safe.
+      void reconcile()
+    }
+    return () => {
+      cancelled.current = true
     }
   }, [isSupported])
 
@@ -40,11 +48,13 @@ export function usePushSubscription() {
     try {
       const reg = await navigator.serviceWorker.ready
       const sub = await reg.pushManager.getSubscription()
+      if (cancelled.current) return
       setIsSubscribed(sub !== null)
 
       if (Notification.permission === 'denied') {
         if (sub) {
           await sub.unsubscribe()
+          if (cancelled.current) return
           setIsSubscribed(false)
         }
       }
@@ -77,8 +87,12 @@ export function usePushSubscription() {
       })
 
       setIsSubscribed(true)
-    } catch (err) {
-      console.error('Push subscription failed:', err)
+    } catch {
+      // F125: swallow without `console.error` — push errors leak via Sentry
+      // breadcrumbs (no `beforeSend` for breadcrumbs at the runtime level)
+      // and the `PushSubscriptionChangeEvent`/`DOMException` payloads have
+      // no actionable user-facing detail. Failure surfaces to caller via
+      // unchanged `isSubscribed` state.
     } finally {
       setIsLoading(false)
     }
@@ -95,8 +109,8 @@ export function usePushSubscription() {
         await sub.unsubscribe()
       }
       setIsSubscribed(false)
-    } catch (err) {
-      console.error('Push unsubscription failed:', err)
+    } catch {
+      // F125: swallow — unsubscribe is best-effort.
     } finally {
       setIsLoading(false)
     }

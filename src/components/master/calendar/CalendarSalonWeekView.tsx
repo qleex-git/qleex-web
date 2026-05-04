@@ -1,12 +1,10 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useMemo, useRef, useEffect, useState, memo } from 'react'
+import Image from 'next/image'
+import { useToday } from '@/hooks/useToday'
 import { isSameDay, format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { CalendarBookingBlock, CalendarOverflowBadge } from './CalendarBookingBlock'
@@ -59,10 +57,14 @@ export function CalendarSalonWeekView({
   const didScroll = useRef(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const days = getWeekDays(date)
-  // Memo-stable "today" — a fresh `new Date()` on every render otherwise re-triggers
-  // downstream useMemos that list `today` in their deps. Stable within the component's
-  // lifetime is fine here; the week view isn't long-lived enough for day rollover.
-  const today = useMemo(() => new Date(), [])
+  // F106: SSR-safe today via the shared hook. `today` is null during the
+  // initial render and stable thereafter (useToday refreshes at local
+  // midnight). Master calendar lives behind an auth guard so the null
+  // window is never rendered server-side, but using the hook keeps the
+  // component consistent with the rest of the codebase and removes the
+  // latent hydration risk if rendering surface ever changes.
+  const todayDate = useToday()
+  const today = todayDate ?? days[0] // safe fallback during initial render
 
   // Filter columns
   const visibleColumns = useMemo(() => {
@@ -222,7 +224,7 @@ function DesktopWeekView({
                     {mc.isUnassigned ? (
                       <Inbox size={10} className="text-amber-600" />
                     ) : mc.avatarUrl ? (
-                      <img src={mc.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
+                      <Image src={mc.avatarUrl} alt="" width={16} height={16} className="h-4 w-4 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/10 text-[8px] font-bold text-primary">
                         {mc.displayName.charAt(0)}

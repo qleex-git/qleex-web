@@ -20,7 +20,7 @@ const { syncConsentFromBackend, writePreset, writeUpdate } = await import('../co
 describe('consent-sync', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useAuthStore.setState({ user: null, accessToken: null, refreshToken: null, hydrated: false, isAuthenticated: false })
+    useAuthStore.setState({ user: null, accessToken: null, hydrated: false, isAuthenticated: false })
     useConsentStore.setState({
       functional: 'UNDECIDED', analytics: 'UNDECIDED', analyticsMode: 'OFF',
       marketing: 'UNDECIDED', consentVersion: 0, policyVersion: 1, hydrated: false, syncing: false,

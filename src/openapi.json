@@ -9295,9 +9295,6 @@
           "precisionLevel": {
             "type": "string"
           },
-          "premium": {
-            "type": "boolean"
-          },
           "profileCompleteness": {
             "format": "int32",
             "type": "integer"
@@ -9367,7 +9364,6 @@
           "onVacation",
           "portfolio",
           "precisionLevel",
-          "premium",
           "profileCompleteness",
           "profileType",
           "reviewCount",
@@ -9453,9 +9449,6 @@
           "precisionLevel": {
             "type": "string"
           },
-          "premium": {
-            "type": "boolean"
-          },
           "profileType": {
             "type": "string"
           },
@@ -9495,7 +9488,6 @@
           "id",
           "onVacation",
           "precisionLevel",
-          "premium",
           "profileType",
           "reviewCount",
           "services"
@@ -10336,7 +10328,7 @@
             "type": "string"
           },
           "grossAmount": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "grossAmountKopecks": {
@@ -10348,7 +10340,7 @@
             "type": "string"
           },
           "netAmount": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "netAmountKopecks": {
@@ -10360,7 +10352,7 @@
             "type": "string"
           },
           "platformFee": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "platformFeeKopecks": {
@@ -13993,7 +13985,7 @@
       "TipResultDto": {
         "properties": {
           "amountRubles": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "confirmationUrl": {

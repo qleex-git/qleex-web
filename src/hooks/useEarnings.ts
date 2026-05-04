@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
+import axios from 'axios'
 import { mastersApi } from '@/lib/api'
 import { toast } from 'sonner'
 
@@ -32,9 +33,15 @@ export function useExportEarnings() {
       toast.success('Экспорт готов')
     },
     onError: (error: unknown) => {
-      const status = (error as { response?: { status?: number } })?.response?.status
-      if (status === 409) {
-        const data = (error as { response?: { data?: { details?: { nextAvailableAt?: string } } } })?.response?.data
+      // F124: prefer axios.isAxiosError narrow over `as` casts. Matches the
+      // pattern used in useBookings/useTips and avoids unsafe shape assumptions
+      // when the error is, e.g., a thrown Error from a non-axios path.
+      if (!axios.isAxiosError(error)) {
+        toast.error('Не удалось экспортировать данные')
+        return
+      }
+      if (error.response?.status === 409) {
+        const data = error.response.data as { details?: { nextAvailableAt?: string } } | undefined
         const nextAt = data?.details?.nextAvailableAt
         const timeStr = nextAt ? new Date(nextAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''
         toast.error(`Экспорт доступен раз в час.${timeStr ? ` Следующий: ${timeStr}` : ''}`)

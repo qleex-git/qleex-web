@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { salonsApi } from '@/lib/api'
@@ -205,7 +202,7 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
       className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-border-rest bg-white p-3 w-20 transition-all hover:shadow-[var(--shadow-elevated)]"
     >
       {master.avatarUrl ? (
-        <img src={master.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+        <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
       ) : (
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
           {master.displayName.charAt(0)}

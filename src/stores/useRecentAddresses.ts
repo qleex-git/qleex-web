@@ -53,7 +53,37 @@ export const useRecentAddresses = create<RecentAddressesState>()(
       // Bump when RecentAddress / Location shape changes. Older payloads are
       // dropped so we never render a malformed address from a prior schema.
       version: 1,
-      migrate: () => ({ recents: [] as RecentAddress[] }),
+      // F126: version-aware migrate (parity with `auth.ts`/`city.ts`).
+      // The dispatch arg is the persisted version; only migrate v0 → v1
+      // explicitly. Unknown/future versions drop to empty rather than
+      // trust an unfamiliar shape.
+      migrate: (persisted: unknown, version: number) => {
+        const empty: { recents: RecentAddress[] } = { recents: [] }
+        const validate = (): { recents: RecentAddress[] } => {
+          const p = persisted as { recents?: unknown } | null
+          if (!Array.isArray(p?.recents)) return empty
+          // Shallow shape check — every entry must have hash + location +
+          // usedAt. A prior schema renamed `usedAt` would drop here.
+          const filtered = (p.recents as unknown[]).filter(
+            (r): r is RecentAddress =>
+              !!r &&
+              typeof r === 'object' &&
+              typeof (r as RecentAddress).hash === 'string' &&
+              typeof (r as RecentAddress).usedAt === 'string' &&
+              !!(r as RecentAddress).location,
+          )
+          return { recents: filtered.slice(0, MAX_RECENT) }
+        }
+        switch (version) {
+          case 0: // pre-versioning payload — same shape rules as v1
+            return validate()
+          case 1: // current — keep entries that pass the shape check
+            return validate()
+          default:
+            // Corrupted / downgrade / future version — start fresh.
+            return empty
+        }
+      },
     },
   ),
 )

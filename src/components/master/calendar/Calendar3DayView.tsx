@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect } from 'react'
+import { useToday } from '@/hooks/useToday'
 import { addDays, format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { CalendarTimeGrid } from './CalendarTimeGrid'
@@ -24,7 +25,10 @@ interface Calendar3DayViewProps {
 
 export function Calendar3DayView({ date, bookings, nextWeekBookings, schedule, onSelectBooking }: Calendar3DayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const todayStr = new Date().toDateString()
+  // F106: SSR-safe today via the shared hook. Returns null during the initial
+  // render and refreshes at local midnight thereafter.
+  const today = useToday()
+  const todayStr = today?.toDateString() ?? ''
 
   // Memoize the 3-day array so dependents don't recalculate every render
   const days = useMemo(() => [date, addDays(date, 1), addDays(date, 2)], [date])

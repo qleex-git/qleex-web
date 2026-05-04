@@ -202,16 +202,7 @@ export type TrustedDevice        = components['schemas']['TrustedDeviceDto']
 
 // ─── Promo Codes (Batch 1) ──────────────────────────────────────────────────
 
-export interface PromoValidationResult {
-  valid: boolean
-  code: string
-  discountRubles: number
-  discountKopecks: number
-  reasonCode?: string
-  promoCodeId?: string
-  discountType?: string
-  discountLabel?: string
-}
+export type PromoValidationResult = components['schemas']['PromoValidationResultDto']
 
 export interface UserPromoCode {
   id: string

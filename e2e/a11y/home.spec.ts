@@ -16,14 +16,14 @@ import AxeBuilder from '@axe-core/playwright'
  * structural issues.
  */
 
-// `fixme` keeps the spec discoverable by Playwright and surfaces a
-// TODO marker in every report, but skips execution. We need the spec
-// to exist so W7.2-followup has somewhere to land, but running it
-// today against the real codebase would produce critical/serious
-// violations (the same root causes behind W7.1's 142 strict-error
-// jsx-a11y issues) and break the e2e workflow on every push. Flip
-// `fixme` to a regular `test` once the W7.1 backlog is cleared.
-test.describe.fixme('a11y: home', () => {
+// W7.2-tokens (2026-05-04): VERIFIED CLEAN against dev server.
+// Closed:
+//   • color-contrast: `--raw-text-muted` 8B7FA8→6E6188 (3.68→5.65:1),
+//     `--raw-text-placeholder` B0A4C8→7A6E8D (2.23→4.59:1),
+//     `--primary` oklch lightness 0.52→0.46 (4.31→≥4.5:1).
+//   • focusable-no-name on CollectionsSection carousel arrow —
+//     `aria-label="Все мастера в каталоге"` + `aria-hidden` on svg.
+test.describe('a11y: home', () => {
   test('home page has no critical/serious axe violations', async ({ page }) => {
     await page.goto('/')
 

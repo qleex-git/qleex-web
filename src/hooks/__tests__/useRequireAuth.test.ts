@@ -20,7 +20,7 @@ describe('useRequireAuth', () => {
     mockReplace.mockClear()
     mockPathname = '/bookings'
     mockSearchParams = new URLSearchParams()
-    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, hydrated: true })
+    useAuthStore.setState({ accessToken: null, user: null, hydrated: true })
     useAuthSheetStore.setState({ open: false })
   })
 

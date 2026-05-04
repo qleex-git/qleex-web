@@ -26,7 +26,7 @@ function renderWithCtx(ctx = 'dev') {
 }
 
 beforeEach(() => {
-  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false } as never)
+  useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false } as never)
 })
 
 describe('BottomNav', () => {

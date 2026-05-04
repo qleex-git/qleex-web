@@ -77,3 +77,16 @@ export function restoreAllBookingQueries(qc: QueryClient, snapshots: BookingQuer
     qc.setQueryData(key, data)
   }
 }
+
+/**
+ * F130 — visible-for-tests reset of the module-level lock state. Tests that
+ * share the JVM/Node module instance can otherwise leak `inFlight`/
+ * `pendingPatch` rows across cases, producing flaky "still locked" failures.
+ * Mirrors the `clearAllSeenIds` / `_resetLoginPromise` pattern elsewhere.
+ */
+export function _resetBookingLockForTests(): void {
+  for (const t of timers.values()) clearTimeout(t)
+  inFlight.clear()
+  pendingPatch.clear()
+  timers.clear()
+}

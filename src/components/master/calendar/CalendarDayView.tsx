@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect, useState, useCallback } from 'react'
+import { useToday } from '@/hooks/useToday'
 import { isSameDay } from 'date-fns'
 import {
   Popover, PopoverContent, PopoverTrigger,
@@ -50,7 +51,10 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
   }, [])
 
   const { start: dayStart, end: dayEnd } = getDayRange(date)
-  const isToday = isSameDay(date, new Date())
+  // F106: useToday returns null during initial render → isToday=false until
+  // hydration, after which the hook resolves to the actual current date.
+  const today = useToday()
+  const isToday = today != null && isSameDay(date, today)
 
   const workingIntervals = useMemo(
     () => getWorkingIntervals(schedule, date),

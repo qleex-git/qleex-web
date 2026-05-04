@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import {
   User, Phone, Star, Clock, ShieldAlert, MessageCircle, AlertTriangle,
@@ -74,7 +71,7 @@ export function CalendarBlockPreview({
         <div className="flex items-start gap-2.5">
           {/* Avatar */}
           {block.clientAvatarUrl ? (
-            <img src={block.clientAvatarUrl} alt="" className="h-9 w-9 rounded-full object-cover shrink-0" />
+            <Image src={block.clientAvatarUrl} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover shrink-0" />
           ) : (
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-tinted shrink-0">
               <User size={16} className="text-text-muted" />

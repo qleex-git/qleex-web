@@ -25,7 +25,6 @@ const fullProfile: MasterProfile = {
   portfolio: [{ id: 'p1', url: 'https://example.com/photo.jpg', sortOrder: 0, moderationStatus: 'APPROVED' }],
   averageRating: undefined,
   reviewCount: 0,
-  premium: false,
   createdAt: '2025-01-01T00:00:00Z',
   badges: [],
   profileCompleteness: 60,

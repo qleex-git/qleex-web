@@ -27,7 +27,6 @@ beforeEach(() => {
   useAuthStore.setState({
     user: null,
     accessToken: null,
-    refreshToken: null,
     isAuthenticated: false,
     hydrated: false,
   })
@@ -129,9 +128,9 @@ describe('axios instance', () => {
     )
 
     await api.get('/protected').catch(() => {})
-    // Tokens should be cleared after failed refresh
+    // Tokens should be cleared after failed refresh — only AT now, RT lives
+    // exclusively in HttpOnly cookie (cleared by destroySession in logout).
     expect(useAuthStore.getState().accessToken).toBeNull()
-    expect(useAuthStore.getState().refreshToken).toBeNull()
   })
 
   it('shows toast and rejects on 429 rate limit', async () => {

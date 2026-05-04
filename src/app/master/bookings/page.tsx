@@ -19,8 +19,28 @@ const STATUS_COLORS = Object.fromEntries(
   Object.entries(BOOKING_STATUS_META).map(([k, v]) => [k, v.colorClass]),
 ) as Record<string, string>
 
+// F98: a minimal skeleton fallback so the route does not paint blank while
+// `useSearchParams` resolves on the client. Inner page has its own
+// `isLoading` skeleton; this only covers the brief useSearchParams window.
+function MasterBookingsPageFallback() {
+  return (
+    <div className="space-y-5">
+      <div className="h-8 w-32 rounded-lg motion-shimmer" />
+      <div className="space-y-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-28 w-full rounded-2xl motion-shimmer" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function MasterBookingsPage() {
-  return <Suspense><MasterBookingsPageInner /></Suspense>
+  return (
+    <Suspense fallback={<MasterBookingsPageFallback />}>
+      <MasterBookingsPageInner />
+    </Suspense>
+  )
 }
 
 function MasterBookingsPageInner() {

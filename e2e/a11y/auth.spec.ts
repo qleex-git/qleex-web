@@ -9,11 +9,13 @@ import AxeBuilder from '@axe-core/playwright'
  * page uses PhoneInput (custom input + country picker) and OTP
  * entry — both rich-interaction surfaces.
  *
- * `fixme` until W7.1 cleanup is verified against axe. PhoneInput's
- * Sheet-based country picker historically generates the most
- * axe-noise (focus trap, ARIA naming).
+ * W7.2-tokens (2026-05-04): VERIFIED CLEAN.
+ * Closed:
+ *   • design-token contrast (see home.spec).
+ *   • critical `button-name` violation on `auth-country-picker-btn`
+ *     (Popover and Sheet variants both got `aria-label="Выбрать страну"`).
  */
-test.describe.fixme('a11y: auth', () => {
+test.describe('a11y: auth', () => {
   test('auth phone-entry step has no critical/serious axe violations', async ({ page }) => {
     await page.goto('/auth')
     await page.waitForSelector('[data-testid="auth-phone-input"]', { timeout: 5_000 })
@@ -35,6 +37,12 @@ test.describe.fixme('a11y: auth', () => {
   })
 
   test('auth country picker has no critical/serious axe violations when open', async ({ page }) => {
+    // Country picker renders as a Radix Sheet on mobile and a Popover
+    // on desktop — only the Sheet exposes the `Выберите страну` heading.
+    // Force mobile viewport so the test exercises the same surface as
+    // keyboard-depth.
+    await page.setViewportSize({ width: 375, height: 667 })
+
     await page.goto('/auth')
     await page.waitForSelector('[data-testid="auth-country-picker-btn"]', { timeout: 5_000 })
 

@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 
@@ -36,7 +33,6 @@ interface MasterProfileHeaderProps {
   bio?: string
   averageRating?: number
   reviewCount: number
-  premium: boolean
   badges: string[]
   trust?: MasterProfile['trust']
   cancellationWindowHours: number
@@ -57,7 +53,6 @@ export function MasterProfileHeader({
   bio,
   averageRating,
   reviewCount,
-  premium,
   badges,
   trust,
   cancellationWindowHours,
@@ -77,10 +72,13 @@ export function MasterProfileHeader({
       <div className="relative h-64 overflow-hidden sm:h-72 lg:h-80">
         {/* Background: portfolio photo or gradient */}
         {heroPhoto ? (
-          <img
+          <Image
             src={heroPhoto}
             alt={displayName}
-            className="absolute inset-0 h-full w-full object-cover"
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover"
           />
         ) : (
           <div
@@ -149,14 +147,6 @@ export function MasterProfileHeader({
 
           {/* Quick info beside avatar */}
           <div className="flex flex-1 flex-wrap items-center gap-2 pb-1">
-            {premium && (
-              <Badge variant="accent" className="gap-1">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="var(--raw-gold)">
-                  <path d="M6 1l1.3 2.6 2.9.4-2.1 2 .5 2.9L6 7.5 3.4 8.9l.5-2.9-2.1-2 2.9-.4L6 1z" />
-                </svg>
-                Premium
-              </Badge>
-            )}
             {badges?.map((badge) => {
               const cfg = BADGE_CONFIG[badge]
               if (!cfg) return null

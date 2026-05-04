@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useEffect, useState, useCallback, memo } from 'react'
+import { useToday } from '@/hooks/useToday'
 import { isSameDay } from 'date-fns'
 import {
   DndContext, useDroppable,
@@ -53,7 +54,9 @@ export function CalendarSalonDayView({
   const didScroll = useRef(false)
 
   const { start: dayStart, end: dayEnd } = getDayRange(date)
-  const isToday = isSameDay(date, new Date())
+  // F106: SSR-safe today via the shared hook.
+  const today = useToday()
+  const isToday = today != null && isSameDay(date, today)
 
   // ── DnD state ──────────────────────────────────────────────────────
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null)
@@ -234,6 +237,23 @@ export function CalendarSalonDayView({
       sensors={sensors}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
+      accessibility={{
+        // F103: Russian-language announcements for assistive tech. Defaults
+        // are English with raw drag IDs — admin-only surface but still
+        // worth localising the few strings used during reschedule.
+        announcements: {
+          onDragStart: ({ active }) => `Перемещение записи ${active.id}.`,
+          onDragOver: ({ active, over }) =>
+            over ? `Запись ${active.id} над колонкой ${over.id}.` : `Запись ${active.id} вне колонок.`,
+          onDragEnd: ({ active, over }) =>
+            over ? `Запись ${active.id} перенесена в ${over.id}.` : `Перемещение записи ${active.id} отменено.`,
+          onDragCancel: ({ active }) => `Перемещение записи ${active.id} отменено.`,
+        },
+        screenReaderInstructions: {
+          draggable:
+            'Чтобы переместить запись, нажмите Пробел или Enter. Стрелками выберите цель и подтвердите Пробелом. Esc отменяет перемещение.',
+        },
+      }}
     >
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Sticky column headers */}

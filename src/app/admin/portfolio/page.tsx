@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 // Skeleton replaced with motion-shimmer
@@ -91,12 +92,13 @@ export default function AdminPortfolioPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {photos.map((photo) => (
             <div key={photo.id} className="rounded-2xl border overflow-hidden bg-white">
-              <div className="aspect-square overflow-hidden bg-surface-tinted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative aspect-square overflow-hidden bg-surface-tinted">
+                <Image
                   src={photo.thumbnailUrl || photo.url}
                   alt={`Фото мастера ${photo.masterDisplayName}`}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                  className="object-cover"
                 />
               </div>
               <div className="p-3 space-y-2">

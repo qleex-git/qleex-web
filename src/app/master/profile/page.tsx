@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -361,12 +362,18 @@ export default function MasterProfilePage() {
       {profile && (
         <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
           <div className="flex items-center gap-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            {/* F101: QR is served from the backend host, which is intentionally
+                NOT in next.config.ts remotePatterns (avoids letting the Image
+                Optimizer proxy arbitrary backend paths). `unoptimized` keeps
+                next/image's error/loading semantics without the optimization
+                round-trip. */}
+            <Image
               src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
               alt="QR-код профиля"
+              width={112}
+              height={112}
+              unoptimized
               className="size-28 rounded-xl border border-border-rest bg-white"
-              loading="lazy"
             />
             <div className="space-y-2">
               <a

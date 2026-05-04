@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { Clock, Briefcase, Trash2, Pencil, Palmtree } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -29,9 +26,11 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
       {/* Header */}
       <div className="flex items-center gap-3">
         {master.avatarUrl ? (
-          <img
+          <Image
             src={master.avatarUrl}
             alt={master.displayName}
+            width={40}
+            height={40}
             className="h-10 w-10 rounded-full object-cover"
           />
         ) : (

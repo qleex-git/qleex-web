@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useRef, useState, useCallback, useEffect } from 'react'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -162,11 +159,12 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                 {/* Photo area — 5:3 aspect */}
                 <div className="relative aspect-[5/3] overflow-hidden">
                   {master.avatarUrl ? (
-                    <img
+                    <Image
                       src={master.avatarUrl}
                       alt={master.displayName}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[800ms] ease-out group-hover:scale-[1.06]"
-                      loading="lazy"
+                      fill
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-[800ms] ease-out group-hover:scale-[1.06]"
                     />
                   ) : (
                     <div

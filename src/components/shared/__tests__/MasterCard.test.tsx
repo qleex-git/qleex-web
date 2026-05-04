@@ -49,7 +49,6 @@ const master: MasterProfileSummary = {
   bio: 'Опыт 5 лет',
   city: 'Екатеринбург',
   reviewCount: 0,
-  premium: false,
   featured: false,
   badges: [],
   services: [
@@ -127,16 +126,6 @@ describe('MasterCard', () => {
     const btn = screen.getByTestId('master-card-book-btn')
     // Default button size is h-11, it should NOT have h-8 (old sm)
     expect(btn.className).not.toContain('h-8')
-  })
-
-  it('renders Premium badge when premium is true', () => {
-    render(<MasterCard master={{ ...master, premium: true }} />)
-    expect(screen.getByText('Premium')).toBeInTheDocument()
-  })
-
-  it('does not render Premium badge when premium is false', () => {
-    render(<MasterCard master={{ ...master, premium: false }} />)
-    expect(screen.queryByText('Premium')).not.toBeInTheDocument()
   })
 
   it('renders Рекомендуем badge when featured', () => {

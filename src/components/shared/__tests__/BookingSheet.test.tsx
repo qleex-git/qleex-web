@@ -97,7 +97,6 @@ const master: MasterProfile = {
   cancellationWindowHours: 24,
   timezone: 'UTC',
   reviewCount: 0,
-  premium: false,
   services: [
     { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0, autoConfirm: false, variants: [], hasIntakeForm: false },
     { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90, active: true, sortOrder: 1, autoConfirm: false, variants: [], hasIntakeForm: false },
@@ -168,7 +167,7 @@ beforeEach(() => {
   mockPayState = 'idle'
   mockCanSelectPaymentMode = false
   // Must set isAuthenticated explicitly because the getter doesn't survive Object.assign in zustand set()
-  useAuthStore.setState({ accessToken: 'token', user: null, refreshToken: 'rt', isAuthenticated: true } as never)
+  useAuthStore.setState({ accessToken: 'token', user: null, isAuthenticated: true } as never)
 })
 
 describe('BookingSheet', () => {

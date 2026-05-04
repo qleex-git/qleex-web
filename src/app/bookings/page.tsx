@@ -18,9 +18,24 @@ import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
 const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 
+// F98: provide a fallback that matches the inner page's first-paint skeleton.
+// `BookingsPageInner` reads `useSearchParams`, which forces this Suspense to
+// hold rendering until the URL is known on the client. Without a fallback the
+// route paints blank between hydration and search-param resolution.
+function BookingsPageFallback() {
+  return (
+    <div className="mx-auto max-w-2xl px-5 pt-8 sm:px-8 lg:max-w-4xl">
+      <div className="h-8 w-44 rounded-lg motion-shimmer" />
+      <div className="mt-6 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+        {Array.from({ length: 4 }).map((_, i) => <BookingCardSkeleton key={i} />)}
+      </div>
+    </div>
+  )
+}
+
 export default function BookingsPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<BookingsPageFallback />}>
       <BookingsPageInner />
     </Suspense>
   )

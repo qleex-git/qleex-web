@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Users, Inbox } from 'lucide-react'
 
@@ -124,9 +121,11 @@ export function SalonMasterFilterBar({
           )}
         >
           {m.avatarUrl ? (
-            <img
+            <Image
               src={m.avatarUrl}
               alt=""
+              width={16}
+              height={16}
               className="h-4 w-4 rounded-full object-cover"
             />
           ) : (

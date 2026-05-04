@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useEffect, useRef, useMemo, useState, useCallback } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import {
   Sheet,
@@ -204,18 +201,19 @@ export function MasterProfilePage({
               style={{ height: 480, aspectRatio: undefined }}
             >
               <div className="relative h-full min-h-0 overflow-hidden bg-surface-tinted">
-                <img
+                <Image
                   src={master.portfolio[0]?.url}
                   alt={master.displayName}
-                  className="h-full w-full object-cover"
-                  loading="eager"
-                  fetchPriority="high"
+                  fill
+                  sizes="(min-width: 1024px) 600px, 100vw"
+                  priority
+                  className="object-cover"
                 />
               </div>
               <div className="hidden grid-cols-2 grid-rows-2 gap-2 lg:grid">
                 {master.portfolio.slice(1, 5).map((photo) => (
                   <div key={photo.id} className="relative overflow-hidden bg-surface-tinted">
-                    <img src={photo.url} alt={master.displayName} className="h-full w-full object-cover" loading="eager" />
+                    <Image src={photo.url} alt={master.displayName} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
                   </div>
                 ))}
               </div>
@@ -280,7 +278,7 @@ export function MasterProfilePage({
             <div className="flex gap-5">
               <div className="relative shrink-0">
                 {master.avatarUrl ? (
-                  <img src={master.avatarUrl} alt={master.displayName} className="h-20 w-20 rounded-2xl object-cover shadow-md lg:h-24 lg:w-24" />
+                  <Image src={master.avatarUrl} alt={master.displayName} width={96} height={96} sizes="(min-width: 1024px) 96px, 80px" className="h-20 w-20 rounded-2xl object-cover shadow-md lg:h-24 lg:w-24" />
                 ) : (
                   <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-surface-tinted text-2xl font-bold text-primary shadow-md lg:h-24 lg:w-24">
                     {initials(master.displayName)}

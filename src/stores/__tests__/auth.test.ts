@@ -11,7 +11,6 @@ describe('useAuthStore', () => {
     useAuthStore.setState({
       user: null,
       accessToken: null,
-      refreshToken: null,
     })
     localStorage.clear()
   })
@@ -26,8 +25,9 @@ describe('useAuthStore', () => {
     useAuthStore.getState().setTokens('access-123', 'refresh-456')
     const state = useAuthStore.getState()
     expect(state.accessToken).toBe('access-123')
-    // RT is stored in HttpOnly cookie, not in store
-    expect(state.refreshToken).toBeNull()
+    // F127: refreshToken is no longer part of AuthState — RT lives in HttpOnly
+    // cookie via /api/auth/session, never reachable from JS. The second arg
+    // to setTokens is intentionally unused at this layer.
     expect(state.isAuthenticated).toBe(true)
   })
 

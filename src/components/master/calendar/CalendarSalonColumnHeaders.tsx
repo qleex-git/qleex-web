@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Inbox } from 'lucide-react'
 
@@ -57,9 +54,11 @@ export function CalendarSalonColumnHeaders({ columns, minColumnWidth }: Calendar
           {col.isUnassigned ? (
             <Inbox size={14} className="text-amber-600" />
           ) : col.avatarUrl ? (
-            <img
+            <Image
               src={col.avatarUrl}
               alt=""
+              width={24}
+              height={24}
               className="h-6 w-6 rounded-full object-cover"
             />
           ) : (

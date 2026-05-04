@@ -124,7 +124,8 @@ export default function AdminUsersPage() {
             }}
             metadata={[
               { label: u.status },
-              { label: new Date(u.createdAt).toLocaleDateString('ru-RU') },
+              // F100: createdAt server-UTC. Render in UTC to keep admin date matching audit log conventions.
+              { label: new Date(u.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' }) + ' UTC' },
             ]}
             actions={[
               {
@@ -180,8 +181,9 @@ export default function AdminUsersPage() {
                         {u.status}
                       </span>
                     </td>
+                    {/* F100: render server-UTC createdAt in UTC explicitly. */}
                     <td className="px-3 py-2 text-text-muted text-sm">
-                      {new Date(u.createdAt).toLocaleDateString('ru-RU')}
+                      {new Date(u.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' })} UTC
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex gap-1">

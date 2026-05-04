@@ -190,8 +190,6 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
         </div>
       </div>
 
-      {/* TODO: Add premiumOnly filter when backend supports it */}
-
       {/* ── Reset button — only when filters are active ── */}
       {hasActiveFilters(filters) && (
         <button

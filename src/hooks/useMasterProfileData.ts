@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useToday } from '@/hooks/useToday'
 import type { MasterProfile, Review, MasterSchedule } from '@/types/api'
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
@@ -25,10 +26,6 @@ function formatLastActive(iso: string): string | null {
   const hours = Math.floor(mins / 60)
   if (hours < 24) return `Был(а) ${hours} ч назад`
   return null
-}
-
-function getTodayKey(): string {
-  return new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
 }
 
 const BADGE_LABELS: Record<string, string> = {
@@ -72,7 +69,14 @@ export function useMasterProfileData(
   const previewReviews = useMemo(() => (reviews?.slice(0, 3) ?? []).map(toSectionReview), [reviews])
   const activeServices = useMemo(() => master.services.filter((s) => s.active), [master.services])
   const scheduleMap = useMemo(() => new Map(master.schedule.map(s => [s.dayOfWeek, s])), [master.schedule])
-  const todayKey = getTodayKey()
+  // F129: SSR-safe weekday key. Empty string during initial render so the
+  // schedule "today" highlight defers to client mount instead of producing
+  // a hydration warning. Memoised so dependents don't re-cluster downstream.
+  const today = useToday()
+  const todayKey = useMemo(
+    () => (today ? today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() : ''),
+    [today],
+  )
   const lastActiveLabel = master.lastActiveAt ? formatLastActive(master.lastActiveAt) : null
   const isOnline = lastActiveLabel === 'Онлайн'
   const visibleBadges = useMemo(() => master.badges.filter(b => BADGE_LABELS[b]), [master.badges])

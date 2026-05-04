@@ -137,7 +137,8 @@ function AdminBookingsContent() {
                         {getBookingStatusMeta(b.status).shortLabel}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-text-muted text-sm">{new Date(b.createdAt).toLocaleDateString('ru-RU')}</td>
+                    {/* F100: createdAt is server-UTC. Render in UTC (with explicit suffix) instead of viewer's local — matches the audit log style and avoids 7h drift for non-Moscow admins. */}
+                    <td className="px-3 py-2 text-text-muted text-sm">{new Date(b.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' })} UTC</td>
                   </tr>
                 ))}
               </tbody>
@@ -207,7 +208,7 @@ function AdminBookingsContent() {
       {/* Meta */}
       <div className="text-xs text-text-muted">
         <p className="font-mono select-all">ID: {selectedBooking.id}</p>
-        <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU')}</p>
+        <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU', { timeZone: 'UTC' })} UTC</p>
       </div>
     </div>
   ) : null

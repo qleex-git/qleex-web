@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo } from 'react'
+import Image from 'next/image'
 import { useSalonAnalyticsPage } from '@/hooks/useSalonAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { KPICard } from '@/components/admin/analytics/KPICard'
@@ -173,7 +170,7 @@ export function SalonAnalyticsPage() {
                   onClick={() => router.push(`/master/salon/${m.salonMasterId}`)}
                 >
                   {m.avatarUrl ? (
-                    <img src={m.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                    <Image src={m.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                   ) : (
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
                       {m.displayName.charAt(0)}

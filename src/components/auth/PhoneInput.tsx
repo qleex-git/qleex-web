@@ -221,6 +221,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
               <button
                 type="button"
                 data-testid="auth-country-picker-btn"
+                aria-label="Выбрать страну"
                 disabled={disabled}
                 className="flex h-full shrink-0 items-center gap-1.5 border-r border-border-rest pl-4 pr-3 transition-opacity hover:opacity-70"
               >
@@ -250,6 +251,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
           <button
             type="button"
             data-testid="auth-country-picker-btn"
+            aria-label="Выбрать страну"
             onClick={() => setPickerOpen(true)}
             disabled={disabled}
             className="flex h-full shrink-0 items-center gap-1.5 border-r border-border-rest pl-4 pr-3 transition-opacity hover:opacity-70"

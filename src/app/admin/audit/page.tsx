@@ -143,7 +143,7 @@ export default function AdminAuditPage() {
             subtitle={e.entityType ? `${e.entityType} ${e.entityId?.slice(0, 8) ?? ''}…` : undefined}
             metadata={[
               { icon: Shield, label: e.actorId ? e.actorId.slice(0, 8) + '…' : 'System' },
-              { icon: Clock, label: new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
+              { icon: Clock, label: new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' },
               ...(e.reason ? [{ label: e.reason.slice(0, 40) }] : []),
             ]}
             onClick={() => setSelectedEvent(e)}
@@ -170,7 +170,7 @@ export default function AdminAuditPage() {
                     <td className="px-3 py-2 text-text-muted text-sm">{e.ipAddress ?? '—'}</td>
                     <td className="px-3 py-2 text-text-muted text-sm max-w-48">{e.reason ? <span className="line-clamp-2">{e.reason}</span> : '—'}</td>
                     <td className="px-3 py-2 text-text-muted text-sm">
-                      {new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                      {new Date(e.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' })} UTC
                     </td>
                   </tr>
                 ))}
@@ -227,8 +227,8 @@ export default function AdminAuditPage() {
               <p className="text-xs text-text-muted mb-1">Время</p>
               <p className="text-sm">
                 {new Date(selectedEvent.createdAt).toLocaleString('ru-RU', {
-                  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
-                })}
+                  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC',
+                })} UTC
               </p>
               {selectedEvent.requestId && (
                 <div className="flex items-center gap-2 mt-1">

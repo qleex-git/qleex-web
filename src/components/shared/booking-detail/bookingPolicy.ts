@@ -74,7 +74,7 @@ export function resolvePaymentModel(booking: Booking, role: 'CLIENT' | 'MASTER')
     }
   }
 
-  const bookingPromo = (booking as Record<string, unknown>).promo as { code: string; discountRubles: number; promoCodeId: string } | undefined
+  const bookingPromo = booking.promo
   const hasPrice = !!(booking.service && booking.service.price > 0)
 
   return {

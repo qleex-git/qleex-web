@@ -43,7 +43,7 @@ export default function ServicesAnalyticsPage() {
               </thead>
               <tbody>
                 {data.topServices.map((s, i) => (
-                  <tr key={i} className="border-b last:border-0">
+                  <tr key={s.name} className="border-b last:border-0">
                     <td className="py-2.5 pr-3 text-text-muted">{i + 1}</td>
                     <td className="py-2.5 pr-3 font-medium">{s.name}</td>
                     <td className="py-2.5 px-2 text-right">{s.totalBookings}</td>

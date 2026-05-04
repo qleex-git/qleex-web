@@ -40,7 +40,7 @@ function renderWithCtx(ctx = 'dev') {
 beforeEach(() => {
   // Clear persist storage so rehydration doesn't overwrite setState calls
   localStorage.clear()
-  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false, hydrated: true })
+  useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false, hydrated: true })
   useCityStore.setState({ selectedCity: FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
   mockSearchParams = new URLSearchParams()
@@ -61,7 +61,6 @@ const testUser = {
 
 const authenticatedUser = {
   accessToken: 'token',
-  refreshToken: 'refresh',
   isAuthenticated: true,
   hydrated: true,
   user: testUser,

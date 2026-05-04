@@ -139,17 +139,21 @@ export function track(eventName: string, properties?: Record<string, unknown>) {
 export function initAnalytics() {
   if (typeof window === 'undefined') return
 
+  // F123: idempotency guard — duplicate `initAnalytics()` calls (dev hot
+  // reload, Next.js module re-eval) would otherwise stack listeners.
+  if (timer) return
+
   // Periodic flush
-  if (!timer) {
-    timer = setInterval(flush, FLUSH_INTERVAL)
-  }
+  timer = setInterval(flush, FLUSH_INTERVAL)
 
   // Flush on page hide (sendBeacon fallback)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      flush()
-    }
-  })
+  document.addEventListener('visibilitychange', visibilityFlushHandler)
+}
+
+function visibilityFlushHandler() {
+  if (document.visibilityState === 'hidden') {
+    flush()
+  }
 }
 
 // Type augmentation for gtag

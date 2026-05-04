@@ -16,15 +16,19 @@ function getWeekKey(date: Date): string {
 }
 
 /**
- * Compute week range [Monday 00:00, next Monday 00:00) as UTC ISO strings.
- * Uses the selected date to find the Monday, then creates full-day boundaries.
+ * Compute week range [Monday 00:00 local, next Monday 00:00 local) as ISO strings.
+ *
+ * F120: do NOT call `setUTCHours` after `startOfWeek` — `startOfWeek` returns a
+ * Date pinned to local-midnight Monday, and `setUTCHours(0,…)` then shifts the
+ * value by the caller's UTC offset. For a master in `Europe/Yekaterinburg`
+ * (UTC+5) the previous code emitted `monday` corresponding to 05:00 local
+ * instead of 00:00, so bookings around midnight were attributed to the wrong
+ * week. The backend expects ISO strings denoting local-midnight boundaries;
+ * `toISOString()` will encode them in UTC, which is what the wire format wants.
  */
 function getWeekRangeISO(date: Date): { from: string; to: string } {
   const monday = startOfWeek(date, { weekStartsOn: 1, locale: ru })
-  monday.setUTCHours(0, 0, 0, 0)
   const nextMonday = addDays(monday, 7)
-  nextMonday.setUTCHours(0, 0, 0, 0)
-
   return {
     from: monday.toISOString(),
     to: nextMonday.toISOString(),

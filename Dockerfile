@@ -1,7 +1,7 @@
 # ── Build stage ───────────────────────────────────────────────────────
-# Builder image — full toolchain. Не pin'им digest — собираемый артефакт
-# идентичен между patch-версиями Node 22.x.
-FROM node:22-alpine AS builder
+# Builder digest pinned (W12.D #10 supply-chain hardening). Совпадает с
+# runtime digest ниже — общий node:22-alpine index. Renovate bumps both.
+FROM node:22-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./

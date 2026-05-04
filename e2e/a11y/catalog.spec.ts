@@ -9,12 +9,17 @@ import AxeBuilder from '@axe-core/playwright'
  * keyboard-only users. Asserts on `serious` and `critical` only,
  * matching the home spec.
  *
- * `fixme` keeps the spec discoverable but skipped until the catalog
- * page is verified clean against axe under WCAG 2.1 AA. W7.1
- * (`7ce26c2`) cleared 142 jsx-a11y violations — axe rules overlap
- * but aren't identical (color contrast, ARIA-name correctness,
- * landmark structure). Flip to active `describe` after a verified
- * green run against the dev server.
+ * Status (W7.2-tokens 2026-05-04):
+ *   • Color-contrast blockers in `--raw-text-muted` and
+ *     `--raw-text-placeholder` resolved at design-token level.
+ *   • Outstanding blocker: spec needs a seeded backend (master cards
+ *     stream from `/api/v1/public/masters`). On a clean local DB the
+ *     `[data-testid^="master-card"]` waitForSelector times out before
+ *     axe ever runs. Activation requires Spring `e2e` profile +
+ *     `POST /api/test/seed` from playwright globalSetup OR running
+ *     against staging.
+ *
+ * Flip `fixme` once the e2e harness wires the seed step.
  */
 test.describe.fixme('a11y: catalog', () => {
   test('catalog page has no critical/serious axe violations', async ({ page }) => {

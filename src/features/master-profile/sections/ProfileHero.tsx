@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, MapPin, Instagram, Music2, ChevronDown, Heart, Clock, Sparkles } from 'lucide-react'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
@@ -105,9 +102,12 @@ export function ProfileHero({
           {/* Avatar — large */}
           <div className="relative shrink-0">
             {avatarUrl ? (
-              <img
+              <Image
                 src={avatarUrl}
                 alt={displayName}
+                width={112}
+                height={112}
+                sizes="(min-width: 640px) 112px, 96px"
                 className="h-24 w-24 rounded-2xl object-cover shadow-md sm:h-28 sm:w-28"
               />
             ) : (

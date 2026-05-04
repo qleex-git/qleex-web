@@ -57,7 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mockReplace.mockClear()
   mockSearchParams = new URLSearchParams('returnTo=/masters')
-  useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isAuthenticated: false })
+  useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false })
 })
 
 describe('AuthPage', () => {

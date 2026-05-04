@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts now in next.config.ts remotePatterns).
 
 import { useMemo, useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import type { SalonMasterStatsRow } from '@/types/api'
 import { Star, ChevronDown } from 'lucide-react'
@@ -119,7 +116,7 @@ export function MasterBreakdownTable({ rows }: Props) {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         {row.avatarUrl ? (
-                          <img src={row.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                          <Image src={row.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                         ) : (
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
                             {row.displayName.charAt(0)}
@@ -182,7 +179,7 @@ export function MasterBreakdownTable({ rows }: Props) {
             >
               <div className="flex items-center gap-2.5 mb-3">
                 {row.avatarUrl ? (
-                  <img src={row.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                  <Image src={row.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
                     {row.displayName.charAt(0)}

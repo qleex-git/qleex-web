@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useCallback, useRef } from 'react'
+import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import { ChevronLeft, ChevronRight, Camera } from 'lucide-react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
@@ -68,12 +65,14 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
                 className="relative shrink-0 overflow-hidden rounded-xl transition-transform active:scale-[0.97]"
                 style={{ width: photos.length === 1 ? '100%' : photos.length === 2 ? '70%' : '44%' }}
               >
-                <div className="aspect-[3/4]">
-                  <img
+                <div className="relative aspect-[3/4]">
+                  <Image
                     src={photo.url}
                     alt={masterName ? `Работа ${masterName} ${i + 1}` : `Фото ${i + 1}`}
-                    className="h-full w-full object-cover"
-                    loading={i < 4 ? 'eager' : 'lazy'}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, 50vw"
+                    priority={i < 4}
+                    className="object-cover"
                   />
                 </div>
                 {/* View count overlay on last visible */}
@@ -101,9 +100,14 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
             <div className="flex">
               {photos.map((photo, i) => (
                 <div key={photo.id} className="min-w-0 flex-[0_0_100%]">
-                  <img
+                  {/* Fullscreen lightbox: explicit width/height keeps the
+                      Image Optimizer happy without `fill` (no positioned parent). */}
+                  <Image
                     src={photo.url}
                     alt={masterName ? `Работа ${masterName} ${i + 1}` : `Фото ${i + 1}`}
+                    width={1200}
+                    height={1600}
+                    sizes="100vw"
                     className="mx-auto max-h-[70vh] w-full object-contain"
                   />
                 </div>

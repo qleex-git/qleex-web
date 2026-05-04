@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo, useEffect } from 'react'
+import Image from 'next/image'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useCreateBooking } from '@/hooks/useBookings'
 import { useClients } from '@/hooks/useClientCrm'
@@ -251,7 +248,7 @@ export function QuickAddBookingSheet({
                       className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-tinted text-left"
                     >
                       {c.avatarUrl ? (
-                        <img src={c.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                        <Image src={c.avatarUrl} alt="" width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
                       ) : (
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
                           {(c.name ?? '?').charAt(0)}

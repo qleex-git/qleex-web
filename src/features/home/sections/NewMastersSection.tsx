@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { MASTER_GRADIENTS } from '@/features/home/constants'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
@@ -101,7 +98,7 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
     >
       <div className="relative h-36 overflow-hidden sm:h-40">
         {m.avatarUrl ? (
-          <img src={m.avatarUrl} alt={m.displayName} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <Image src={m.avatarUrl} alt={m.displayName} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
           <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" style={{ background: MASTER_GRADIENTS[i % MASTER_GRADIENTS.length] }} />
         )}

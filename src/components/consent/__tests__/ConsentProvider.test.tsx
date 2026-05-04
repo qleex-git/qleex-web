@@ -14,7 +14,7 @@ describe('ConsentProvider', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.setState({
-      user: null, accessToken: null, refreshToken: null,
+      user: null, accessToken: null,
       hydrated: true, isAuthenticated: false,
     })
     useConsentStore.setState({

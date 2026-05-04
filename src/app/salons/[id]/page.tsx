@@ -23,9 +23,20 @@ export default async function SalonPublicPage(
   if (!salon) notFound()
   // SalonDetailClient uses useSearchParams(); App Router requires a
   // Suspense boundary around any client component that reads search params.
+  // F105: light skeleton fallback so the brief useSearchParams hold does not
+  // paint a blank page on slow connections.
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<SalonDetailFallback />}>
       <SalonDetailClient salonId={id} initialSalon={salon} />
     </Suspense>
+  )
+}
+
+function SalonDetailFallback() {
+  return (
+    <div className="mx-auto max-w-5xl px-5 pt-8 sm:px-8">
+      <div className="h-8 w-48 rounded-lg motion-shimmer" />
+      <div className="mt-6 h-64 rounded-2xl motion-shimmer" />
+    </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback, useRef } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import Map, { Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -87,6 +88,9 @@ export function CatalogMapView({
   // `onMove` updates bump this. Kept in state so React re-clusters on
   // every pan/zoom (cheap — 500 points * 1ms per getClusters call).
   const [viewport, setViewport] = useState<{ bbox: BBox; zoom: number } | null>(null)
+  // F107: rAF coalescer for high-frequency `onMove` events (see handler).
+  const pendingViewportRef = useRef<{ bbox: BBox; zoom: number } | null>(null)
+  const rafRef = useRef<number | null>(null)
 
   // Masters with coordinates (type guard narrows to GeoMaster)
   const geoMasters = useMemo(
@@ -203,8 +207,12 @@ export function CatalogMapView({
       pitchWithRotate={false}
       onClick={() => setSelectedId(null)}
       onMove={(e) => {
+        // F107: maplibre fires `move` dozens of times per second during
+        // inertial scroll; setting viewport unbatched re-runs the cluster
+        // memo on every frame. Collapse via requestAnimationFrame so the
+        // re-cluster runs at most once per ~16ms instead of per-event.
         const bounds = e.target.getBounds()
-        setViewport({
+        const next = {
           bbox: {
             minLat: bounds.getSouth(),
             minLng: bounds.getWest(),
@@ -212,7 +220,18 @@ export function CatalogMapView({
             maxLng: bounds.getEast(),
           },
           zoom: e.target.getZoom(),
-        })
+        }
+        pendingViewportRef.current = next
+        if (rafRef.current == null) {
+          rafRef.current = window.requestAnimationFrame(() => {
+            rafRef.current = null
+            const flushed = pendingViewportRef.current
+            if (flushed) {
+              pendingViewportRef.current = null
+              setViewport(flushed)
+            }
+          })
+        }
       }}
       onMoveEnd={(e) => {
         if (!onViewportChange) return
@@ -432,8 +451,8 @@ export function CatalogMapView({
             {/* Thumbnail */}
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-tinted">
               {selectedMaster.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={selectedMaster.avatarUrl} alt="" className="h-full w-full object-cover" />
+                // F101: 64×64 thumbnail in popup card; explicit dims for AVIF/WebP delivery.
+                <Image src={selectedMaster.avatarUrl} alt="" width={64} height={64} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-[14px] font-bold text-primary/60">
                   {selectedMaster.displayName.split(' ').map(w => w[0]).slice(0, 2).join('')}

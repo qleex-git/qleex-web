@@ -11,13 +11,12 @@ import { test, expect } from '@playwright/test'
  *
  * Each test is self-contained: failure of one doesn't cascade.
  *
- * `fixme` on the skip-link test until the layout actually renders
- * one — currently `app/layout.tsx` doesn't include a visible-on-focus
- * skip-link. When that's added, flip to active.
+ * Skip-link is rendered by `app/layout.tsx` (visually-hidden via Tailwind
+ * `sr-only`, becomes visible on `:focus`, target = `#main-content`).
  */
 
 test.describe('keyboard: depth', () => {
-  test.fixme('skip-link is present and moves focus to <main>', async ({ page }) => {
+  test('skip-link is present and moves focus to <main>', async ({ page }) => {
     await page.goto('/')
 
     // Skip-link is invisible until focused (visually-hidden until :focus).
@@ -50,9 +49,13 @@ test.describe('keyboard: depth', () => {
   })
 
   test('Esc closes an open Radix Dialog', async ({ page }) => {
-    // The auth page has a deterministic Sheet (country picker) that
-    // we can open without authentication seed — better target than
-    // a booking modal which needs full e2e setup.
+    // PhoneInput renders a Popover on desktop and a Sheet on mobile —
+    // only the Sheet branch is a Radix Dialog with the
+    // `Выберите страну` heading. Force a mobile viewport so the test
+    // exercises the Dialog path independent of the browser project's
+    // default device profile.
+    await page.setViewportSize({ width: 375, height: 667 })
+
     await page.goto('/auth')
     await page.waitForSelector('[data-testid="auth-country-picker-btn"]', { timeout: 5_000 })
     await page.getByTestId('auth-country-picker-btn').click()

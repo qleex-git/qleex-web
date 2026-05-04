@@ -7479,7 +7479,6 @@ export interface components {
             onVacation: boolean;
             portfolio: components["schemas"]["PortfolioPhotoDto"][];
             precisionLevel: string;
-            premium: boolean;
             /** Format: int32 */
             profileCompleteness: number;
             profileType: string;
@@ -7531,7 +7530,6 @@ export interface components {
             nextSlotAt?: string;
             onVacation: boolean;
             precisionLevel: string;
-            premium: boolean;
             profileType: string;
             /** Format: int64 */
             reviewCount: number;
@@ -7821,19 +7819,19 @@ export interface components {
             errorMessage?: string;
             /** @enum {string} */
             flowType: "BANK_TRANSFER" | "SELF_EMPLOYED_REGISTRY";
-            /** Format: int32 */
+            /** Format: int64 */
             grossAmount: number;
             /** Format: int64 */
             grossAmountKopecks: number;
             /** Format: uuid */
             id: string;
-            /** Format: int32 */
+            /** Format: int64 */
             netAmount: number;
             /** Format: int64 */
             netAmountKopecks: number;
             /** Format: uuid */
             paymentId: string;
-            /** Format: int32 */
+            /** Format: int64 */
             platformFee: number;
             /** Format: int64 */
             platformFeeKopecks: number;
@@ -8971,7 +8969,7 @@ export interface components {
             value: number;
         };
         TipResultDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             amountRubles: number;
             confirmationUrl?: string;
             /** Format: uuid */

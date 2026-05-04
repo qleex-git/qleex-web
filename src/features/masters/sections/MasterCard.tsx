@@ -1,11 +1,8 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts now in next.config.ts remotePatterns).
 
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
 import { CARD_GRADIENTS } from '@/features/masters/constants'
@@ -101,11 +98,14 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
       {/* ═══ PHOTO WINDOW ═══ */}
       <div className="relative h-[200px] overflow-hidden sm:h-[240px]">
         {master.avatarUrl ? (
-          <img
+          // `fill` lets the parent's fixed h-[200px]/sm:h-[240px] own dimensions.
+          // `sizes` matches the catalog mobile/desktop breaks for responsive AVIF/WebP.
+          <Image
             src={master.avatarUrl}
             alt={master.displayName}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-            loading="lazy"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
         ) : (
           <div

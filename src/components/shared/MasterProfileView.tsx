@@ -23,6 +23,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { track } from '@/lib/analytics'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { useViewerContext } from '@/hooks/useViewerContext'
+import { useToday } from '@/hooks/useToday'
 import { MasterProfileHeader } from '@/components/shared/master-profile/MasterProfileHeader'
 import { MasterServicesList } from '@/components/shared/master-profile/MasterServicesList'
 import { MasterPortfolioGallery } from '@/components/shared/master-profile/MasterPortfolioGallery'
@@ -99,6 +100,14 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
   const { data: viewerCtx } = useViewerContext(masterId)
   const trackedRef = useRef(false)
 
+  // F99: SSR-safe weekday for the schedule "today" highlight. `useToday`
+  // returns null on the first render so server and client markup agree.
+  const today = useToday()
+  const todayDayOfWeek = useMemo(
+    () => today?.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() ?? null,
+    [today],
+  )
+
   useEffect(() => {
     if (master && !trackedRef.current) {
       trackedRef.current = true
@@ -153,7 +162,6 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
           bio={master.bio}
           averageRating={master.averageRating}
           reviewCount={master.reviewCount}
-          premium={master.premium}
           badges={master.badges}
           trust={master.trust}
           cancellationWindowHours={master.cancellationWindowHours}
@@ -263,7 +271,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                 <p className="py-12 text-center text-text-muted">Расписание не указано</p>
               ) : (
                 master.schedule.map((s) => {
-                  const isToday = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() === s.dayOfWeek
+                  const isToday = todayDayOfWeek === s.dayOfWeek
                   return (
                     <div
                       key={s.dayOfWeek}

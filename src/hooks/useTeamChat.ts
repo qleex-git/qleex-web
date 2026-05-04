@@ -6,6 +6,9 @@ export function useTeamMessages(enabled = true) {
     queryKey: ['team-chat', 'messages'],
     queryFn: () => salonsApi.getTeamMessages().then(r => r.data.data),
     refetchInterval: enabled ? 5000 : false,
+    // F119: explicit false — `refetchInterval` already polls; window-focus
+    // refetch on top of that doubles network calls without value.
+    refetchOnWindowFocus: false,
     enabled,
   })
 }
@@ -26,6 +29,7 @@ export function useTeamUnreadCount(enabled = true) {
     queryKey: ['team-chat', 'unread'],
     queryFn: () => salonsApi.getTeamUnread().then(r => r.data.data),
     refetchInterval: enabled ? 10000 : false,
+    refetchOnWindowFocus: false,
     enabled,
   })
 }

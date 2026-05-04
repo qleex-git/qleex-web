@@ -1,12 +1,9 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element --
- * User-uploaded avatars/portfolio photos served from backend. Migrate to
- * next/image once the backend image hostname is added to next.config.ts
- * remotePatterns (currently only localhost is whitelisted).
- */
+// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import Image from 'next/image'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, CalendarDays, Star, TrendingUp, Clock, Palmtree } from 'lucide-react'
@@ -203,7 +200,7 @@ export default function SalonMasterDetailPage() {
         </Link>
         <div className="flex items-center gap-3 flex-1 min-w-0">
           {master.avatarUrl ? (
-            <img src={master.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" />
+            <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover shrink-0" />
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-[14px] font-semibold text-foreground/50">
               {master.displayName.charAt(0)}
