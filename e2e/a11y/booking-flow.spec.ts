@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { resetDatabase, seedTestData } from '../fixtures/api'
 
 /**
  * W7.2-followup — axe-core a11y smoke for the booking creation flow.
@@ -8,14 +9,18 @@ import AxeBuilder from '@axe-core/playwright'
  * lose revenue. Asserts each visible step (service select → time
  * slot → confirm) has no critical/serious violations.
  *
- * Status (W7.2-tokens 2026-05-04): color-contrast tokens fixed at
- * design-token layer. Outstanding blocker: catalog/master-profile
- * dependency — same seed requirement as the other two specs. Flip
- * `fixme` after the e2e harness wires `e2e` profile + seed setup.
+ * Status (W7.2-tokens 2026-05-05): color-contrast tokens fixed at
+ * design-token layer. Seed wired via `beforeEach` — backend must be
+ * on `e2e` profile (CI sets this in `.github/workflows/e2e.yml`).
+ * `fixme` lifted; first verified CI run confirms.
  */
-test.describe.fixme('a11y: booking flow', () => {
+test.describe('a11y: booking flow', () => {
+  test.beforeEach(async () => {
+    await resetDatabase()
+    await seedTestData()
+  })
+
   test('booking flow steps have no critical/serious axe violations', async ({ page }) => {
-    // Start from a master profile — uses real seed via /api/test/reset.
     await page.goto('/masters')
     await page.waitForSelector('[data-testid^="master-card"]', { timeout: 10_000 })
     await page.locator('[data-testid^="master-card"] a').first().click()

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { resetDatabase, seedTestData } from '../fixtures/api'
 
 /**
  * W7.2-followup — axe-core a11y smoke for the masters catalog.
@@ -9,19 +10,20 @@ import AxeBuilder from '@axe-core/playwright'
  * keyboard-only users. Asserts on `serious` and `critical` only,
  * matching the home spec.
  *
- * Status (W7.2-tokens 2026-05-04):
+ * Status (W7.2-tokens 2026-05-05):
  *   • Color-contrast blockers in `--raw-text-muted` and
  *     `--raw-text-placeholder` resolved at design-token level.
- *   • Outstanding blocker: spec needs a seeded backend (master cards
- *     stream from `/api/v1/public/masters`). On a clean local DB the
- *     `[data-testid^="master-card"]` waitForSelector times out before
- *     axe ever runs. Activation requires Spring `e2e` profile +
- *     `POST /api/test/seed` from playwright globalSetup OR running
- *     against staging.
- *
- * Flip `fixme` once the e2e harness wires the seed step.
+ *   • Seed wired via `beforeEach` (resetDatabase + seedTestData) —
+ *     same pattern as `booking.spec.ts` / `catalog.spec.ts`. Backend
+ *     must be on `e2e` profile (CI sets this in `.github/workflows/e2e.yml`).
+ *   • `fixme` lifted; first verified CI run confirms.
  */
-test.describe.fixme('a11y: catalog', () => {
+test.describe('a11y: catalog', () => {
+  test.beforeEach(async () => {
+    await resetDatabase()
+    await seedTestData()
+  })
+
   test('catalog page has no critical/serious axe violations', async ({ page }) => {
     await page.goto('/masters')
 

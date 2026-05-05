@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { resetDatabase, seedTestData } from '../fixtures/api'
 
 /**
  * W7.2-followup — axe-core a11y smoke for a public master profile.
@@ -10,13 +11,17 @@ import AxeBuilder from '@axe-core/playwright'
  *
  * Asserts on `serious` and `critical` only.
  *
- * Status (W7.2-tokens 2026-05-04): color-contrast tokens fixed at
- * design-token layer. Outstanding blocker: same as catalog.spec —
- * spec navigates from a populated catalog, so it needs the seeded
- * `e2e` Spring profile + `/api/test/seed`. Flip `fixme` after the
- * harness wires seed setup.
+ * Status (W7.2-tokens 2026-05-05): color-contrast tokens fixed at
+ * design-token layer. Seed wired via `beforeEach` — backend must be
+ * on `e2e` profile (CI sets this in `.github/workflows/e2e.yml`).
+ * `fixme` lifted; first verified CI run confirms.
  */
-test.describe.fixme('a11y: master profile', () => {
+test.describe('a11y: master profile', () => {
+  test.beforeEach(async () => {
+    await resetDatabase()
+    await seedTestData()
+  })
+
   test('master profile page has no critical/serious axe violations', async ({ page }) => {
     await page.goto('/masters')
     await page.waitForSelector('[data-testid^="master-card"]', { timeout: 10_000 })
