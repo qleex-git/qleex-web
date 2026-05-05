@@ -1,10 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "include-v-in-tag": true,
+  "include-component-in-tag": false,
+  "bootstrap-sha": "fcf67c9317849ba9936f14590b4aeb74feab7a1a",
   "separate-pull-requests": false,
   "packages": {
     ".": {
-      "release-type": "node"
+      "release-type": "node",
+      "component": ""
     }
   },
   "changelog-sections": [
