@@ -161,11 +161,13 @@ Backend Swagger UI: `http://localhost:8080/swagger-ui.html`
 - **`NEXT_PUBLIC_PAYMENTS_ENABLED`** — master toggle for payment-processing UI.
   Unset or anything other than exactly `"true"` activates **Offline Settlement
   Mode**: booking still works, service prices and master earnings remain
-  visible, but commission, payouts, subscriptions, packages, cards, promo
-  codes, gift cards, tips, receipts, payment-status, and the "Оплатить"
-  buttons are hidden; direct payment URLs 302 to the per-host fallback.
-  The granular policy lives in `src/lib/payment-visibility.ts`; host-aware
-  route gating in `src/lib/routes.ts` (`PAYMENT_ROUTES_BY_CONTEXT`).
+  visible, but commission, payouts, packages, cards, promo codes, gift cards,
+  tips, receipts, payment-status, and the "Оплатить" buttons are hidden;
+  direct payment URLs 302 to the per-host fallback. The granular policy lives
+  in `src/lib/payment-visibility.ts`; host-aware route gating in
+  `src/lib/routes.ts` (`PAYMENT_ROUTES_BY_CONTEXT`). Premium master subscription
+  tier was fully removed 2026-04-27 — `Subscription*` types/routes/api/UI all
+  deleted, no `showSubscriptionUi()` helper anymore.
 - **`NEXT_PUBLIC_FULL_CARD_ENABLED`** — opts the booking flow into the full-card
   payment mode when payments are enabled. Honors `NEXT_PUBLIC_PAYMENTS_ENABLED`
   in Offline Mode (forced to `DEPOSIT_PLUS_CASH`).

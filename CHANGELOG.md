@@ -7,6 +7,12 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+_No unreleased changes._
+
+---
+
 ## [1.4.1](https://github.com/qleex-git/qleex-web/compare/v1.4.0...v1.4.1) (2026-05-05)
 
 
@@ -14,9 +20,74 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 * **deps:** bump axios to ^1.16.0 — 13 GHSA advisories on 1.15.0 ([1499291](https://github.com/qleex-git/qleex-web/commit/1499291d667be9d666e1d8a7ecf28ca5b6141a98))
 
-## [Unreleased]
+---
 
-_No unreleased changes._
+## [1.4.0] - 2026-05-05
+
+Frontend hardening + payment-leak sweep + release-please automation.
+
+### Added
+
+- **release-please** ([37d6c6f] / [9473a3a]) — googleapis/release-please-action@v4 на push to master, automatic version bump в `package.json` + `package-lock.json`, CHANGELOG generation, annotated git tags, GitHub Releases. Auth через "Qleex Release Bot" GitHub App (enterprise GHAS-locked GITHUB_TOKEN bypassed via App installation token).
+
+### Changed
+
+- **Premium master tier UI removed** ([cd924e6]) — `/master/subscription` + `/admin/analytics/subscriptions` pages, `mastersApi.getSubscription/subscribe/cancelSubscription`, `analyticsApi.subscriptions`, `useSubscriptionAnalytics`, `Subscription/SubscriptionPlan/SubscriptionStatus/SubscriptionAnalytics` types, `/subscription` routes, `paymentVisibility.subscription` + `showSubscriptionUi()`, таб «Подписки» в admin analytics.
+- **Payments-leak sweep** ([8be6fb5]) — Offline Settlement Mode полностью отрепарирован:
+  - `MasterSidebar` — `/payouts` + `/packages` гейтнуты `visible: showPayoutUi/showPackagesUi`
+  - `routes.ts` — `/profile/devices` добавлен в `PAYMENT_ROUTES_BY_CONTEXT.client`
+  - `useCards`/`useDevices` defense-in-depth — `enabled: showPaymentProcessingUi()`
+  - `AdminBottomNav` — `/admin/payments`, `/admin/payouts`, `/support/payouts` гейтнуты
+  - `admin/analytics/masters/[id]` — GMV `MoneyKPICard` обёрнут в `{showCommissionUi() && ...}`
+- **W7 Frontend quality** ([9447ded]) — jsx-a11y warn → 0 violations ([7ce26c2]), axe-core E2E specs, keyboard depth, web-vitals, size-limit budgets, Husky/commitlint, Lighthouse on PR
+- **W4 Supply chain** ([3060793]) — CodeQL + npm audit + SBOM (CycloneDX) + Trivy image + Cosign keyless verify (owner-pinned regex) + Dependabot
+
+### Fixed
+
+- **DaData proxy hardened** ([11f633c] + [f55e881]) — lazy `getToken()` + once-per-process WARN на missing `DADATA_TOKEN` + status-only logs (no PII leak) + null-body shape-check + 18 vitest cases
+- **PhoneInput flake** ([baf6323]) — `userEvent.setup({ delay: null })` через `makeUser()` helper — убирает synthetic inter-event delays под parallel load (319 файлов)
+- **postcss override** ([3baedab]) — 8.5.10 (Dependabot #50, GHSA-qx2v-qp2m-jg93)
+- **uuid override** ([21164ef]) — 14.0.0 (GHSA-w5hq-g745-h8pq, Dependabot #49)
+
+### CI
+
+- **W5.8 Synthetic uptime** ([92a66ed]) — Playwright every 15min
+- **Lighthouse on PR** ([cbe828d]) — `lighthouserc.pr.json` looser thresholds для cold runner
+- **size-limit budgets** ([9f6b2da]) — 6 per-route budgets (later collapsed to global only под Turbopack — см. 1.4.1)
+
+---
+
+## [1.3.0] - 2026-04-29 (Offline Settlement Mode)
+
+**Tag**: `v1.3.0` commit `047a4b0`. Re-enable: `NEXT_PUBLIC_PAYMENTS_ENABLED=true` + rebuild.
+Pre-Offline recovery: `git checkout v1.2.0`.
+
+### Changed
+
+- **All payment-rail UI hidden by default** — 5 waves ([b5f0d5e] / [81c4c60] / [a68ff56] / [ca920bb] / [7c03406]):
+  - `paymentVisibility.ts` exports `isPaymentsEnabled()` + sub-feature toggles (`showPaymentProcessingUi/showPayoutUi/showCommissionUi/showPackagesUi/showTipsUi/showPromoCodesUi/showGiftCardsUi`)
+  - `PAYMENT_ROUTES_BY_CONTEXT` (client/master/admin/support) + middleware route-blocking with per-context fallback
+  - `BookingFlow` skips payment step when flag OFF; deposit + cash mode is the only path
+  - Earnings display **stays on** — masters see how much cash to take from clients
+
+---
+
+## [1.2.0] - 2026-04-21
+
+Audit batches 6a/6c + CI/deps + OpenAPI regen.
+
+### Added
+
+- **Premium drift cleanup, OpenAPI int64 regen, W7.x a11y** ([a2b2a78])
+- **Map view + DaData address input** ([c0c6549])
+
+### Fixed
+
+- **Frontend audit batches 1+3+4+6a** ([c6b403b] + [19aa448]) — sameOrigin guards, API_INTERNAL_URL, DaData auth, PII wipe, admin/support timezone, Redis rate-limit, B-FE-H1..H7 + 142 lint warnings + 16 TS errors fixed
+- **CSP host-gated enforce** + new test ([6310887])
+- **useToday hook** ([6310887]) — 7 SSR-hydration fixes
+- **encodeURIComponent slug** — 4 places fixed
+- **express-rate-limit override** — 8.2.2 (Dependabot #14, IPv4-mapped IPv6 bypass)
 
 ---
 
@@ -243,7 +314,11 @@ Initial working prototype.
 
 ---
 
-[Unreleased]: https://github.com/qleex-git/qleex-web/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/qleex-git/qleex-web/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/qleex-git/qleex-web/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/qleex-git/qleex-web/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/qleex-git/qleex-web/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/qleex-git/qleex-web/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/qleex-git/qleex-web/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/qleex-git/qleex-web/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/qleex-git/qleex-web/releases/tag/v0.1.0
