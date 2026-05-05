@@ -1,0 +1,159 @@
+name: Staging Robots Smoke
+
+# Verifies every staging host returns `X-Robots-Tag: noindex` so we
+# never accidentally let Yandex/Google index a staging deploy. The
+# header is set by `middleware.ts` via `isStagingHost(host)` — a
+# `NEXT_PUBLIC_STAGING` regression or a host-detection refactor would
+# silently strip it. This smoke catches that within an hour.
+#
+# Self-skipping: if a staging host is unreachable (DNS NXDOMAIN, no
+# route, connection refused, 5xx for >30s) the job logs a notice and
+# exits 0. That keeps the workflow safe to land BEFORE staging is
+# stood up — it just no-ops until the host actually answers.
+#
+# Failure mode: host responds 2xx/3xx but the header is missing or
+# does not contain `noindex` → exit 1 + Telegram page (reuses the
+# same secrets as `synthetic.yml`).
+
+on:
+  schedule:
+    # Every hour on the hour. Hourly is enough — a missing noindex
+    # would not be picked up by Yandex/Google in <1h, and we don't
+    # want to burn Actions minutes on a check that almost always
+    # passes.
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: 'Override staging hosts (space-separated)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-robots-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: x-robots-tag noindex check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      missing_hosts: ${{ steps.check.outputs.missing_hosts }}
+      skipped_hosts: ${{ steps.check.outputs.skipped_hosts }}
+
+    steps:
+      - name: Check x-robots-tag on staging hosts
+        id: check
+        env:
+          # Default surface — bare apex + 3 context subdomains. Override
+          # via workflow_dispatch input for ad-hoc runs.
+          DEFAULT_HOSTS: 'staging.qleex.com master.staging.qleex.com admin.staging.qleex.com support.staging.qleex.com'
+          INPUT_HOSTS: ${{ github.event.inputs.hosts }}
+        run: |
+          set -uo pipefail
+
+          HOSTS="${INPUT_HOSTS:-$DEFAULT_HOSTS}"
+          MISSING=()
+          SKIPPED=()
+          OK=()
+
+          for host in $HOSTS; do
+            url="https://${host}/"
+            echo ""
+            echo "── ${url} ──────────────────────────────────"
+
+            # -m 15: total budget. -sI: HEAD with silent. -w prints HTTP
+            # status; -o /dev/null because we only care about response
+            # headers (captured via -D). No --retry (it re-prints
+            # %{http_code} per attempt). No `|| echo '000'` either —
+            # curl already prints "000" on connect failure, and the OR
+            # branch would APPEND another "000" giving "000000" which
+            # then fails the `= "000"` comparison.
+            HEADERS_FILE=$(mktemp)
+            STATUS=$(curl -sI -m 15 \
+              -o /dev/null -D "$HEADERS_FILE" \
+              -w '%{http_code}' "$url" 2>/dev/null)
+            STATUS=${STATUS:-000}
+
+            if [ "$STATUS" = "000" ]; then
+              echo "  ↪ unreachable (DNS / connection / TLS) — staging likely not up yet"
+              SKIPPED+=("$host")
+              rm -f "$HEADERS_FILE"
+              continue
+            fi
+
+            if [ "$STATUS" -ge 500 ] 2>/dev/null; then
+              echo "  ↪ HTTP $STATUS — treating as not-yet-deployed"
+              SKIPPED+=("$host")
+              rm -f "$HEADERS_FILE"
+              continue
+            fi
+
+            # Lower-case header lookup — HTTP/2 lower-cases everything;
+            # HTTP/1.1 may keep camelCase. Match both.
+            ROBOTS=$(grep -i '^x-robots-tag:' "$HEADERS_FILE" | head -1 | tr -d '\r')
+            rm -f "$HEADERS_FILE"
+
+            echo "  ↪ HTTP $STATUS"
+            echo "  ↪ ${ROBOTS:-(no x-robots-tag header)}"
+
+            if [ -z "$ROBOTS" ]; then
+              echo "  ✗ MISSING x-robots-tag header"
+              MISSING+=("$host")
+              continue
+            fi
+
+            if echo "$ROBOTS" | grep -qi 'noindex'; then
+              echo "  ✓ noindex present"
+              OK+=("$host")
+            else
+              echo "  ✗ x-robots-tag present but does NOT contain 'noindex'"
+              MISSING+=("$host")
+            fi
+          done
+
+          echo ""
+          echo "── Summary ─────────────────────────────────────"
+          echo "  OK:      ${#OK[@]} (${OK[*]:-})"
+          echo "  MISSING: ${#MISSING[@]} (${MISSING[*]:-})"
+          echo "  SKIPPED: ${#SKIPPED[@]} (${SKIPPED[*]:-})"
+
+          # Outputs for the notify step.
+          {
+            echo "missing_hosts=${MISSING[*]:-}"
+            echo "skipped_hosts=${SKIPPED[*]:-}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo ""
+            echo "::error::x-robots-tag noindex missing on: ${MISSING[*]}"
+            exit 1
+          fi
+
+          if [ "${#OK[@]}" -eq 0 ]; then
+            # All hosts were skipped (staging not deployed yet). Workflow
+            # is intentionally a no-op in that state — log a notice so
+            # the run isn't silently green forever.
+            echo "::notice::All staging hosts unreachable — skipping (staging not yet deployed)"
+          fi
+
+      # Reuses the synthetic.yml Telegram secrets so a missing noindex
+      # pages the same on-call channel. Falls back silently if the
+      # secret is unset (e.g. in forks).
+      - name: Notify Telegram on missing noindex
+        if: failure() && env.TG_TOKEN != ''
+        env:
+          TG_TOKEN: ${{ secrets.TG_SYNTHETIC_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_SYNTHETIC_CHAT_ID }}
+          MISSING: ${{ steps.check.outputs.missing_hosts }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS \
+            -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            -d "chat_id=${TG_CHAT}" \
+            -d "parse_mode=HTML" \
+            --data-urlencode "text=⚠️ <b>Staging robots smoke FAILED</b>%0Ax-robots-tag noindex missing on: <code>${MISSING}</code>%0AStaging is reachable but indexable — fix middleware before search engines crawl.%0A<a href=\"${RUN_URL}\">View run</a>"
