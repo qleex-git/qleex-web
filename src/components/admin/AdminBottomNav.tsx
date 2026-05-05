@@ -17,8 +17,13 @@ import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
 import { hasPermission, type FrontendPermission } from '@/lib/permissions'
+import { showPaymentProcessingUi, showPayoutUi } from '@/lib/payment-visibility'
 
-type PermNavItem = NavItem & { permission?: FrontendPermission }
+type PermNavItem = NavItem & {
+  permission?: FrontendPermission
+  /** Optional gate under Offline Settlement Mode. Default true. */
+  visible?: () => boolean
+}
 
 const adminAllPrimary: PermNavItem[] = [
   { href: '/admin', icon: LayoutDashboard, label: 'Дашборд' },
@@ -28,8 +33,8 @@ const adminAllPrimary: PermNavItem[] = [
 ]
 
 const adminAllMore: PermNavItem[] = [
-  { href: '/admin/payments', icon: CreditCard, label: 'Платежи', permission: 'VIEW_PAYMENTS' },
-  { href: '/admin/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS' },
+  { href: '/admin/payments', icon: CreditCard, label: 'Платежи', permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
+  { href: '/admin/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS', visible: showPayoutUi },
   { href: '/admin/portfolio', icon: ImageIcon, label: 'Портфолио', permission: 'MODERATE_PORTFOLIO' },
   { href: '/admin/audit', icon: ScrollText, label: 'Аудит', permission: 'VIEW_AUDIT_LOG' },
   { href: '/support', icon: HeadphonesIcon, label: 'Поддержка' },
@@ -41,11 +46,12 @@ const supportAllPrimary: PermNavItem[] = [
   { href: '/support/bookings', icon: CalendarDays, label: 'Записи', permission: 'VIEW_BOOKINGS_ADMIN' },
   { href: '/support/users', icon: Users, label: 'Юзеры', permission: 'VIEW_USERS' },
   { href: '/support/tickets', icon: MessageSquare, label: 'Тикеты', permission: 'VIEW_TICKETS' },
-  { href: '/support/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS' },
+  { href: '/support/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS', visible: showPayoutUi },
 ]
 
 function filterByPerm(items: PermNavItem[], role: string): NavItem[] {
   return items
+    .filter(i => !i.visible || i.visible())
     .filter(i => !i.permission || hasPermission(role, i.permission))
     .map((i): NavItem => ({ href: i.href, icon: i.icon, label: i.label }))
 }

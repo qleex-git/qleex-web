@@ -237,6 +237,7 @@ export const PAYMENT_ROUTES_BY_CONTEXT: Record<
 > = {
   client: [
     { type: 'prefix', value: '/profile/cards' },
+    { type: 'prefix', value: '/profile/devices' },
     { type: 'prefix', value: '/profile/promo-codes' },
     { type: 'prefix', value: '/profile/gift-cards' },
     { type: 'prefix', value: '/bookings/payment-return' },

@@ -9,6 +9,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAdminMasterDetail } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import { showCommissionUi } from '@/lib/payment-visibility'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 
@@ -53,7 +54,7 @@ export default function PerMasterDetailPage() {
           value={data.completionRate != null ? `${data.completionRate.toFixed(0)}%` : 'Мало данных'}
         />
         <KPICard title="Рейтинг" value={data.avgRating != null ? data.avgRating.toFixed(1) : '—'} />
-        <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} />
+        {showCommissionUi() && <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} />}
       </div>
 
       <AnalyticsCard title="Разбивка бронирований">

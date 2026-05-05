@@ -38,6 +38,7 @@ describe('middleware — Offline Settlement Mode payment-route deny', () => {
     it.each([
       '/profile/cards',
       '/profile/cards/bind-return',
+      '/profile/devices',
       '/profile/promo-codes',
       '/profile/gift-cards',
       '/bookings/payment-return',

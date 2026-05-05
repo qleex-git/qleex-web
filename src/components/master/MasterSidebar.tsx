@@ -15,8 +15,9 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
+import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 
-interface NavItem { href: string; icon: React.ElementType; label: string }
+interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 
 const INDIVIDUAL_NAV: NavItem[] = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
@@ -24,12 +25,12 @@ const INDIVIDUAL_NAV: NavItem[] = [
   { href: '/bookings', icon: CalendarDays, label: 'Записи' },
   { href: '/clients', icon: Users, label: 'Клиенты' },
   { href: '/services', icon: Briefcase, label: 'Услуги' },
-  { href: '/packages', icon: Package, label: 'Пакеты' },
+  { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
   { href: '/schedule', icon: Clock, label: 'Расписание' },
   { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { href: '/reviews', icon: Star, label: 'Отзывы' },
   { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { href: '/payouts', icon: Wallet, label: 'Выплаты' },
+  { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
 ]
 
 const SALON_NAV: NavItem[] = [
@@ -41,7 +42,7 @@ const SALON_NAV: NavItem[] = [
   { href: '/services', icon: Briefcase, label: 'Услуги' },
   { href: '/reviews', icon: Star, label: 'Отзывы' },
   { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { href: '/payouts', icon: Wallet, label: 'Выплаты' },
+  { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
   { href: '/team-chat', icon: MessageSquare, label: 'Чат команды' },
 ]
 
@@ -99,7 +100,9 @@ export function MasterSidebar() {
 
       {/* Main nav */}
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-1">
-        {(isSalonOwner ? SALON_NAV : INDIVIDUAL_NAV).map(({ href, icon: Icon, label }) => {
+        {(isSalonOwner ? SALON_NAV : INDIVIDUAL_NAV)
+          .filter(item => item.visible == null || item.visible())
+          .map(({ href, icon: Icon, label }) => {
           const active = isActive(href)
           return (
             <Link

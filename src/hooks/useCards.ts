@@ -1,6 +1,7 @@
 'use client'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { cardsApi } from '@/lib/api'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { SavedPaymentMethod } from '@/types/api'
 
 export function useCards(options?: { enabled?: boolean }) {
@@ -10,9 +11,10 @@ export function useCards(options?: { enabled?: boolean }) {
       const { data } = await cardsApi.list()
       return data.data ?? []
     },
-    // Default true for backward compat; callers gate explicitly in Offline
-    // Settlement Mode to avoid a pointless GET /payment-methods per mount.
-    enabled: options?.enabled ?? true,
+    // Defense-in-depth: middleware redirects /profile/cards in Offline Settlement
+    // Mode, but a client-side navigation can briefly mount the page before the
+    // redirect; gating the fetch here avoids a pointless GET that would 423/404.
+    enabled: (options?.enabled ?? true) && showPaymentProcessingUi(),
     gcTime: 0, // sensitive data — don't cache
   })
 }

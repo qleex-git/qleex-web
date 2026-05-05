@@ -601,6 +601,7 @@ describe('isPaymentPath — host-scoped payment routes', () => {
   it.each([
     ['client', '/profile/cards', true],
     ['client', '/profile/cards/bind-return', true],
+    ['client', '/profile/devices', true],
     ['client', '/profile/promo-codes', true],
     ['client', '/profile/gift-cards', true],
     ['client', '/bookings/payment-return', true],

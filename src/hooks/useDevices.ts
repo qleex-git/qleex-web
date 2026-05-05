@@ -1,6 +1,7 @@
 'use client'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { devicesApi } from '@/lib/api'
+import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import type { TrustedDevice } from '@/types/api'
 
 export function useDevices() {
@@ -10,6 +11,9 @@ export function useDevices() {
       const { data } = await devicesApi.list()
       return data.data ?? []
     },
+    // Trusted devices belong to the saved-card flow; in Offline Settlement Mode
+    // the page is middleware-blocked, but skip the fetch defensively.
+    enabled: showPaymentProcessingUi(),
   })
 }
 
