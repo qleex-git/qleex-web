@@ -7,6 +7,13 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.4.1](https://github.com/qleex-git/qleex-web/compare/v1.4.0...v1.4.1) (2026-05-05)
+
+
+### Bug Fixes
+
+* **deps:** bump axios to ^1.16.0 — 13 GHSA advisories on 1.15.0 ([1499291](https://github.com/qleex-git/qleex-web/commit/1499291d667be9d666e1d8a7ecf28ca5b6141a98))
+
 ## [Unreleased]
 
 _No unreleased changes._
