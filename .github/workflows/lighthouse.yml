@@ -1,23 +1,30 @@
 name: Lighthouse CI
 
-# W7.4 — runs Lighthouse against production routes after every
-# successful Frontend CI pipeline on master, and on demand. Three
-# runs per route, median compared to the budgets in
-# `lighthouserc.json`. Failures post the assertion summary; reports
-# upload to Lighthouse temporary public storage (7-day TTL) — link
-# attached to the run output.
+# W7.4 — runs Lighthouse against production routes.
 #
-# This workflow is intentionally NOT a pre-merge gate: lighthouse
-# runs against the deployed prod URL, not a PR preview. Once
-# preview-deploys-per-PR (W7.4 follow-up) are wired, switch the
-# trigger to `pull_request` with a per-PR base URL.
+# CURRENTLY MANUAL-TRIGGER ONLY (workflow_dispatch).
+#
+# The `workflow_run` auto-trigger after Frontend CI was disabled
+# 2026-05-05 because production (qleex.com) is not yet deployed —
+# every Lighthouse run was failing with `ERRORED_DOCUMENT_REQUEST`
+# / status 530 against the origin URL. ~58 ops items remain before
+# launch (DNS cutover, T-Bank merchant, YC infra, etc — see
+# `launch-state.md`).
+#
+# To re-enable after production is live:
+#   on:
+#     workflow_dispatch:
+#     workflow_run:
+#       workflows: ["Frontend CI"]
+#       branches: [master]
+#       types: [completed]
+#
+# In the meantime, `Lighthouse (PR)` audits PR builds against a local
+# `next start` server and gives the same coverage on the development
+# loop (looser thresholds — see `lighthouserc.pr.json`).
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Frontend CI"]
-    branches: [master]
-    types: [completed]
 
 permissions:
   contents: read
