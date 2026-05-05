@@ -1,21 +1,30 @@
 name: CodeQL — Frontend
 
 # CodeQL static analysis for TypeScript/JavaScript.
-# Runs on PRs to master, pushes to master, and weekly.
 #
-# OPS NOTE — Private repo + GitHub Advanced Security:
-# CodeQL analyze upload to Code Scanning requires GHAS on private
-# repos (HTTP 403 without). Either enable GHAS or remove this
-# workflow; ESLint + npm audit + Semgrep already cover the OSS gap.
+# CURRENTLY MANUAL-TRIGGER ONLY (workflow_dispatch).
+#
+# Auto-triggers were disabled 2026-05-05 because CodeQL's analyze step
+# uploads SARIF to Code Scanning, which on private repos requires GitHub
+# Advanced Security (GHAS). The org's enterprise policy currently does
+# NOT have GHAS enabled, so every run failed with HTTP 403 ("Advanced
+# Security must be enabled for this repository to use code scanning").
+#
+# To re-enable when GHAS is turned on:
+#   1. Enable GHAS at Settings → Code security → Code scanning → Enable
+#   2. Restore the auto-trigger block:
+#         on:
+#           push:    { branches: [master] }
+#           pull_request: { branches: [master] }
+#           schedule: [ { cron: '42 3 * * 0' } ]   # Sun 03:42 UTC
+#
+# Until then the OSS-equivalent coverage runs in `Frontend CI`:
+#   • ESLint with security plugins
+#   • npm audit (production deps, HIGH/CRITICAL gate)
+#   • license-checker (GPL/AGPL/SSPL block)
 
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-  schedule:
-    # Sunday 03:42 UTC — staggered with backend CodeQL (03:17) to spread load.
-    - cron: '42 3 * * 0'
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -3,13 +3,15 @@
     "name": "Static chunks (all routes, gzip)",
     "path": ".next/static/chunks/**/*.js",
     "limit": "1.5 MB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Polyfills + framework",
     "path": ".next/static/chunks/{webpack,framework,main,polyfills,react-refresh}-*.js",
     "limit": "150 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: / (home/landing)",
@@ -18,36 +20,42 @@
       ".next/static/chunks/app/layout-*.js"
     ],
     "limit": "300 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: /masters (catalog)",
     "path": ".next/static/chunks/app/masters/page-*.js",
     "limit": "120 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: /masters/[slug] (profile)",
     "path": ".next/static/chunks/app/masters/[slug]/page-*.js",
     "limit": "100 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: /auth",
     "path": ".next/static/chunks/app/auth/page-*.js",
     "limit": "120 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: /master (master LK shell)",
     "path": ".next/static/chunks/app/master/page-*.js",
     "limit": "150 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   },
   {
     "name": "Route: /admin (admin shell)",
     "path": ".next/static/chunks/app/admin/page-*.js",
     "limit": "180 KB",
-    "gzip": true
+    "gzip": true,
+    "running": false
   }
 ]
