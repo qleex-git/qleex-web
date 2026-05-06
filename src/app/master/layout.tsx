@@ -15,8 +15,17 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const router = useRouter()
   const pathname = usePathname()
 
-  // Public master pages — skip auth, render without chrome
-  const isPublicPage = pathname === '/master/help'
+  // Public master pages — skip auth, render without chrome.
+  // We check BOTH the internal rewrite target (/master/help, /master/about)
+  // AND the public-facing path (/help, /about) because Next.js'
+  // usePathname() returns the URL the user actually visited; under our
+  // host-based rewrite it's /help, /about, while server-side files live
+  // under /master/help, /master/about. Either form is valid.
+  const isPublicPage =
+    pathname === '/help' ||
+    pathname === '/about' ||
+    pathname === '/master/help' ||
+    pathname === '/master/about'
 
   useEffect(() => {
     if (isPublicPage || !hydrated) return

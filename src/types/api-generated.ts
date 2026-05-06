@@ -4612,6 +4612,8 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             featured?: boolean;
+            /** Format: date-time */
+            feePromotionEndsAt?: string;
             /** Format: uuid */
             id: string;
             identifiers: components["schemas"]["IdentifierDto"][];
@@ -7165,6 +7167,14 @@ export interface components {
             isFeatured: boolean;
             /** Format: uuid */
             masterId: string;
+        };
+        FeeStatusDto: {
+            /** Format: int64 */
+            daysRemaining?: number;
+            effectivePercent: number;
+            /** Format: date-time */
+            feePromotionEndsAt?: string;
+            platformFeePercent: number;
         };
         ForcePaymentActionDto: {
             reason: string;

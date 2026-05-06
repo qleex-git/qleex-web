@@ -3,6 +3,7 @@ import type {
   ApiResponse,
   DayAvailability,
   Earnings,
+  FeeStatus,
   MasterAnalyticsDashboard,
   MasterPeakTimes,
   MasterProfile,
@@ -80,6 +81,8 @@ export const mastersApi = {
   restoreProfile: () => api.post<ApiResponse<MasterProfile>>('/app/masters/me/restore'),
 
   getMyStats: () => api.get<ApiResponse<MasterStats>>('/app/masters/me/stats'),
+
+  getMyFeeStatus: () => api.get<ApiResponse<FeeStatus>>('/app/masters/me/fee-status'),
 
   createProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; address?: string; latitude?: number; longitude?: number; geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; socialInstagram?: string; socialTiktok?: string; minAdvanceMinutes?: number; maxAdvanceDays?: number; profileType?: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),

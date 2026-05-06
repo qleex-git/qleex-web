@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useState } from 'react'
+import { use, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
@@ -189,6 +189,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <PlatformFeeSection
           userId={id}
           currentFee={user.platformFeePercent ?? 0}
+          currentPromoEndsAt={user.feePromotionEndsAt ?? null}
           feeReasonOpen={feeReasonOpen}
           setFeeReasonOpen={setFeeReasonOpen}
         />
@@ -234,15 +235,28 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 function PlatformFeeSection({
   userId,
   currentFee,
+  currentPromoEndsAt,
   feeReasonOpen,
   setFeeReasonOpen,
 }: {
   userId: string
   currentFee: number
+  currentPromoEndsAt: string | null
   feeReasonOpen: boolean
   setFeeReasonOpen: (v: boolean) => void
 }) {
   const [fee, setFee] = useState(String(currentFee))
+  // datetime-local needs «yyyy-MM-ddTHH:mm» (no seconds, no timezone) — slice the ISO.
+  const [promo, setPromo] = useState(
+    currentPromoEndsAt ? new Date(currentPromoEndsAt).toISOString().slice(0, 16) : '',
+  )
+  const [promoReasonOpen, setPromoReasonOpen] = useState(false)
+  // Stash the next promo value at the moment the dialog opens so concurrent
+  // typing in the input can't race with the audit log entry.
+  const pendingPromoRef = useRef<string | null>(null)
+  // `now` captured once at mount (eslint react-hooks/purity bans Date.now()
+  // in the render body). Admin UI is not real-time, refresh on save is fine.
+  const [now] = useState(() => Date.now())
   const qc = useQueryClient()
 
   const changeFee = useMutation({
@@ -256,38 +270,129 @@ function PlatformFeeSection({
     onError: (err) => { handleStaffError(err); setFeeReasonOpen(false) },
   })
 
+  const changePromo = useMutation({
+    mutationFn: ({ value, reason }: { value: string | null; reason: string }) =>
+      adminApi.changeFeePromotion(userId, value, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'user', userId] })
+      toast.success('Промо-период обновлён')
+      setPromoReasonOpen(false)
+    },
+    onError: (err) => { handleStaffError(err); setPromoReasonOpen(false) },
+  })
+
   const numericFee = parseFloat(fee)
   const isValid = !isNaN(numericFee) && numericFee >= 0 && numericFee <= 100
   const isChanged = isValid && numericFee !== currentFee
 
+  // Effective fee = 0% while promo is in the future, else currentFee.
+  const promoActive = currentPromoEndsAt != null && Date.parse(currentPromoEndsAt) > now
+  const effective = promoActive ? 0 : currentFee
+  const promoEndDisplay = currentPromoEndsAt
+    ? new Date(currentPromoEndsAt).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })
+    : null
+
+  const openPromoDialog = (next: string | null) => {
+    pendingPromoRef.current = next
+    setPromoReasonOpen(true)
+  }
+
+  const handleExtend90 = () => {
+    // Event handler — Date.now() is fine here (not render-time).
+    const baseMs = currentPromoEndsAt && Date.parse(currentPromoEndsAt) > Date.now()
+      ? Date.parse(currentPromoEndsAt)
+      : Date.now()
+    openPromoDialog(new Date(baseMs + 90 * 24 * 60 * 60 * 1000).toISOString())
+  }
+
+  const handleSetExact = () => {
+    if (!promo) return
+    // datetime-local is local-tz; convert to UTC ISO for the wire.
+    openPromoDialog(new Date(promo).toISOString())
+  }
+
   return (
     <>
-      <div className="rounded-2xl border bg-white p-5 space-y-3">
-        <p className="font-semibold">Комиссия платформы</p>
-        <div className="flex items-center gap-3">
-          <Input
-            type="number" inputMode="numeric"
-            min={0}
-            max={100}
-            step={0.01}
-            value={fee}
-            onChange={(e) => setFee(e.target.value)}
-            className="w-28 rounded-xl"
-            placeholder="0"
-          />
-          <span className="text-sm text-text-muted">%</span>
-          <Button
-            size="sm"
-            className="rounded-xl"
-            disabled={!isChanged || changeFee.isPending}
-            onClick={() => setFeeReasonOpen(true)}
-          >
-            Сохранить
-          </Button>
+      <div className="rounded-2xl border bg-white p-5 space-y-4">
+        <div className="space-y-3">
+          <p className="font-semibold">Комиссия платформы</p>
+          <div className="flex items-center gap-3">
+            <Input
+              type="number" inputMode="numeric"
+              min={0}
+              max={100}
+              step={0.01}
+              value={fee}
+              onChange={(e) => setFee(e.target.value)}
+              className="w-28 rounded-xl"
+              placeholder="0"
+            />
+            <span className="text-sm text-text-muted">%</span>
+            <Button
+              size="sm"
+              className="rounded-xl"
+              disabled={!isChanged || changeFee.isPending}
+              onClick={() => setFeeReasonOpen(true)}
+            >
+              Сохранить
+            </Button>
+          </div>
+          {!isValid && fee !== '' && (
+            <p className="text-xs text-state-error">Значение от 0 до 100</p>
+          )}
+          <p className="text-xs text-text-muted">
+            Эффективная ставка сейчас:{' '}
+            <span className="font-medium text-foreground">
+              {effective}%{promoActive ? ' (0% промо)' : ''}
+            </span>
+          </p>
         </div>
-        {!isValid && fee !== '' && (
-          <p className="text-xs text-state-error">Значение от 0 до 100</p>
-        )}
+
+        <div className="space-y-3 border-t pt-4">
+          <div>
+            <p className="font-semibold">Промо-период (0% комиссии)</p>
+            <p className="text-xs text-text-muted">
+              {promoEndDisplay
+                ? `Текущий дедлайн: ${promoEndDisplay}`
+                : 'Промо не активен. Founding-мастера: оставьте пустым и поставьте комиссию 0%.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="datetime-local"
+              value={promo}
+              onChange={(e) => setPromo(e.target.value)}
+              className="w-56 rounded-xl"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-xl"
+              disabled={!promo || changePromo.isPending}
+              onClick={handleSetExact}
+            >
+              Установить
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-xl"
+              disabled={changePromo.isPending}
+              onClick={handleExtend90}
+            >
+              + 90 дней
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="rounded-xl text-state-error"
+              disabled={!currentPromoEndsAt || changePromo.isPending}
+              onClick={() => openPromoDialog(null)}
+            >
+              Снять
+            </Button>
+          </div>
+        </div>
       </div>
       <ReasonDialog
         open={feeReasonOpen}
@@ -297,6 +402,15 @@ function PlatformFeeSection({
         actionLabel="Сохранить"
         isPending={changeFee.isPending}
         onConfirm={(reason) => changeFee.mutate({ value: numericFee, reason })}
+      />
+      <ReasonDialog
+        open={promoReasonOpen}
+        onOpenChange={setPromoReasonOpen}
+        title="Изменить промо-период"
+        description="Укажите причину изменения промо. Это действие будет записано в аудит."
+        actionLabel="Подтвердить"
+        isPending={changePromo.isPending}
+        onConfirm={(reason) => changePromo.mutate({ value: pendingPromoRef.current, reason })}
       />
     </>
   )

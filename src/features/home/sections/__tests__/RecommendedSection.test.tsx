@@ -92,9 +92,14 @@ describe('RecommendedSection', () => {
     expect(screen.getAllByTestId('master-skeleton')).toHaveLength(3)
   })
 
-  it('renders empty message when no masters', () => {
+  it('renders blurred placeholder cards + "Скоро" badge when no masters', () => {
+    // New empty-state UX (vs. plain "Мастера скоро появятся" string): 3 generic
+    // service-category cards, blurred + grayscale, with a "Скоро" pill next to
+    // the heading. Doesn't expose master-name placeholders.
     mockData = []
     render(<RecommendedSection page={1} onPageChange={vi.fn()} totalPages={1} />)
-    expect(screen.getByText('Мастера скоро появятся')).toBeInTheDocument()
+    expect(screen.getByText('Скоро')).toBeInTheDocument()
+    // Three category placeholders rendered; pick one to verify shape.
+    expect(screen.getAllByText('Скоро здесь будут мастера')).toHaveLength(3)
   })
 })

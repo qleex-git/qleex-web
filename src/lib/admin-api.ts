@@ -56,6 +56,11 @@ export const adminApi = {
   changePlatformFee: (id: string, platformFeePercent: number, reason: string) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/platform-fee`, { platformFeePercent, reason }),
 
+  // null deadline = clear promo (Founding lifetime when paired with platform_fee_percent=0).
+  // Non-null = ISO-8601 timestamp for the new promo end.
+  changeFeePromotion: (id: string, feePromotionEndsAt: string | null, reason: string) =>
+    api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/fee-promotion`, { feePromotionEndsAt, reason }),
+
   toggleFeatured: (masterId: string, featured: boolean) =>
     api.patch<ApiResponse<FeaturedMasterDto>>(`/admin/masters/${masterId}/featured`, { featured }),
 

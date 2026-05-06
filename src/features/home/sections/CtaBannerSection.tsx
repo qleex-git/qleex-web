@@ -1,10 +1,9 @@
 'use client'
 
-import { useAuthSheetStore } from '@/stores/auth-sheet'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useHostContext } from '@/hooks/useHostContext'
 
 export function CtaBannerSection() {
-  const openAuth = useAuthSheetStore((s) => s.openAuth)
   const hostCtx = useHostContext()
   const showMasterCta = hostCtx !== 'master' && hostCtx !== 'admin'
 
@@ -31,15 +30,25 @@ export function CtaBannerSection() {
               Создайте профиль и получайте записи от клиентов
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <button
-                onClick={() => openAuth({ registrationContext: 'MASTER' })}
+              {/* Both CTAs send the user to the master subdomain — that's where
+                  master onboarding lives. CrossDomainLink resolves the right
+                  host (master.localhost in dev / master.qleex.com in prod) via
+                  useCrossDomainLink, and emits an <a> when the protocol/host
+                  actually changes (force-anchor would not let Next prefetch). */}
+              <CrossDomainLink
+                targetCtx="master"
+                path="/auth"
                 className="rounded-full bg-foreground px-8 py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
               >
                 Войти как мастер
-              </button>
-              <button className="rounded-full border border-[#D4D0E0] bg-white px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted">
+              </CrossDomainLink>
+              <CrossDomainLink
+                targetCtx="master"
+                path="/about"
+                className="rounded-full border border-[#D4D0E0] bg-white px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              >
                 Узнать больше
-              </button>
+              </CrossDomainLink>
             </div>
           </div>
         </section>

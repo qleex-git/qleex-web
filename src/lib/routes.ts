@@ -188,6 +188,9 @@ const MASTER_POLICY: HostPolicy = {
     '/notifications': '/master/notifications',
     '/tickets': '/master/tickets',
     '/help': '/master/help',
+    // Public landing for prospective masters (no auth required —
+    // whitelisted in app/master/layout.tsx).
+    '/about': '/master/about',
   },
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, target: 'client' },

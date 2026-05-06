@@ -16,6 +16,24 @@ interface NewMastersSectionProps {
   readonly selectedCityId?: string
 }
 
+/* Same placeholder shape as RecommendedSection / CollectionsSection so
+ * empty home page reads as one consistent "Скоро" treatment. Generic
+ * category labels — never invent fake names. */
+const PLACEHOLDER_CARDS = [
+  {
+    label: 'Стрижки и&nbsp;окрашивание',
+    gradient: 'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
+  },
+  {
+    label: 'Маникюр и&nbsp;педикюр',
+    gradient: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
+  },
+  {
+    label: 'Уход и&nbsp;косметология',
+    gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
+  },
+] as const
+
 export function NewMastersSection({ masters: mastersProp, mastersLoading: mastersLoadingProp, selectedCityId: selectedCityIdProp }: NewMastersSectionProps) {
   const { selectedCity } = useCityStore()
   const { data: fetchedMasters, isLoading: fetchLoading } = useMastersList({ sort: 'NEWEST' })
@@ -30,9 +48,16 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
     <section className="pb-16 sm:pb-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex items-center justify-between mb-8 sm:mb-10">
-          <h2 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
-            Новые мастера
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
+              Новые мастера
+            </h2>
+            {isEmpty && (
+              <span className="rounded-full bg-surface-tinted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-text-muted">
+                Скоро
+              </span>
+            )}
+          </div>
           {masters.length > 0 && (
             <Link
               href={`/masters?sort=NEWEST&city=${selectedCityId}`}
@@ -44,25 +69,27 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
         </div>
 
         {isEmpty ? (
-          <div className="relative">
-            <div className="pointer-events-none grid select-none grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" style={{ filter: 'blur(6px)', opacity: 0.5 }}>
-              {MASTER_GRADIENTS.map((g, i) => (
-                <div key={i} className="flex flex-col overflow-hidden rounded-2xl bg-white" style={{ border: '1px solid var(--q-border-rest)' }}>
-                  <div className="h-36 sm:h-40" style={{ background: g }} />
-                  <div className="p-5">
-                    <div className="h-4 w-28 rounded-full bg-border-interactive" />
-                    <div className="mt-2 h-3 w-20 rounded-full bg-border-rest" />
-                    <div className="mt-2 h-3 w-16 rounded-full bg-border-rest" />
-                  </div>
+          <div
+            className="pointer-events-none select-none grid grid-cols-1 gap-6 opacity-70 sm:grid-cols-2 lg:grid-cols-3"
+            style={{ filter: 'blur(2px) grayscale(0.4)' }}
+            aria-hidden="true"
+          >
+            {PLACEHOLDER_CARDS.map((c) => (
+              <div
+                key={c.label}
+                className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-white shadow-sm"
+                aria-disabled="true"
+              >
+                <div className="relative h-36 sm:h-40" style={{ background: c.gradient }} />
+                <div className="flex flex-1 flex-col p-5">
+                  <h3
+                    className="font-display text-base font-semibold text-foreground sm:text-lg"
+                    dangerouslySetInnerHTML={{ __html: c.label }}
+                  />
+                  <p className="mt-1 text-xs text-text-muted">Скоро здесь будут мастера</p>
                 </div>
-              ))}
-            </div>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="font-display text-lg font-semibold text-foreground">
-                Совсем скоро здесь появятся мастера
-              </p>
-              <p className="mt-2 text-sm text-text-secondary">Мы подбираем лучших специалистов вашего города</p>
-            </div>
+              </div>
+            ))}
           </div>
         ) : (
           <>

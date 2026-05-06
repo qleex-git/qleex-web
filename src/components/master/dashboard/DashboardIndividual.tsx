@@ -11,7 +11,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
+import { MasterPromoCelebration } from '@/components/master/MasterPromoCelebration'
+import { FeePromotionBanner } from '@/components/master/dashboard/FeePromotionBanner'
 import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
+import { useFeePromoCelebration } from '@/hooks/useFeePromoCelebration'
+import { useFeeStatus } from '@/hooks/useFeeStatus'
 import Link from 'next/link'
 import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2 } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
@@ -36,6 +40,11 @@ export function DashboardIndividual() {
 
   const { visible: showCelebration, dismiss: dismissCelebration } = useOnboardingCelebration(
     user?.id, stats?.profileCompleteness,
+  )
+
+  const { data: feeStatus } = useFeeStatus()
+  const { visible: showPromoCelebration, dismiss: dismissPromoCelebration } = useFeePromoCelebration(
+    user?.id, feeStatus?.feePromotionEndsAt,
   )
 
   const today = useTodayDateString()
@@ -95,6 +104,16 @@ export function DashboardIndividual() {
       {!showCelebration && myProfile && stats != null && stats.profileCompleteness < 100 && (
         <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} source="dashboard" />
       )}
+
+      {/* ═══ FEE PROMO ═══ */}
+      {/* One-time welcome modal first — only on the very first dashboard visit
+          while a promo is active. After dismissal the persistent banner takes over. */}
+      <MasterPromoCelebration
+        visible={showPromoCelebration}
+        feePromotionEndsAt={feeStatus?.feePromotionEndsAt}
+        onDismiss={dismissPromoCelebration}
+      />
+      {!showPromoCelebration && <FeePromotionBanner status={feeStatus} />}
 
       {/* ═══ STATS GRID ═══ */}
       <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -192,7 +211,12 @@ function EarningsSection() {
   const { from, to } = period
   const { data: earnings, isLoading } = useEarnings(from, to)
   const { data: daily, isLoading: dailyLoading, isError: dailyError } = useEarningsDaily(from, to)
+  const { data: feeStatus } = useFeeStatus()
   const exportMutation = useExportEarnings()
+  // While the promo is active the «Комиссия» stat is structurally 0₽; relabel
+  // it so the master understands they're not paying us right now.
+  const promoActive = (feeStatus?.daysRemaining ?? 0) > 0
+  const commissionLabel = promoActive ? 'Комиссия (0% промо)' : 'Комиссия'
 
   const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
     onChangePreset(newPreset)
@@ -217,7 +241,7 @@ function EarningsSection() {
         const statDefs: StatDef[] = earnings
           ? [
               { id: 'total',      label: 'Общая сумма',  value: earnings.total,          visible: true },
-              { id: 'commission', label: 'Комиссия',     value: earnings.platformFee,    muted: true,  visible: showCommissionUi() },
+              { id: 'commission', label: commissionLabel, value: earnings.platformFee,    muted: true,  visible: showCommissionUi() },
               { id: 'payout',     label: 'К выплате',    value: earnings.payout,         accent: true, visible: showPayoutUi() },
               { id: 'avg',        label: 'Средний чек',  value: earnings.avgCheckRubles, visible: true },
             ]

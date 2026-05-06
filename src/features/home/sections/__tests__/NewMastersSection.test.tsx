@@ -43,9 +43,13 @@ describe('NewMastersSection', () => {
     expect(screen.getByText('Новые мастера')).toBeInTheDocument()
   })
 
-  it('renders empty state when no masters and not loading', () => {
+  it('renders blurred placeholder cards + "Скоро" badge when no masters', () => {
+    // New empty-state UX (consistent across Recommended / NewMasters /
+    // Collections): blurred service-category cards instead of a plain
+    // "Совсем скоро здесь появятся мастера" sentence.
     render(<NewMastersSection masters={[]} mastersLoading={false} />)
-    expect(screen.getByText('Совсем скоро здесь появятся мастера')).toBeInTheDocument()
+    expect(screen.getByText('Скоро')).toBeInTheDocument()
+    expect(screen.getAllByText('Скоро здесь будут мастера').length).toBeGreaterThanOrEqual(1)
   })
 
   it('renders master cards when masters are provided', () => {

@@ -354,14 +354,24 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                       {rest.map((master, i) => {
                         const globalIdx = featured.length + i
                         return (
-                          <button
+                          // Wrapping in a <button> nested with the FavoriteButton inside
+                          // MasterCard violates HTML (button-in-button) and causes a React
+                          // hydration error. The card's internal <Link> already provides
+                          // navigation; this outer wrapper is just an analytics click hook,
+                          // so a div with role/tabIndex/keydown is the correct semantic.
+                          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+                          <div
                             key={master.id}
-                            type="button"
-                            className="text-left w-full"
                             onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                filters.handleSearchResultClick(master.id, globalIdx)
+                              }
+                            }}
                           >
                             <MasterCard master={master} index={globalIdx} />
-                          </button>
+                          </div>
                         )
                       })}
                     </div>

@@ -109,6 +109,7 @@ export type MasterStats          = components['schemas']['MasterStatsDto']
 // ─── Payments & earnings ──────────────────────────────────────────────────────
 
 export type Earnings             = components['schemas']['EarningsDto']
+export type FeeStatus            = components['schemas']['FeeStatusDto']
 export type PayoutDto            = components['schemas']['PayoutDto']
 export type PayoutSettingsDto    = components['schemas']['PayoutSettingsDto']
 export type PayoutSummaryDto     = components['schemas']['PayoutSummaryDto']
