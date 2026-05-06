@@ -120,3 +120,20 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export function isValidUUID(value: string): boolean {
   return UUID_RE.test(value)
 }
+
+/**
+ * Russian "день/дня/дней" plural agreement.
+ *  - 1, 21, 31, …    → "день"
+ *  - 2-4, 22-24, …    → "дня"
+ *  - 5-20, 25-30, 11-14 (special) → "дней"
+ *
+ * The 11-14 special-case (mod-100 between 11 and 14 always uses "дней"
+ * regardless of mod-10) is the gotcha that breaks naive (n % 10) implementations.
+ */
+export function pluralizeDays(n: number): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'день'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня'
+  return 'дней'
+}

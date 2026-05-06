@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 
 const STORAGE_PREFIX = 'fee-promo-celebration:v1:'
@@ -17,19 +17,23 @@ function shouldCelebrate(userId: string | undefined, feePromotionEndsAt: string 
  * with an active promo window. Persists in localStorage so navigating away
  * and back doesn't replay the celebration. Tied to userId — a different
  * master signing in on the same browser gets their own one-time show.
+ *
+ * The visibility decision is taken **once on mount** and then only flips false
+ * when the master dismisses. This deliberately ignores re-renders triggered by
+ * sibling hooks (e.g. useFeeStatus resolving): otherwise the localStorage
+ * write inside the mount effect would cause a *later* render to recompute
+ * `shouldCelebrate` → false → modal vanishes mid-read. The dashboard relies
+ * on this stability to defer the persistent banner without flashing.
  */
 export function useFeePromoCelebration(
   userId: string | undefined,
   feePromotionEndsAt: string | null | undefined,
 ) {
-  const [dismissed, setDismissed] = useState(false)
+  // Lazy initial: snapshot the celebrate-or-not decision at mount time. Re-renders
+  // never recompute this; only the explicit dismiss() flips it false.
+  const [visible, setVisible] = useState<boolean>(() => shouldCelebrate(userId, feePromotionEndsAt))
   const markedRef = useRef(false)
   const trackedRef = useRef(false)
-
-  const visible = useMemo(
-    () => !dismissed && shouldCelebrate(userId, feePromotionEndsAt),
-    [userId, feePromotionEndsAt, dismissed],
-  )
 
   useEffect(() => {
     if (visible && !markedRef.current && userId) {
@@ -46,7 +50,7 @@ export function useFeePromoCelebration(
   }, [visible])
 
   const dismiss = useCallback(() => {
-    setDismissed(true)
+    setVisible(false)
     track('fee_promo_celebration_dismissed', { source: 'dashboard' })
   }, [])
 

@@ -43,6 +43,9 @@ export function DashboardIndividual() {
   )
 
   const { data: feeStatus } = useFeeStatus()
+  // useFeePromoCelebration's `visible` is mount-stable — once decided, the only
+  // thing that flips it is dismiss(). That guarantee lets the dashboard show
+  // either the modal OR the banner without a flash during sibling re-renders.
   const { visible: showPromoCelebration, dismiss: dismissPromoCelebration } = useFeePromoCelebration(
     user?.id, feeStatus?.feePromotionEndsAt,
   )

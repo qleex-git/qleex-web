@@ -1,6 +1,7 @@
 'use client'
 
 import { Gift, Clock } from 'lucide-react'
+import { pluralizeDays } from '@/lib/format'
 import type { FeeStatus } from '@/types/api'
 
 interface FeePromotionBannerProps {
@@ -63,14 +64,6 @@ export function FeePromotionBanner({ status }: FeePromotionBannerProps) {
       </div>
     </div>
   )
-}
-
-function pluralizeDays(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return 'день'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня'
-  return 'дней'
 }
 
 function formatRate(rate: number): string {

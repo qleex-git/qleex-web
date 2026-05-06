@@ -48,9 +48,19 @@ describe('FeePromotionBanner', () => {
     expect(screen.getByText(/через 1 день/)).toBeInTheDocument()
   })
 
-  it('uses few-form for 21 days (modulo-10 ≠ 11)', () => {
+  it('uses singular form for 21 days (mod10=1, mod100=21 — not 11)', () => {
     render(<FeePromotionBanner status={status(21)} />)
     expect(screen.getByText(/Осталось 21 день/)).toBeInTheDocument()
+  })
+
+  it('day=7 still amber (boundary inclusive — last warning day)', () => {
+    render(<FeePromotionBanner status={status(7)} />)
+    expect(screen.getByTestId('fee-promotion-banner-warning')).toBeInTheDocument()
+  })
+
+  it('day=8 first neutral day (off-by-one guard)', () => {
+    render(<FeePromotionBanner status={status(8)} />)
+    expect(screen.getByTestId('fee-promotion-banner')).toBeInTheDocument()
   })
 
   it('shows post-promo rate from platformFeePercent', () => {

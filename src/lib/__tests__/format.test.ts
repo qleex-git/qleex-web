@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot } from '../format'
+import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot, pluralizeDays } from '../format'
 import { isTerminalProviderStatus } from '../payoutMeta'
 
 describe('formatKopecks', () => {
@@ -104,6 +104,22 @@ describe('formatNextSlot', () => {
     const result = formatNextSlot('2099-06-15T00:00:00Z', 'Europe/Moscow')
     expect(result).toContain('03:00')
   })
+})
+
+describe('pluralizeDays', () => {
+  // Russian noun-agreement is the gotcha you forget about until QA finds it.
+  it('1 → "день"', () => expect(pluralizeDays(1)).toBe('день'))
+  it('2 → "дня"', () => expect(pluralizeDays(2)).toBe('дня'))
+  it('4 → "дня"', () => expect(pluralizeDays(4)).toBe('дня'))
+  it('5 → "дней"', () => expect(pluralizeDays(5)).toBe('дней'))
+  it('11 (special) → "дней"', () => expect(pluralizeDays(11)).toBe('дней'))
+  it('14 (special) → "дней"', () => expect(pluralizeDays(14)).toBe('дней'))
+  it('15 → "дней"', () => expect(pluralizeDays(15)).toBe('дней'))
+  it('21 → "день"', () => expect(pluralizeDays(21)).toBe('день'))
+  it('22 → "дня"', () => expect(pluralizeDays(22)).toBe('дня'))
+  it('25 → "дней"', () => expect(pluralizeDays(25)).toBe('дней'))
+  it('111 (mod100=11 ⇒ special) → "дней"', () => expect(pluralizeDays(111)).toBe('дней'))
+  it('121 (mod100=21 ⇒ singular) → "день"', () => expect(pluralizeDays(121)).toBe('день'))
 })
 
 describe('isTerminalProviderStatus', () => {

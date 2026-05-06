@@ -254,9 +254,6 @@ function PlatformFeeSection({
   // Stash the next promo value at the moment the dialog opens so concurrent
   // typing in the input can't race with the audit log entry.
   const pendingPromoRef = useRef<string | null>(null)
-  // `now` captured once at mount (eslint react-hooks/purity bans Date.now()
-  // in the render body). Admin UI is not real-time, refresh on save is fine.
-  const [now] = useState(() => Date.now())
   const qc = useQueryClient()
 
   const changeFee = useMutation({
@@ -286,7 +283,18 @@ function PlatformFeeSection({
   const isChanged = isValid && numericFee !== currentFee
 
   // Effective fee = 0% while promo is in the future, else currentFee.
-  const promoActive = currentPromoEndsAt != null && Date.parse(currentPromoEndsAt) > now
+  // Local derivation (not status.effectivePercent from the server) so the
+  // readout reflects the user's latest unsaved input rather than the
+  // last-fetched server state — admins want immediate feedback while typing.
+  //
+  // Direct Date.now() in the render body is a deliberate choice over a
+  // mount-time useState snapshot: an admin holding the page open across the
+  // promo deadline would otherwise see a stale "0% (промо)" readout. The
+  // react-hooks/purity rule flags this as impure, but the component does not
+  // depend on identity stability for memoization here — the value is read
+  // straight into JSX. Disable inline.
+  // eslint-disable-next-line react-hooks/purity
+  const promoActive = currentPromoEndsAt != null && Date.parse(currentPromoEndsAt) > Date.now()
   const effective = promoActive ? 0 : currentFee
   const promoEndDisplay = currentPromoEndsAt
     ? new Date(currentPromoEndsAt).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })
