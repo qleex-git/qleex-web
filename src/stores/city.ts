@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { CITY_COOKIE, CLARIFIED_COOKIE, writeCityCookieClient } from '@/lib/city-cookie'
 
 export interface City {
   id: string
@@ -112,13 +113,9 @@ export const useCityStore = create<CityState>()(
         // Mirror to cookie so SSR on next visit reads the explicit choice
         // without going through GeoIP again. Browsers persist the flag
         // independently from localStorage in case localStorage is disabled.
-        if (typeof document !== 'undefined') {
-          const oneYear = 60 * 60 * 24 * 365
-          const domain = process.env.NODE_ENV === 'production' ? '; Domain=.qleex.com' : ''
-          const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-          document.cookie = `qleex_city_id=${city.id}; Max-Age=${oneYear}; Path=/; SameSite=Lax${secure}${domain}`
-          document.cookie = `qleex_city_clarified=TRUE; Max-Age=${oneYear}; Path=/; SameSite=Lax${secure}${domain}`
-        }
+        // Single source of truth for cookie attribs: writeCityCookieClient.
+        writeCityCookieClient(CITY_COOKIE, city.id)
+        writeCityCookieClient(CLARIFIED_COOKIE, 'TRUE')
       },
     }),
     {

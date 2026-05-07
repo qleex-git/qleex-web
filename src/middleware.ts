@@ -227,14 +227,24 @@ export async function middleware(request: NextRequest) {
   // Skip on internal API routes (the matcher already excludes /api/, but
   // belt-and-braces). Skip if the response is already a redirect — the
   // browser will hit middleware again on the new URL.
+  //
+  // Kill switch: NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED=false short-circuits
+  // the bootstrap. Pairs with backend `app.geo.auto-detect-enabled` —
+  // emergency disable per docs/runbooks/geo-rollback.md.
   if (
-    ctx === 'client'
+    isGeoAutoDetectEnabled()
+    && ctx === 'client'
     && decision.kind !== 'redirect'
     && !request.cookies.get(CITY_COOKIE)
   ) {
     const detected = await detectCityServerSide(request.headers.get('x-real-ip'))
     if (detected) {
-      setCityCookies(res, detected.cityId, 'NOT_SET')
+      // Source-aware confirmation state: GEOIP / CACHE → ask the user
+      // («Похоже, вы в Москве?»). FALLBACK → don't ask — the answer is a
+      // hardcoded default Moscow, prompting would be misleading and would
+      // fire on dev/staging without the .mmdb installed.
+      const clarified = detected.source === 'FALLBACK' ? 'TRUE' : 'NOT_SET'
+      setCityCookies(res, detected.cityId, clarified)
       // Pass to RSC via header for instant SSR of the right city without
       // waiting for client-side cookie hydration. Headers are mutable on
       // NextResponse from middleware.
@@ -259,22 +269,40 @@ export async function middleware(request: NextRequest) {
   return res
 }
 
+// Kill switch — set NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED=false in env to
+// short-circuit middleware geo-bootstrap. Pairs with backend's
+// `app.geo.auto-detect-enabled`. Default ON (matches commit message intent).
+// Read inside a function so vitest mocks of process.env take effect per-test.
+function isGeoAutoDetectEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED !== 'false'
+}
+
 // ─── Geo detection (server-side) ─────────────────────────────────────────
 //
-// Calls /api/v1/public/cities/detect on the backend. Pass-through of the
-// X-Real-IP header so the backend's ClientIpResolver sees the same TCP
-// peer the edge resolved. We never inject X-Forwarded-For ourselves —
-// the backend ignores it for geo-resolution by design (Wildberries
-// pattern: trust only the edge-set X-Real-IP).
+// Calls /api/v1/public/cities/detect on the backend.
+//
+// Trust boundary: we forward the client IP via the custom header
+// `X-Qleex-Geo-IP` rather than re-using `X-Real-IP`. Two reasons:
+//   1. Nginx is configured to STRIP `X-Qleex-*` from any client-incoming
+//      request (see deploy/nginx/qleex.conf), so a malicious user cannot
+//      preset this header in their browser to bypass rate-limiting on the
+//      backend.
+//   2. ClientIpResolver on the backend keeps trusting the standard
+//      X-Real-IP / Forwarded chain for ALL OTHER endpoints unchanged —
+//      this header is read only by CityDetectionService and only when the
+//      connection comes from a trusted proxy (loopback / docker-internal
+//      CIDR).
 //
 // Failure handling: on timeout / 5xx / network error we return null and
-// the middleware falls through with no cookie set. Next request retries.
-// Hard timeout caps the first-byte latency we can add to a cold-cookie
-// visit at 800 ms — beyond that, the user gets the default rather than
-// waiting on the geo lookup.
+// the middleware falls through with no cookie set. Hard 800 ms timeout
+// caps the first-byte latency we can add to a cold-cookie visit.
+//
+// Returns the full backend payload (cityId + source) so the caller can
+// distinguish a real GeoIP hit from a Moscow fallback — only the former
+// should arm the soft-confirmation banner.
 async function detectCityServerSide(
   realIp: string | null,
-): Promise<{ cityId: string } | null> {
+): Promise<{ cityId: string; source: 'GEOIP' | 'CACHE' | 'FALLBACK' } | null> {
   if (!realIp) return null
   const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
   const controller = new AbortController()
@@ -282,20 +310,26 @@ async function detectCityServerSide(
   try {
     const res = await fetch(`${apiUrl}/api/v1/public/cities/detect`, {
       headers: {
-        'X-Real-IP': realIp,
+        // Custom internal header — not present on client-incoming traffic
+        // (Nginx strips X-Qleex-* prefix). Backend trusts only when the
+        // connection IP is in the trusted-proxy CIDR.
+        'X-Qleex-Geo-IP': realIp,
         // Forward a stable user-agent so the backend rate-limiter doesn't
         // flag us as a bot vs. real traffic.
         'User-Agent': 'qleex-web-middleware/1.0',
       },
-      // Edge runtime supports AbortSignal in fetch.
       signal: controller.signal,
-      // No credentials — this endpoint is anonymous.
       cache: 'no-store',
     })
     if (!res.ok) return null
-    const body = (await res.json()) as { data?: { cityId?: string } }
+    const body = (await res.json()) as { data?: { cityId?: string; source?: string } }
     const cityId = body?.data?.cityId
-    return typeof cityId === 'string' && cityId.length > 0 ? { cityId } : null
+    const source = body?.data?.source
+    if (typeof cityId !== 'string' || cityId.length === 0) return null
+    const validSource = source === 'GEOIP' || source === 'CACHE' || source === 'FALLBACK'
+        ? source
+        : 'FALLBACK'
+    return { cityId, source: validSource }
   } catch {
     return null
   } finally {

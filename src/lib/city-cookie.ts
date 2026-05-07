@@ -94,3 +94,20 @@ export function setCityCookies(
     domain,
   })
 }
+
+/**
+ * Browser-side equivalent of [setCityCookies] for use in 'use client'
+ * components (CityConfirmBanner, useCityStore.setCity). Centralises the
+ * same Domain / SameSite / Secure attributes so a future tweak (e.g.
+ * tightening to SameSite=Strict) lives in one place.
+ *
+ * No-op outside the browser — server components / Edge runtime should
+ * use [setCityCookies] which writes via NextResponse.cookies API.
+ */
+export function writeCityCookieClient(name: string, value: string): void {
+  if (typeof document === 'undefined') return
+  const domain = process.env.NODE_ENV === 'production' ? '; Domain=.qleex.com' : ''
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  document.cookie =
+    `${name}=${value}; Max-Age=${ONE_YEAR_SECONDS}; Path=/; SameSite=Lax${secure}${domain}`
+}

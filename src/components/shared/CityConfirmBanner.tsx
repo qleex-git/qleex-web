@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MapPin, X } from 'lucide-react'
 import { CityPicker } from '@/components/shared/CitySheet'
+import { CLARIFIED_COOKIE, writeCityCookieClient, type ClarifiedState } from '@/lib/city-cookie'
 import { FALLBACK_CITIES, useCityStore } from '@/stores/city'
-
-const CLARIFIED_COOKIE = 'qleex_city_clarified'
 
 /**
  * Read the `qleex_city_clarified` cookie purely client-side.
@@ -15,7 +14,7 @@ const CLARIFIED_COOKIE = 'qleex_city_clarified'
  * the banner SSR would cause a flash for users with `clarified=TRUE` (it
  * would briefly appear during hydration before client JS hides it).
  */
-function readClarifiedCookie(): 'NOT_SET' | 'TRUE' | 'FALSE' | null {
+function readClarifiedCookie(): ClarifiedState | null {
   if (typeof document === 'undefined') return null
   const match = document.cookie
     .split('; ')
@@ -24,14 +23,6 @@ function readClarifiedCookie(): 'NOT_SET' | 'TRUE' | 'FALSE' | null {
   const value = match.slice(CLARIFIED_COOKIE.length + 1)
   if (value === 'NOT_SET' || value === 'TRUE' || value === 'FALSE') return value
   return null
-}
-
-function persistClarified(value: 'TRUE' | 'FALSE') {
-  if (typeof document === 'undefined') return
-  const oneYear = 60 * 60 * 24 * 365
-  const domain = process.env.NODE_ENV === 'production' ? '; Domain=.qleex.com' : ''
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-  document.cookie = `${CLARIFIED_COOKIE}=${value}; Max-Age=${oneYear}; Path=/; SameSite=Lax${secure}${domain}`
 }
 
 /**
@@ -74,13 +65,13 @@ export function CityConfirmBanner() {
   if (!visible) return null
 
   const confirm = () => {
-    persistClarified('TRUE')
+    writeCityCookieClient(CLARIFIED_COOKIE, 'TRUE')
     setClarified('TRUE')
   }
   const dismiss = () => {
     // Treat the explicit close-button as a "false" — user actively rejected
     // the prompt. We won't re-show it within the cookie TTL.
-    persistClarified('FALSE')
+    writeCityCookieClient(CLARIFIED_COOKIE, 'FALSE')
     setClarified('FALSE')
   }
 
@@ -109,8 +100,8 @@ export function CityConfirmBanner() {
             onOpenChange={setPickerOpen}
             selected={selectedCity}
             onSelect={(city) => {
+              // setCity already writes both cookies (CITY + CLARIFIED=TRUE) via city-cookie helpers.
               setCity(city)
-              persistClarified('TRUE')
               setClarified('TRUE')
               setPickerOpen(false)
             }}
