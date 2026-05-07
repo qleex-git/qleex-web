@@ -8,6 +8,7 @@ import {
   type Decision,
   type HostContext,
 } from '@/lib/routes'
+import { CITY_COOKIE, setCityCookies } from '@/lib/city-cookie'
 import { isStagingHost } from '@/lib/urls'
 
 // ─── Security headers ───────────────────────────────────────────────
@@ -190,7 +191,7 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
 
 // ─── Middleware ───────────────────────────────────────────────────────
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const host = request.headers.get('host') || ''
 
   // Offline Settlement Mode — deny payment routes per host context before any
@@ -216,6 +217,31 @@ export function middleware(request: NextRequest) {
   const nonce = isDev ? '' : generateNonce()
   const res = applyDecision(decision, request, nonce || undefined)
 
+  // ─── Geo bootstrap (HH.ru pattern) ───────────────────────────────
+  // First-visit users get an inferred city from Nginx + a non-binding
+  // confirmation prompt. Cookie-bearers skip this entirely — fastest path,
+  // SSR is already pre-tinted with their city via the cookie.
+  //
+  // Only on the client subdomain: the master / admin sub-apps don't show
+  // a city picker, no point in the bootstrap. Skip on `dev` too (no policy).
+  // Skip on internal API routes (the matcher already excludes /api/, but
+  // belt-and-braces). Skip if the response is already a redirect — the
+  // browser will hit middleware again on the new URL.
+  if (
+    ctx === 'client'
+    && decision.kind !== 'redirect'
+    && !request.cookies.get(CITY_COOKIE)
+  ) {
+    const detected = await detectCityServerSide(request.headers.get('x-real-ip'))
+    if (detected) {
+      setCityCookies(res, detected.cityId, 'NOT_SET')
+      // Pass to RSC via header for instant SSR of the right city without
+      // waiting for client-side cookie hydration. Headers are mutable on
+      // NextResponse from middleware.
+      res.headers.set('x-detected-city-id', detected.cityId)
+    }
+  }
+
   // SEO: prevent indexing on non-client hosts AND on every staging subdomain
   // (staging wins over ctx — client.staging.qleex.com must not be indexed).
   if (ctx === 'master' || ctx === 'admin' || isStagingHost(host)) {
@@ -231,6 +257,50 @@ export function middleware(request: NextRequest) {
   }
 
   return res
+}
+
+// ─── Geo detection (server-side) ─────────────────────────────────────────
+//
+// Calls /api/v1/public/cities/detect on the backend. Pass-through of the
+// X-Real-IP header so the backend's ClientIpResolver sees the same TCP
+// peer the edge resolved. We never inject X-Forwarded-For ourselves —
+// the backend ignores it for geo-resolution by design (Wildberries
+// pattern: trust only the edge-set X-Real-IP).
+//
+// Failure handling: on timeout / 5xx / network error we return null and
+// the middleware falls through with no cookie set. Next request retries.
+// Hard timeout caps the first-byte latency we can add to a cold-cookie
+// visit at 800 ms — beyond that, the user gets the default rather than
+// waiting on the geo lookup.
+async function detectCityServerSide(
+  realIp: string | null,
+): Promise<{ cityId: string } | null> {
+  if (!realIp) return null
+  const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 800)
+  try {
+    const res = await fetch(`${apiUrl}/api/v1/public/cities/detect`, {
+      headers: {
+        'X-Real-IP': realIp,
+        // Forward a stable user-agent so the backend rate-limiter doesn't
+        // flag us as a bot vs. real traffic.
+        'User-Agent': 'qleex-web-middleware/1.0',
+      },
+      // Edge runtime supports AbortSignal in fetch.
+      signal: controller.signal,
+      // No credentials — this endpoint is anonymous.
+      cache: 'no-store',
+    })
+    if (!res.ok) return null
+    const body = (await res.json()) as { data?: { cityId?: string } }
+    const cityId = body?.data?.cityId
+    return typeof cityId === 'string' && cityId.length > 0 ? { cityId } : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 // ─── Matcher (optimization — routes.ts passthrough is the safety net) ─

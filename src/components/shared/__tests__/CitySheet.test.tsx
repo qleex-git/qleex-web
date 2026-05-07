@@ -5,10 +5,13 @@ import React from 'react'
 import { CityPicker } from '../CitySheet'
 import { FALLBACK_CITIES } from '@/stores/city'
 
+// Fixture: distinct test cities. After FALLBACK_CITIES expansion (top-25 RU
+// for geo-detection), Krasnodar joined the list — dedup-by-id prevents
+// duplicate testIds when this test composes its own list.
 const testCities = [
   ...FALLBACK_CITIES,
   { id: 'krasnodar', name: 'Краснодар', slug: 'krasnodar', timezone: 'Europe/Moscow' },
-]
+].filter((c, i, arr) => arr.findIndex((x) => x.id === c.id) === i)
 const ekb = testCities.find((c) => c.id === 'ekaterinburg')!
 
 function renderPicker(overrides: Partial<Omit<React.ComponentProps<typeof CityPicker>, 'children'>> = {}) {

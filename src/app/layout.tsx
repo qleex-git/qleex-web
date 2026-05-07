@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from 'next'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { Inter, Lora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { ClientFooter } from '@/components/layout/ClientFooter'
+import { CityProvider } from '@/components/layout/CityProvider'
+import { CityConfirmBanner } from '@/components/shared/CityConfirmBanner'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
 import { OfflineBanner } from '@/components/shared/OfflineBanner'
+import { CITY_COOKIE } from '@/lib/city-cookie'
 import { getHostContext } from '@/lib/urls'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
@@ -59,6 +62,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = h.get('x-qleex-nonce') ?? undefined
   const showClientChrome = hostContext === 'client' || hostContext === 'dev'
 
+  // Resolve the initial city for the Zustand store BEFORE the first paint.
+  // Priority: persisted cookie (returning visitor) → middleware-set header
+  // (first visit, geo-detected) → null (CityProvider keeps DEFAULT_CITY).
+  const cookieStore = await cookies()
+  const initialCityId =
+    cookieStore.get(CITY_COOKIE)?.value
+    ?? h.get('x-detected-city-id')
+    ?? null
+
   // PWA manifest: master/admin/support → dashboard manifest, client/dev → client manifest
   const manifestHref = hostContext === 'master' || hostContext === 'admin' || hostContext === 'support'
     ? '/manifest-master.webmanifest'
@@ -81,6 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Перейти к содержимому
         </a>
         <Providers hostContext={hostContext} gaId={GA4_ID} nonce={nonce}>
+          <CityProvider initialCityId={initialCityId} />
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
               <DevChromeGate>
@@ -90,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <InstallPromptBanner />
             <UpdateBanner />
             <OfflineBanner />
+            {showClientChrome && <CityConfirmBanner />}
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
             {showClientChrome && <ClientFooter />}
             {showClientChrome && (

@@ -34,7 +34,7 @@ function expectNext(res: NextResponse) {
 describe('applyDecision', () => {
   const baseRequest = createRequest('/test', 'qleex.com')
 
-  it('redirect absolute URL → location exact match', () => {
+  it('redirect absolute URL → location exact match', async () => {
     const decision: Decision = {
       kind: 'redirect',
       status: 302,
@@ -45,7 +45,7 @@ describe('applyDecision', () => {
     expect(res.headers.get('location')).toBe('https://master.qleex.com/dashboard?source=pwa')
   })
 
-  it('redirect relative /path?search → correct pathname+search', () => {
+  it('redirect relative /path?search → correct pathname+search', async () => {
     const decision: Decision = {
       kind: 'redirect',
       status: 301,
@@ -59,7 +59,7 @@ describe('applyDecision', () => {
     expect(loc).not.toContain('/test')
   })
 
-  it('rewrite relative /path?search → correct x-middleware-rewrite', () => {
+  it('rewrite relative /path?search → correct x-middleware-rewrite', async () => {
     const decision: Decision = {
       kind: 'rewrite',
       destination: '/master/dashboard?tab=stats',
@@ -77,102 +77,102 @@ describe('applyDecision', () => {
 
 describe('middleware integration', () => {
   // Dev passthrough
-  it('dev: localhost + /dashboard → next, no x-host-context', () => {
-    const res = middleware(createRequest('/dashboard', 'localhost:3000'))
+  it('dev: localhost + /dashboard → next, no x-host-context', async () => {
+    const res = await middleware(createRequest('/dashboard', 'localhost:3000'))
     expectNext(res)
     expect(res.headers.get('x-host-context')).toBeNull()
   })
 
-  it('dev: localhost + /master/dashboard → next', () => {
-    const res = middleware(createRequest('/master/dashboard', 'localhost:3000'))
+  it('dev: localhost + /master/dashboard → next', async () => {
+    const res = await middleware(createRequest('/master/dashboard', 'localhost:3000'))
     expectNext(res)
   })
 
   // Rewrite + headers
-  it('master: /dashboard → rewrite /master/dashboard, x-host-context=master', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('master: /dashboard → rewrite /master/dashboard, x-host-context=master', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     expectRewrite(res, '/master/dashboard')
     expect(res.headers.get('x-host-context')).toBe('master')
   })
 
-  it('master: /dashboard?tab=stats → rewrite /master/dashboard?tab=stats', () => {
-    const res = middleware(createRequest('/dashboard?tab=stats', 'master.qleex.com'))
+  it('master: /dashboard?tab=stats → rewrite /master/dashboard?tab=stats', async () => {
+    const res = await middleware(createRequest('/dashboard?tab=stats', 'master.qleex.com'))
     expectRewrite(res, '/master/dashboard')
     const rewrite = res.headers.get('x-middleware-rewrite')!
     expect(rewrite).toContain('tab=stats')
   })
 
   // www redirect
-  it('www.qleex.com/masters → 308 https://qleex.com/masters', () => {
-    const res = middleware(createRequest('/masters', 'www.qleex.com'))
+  it('www.qleex.com/masters → 308 https://qleex.com/masters', async () => {
+    const res = await middleware(createRequest('/masters', 'www.qleex.com'))
     expectRedirect(res, 308, 'qleex.com/masters')
     const loc = res.headers.get('location')!
     expect(loc).not.toContain('www.')
   })
 
-  it('www.qleex.com/masters?city=ekb → 308, query preserved', () => {
-    const res = middleware(createRequest('/masters?city=ekb', 'www.qleex.com'))
+  it('www.qleex.com/masters?city=ekb → 308, query preserved', async () => {
+    const res = await middleware(createRequest('/masters?city=ekb', 'www.qleex.com'))
     expectRedirect(res, 308, 'qleex.com/masters')
     expect(res.headers.get('location')).toContain('city=ekb')
   })
 
   // Trailing slash
-  it('client: /dashboard/ → 308 /dashboard', () => {
-    const res = middleware(createRequest('/dashboard/', 'qleex.com'))
+  it('client: /dashboard/ → 308 /dashboard', async () => {
+    const res = await middleware(createRequest('/dashboard/', 'qleex.com'))
     expectRedirect(res, 308, '/dashboard')
     expect(res.headers.get('location')).not.toContain('/dashboard/')
   })
 
-  it('client: /dashboard/?tab=x → 308 /dashboard?tab=x', () => {
-    const res = middleware(createRequest('/dashboard/?tab=x', 'qleex.com'))
+  it('client: /dashboard/?tab=x → 308 /dashboard?tab=x', async () => {
+    const res = await middleware(createRequest('/dashboard/?tab=x', 'qleex.com'))
     expectRedirect(res, 308, '/dashboard')
     expect(res.headers.get('location')).toContain('tab=x')
   })
 
   // Root redirect
-  it('master: / → 302 /dashboard', () => {
-    const res = middleware(createRequest('/', 'master.qleex.com'))
+  it('master: / → 302 /dashboard', async () => {
+    const res = await middleware(createRequest('/', 'master.qleex.com'))
     expectRedirect(res, 302, '/dashboard')
   })
 
-  it('master: /?ref=bot → 302 /dashboard?ref=bot', () => {
-    const res = middleware(createRequest('/?ref=bot', 'master.qleex.com'))
+  it('master: /?ref=bot → 302 /dashboard?ref=bot', async () => {
+    const res = await middleware(createRequest('/?ref=bot', 'master.qleex.com'))
     expectRedirect(res, 302, '/dashboard')
     expect(res.headers.get('location')).toContain('ref=bot')
   })
 
   // Canonical
-  it('master: /master/dashboard → 301 /dashboard', () => {
-    const res = middleware(createRequest('/master/dashboard', 'master.qleex.com'))
+  it('master: /master/dashboard → 301 /dashboard', async () => {
+    const res = await middleware(createRequest('/master/dashboard', 'master.qleex.com'))
     expectRedirect(res, 301, '/dashboard')
   })
 
   // Cross-domain deny
-  it('client: /dashboard → 302 https://master.qleex.com/dashboard', () => {
-    const res = middleware(createRequest('/dashboard', 'qleex.com'))
+  it('client: /dashboard → 302 https://master.qleex.com/dashboard', async () => {
+    const res = await middleware(createRequest('/dashboard', 'qleex.com'))
     expectRedirect(res, 302, 'master.qleex.com/dashboard')
   })
 
-  it('client: /admin/users → 302 https://admin.qleex.com/users', () => {
-    const res = middleware(createRequest('/admin/users', 'qleex.com'))
+  it('client: /admin/users → 302 https://admin.qleex.com/users', async () => {
+    const res = await middleware(createRequest('/admin/users', 'qleex.com'))
     expectRedirect(res, 302, 'admin.qleex.com/users')
   })
 
   // Fallback
-  it('client: /masters → next, x-host-context=client', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('client: /masters → next, x-host-context=client', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expectNext(res)
     expect(res.headers.get('x-host-context')).toBe('client')
   })
 
-  it('master: /unknown → 302 /dashboard', () => {
-    const res = middleware(createRequest('/unknown', 'master.qleex.com'))
+  it('master: /unknown → 302 /dashboard', async () => {
+    const res = await middleware(createRequest('/unknown', 'master.qleex.com'))
     expectRedirect(res, 302, '/dashboard')
   })
 
   // Passthrough safety net
-  it('client: /_next/static/chunk.js → next, no x-host-context', () => {
-    const res = middleware(createRequest('/_next/static/chunk.js', 'qleex.com'))
+  it('client: /_next/static/chunk.js → next, no x-host-context', async () => {
+    const res = await middleware(createRequest('/_next/static/chunk.js', 'qleex.com'))
     expectNext(res)
     expect(res.headers.get('x-host-context')).toBeNull()
   })
@@ -181,20 +181,20 @@ describe('middleware integration', () => {
 // ─── Debug headers ───────────────────────────────────────────────────
 
 describe('debug headers (non-production)', () => {
-  it('next response has x-route-rule and x-route-kind', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('next response has x-route-rule and x-route-kind', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('x-route-rule')).toBe('allow')
     expect(res.headers.get('x-route-kind')).toBe('next')
   })
 
-  it('redirect response also has debug headers', () => {
-    const res = middleware(createRequest('/dashboard', 'qleex.com'))
+  it('redirect response also has debug headers', async () => {
+    const res = await middleware(createRequest('/dashboard', 'qleex.com'))
     expect(res.headers.get('x-route-rule')).toBe('deny')
     expect(res.headers.get('x-route-kind')).toBe('redirect')
   })
 
-  it('rewrite response has debug headers', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('rewrite response has debug headers', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     expect(res.headers.get('x-route-rule')).toBe('rewrite')
     expect(res.headers.get('x-route-kind')).toBe('rewrite')
   })
@@ -203,28 +203,28 @@ describe('debug headers (non-production)', () => {
 // ─── SEO headers ────────────────────────────────────────────────────
 
 describe('X-Robots-Tag', () => {
-  it('master host: sets X-Robots-Tag noindex on page', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('master host: sets X-Robots-Tag noindex on page', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
   })
 
-  it('admin host: sets X-Robots-Tag noindex on page', () => {
-    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+  it('admin host: sets X-Robots-Tag noindex on page', async () => {
+    const res = await middleware(createRequest('/dashboard', 'admin.qleex.com'))
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
   })
 
-  it('master host root: sets X-Robots-Tag on root redirect', () => {
-    const res = middleware(createRequest('/', 'master.qleex.com'))
+  it('master host root: sets X-Robots-Tag on root redirect', async () => {
+    const res = await middleware(createRequest('/', 'master.qleex.com'))
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow, noarchive, nosnippet')
   })
 
-  it('client host: no X-Robots-Tag', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('client host: no X-Robots-Tag', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('X-Robots-Tag')).toBeNull()
   })
 
-  it('dev host: no X-Robots-Tag', () => {
-    const res = middleware(createRequest('/dashboard', 'localhost:3000'))
+  it('dev host: no X-Robots-Tag', async () => {
+    const res = await middleware(createRequest('/dashboard', 'localhost:3000'))
     expect(res.headers.get('X-Robots-Tag')).toBeNull()
   })
 })
@@ -233,68 +233,68 @@ describe('X-Robots-Tag', () => {
 
 describe('Security headers', () => {
   // CSP per host
-  it('client: CSP frame-ancestors includes telegram', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('client: CSP frame-ancestors includes telegram', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'self' https://web.telegram.org")
   })
 
-  it('master: CSP frame-ancestors none', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('master: CSP frame-ancestors none', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
-  it('admin: CSP frame-ancestors none', () => {
-    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+  it('admin: CSP frame-ancestors none', async () => {
+    const res = await middleware(createRequest('/dashboard', 'admin.qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
   // COOP
-  it('client: COOP same-origin-allow-popups', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('client: COOP same-origin-allow-popups', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups')
   })
 
-  it('master: COOP same-origin', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('master: COOP same-origin', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
   })
 
   // X-Frame-Options
-  it('master: X-Frame-Options DENY', () => {
-    const res = middleware(createRequest('/dashboard', 'master.qleex.com'))
+  it('master: X-Frame-Options DENY', async () => {
+    const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))
     expect(res.headers.get('X-Frame-Options')).toBe('DENY')
   })
 
-  it('client: X-Frame-Options SAMEORIGIN (allows TMA embedding)', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('client: X-Frame-Options SAMEORIGIN (allows TMA embedding)', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN')
   })
 
   // COEP + CORP (admin)
-  it('admin: COEP require-corp + CORP same-site', () => {
-    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+  it('admin: COEP require-corp + CORP same-site', async () => {
+    const res = await middleware(createRequest('/dashboard', 'admin.qleex.com'))
     expect(res.headers.get('Cross-Origin-Embedder-Policy')).toBe('require-corp')
     expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('same-site')
   })
 
   // Referrer-Policy
-  it('admin: Referrer-Policy no-referrer', () => {
-    const res = middleware(createRequest('/dashboard', 'admin.qleex.com'))
+  it('admin: Referrer-Policy no-referrer', async () => {
+    const res = await middleware(createRequest('/dashboard', 'admin.qleex.com'))
     expect(res.headers.get('Referrer-Policy')).toBe('no-referrer')
   })
 
   // Common
-  it('all hosts: X-Content-Type-Options nosniff', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('all hosts: X-Content-Type-Options nosniff', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
   })
 
   // Nonce
-  it('non-dev: generates valid base64 nonce (24 chars)', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: generates valid base64 nonce (24 chars)', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     const m = csp.match(/'nonce-([^']+)'/)
     expect(m).not.toBeNull()
@@ -303,9 +303,9 @@ describe('Security headers', () => {
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==/)
   })
 
-  it('non-dev: nonce is unique per request', () => {
-    const res1 = middleware(createRequest('/masters', 'qleex.com'))
-    const res2 = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: nonce is unique per request', async () => {
+    const res1 = await middleware(createRequest('/masters', 'qleex.com'))
+    const res2 = await middleware(createRequest('/masters', 'qleex.com'))
     const csp1 = res1.headers.get('Content-Security-Policy')!
     const csp2 = res2.headers.get('Content-Security-Policy')!
     const nonce1 = csp1.match(/'nonce-([^']+)'/)?.[1]
@@ -313,33 +313,33 @@ describe('Security headers', () => {
     expect(nonce1).not.toEqual(nonce2)
   })
 
-  it('non-dev: script-src contains nonce-<base64>', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: script-src contains nonce-<base64>', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toMatch(/'nonce-[A-Za-z0-9+/]{22}=='/)
   })
 
-  it('non-dev: script-src does not contain unsafe-inline', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: script-src does not contain unsafe-inline', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     const scriptSrcPart = csp.split(';').find(d => d.trim().startsWith('script-src'))!
     expect(scriptSrcPart).not.toContain('unsafe-inline')
   })
 
-  it('non-dev: script-src contains strict-dynamic', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: script-src contains strict-dynamic', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain("'strict-dynamic'")
   })
 
-  it('non-dev: script-src includes googletagmanager.com', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: script-src includes googletagmanager.com', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain('https://www.googletagmanager.com')
   })
 
-  it('non-dev: connect-src includes google-analytics.com', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev: connect-src includes google-analytics.com', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     const csp = res.headers.get('Content-Security-Policy')!
     expect(csp).toContain('https://www.google-analytics.com')
     expect(csp).toContain('https://analytics.google.com')
@@ -347,14 +347,14 @@ describe('Security headers', () => {
   })
 
   // Header forwarding (nonce is not set in dev, but NODE_ENV=test → nonce is generated)
-  it('next decision: x-qleex-nonce is forwarded as request header', () => {
+  it('next decision: x-qleex-nonce is forwarded as request header', async () => {
     const decision: Decision = { kind: 'next' }
     const req = createRequest('/masters', 'qleex.com')
     const res = applyDecision(decision, req, 'testnonce1234567890==')
     expect(res.headers.get('x-middleware-request-x-qleex-nonce')).toBe('testnonce1234567890==')
   })
 
-  it('redirect decision: x-qleex-nonce is NOT forwarded', () => {
+  it('redirect decision: x-qleex-nonce is NOT forwarded', async () => {
     const decision: Decision = { kind: 'redirect', status: 302, location: '/other' }
     const req = createRequest('/masters', 'qleex.com')
     const res = applyDecision(decision, req, 'testnonce1234567890==')
@@ -362,19 +362,19 @@ describe('Security headers', () => {
   })
 
   // CSP mode: enforce in non-development, report-only in development
-  it('non-dev (test env): uses Content-Security-Policy (enforce)', () => {
-    const res = middleware(createRequest('/masters', 'qleex.com'))
+  it('non-dev (test env): uses Content-Security-Policy (enforce)', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
     expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
   })
 
-  it('development on localhost: uses Content-Security-Policy-Report-Only', () => {
+  it('development on localhost: uses Content-Security-Policy-Report-Only', async () => {
     const orig = process.env.NODE_ENV
     ;(process.env as Record<string, string | undefined>).NODE_ENV = 'development'
     try {
       // Permissive CSP requires NODE_ENV !== 'production' AND a dev-style host.
       // qleex.com (prod-like host) gets the enforced policy even with NODE_ENV=development.
-      const res = middleware(createRequest('/masters', 'localhost:3000'))
+      const res = await middleware(createRequest('/masters', 'localhost:3000'))
       expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
       expect(res.headers.get('Content-Security-Policy')).toBeNull()
     } finally {
@@ -382,11 +382,11 @@ describe('Security headers', () => {
     }
   })
 
-  it('S-FE-MED-1: NODE_ENV=development on prod-like host still enforces CSP', () => {
+  it('S-FE-MED-1: NODE_ENV=development on prod-like host still enforces CSP', async () => {
     const orig = process.env.NODE_ENV
     ;(process.env as Record<string, string | undefined>).NODE_ENV = 'development'
     try {
-      const res = middleware(createRequest('/masters', 'qleex.com'))
+      const res = await middleware(createRequest('/masters', 'qleex.com'))
       // Mis-deployed staging with NODE_ENV=development must NOT silently drop enforcement.
       expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
       expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()

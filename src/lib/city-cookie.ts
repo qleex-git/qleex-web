@@ -1,0 +1,96 @@
+/**
+ * Cookie helpers for the auto-city feature.
+ *
+ * Layered design (HH.ru pattern):
+ *   - `qleex_city_id`        — canonical city.id (e.g. "moscow"). Read by SSR
+ *                              for the initial render.
+ *   - `qleex_city_clarified` — three-state confirmation flag:
+ *                              "NOT_SET" — geoip-detected, user hasn't confirmed
+ *                              "TRUE"    — user explicitly confirmed or picked
+ *                              "FALSE"   — user explicitly rejected (rare; we
+ *                                          keep the inferred city but suppress
+ *                                          re-asking until cookie expires)
+ *
+ * Cookie scope:
+ *   - Production: `Domain=.qleex.com` so master.qleex.com / admin.qleex.com /
+ *     qleex.com share the same selection.
+ *   - Dev: domain omitted → host-only on `localhost`.
+ *
+ * TTL: 1 year. Avito's 17 years is excessive (locks user into a stale guess
+ * for life); Yandex's 1 month re-prompts annoyingly often after a single
+ * inactive period. 1 year is the HH.ru sweet spot.
+ *
+ * Important: this file runs in BOTH Edge runtime (middleware) and Node.js
+ * (server components, API routes). Keep dependencies zero — no node:* and
+ * no DOM globals. Cookie parsing is via `request.cookies.get()` (Next API),
+ * never via document.cookie at this layer.
+ */
+
+import type { NextRequest, NextResponse } from 'next/server'
+
+export const CITY_COOKIE = 'qleex_city_id'
+export const CLARIFIED_COOKIE = 'qleex_city_clarified'
+
+export type ClarifiedState = 'NOT_SET' | 'TRUE' | 'FALSE'
+
+const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
+
+/**
+ * Domain attribute for cross-subdomain sharing in production.
+ * In dev (localhost / *.localhost) we omit Domain entirely so the browser
+ * makes the cookie host-only — that's the only way `master.localhost` and
+ * `localhost` actually share the cookie without explicit Public Suffix
+ * configuration (and we don't have PSL entries for *.localhost).
+ *
+ * In prod the apex is `.qleex.com`. The leading dot is what makes the
+ * cookie visible across all subdomains. Same pattern as Avito (`.avito.ru`),
+ * Yandex (`.yandex.ru`), HH (`.hh.ru`).
+ */
+function cookieDomain(): string | undefined {
+  return process.env.NODE_ENV === 'production' ? '.qleex.com' : undefined
+}
+
+export interface CityCookieValues {
+  cityId: string | null
+  clarified: ClarifiedState | null
+}
+
+export function readCityCookie(req: NextRequest): CityCookieValues {
+  return {
+    cityId: req.cookies.get(CITY_COOKIE)?.value ?? null,
+    clarified: parseClarified(req.cookies.get(CLARIFIED_COOKIE)?.value ?? null),
+  }
+}
+
+function parseClarified(raw: string | null): ClarifiedState | null {
+  if (raw === 'NOT_SET' || raw === 'TRUE' || raw === 'FALSE') return raw
+  return null
+}
+
+/**
+ * Set both city cookies on a response. Used by the middleware geo-bootstrap
+ * branch and by client API handlers when the user explicitly picks a city.
+ */
+export function setCityCookies(
+  res: NextResponse,
+  cityId: string,
+  clarified: ClarifiedState,
+): void {
+  const domain = cookieDomain()
+  res.cookies.set(CITY_COOKIE, cityId, {
+    maxAge: ONE_YEAR_SECONDS,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: false,        // SSR-readable AND client-readable: we read it from useCityStore for the chip / banner.
+    path: '/',
+    domain,
+  })
+  res.cookies.set(CLARIFIED_COOKIE, clarified, {
+    maxAge: ONE_YEAR_SECONDS,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: false,
+    path: '/',
+    domain,
+  })
+}
