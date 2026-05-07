@@ -11,9 +11,15 @@ name: Synthetic Uptime
 # monitoring is to be independent of the system being monitored).
 
 on:
-  schedule:
-    # Every 15 minutes (`*/15` aligned to wall-clock quarters).
-    - cron: '*/15 * * * *'
+  # Cron is intentionally disabled until production is live. qleex.com
+  # currently returns Cloudflare 530 ("origin unreachable") because the
+  # Yandex Cloud VM / DNS / TLS setup is still in progress (see infra
+  # plan, ~73 ops items open at time of writing). Re-enable by
+  # uncommenting the schedule block once `curl -fsS https://qleex.com`
+  # returns 200 from a clean network — at that point the synthetic
+  # is catching real outages, not the pre-launch state.
+  # schedule:
+  #   - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
