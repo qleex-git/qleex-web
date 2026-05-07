@@ -6,14 +6,18 @@ import { toast } from 'sonner'
 export function useEarnings(from: string, to: string) {
   return useQuery({
     queryKey: ['master', 'earnings', from, to],
-    queryFn: () => mastersApi.getEarnings(from, to).then((r) => r.data.data),
+    // F118: explicit `?? null` so a missing payload returns a defined value
+    // instead of `undefined`. React Query treats `undefined` as "no data
+    // yet", so a 204 / null response would otherwise leave the query in
+    // pending forever. Callers branch on `data == null` cleanly.
+    queryFn: () => mastersApi.getEarnings(from, to).then((r) => r.data.data ?? null),
   })
 }
 
 export function useEarningsDaily(from: string, to: string) {
   return useQuery({
     queryKey: ['master', 'earnings', 'daily', from, to],
-    queryFn: () => mastersApi.getEarningsDaily(from, to).then((r) => r.data.data),
+    queryFn: () => mastersApi.getEarningsDaily(from, to).then((r) => r.data.data ?? null),
   })
 }
 

@@ -84,7 +84,10 @@ function buildCsp(ctx: HostContext, nonce: string, host: string): string {
     // / LazyMapView. Both are fetched via XHR and therefore need connect-src coverage.
     // (The raster PNG tiles go through img-src via the `https:` allowance above.)
     // DaData suggestions go through /api/dadata proxy — not listed here.
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://*.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org`,
+    // F3: explicit subdomain list instead of `https://*.qleex.com` wildcard.
+    // A wildcard would let an XSS or DNS takeover on ANY subdomain bypass
+    // CSP. We list only the four sub-apps that actually serve traffic.
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org`,
     "font-src 'self' data:",
     "frame-src 'none'",
     frameAncestors,
