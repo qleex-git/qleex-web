@@ -20,9 +20,13 @@ export function CitySearchSection({ selectedCity, onCitySelect }: CitySearchSect
           Поиск по городу
         </h2>
 
-        {/* City chips — always show popular cities */}
+        {/* City chips — show popular cities only.
+            FALLBACK_CITIES expanded to 57 entries (parity with backend
+            geoIP overlay) — without the isPopular filter we'd render
+            three rows of chips on the home page. Popular = ~13 cities
+            curated for the chip rail. */}
         <div className="mb-8 flex flex-wrap gap-2">
-          {FALLBACK_CITIES.map(city => (
+          {FALLBACK_CITIES.filter(c => c.isPopular).map(city => (
             <button
               key={city.id}
               className="rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"

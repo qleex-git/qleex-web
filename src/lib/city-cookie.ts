@@ -37,14 +37,17 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
 /**
  * Domain attribute for cross-subdomain sharing in production.
- * In dev (localhost / *.localhost) we omit Domain entirely so the browser
- * makes the cookie host-only — that's the only way `master.localhost` and
- * `localhost` actually share the cookie without explicit Public Suffix
- * configuration (and we don't have PSL entries for *.localhost).
  *
  * In prod the apex is `.qleex.com`. The leading dot is what makes the
- * cookie visible across all subdomains. Same pattern as Avito (`.avito.ru`),
- * Yandex (`.yandex.ru`), HH (`.hh.ru`).
+ * cookie visible across all subdomains (master.qleex.com, admin.qleex.com).
+ * Same pattern as Avito (`.avito.ru`), Yandex (`.yandex.ru`), HH (`.hh.ru`).
+ *
+ * In dev (localhost / *.localhost) we omit Domain entirely → the browser
+ * makes the cookie host-only. This is the documented dev-mode trade-off:
+ * `master.localhost` and `localhost` do NOT share the cookie. Setting
+ * `Domain=.localhost` would not work either (browsers reject it because
+ * `.localhost` isn't on the Public Suffix List). Workaround for dev: pick
+ * the city once per subdomain you test from.
  */
 function cookieDomain(): string | undefined {
   return process.env.NODE_ENV === 'production' ? '.qleex.com' : undefined

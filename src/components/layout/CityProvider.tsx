@@ -13,6 +13,13 @@ interface CityProviderProps {
    * its baked-in DEFAULT_CITY (Moscow).
    */
   initialCityId: string | null
+  /**
+   * `qleex_city_clarified` cookie value at SSR. When `'TRUE'` the user
+   * explicitly confirmed the city in a prior session — even if the local
+   * Zustand persist payload is missing (browser cache cleared) we should
+   * mark the store as `isInferred=false` so the soft banner stays hidden.
+   */
+  initialClarified?: 'NOT_SET' | 'TRUE' | 'FALSE' | null
 }
 
 /**
@@ -36,7 +43,7 @@ interface CityProviderProps {
  * `setCity`, not `setInitialCity`) so the cookie+localStorage record the
  * user's intent. Cross-city deep-linking + sharing thus auto-persists.
  */
-export function CityProvider({ initialCityId }: CityProviderProps) {
+export function CityProvider({ initialCityId, initialClarified }: CityProviderProps) {
   const setInitialCity = useCityStore((s) => s.setInitialCity)
   const setCity = useCityStore((s) => s.setCity)
   const searchParams = useSearchParams()
@@ -44,8 +51,8 @@ export function CityProvider({ initialCityId }: CityProviderProps) {
   useEffect(() => {
     if (!initialCityId) return
     const city = findFallbackCity(initialCityId)
-    setInitialCity(city)
-  }, [initialCityId, setInitialCity])
+    setInitialCity(city, initialClarified === 'TRUE')
+  }, [initialCityId, initialClarified, setInitialCity])
 
   useEffect(() => {
     const cityParam = searchParams?.get('city')?.toLowerCase().trim()

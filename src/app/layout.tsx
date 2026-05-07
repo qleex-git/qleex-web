@@ -12,7 +12,7 @@ import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
 import { OfflineBanner } from '@/components/shared/OfflineBanner'
-import { CITY_COOKIE } from '@/lib/city-cookie'
+import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
 import { getHostContext } from '@/lib/urls'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
@@ -70,6 +70,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     cookieStore.get(CITY_COOKIE)?.value
     ?? h.get('x-detected-city-id')
     ?? null
+  const rawClarified = cookieStore.get(CLARIFIED_COOKIE)?.value
+  const initialClarified: ClarifiedState | null =
+    rawClarified === 'NOT_SET' || rawClarified === 'TRUE' || rawClarified === 'FALSE'
+      ? rawClarified
+      : null
 
   // PWA manifest: master/admin/support → dashboard manifest, client/dev → client manifest
   const manifestHref = hostContext === 'master' || hostContext === 'admin' || hostContext === 'support'
@@ -93,7 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Перейти к содержимому
         </a>
         <Providers hostContext={hostContext} gaId={GA4_ID} nonce={nonce}>
-          <CityProvider initialCityId={initialCityId} />
+          <CityProvider initialCityId={initialCityId} initialClarified={initialClarified} />
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
               <DevChromeGate>

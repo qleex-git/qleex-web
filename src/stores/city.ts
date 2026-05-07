@@ -16,18 +16,23 @@ export interface City {
 /**
  * Minimal bootstrap set for SSR / offline — NOT the source of truth.
  *
- * Top-25 cities by RU population, mirrored from backend `CityRegistry`. The
- * geo-detect middleware sets a `qleex_city_id` cookie, and on SSR we look up
- * the matching City record from this list to seed the store. If the detected
- * id is outside this list (smaller cities) we fall back to Moscow — the user
- * can still pick the right city via `<CitySheet>` which loads the full set
- * from `/api/v1/public/cities`.
+ * MUST stay in sync with the backend `GEONAME_ID_MAP` overlay in
+ * `Qleex/src/main/kotlin/com/qleex/common/config/CityRegistry.kt`. Every
+ * city the backend can geo-detect (i.e. has a geonames id) MUST also exist
+ * here — otherwise a Tomsk visitor gets cookie `qleex_city_id=tomsk` from
+ * middleware, but `findFallbackCity("tomsk")` falls back to Moscow on SSR
+ * and the user sees «Похоже, вы в Москве?» despite being in Tomsk.
+ *
+ * Drift watchdog: if you add an entry to backend GEONAME_ID_MAP, mirror it
+ * here. Long-term fix: codegen this list from backend OpenAPI / a shared
+ * city manifest endpoint.
  *
  * Default in this file is **Moscow** (highest-traffic city). The previous
  * default Ekaterinburg made geo-misdetected users see "wrong city" by
  * design — Moscow minimises that mismatch since most RU traffic hits it.
  */
 export const FALLBACK_CITIES: City[] = [
+  // ── Top-25 (mirrors backend top-25 priority order) ─────────────────
   { id: 'moscow', name: 'Москва', slug: 'moscow', timezone: 'Europe/Moscow', isPopular: true },
   { id: 'spb', name: 'Санкт-Петербург', slug: 'spb', timezone: 'Europe/Moscow', isPopular: true },
   { id: 'novosibirsk', name: 'Новосибирск', slug: 'novosibirsk', timezone: 'Asia/Novosibirsk', isPopular: true },
@@ -38,22 +43,54 @@ export const FALLBACK_CITIES: City[] = [
   { id: 'samara', name: 'Самара', slug: 'samara', timezone: 'Europe/Samara', isPopular: true },
   { id: 'ufa', name: 'Уфа', slug: 'ufa', timezone: 'Asia/Yekaterinburg', isPopular: true },
   { id: 'rostov', name: 'Ростов-на-Дону', slug: 'rostov-na-donu', timezone: 'Europe/Moscow', isPopular: true },
-  { id: 'krasnoyarsk', name: 'Красноярск', slug: 'krasnoyarsk', timezone: 'Asia/Krasnoyarsk', isPopular: true },
-  { id: 'perm', name: 'Пермь', slug: 'perm', timezone: 'Asia/Yekaterinburg', isPopular: true },
-  { id: 'voronezh', name: 'Воронеж', slug: 'voronezh', timezone: 'Europe/Moscow', isPopular: false },
-  { id: 'volgograd', name: 'Волгоград', slug: 'volgograd', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'omsk', name: 'Омск', slug: 'omsk', timezone: 'Asia/Omsk', isPopular: false },
   { id: 'krasnodar', name: 'Краснодар', slug: 'krasnodar', timezone: 'Europe/Moscow', isPopular: true },
-  { id: 'saratov', name: 'Саратов', slug: 'saratov', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'voronezh', name: 'Воронеж', slug: 'voronezh', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'perm', name: 'Пермь', slug: 'perm', timezone: 'Asia/Yekaterinburg', isPopular: true },
+  { id: 'volgograd', name: 'Волгоград', slug: 'volgograd', timezone: 'Europe/Moscow', isPopular: false },
   { id: 'tyumen', name: 'Тюмень', slug: 'tyumen', timezone: 'Asia/Yekaterinburg', isPopular: false },
-  { id: 'tolyatti', name: 'Тольятти', slug: 'tolyatti', timezone: 'Europe/Samara', isPopular: false },
-  { id: 'izhevsk', name: 'Ижевск', slug: 'izhevsk', timezone: 'Europe/Samara', isPopular: false },
+  { id: 'krasnoyarsk', name: 'Красноярск', slug: 'krasnoyarsk', timezone: 'Asia/Krasnoyarsk', isPopular: true },
   { id: 'barnaul', name: 'Барнаул', slug: 'barnaul', timezone: 'Asia/Barnaul', isPopular: false },
+  { id: 'tolyatti', name: 'Тольятти', slug: 'tolyatti', timezone: 'Europe/Samara', isPopular: false },
+  { id: 'saratov', name: 'Саратов', slug: 'saratov', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'orenburg', name: 'Оренбург', slug: 'orenburg', timezone: 'Asia/Yekaterinburg', isPopular: false },
+  { id: 'izhevsk', name: 'Ижевск', slug: 'izhevsk', timezone: 'Europe/Samara', isPopular: false },
   { id: 'ulyanovsk', name: 'Ульяновск', slug: 'ulyanovsk', timezone: 'Europe/Samara', isPopular: false },
-  { id: 'irkutsk', name: 'Иркутск', slug: 'irkutsk', timezone: 'Asia/Irkutsk', isPopular: false },
-  { id: 'khabarovsk', name: 'Хабаровск', slug: 'khabarovsk', timezone: 'Asia/Vladivostok', isPopular: false },
+  { id: 'tomsk', name: 'Томск', slug: 'tomsk', timezone: 'Asia/Tomsk', isPopular: false },
+  { id: 'kemerovo', name: 'Кемерово', slug: 'kemerovo', timezone: 'Asia/Novokuznetsk', isPopular: false },
+  // ── Tail of GEONAME_ID_MAP (must all exist on the frontend too) ──
+  { id: 'novokuznetsk', name: 'Новокузнецк', slug: 'novokuznetsk', timezone: 'Asia/Novokuznetsk', isPopular: false },
+  { id: 'magnitogorsk', name: 'Магнитогорск', slug: 'magnitogorsk', timezone: 'Asia/Yekaterinburg', isPopular: false },
+  { id: 'nizhny-tagil', name: 'Нижний Тагил', slug: 'nizhny-tagil', timezone: 'Asia/Yekaterinburg', isPopular: false },
   { id: 'yaroslavl', name: 'Ярославль', slug: 'yaroslavl', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'surgut', name: 'Сургут', slug: 'surgut', timezone: 'Asia/Yekaterinburg', isPopular: false },
+  { id: 'sochi', name: 'Сочи', slug: 'sochi', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'makhachkala', name: 'Махачкала', slug: 'makhachkala', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'ryazan', name: 'Рязань', slug: 'ryazan', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'irkutsk', name: 'Иркутск', slug: 'irkutsk', timezone: 'Asia/Irkutsk', isPopular: false },
+  { id: 'tula', name: 'Тула', slug: 'tula', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'penza', name: 'Пенза', slug: 'penza', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'lipetsk', name: 'Липецк', slug: 'lipetsk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'kirov', name: 'Киров', slug: 'kirov', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'cheboksary', name: 'Чебоксары', slug: 'cheboksary', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'kursk', name: 'Курск', slug: 'kursk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'tver', name: 'Тверь', slug: 'tver', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'bryansk', name: 'Брянск', slug: 'bryansk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'ivanovo', name: 'Иваново', slug: 'ivanovo', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'belgorod', name: 'Белгород', slug: 'belgorod', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'vladimir', name: 'Владимир', slug: 'vladimir', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'kaluga', name: 'Калуга', slug: 'kaluga', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'smolensk', name: 'Смоленск', slug: 'smolensk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'murmansk', name: 'Мурманск', slug: 'murmansk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'arkhangelsk', name: 'Архангельск', slug: 'arkhangelsk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'astrakhan', name: 'Астрахань', slug: 'astrakhan', timezone: 'Europe/Samara', isPopular: false },
+  { id: 'stavropol', name: 'Ставрополь', slug: 'stavropol', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'khabarovsk', name: 'Хабаровск', slug: 'khabarovsk', timezone: 'Asia/Vladivostok', isPopular: false },
   { id: 'vladivostok', name: 'Владивосток', slug: 'vladivostok', timezone: 'Asia/Vladivostok', isPopular: false },
   { id: 'kaliningrad', name: 'Калининград', slug: 'kaliningrad', timezone: 'Europe/Kaliningrad', isPopular: false },
+  { id: 'yakutsk', name: 'Якутск', slug: 'yakutsk', timezone: 'Asia/Yakutsk', isPopular: false },
+  { id: 'chita', name: 'Чита', slug: 'chita', timezone: 'Asia/Chita', isPopular: false },
+  { id: 'petropavlovsk', name: 'Петропавловск-Камчатский', slug: 'petropavlovsk-kamchatsky', timezone: 'Asia/Kamchatka', isPopular: false },
 ]
 
 /** Default = Moscow (highest-traffic, lowest UX cost on misdetection). */
@@ -89,8 +126,14 @@ interface CityState {
    * Bootstrap setter — used by the SSR provider on mount with the city
    * inferred from cookie / `x-detected-city-id` header. No-op if the user
    * has already explicitly picked a city in this session.
+   *
+   * @param explicit when true, marks the selection as user-confirmed
+   *                 (`isInferred=false`). Set this when the SSR cookie
+   *                 carries `qleex_city_clarified=TRUE`, indicating the
+   *                 user explicitly confirmed in a previous session even
+   *                 if localStorage was cleared.
    */
-  setInitialCity: (city: City) => void
+  setInitialCity: (city: City, explicit?: boolean) => void
   /** Explicit user action — picks the city and marks selection as confirmed. */
   setCity: (city: City) => void
 }
@@ -103,10 +146,12 @@ export const useCityStore = create<CityState>()(
       // `<CityProvider>` in app/layout.tsx.
       selectedCity: DEFAULT_CITY,
       isInferred: true,
-      setInitialCity: (city) => {
-        // Only reset to inferred if user hasn't made an explicit pick.
+      setInitialCity: (city, explicit = false) => {
+        // Only reset if user hasn't made an explicit pick THIS session.
+        // `explicit=true` (driven by qleex_city_clarified=TRUE cookie) reflects
+        // a user's prior-session confirmation that survived localStorage wipe.
         if (!get().isInferred) return
-        set({ selectedCity: city, isInferred: true })
+        set({ selectedCity: city, isInferred: !explicit })
       },
       setCity: (city) => {
         set({ selectedCity: city, isInferred: false })
