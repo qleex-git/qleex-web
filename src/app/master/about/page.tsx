@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import {
   Calendar,
@@ -134,7 +133,7 @@ export default function MasterAboutPage() {
             <Step
               n={3}
               title="Поделитесь ссылкой"
-              text="Каждый профиль получает короткий адрес вида qleex.com/m/ваше-имя. Положите в&nbsp;Instagram, Telegram, визитки."
+              text="Каждый профиль получает короткий адрес вида qleex.com/m/ваше-имя. Добавьте в&nbsp;Instagram, Telegram, визитки."
             />
             <Step
               n={4}
@@ -146,11 +145,11 @@ export default function MasterAboutPage() {
       </section>
 
       {/* ─── FAQ ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-20">
-        <h2 className="text-center font-display text-2xl font-semibold text-foreground sm:text-3xl">
+      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+        <h2 className="mb-10 text-center font-display text-2xl font-semibold text-foreground sm:mb-14 sm:text-3xl">
           Частые вопросы
         </h2>
-        <div className="mt-10 space-y-3">
+        <div className="flex flex-col gap-3">
           <FaqItem
             q="Сколько стоит?"
             a="Регистрация и&nbsp;ведение профиля — бесплатно. С&nbsp;каждой успешной записи мы удерживаем 5% от&nbsp;стоимости услуги — это покрывает онлайн-расписание, напоминания клиентам, аналитику, выплаты и&nbsp;поддержку. Никаких подписок, скрытых платежей или платы за&nbsp;неуспешные брони."
@@ -179,6 +178,29 @@ export default function MasterAboutPage() {
             q="Что с&nbsp;моими данными?"
             a="Все данные клиентов и&nbsp;записей принадлежат вам. Хранение в&nbsp;соответствии с&nbsp;152-ФЗ, серверы в&nbsp;России. По&nbsp;запросу — выгрузка в&nbsp;CSV или удаление аккаунта."
           />
+        </div>
+        {/* Secondary nudge — contextual «more questions?» link. Tertiary
+            visual weight on purpose: the primary CTA below is registration,
+            and a same-prominence side-by-side button would split attention
+            (Hick's law). Quiet text-link sits where readers naturally land
+            after the last FAQ item. */}
+        <div className="mt-8 text-center">
+          {/* Cross-subdomain link — /help-center lives on the client subdomain
+              only. Use a plain <a> so the browser does a full navigation:
+              middleware sees the master-subdomain hit, matches the
+              MASTER_POLICY denyRule for /help-center, and 302s to the
+              client subdomain. <Link> would attempt a same-domain SPA nav
+              first, falling through to the /dashboard fallback before the
+              middleware can intervene. */}
+          <a
+            href="/help-center"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-foreground"
+          >
+            Все вопросы — в&nbsp;справочном центре
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M3 7h8m0 0L8 4m3 3L8 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
         </div>
       </section>
 
@@ -253,30 +275,24 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
 }
 
 function FaqItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
-
+  // Native <details>/<summary> matches the FaqSection on the home page —
+  // wider chrome (px-7 py-5), bolder typography (font-bold text-base), and a
+  // border-color-only hover instead of a full row tint that bleeds across
+  // adjacent rows. Open state lifts the card with a soft shadow.
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-default bg-white">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-tinted"
-      >
-        <span
-          className="text-sm font-semibold text-foreground sm:text-base"
-          dangerouslySetInnerHTML={{ __html: q }}
-        />
+    <details
+      className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors open:border-border-interactive open:shadow-sm"
+    >
+      <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
+        <span dangerouslySetInnerHTML={{ __html: q }} />
         <ChevronDown
           size={18}
-          className={`shrink-0 text-text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className="shrink-0 text-text-muted transition-transform duration-300 group-open:rotate-180"
         />
-      </button>
-      {open && (
-        <div className="px-5 pb-4 text-sm leading-relaxed text-text-secondary">
-          <p dangerouslySetInnerHTML={{ __html: a }} />
-        </div>
-      )}
-    </div>
+      </summary>
+      <div className="px-7 pb-6 text-sm leading-relaxed text-text-deep">
+        <p dangerouslySetInnerHTML={{ __html: a }} />
+      </div>
+    </details>
   )
 }

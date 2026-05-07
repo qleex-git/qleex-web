@@ -1,21 +1,23 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
 import { showPaymentProcessingUi } from '@/lib/payment-visibility'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 
 interface FaqItem {
   q: string
   a: string
   /** Hidden in Offline Settlement Mode. */
   requiresPayments?: boolean
+  /** Render a contextual CTA inside the answer body. Same pattern as the
+   *  home-page FaqSection's `master-cta` slot. */
+  cta?: 'master-register'
 }
 
-const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items: FaqItem[] }[] = [
+const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
   {
     title: 'Запись и бронирование',
-    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.08) 0%, rgba(192, 132, 252, 0.04) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -33,7 +35,6 @@ const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items:
   },
   {
     title: 'Аккаунт',
-    gradient: 'linear-gradient(145deg, rgba(var(--raw-gold-rgb), 0.08) 0%, rgba(var(--raw-gold-rgb), 0.03) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
@@ -48,21 +49,19 @@ const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items:
   },
   {
     title: 'Для мастеров',
-    gradient: 'linear-gradient(145deg, rgba(192, 132, 252, 0.08) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
       </svg>
     ),
     items: [
-      { q: 'Как стать мастером на Qleex?', a: 'Зарегистрируйтесь как мастер, заполните профиль, добавьте услуги и расписание. Всё бесплатно.' },
+      { q: 'Как стать мастером на Qleex?', a: 'Зарегистрируйтесь как мастер, заполните профиль, добавьте услуги и расписание. Всё бесплатно.', cta: 'master-register' },
       { q: 'Как управлять расписанием?', a: 'В кабинете мастера перейдите в раздел «Расписание». Настройте рабочие часы, исключения и отпуск.' },
       { q: 'Как получить больше клиентов?', a: 'Заполните портфолио фотографиями работ, попросите клиентов оставить отзывы и поддерживайте актуальное расписание.' },
     ],
   },
   {
     title: 'Безопасность и данные',
-    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.05) 0%, rgba(var(--raw-gold-rgb), 0.05) 100%)',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -76,35 +75,48 @@ const SECTIONS: { title: string; icon: React.ReactNode; gradient: string; items:
 ]
 
 function Accordion({ item }: { item: FaqItem }) {
-  const [open, setOpen] = useState(false)
+  // Mirrors the home-page FaqSection visual: each question is its own
+  // self-contained card; hover and open states tint THIS row only, never
+  // the surrounding section. The previous version put a section-wide
+  // gradient that lit up under any item hover, which made it hard to tell
+  // which question you were aiming at.
+  const openAuth = useAuthSheetStore((s) => s.openAuth)
   return (
-    <div className="border-b border-border-rest/60 last:border-b-0">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between py-4.5 text-left text-sm font-medium text-foreground transition-colors hover:text-primary"
-      >
+    <details
+      className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors hover:border-border-interactive open:border-border-interactive open:shadow-sm"
+    >
+      <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
         {item.q}
         <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          className={`shrink-0 text-text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="shrink-0 text-text-muted transition-transform duration-300 group-open:rotate-180"
         >
-          <path d="M4 6l4 4 4-4" />
+          <path d="M4.5 7l4.5 4.5L13.5 7" />
         </svg>
-      </button>
-      <div
-        className="grid transition-all duration-200"
-        style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
-      >
-        <div className="overflow-hidden">
-          <p className="pb-4.5 text-sm leading-relaxed text-text-secondary">{item.a}</p>
-        </div>
+      </summary>
+      <div className="px-7 pb-6 text-sm leading-relaxed text-text-deep">
+        <p>{item.a}</p>
+        {item.cta === 'master-register' && (
+          <button
+            type="button"
+            onClick={() => openAuth({ registrationContext: 'MASTER' })}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
+          >
+            Создать профиль мастера
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M3 7h8m0 0L8 4m3 3L8 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
       </div>
-    </div>
+    </details>
   )
 }
 
@@ -154,31 +166,44 @@ export function HelpCenterPage() {
         </div>
       </section>
 
-      {/* FAQ sections — with gradient-tinted cards */}
-      <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 sm:pb-24">
-        <div className="space-y-8">
+      {/* FAQ sections — each question is its own card, no section-wide hover tint. */}
+      <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-24">
+        <div className="space-y-12">
           {sections.map((section) => (
-            <div key={section.title} className="group">
-              <div className="mb-4 flex items-center gap-3">
+            <div key={section.title}>
+              <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
                   {section.icon}
                 </div>
                 <h2 className="text-lg font-bold">{section.title}</h2>
               </div>
-              <div
-                className="relative overflow-hidden rounded-2xl border border-border-rest bg-white px-6"
-              >
-                {/* Subtle gradient tint on hover */}
-                <div
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{ background: section.gradient }}
-                />
-                <div className="relative">
-                  {section.items.map((item) => (
-                    <Accordion key={item.q} item={item} />
-                  ))}
-                </div>
+              <div className="flex flex-col gap-3">
+                {section.items.map((item) => (
+                  <Accordion key={item.q} item={item} />
+                ))}
               </div>
+              {/* Contextual cross-link: at the foot of the master section we
+                  point readers who decided "I want to do this" to the master
+                  landing page. Tertiary text style — same logic as on
+                  /master/about: don't compete with future explicit CTAs. */}
+              {section.title === 'Для мастеров' && (
+                <div className="mt-5 text-right">
+                  {/* Cross-subdomain — /master/about is canonically served
+                      from the master subdomain. Use a plain <a> so the
+                      CLIENT_POLICY denyRule for /master/* triggers a full
+                      navigation that crosses to master.qleex.com/about
+                      instead of attempting an in-app SPA route. */}
+                  <a
+                    href="/master/about"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-foreground"
+                  >
+                    Подробнее о&nbsp;Qleex для мастеров
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <path d="M3 7h8m0 0L8 4m3 3L8 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </a>
+                </div>
+              )}
             </div>
           ))}
         </div>

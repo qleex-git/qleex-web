@@ -195,6 +195,11 @@ const MASTER_POLICY: HostPolicy = {
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, target: 'client' },
     { match: { type: 'prefix', value: '/salons' }, target: 'client' },
+    // Shared FAQ surface — lives in the client app router only. Cross-link
+    // from /master/about ("Все вопросы — в справочном центре") needs to
+    // bounce to the client subdomain instead of falling through to the
+    // master /dashboard fallback.
+    { match: { type: 'prefix', value: '/help-center' }, target: 'client' },
     { match: { type: 'prefix', value: '/admin' }, target: 'admin', stripPrefix: '/admin' },
   ],
   rootRedirect: '/dashboard',
@@ -313,8 +318,43 @@ function getClientHost(): string {
   return CLIENT_POLICY.hostnames[0]
 }
 
-export function getHostOrigin(ctx: Exclude<HostContext, 'dev' | 'support'>): string {
+/**
+ * Origin to use when issuing a cross-subdomain redirect.
+ *
+ * Default (production / no host hint): `https://<canonical-host>` from
+ * policy.hostnames[0].
+ *
+ * If [currentHostHeader] is provided AND the request is on a localhost
+ * variant (e.g. `master.localhost:3000`), this returns the matching
+ * localhost variant of the target context (e.g. `http://localhost:3000`
+ * for ctx='client'). This keeps cross-subdomain redirects local during
+ * `next dev` instead of bouncing the user to qleex.com prod.
+ *
+ * The host hint is preferred over NODE_ENV because Edge runtime statically
+ * inlines NODE_ENV at build time and the value isn't always reliable in
+ * deployed environments.
+ */
+export function getHostOrigin(
+  ctx: Exclude<HostContext, 'dev' | 'support'>,
+  currentHostHeader?: string,
+): string {
   const policy = getPolicy(ctx)
+  if (currentHostHeader != null) {
+    const stripped = stripPort(currentHostHeader).toLowerCase()
+    if (stripped.endsWith('localhost')) {
+      // Preserve the original port so dev runs on :3001 / :3002 stay coherent.
+      const port = currentHostHeader.includes(':')
+        ? currentHostHeader.split(':')[1]
+        : '3000'
+      // Pick the localhost variant from policy.hostnames if defined
+      // (master / admin policies have one). Client policy lists only
+      // `qleex.com` because the bare `localhost` host resolves to `dev`
+      // context — fall back to bare `localhost` for that case.
+      const localhostVariant =
+        policy.hostnames.find((h) => h.endsWith('localhost')) ?? 'localhost'
+      return `http://${localhostVariant}:${port}`
+    }
+  }
   return `https://${policy.hostnames[0]}`
 }
 
@@ -345,8 +385,13 @@ export function buildCanonicalPath(
   return null
 }
 
-export function buildDenyRedirectUrl(rule: DenyRule, pathname: string, search: string): string {
-  const origin = getHostOrigin(rule.target)
+export function buildDenyRedirectUrl(
+  rule: DenyRule,
+  pathname: string,
+  search: string,
+  currentHostHeader?: string,
+): string {
+  const origin = getHostOrigin(rule.target, currentHostHeader)
   let targetPath = pathname
   if (rule.stripPrefix && matchesPrefix(pathname, rule.stripPrefix)) {
     targetPath = pathname.slice(rule.stripPrefix.length) || '/'
@@ -499,7 +544,11 @@ export function decideDebug(input: DecideInput): DecisionDebug {
       decision: {
         kind: 'redirect',
         status: 302,
-        location: buildDenyRedirectUrl(denyRule, input.pathname, input.search),
+        // Pass the original host header so cross-subdomain redirects stay
+        // on localhost during `next dev`. In prod, hostHeader is on the
+        // canonical domain → falls through to the prod branch in
+        // getHostOrigin and behaves the same as before.
+        location: buildDenyRedirectUrl(denyRule, input.pathname, input.search, input.hostHeader),
       },
       ruleId: 'deny',
       ctx,
