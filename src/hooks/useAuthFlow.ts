@@ -162,6 +162,11 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       }
     } catch (err) {
       submittedRef.current = false
+      // Allow the user to retry the same OTP code they just typed if the
+      // submit genuinely failed (e.g. transient network / real wrong code).
+      // The effect-replay guard is meant to suppress duplicate submits of an
+      // ALREADY-VERIFIED code, not legitimate retries.
+      lastSubmittedOtpRef.current = ''
       toast.error(extractError(err, 'Неверный код'))
       track('auth_failed', { mode })
     } finally {
@@ -247,6 +252,16 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const handleSubmitRef = useRef(otpForm.handleSubmit)
   handleSubmitRef.current = otpForm.handleSubmit
 
+  // Track which OTP value we already submitted so a re-render of the effect
+  // (caused by `step`/`loading` flipping after a successful submit) doesn't
+  // re-fire the same code. Without this, the post-success state cascade
+  // (`setLoading(false)` → `setStep('name')`) re-creates handleOtpAutoSubmit's
+  // identity, the dep-array effect runs again with otpValue still '000000',
+  // and the second /verify call returns 401 because the OTP row is already
+  // marked verified server-side. User saw "Неверный код" toast spam after
+  // login actually succeeded.
+  const lastSubmittedOtpRef = useRef<string>('')
+
   const handleOtpAutoSubmit = useCallback(() => {
     if (submittedRef.current || loading) return
     submittedRef.current = true
@@ -260,9 +275,18 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     handleSubmitRef.current(fn)().finally(() => { submittedRef.current = false })
   }, [step, loading])
 
+  // Stable ref so the auto-submit effect can fire ONLY on otpValue change —
+  // not on every callback-identity tick. Re-firing on identity change was
+  // the cause of the 401 toast spam after a successful submit.
+  const handleOtpAutoSubmitRef = useRef(handleOtpAutoSubmit)
+  handleOtpAutoSubmitRef.current = handleOtpAutoSubmit
+
   useEffect(() => {
-    if (otpValue?.length === 6 && /^\d{6}$/.test(otpValue)) handleOtpAutoSubmit()
-  }, [otpValue, handleOtpAutoSubmit])
+    if (otpValue?.length !== 6 || !/^\d{6}$/.test(otpValue)) return
+    if (lastSubmittedOtpRef.current === otpValue) return
+    lastSubmittedOtpRef.current = otpValue
+    handleOtpAutoSubmitRef.current()
+  }, [otpValue])
 
   // ── OTP back ───────────────────────────────────────────────────────────
 
