@@ -19,6 +19,21 @@ async function waitForHealth(url: string, timeoutMs: number): Promise<void> {
 }
 
 export default async function globalSetup() {
+  // Synthetic uptime mode: when BASE_URL points to a remote host (e.g. the
+  // every-15-min synthetic.yml against https://qleex.com), there's no local
+  // backend running on the GitHub Actions runner and the localhost health
+  // check times out at 60s, failing the workflow on every tick. The remote
+  // app is, by definition, already deployed — there's nothing to wait for.
+  const baseUrl = process.env.BASE_URL ?? ''
+  const isLocal =
+    baseUrl === '' ||
+    baseUrl.includes('localhost') ||
+    baseUrl.includes('127.0.0.1')
+  if (!isLocal) {
+    console.log(`[E2E] Synthetic mode (BASE_URL=${baseUrl}) — skipping local health checks`)
+    return
+  }
+
   console.log('[E2E] Waiting for services...')
   await waitForHealth('http://localhost:8080/actuator/health', 60_000)
   await waitForHealth('http://localhost:3000', 30_000)
