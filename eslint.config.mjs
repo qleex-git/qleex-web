@@ -20,7 +20,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 // memory's TODO list), then flip these to "error" + add
 // `--max-warnings 0` to the lint script.
 const a11yWarn = Object.fromEntries(
-  Object.keys(jsxA11y.flatConfigs.recommended.rules ?? {}).map((rule) => [rule, "warn"]),
+  Object.keys(jsxA11y.flatConfigs.recommended.rules ?? {}).map((rule) => [rule, "error"]),
 );
 
 const eslintConfig = defineConfig([
