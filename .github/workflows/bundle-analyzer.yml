@@ -1,0 +1,163 @@
+name: Bundle Analyzer
+
+# I44-4 — auto-publish a webpack-bundle-analyzer report on every PR
+# that touches frontend code, so reviewers can see chunk composition
+# diffs without running ANALYZE=true npm run build locally.
+#
+# Why a separate workflow (not folded into Frontend CI):
+#   - The ANALYZE build is materially slower than the regular build
+#     (extra plugin work + larger output). Keeping it off the critical
+#     PR-merge path avoids slowing down every other commit.
+#   - Triggers only on real frontend changes via `paths:` — docs-only
+#     PRs skip it entirely.
+#   - Failure here is *advisory* (continue-on-error on the analyze
+#     step). Bundle analysis missing on a PR shouldn't block merge;
+#     size-limit (in Frontend CI) is the actual hard gate.
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.ts'
+      - 'tsconfig.json'
+
+permissions:
+  contents: read
+  # Needed for github-script to upsert the sticky PR comment.
+  pull-requests: write
+
+# Cancel an in-flight analyze run if the PR head moves — only the
+# latest commit's report is interesting.
+concurrency:
+  group: bundle-analyzer-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Build & Analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # ANALYZE=true is read by next.config.ts via @next/bundle-analyzer
+      # and writes client.html / nodejs.html / edge.html to .next/analyze/.
+      # Build failure here = real build failure, not advisory — bubble up.
+      - name: Build with bundle analyzer
+        run: ANALYZE=true npm run build
+        env:
+          # Match Frontend CI to keep parity. NEXT_TELEMETRY_DISABLED
+          # avoids an outbound call we don't need on every PR.
+          NEXT_TELEMETRY_DISABLED: 1
+
+      # Compute a few summary numbers that fit in the PR comment.
+      # The HTML reports are large (~MB), so the comment links to the
+      # artifact rather than embedding anything inline.
+      - name: Summarise bundle sizes
+        id: summary
+        run: |
+          set -euo pipefail
+
+          # Total .js under .next/static/chunks (the size-limit target).
+          TOTAL_JS_BYTES=$(find .next/static/chunks -type f -name '*.js' -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          # Approximate gzipped size (size-limit reports gzip; this is a
+          # cheap stand-in — exact value comes from size-limit step in
+          # Frontend CI).
+          TOTAL_JS_GZ_BYTES=$(find .next/static/chunks -type f -name '*.js' -exec gzip -kc {} \; | wc -c || echo 0)
+
+          # Build-output summary (page sizes table) — Next prints this to
+          # stdout; recover it from the previous step's log isn't trivial,
+          # so just count files.
+          NUM_CHUNKS=$(find .next/static/chunks -type f -name '*.js' | wc -l | tr -d ' ')
+          NUM_PAGES=$(find .next/server/app -type f -name 'page.js' 2>/dev/null | wc -l | tr -d ' ')
+
+          {
+            echo "total_js_bytes=$TOTAL_JS_BYTES"
+            echo "total_js_gz_bytes=$TOTAL_JS_GZ_BYTES"
+            echo "num_chunks=$NUM_CHUNKS"
+            echo "num_pages=$NUM_PAGES"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload analyzer reports
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-analyzer-${{ github.event.pull_request.number }}-${{ github.run_id }}
+          path: |
+            .next/analyze/*.html
+          if-no-files-found: error
+          retention-days: 14
+
+      # Sticky comment: find an existing one by HTML marker, update it
+      # if found, otherwise create. Avoids comment spam on force-pushes.
+      - name: Upsert PR comment
+        uses: actions/github-script@v7
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          TOTAL_JS_BYTES: ${{ steps.summary.outputs.total_js_bytes }}
+          TOTAL_JS_GZ_BYTES: ${{ steps.summary.outputs.total_js_gz_bytes }}
+          NUM_CHUNKS: ${{ steps.summary.outputs.num_chunks }}
+          NUM_PAGES: ${{ steps.summary.outputs.num_pages }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const marker = '<!-- bundle-analyzer-comment -->';
+
+            const fmt = (n) => {
+              const num = Number(n);
+              if (!Number.isFinite(num)) return 'n/a';
+              if (num < 1024) return `${num} B`;
+              if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+              return `${(num / 1024 / 1024).toFixed(2)} MB`;
+            };
+
+            const body = [
+              marker,
+              '## Bundle Analyzer',
+              '',
+              `Build for [\`${process.env.COMMIT_SHA.slice(0, 7)}\`](${context.payload.pull_request.html_url}/commits/${process.env.COMMIT_SHA}).`,
+              '',
+              '| Metric | Value |',
+              '|---|---|',
+              `| Total JS (chunks, raw) | ${fmt(process.env.TOTAL_JS_BYTES)} |`,
+              `| Total JS (chunks, gzip) | ${fmt(process.env.TOTAL_JS_GZ_BYTES)} |`,
+              `| Chunk count | ${process.env.NUM_CHUNKS} |`,
+              `| App Router pages | ${process.env.NUM_PAGES} |`,
+              '',
+              `📊 **[Open the interactive report](${process.env.ARTIFACT_URL})** (artifact, 14d retention) — download and open \`client.html\` to drill into chunk composition.`,
+              '',
+              '_Hard size budgets are enforced by `size-limit` in Frontend CI; this comment is informational._',
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: existing.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number, body,
+              });
+            }
