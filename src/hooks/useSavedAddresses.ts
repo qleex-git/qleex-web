@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/axios'
+import { useAuthStore } from '@/stores/auth'
 import { trackSavedAddressCreated, trackSavedAddressDeleted } from '@/lib/location/analytics'
 import type { PlaceLabel } from '@/lib/location/types'
 
@@ -43,12 +44,21 @@ export interface UpsertSavedAddressInput {
 const QUERY_KEY = ['saved-addresses'] as const
 
 export function useSavedAddresses() {
+  // Gate on Zustand persist rehydration AND authenticated state.
+  // Without this, on a fresh page load (post-login redirect, hard refresh)
+  // the query fires before the auth store rehydrates from localStorage —
+  // the request goes out without a Bearer header, gets 401, and triggers
+  // a single-flight refresh. Two simultaneous mounts (e.g. NearbySection
+  // + LocationPicker) doubled the burst into 2× 401 + 2× /api/auth/refresh.
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
     queryKey: QUERY_KEY,
     queryFn: async (): Promise<SavedAddressApi[]> => {
       const res = await api.get('/app/me/addresses')
       return res.data?.data ?? []
     },
+    enabled: hydrated && isAuthenticated,
     staleTime: 60_000,
   })
 }
