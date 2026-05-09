@@ -43,6 +43,16 @@ const DOCUMENTS: LegalDoc[] = [
     href: '/legal/master-terms',
     description: 'Условия работы мастера на платформе: формы регистрации (НПД/ИП/ООО), комиссия, обязательства.',
   },
+  {
+    title: 'Политика ранжирования',
+    href: '/legal/ranking-policy',
+    description: 'Параметры порядка показа мастеров (289-ФЗ ст.10). Действует с 1 окт 2026.',
+  },
+  {
+    title: 'Досудебное урегулирование споров',
+    href: '/legal/dispute-procedure',
+    description: 'Каналы и сроки рассмотрения обращений (289-ФЗ ст.13). Действует с 1 окт 2026.',
+  },
 ]
 
 export default function LegalIndexPage() {
