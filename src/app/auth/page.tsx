@@ -136,7 +136,7 @@ function AuthInner() {
     <>
       {flow.step === 'identifier' && (
         <AuthIdentifierStep
-          viewModel={{ mode: flow.mode, ctx, loading: flow.loading, canSubmitOtp: flow.canSubmitOtp, phone: flow.phone, phoneReady: flow.phoneReady, emailForm: flow.emailForm }}
+          viewModel={{ mode: flow.mode, ctx, loading: flow.loading, canSubmitOtp: flow.canSubmitOtp, phone: flow.phone, phoneReady: flow.phoneReady, emailForm: flow.emailForm, legalAcceptance: flow.legalAcceptance }}
           telegram={{ available: !isTMA, loading: flow.telegramLoading }}
           turnstile={{ token: null, onSuccess: flow.setTurnstileToken, onExpire: () => flow.setTurnstileToken(null) }}
           onModeSwitch={flow.switchMode}
@@ -145,6 +145,7 @@ function AuthInner() {
           onStartTelegram={flow.startTelegramLogin}
           onPhoneChange={flow.setPhone}
           onPhoneReady={flow.setPhoneReady}
+          onLegalAcceptanceChange={flow.setLegalAcceptance}
           onBack={() => router.replace(returnTo)}
         />
       )}
@@ -155,7 +156,14 @@ function AuthInner() {
         <AuthTelegramOtpStep otpForm={flow.otpForm} loading={flow.loading} onSubmit={flow.submitTelegramOtp} onBack={flow.handleOtpBack} />
       )}
       {flow.step === 'name' && (
-        <AuthNameStep name={flow.nameValue} loading={flow.loading} onNameChange={flow.setNameValue} onSubmit={flow.submitName} />
+        <AuthNameStep
+          name={flow.nameValue}
+          loading={flow.loading}
+          demographics={flow.demographics}
+          onNameChange={flow.setNameValue}
+          onDemographicsChange={flow.setDemographics}
+          onSubmit={flow.submitName}
+        />
       )}
     </>
   )

@@ -6,11 +6,20 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { authApi } from '@/lib/api'
+import type { RegistrationData } from '@/lib/api/auth'
 import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
 import { extractError } from '@/app/auth/utils'
+import {
+  initialLegalAcceptanceState,
+  type LegalAcceptanceState,
+} from '@/components/auth/LegalAcceptanceCheckboxes'
+import {
+  initialDemographicsState,
+  type DemographicsState,
+} from '@/components/auth/DemographicsStep'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -39,6 +48,8 @@ export interface AuthFlow {
   canSubmitOtp: boolean
   phone: string | null
   phoneReady: boolean
+  legalAcceptance: LegalAcceptanceState
+  demographics: DemographicsState
 
   // Forms
   emailForm: ReturnType<typeof useForm<EmailForm>>
@@ -57,6 +68,8 @@ export interface AuthFlow {
   setPhoneReady: (ready: boolean) => void
   setNameValue: (name: string) => void
   setTurnstileToken: (token: string | null) => void
+  setLegalAcceptance: (next: LegalAcceptanceState) => void
+  setDemographics: (next: DemographicsState) => void
 
   // Reset
   reset: () => void
@@ -75,9 +88,29 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [phone, setPhone] = useState<string | null>(null)
   const [phoneReady, setPhoneReady] = useState(false)
+  const [legalAcceptance, setLegalAcceptance] = useState<LegalAcceptanceState>(
+    initialLegalAcceptanceState,
+  )
+  const [demographics, setDemographics] = useState<DemographicsState>(
+    initialDemographicsState,
+  )
 
   const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
   const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
+
+  /**
+   * Build a registration payload for verify endpoints. Backend gates this
+   * on the user-creation branch only; returning users have it ignored.
+   * Sent unconditionally so the gate has data to validate against.
+   */
+  function buildRegistrationData(): RegistrationData {
+    return {
+      acceptances: legalAcceptance.acceptances,
+      ageDeclared: legalAcceptance.ageDeclared,
+      gender: demographics.gender,
+      birthDate: demographics.birthDate,
+    }
+  }
 
   const submittedRef = useRef(false)
 
@@ -145,9 +178,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function submitOtp({ code }: OtpForm) {
     setLoading(true)
     try {
+      const regData = buildRegistrationData()
       const res = mode === 'phone'
-        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext)
-        : await authApi.verifyEmailOtp(identifier, code, registrationContext)
+        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext, regData)
+        : await authApi.verifyEmailOtp(identifier, code, registrationContext, regData)
       const tokens = res.data.data!
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
@@ -178,9 +212,21 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     const trimmed = nameValue.trim()
     if (!trimmed) return
     if (trimmed.length > 100) { toast.error('Имя слишком длинное (макс. 100 символов)'); return }
+    if (!demographics.birthDateValid) {
+      toast.error('Сервис доступен с 18 лет.')
+      return
+    }
     setLoading(true)
     try {
-      const res = await authApi.updateMe({ name: trimmed })
+      // gender + birthDate are sent on the name step (post-OTP). Backend's
+      // PUT /app/me ignores `null` and writes only set values, so returning
+      // users who reach this step also get their NOT_SPECIFIED default
+      // confirmed without overwriting earlier preferences.
+      const res = await authApi.updateMe({
+        name: trimmed,
+        gender: demographics.gender,
+        birthDate: demographics.birthDate ?? undefined,
+      })
       setUser(res.data.data!)
       completeAuth()
     } catch (err) {
@@ -191,6 +237,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   }
 
   async function startTelegramLogin() {
+    // Telegram intent doesn't carry registrationData (the deeplink step
+    // doesn't create a user); the verify call later does (submitTelegramOtp).
     setTelegramLoading(true)
     try {
       const res = await authApi.telegramIntent(registrationContext)
@@ -216,7 +264,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function submitTelegramOtp({ code }: OtpForm) {
     setLoading(true)
     try {
-      const res = await authApi.telegramVerify(telegramSession, code)
+      const res = await authApi.telegramVerify(telegramSession, code, buildRegistrationData())
       const tokens = res.data.data!
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
@@ -309,6 +357,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setTurnstileToken(null)
     setPhone(null)
     setPhoneReady(false)
+    setLegalAcceptance(initialLegalAcceptanceState)
+    setDemographics(initialDemographicsState)
     submittedRef.current = false
     emailForm.reset()
     otpForm.reset()
@@ -325,6 +375,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     canSubmitOtp,
     phone,
     phoneReady,
+    legalAcceptance,
+    demographics,
     emailForm,
     otpForm,
     switchMode,
@@ -339,6 +391,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setPhoneReady,
     setNameValue,
     setTurnstileToken,
+    setLegalAcceptance,
+    setDemographics,
     reset,
   }
 }

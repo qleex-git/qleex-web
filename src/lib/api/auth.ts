@@ -103,7 +103,12 @@ export const authApi = {
 
   whoami: () => api.get<ApiResponse<User>>('/app/me'),
 
-  updateMe: (data: { name: string; avatarUrl?: string | null }) =>
+  updateMe: (data: {
+    name: string
+    avatarUrl?: string | null
+    gender?: 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
+    birthDate?: string | null
+  }) =>
     api.put<ApiResponse<User>>('/app/me', data),
 
   deleteAccount: () => api.delete<ApiResponse<User>>('/app/me'),

@@ -26,6 +26,29 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
+const LEGAL_DOCS = [
+  { id: 'terms-id', type: 'TERMS', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/terms', contentHash: 'h' },
+  { id: 'privacy-id', type: 'PRIVACY', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/privacy', contentHash: 'h' },
+  { id: 'pd-id', type: 'PD_CONSENT', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/legal/pd-consent', contentHash: 'h' },
+  { id: 'age-id', type: 'AGE_DECLARATION', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/legal/age', contentHash: 'h' },
+]
+
+vi.mock('@/lib/api/legal', () => ({
+  legalApi: {
+    listCurrentDocuments: vi.fn(() => Promise.resolve(LEGAL_DOCS)),
+  },
+}))
+
+async function acceptAllLegal(user: ReturnType<typeof userEvent.setup>) {
+  await waitFor(() => {
+    expect(screen.getByTestId('legal-checkbox-terms')).toBeEnabled()
+  })
+  await user.click(screen.getByTestId('legal-checkbox-terms'))
+  await user.click(screen.getByTestId('legal-checkbox-privacy'))
+  await user.click(screen.getByTestId('legal-checkbox-pd_consent'))
+  await user.click(screen.getByTestId('legal-checkbox-age_declaration'))
+}
+
 vi.mock('@/lib/analytics', () => ({
   track: vi.fn(),
 }))
@@ -138,6 +161,9 @@ describe('AuthPage', () => {
     const emailInput = screen.getByPlaceholderText('you@example.com')
     await user.type(emailInput, 'test@example.com')
 
+    // Tick the 4 mandatory legal checkboxes
+    await acceptAllLegal(user)
+
     // Click Далее
     await user.click(screen.getByText('Далее'))
 
@@ -152,7 +178,15 @@ describe('AuthPage', () => {
     await user.type(otpInput, '123456')
 
     await waitFor(() => {
-      expect(mockVerifyEmailOtp).toHaveBeenCalledWith('test@example.com', '123456', 'CLIENT')
+      expect(mockVerifyEmailOtp).toHaveBeenCalledWith(
+        'test@example.com',
+        '123456',
+        'CLIENT',
+        expect.objectContaining({
+          acceptances: expect.arrayContaining(['terms-id', 'privacy-id', 'pd-id', 'age-id']),
+          ageDeclared: true,
+        }),
+      )
     })
 
     // Should call whoami for existing user (no name step)
@@ -174,9 +208,10 @@ describe('AuthPage', () => {
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
     await user.click(screen.getByText('Email'))
 
-    // Type email and submit
+    // Type email + accept terms + submit
     const emailInput = screen.getByPlaceholderText('you@example.com')
     await user.type(emailInput, 'new@example.com')
+    await acceptAllLegal(user)
     await user.click(screen.getByText('Далее'))
 
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
@@ -211,6 +246,7 @@ describe('AuthPage', () => {
     await waitFor(() => expect(screen.getByText('Email')).toBeInTheDocument())
     await user.click(screen.getByText('Email'))
     await user.type(screen.getByPlaceholderText('you@example.com'), 'new@example.com')
+    await acceptAllLegal(user)
     await user.click(screen.getByText('Далее'))
     await waitFor(() => expect(screen.getByText('Введите код')).toBeInTheDocument())
     await user.type(screen.getByPlaceholderText('000000'), '123456')
@@ -224,7 +260,11 @@ describe('AuthPage', () => {
     await user.click(screen.getByText('Продолжить'))
 
     await waitFor(() => {
-      expect(mockUpdateMe).toHaveBeenCalledWith({ name: 'Алиса' })
+      expect(mockUpdateMe).toHaveBeenCalledWith({
+        name: 'Алиса',
+        gender: 'NOT_SPECIFIED',
+        birthDate: undefined,
+      })
     })
   })
 

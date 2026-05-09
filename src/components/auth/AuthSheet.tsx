@@ -161,6 +161,7 @@ export function AuthSheet({
             phone: flow.phone,
             phoneReady: flow.phoneReady,
             emailForm: flow.emailForm,
+            legalAcceptance: flow.legalAcceptance,
           }}
           telegram={{ available: !isTMA, loading: flow.telegramLoading }}
           turnstile={{
@@ -174,6 +175,7 @@ export function AuthSheet({
           onStartTelegram={flow.startTelegramLogin}
           onPhoneChange={flow.setPhone}
           onPhoneReady={flow.setPhoneReady}
+          onLegalAcceptanceChange={flow.setLegalAcceptance}
           onBack={() => onOpenChange(false)}
         />
       )}
@@ -201,7 +203,9 @@ export function AuthSheet({
         <AuthNameStep
           name={flow.nameValue}
           loading={flow.loading}
+          demographics={flow.demographics}
           onNameChange={flow.setNameValue}
+          onDemographicsChange={flow.setDemographics}
           onSubmit={flow.submitName}
         />
       )}

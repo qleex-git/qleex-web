@@ -169,7 +169,11 @@ describe('useAuthFlow — submitName', () => {
     act(() => result.current.setNameValue('Anna'))
     await act(async () => { await result.current.submitName() })
 
-    expect(authApi.updateMe).toHaveBeenCalledWith({ name: 'Anna' })
+    expect(authApi.updateMe).toHaveBeenCalledWith({
+      name: 'Anna',
+      gender: 'NOT_SPECIFIED',
+      birthDate: undefined,
+    })
     expect(setUserMock).toHaveBeenCalled()
     expect(onComplete).toHaveBeenCalled()
   })
