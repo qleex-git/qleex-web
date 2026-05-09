@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
+import { LegalFooter } from '@/components/legal/LegalFooter'
 
 
 export function FooterSection() {
@@ -122,14 +123,13 @@ export function FooterSection() {
         </div>
       </div>
 
-      {/* Bottom bar */}
+      {/* Legal block (149-ФЗ ст.10 operator identity + full document index) */}
+      <LegalFooter />
+
+      {/* Copyright bar */}
       <div className="border-t border-border-interactive">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-text-muted sm:flex-row sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-center px-5 py-4 text-xs text-text-muted sm:px-8">
           <span>&copy; 2026 Qleex. Все права защищены.</span>
-          <div className="flex gap-5">
-            <Link href="/privacy" className="transition-colors hover:text-primary">Политика конфиденциальности</Link>
-            <Link href="/terms" className="transition-colors hover:text-primary">Оферта</Link>
-          </div>
         </div>
       </div>
     </footer>
