@@ -5,6 +5,7 @@ import type { UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { PhoneInput } from '@/components/auth/PhoneInput'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -229,7 +230,11 @@ export function AuthIdentifierStep({
           </button>
         </div>
 
-        <TurnstileWidget onSuccess={turnstile.onSuccess} onExpire={turnstile.onExpire} />
+        <TurnstileWidget
+          onSuccess={turnstile.onSuccess}
+          onExpire={turnstile.onExpire}
+          action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
+        />
 
         {/* Submit */}
         <Button

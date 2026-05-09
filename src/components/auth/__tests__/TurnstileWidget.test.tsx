@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import React from 'react'
 
 import { TurnstileWidget } from '../TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 
 describe('TurnstileWidget', () => {
   beforeEach(() => {
@@ -11,7 +12,13 @@ describe('TurnstileWidget', () => {
   })
 
   it('returns null when no SITE_KEY configured', () => {
-    const { container } = render(<TurnstileWidget onSuccess={vi.fn()} onExpire={vi.fn()} />)
+    const { container } = render(
+      <TurnstileWidget
+        onSuccess={vi.fn()}
+        onExpire={vi.fn()}
+        action={TurnstileActions.PHONE_OTP_REQUEST}
+      />,
+    )
     expect(container.firstChild).toBeNull()
   })
 

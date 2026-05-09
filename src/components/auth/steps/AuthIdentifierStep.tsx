@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { PhoneInput } from '@/components/auth/PhoneInput'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
 import { ChevronLeft } from 'lucide-react'
@@ -203,7 +204,11 @@ export function AuthIdentifierStep({
           {/* TODO: вернуть Google и Apple авторизацию когда будут готовы */}
         </div>
 
-        <TurnstileWidget onSuccess={turnstile.onSuccess} onExpire={turnstile.onExpire} />
+        <TurnstileWidget
+          onSuccess={turnstile.onSuccess}
+          onExpire={turnstile.onExpire}
+          action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
+        />
 
         {/* Submit */}
         <button
