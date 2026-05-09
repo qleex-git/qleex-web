@@ -1,0 +1,132 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, Save } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useRequireAuth } from '@/hooks/useRequireAuth'
+import { useAuthStore } from '@/stores/auth'
+import { authApi } from '@/lib/api'
+import { extractError } from '@/app/auth/utils'
+import {
+  DemographicsStep,
+  initialDemographicsState,
+  type DemographicsState,
+} from '@/components/auth/DemographicsStep'
+
+interface UserWithDemographics {
+  name?: string | null
+  gender?: 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
+  birthDate?: string | null
+}
+
+export default function ProfileEditPage() {
+  const isReady = useRequireAuth()
+  const router = useRouter()
+  const { user, setUser } = useAuthStore()
+  const userExt = user as unknown as UserWithDemographics | null
+
+  const [name, setName] = useState('')
+  const [demographics, setDemographics] = useState<DemographicsState>(initialDemographicsState)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!userExt) return
+    setName(userExt.name ?? '')
+    setDemographics({
+      gender: userExt.gender ?? 'NOT_SPECIFIED',
+      birthDate: userExt.birthDate ?? null,
+      birthDateValid: true,
+    })
+  }, [userExt])
+
+  if (!isReady || !user) return null
+
+  async function onSave() {
+    const trimmed = name.trim()
+    if (!trimmed) {
+      toast.error('Имя не может быть пустым')
+      return
+    }
+    if (trimmed.length > 100) {
+      toast.error('Имя слишком длинное (макс. 100 символов)')
+      return
+    }
+    if (!demographics.birthDateValid) {
+      toast.error('Сервис доступен с 18 лет.')
+      return
+    }
+    setSaving(true)
+    try {
+      const res = await authApi.updateMe({
+        name: trimmed,
+        gender: demographics.gender,
+        birthDate: demographics.birthDate ?? undefined,
+      })
+      setUser(res.data.data!)
+      toast.success('Профиль обновлён')
+      router.push('/profile')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось сохранить'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8">
+      <div className="mb-4 flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => router.back()}
+          aria-label="Назад"
+          className="shrink-0"
+        >
+          <ArrowLeft size={18} />
+        </Button>
+        <h1 className="font-display text-[20px] font-semibold text-foreground">
+          Редактировать профиль
+        </h1>
+      </div>
+
+      <div className="rounded-2xl border border-border-rest bg-white p-6 space-y-5">
+        <div className="space-y-2">
+          {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+          <label htmlFor="profile-name-input" className="block text-sm font-medium text-foreground">
+            <span>Имя</span>
+            <Input
+              id="profile-name-input"
+              data-testid="profile-name-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ваше имя"
+              aria-label="Имя"
+              maxLength={100}
+              className="mt-2"
+            />
+          </label>
+          <p className="text-xs text-text-muted">
+            Это имя видят мастера в записи. Ваш телефон и email скрыты до подтверждения брони.
+          </p>
+        </div>
+
+        <DemographicsStep value={demographics} onChange={setDemographics} />
+
+        <div className="pt-2">
+          <Button
+            data-testid="profile-edit-save-btn"
+            onClick={onSave}
+            disabled={saving || !name.trim() || !demographics.birthDateValid}
+            className="w-full"
+          >
+            <Save size={16} className="mr-2" />
+            {saving ? 'Сохраняем...' : 'Сохранить'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
