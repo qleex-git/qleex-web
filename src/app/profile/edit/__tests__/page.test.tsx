@@ -58,7 +58,7 @@ describe('ProfileEditPage', () => {
 
     const nameInput = screen.getByTestId('profile-name-input') as HTMLInputElement
     expect(nameInput.value).toBe('Иван')
-    expect(screen.getByTestId('demographics-gender-female')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('demographics-gender-female')).toBeChecked()
     expect(screen.getByTestId('demographics-birth-date')).toHaveValue('1990-01-01')
   })
 

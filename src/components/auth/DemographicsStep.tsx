@@ -58,26 +58,44 @@ export function DemographicsStep({ value, onChange }: Props) {
 
   return (
     <div className="space-y-5">
+      {/* Native radio group — proper ARIA semantics for mutually exclusive
+          selection. Pill style is rendered via CSS on the labels. */}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-foreground">Пол (опционально)</legend>
-        <div className="flex gap-1 rounded-full bg-surface-tinted p-1">
-          {GENDER_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setGender(opt.value)}
-              data-testid={`demographics-gender-${opt.value.toLowerCase()}`}
-              aria-pressed={value.gender === opt.value}
-              className={cn(
-                'flex-1 rounded-full py-2 text-xs font-medium transition-all',
-                value.gender === opt.value
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-text-secondary hover:text-foreground',
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div
+          role="radiogroup"
+          aria-label="Пол"
+          className="flex gap-1 rounded-full bg-surface-tinted p-1"
+        >
+          {GENDER_OPTIONS.map((opt) => {
+            const checked = value.gender === opt.value
+            const inputId = `demographics-gender-${opt.value.toLowerCase()}`
+            return (
+              <label
+                key={opt.value}
+                htmlFor={inputId}
+                className={cn(
+                  'flex-1 cursor-pointer rounded-full py-2 text-center text-xs font-medium transition-all',
+                  checked
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-text-secondary hover:text-foreground',
+                )}
+              >
+                <input
+                  id={inputId}
+                  data-testid={inputId}
+                  type="radio"
+                  name="demographics-gender"
+                  value={opt.value}
+                  checked={checked}
+                  onChange={() => setGender(opt.value)}
+                  className="sr-only"
+                  aria-label={opt.label}
+                />
+                {opt.label}
+              </label>
+            )
+          })}
         </div>
       </fieldset>
 
@@ -91,6 +109,8 @@ export function DemographicsStep({ value, onChange }: Props) {
             min={minDate}
             max={maxDate}
             aria-label="Дата рождения"
+            aria-invalid={!value.birthDateValid}
+            aria-describedby={!value.birthDateValid ? 'birth-date-error' : undefined}
             value={value.birthDate ?? ''}
             onChange={(e) => setBirthDate(e.target.value)}
             className={cn(
@@ -102,7 +122,13 @@ export function DemographicsStep({ value, onChange }: Props) {
           />
         </label>
         {!value.birthDateValid && (
-          <p className="text-xs text-state-error">Сервис доступен с 18 лет.</p>
+          <p
+            id="birth-date-error"
+            role="alert"
+            className="text-xs text-state-error"
+          >
+            Сервис доступен с 18 лет.
+          </p>
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save } from 'lucide-react'
 import { toast } from 'sonner'
@@ -16,7 +16,11 @@ import {
   type DemographicsState,
 } from '@/components/auth/DemographicsStep'
 
+// TODO(openapi-regen): once `npm run gen:api` re-runs after the V39 backend
+// DTO is exposed in OpenAPI, drop this local extension and use the generated
+// User type directly.
 interface UserWithDemographics {
+  id?: string
   name?: string | null
   gender?: 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
   birthDate?: string | null
@@ -26,21 +30,28 @@ export default function ProfileEditPage() {
   const isReady = useRequireAuth()
   const router = useRouter()
   const { user, setUser } = useAuthStore()
-  const userExt = user as unknown as UserWithDemographics | null
 
   const [name, setName] = useState('')
   const [demographics, setDemographics] = useState<DemographicsState>(initialDemographicsState)
   const [saving, setSaving] = useState(false)
 
+  // One-shot seed keyed by user.id — stops Zustand re-renders (where the
+  // store updates an unrelated slice and emits a fresh user object) from
+  // overwriting in-progress edits mid-session.
+  const seededFor = useRef<string | null>(null)
   useEffect(() => {
-    if (!userExt) return
-    setName(userExt.name ?? '')
+    if (!user) return
+    const u = user as unknown as UserWithDemographics
+    const id = u.id ?? null
+    if (seededFor.current === id) return
+    seededFor.current = id
+    setName(u.name ?? '')
     setDemographics({
-      gender: userExt.gender ?? 'NOT_SPECIFIED',
-      birthDate: userExt.birthDate ?? null,
+      gender: u.gender ?? 'NOT_SPECIFIED',
+      birthDate: u.birthDate ?? null,
       birthDateValid: true,
     })
-  }, [userExt])
+  }, [user])
 
   if (!isReady || !user) return null
 

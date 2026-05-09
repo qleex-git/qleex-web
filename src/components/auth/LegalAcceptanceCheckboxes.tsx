@@ -45,6 +45,13 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
     legalApi.listCurrentDocuments('ru').then(
       (docs) => {
         if (cancelled) return
+        // Guard against malformed-but-200 responses (backend bug, MITM, future
+        // schema drift). An empty list also blocks the gate — better a visible
+        // error than a silent permanent disable.
+        if (!Array.isArray(docs) || docs.length === 0) {
+          setError('Документы временно недоступны. Попробуйте обновить страницу.')
+          return
+        }
         setDocuments(docs)
       },
       () => {
@@ -162,6 +169,13 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
             htmlFor={id}
             className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"
           >
+            {/*
+              Label association: the parent <label htmlFor={id}> wraps both this
+              input and its visible text (row.label), satisfying both nesting and
+              for/id ARIA association. The lint rule flags the input because it
+              has no inline-text sibling, but the parent label provides the name.
+            */}
+            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
             <input
               id={id}
               data-testid={`legal-checkbox-${row.type.toLowerCase()}`}
@@ -169,7 +183,6 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
               checked={isChecked}
               disabled={disabled}
               onChange={(e) => setRow(row, e.target.checked)}
-              aria-label={`legal-${row.type.toLowerCase()}`}
               className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-interactive text-primary focus:ring-2 focus:ring-border-focus disabled:opacity-50"
             />
             <span>

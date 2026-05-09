@@ -31,13 +31,13 @@ describe('DemographicsStep', () => {
     expect(screen.getByTestId('demographics-birth-date')).toBeInTheDocument()
   })
 
-  it('toggles gender via aria-pressed', async () => {
+  it('toggles gender via radio change', async () => {
     const onChange = vi.fn<(s: DemographicsState) => void>()
     render(<Harness onChange={onChange} />)
     const user = userEvent.setup({ delay: null })
     await user.click(screen.getByTestId('demographics-gender-female'))
     expect(onChange.mock.calls.at(-1)![0].gender).toBe('FEMALE')
-    expect(screen.getByTestId('demographics-gender-female')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('demographics-gender-female')).toBeChecked()
   })
 
   it('flags birth date < 18 years ago as invalid', async () => {
@@ -96,9 +96,6 @@ describe('DemographicsStep', () => {
 
   it('default gender is NOT_SPECIFIED', () => {
     render(<Harness />)
-    expect(screen.getByTestId('demographics-gender-not_specified')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(screen.getByTestId('demographics-gender-not_specified')).toBeChecked()
   })
 })
