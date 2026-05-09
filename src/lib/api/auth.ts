@@ -8,15 +8,42 @@ import type {
   User,
 } from '@/types/api'
 
+/**
+ * Registration-data payload required by every first-time-create code path on
+ * the backend (V39 + Sprint 1B). Returning users (existing user_id matched in
+ * `findOrCreateUser`) ignore this — the gate only fires on the creation
+ * branch, so passing `undefined` from a returning-login flow is safe.
+ *
+ * Backend rejects new-user creation when:
+ *   - any of the 4 mandatory document IDs (TERMS / PRIVACY / PD_CONSENT /
+ *     AGE_DECLARATION) is missing from `acceptances`
+ *   - `ageDeclared` is false
+ *   - `birthDate` is set to a date < 18 years before today
+ *
+ * Documents are loaded via `legalApi.listCurrentDocuments()` and the IDs are
+ * collected by `LegalAcceptanceCheckboxes` from the user's tick events.
+ */
+export interface RegistrationData {
+  acceptances: string[]
+  ageDeclared: boolean
+  gender?: 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
+  birthDate?: string | null
+}
+
 export const authApi = {
   requestPhoneOtp: (phone: string, turnstileToken?: string | null) =>
     api.post<ApiResponse<null>>('/auth/phone/request', { phone }, {
       headers: turnstileHeaders(turnstileToken),
     }),
 
-  verifyPhoneOtp: (phone: string, code: string, context?: AccountContext) =>
+  verifyPhoneOtp: (
+    phone: string,
+    code: string,
+    context?: AccountContext,
+    registrationData?: RegistrationData,
+  ) =>
     api.post<ApiResponse<TokenResponse>>('/auth/phone/verify',
-      { phone, code, deviceId: getDeviceId() },
+      { phone, code, deviceId: getDeviceId(), registrationData },
       withRegContext(context),
     ),
 
@@ -25,9 +52,14 @@ export const authApi = {
       headers: turnstileHeaders(turnstileToken),
     }),
 
-  verifyEmailOtp: (email: string, code: string, context?: AccountContext) =>
+  verifyEmailOtp: (
+    email: string,
+    code: string,
+    context?: AccountContext,
+    registrationData?: RegistrationData,
+  ) =>
     api.post<ApiResponse<TokenResponse>>('/auth/email/verify',
-      { email, code, deviceId: getDeviceId() },
+      { email, code, deviceId: getDeviceId(), registrationData },
       withRegContext(context),
     ),
 
@@ -36,12 +68,25 @@ export const authApi = {
       withRegContext(context),
     ),
 
-  telegramVerify: (sessionToken: string, code: string) =>
-    api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', { sessionToken, code, deviceId: getDeviceId() }),
+  telegramVerify: (
+    sessionToken: string,
+    code: string,
+    registrationData?: RegistrationData,
+  ) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/telegram/verify', {
+      sessionToken,
+      code,
+      deviceId: getDeviceId(),
+      registrationData,
+    }),
 
-  loginTelegram: (initData: string, context?: AccountContext) =>
+  loginTelegram: (
+    initData: string,
+    context?: AccountContext,
+    registrationData?: RegistrationData,
+  ) =>
     api.post<ApiResponse<TokenResponse>>('/auth/telegram',
-      { initData, deviceId: getDeviceId() },
+      { initData, deviceId: getDeviceId(), registrationData },
       withRegContext(context),
     ),
 
