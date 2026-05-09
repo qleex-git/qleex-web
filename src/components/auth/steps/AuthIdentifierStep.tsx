@@ -205,6 +205,11 @@ export function AuthIdentifierStep({
         </div>
 
         <TurnstileWidget
+          /* Force unmount/remount when action changes (mode toggle phone↔email).
+             A token minted for phone_otp_request cannot be used to satisfy
+             email_otp_request — re-init is the correct UX even though the
+             user momentarily sees the widget refresh. */
+          key={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
           onSuccess={turnstile.onSuccess}
           onExpire={turnstile.onExpire}
           action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
