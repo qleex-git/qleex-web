@@ -321,7 +321,8 @@ describe('BookingStepConfirm', () => {
       />,
     )
     expect(screen.getByText('Стрижка')).toBeInTheDocument()
-    expect(screen.getByText('Анна')).toBeInTheDocument()
+    // Master name appears in receipt card AND ЗоЗПП ст.10 disclosure block.
+    expect(screen.getAllByText(/Анна/).length).toBeGreaterThan(0)
     expect(screen.getByText('15 июн')).toBeInTheDocument()
     expect(screen.getByText('10:00')).toBeInTheDocument()
   })
@@ -396,6 +397,8 @@ describe('BookingStepConfirm', () => {
         onConfirm={onConfirm}
       />,
     )
+    // ЗоЗПП ст.10 + 152-ФЗ third-party-transfer consent gate.
+    fireEvent.click(screen.getByTestId('booking-transfer-consent'))
     fireEvent.click(screen.getByTestId('booking-confirm-btn'))
     expect(onConfirm).toHaveBeenCalled()
   })
