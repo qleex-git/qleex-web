@@ -8,6 +8,7 @@ import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytic
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
+import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
@@ -92,6 +93,7 @@ export function Providers({
             </Suspense>
             {isClientHost && <ConsentBanner />}
             <AuthSheetHost />
+            <ReacceptanceModal />
             <Toaster richColors position="top-center" />
           </ThemeProvider>
         </QueryClientProvider>
