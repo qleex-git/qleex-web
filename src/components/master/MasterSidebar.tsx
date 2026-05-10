@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare,
+  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -30,6 +30,7 @@ const INDIVIDUAL_NAV: NavItem[] = [
   { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { href: '/reviews', icon: Star, label: 'Отзывы' },
   { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+  { href: '/fns-partner', icon: FileText, label: '«Мой налог»' },
   { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
 ]
 

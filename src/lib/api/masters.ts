@@ -99,6 +99,41 @@ export const mastersApi = {
   declareTaxStatus: (data: { taxStatus: 'NPD' | 'IP' | 'OOO'; inn: string }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me/tax-status', data),
 
+  // ─── ФНС НПД partner integration (Sprint 4 master-onboarding) ──────────
+
+  fnsBindIntent: () =>
+    api.post<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      partnerName: string
+      partnerInn: string
+      instructions: string[]
+      requestedPermissions: string[]
+      expiresAt: string
+      ready: boolean
+    }>>('/app/masters/me/fns/bind/intent', null),
+
+  fnsStatus: () =>
+    api.get<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      boundAt: string | null
+      revokedAt: string | null
+      grantedPermissions: string[]
+      lastVerifiedAt: string | null
+      bindIntentAt: string | null
+      partnerCertConfigured: boolean
+    }>>('/app/masters/me/fns/status'),
+
+  fnsCancelBind: () =>
+    api.delete<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      boundAt: string | null
+      revokedAt: string | null
+      grantedPermissions: string[]
+      lastVerifiedAt: string | null
+      bindIntentAt: string | null
+      partnerCertConfigured: boolean
+    }>>('/app/masters/me/fns/bind'),
+
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
