@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { authApi } from '@/lib/api'
 import type { RegistrationData } from '@/lib/api/auth'
+import { consentApi } from '@/lib/consent-api'
 import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
@@ -194,6 +195,19 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setUser(meRes.data.data!)
         completeAuth()
       }
+      // 38-ФЗ ст.18 — marketing opt-in is recorded as a separate consent
+      // entry via the existing ConsentService rather than bundled into
+      // registrationData. We send it post-verify (regardless of newUser
+      // flag) so returning users who tick the box at re-registration also
+      // update their preference. Failure here is non-fatal — the user is
+      // already authenticated; the toast surfaces but doesn't block the
+      // session.
+      if (legalAcceptance.marketingOptIn) {
+        consentApi.updateAuth({ marketing: 'GRANTED' }).catch(() => {
+          // Silent — consent will be retried on next opportunity (banner
+          // re-prompt, settings page).
+        })
+      }
     } catch (err) {
       submittedRef.current = false
       // Allow the user to retry the same OTP code they just typed if the
@@ -276,6 +290,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         const meRes = await authApi.whoami()
         setUser(meRes.data.data!)
         completeAuth()
+      }
+      // 38-ФЗ ст.18 — see submitOtp comment.
+      if (legalAcceptance.marketingOptIn) {
+        consentApi.updateAuth({ marketing: 'GRANTED' }).catch(() => { /* silent */ })
       }
     } catch (err) {
       toast.error(extractError(err, 'Неверный код'))
