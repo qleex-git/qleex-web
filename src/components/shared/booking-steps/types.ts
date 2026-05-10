@@ -10,6 +10,15 @@ export interface ConfirmViewModel {
   slotTime: string
   price: number
   cancellationWindowHours: number
+  /**
+   * V41 — master tax status for ЗоЗПП ст.10 disclosure.
+   * NOT_SET / undefined → fallback "статус указан в профиле мастера".
+   */
+  masterTaxStatus?: 'NOT_SET' | 'NPD' | 'IP' | 'OOO'
+  /** V41 — masked ИНН ("7736**07543") for public disclosure. */
+  masterInnMasked?: string
+  /** V41 — whether master's ИНН has been verified by ФНС. */
+  masterInnVerified?: boolean
 }
 
 export interface PaymentViewModel {

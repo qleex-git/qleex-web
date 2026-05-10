@@ -321,6 +321,9 @@ export function useBookingFlow({
         slotTime: `${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
         price: effectivePrice,
         cancellationWindowHours: master.cancellationWindowHours,
+        masterTaxStatus: master.taxStatus,
+        masterInnMasked: master.innMasked,
+        masterInnVerified: master.innVerified,
       } : null,
       payment: {
         savedCards,

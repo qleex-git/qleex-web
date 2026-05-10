@@ -289,10 +289,9 @@ export function BookingStepConfirm({
       </div>
 
       {/* ═══ ЗоЗПП ст.10 — pre-confirmation disclosure ═══
-          Client reads who provides the service, what they're paying for, and
-          when refunds apply. Master registers as НПД / ИП / ООО at the
-          earliest payout step — until then, ИНН is shown on the master's own
-          profile page once that wizard ships (TODO master-signup-wizard).
+          Renders real master tax status + masked ИНН if declared via the
+          /master/signup wizard (V41). Falls back to neutral phrasing when
+          NOT_SET / undefined — older masters who haven't completed wizard.
        */}
       <div
         data-testid="booking-disclosure"
@@ -301,9 +300,27 @@ export function BookingStepConfirm({
         <p className="flex items-start gap-1.5">
           <Info size={12} className="mt-0.5 shrink-0 text-primary" />
           <span>
-            Услугу оказывает <strong className="font-semibold">{viewModel.masterName}</strong>{' '}
-            (физ.лицо / ИП / самозанятый — статус указан в профиле мастера).
-            Условия отмены и возврата —{' '}
+            Услугу оказывает{' '}
+            <strong className="font-semibold">{viewModel.masterName}</strong>
+            {viewModel.masterTaxStatus && viewModel.masterTaxStatus !== 'NOT_SET' ? (
+              <>
+                {' '}
+                (
+                {viewModel.masterTaxStatus === 'NPD' && 'самозанятый'}
+                {viewModel.masterTaxStatus === 'IP' && 'индивидуальный предприниматель'}
+                {viewModel.masterTaxStatus === 'OOO' && 'юридическое лицо'}
+                {viewModel.masterInnMasked && (
+                  <>, ИНН {viewModel.masterInnMasked}</>
+                )}
+                {viewModel.masterInnVerified === false && (
+                  <span className="text-text-muted"> · ИНН не подтверждён</span>
+                )}
+                ).
+              </>
+            ) : (
+              <> (физ.лицо / ИП / самозанятый — статус указан в профиле мастера).</>
+            )}
+            {' '}Условия отмены и возврата —{' '}
             <a
               href="/legal/refunds"
               target="_blank"
@@ -311,8 +328,8 @@ export function BookingStepConfirm({
               className="text-primary hover:underline"
             >
               в политике возврата
-            </a>.
-            Платформа Qleex выступает информационным посредником (289-ФЗ).
+            </a>
+            . Платформа Qleex выступает информационным посредником (289-ФЗ).
           </span>
         </p>
       </div>
