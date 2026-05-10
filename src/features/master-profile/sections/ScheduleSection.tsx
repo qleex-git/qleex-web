@@ -1,5 +1,6 @@
 'use client'
 
+import { useToday } from '@/hooks/useToday'
 import { cn } from '@/lib/utils'
 
 /** "09:00:00" → "09:00" */
@@ -19,10 +20,15 @@ const DAYS = [
   { key: 'SUNDAY', name: 'Воскресенье', short: 'Вс' },
 ]
 
-function getTodayKey(): string {
-  return new Date()
-    .toLocaleDateString('en-US', { weekday: 'long' })
-    .toUpperCase()
+/**
+ * Builds the all-caps weekday key the schedule uses (`MONDAY`, …). Returns
+ * `null` until [useToday] flips post-mount: highlighting the wrong day during
+ * SSR/hydration produces a hydration-mismatch warning + a momentary visual
+ * flicker. Audit-2026-05-09 Phase 8.
+ */
+function todayKey(today: Date | null): string | null {
+  if (today === null) return null
+  return today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
 }
 
 /* ── Types ────────────────────────────────────────────────────────── */
@@ -40,7 +46,10 @@ interface ScheduleSectionProps {
 /* ── Component ────────────────────────────────────────────────────── */
 
 export function ScheduleSection({ schedule }: ScheduleSectionProps) {
-  const today = getTodayKey()
+  // SSR-safe — server emits `today === null`, post-mount flips to a real Date.
+  // Highlighting the row uses `today === key`; while `today` is null no row
+  // gets the highlight (matches what the server renders).
+  const today = todayKey(useToday())
   const scheduleMap = new Map(schedule.map(s => [s.dayOfWeek, s]))
 
   return (

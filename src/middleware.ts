@@ -65,14 +65,18 @@ function buildCsp(ctx: HostContext, nonce: string, host: string): string {
   //  - style-src-attr 'unsafe-inline' is required — React inline style={{...}},
   //    Tailwind arbitrary style attrs, Radix/MapLibre runtime styling all set
   //    DOM `style` attributes. We cannot remove that without a major rewrite.
-  //  Fallback behavior: browsers without CSP3 element/attr split fall back
-  //  to style-src (declared last) which permits inline for compatibility.
+  //
+  // Audit-2026-05-09 Phase 8 (HIGH): the production fallback
+  // `style-src 'self' 'unsafe-inline'` was previously kept "for browsers without
+  // CSP3 element/attr split." That browser cohort (CSP3 lacking) is essentially
+  // limited to legacy IE11 / very old Chrome (<73), which we don't support.
+  // Keeping the fallback gave a CSP-bypass to those browsers — dropping it
+  // closes that gap for everyone.
   const styleDirectives = isDev
     ? ["style-src 'self' 'unsafe-inline'"]
     : [
         "style-src-elem 'self'",
         "style-src-attr 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline'",
       ]
 
   const directives = [

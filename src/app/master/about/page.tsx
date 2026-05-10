@@ -231,6 +231,19 @@ export default function MasterAboutPage() {
   )
 }
 
+/**
+ * Audit-2026-05-09 Phase 8: marketing copy on this page uses `&nbsp;` to glue
+ * tight word pairs ("5&nbsp;минут", "за&nbsp;1&nbsp;час") so they don't
+ * line-wrap awkwardly. Previously each text prop went through
+ * `dangerouslySetInnerHTML` to make the entity render — at the cost of an
+ * always-on XSS surface in case the prop source ever switches from a literal
+ * to an API response. Replacing the entity with the literal U+00A0 NO-BREAK
+ * SPACE produces the same visual output through a plain `{text}` render.
+ */
+function nbsp(text: string): string {
+  return text.replace(/&nbsp;/g, ' ')
+}
+
 function FeatureCard({
   icon,
   title,
@@ -245,11 +258,8 @@ function FeatureCard({
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raw-violet-light text-raw-violet">
         {icon}
       </div>
-      <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{title}</h3>
-      <p
-        className="mt-2 text-sm leading-relaxed text-text-secondary"
-        dangerouslySetInnerHTML={{ __html: text }}
-      />
+      <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{nbsp(title)}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-text-secondary">{nbsp(text)}</p>
     </div>
   )
 }
@@ -261,14 +271,8 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
         {n}
       </div>
       <div>
-        <h3
-          className="font-display text-lg font-semibold text-foreground"
-          dangerouslySetInnerHTML={{ __html: title }}
-        />
-        <p
-          className="mt-1 text-sm leading-relaxed text-text-secondary"
-          dangerouslySetInnerHTML={{ __html: text }}
-        />
+        <h3 className="font-display text-lg font-semibold text-foreground">{nbsp(title)}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-text-secondary">{nbsp(text)}</p>
       </div>
     </li>
   )
@@ -284,14 +288,14 @@ function FaqItem({ q, a }: { q: string; a: string }) {
       className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors open:border-border-interactive open:shadow-sm"
     >
       <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
-        <span dangerouslySetInnerHTML={{ __html: q }} />
+        <span>{nbsp(q)}</span>
         <ChevronDown
           size={18}
           className="shrink-0 text-text-muted transition-transform duration-300 group-open:rotate-180"
         />
       </summary>
       <div className="px-7 pb-6 text-sm leading-relaxed text-text-deep">
-        <p dangerouslySetInnerHTML={{ __html: a }} />
+        <p>{nbsp(a)}</p>
       </div>
     </details>
   )

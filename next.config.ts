@@ -9,6 +9,10 @@ const withBundleAnalyzer = withBundleAnalyzerInit({
 const nextConfig: NextConfig = {
   output: "standalone",
   productionBrowserSourceMaps: false,
+  // Anti-fingerprinting: drop the `X-Powered-By: Next.js` response header so a
+  // CVE feed against a specific Next.js version doesn't hand attackers a list
+  // of confirmed targets. Audit-2026-05-09 Phase 8.
+  poweredByHeader: false,
   // No `/api/:path*` → backend rewrite (audit S-FE-MED-4).
   //
   // Browser API calls go through `lib/axios.ts`, which uses an absolute
@@ -50,7 +54,10 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(withBundleAnalyzer(nextConfig), {
-  silent: true,
+  // Suppress Sentry CLI chatter on local dev where it's noise; keep it visible
+  // in CI where a missing source-map upload or auth-token outage MUST be loud.
+  // Audit-2026-05-09 Phase 8: previously `silent: true` swallowed CI signal too.
+  silent: !process.env.CI,
   sourcemaps: {
     disable: !process.env.SENTRY_AUTH_TOKEN,
   },

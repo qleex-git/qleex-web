@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
+import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { MapPin } from 'lucide-react'
@@ -28,11 +29,17 @@ function initials(name: string) {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-function isNewMaster(createdAt?: string): boolean {
-  if (!createdAt) return false
+/**
+ * "Master joined within the last 30 days?". `today` comes from `useToday()`
+ * — `null` during SSR / first render so the badge does not flicker on/off
+ * during hydration. Audit-2026-05-09 Phase 8: replaces in-render `new Date()`
+ * which produced different `now` on server vs. client and risked flipping the
+ * badge between SSR and hydration when the boundary fell near midnight UTC.
+ */
+function isNewMaster(today: Date | null, createdAt?: string): boolean {
+  if (!today || !createdAt) return false
   const created = new Date(createdAt)
-  const now = new Date()
-  const diffDays = (now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24)
+  const diffDays = (today.getTime() - created.getTime()) / (1000 * 60 * 60 * 24)
   return diffDays <= 30
 }
 
@@ -40,11 +47,13 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
   const router = useRouter()
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
+  const today = useToday()
   const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })
 
   useEffect(() => { if (!motionOK) markSeen(master.id) }, [motionOK, master.id, markSeen])
 
   const specialty = master.services.find((s) => s.active)?.title
+  const newBadge = isNewMaster(today, master.createdAt)
 
   const gradientIdx = master.id ? master.id.charCodeAt(0) % GRADIENTS.length : 0
   const href = master.slug ? `/masters/${master.slug}` : `/masters/${master.id}`
@@ -93,7 +102,7 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
           <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
             В отпуске
           </div>
-        ) : isNewMaster(master.createdAt) && (
+        ) : newBadge && (
           <span className="absolute right-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
       </div>
@@ -126,7 +135,7 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
           <p className="mt-1 text-xs font-medium text-primary">{specialty}</p>
         )}
 
-        {isNewMaster(master.createdAt) && (
+        {newBadge && (
           <span className="mt-1 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
         )}
 

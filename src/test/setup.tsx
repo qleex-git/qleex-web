@@ -122,13 +122,9 @@ vi.mock('sonner', () => ({
   Toaster: () => null,
 }))
 
-// Mock @telegram-apps/sdk-react
-vi.mock('@telegram-apps/sdk-react', () => ({
-  useInitData: () => null,
-  useLaunchParams: () => ({}),
-}))
-
-// Mock @telegram-apps/sdk
+// Mock @telegram-apps/sdk (the React-friendly variant `@telegram-apps/sdk-react`
+// is no longer a declared dep — code uses the bare SDK; phantom-dep entry
+// removed in audit-2026-05-09 Phase 8).
 const mockSdkFn = () => Object.assign(vi.fn(), { isAvailable: () => false })
 vi.mock('@telegram-apps/sdk', () => ({
   init: vi.fn(() => vi.fn()),
