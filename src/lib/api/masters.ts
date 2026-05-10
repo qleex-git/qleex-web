@@ -90,6 +90,15 @@ export const mastersApi = {
   updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; address?: string; latitude?: number; longitude?: number; geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; socialInstagram?: string; socialTiktok?: string; minAdvanceMinutes?: number; maxAdvanceDays?: number; profileType?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
+  /**
+   * V41 — Master signup wizard step «выбор формы регистрации». Sets
+   * tax_status (NPD/IP/OOO) and ИНН after checksum validation.
+   * Idempotent rejection if already declared (must use admin endpoint
+   * to change — audit evidence for tax disputes).
+   */
+  declareTaxStatus: (data: { taxStatus: 'NPD' | 'IP' | 'OOO'; inn: string }) =>
+    api.post<ApiResponse<MasterProfile>>('/app/masters/me/tax-status', data),
+
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
