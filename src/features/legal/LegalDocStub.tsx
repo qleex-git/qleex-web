@@ -52,11 +52,11 @@ export function LegalDocStub({
         </div>
 
         <div className="mt-12 rounded-2xl border border-border-rest bg-surface-base p-5 text-xs text-text-muted">
-          Этот документ — версия для запуска MVP. Полный текст после
-          юридической экспертизы будет опубликован отдельным релизом и
-          потребует повторного акцепта.{' '}
+          Документ актуализируется по мере развития сервиса. О существенных
+          изменениях пользователи уведомляются не менее чем за 30 дней до
+          вступления в силу — через приложение и email.{' '}
           <Link href="/legal" className="font-medium text-primary hover:underline">
-            См. все документы →
+            Все документы →
           </Link>
         </div>
       </main>
