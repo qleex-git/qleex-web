@@ -1,0 +1,90 @@
+'use client'
+
+import { Activity, Heart } from 'lucide-react'
+
+/**
+ * T6-1 — Social Proof Nudge. Picks ONE highest-priority signal from the
+ * data we already have in `MasterProfileSummaryDto` and renders a small
+ * chip. Booking.com-style: urgency / popularity / recency cue without
+ * crossing into manipulation. Conservative thresholds avoid chip-spam
+ * (every master would get one) which would dilute the signal.
+ *
+ * Priority order (return first matching):
+ *   1. Recent activity (lastActiveAt < 30 min) — "Активен <X> мин назад"
+ *      / "Онлайн" if < 5 min. Highest-conversion signal: master is at
+ *      their phone right now, the booking will likely confirm fast.
+ *   2. Popularity (favoritesCount >= 10) — "В избранном у N человек".
+ *      Social-proof; threshold ≥10 because below that the number reads
+ *      thin ("3 favorites" undersells).
+ *
+ * Returns `null` when no signal qualifies — caller renders nothing.
+ *
+ * Pure UI from already-fetched DTO fields — no backend changes, no
+ * network calls, no new schema. T6-1 minimum delivery.
+ */
+interface Props {
+  lastActiveAt?: string
+  favoritesCount: number
+  now?: Date
+}
+
+export function SocialProofChip({ lastActiveAt, favoritesCount, now }: Props) {
+  // `now` injected for deterministic tests. Default to runtime clock —
+  // intentionally NOT memoised: this component re-renders on every parent
+  // render anyway (cheap), and Date.now() drift across renders is sub-ms.
+  const reference = now ?? new Date()
+
+  if (lastActiveAt) {
+    const diffMs = reference.getTime() - new Date(lastActiveAt).getTime()
+    const diffMin = Math.floor(diffMs / 60_000)
+    if (diffMin >= 0 && diffMin < ACTIVITY_FRESHNESS_MIN) {
+      const label = diffMin < ONLINE_THRESHOLD_MIN ? 'Онлайн' : `Был активен ${diffMin} мин назад`
+      return (
+        <span
+          data-testid="social-proof-active"
+          className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-[11px] font-medium text-state-success"
+        >
+          <Activity size={11} className="shrink-0" />
+          {label}
+        </span>
+      )
+    }
+  }
+
+  if (favoritesCount >= POPULARITY_THRESHOLD) {
+    return (
+      <span
+        data-testid="social-proof-popular"
+        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+      >
+        <Heart size={11} className="shrink-0" />
+        В избранном у {favoritesCount}{pluralPeople(favoritesCount)}
+      </span>
+    )
+  }
+
+  return null
+}
+
+// Activity chip windows. 30 min is a deliberate trade-off — short enough
+// that "active" reads as "right now" (not "this morning"), long enough
+// that ~30% of cards qualify during business hours rather than 5%.
+const ONLINE_THRESHOLD_MIN = 5
+const ACTIVITY_FRESHNESS_MIN = 30
+
+// Popularity threshold — 10 favorites reads as a meaningful crowd; below
+// that the chip undersells ("в избранном у 3 человек" looks low-signal).
+const POPULARITY_THRESHOLD = 10
+
+// Russian plural for "человек" (irregular: gen.pl. is identical to nom.sg.):
+//   1, 21, 31, ... (last=1, except 11)     → "1 человек"
+//   2-4, 22-24, ... (last=2/3/4, except 12-14) → "2 человека"
+//   0, 5-20, 25-30, ...                    → "5 человек"
+function pluralPeople(n: number): string {
+  const lastTwo = n % 100
+  const last = n % 10
+  if (lastTwo >= 11 && lastTwo <= 14) return ' человек'
+  if (last === 1) return ' человек'
+  if (last >= 2 && last <= 4) return ' человека'
+  return ' человек'
+}

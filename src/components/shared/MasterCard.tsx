@@ -15,6 +15,7 @@ import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { SocialProofChip } from '@/components/shared/SocialProofChip'
 import { formatNextSlot } from '@/lib/format'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -214,6 +215,16 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
             {formatNextSlot(master.nextSlotAt, master.timezone)}
           </p>
         )}
+
+        {/* T6-1 — Social proof nudge (activity or popularity). Renders at
+            most one chip per card; returns null when no signal qualifies. */}
+        <div className="mt-2">
+          <SocialProofChip
+            lastActiveAt={master.lastActiveAt}
+            favoritesCount={master.favoritesCount}
+            now={today ?? undefined}
+          />
+        </div>
 
         {isNewMaster(master.createdAt, today) && (
           <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
