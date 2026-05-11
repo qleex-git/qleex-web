@@ -17,27 +17,19 @@ import type { components } from './api-generated'
 
 export type User                 = components['schemas']['UserDto']
 export type TokenResponse        = components['schemas']['TokenResponseDto']
+export type CreateBookingDto     = components['schemas']['CreateBookingDto']
+export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto']
+// unreadChatCount, chatAvailable, chatWritable, overdue are now in generated BookingDto.
+// Nullable Kotlin fields not reflected by Springdoc (sends null, not absent) still need
+// explicit `| null` widening here (Springdoc Kotlin nullable gotcha).
 export type Booking              = components['schemas']['BookingDto'] & {
-  unreadChatCount?: number
-  chatAvailable?: boolean
-  chatWritable?: boolean
   chatWritableUntil?: string | null
   salonMasterId?: string | null
   salonMasterName?: string | null
   arrivedAt?: string | null
   elapsedMinutes?: number | null
-  overdue?: boolean
-  // Timezone enrichment: backend exposes master.timezone but it is not yet in the
-  // embedded BookingMasterDto schema. Widen the embedded master type here so UI
-  // code can rely on the field without a TS error, falling back to Europe/Moscow
-  // when the field is absent.
+  // Phase 5 privacy-gated geo fields — null when booking is PENDING/CANCELLED/NO_SHOW.
   master: components['schemas']['BookingDto']['master'] & {
-    timezone?: string
-    // Phase 5 privacy-gated geo fields — populated only when the booking
-    // status is CONFIRMED / CLIENT_ARRIVED / COMPLETED and the viewer is
-    // the client or the master. For PENDING / CANCELLED / NO_SHOW these
-    // are all null (backend `BookingDto.from` gate). Landmark is always
-    // safe to ship.
     address?: string | null
     latitude?: number | null
     longitude?: number | null

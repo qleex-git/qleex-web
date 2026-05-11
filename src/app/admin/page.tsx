@@ -64,7 +64,11 @@ function HealthBanner() {
 export default function AdminDashboardPage() {
   const { data: stats, isLoading, isError: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['admin', 'stats'],
-    queryFn: () => adminApi.stats().then((r) => r.data.data!),
+    queryFn: async () => {
+      const r = await adminApi.stats()
+      if (!r.data.data) throw new Error('stats: empty response')
+      return r.data.data
+    },
   })
 
   const { data: bookings, isLoading: bookingsLoading, isError: bookingsError, refetch: refetchBookings } = useQuery({
