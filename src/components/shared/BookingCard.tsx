@@ -24,6 +24,7 @@ import { useCancelBooking } from '@/hooks/useBookings'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { AlertTriangle, CalendarDays, Clock, CreditCard, Loader2, MessageCircle, Star } from 'lucide-react'
+import { initials } from '@/lib/format'
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
@@ -59,10 +60,6 @@ function formatDuration(mins: number): string {
   const h = Math.floor(mins / 60)
   const m = mins % 60
   return m > 0 ? `${h} ч ${m} мин` : `${h} ч`
-}
-
-function initials(name: string) {
-  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
 /* ── Component ────────────────────────────────────────────────────── */

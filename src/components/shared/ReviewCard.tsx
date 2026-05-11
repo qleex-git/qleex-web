@@ -1,13 +1,6 @@
 import { StarRating } from '@/components/shared/StarRating'
+import { formatDateLong } from '@/lib/format'
 import type { Review } from '@/types/api'
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
@@ -20,7 +13,7 @@ export function ReviewCard({ review }: { review: Review }) {
           )}
         </div>
         <span className="text-xs text-text-muted shrink-0">
-          {formatDate(review.createdAt)}
+          {formatDateLong(review.createdAt)}
         </span>
       </div>
       {review.text && (
@@ -31,7 +24,7 @@ export function ReviewCard({ review }: { review: Review }) {
           <p className="text-xs text-text-muted mb-1.5">Ответ мастера</p>
           <p className="text-sm text-text-deep leading-relaxed">{review.masterReply}</p>
           {review.masterReplyAt && (
-            <p className="text-[10px] text-text-muted mt-2">{formatDate(review.masterReplyAt)}</p>
+            <p className="text-[10px] text-text-muted mt-2">{formatDateLong(review.masterReplyAt)}</p>
           )}
         </div>
       )}

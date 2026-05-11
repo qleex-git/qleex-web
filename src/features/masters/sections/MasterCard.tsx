@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
 import { CARD_GRADIENTS } from '@/features/masters/constants'
 import { useToday } from '@/hooks/useToday'
+import { initials } from '@/lib/format'
 
 /* ── Time formatting ──────────────────────────────────────────────── */
 
@@ -19,10 +20,6 @@ function formatNextSlot(iso: string, now: Date | null): string {
   if (diffH < 24) return `Ближайшее через ${diffH} ч`
 
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-}
-
-function initials(name: string): string {
-  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
 /* ── Types ────────────────────────────────────────────────────────── */
