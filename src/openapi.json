@@ -466,6 +466,10 @@
           "featured": {
             "type": "boolean"
           },
+          "feePromotionEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -1201,6 +1205,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseCityDetectionResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CityDetectionResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseClientInsightsDto": {
         "properties": {
           "data": {
@@ -1437,6 +1470,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/FeaturedMasterDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseFeeStatusDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FeeStatusDto"
           },
           "details": {
             "additionalProperties": {
@@ -6648,6 +6710,23 @@
         ],
         "type": "object"
       },
+      "ChangeFeePromotionDto": {
+        "properties": {
+          "feePromotionEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "ChangePlatformFeeDto": {
         "properties": {
           "platformFeePercent": {
@@ -6861,6 +6940,46 @@
           "chatWritable",
           "threadId",
           "unreadCount"
+        ],
+        "type": "object"
+      },
+      "CityDetectionResultDto": {
+        "properties": {
+          "cityId": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "LOW"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "GEOIP",
+              "CACHE",
+              "FALLBACK"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cityId",
+          "confidence",
+          "name",
+          "slug",
+          "source",
+          "timezone"
         ],
         "type": "object"
       },
@@ -8276,6 +8395,29 @@
         "required": [
           "isFeatured",
           "masterId"
+        ],
+        "type": "object"
+      },
+      "FeeStatusDto": {
+        "properties": {
+          "daysRemaining": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "effectivePercent": {
+            "type": "number"
+          },
+          "feePromotionEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "platformFeePercent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "effectivePercent",
+          "platformFeePercent"
         ],
         "type": "object"
       },
@@ -14941,7 +15083,15 @@
           "accountContext": {
             "type": "string"
           },
+          "ageDeclaredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "avatarUrl": {
+            "type": "string"
+          },
+          "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "createdAt": {
@@ -14953,6 +15103,14 @@
             "type": "string"
           },
           "email": {
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "NOT_SPECIFIED",
+              "MALE",
+              "FEMALE"
+            ],
             "type": "string"
           },
           "id": {
@@ -14998,6 +15156,7 @@
         "required": [
           "accountContext",
           "createdAt",
+          "gender",
           "id",
           "role",
           "status"
@@ -17830,6 +17989,47 @@
         ]
       }
     },
+    "/api/v1/admin/users/{id}/fee-promotion": {
+      "patch": {
+        "operationId": "changeFeePromotion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeFeePromotionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminUserDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/users/{id}/password": {
       "patch": {
         "operationId": "setStaffPassword",
@@ -20455,6 +20655,26 @@
                 "schema": {
                   "format": "byte",
                   "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/fee-status": {
+      "get": {
+        "operationId": "getMyFeeStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFeeStatusDto"
                 }
               }
             },
@@ -24860,6 +25080,26 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/public/cities/detect": {
+      "get": {
+        "operationId": "detect",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCityDetectionResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "city-detection-controller"
         ]
       }
     },

@@ -1028,6 +1028,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}/fee-promotion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["changeFeePromotion"];
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/password": {
         parameters: {
             query?: never;
@@ -2092,6 +2108,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["exportEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/fee-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyFeeStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3828,6 +3860,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/cities/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/consent": {
         parameters: {
             query?: never;
@@ -4870,6 +4918,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseCityDetectionResultDto: {
+            data?: components["schemas"]["CityDetectionResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseClientInsightsDto: {
             data?: components["schemas"]["ClientInsightsDto"];
             details?: {
@@ -4952,6 +5010,16 @@ export interface components {
         };
         ApiResponseFeaturedMasterDto: {
             data?: components["schemas"]["FeaturedMasterDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseFeeStatusDto: {
+            data?: components["schemas"]["FeeStatusDto"];
             details?: {
                 [key: string]: string;
             };
@@ -6680,6 +6748,11 @@ export interface components {
             /** Format: int32 */
             observed: number;
         };
+        ChangeFeePromotionDto: {
+            /** Format: date-time */
+            feePromotionEndsAt?: string;
+            reason: string;
+        };
         ChangePlatformFeeDto: {
             platformFeePercent: number;
             reason: string;
@@ -6740,6 +6813,16 @@ export interface components {
             threadId: string;
             /** Format: int32 */
             unreadCount: number;
+        };
+        CityDetectionResultDto: {
+            cityId: string;
+            /** @enum {string} */
+            confidence: "HIGH" | "LOW";
+            name: string;
+            slug: string;
+            /** @enum {string} */
+            source: "GEOIP" | "CACHE" | "FALLBACK";
+            timezone: string;
         };
         CityDto: {
             /** Format: int64 */
@@ -9251,12 +9334,18 @@ export interface components {
         };
         UserDto: {
             accountContext: string;
+            /** Format: date-time */
+            ageDeclaredAt?: string;
             avatarUrl?: string;
+            /** Format: date */
+            birthDate?: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             deletionScheduledAt?: string;
             email?: string;
+            /** @enum {string} */
+            gender: "NOT_SPECIFIED" | "MALE" | "FEMALE";
             /** Format: uuid */
             id: string;
             name?: string;
@@ -10872,6 +10961,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    changeFeePromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeFeePromotionDto"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -12692,6 +12807,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    getMyFeeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFeeStatusDto"];
                 };
             };
         };
@@ -15868,6 +16003,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListCityDto"];
+                };
+            };
+        };
+    };
+    detect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCityDetectionResultDto"];
                 };
             };
         };

@@ -26,12 +26,25 @@
 
 ### Breaking
 
+- `UserDto.gender` стал **обязательным** полем (enum `NOT_SPECIFIED | MALE | FEMALE`).
+  Backend всегда возвращает значение (default `NOT_SPECIFIED`); клиенты, формирующие
+  объект `User` локально (mocks, тестовые фикстуры), обязаны явно указывать `gender`.
 - `SalonMasterServiceDto.priceKopecks` (int, копейки) переименован в `price`
   (int, рубли) для соответствия общей конвенции API ("money-in-rubles"). Соседние
   DTO (`MasterServiceDto.price`, `SalonServiceDto.price`) уже используют рубли —
   это выравнивает поведение.
 
 ### Added
+
+- `UserDto.birthDate` (optional, `date`) и `UserDto.ageDeclaredAt` (optional,
+  `date-time`) — V39 demographics. `birthDate` редактируется через
+  `PUT /app/me`, `ageDeclaredAt` устанавливается при первичной регистрации
+  (immutable post-set).
+- Drift sync: спецификация подтянула накопленные backend-эндпоинты — FNS НПД
+  partner (`/app/masters/me/fns/*`), master tax status (`/app/masters/me/tax-status`),
+  fee promotion (admin), city detection by IP, legal acceptances
+  (`/app/legal/*`), 289-ФЗ ranking/dispute стенды. DTO добавлены без изменения
+  существующих контрактов.
 
 Типизированные клиенты для ранее незадокументированных эндпоинтов:
 

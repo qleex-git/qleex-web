@@ -16,16 +16,6 @@ import {
   type DemographicsState,
 } from '@/components/auth/DemographicsStep'
 
-// TODO(openapi-regen): once `npm run gen:api` re-runs after the V39 backend
-// DTO is exposed in OpenAPI, drop this local extension and use the generated
-// User type directly.
-interface UserWithDemographics {
-  id?: string
-  name?: string | null
-  gender?: 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
-  birthDate?: string | null
-}
-
 export default function ProfileEditPage() {
   const isReady = useRequireAuth()
   const router = useRouter()
@@ -41,14 +31,13 @@ export default function ProfileEditPage() {
   const seededFor = useRef<string | null>(null)
   useEffect(() => {
     if (!user) return
-    const u = user as unknown as UserWithDemographics
-    const id = u.id ?? null
+    const id = user.id ?? null
     if (seededFor.current === id) return
     seededFor.current = id
-    setName(u.name ?? '')
+    setName(user.name ?? '')
     setDemographics({
-      gender: u.gender ?? 'NOT_SPECIFIED',
-      birthDate: u.birthDate ?? null,
+      gender: user.gender ?? 'NOT_SPECIFIED',
+      birthDate: user.birthDate ?? null,
       birthDateValid: true,
     })
   }, [user])
