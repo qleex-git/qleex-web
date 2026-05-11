@@ -41,8 +41,7 @@ const ga4Sink: MarketingSink = {
 
     document.querySelectorAll('script[data-consent-sink^="ga4"]').forEach((el) => el.remove())
     if (typeof window !== 'undefined') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(window as any).dataLayer = undefined
+      ;(window as Window & { dataLayer?: unknown[] }).dataLayer = undefined
     }
 
     ga4Loaded = false

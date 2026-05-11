@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { Clock, MapPin } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
-import { formatNextSlot } from '@/lib/format'
+import { formatNextSlot, initials } from '@/lib/format'
 import type { FavoriteMasterCard as FavoriteMasterCardType } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
@@ -23,10 +23,6 @@ const GRADIENTS = [
   'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
   'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
 ]
-
-function initials(name: string) {
-  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-}
 
 function isNewMaster(createdAt?: string): boolean {
   if (!createdAt) return false

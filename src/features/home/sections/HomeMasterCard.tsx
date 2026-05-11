@@ -10,6 +10,7 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { initials } from '@/lib/format'
 import { MapPin } from 'lucide-react'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -22,10 +23,6 @@ const GRADIENTS = [
   'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
   'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
 ]
-
-function initials(name: string) {
-  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-}
 
 /* ── Component ────────────────────────────────────────────────────── */
 

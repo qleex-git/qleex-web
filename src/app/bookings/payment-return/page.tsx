@@ -56,7 +56,9 @@ export default function PaymentReturnPage() {
       if (['CAPTURED', 'AUTHORIZED', 'FAILED', 'CANCELED'].includes(status ?? '')) return false
       const elapsed = Date.now() - pollingStartRef.current
       const base = elapsed < FAST_THRESHOLD_MS ? FAST_INTERVAL_MS : SLOW_INTERVAL_MS
-      return base + Math.random() * 500 // jitter ±500ms to avoid thundering herd
+      const buf = new Uint32Array(1)
+      crypto.getRandomValues(buf)
+      return base + (buf[0]! / 0xffffffff) * 500 // jitter ±500ms to avoid thundering herd
     },
   })
 

@@ -7,17 +7,13 @@ import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, MapPin, Instagram, Music2, ChevronDown, Heart, Clock, Sparkles } from 'lucide-react'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
-import { formatLastActive } from '@/lib/format'
+import { formatLastActive, initials } from '@/lib/format'
 
 /* ── Badge labels ─────────────────────────────────────────────────── */
 
 const BADGE_LABELS: Record<string, string> = {
   experienced: 'Опытный мастер',
   top_rated: 'Топ рейтинг',
-}
-
-function initials(name: string): string {
-  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
 /* ── Types ────────────────────────────────────────────────────────── */

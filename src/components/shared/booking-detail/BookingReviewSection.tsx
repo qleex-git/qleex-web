@@ -2,14 +2,11 @@
 
 import { Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateLong } from '@/lib/format'
 import type { Booking } from '@/types/api'
 
 interface BookingReviewSectionProps {
   booking: Booking
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
@@ -20,7 +17,7 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
     <div data-testid="booking-review-section" className="rounded-xl bg-surface-tinted px-3 py-3 space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-text-muted">Ваш отзыв</p>
-        <p className="text-[10px] text-text-muted">{formatDate(review.createdAt)}</p>
+        <p className="text-[10px] text-text-muted">{formatDateLong(review.createdAt)}</p>
       </div>
 
       <div className="flex items-center gap-0.5">

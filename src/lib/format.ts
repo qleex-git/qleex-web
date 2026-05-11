@@ -164,3 +164,26 @@ export function formatLastActive(iso: string): string | null {
   if (hours < 24) return `Был(а) ${hours} ч назад`
   return null
 }
+
+/** ISO → "12 марта 2025", ru-RU long month. Used by reviews, receipts, etc. */
+export function formatDateLong(iso: string): string {
+  return new Date(iso).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+/** ISO → "12 мар 2025", ru-RU short month. Used by payouts, analytics. */
+export function formatDateShort(iso: string): string {
+  return new Date(iso).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+/** "Иван Петров" → "ИП", up to 2 initials, uppercase. */
+export function initials(name: string): string {
+  return name.split(' ').map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+}

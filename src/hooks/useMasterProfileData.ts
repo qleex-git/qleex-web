@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useToday } from '@/hooks/useToday'
-import { formatLastActive } from '@/lib/format'
+import { formatLastActive, initials as _initials } from '@/lib/format'
 import type { MasterProfile, Review, MasterSchedule } from '@/types/api'
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
@@ -35,9 +35,7 @@ export function trimSeconds(time: string): string {
   return time.replace(/:\d{2}$/, '')
 }
 
-export function initials(name: string): string {
-  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-}
+export { _initials as initials }
 
 /* ── Hook ──────────────────────────────────────────────────────────── */
 

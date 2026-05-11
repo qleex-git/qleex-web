@@ -183,7 +183,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       const res = mode === 'phone'
         ? await authApi.verifyPhoneOtp(identifier, code, registrationContext, regData)
         : await authApi.verifyEmailOtp(identifier, code, registrationContext, regData)
-      const tokens = res.data.data!
+      const tokens = res.data.data
+      if (!tokens) throw new Error('Auth response missing tokens')
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
@@ -192,7 +193,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setStep('name')
       } else {
         const meRes = await authApi.whoami()
-        setUser(meRes.data.data!)
+        const me = meRes.data.data
+        if (!me) throw new Error('Whoami response missing user')
+        setUser(me)
         completeAuth()
       }
       // 38-ФЗ ст.18 — marketing opt-in is recorded as a separate consent

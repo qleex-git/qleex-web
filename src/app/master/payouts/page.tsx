@@ -6,6 +6,7 @@ import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Wallet, ArrowRight, AlertCircle, Check, Clock, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDateShort } from '@/lib/format'
 import type { UpdatePayoutSettings, PayoutSettingsDto } from '@/types/api'
 
 /* ── Status config ────────────────────────────────────────────────── */
@@ -25,10 +26,6 @@ const METHOD_OPTIONS = [
 
 function formatKopecks(k: number): string {
   return (k / 100).toLocaleString('ru-RU') + ' ₽'
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /* ── Page ─────────────────────────────────────────────────────────── */
@@ -62,7 +59,7 @@ export default function PayoutsPage() {
         />
         <SummaryCard
           label="Следующая выплата"
-          value={summary?.nextEligibleAt ? formatDate(summary.nextEligibleAt) : 'Не запланирована'}
+          value={summary?.nextEligibleAt ? formatDateShort(summary.nextEligibleAt) : 'Не запланирована'}
           icon={<ArrowRight size={16} />}
           color="text-primary"
         />
@@ -103,7 +100,7 @@ export default function PayoutsPage() {
                       <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-medium', meta.color)}>
                         {meta.label}
                       </span>
-                      <span className="text-[12px] text-foreground/40">{formatDate(p.createdAt)}</span>
+                      <span className="text-[12px] text-foreground/40">{formatDateShort(p.createdAt)}</span>
                     </div>
                   </div>
                 )

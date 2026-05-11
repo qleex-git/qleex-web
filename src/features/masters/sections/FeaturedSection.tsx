@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { initials } from '@/lib/format'
 import type { MasterProfileSummary } from '@/types/api'
 
 /* Carousel animation styles live in app/globals.css (see `.featured-*` rules). */
@@ -19,10 +20,6 @@ const VITRINE_GRADIENTS = [
   'linear-gradient(160deg, var(--raw-gold) 0%, var(--raw-gold) 35%, var(--raw-violet) 100%)',
   'linear-gradient(160deg, #4C1D95 0%, var(--raw-violet) 50%, #C084FC 100%)',
 ]
-
-function initials(name: string): string {
-  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-}
 
 /* ── Types ────────────────────────────────────────────────────────── */
 

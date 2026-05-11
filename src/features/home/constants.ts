@@ -1,4 +1,4 @@
-import type { CategoryData, CollectionData, FaqItem, SalonData, StepData } from './types'
+import type { CategoryData, CollectionData, FaqItem, SalonData } from './types'
 
 export const CATEGORIES: readonly CategoryData[] = [
   { label: 'Волосы', icon: '&#x2702;&#xFE0F;' },
@@ -43,24 +43,6 @@ export const SALONS: readonly SalonData[] = [
     category: 'Косметология',
     city: 'Казань, Центр',
     gradient: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 50%, #DDD6FE 100%)',
-  },
-] as const
-
-export const STEPS: readonly StepData[] = [
-  {
-    number: '01',
-    title: 'Найдите',
-    desc: 'Поиск по услугам, мастерам и салонам рядом с вами',
-  },
-  {
-    number: '02',
-    title: 'Выберите',
-    desc: 'Сравните рейтинги, портфолио и отзывы',
-  },
-  {
-    number: '03',
-    title: 'Запишитесь',
-    desc: 'Бронируйте удобное время в один клик',
   },
 ] as const
 

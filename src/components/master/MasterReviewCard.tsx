@@ -7,11 +7,8 @@ import { Pencil, Check, X, Loader2 } from 'lucide-react'
 import { reviewsApi } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { formatDateLong } from '@/lib/format'
 import type { Review } from '@/types/api'
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
-}
 
 export function MasterReviewCard({ review }: { review: Review }) {
   const [editing, setEditing] = useState(false)
@@ -48,7 +45,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
             <span className="text-sm font-medium truncate text-foreground">{review.clientName}</span>
           )}
         </div>
-        <span className="text-xs text-foreground/40 shrink-0">{formatDate(review.createdAt)}</span>
+        <span className="text-xs text-foreground/40 shrink-0">{formatDateLong(review.createdAt)}</span>
       </div>
 
       {review.text && (
@@ -101,7 +98,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
             <>
               <p className="text-sm text-foreground/70 leading-relaxed">{review.masterReply}</p>
               {review.masterReplyAt && (
-                <p className="text-[10px] text-foreground/30 mt-1">{formatDate(review.masterReplyAt)}</p>
+                <p className="text-[10px] text-foreground/30 mt-1">{formatDateLong(review.masterReplyAt)}</p>
               )}
             </>
           )}

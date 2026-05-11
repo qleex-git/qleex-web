@@ -2,17 +2,12 @@ import { api } from './helpers'
 import type {
   ApiResponse,
   Booking,
+  CreateBookingDto,
   SlotDto,
 } from '@/types/api'
 
 export const bookingsApi = {
-  create: (data: {
-    masterId: string; serviceId: string; startsAt: string;
-    savedPaymentMethodId?: string; savePaymentMethod?: boolean; deviceId?: string;
-    paymentMode?: string; promoCode?: string; variantId?: string;
-    giftCardCode?: string; clientPackageId?: string;
-    salonMasterId?: string;
-  }) =>
+  create: (data: CreateBookingDto) =>
     api.post<ApiResponse<Booking>>('/app/bookings', data),
 
   list: (status?: string) =>

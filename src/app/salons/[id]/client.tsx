@@ -33,7 +33,11 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
   const { data: salon } = useQuery({
     queryKey: ['salon', salonId],
-    queryFn: () => salonsApi.getById(salonId).then((r) => r.data.data!),
+    queryFn: async () => {
+      const r = await salonsApi.getById(salonId)
+      if (!r.data.data) throw new Error('salon: empty response')
+      return r.data.data
+    },
     initialData: initialSalon,
     staleTime: 30_000,
   })
