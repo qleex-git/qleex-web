@@ -199,27 +199,37 @@ export function ConsentBanner() {
   const { isTMA } = useTMA()
 
   const view = useConsentUiStore((s) => s.view)
+  const preferencesOpen = useConsentUiStore((s) => s.preferencesOpen)
   const openPreferences = useConsentUiStore((s) => s.openPreferences)
   const backToBanner = useConsentUiStore((s) => s.backToBanner)
 
+  // Widget renders in two situations:
+  //   1. `showBanner` — first-visit/OUTDATED prompt (NO_DECISION → user must
+  //      pick before analytics/marketing load — 152-ФЗ / /legal/cookies §3).
+  //   2. `preferencesOpen` — explicit re-open from /settings/privacy
+  //      ("Конфиденциальность" page) after user already DECIDED. Closes
+  //      the §3 promise "Изменить решение можно в любой момент через
+  //      настройки профиля → «Конфиденциальность»".
+  const shouldRender = showBanner || preferencesOpen
+
   const [mounted, setMounted] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const prevShowRef = useRef(showBanner)
+  const prevShowRef = useRef(shouldRender)
 
   // Combined effect: track mount animation + leaving state
-   
+
   useEffect(() => {
     const wasShowing = prevShowRef.current
-    prevShowRef.current = showBanner
+    prevShowRef.current = shouldRender
 
-    if (showBanner) {
+    if (shouldRender) {
       requestAnimationFrame(() => setMounted(true))
     } else if (wasShowing) {
       setLeaving(true) // eslint-disable-line react-hooks/set-state-in-effect -- animation exit
     }
-  }, [showBanner])
+  }, [shouldRender])
 
-  if (!showBanner && !leaving) return null
+  if (!shouldRender && !leaving) return null
 
   const isOutdated = globalState === 'OUTDATED'
   const isVisible = mounted && !leaving

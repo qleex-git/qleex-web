@@ -17,9 +17,25 @@ vi.mock('@/components/shared/DataExportButton', () => ({
   DataExportButton: () => <button data-testid="data-export-trigger">Скачать данные</button>,
 }))
 
+const openPreferencesMock = vi.fn()
+vi.mock('@/hooks/useConsent', () => ({
+  useConsent: () => ({
+    globalState: 'DECIDED' as const,
+    functional: true,
+    analytics: true,
+    analyticsMode: 'FULL' as const,
+    marketing: false,
+  }),
+}))
+vi.mock('@/stores/consent-ui', () => ({
+  useConsentUiStore: (selector: (state: { openPreferences: () => void }) => unknown) =>
+    selector({ openPreferences: openPreferencesMock }),
+}))
+
 import PrivacySettingsPage from '../page'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
+import userEvent from '@testing-library/user-event'
 
 const mockUseRequireAuth = vi.mocked(useRequireAuth)
 const mockUseAuthStore = vi.mocked(useAuthStore)
@@ -121,5 +137,52 @@ describe('PrivacySettingsPage', () => {
     expect(policySection).toBeInTheDocument()
     // 152-ФЗ упомянут хотя бы один раз на странице (заголовок + retention)
     expect(screen.getAllByText(/152-ФЗ/).length).toBeGreaterThan(0)
+  })
+
+  // T20 — closes the "Изменить решение → настройки профиля → Конфиденциальность"
+  // promise from /legal/cookies §3. Without this section the cookies-policy
+  // sends users on a wild-goose chase.
+  describe('cookies management section', () => {
+    it('renders cookies section with per-category status', () => {
+      mockUseRequireAuth.mockReturnValue(true)
+      mockUseAuthStore.mockReturnValue(activeClient)
+
+      render(<PrivacySettingsPage />)
+
+      const section = screen.getByTestId('privacy-cookies-section')
+      expect(section).toBeInTheDocument()
+
+      const status = screen.getByTestId('privacy-cookies-status')
+      // Per useConsent mock: functional=on, analytics=FULL, marketing=off
+      expect(status).toHaveTextContent('Необходимые')
+      expect(status).toHaveTextContent('всегда вкл.')
+      expect(status).toHaveTextContent('Функциональные')
+      expect(status).toHaveTextContent('Статистика')
+      expect(status).toHaveTextContent('полная')
+      expect(status).toHaveTextContent('Маркетинг')
+    })
+
+    it('manage button calls openPreferences (re-opens ConsentBanner)', async () => {
+      mockUseRequireAuth.mockReturnValue(true)
+      mockUseAuthStore.mockReturnValue(activeClient)
+
+      render(<PrivacySettingsPage />)
+
+      const btn = screen.getByTestId('privacy-cookies-manage-btn')
+      expect(btn).toHaveTextContent('Изменить настройки')
+      await userEvent.click(btn)
+
+      expect(openPreferencesMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('links to /legal/cookies for full details', () => {
+      mockUseRequireAuth.mockReturnValue(true)
+      mockUseAuthStore.mockReturnValue(activeClient)
+
+      render(<PrivacySettingsPage />)
+
+      const link = screen.getByText('политике cookie')
+      expect(link.closest('a')).toHaveAttribute('href', '/legal/cookies')
+    })
   })
 })

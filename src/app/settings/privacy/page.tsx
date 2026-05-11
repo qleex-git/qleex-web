@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, Trash2, Download, Shield, FileText } from 'lucide-react'
+import { ArrowLeft, Trash2, Download, Shield, FileText, Cookie } from 'lucide-react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { DataExportButton } from '@/components/shared/DataExportButton'
 import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { useConsent } from '@/hooks/useConsent'
+import { useConsentUiStore } from '@/stores/consent-ui'
 
 /**
  * Конфиденциальность и данные — 152-ФЗ / GDPR-style права субъекта данных.
@@ -21,6 +23,8 @@ import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner
 export default function PrivacySettingsPage() {
   const auth = useRequireAuth()
   const { user, hydrated } = useAuthStore()
+  const { functional, analytics, analyticsMode, marketing, globalState } = useConsent()
+  const openPreferences = useConsentUiStore((s) => s.openPreferences)
 
   if (!hydrated) {
     return (
@@ -116,6 +120,82 @@ export default function PrivacySettingsPage() {
                 />
               </div>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ COOKIE / ANALYTICS PREFERENCES ═══ */}
+      {/*
+        Closes the third claim in /legal/cookies §3:
+        "Изменить решение можно в любой момент через настройки профиля
+        → «Конфиденциальность»". Re-opens the same ConsentBanner
+        PreferencesView used at first-visit prompt — single source of
+        truth for per-category toggles + analytics mode.
+      */}
+      <section
+        data-testid="privacy-cookies-section"
+        className="mt-3 rounded-2xl border border-border-rest bg-white p-5"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
+            <Cookie size={18} className="text-primary" />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-[16px] font-semibold text-foreground">
+              Cookie и аналитика
+            </h2>
+            <p className="mt-1 text-[13px] text-text-muted">
+              Управление согласием на категории cookie. Изменения вступают
+              в силу сразу — аналитические и маркетинговые трекеры
+              отключаются/включаются без перезагрузки страницы.
+            </p>
+            <dl
+              data-testid="privacy-cookies-status"
+              className="mt-3 grid grid-cols-2 gap-2 text-[13px]"
+            >
+              <dt className="text-text-muted">Необходимые</dt>
+              <dd className="font-medium text-foreground">всегда вкл.</dd>
+
+              <dt className="text-text-muted">Функциональные</dt>
+              <dd className="font-medium text-foreground">
+                {globalState === 'NO_DECISION'
+                  ? 'не выбрано'
+                  : functional ? 'вкл.' : 'выкл.'}
+              </dd>
+
+              <dt className="text-text-muted">Статистика</dt>
+              <dd className="font-medium text-foreground">
+                {globalState === 'NO_DECISION'
+                  ? 'не выбрано'
+                  : analytics
+                    ? analyticsMode === 'FULL' ? 'полная' : 'сокращённая'
+                    : 'выкл.'}
+              </dd>
+
+              <dt className="text-text-muted">Маркетинг</dt>
+              <dd className="font-medium text-foreground">
+                {globalState === 'NO_DECISION'
+                  ? 'не выбрано'
+                  : marketing ? 'вкл.' : 'выкл.'}
+              </dd>
+            </dl>
+            <div className="mt-4">
+              <button
+                type="button"
+                data-testid="privacy-cookies-manage-btn"
+                onClick={openPreferences}
+                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+              >
+                Изменить настройки
+              </button>
+            </div>
+            <p className="mt-3 text-[12px] text-text-muted">
+              Подробности — в&nbsp;
+              <Link href="/legal/cookies" className="text-primary hover:underline">
+                политике cookie
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>
