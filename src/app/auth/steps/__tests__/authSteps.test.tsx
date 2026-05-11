@@ -50,27 +50,29 @@ describe('AuthTelegramOtpStep (app)', () => {
 })
 
 describe('AuthNameStep (app)', () => {
+  const initialDemo = { gender: 'NOT_SPECIFIED' as const, birthDate: null, birthDateValid: true }
+
   it('renders name input', () => {
-    render(<AuthNameStep name="" loading={false} onNameChange={vi.fn()} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="" loading={false} demographics={initialDemo} onNameChange={vi.fn()} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     const input = screen.getByRole('textbox')
     expect(input).toBeInTheDocument()
   })
 
   it('calls onNameChange on input', () => {
     const onChange = vi.fn()
-    render(<AuthNameStep name="" loading={false} onNameChange={onChange} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="" loading={false} demographics={initialDemo} onNameChange={onChange} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Анна' } })
     expect(onChange).toHaveBeenCalledWith('Анна')
   })
 
   it('shows submit button', () => {
-    render(<AuthNameStep name="Анна" loading={false} onNameChange={vi.fn()} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="Анна" loading={false} demographics={initialDemo} onNameChange={vi.fn()} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     const btn = screen.getAllByRole('button').find(b => /продол|далее|готово|сохран/i.test(b.textContent ?? ''))
     expect(btn).toBeDefined()
   })
 
   it('disables button when loading', () => {
-    render(<AuthNameStep name="Анна" loading={true} onNameChange={vi.fn()} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="Анна" loading={true} demographics={initialDemo} onNameChange={vi.fn()} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     const btn = screen.getAllByRole('button').find(b => /продол|далее|готово|сохран/i.test(b.textContent ?? ''))
     expect(btn).toBeDisabled()
   })

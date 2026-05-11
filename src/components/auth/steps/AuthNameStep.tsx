@@ -1,13 +1,29 @@
 'use client'
 
+import {
+  DemographicsStep,
+  type DemographicsState,
+} from '@/components/auth/DemographicsStep'
+
 interface AuthNameStepProps {
   name: string
   loading: boolean
+  demographics: DemographicsState
   onNameChange: (name: string) => void
+  onDemographicsChange: (next: DemographicsState) => void
   onSubmit: () => void
 }
 
-export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthNameStepProps) {
+export function AuthNameStep({
+  name,
+  loading,
+  demographics,
+  onNameChange,
+  onDemographicsChange,
+  onSubmit,
+}: AuthNameStepProps) {
+  const submitDisabled = loading || !name.trim() || !demographics.birthDateValid
+
   return (
     <>
       {/* Warm welcome — not a clinical form */}
@@ -27,14 +43,16 @@ export function AuthNameStep({ name, loading, onNameChange, onSubmit }: AuthName
           aria-label="Ваше имя"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit() } }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !submitDisabled) { e.preventDefault(); onSubmit() } }}
           autoFocus // eslint-disable-line jsx-a11y/no-autofocus
           className="h-14 w-full rounded-2xl border border-border-interactive bg-surface-base px-5 text-center text-lg font-medium text-foreground outline-none transition-all placeholder:text-text-placeholder focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]"
         />
 
+        <DemographicsStep value={demographics} onChange={onDemographicsChange} />
+
         <button
           data-testid="auth-name-submit-btn"
-          disabled={loading || !name.trim()}
+          disabled={submitDisabled}
           onClick={onSubmit}
           className="w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition-transform duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >

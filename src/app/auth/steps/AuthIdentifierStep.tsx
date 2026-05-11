@@ -7,6 +7,10 @@ import { PhoneInput } from '@/components/auth/PhoneInput'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import {
+  LegalAcceptanceCheckboxes,
+  type LegalAcceptanceState,
+} from '@/components/auth/LegalAcceptanceCheckboxes'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getAuthSubtitle } from '../utils'
@@ -23,6 +27,7 @@ interface IdentifierViewModel {
   phone: string | null
   phoneReady: boolean
   emailForm: UseFormReturn<EmailForm>
+  legalAcceptance: LegalAcceptanceState
 }
 
 interface TelegramCapability {
@@ -46,6 +51,7 @@ interface AuthIdentifierStepProps {
   onStartTelegram: () => void
   onPhoneChange: (phone: string | null) => void
   onPhoneReady: (ready: boolean) => void
+  onLegalAcceptanceChange: (next: LegalAcceptanceState) => void
   onBack: () => void
 }
 
@@ -59,9 +65,10 @@ export function AuthIdentifierStep({
   onStartTelegram,
   onPhoneChange,
   onPhoneReady,
+  onLegalAcceptanceChange,
   onBack,
 }: AuthIdentifierStepProps) {
-  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm } = vm
+  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm, legalAcceptance } = vm
   const emailValue = emailForm.watch('email') ?? ''
 
   // Shake animation on email validation error (presentation-only)
@@ -241,12 +248,20 @@ export function AuthIdentifierStep({
           action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
         />
 
+        {/* Legal acceptance — required for first-time creation. Backend
+            re-validates the same set on verify, so frontend bypass via
+            devtools cannot register a user (Guardrail 1+3). */}
+        <LegalAcceptanceCheckboxes
+          value={legalAcceptance}
+          onChange={onLegalAcceptanceChange}
+        />
+
         {/* Submit */}
         <Button
           data-testid="auth-send-code-btn"
           className="w-full rounded-2xl h-12 text-base font-semibold"
           disabled={
-            loading || !canSubmitOtp ||
+            loading || !canSubmitOtp || !legalAcceptance.ready ||
             (mode === 'phone' && !phoneReady) ||
             (mode === 'email' && !emailValue.trim())
           }

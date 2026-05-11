@@ -95,6 +95,13 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   accessNotes?: Record<string, string | null> | null
   landmark?: string | null
   confidence?: number | null
+  // V41 — tax status declaration. OpenAPI snapshot regen will subsume these
+  // once the next gen:schema run lands; manual extension keeps the master-
+  // signup wizard typed in the meantime.
+  taxStatus?: 'NOT_SET' | 'NPD' | 'IP' | 'OOO'
+  innMasked?: string
+  innVerified?: boolean
+  taxStatusDeclaredAt?: string | null
 }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']

@@ -90,6 +90,50 @@ export const mastersApi = {
   updateProfile: (data: { displayName: string; bio?: string; city: string; cityId?: string; address?: string; latitude?: number; longitude?: number; geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'; avatarUrl?: string; cancellationWindowHours?: number; timezone?: string; bufferMinutes?: number; socialInstagram?: string; socialTiktok?: string; minAdvanceMinutes?: number; maxAdvanceDays?: number; profileType?: string }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
+  /**
+   * V41 — Master signup wizard step «выбор формы регистрации». Sets
+   * tax_status (NPD/IP/OOO) and ИНН after checksum validation.
+   * Idempotent rejection if already declared (must use admin endpoint
+   * to change — audit evidence for tax disputes).
+   */
+  declareTaxStatus: (data: { taxStatus: 'NPD' | 'IP' | 'OOO'; inn: string }) =>
+    api.post<ApiResponse<MasterProfile>>('/app/masters/me/tax-status', data),
+
+  // ─── ФНС НПД partner integration (Sprint 4 master-onboarding) ──────────
+
+  fnsBindIntent: () =>
+    api.post<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      partnerName: string
+      partnerInn: string
+      instructions: string[]
+      requestedPermissions: string[]
+      expiresAt: string
+      ready: boolean
+    }>>('/app/masters/me/fns/bind/intent', null),
+
+  fnsStatus: () =>
+    api.get<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      boundAt: string | null
+      revokedAt: string | null
+      grantedPermissions: string[]
+      lastVerifiedAt: string | null
+      bindIntentAt: string | null
+      partnerCertConfigured: boolean
+    }>>('/app/masters/me/fns/status'),
+
+  fnsCancelBind: () =>
+    api.delete<ApiResponse<{
+      status: 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
+      boundAt: string | null
+      revokedAt: string | null
+      grantedPermissions: string[]
+      lastVerifiedAt: string | null
+      bindIntentAt: string | null
+      partnerCertConfigured: boolean
+    }>>('/app/masters/me/fns/bind'),
+
   addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 

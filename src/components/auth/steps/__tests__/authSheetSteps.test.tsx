@@ -52,14 +52,16 @@ describe('AuthTelegramOtpStep (sheet)', () => {
 })
 
 describe('AuthNameStep (sheet)', () => {
+  const initialDemo = { gender: 'NOT_SPECIFIED' as const, birthDate: null, birthDateValid: true }
+
   it('renders name input with submit button', () => {
-    render(<AuthNameStep name="" loading={false} onNameChange={vi.fn()} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="" loading={false} demographics={initialDemo} onNameChange={vi.fn()} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     expect(screen.getByRole('textbox')).toBeInTheDocument()
   })
 
   it('calls onNameChange on input', () => {
     const onChange = vi.fn()
-    render(<AuthNameStep name="" loading={false} onNameChange={onChange} onSubmit={vi.fn()} />)
+    render(<AuthNameStep name="" loading={false} demographics={initialDemo} onNameChange={onChange} onDemographicsChange={vi.fn()} onSubmit={vi.fn()} />)
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Борис' } })
     expect(onChange).toHaveBeenCalledWith('Борис')
   })

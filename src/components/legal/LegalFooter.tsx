@@ -53,10 +53,10 @@ export function LegalFooter() {
           <Link href="/legal" className="transition-colors hover:text-primary">
             Документы
           </Link>
-          <Link href="/legal/terms" className="transition-colors hover:text-primary">
+          <Link href="/terms" className="transition-colors hover:text-primary">
             Пользовательское соглашение
           </Link>
-          <Link href="/legal/privacy" className="transition-colors hover:text-primary">
+          <Link href="/privacy" className="transition-colors hover:text-primary">
             Политика конфиденциальности
           </Link>
           <Link href="/legal/pd-consent" className="transition-colors hover:text-primary">

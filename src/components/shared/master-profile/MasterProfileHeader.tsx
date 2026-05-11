@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 
 import { TrustSignals } from '@/components/shared/TrustSignals'
+import { InnVerifiedBadge } from '@/components/shared/InnVerifiedBadge'
 import { Instagram, MapPin, Music2, ShieldCheck, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
@@ -42,6 +43,12 @@ interface MasterProfileHeaderProps {
   onRebookClick?: () => void
   /** First portfolio photo for hero background */
   portfolioPhotos?: PortfolioPhoto[]
+  /** V41 — declared tax status (NPD/IP/OOO/NOT_SET). Drives ИНН badge. */
+  taxStatus?: MasterProfile['taxStatus']
+  /** V42 — true when ФНС confirmed the ИНН via async verification. */
+  innVerified?: boolean
+  /** V41 — masked ИНН ("7736**07543") for tooltip on the badge. */
+  innMasked?: string
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -61,6 +68,9 @@ export function MasterProfileHeader({
   rebookLabel,
   onRebookClick,
   portfolioPhotos,
+  taxStatus,
+  innVerified,
+  innMasked,
 }: MasterProfileHeaderProps) {
   const [bioExpanded, setBioExpanded] = useState(false)
   const heroPhoto = portfolioPhotos?.[0]?.url
@@ -208,10 +218,15 @@ export function MasterProfileHeader({
           </div>
         )}
 
-        {/* ── Trust signals ────────────────────────────────────────── */}
-        {trust && (
-          <div className="mt-4">
-            <TrustSignals trust={trust} />
+        {/* ── Trust signals + ИНН badge ─────────────────────────────── */}
+        {(trust || innVerified) && (
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            {trust && <TrustSignals trust={trust} />}
+            <InnVerifiedBadge
+              taxStatus={taxStatus}
+              innVerified={innVerified}
+              innMasked={innMasked}
+            />
           </div>
         )}
 

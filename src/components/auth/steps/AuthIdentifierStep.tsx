@@ -7,6 +7,10 @@ import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
+import {
+  LegalAcceptanceCheckboxes,
+  type LegalAcceptanceState,
+} from '@/components/auth/LegalAcceptanceCheckboxes'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { HostContext } from '@/lib/routes'
@@ -22,6 +26,7 @@ interface IdentifierViewModel {
   phone: string | null
   phoneReady: boolean
   emailForm: UseFormReturn<EmailForm>
+  legalAcceptance: LegalAcceptanceState
 }
 
 interface TelegramCapability {
@@ -45,6 +50,7 @@ interface AuthIdentifierStepProps {
   onStartTelegram: () => void
   onPhoneChange: (phone: string | null) => void
   onPhoneReady: (ready: boolean) => void
+  onLegalAcceptanceChange: (next: LegalAcceptanceState) => void
   onBack: () => void
 }
 
@@ -58,9 +64,10 @@ export function AuthIdentifierStep({
   onStartTelegram,
   onPhoneChange,
   onPhoneReady,
+  onLegalAcceptanceChange,
   onBack,
 }: AuthIdentifierStepProps) {
-  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm } = vm
+  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm, legalAcceptance } = vm
   const emailValue = emailForm.watch('email') ?? ''
 
   const [emailErrorKey, setEmailErrorKey] = useState(0)
@@ -215,12 +222,22 @@ export function AuthIdentifierStep({
           action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
         />
 
+        {/* Legal acceptance — required for first-time creation. The same
+            backend gate runs unconditionally on user-creation, so even if a
+            returning user reaches this UI the data is collected & ignored.
+            Submit button stays disabled until all four mandatory boxes are
+            ticked (Guardrail 3 frontend half). */}
+        <LegalAcceptanceCheckboxes
+          value={legalAcceptance}
+          onChange={onLegalAcceptanceChange}
+        />
+
         {/* Submit */}
         <button
           data-testid="auth-send-code-btn"
           className="w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition-transform duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={
-            loading || !canSubmitOtp ||
+            loading || !canSubmitOtp || !legalAcceptance.ready ||
             (mode === 'phone' && !phoneReady) ||
             (mode === 'email' && !emailValue.trim())
           }

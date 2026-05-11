@@ -173,6 +173,9 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
             setBookingOpen(true)
           } : undefined}
           portfolioPhotos={master.portfolio}
+          taxStatus={master.taxStatus}
+          innVerified={master.innVerified}
+          innMasked={master.innMasked}
         />
 
         {/* ═══ INLINE BOOK BUTTON (tracks visibility for sticky CTA) ═══ */}

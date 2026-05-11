@@ -9,11 +9,14 @@ import { FooterSection } from '../FooterSection'
 describe('FooterSection', () => {
   it('renders Qleex brand name', () => {
     // Sprint 2 (legal foundation, 2026-05-09) added LegalFooter which also
-    // mentions "Qleex" in the entity name and support email. The hero brand
-    // mark is one of N occurrences now — getAllByText is the right matcher
-    // here; brand-name presence (≥1 hit) is the actual contract.
+    // mentions "Qleex" in the entity name + support email + LegalFooter
+    // operator block. The hero brand mark is one of N occurrences now —
+    // getAllByText is the right matcher; brand-name presence (≥1 hit) is
+    // the actual contract. (mac-dev / master merge resolution: identical
+    // semantics; using the named-variable form for readability.)
     render(<FooterSection />)
-    expect(screen.getAllByText('Qleex').length).toBeGreaterThanOrEqual(1)
+    const matches = screen.getAllByText('Qleex')
+    expect(matches.length).toBeGreaterThan(0)
   })
 
   it('renders footer links', () => {

@@ -160,6 +160,11 @@ async function goToConfirm() {
   await waitFor(() => {
     expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
   })
+  // ЗоЗПП ст.10 + 152-ФЗ ст.6 — confirm is gated on the third-party PD
+  // transfer consent checkbox. All booking-confirm tests need this ticked
+  // before the confirm button enables.
+  const consent = screen.queryByTestId('booking-transfer-consent')
+  if (consent) fireEvent.click(consent)
 }
 
 beforeEach(() => {
@@ -225,7 +230,9 @@ describe('BookingSheet', () => {
 
     // Confirm page should show
     expect(screen.getByText('Подтверждение')).toBeInTheDocument()
-    expect(screen.getByText('Анна')).toBeInTheDocument()
+    // Master name now appears both in receipt card and the ЗоЗПП ст.10
+    // disclosure block — assert at least one match.
+    expect(screen.getAllByText(/Анна/).length).toBeGreaterThan(0)
     expect(screen.getByText('Маникюр')).toBeInTheDocument()
     expect(screen.getAllByText(/1[\s\u00a0]?500/).length).toBeGreaterThan(0)
   })

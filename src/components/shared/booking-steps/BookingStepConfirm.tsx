@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Info } from 'lucide-react'
 import { CardSelector } from '@/components/shared/CardSelector'
 import { PromoCodeInput } from '@/features/bookings/PromoCodeInput'
 import { GiftCardInput } from '@/components/shared/booking-steps/GiftCardInput'
@@ -41,6 +42,11 @@ export function BookingStepConfirm({
 }: BookingStepConfirmProps) {
   const { effectivePrice } = payment
   const [showExtras, setShowExtras] = useState(false)
+  // ЗоЗПП ст.10 + 152-ФЗ ст.6 explicit consent on third-party PD transfer:
+  // master receives the client's name + phone + service to provide it. This
+  // is a separate consent from the registration PD-consent because the
+  // recipient (master) is a different processor.
+  const [transferConsent, setTransferConsent] = useState(false)
   const promoAmount = payment.promoState.discount ?? 0
   const giftDeduction = payment.giftCardState.deduction ?? 0
   const priceAfterDiscounts = Math.max(0,
@@ -282,11 +288,77 @@ export function BookingStepConfirm({
           : `Бесплатная отмена за ${viewModel.cancellationWindowHours} ч до записи`}
       </div>
 
+      {/* ═══ ЗоЗПП ст.10 — pre-confirmation disclosure ═══
+          Renders real master tax status + masked ИНН if declared via the
+          /master/signup wizard (V41). Falls back to neutral phrasing when
+          NOT_SET / undefined — older masters who haven't completed wizard.
+       */}
+      <div
+        data-testid="booking-disclosure"
+        className="rounded-2xl border border-border-rest bg-surface-tinted px-4 py-3 text-[11px] leading-relaxed text-text-deep"
+      >
+        <p className="flex items-start gap-1.5">
+          <Info size={12} className="mt-0.5 shrink-0 text-primary" />
+          <span>
+            Услугу оказывает{' '}
+            <strong className="font-semibold">{viewModel.masterName}</strong>
+            {viewModel.masterTaxStatus && viewModel.masterTaxStatus !== 'NOT_SET' ? (
+              <>
+                {' '}
+                (
+                {viewModel.masterTaxStatus === 'NPD' && 'самозанятый'}
+                {viewModel.masterTaxStatus === 'IP' && 'индивидуальный предприниматель'}
+                {viewModel.masterTaxStatus === 'OOO' && 'юридическое лицо'}
+                {viewModel.masterInnMasked && (
+                  <>, ИНН {viewModel.masterInnMasked}</>
+                )}
+                {viewModel.masterInnVerified === false && (
+                  <span className="text-text-muted"> · ИНН не подтверждён</span>
+                )}
+                ).
+              </>
+            ) : (
+              <> (физ.лицо / ИП / самозанятый — статус указан в профиле мастера).</>
+            )}
+            {' '}Условия отмены и возврата —{' '}
+            <a
+              href="/legal/refunds"
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary hover:underline"
+            >
+              в политике возврата
+            </a>
+            . Платформа Qleex выступает информационным посредником (289-ФЗ).
+          </span>
+        </p>
+      </div>
+
+      {/* ═══ 152-ФЗ ст.6 — explicit third-party PD transfer consent ═══ */}
+      <label
+        htmlFor="booking-transfer-consent"
+        className="flex items-start gap-2.5 rounded-xl border border-border-rest bg-white px-3.5 py-3 cursor-pointer hover:border-border-focus"
+      >
+        {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+        <input
+          id="booking-transfer-consent"
+          data-testid="booking-transfer-consent"
+          type="checkbox"
+          checked={transferConsent}
+          onChange={(e) => setTransferConsent(e.target.checked)}
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border-interactive text-primary focus:ring-2 focus:ring-border-focus"
+        />
+        <span className="text-[11px] leading-relaxed text-text-deep">
+          Согласен передать имя и контактный телефон мастеру для оказания услуги
+          (152-ФЗ ст.6 — обработка ПДн в целях исполнения договора).
+        </span>
+      </label>
+
       {/* ═══ CONFIRM BUTTON ═══ */}
       <button
         data-testid="booking-confirm-btn"
         onClick={onConfirm}
-        disabled={isSubmitting || isRedirecting}
+        disabled={isSubmitting || isRedirecting || !transferConsent}
         className={cn(
           'w-full rounded-full py-3.5 text-[15px] font-bold text-white transition-all duration-300',
           'bg-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.25)]',

@@ -4,7 +4,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock } from 'lucide-react'
+import { LogOut, LayoutDashboard, ChevronRight, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock, Pencil, User as UserIcon } from 'lucide-react'
 import {
   showPaymentProcessingUi,
   showPromoCodesUi,
@@ -126,6 +126,14 @@ export default function ProfilePage() {
             </p>
           )}
         </div>
+        <Link
+          href="/profile/edit"
+          aria-label="Редактировать профиль"
+          data-testid="profile-edit-link"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-primary"
+        >
+          <Pencil size={16} />
+        </Link>
       </div>
 
       {/* ═══ NAVIGATION CARDS ═══ */}
@@ -141,6 +149,7 @@ export default function ProfilePage() {
           visible: boolean
         }
         const items: NavItem[] = [
+          { key: 'edit',    href: '/profile/edit',          icon: UserIcon,        title: 'Редактировать профиль', subtitle: 'Имя, пол, дата рождения',        visible: true },
           { key: 'master',  href: '/master/dashboard',      icon: LayoutDashboard, title: 'Кабинет мастера',       subtitle: 'Управление записями и профилем', visible: isStaff },
           { key: 'stats',   href: '/profile/stats',         icon: BarChart3,       title: 'Моя статистика',        subtitle: 'Визиты, расходы, избранное',     visible: true },
           { key: 'tickets', href: '/tickets',               icon: HelpCircle,      title: 'Помощь',                subtitle: 'Мои обращения в поддержку',      visible: true },

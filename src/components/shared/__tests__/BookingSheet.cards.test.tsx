@@ -161,6 +161,9 @@ async function navigateToConfirm() {
   await waitFor(() => {
     expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
   })
+  // ЗоЗПП ст.10 + 152-ФЗ third-party-transfer consent gate.
+  const consent = screen.queryByTestId('booking-transfer-consent')
+  if (consent) fireEvent.click(consent)
 }
 
 describe('BookingSheet — saved cards integration', () => {
@@ -178,7 +181,9 @@ describe('BookingSheet — saved cards integration', () => {
   it('save-card checkbox is NOT pre-checked (152-ФЗ)', async () => {
     returnCards = []
     await navigateToConfirm()
-    const checkbox = screen.getByRole('checkbox')
+    // Multiple checkboxes now (save-card + transfer-consent); pick the
+    // save-card one explicitly via its accessible label.
+    const checkbox = screen.getByRole('checkbox', { name: /Сохранить карту/i })
     expect(checkbox).not.toBeChecked()
   })
 
@@ -233,7 +238,9 @@ describe('BookingSheet — saved cards integration', () => {
     })
     await navigateToConfirm()
 
-    const checkbox = screen.getByRole('checkbox')
+    // Multiple checkboxes now (save-card + transfer-consent); pick the
+    // save-card one explicitly via its accessible label.
+    const checkbox = screen.getByRole('checkbox', { name: /Сохранить карту/i })
     fireEvent.click(checkbox)
 
     fireEvent.click(screen.getByTestId('booking-confirm-btn'))
