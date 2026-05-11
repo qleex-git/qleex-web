@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useToday } from '@/hooks/useToday'
+import { formatLastActive } from '@/lib/format'
 import type { MasterProfile, Review, MasterSchedule } from '@/types/api'
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
@@ -16,16 +17,6 @@ function toSectionReview(r: Review) {
         ? { text: r.masterReply, createdAt: r.masterReplyAt }
         : undefined,
   }
-}
-
-function formatLastActive(iso: string): string | null {
-  const diff = Date.now() - new Date(iso).getTime()
-  const mins = Math.floor(diff / 60_000)
-  if (mins < 5) return 'Онлайн'
-  if (mins < 60) return `Был(а) ${mins} мин назад`
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return `Был(а) ${hours} ч назад`
-  return null
 }
 
 const BADGE_LABELS: Record<string, string> = {

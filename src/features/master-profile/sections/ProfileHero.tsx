@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, MapPin, Instagram, Music2, ChevronDown, Heart, Clock, Sparkles } from 'lucide-react'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
+import { formatLastActive } from '@/lib/format'
 
 /* ── Badge labels ─────────────────────────────────────────────────── */
 
@@ -17,16 +18,6 @@ const BADGE_LABELS: Record<string, string> = {
 
 function initials(name: string): string {
   return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-}
-
-function formatLastActive(iso: string): string | null {
-  const diff = Date.now() - new Date(iso).getTime()
-  const mins = Math.floor(diff / 60_000)
-  if (mins < 5) return 'Онлайн'
-  if (mins < 60) return `Был(а) ${mins} мин назад`
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return `Был(а) ${hours} ч назад`
-  return null
 }
 
 /* ── Types ────────────────────────────────────────────────────────── */

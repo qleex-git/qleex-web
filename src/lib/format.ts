@@ -137,3 +137,30 @@ export function pluralizeDays(n: number): string {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня'
   return 'дней'
 }
+
+/**
+ * Render "last active" timestamp as a human label for master profile
+ * "online" indicator. Returns `null` once the activity is older than
+ * 24h — we don't surface "был(а) 3 дня назад", that reads as inactive
+ * and hurts conversion more than silence does.
+ *
+ * Thresholds (kept stable — used by both `ProfileHero` and
+ * `useMasterProfileData` for the "Онлайн" dot):
+ *   - <5 min   → "Онлайн"
+ *   - <60 min  → "Был(а) N мин назад"
+ *   - <24 hr   → "Был(а) N ч назад"
+ *   - else     → null (caller renders nothing)
+ *
+ * Note: `SocialProofChip` uses a DIFFERENT 30-min activity window with
+ * its own copy because the social-proof signal carries a stronger
+ * urgency cue ("active right now") than the profile "online dot".
+ */
+export function formatLastActive(iso: string): string | null {
+  const diff = Date.now() - new Date(iso).getTime()
+  const mins = Math.floor(diff / 60_000)
+  if (mins < 5) return 'Онлайн'
+  if (mins < 60) return `Был(а) ${mins} мин назад`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `Был(а) ${hours} ч назад`
+  return null
+}

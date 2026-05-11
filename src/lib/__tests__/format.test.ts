@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot, pluralizeDays } from '../format'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot, pluralizeDays, formatLastActive } from '../format'
 import { isTerminalProviderStatus } from '../payoutMeta'
 
 describe('formatKopecks', () => {
@@ -120,6 +120,39 @@ describe('pluralizeDays', () => {
   it('25 → "дней"', () => expect(pluralizeDays(25)).toBe('дней'))
   it('111 (mod100=11 ⇒ special) → "дней"', () => expect(pluralizeDays(111)).toBe('дней'))
   it('121 (mod100=21 ⇒ singular) → "день"', () => expect(pluralizeDays(121)).toBe('день'))
+})
+
+describe('formatLastActive', () => {
+  // Boundaries that matter to the master "online dot": <5 → Онлайн,
+  // <60 → minutes, <24h → hours, else hidden. Caller-side rendering
+  // depends on `null` to suppress the indicator entirely past 24h.
+  const NOW = new Date('2026-05-11T12:00:00Z').getTime()
+  let originalNow: typeof Date.now
+
+  beforeAll(() => { originalNow = Date.now; Date.now = () => NOW })
+  afterAll(() => { Date.now = originalNow })
+
+  it('<5 min → "Онлайн"', () => {
+    expect(formatLastActive(new Date(NOW - 2 * 60_000).toISOString())).toBe('Онлайн')
+  })
+  it('exactly 5 min → minutes formatter', () => {
+    expect(formatLastActive(new Date(NOW - 5 * 60_000).toISOString())).toBe('Был(а) 5 мин назад')
+  })
+  it('30 min → "Был(а) 30 мин назад"', () => {
+    expect(formatLastActive(new Date(NOW - 30 * 60_000).toISOString())).toBe('Был(а) 30 мин назад')
+  })
+  it('exactly 60 min → switches to hour formatter', () => {
+    expect(formatLastActive(new Date(NOW - 60 * 60_000).toISOString())).toBe('Был(а) 1 ч назад')
+  })
+  it('3 hours → "Был(а) 3 ч назад"', () => {
+    expect(formatLastActive(new Date(NOW - 3 * 60 * 60_000).toISOString())).toBe('Был(а) 3 ч назад')
+  })
+  it('exactly 24 hours → null (drop indicator)', () => {
+    expect(formatLastActive(new Date(NOW - 24 * 60 * 60_000).toISOString())).toBeNull()
+  })
+  it('older than 24h → null', () => {
+    expect(formatLastActive(new Date(NOW - 3 * 24 * 60 * 60_000).toISOString())).toBeNull()
+  })
 })
 
 describe('isTerminalProviderStatus', () => {
