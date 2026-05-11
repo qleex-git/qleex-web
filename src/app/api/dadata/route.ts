@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
+import { extractBearerToken, validateJwtShape } from '@/lib/server/jwt-shape'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 /**
@@ -43,6 +44,26 @@ function getToken(): string {
 }
 
 /**
+ * Build a 401 response with the RFC 7235 §4.1 WWW-Authenticate challenge.
+ * The `reason` is logged at debug (route-internal) and surfaced as a
+ * machine-readable `error_param` to clients — never leak token internals,
+ * but a "missing_bearer" vs "expired" distinction helps client SDKs hint
+ * the right remediation to users (sign in vs refresh token).
+ */
+function unauthorized(reason: string): NextResponse {
+  return NextResponse.json(
+    { error: 'Unauthorized', error_param: reason },
+    {
+      status: 401,
+      headers: {
+        // The realm value is informational; clients don't act on it.
+        'WWW-Authenticate': 'Bearer realm="qleex-bff"',
+      },
+    },
+  )
+}
+
+/**
  * Once-per-process WARN when the token is missing AND a real request hits
  * the route. Without this, an ops-side rotation that drops the env var
  * would silently degrade autocomplete to "no suggestions" with zero log
@@ -76,15 +97,46 @@ export async function POST(req: NextRequest) {
   // Require a Bearer access token so the proxy can only be driven by signed-in
   // users of the platform. The backend enforces AT validity for its own APIs;
   // here we block unauthenticated scrapers from burning DaData quota.
-  const authHeader = req.headers.get('authorization') ?? ''
-  if (!/^Bearer\s+[A-Za-z0-9._-]{20,}$/.test(authHeader)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  //
+  // Shape-level JWT validation (Phase 9, VB7): structure + exp + sub. We don't
+  // verify the signature here — no JWKS endpoint is exposed — but anything
+  // short of a real-looking JWT is rejected without leaking detail. RFC 7235
+  // §4.1 requires the WWW-Authenticate challenge header on 401 responses; we
+  // ship `Bearer` so well-behaved clients know which scheme to retry with.
+  const accessToken = extractBearerToken(req.headers.get('authorization'))
+  if (!accessToken) {
+    return unauthorized('missing_bearer')
+  }
+  const jwtCheck = validateJwtShape(accessToken)
+  if (!jwtCheck.ok) {
+    return unauthorized(jwtCheck.reason)
   }
 
   const ip = resolveClientIp(req)
   const limit = await checkRateLimit({ bucket: 'bff:dadata', identifier: ip, windowMs: RATE_WINDOW_MS, max: RATE_MAX })
+  // Surface rate-limit metadata to the caller per draft-ietf-httpapi-ratelimit-
+  // headers (the de-facto convention) so a client SDK can back off proactively
+  // instead of hammering until 429. -1 means "fail-open path / unknown".
+  const rateHeaders: Record<string, string> = {}
+  if (limit.remaining >= 0) {
+    rateHeaders['X-RateLimit-Limit'] = String(RATE_MAX)
+    rateHeaders['X-RateLimit-Remaining'] = String(limit.remaining)
+    rateHeaders['X-RateLimit-Reset'] = String(Math.ceil(RATE_WINDOW_MS / 1000))
+  }
   if (!limit.allowed) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+    return NextResponse.json(
+      { error: 'Too many requests' },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          // RFC 6585 §4 + RFC 7231 §7.1.3: Retry-After tells clients when to
+          // try again. Fixed-window limiter resets after RATE_WINDOW_MS, so
+          // the worst-case wait is the window length expressed in seconds.
+          'Retry-After': String(Math.ceil(RATE_WINDOW_MS / 1000)),
+        },
+      },
+    )
   }
 
   const token = getToken()
@@ -94,7 +146,7 @@ export async function POST(req: NextRequest) {
     // text, map still drops a pin) instead of surfacing a 500 to end-users.
     // Both consumers — searchAddress + reverseGeocode in lib/location/geocoding —
     // already treat `suggestions: []` as "no autocomplete available".
-    return NextResponse.json({ suggestions: [] })
+    return NextResponse.json({ suggestions: [] }, { headers: rateHeaders })
   }
 
   let parsed: unknown
@@ -114,15 +166,15 @@ export async function POST(req: NextRequest) {
 
   const op = req.nextUrl.searchParams.get('op')
   if (op === 'reverse') {
-    return handleReverse(body, token)
+    return handleReverse(body, token, rateHeaders)
   }
-  return handleSuggest(body, token)
+  return handleSuggest(body, token, rateHeaders)
 }
 
-async function handleSuggest(body: Record<string, unknown>, token: string): Promise<NextResponse> {
+async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>): Promise<NextResponse> {
   const query = typeof body.query === 'string' ? body.query.slice(0, MAX_QUERY_LENGTH) : ''
   if (query.length < 3) {
-    return NextResponse.json({ suggestions: [] })
+    return NextResponse.json({ suggestions: [] }, { headers: rateHeaders })
   }
 
   const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 7
@@ -147,18 +199,18 @@ async function handleSuggest(body: Record<string, unknown>, token: string): Prom
     // (which contains the user's typed query). Keeping context out of the
     // log avoids accidental PII leak through the shared log pipeline.
     console.warn(`[dadata] suggest upstream non-OK: ${res.status}`)
-    return NextResponse.json({ suggestions: [] }, { status: 502 })
+    return NextResponse.json({ suggestions: [] }, { status: 502, headers: rateHeaders })
   }
 
   const data = await res.json()
-  return NextResponse.json({ suggestions: data.suggestions ?? [] })
+  return NextResponse.json({ suggestions: data.suggestions ?? [] }, { headers: rateHeaders })
 }
 
-async function handleReverse(body: Record<string, unknown>, token: string): Promise<NextResponse> {
+async function handleReverse(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>): Promise<NextResponse> {
   const lat = typeof body.lat === 'number' ? body.lat : NaN
   const lon = typeof body.lon === 'number' ? body.lon : NaN
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-    return NextResponse.json({ error: 'Invalid coordinates' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid coordinates' }, { status: 400, headers: rateHeaders })
   }
   const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 1
 
@@ -179,9 +231,9 @@ async function handleReverse(body: Record<string, unknown>, token: string): Prom
 
   if (!res.ok) {
     console.warn(`[dadata] reverse upstream non-OK: ${res.status}`)
-    return NextResponse.json({ suggestions: [] }, { status: 502 })
+    return NextResponse.json({ suggestions: [] }, { status: 502, headers: rateHeaders })
   }
 
   const data = await res.json()
-  return NextResponse.json({ suggestions: data.suggestions ?? [] })
+  return NextResponse.json({ suggestions: data.suggestions ?? [] }, { headers: rateHeaders })
 }

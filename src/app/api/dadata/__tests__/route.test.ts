@@ -4,9 +4,34 @@ import { POST, __resetTokenWarnedForTests } from '../route'
 import { __resetMemoryBucketsForTests } from '@/lib/server/rate-limit'
 
 /**
+ * Build a fake-but-shape-valid JWT for default test happy-paths. Phase 9
+ * (VB7) replaced the `Bearer aaaa…aaaa` regex check with JWT-shape validation
+ * (3 segments / base64url payload / `exp` in the future / non-blank `sub`).
+ * Tests still need a passing token by default; this helper builds one without
+ * pulling a real JWT library.
+ */
+function buildShapeValidJwt(overrides: Partial<{ exp: number; sub: string }> = {}): string {
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
+  const payload = base64UrlEncode(JSON.stringify({
+    sub: overrides.sub ?? 'test-user-id',
+    exp: overrides.exp ?? Math.floor(Date.now() / 1000) + 3600,
+  }))
+  // Signature segment is required by the shape gate but its bytes are never
+  // verified (no JWKS). A short placeholder is fine.
+  return `${header}.${payload}.sig`
+}
+
+function base64UrlEncode(s: string): string {
+  return Buffer.from(s, 'utf-8').toString('base64')
+    .replace(/=+$/, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+}
+
+/**
  * Build a same-origin Bearer-authenticated POST request to the route.
- * The Bearer regex requires 20+ url-safe chars; tests pass a fake JWT-shaped
- * string. URL host always matches Origin so sameOrigin() accepts.
+ * Default Bearer is a shape-valid JWT (post-VB7). URL host always matches
+ * Origin so sameOrigin() accepts.
  */
 function makeReq(opts: {
   body?: unknown
@@ -24,7 +49,7 @@ function makeReq(opts: {
   })
   if (origin) headers.set('origin', origin)
   if (opts.bearer === undefined) {
-    headers.set('authorization', `Bearer ${'a'.repeat(40)}`)
+    headers.set('authorization', `Bearer ${buildShapeValidJwt()}`)
   } else if (opts.bearer !== null) {
     headers.set('authorization', opts.bearer)
   }
@@ -116,7 +141,7 @@ describe('/api/dadata POST — hardened proxy', () => {
     const headers = new Headers({
       'host': 'qleex.com',
       'origin': 'https://qleex.com',
-      'authorization': `Bearer ${'a'.repeat(40)}`,
+      'authorization': `Bearer ${buildShapeValidJwt()}`,
       'content-type': 'application/json',
       'x-real-ip': '203.0.113.2',
     })
@@ -281,5 +306,79 @@ describe('/api/dadata POST — hardened proxy', () => {
 
     expect(res.status).toBe(502)
     expect(warnSpy.mock.calls[0]?.[0]).toContain('reverse upstream non-OK: 500')
+  })
+
+  // ── Phase 9 (audit-2026-05-09) — JWT shape + RFC 7235 + rate-limit headers ─
+
+  it('VB7: rejects "Bearer aaa…" padded sanity-only string with 401', async () => {
+    // The old regex `[A-Za-z0-9._-]{20,}` admitted this. The new JWT shape
+    // check requires 3 segments / base64url payload / exp / sub — the audit
+    // (VB7) flagged the old gate as theatre.
+    const req = makeReq({ bearer: `Bearer ${'a'.repeat(40)}` })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+  })
+
+  it('VB7: rejects expired JWT with 401 and exposes error_param', async () => {
+    const expiredToken = buildShapeValidJwt({ exp: Math.floor(Date.now() / 1000) - 7200 })
+    const req = makeReq({ bearer: `Bearer ${expiredToken}` })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+    const body = await res.json()
+    expect(body.error_param).toBe('expired')
+  })
+
+  it('VB7: rejects JWT with non-3-segment shape', async () => {
+    const req = makeReq({ bearer: 'Bearer aaa.bbb' })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+    const body = await res.json()
+    expect(body.error_param).toBe('malformed_format')
+  })
+
+  it('VB7: rejects JWT missing sub claim', async () => {
+    const tokenWithoutSub = buildShapeValidJwt({ sub: '' })
+    const req = makeReq({ bearer: `Bearer ${tokenWithoutSub}` })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+    const body = await res.json()
+    expect(body.error_param).toBe('missing_or_invalid_sub')
+  })
+
+  it('RFC 7235: 401 carries WWW-Authenticate: Bearer challenge header', async () => {
+    const req = makeReq({ bearer: 'Bearer not-a-jwt' })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+    expect(res.headers.get('www-authenticate')).toMatch(/^Bearer\b/)
+  })
+
+  it('rate-limit metadata: success path carries X-RateLimit-* headers', async () => {
+    vi.stubEnv('DADATA_TOKEN', 'real-token-xyz')
+    fetchSpy.mockResolvedValue(new Response(JSON.stringify({ suggestions: [] }), { status: 200 }))
+
+    const req = makeReq({ body: { query: 'москва' } })
+    const res = await POST(req)
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('x-ratelimit-limit')).toBe('60')
+    expect(res.headers.get('x-ratelimit-remaining')).toBe('59')
+    expect(res.headers.get('x-ratelimit-reset')).toBe('60')
+  })
+
+  it('rate-limit metadata: 429 includes Retry-After', async () => {
+    // Exhaust the 60-request budget on a single IP. Each warm-up call needs a
+    // fresh Response — `Response.body` is single-read, so a shared instance
+    // throws "Body is unusable" on the second await res.json().
+    vi.stubEnv('DADATA_TOKEN', 'real-token-xyz')
+    fetchSpy.mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ suggestions: [] }), { status: 200 })),
+    )
+    for (let i = 0; i < 60; i += 1) {
+      await POST(makeReq({ body: { query: 'москва' } }))
+    }
+    const overflow = await POST(makeReq({ body: { query: 'москва' } }))
+    expect(overflow.status).toBe(429)
+    expect(overflow.headers.get('retry-after')).toBe('60')
+    expect(overflow.headers.get('x-ratelimit-remaining')).toBe('0')
   })
 })
