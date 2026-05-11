@@ -25,7 +25,7 @@ export function parseFiltersFromParams(params: URLSearchParams): {
   }
 }
 
-export function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): number {
+function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): number {
   let n = 0
   if (f.sort && f.sort !== 'DEFAULT') n++
   if (f.category) n++

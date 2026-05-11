@@ -84,7 +84,7 @@ export function restoreAllBookingQueries(qc: QueryClient, snapshots: BookingQuer
  * `pendingPatch` rows across cases, producing flaky "still locked" failures.
  * Mirrors the `clearAllSeenIds` / `_resetLoginPromise` pattern elsewhere.
  */
-export function _resetBookingLockForTests(): void {
+function _resetBookingLockForTests(): void {
   for (const t of timers.values()) clearTimeout(t)
   inFlight.clear()
   pendingPatch.clear()
