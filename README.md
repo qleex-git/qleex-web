@@ -37,7 +37,7 @@ Next.js 16 фронтенд для платформы записи к бьюти
 | 2026-05-11 | **Cookie management в `/settings/privacy`** — закрывает promise из `/legal/cookies` §3. `ConsentBanner` rendering gate расширен (открывается по `preferencesOpen=true`). Per-category статус + кнопка "Изменить настройки" | `src/app/settings/privacy/page.tsx`, `src/components/consent/ConsentBanner.tsx` |
 | 2026-05-11 | **OpenAPI regen** — V39 demographics в `UserDto` (gender required, birthDate?, ageDeclaredAt?) + 240 lines drift sync (FNS partner, fee promotion, city detection, legal acceptances) | `src/openapi.json`, `src/types/api-generated.ts`, `CHANGELOG_API.md` |
 | 2026-05-11 | **Social Proof chip на MasterCard** — Booking.com-style "Онлайн / Был активен N мин назад / В избранном у N человек" с правильной русской pluralization. 26 vitest cases | `src/components/shared/SocialProofChip.tsx` |
-| 2026-05-11 | **formatLastActive consolidation** — duplicate из `ProfileHero` + `useMasterProfileData` → `src/lib/format.ts` shared export | `src/lib/format.ts` |
+| 2026-05-11 | **format.ts consolidation** — `formatLastActive` (3 копии) + `initials` (несколько копий) + `formatDateLong/Short` → центральный shared export. ProfileHero + useMasterProfileData теперь импортируют из `@/lib/format` | `src/lib/format.ts` |
 | 2026-05-08 | **/master/fns-partner page** — onboarding мастера для ФНС НПД "Мой налог" + permissions disclosure + stub-mode disclaimer. 7 vitest cases | `src/app/master/fns-partner/page.tsx` |
 | 2026-05-08 | **InnVerifiedBadge** — «Самозанятый/ИП/ООО · ИНН подтверждён ФНС» chip на master profile (рендерится при `innVerified=true`) | `src/components/shared/InnVerifiedBadge.tsx` |
 | 2026-05-08 | **/master/signup wizard** — НПД/ИП/ООО + ИНН declaration с DaData address suggest hook (server-side proxy) | `src/app/master/signup/page.tsx` |
@@ -195,7 +195,7 @@ src/
 │   ├── urls.ts                  — URL builders + cross-domain links
 │   ├── analytics.ts             — Event tracking + PII guard
 │   ├── consent-api.ts + consent-sync.ts — Consent state writes
-│   ├── format.ts                — formatKopecks/Phone/NextSlot/LastActive + pluralizeDays
+│   ├── format.ts                — formatKopecks/Phone/NextSlot/LastActive/DateLong/DateShort + pluralizeDays + initials (consolidated)
 │   ├── payment-visibility.ts    — Single source of truth для payments-OFF UI gating
 │   ├── server/                  — SSR data fetching + SEO metadata + BFF routes (session/refresh/dadata)
 │   └── ...                      — device-id, haptics, phone-countries, upload, marketing-sinks
