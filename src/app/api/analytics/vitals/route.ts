@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { sameOrigin } from '@/lib/server/bff-security'
+import { sameOrigin, resolveClientIp } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 import { z } from 'zod'
 
@@ -50,19 +50,12 @@ const BatchSchema = z.object({
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX = 60
 
-function getClientIp(req: NextRequest): string {
-  // Behind nginx → x-forwarded-for. Take the leftmost (real client).
-  const xff = req.headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0]?.trim() || 'unknown'
-  return req.headers.get('x-real-ip') ?? 'unknown'
-}
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!sameOrigin(request)) {
     return new NextResponse(null, { status: 403 })
   }
 
-  const ip = getClientIp(request)
+  const ip = resolveClientIp(request)
   const limit = await checkRateLimit({
     bucket: 'bff:analytics-vitals',
     identifier: ip,

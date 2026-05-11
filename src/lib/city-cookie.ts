@@ -80,7 +80,8 @@ export function setCityCookies(
   clarified: ClarifiedState,
 ): void {
   const domain = cookieDomain()
-  res.cookies.set(CITY_COOKIE, cityId, {
+  const safeCityId = cityId.replace(/[^\w-]/g, '')
+  res.cookies.set(CITY_COOKIE, safeCityId, {
     maxAge: ONE_YEAR_SECONDS,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
