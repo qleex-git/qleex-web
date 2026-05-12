@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ChevronLeft, LogOut, ShieldX, Loader2 } from 'lucide-react'
+import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Phone } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
@@ -11,12 +11,19 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { formatPhone } from '@/lib/format'
+import { isPhoneAuthEnabled } from '@/lib/features'
+import { cn } from '@/lib/utils'
 import { sanitizeReturnTo } from '@/lib/routes'
 
-type Step = 'phone' | 'otp' | 'role-check'
+type Step = 'identifier' | 'otp' | 'role-check'
+type Mode = 'phone' | 'email'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
 interface AdminAuthPageProps { returnTo: string }
+
+function isValidEmail(e: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
+}
 
 export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const router = useRouter()
@@ -24,8 +31,12 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   // Defense-in-depth: sanitise here regardless of caller. Open-redirect safety
   // must not depend on a single upstream call site doing the right thing.
   const returnTo = sanitizeReturnTo(rawReturnTo, '/admin', 'admin')
-  const [step, setStep] = useState<Step>('phone')
+  const phoneAuthOn = isPhoneAuthEnabled()
+
+  const [step, setStep] = useState<Step>('identifier')
+  const [mode, setMode] = useState<Mode>(phoneAuthOn ? 'phone' : 'email')
   const [digits, setDigits] = useState('')
+  const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
@@ -34,7 +45,9 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const verifyOtp = useCallback(async (code: string) => {
     setLoading(true)
     try {
-      const res = await authApi.verifyPhoneOtp(fullPhone, code)
+      const res = mode === 'phone' && phoneAuthOn
+        ? await authApi.verifyPhoneOtp(fullPhone, code)
+        : await authApi.verifyEmailOtp(email, code)
       const tokens = res.data.data!
       // Store RT in HttpOnly cookie, AT in memory for whoami() call
       await createSession(tokens.refreshToken)
@@ -42,7 +55,10 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       const me = await authApi.whoami()
       const user = me.data.data!
       setStep('role-check')
-      if (['ADMIN','SUPER_ADMIN'].includes(user.role)) {
+      // Single role-allowlist enforcement point — same call for phone and email
+      // branches (B6 acceptance criterion). Non-admin emails MUST land in
+      // `denied`, mirroring the phone behaviour.
+      if (['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
         setUser(user)
         setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
       } else {
@@ -52,18 +68,54 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       }
     } catch (err) { logout(); toast.error(extractError(err, 'Неверный код')); otp.reset() }
     finally { setLoading(false) }
-  }, [fullPhone]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, phoneAuthOn, fullPhone, email]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const otp = useOtpInput(verifyOtp)
 
   async function requestOtp() {
-    if (digits.length < 10) return; setLoading(true)
-    try { await authApi.requestPhoneOtp(fullPhone); setStep('otp'); resendTimer.start(60); toast.success('Код отправлен') }
-    catch (err) { toast.error(extractError(err, 'Ошибка')) } finally { setLoading(false) }
+    if (mode === 'phone' && phoneAuthOn) {
+      if (digits.length < 10) return
+    } else {
+      if (!isValidEmail(email)) return
+    }
+    setLoading(true)
+    try {
+      if (mode === 'phone' && phoneAuthOn) {
+        await authApi.requestPhoneOtp(fullPhone)
+      } else {
+        await authApi.requestEmailOtp(email)
+      }
+      setStep('otp'); resendTimer.start(60); toast.success('Код отправлен')
+    } catch (err) {
+      toast.error(extractError(err, 'Ошибка'))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  function doLogout() { logout(); setStep('phone'); setDigits(''); otp.reset(); setRoleResult('loading') }
-  async function resend() { if (resendTimer.isActive) return; try { await authApi.requestPhoneOtp(fullPhone); resendTimer.start(60); toast.success('Код отправлен') } catch { toast.error('Ошибка') } }
+  function doLogout() {
+    logout(); setStep('identifier'); setDigits(''); setEmail(''); otp.reset(); setRoleResult('loading')
+    setMode(phoneAuthOn ? 'phone' : 'email')
+  }
+
+  async function resend() {
+    if (resendTimer.isActive) return
+    try {
+      if (mode === 'phone' && phoneAuthOn) {
+        await authApi.requestPhoneOtp(fullPhone)
+      } else {
+        await authApi.requestEmailOtp(email)
+      }
+      resendTimer.start(60); toast.success('Код отправлен')
+    } catch {
+      toast.error('Ошибка')
+    }
+  }
+
+  const otpIdentifier = mode === 'phone' && phoneAuthOn ? `+7 ${formatPhone(digits)}` : email
+  const submitDisabled = loading || (
+    mode === 'phone' && phoneAuthOn ? digits.length < 10 : !isValidEmail(email)
+  )
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[#fafafa]">
@@ -76,20 +128,63 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
           </div>
 
           <div className="rounded-xl border border-border-rest bg-white p-7 shadow-sm">
-            {step === 'phone' && (
+            {step === 'identifier' && (
               <div className="space-y-5">
-                <div>
-                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                  <label htmlFor="admin-phone-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Телефон</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-white px-4 py-3">
-                    <span className="shrink-0 text-[15px] font-medium text-text-muted">+7</span>
-                    <input id="admin-phone-input" type="tel" inputMode="numeric" aria-label="Номер телефона" value={formatPhone(digits)} onChange={e => setDigits(e.target.value.replace(/\D/g,'').slice(0,10))}
-                      onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="(900) 123-45-67"
-                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-                      />
+                {/* Mode tabs — hidden when phone-auth is off (email-only) */}
+                {phoneAuthOn && (
+                  <div className="flex rounded-lg border border-border-rest p-1">
+                    {([
+                      { key: 'phone' as Mode, icon: Phone, label: 'Телефон' },
+                      { key: 'email' as Mode, icon: Mail, label: 'Email' },
+                    ]).map(tab => (
+                      <button
+                        key={tab.key}
+                        onClick={() => setMode(tab.key)}
+                        data-testid={tab.key === 'phone' ? 'admin-mode-phone' : 'admin-mode-email'}
+                        className={cn(
+                          'flex flex-1 items-center justify-center gap-2 rounded-md py-2 text-[13px] font-semibold transition-all',
+                          mode === tab.key
+                            ? 'bg-foreground text-white shadow-sm'
+                            : 'text-text-muted hover:text-foreground',
+                        )}
+                      >
+                        <tab.icon size={14} />
+                        {tab.label}
+                      </button>
+                    ))}
                   </div>
-                </div>
-                <button onClick={requestOtp} disabled={digits.length < 10 || loading}
+                )}
+
+                {mode === 'phone' && phoneAuthOn && (
+                  <div>
+                    {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                    <label htmlFor="admin-phone-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Телефон</label>
+                    <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-white px-4 py-3">
+                      <span className="shrink-0 text-[15px] font-medium text-text-muted">+7</span>
+                      <input id="admin-phone-input" type="tel" inputMode="numeric" aria-label="Номер телефона" value={formatPhone(digits)} onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                        onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="(900) 123-45-67"
+                        className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(mode === 'email' || !phoneAuthOn) && (
+                  <div>
+                    {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                    <label htmlFor="admin-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
+                    <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-white px-4 py-3">
+                      <Mail size={16} className="shrink-0 text-text-muted" />
+                      <input id="admin-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="admin@qleex.com"
+                        data-testid="admin-email-input"
+                        className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <button onClick={requestOtp} disabled={submitDisabled}
                   className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
@@ -98,10 +193,10 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
             {step === 'otp' && (
               <div className="space-y-5">
-                <button onClick={() => { setStep('phone'); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => { setStep('identifier'); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
                   <h2 className="text-[18px] font-semibold text-foreground">Код подтверждения</h2>
-                  <p className="mt-1 text-[14px] text-text-muted">+7 {formatPhone(digits)}</p>
+                  <p className="mt-1 text-[14px] text-text-muted">{otpIdentifier}</p>
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (

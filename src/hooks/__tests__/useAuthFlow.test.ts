@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
 vi.mock('@/lib/api', () => ({
@@ -35,6 +35,14 @@ import { toast } from 'sonner'
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // Existing tests in this file all assume phone-auth is ON (mode defaults to
+  // 'phone'). Stub the flag globally for the file so the legacy behaviour is
+  // preserved. Phone-OFF variants live in the dedicated describe block below.
+  vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', 'true')
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
 })
 
 describe('useAuthFlow — initial state', () => {
@@ -44,6 +52,42 @@ describe('useAuthFlow — initial state', () => {
     expect(result.current.mode).toBe('phone')
     expect(result.current.loading).toBe(false)
     expect(result.current.identifier).toBe('')
+  })
+})
+
+describe('useAuthFlow — phone-auth flag OFF (default in prod)', () => {
+  // Phone-auth is gated by NEXT_PUBLIC_PHONE_AUTH_ENABLED. When OFF (the prod
+  // default until ИП registration), the hook coerces mode='email' on init,
+  // refuses switchMode('phone'), and reset() lands on email too. UI mirrors
+  // this — phone tab is hidden in AuthIdentifierStep / MasterAuthPage /
+  // AdminAuthPage / SupportAuthPage.
+  beforeEach(() => {
+    vi.unstubAllEnvs() // override the file-level "on" stub
+    vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', 'false')
+  })
+
+  it('initial mode is "email" when flag off', () => {
+    const { result } = renderHook(() => useAuthFlow())
+    expect(result.current.mode).toBe('email')
+  })
+
+  it('switchMode("phone") is a no-op when flag off (defense in depth)', () => {
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => result.current.switchMode('phone'))
+    expect(result.current.mode).toBe('email')
+  })
+
+  it('switchMode("email") still works (idempotent)', () => {
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => result.current.switchMode('email'))
+    expect(result.current.mode).toBe('email')
+  })
+
+  it('reset() lands on email when flag off', () => {
+    const { result } = renderHook(() => useAuthFlow())
+    // simulate flag-on intent then reset under flag-off semantics
+    act(() => result.current.reset())
+    expect(result.current.mode).toBe('email')
   })
 })
 

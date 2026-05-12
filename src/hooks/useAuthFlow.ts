@@ -12,6 +12,7 @@ import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -79,8 +80,13 @@ export interface AuthFlow {
 export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const { registrationContext = 'CLIENT', onComplete } = options
 
+  // Default mode tracks the flag — when phone-auth is OFF the email path is the
+  // only visible one. mode is not persisted (zustand auth store partialize-s
+  // only `user`), so a single source-of-truth initial value is enough here.
+  const initialMode: AuthMode = isPhoneAuthEnabled() ? 'phone' : 'email'
+
   const [step, setStep] = useState<AuthStep>('identifier')
-  const [mode, setMode] = useState<AuthMode>('phone')
+  const [mode, setMode] = useState<AuthMode>(initialMode)
   const [identifier, setIdentifier] = useState('')
   const [loading, setLoading] = useState(false)
   const [nameValue, setNameValue] = useState('')
@@ -126,6 +132,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   // ── Mode switching ─────────────────────────────────────────────────────
 
   function switchMode(m: AuthMode) {
+    // Defense-in-depth: UI hides the phone tab when the flag is off, but any
+    // residual call site (deep-link, programmatic) must not be able to flip
+    // mode back to 'phone'.
+    if (m === 'phone' && !isPhoneAuthEnabled()) return
     setMode(m)
     setPhone(null)
     setPhoneReady(false)
@@ -142,6 +152,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   // ── Mutations ──────────────────────────────────────────────────────────
 
   async function submitPhone() {
+    // Defense-in-depth: phone tab is hidden + switchMode('phone') is a no-op
+    // when the flag is off, so submitPhone is unreachable from the UI. Guard
+    // here as well — never call a 404-gated endpoint behind a stale handler.
+    if (!isPhoneAuthEnabled()) return
     if (!phone || !phoneReady) return
     setLoading(true)
     try {
@@ -180,7 +194,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setLoading(true)
     try {
       const regData = buildRegistrationData()
-      const res = mode === 'phone'
+      // Same defense-in-depth pattern as submitPhone — phone branch must be
+      // both selected AND flag-on. With flag off `mode` cannot become 'phone'
+      // (switchMode is a no-op, initial mode coerced to email), so the email
+      // path is reached even if a future call site forgets to honour the flag.
+      const usePhone = mode === 'phone' && isPhoneAuthEnabled()
+      const res = usePhone
         ? await authApi.verifyPhoneOtp(identifier, code, registrationContext, regData)
         : await authApi.verifyEmailOtp(identifier, code, registrationContext, regData)
       const tokens = res.data.data
@@ -369,7 +388,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
 
   function reset() {
     setStep('identifier')
-    setMode('phone')
+    setMode(initialMode)
     setIdentifier('')
     setLoading(false)
     setNameValue('')

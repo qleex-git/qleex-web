@@ -35,7 +35,11 @@ test.describe('Signup legal-acceptance gate (T17 / Guardrail 3)', () => {
     await resetDatabase()
   })
 
-  test('submit button is disabled before any checkbox is ticked', async ({ page }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  // Phone-auth UI is hidden by feature flag — the email path has the same
+  // legal-acceptance gate but a different test plan (covered in
+  // auth-email-only.spec.ts).
+  test.skip('submit button is disabled before any checkbox is ticked', async ({ page }) => {
     await page.goto('/auth')
 
     // Enter a valid phone — without checkboxes the button must still be disabled.
@@ -50,7 +54,8 @@ test.describe('Signup legal-acceptance gate (T17 / Guardrail 3)', () => {
     await expect(submit).toBeDisabled()
   })
 
-  test('ticking all 4 mandatory checkboxes enables the submit button', async ({ page }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  test.skip('ticking all 4 mandatory checkboxes enables the submit button', async ({ page }) => {
     await page.goto('/auth')
 
     const phoneInput = page.getByTestId('auth-phone-input')
@@ -77,7 +82,11 @@ test.describe('Signup legal-acceptance gate (T17 / Guardrail 3)', () => {
     await expect(submit).toBeEnabled()
   })
 
-  test('backend rejects direct verify call without registrationData (devtools bypass)', async ({ page, request }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  // While phone-auth is gated off at the backend (returns 404), this devtools-
+  // bypass test would now fail at the first /auth/phone/request call. Direct
+  // 404 assertion lives in auth-email-only.spec.ts as a negative API test.
+  test.skip('backend rejects direct verify call without registrationData (devtools bypass)', async ({ page, request }) => {
     // Simulate the canonical Guardrail-3 bypass: attacker / curious user
     // ignores the UI checkboxes entirely and POSTs the verify endpoint
     // directly with a valid OTP. The backend gate must reject regardless

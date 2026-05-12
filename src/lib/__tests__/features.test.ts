@@ -60,3 +60,29 @@ describe('getDefaultPaymentMode', () => {
     expect(getDefaultPaymentMode()).toBe('DEPOSIT_PLUS_CASH')
   })
 })
+
+describe('isPhoneAuthEnabled', () => {
+  // Default OFF — phone-auth UI must NEVER render unless the flag is
+  // explicitly set to the exact string "true". Any other value (typo, blank,
+  // legacy "1", "yes", or absent env var) keeps it off — defense against
+  // accidental re-enable.
+  it('returns false by default (no env var)', async () => {
+    const { isPhoneAuthEnabled } = await loadFeatures()
+    expect(isPhoneAuthEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_PHONE_AUTH_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', 'true')
+    const { isPhoneAuthEnabled } = await loadFeatures()
+    expect(isPhoneAuthEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', val)
+      const { isPhoneAuthEnabled } = await loadFeatures()
+      expect(isPhoneAuthEnabled()).toBe(false)
+    },
+  )
+})

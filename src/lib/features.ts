@@ -5,6 +5,26 @@ export function isFullCardEnabled(): boolean {
   return process.env.NEXT_PUBLIC_FULL_CARD_ENABLED === 'true'
 }
 
+/**
+ * Master switch for the phone-OTP auth surface. Off by default until the legal
+ * entity is registered and an SMS aggregator contract (SMSC.ru etc.) is signed.
+ *
+ * When false:
+ *  - Phone tab is hidden across all 4 auth flows (client / master / admin / support).
+ *  - `useAuthFlow` initial mode coerces to 'email'.
+ *  - `PhoneInput` is dynamic-imported behind the flag so the dead-code branch
+ *    never ships in the /auth bundle.
+ *  - Backend `/api/v1/auth/phone/*` returns 404 (driven by the matching
+ *    `app.auth.phone.enabled=false` server-side flag). Both layers must move
+ *    together — see docs/runbooks/phone-auth-toggle.md.
+ *
+ * Build-time only (NEXT_PUBLIC_*). Verify deployed value via
+ * `GET /api/runtime-config` (returns the flag values baked into the live build).
+ */
+export function isPhoneAuthEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === 'true'
+}
+
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {

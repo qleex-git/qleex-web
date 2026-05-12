@@ -171,3 +171,13 @@ Backend Swagger UI: `http://localhost:8080/swagger-ui.html`
 - **`NEXT_PUBLIC_FULL_CARD_ENABLED`** — opts the booking flow into the full-card
   payment mode when payments are enabled. Honors `NEXT_PUBLIC_PAYMENTS_ENABLED`
   in Offline Mode (forced to `DEPOSIT_PLUS_CASH`).
+- **`NEXT_PUBLIC_PHONE_AUTH_ENABLED`** — master toggle for the phone-OTP auth
+  surface. Unset or anything other than exactly `"true"` hides the phone tab
+  from all four auth flows (client, master, admin, support); email becomes the
+  default and only OTP method visible. `PhoneInput` is dynamic-imported behind
+  the flag so the country-picker payload does not ship in the /auth bundle.
+  Build-time only — verify the deployed value via `GET /api/runtime-config`;
+  must agree with backend `/actuator/info.app.phoneAuthEnabled` (drift means a
+  flag-on FE is hitting a flag-off BE or vice versa). Default OFF until ИП
+  registration completes and the SMSC.ru contract is in place. Enable
+  procedure: `docs/runbooks/phone-auth-toggle.md` in the Qleex backend repo.

@@ -9,10 +9,16 @@ import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { cn } from '@/lib/utils'
-import { PhoneInput } from '@/components/auth/PhoneInput'
+import dynamic from 'next/dynamic'
 import { extractError } from '@/app/auth/utils'
 import { useResendTimer } from '@/hooks/useResendTimer'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
+
+const PhoneInput = dynamic(
+  () => import('@/components/auth/PhoneInput').then((m) => ({ default: m.PhoneInput })),
+  { ssr: false, loading: () => null },
+)
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -45,8 +51,9 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   // Defense-in-depth: re-sanitise to avoid trust-boundary dependency on caller.
   const returnTo = sanitizeReturnTo(rawReturnTo, '/master', 'master')
 
+  const phoneAuthOn = isPhoneAuthEnabled()
   const [step, setStep] = useState<Step>('identifier')
-  const [mode, setMode] = useState<Mode>('phone')
+  const [mode, setMode] = useState<Mode>(phoneAuthOn ? 'phone' : 'email')
   const [loading, setLoading] = useState(false)
 
   // Phone state
@@ -76,11 +83,16 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   /* ── Request OTP ───────────────────────────────────────────────── */
 
   async function handleRequestOtp() {
-    if (mode === 'phone' && !phoneReady) return
-    if (mode === 'email' && !isValidEmail(email)) return
+    // Defense-in-depth: phone branch is only reachable when phoneAuthOn (UI
+    // hides the tab + initial mode coerced to email upstream). Explicit guard
+    // mirrors Admin/SupportAuthPage so a future regression on mode flow can't
+    // smuggle a 404 phone call through.
+    const usePhone = mode === 'phone' && phoneAuthOn
+    if (usePhone && !phoneReady) return
+    if (!usePhone && !isValidEmail(email)) return
     setLoading(true)
     try {
-      if (mode === 'phone') {
+      if (usePhone) {
         await authApi.requestPhoneOtp(fullPhone!)
       } else {
         await authApi.requestEmailOtp(email)
@@ -136,7 +148,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   const submitOtp = useCallback(async (code: string) => {
     setLoading(true)
     try {
-      const res = mode === 'phone'
+      // Same defense-in-depth pattern as handleRequestOtp — phone branch
+      // requires phoneAuthOn so a stale mode value cannot reach a 404 endpoint.
+      const usePhone = mode === 'phone' && phoneAuthOn
+      const res = usePhone
         ? await authApi.verifyPhoneOtp(fullPhone!, code, registrationContext)
         : await authApi.verifyEmailOtp(email, code, registrationContext)
       const tokens = res.data.data!
@@ -170,8 +185,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
       const res = await authApi.updateMe({ name: nameValue.trim() })
       const user = res.data.data!
       setUser(user)
-      // New user — suggest email setup if they signed up with phone
-      if (isNewUser && mode === 'phone') {
+      // New user — suggest email setup if they signed up with phone.
+      // When phone-auth is OFF, mode is always 'email' so this branch self-skips
+      // (no flag check needed); we still gate explicitly for clarity.
+      if (isNewUser && mode === 'phone' && phoneAuthOn) {
         setStep('email-setup')
       } else {
         checkRole(user.role)
@@ -243,7 +260,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   async function handleResend() {
     if (resendTimer.isActive) return
     try {
-      if (mode === 'phone') await authApi.requestPhoneOtp(fullPhone!)
+      if (mode === 'phone' && phoneAuthOn) await authApi.requestPhoneOtp(fullPhone!)
       else await authApi.requestEmailOtp(email)
       resendTimer.start(60)
       toast.success('Код отправлен повторно')
@@ -325,30 +342,32 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <p className="mt-2 text-[14px] text-white/40">Портал для мастеров красоты</p>
                 </div>
 
-                {/* Mode tabs */}
-                <div className="flex rounded-xl p-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                  {([
-                    { key: 'phone' as Mode, icon: Phone, label: 'Телефон' },
-                    { key: 'email' as Mode, icon: Mail, label: 'Email' },
-                  ]).map(tab => (
-                    <button
-                      key={tab.key}
-                      onClick={() => setMode(tab.key)}
-                      className={cn(
-                        'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold transition-all',
-                        mode === tab.key
-                          ? 'bg-white/10 text-white shadow-sm'
-                          : 'text-white/35 hover:text-white/50',
-                      )}
-                    >
-                      <tab.icon size={15} />
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+                {/* Mode tabs — hidden when phone-auth is off (email-only UX) */}
+                {phoneAuthOn && (
+                  <div className="flex rounded-xl p-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                    {([
+                      { key: 'phone' as Mode, icon: Phone, label: 'Телефон' },
+                      { key: 'email' as Mode, icon: Mail, label: 'Email' },
+                    ]).map(tab => (
+                      <button
+                        key={tab.key}
+                        onClick={() => setMode(tab.key)}
+                        className={cn(
+                          'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold transition-all',
+                          mode === tab.key
+                            ? 'bg-white/10 text-white shadow-sm'
+                            : 'text-white/35 hover:text-white/50',
+                        )}
+                      >
+                        <tab.icon size={15} />
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-                {/* Phone input */}
-                {mode === 'phone' && (
+                {/* Phone input — gated by both mode + flag for defense-in-depth */}
+                {mode === 'phone' && phoneAuthOn && (
                   <div>
                     {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
                     <label className="mb-2 block text-[13px] font-medium text-white/50">Номер телефона</label>
@@ -362,8 +381,8 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   </div>
                 )}
 
-                {/* Email input */}
-                {mode === 'email' && (
+                {/* Email input — also rendered when phone-auth is off (default mode) */}
+                {(mode === 'email' || !phoneAuthOn) && (
                   <div>
                     {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
                     <label className="mb-2 block text-[13px] font-medium text-white/50">Email</label>
@@ -385,7 +404,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
                 <button
                   onClick={handleRequestOtp}
-                  disabled={(mode === 'phone' ? !phoneReady : !isValidEmail(email)) || loading}
+                  disabled={((mode === 'phone' && phoneAuthOn) ? !phoneReady : !isValidEmail(email)) || loading}
                   className={BTN}
                   style={BTN_STYLE}
                 >

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
-import { PhoneInput } from '@/components/auth/PhoneInput'
+import dynamic from 'next/dynamic'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
@@ -13,7 +13,14 @@ import {
 } from '@/components/auth/LegalAcceptanceCheckboxes'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import type { HostContext } from '@/lib/routes'
+
+// Lazy PhoneInput — see main AuthIdentifierStep for rationale.
+const PhoneInput = dynamic(
+  () => import('@/components/auth/PhoneInput').then((m) => ({ default: m.PhoneInput })),
+  { ssr: false, loading: () => null },
+)
 
 type Mode = 'phone' | 'email'
 type EmailForm = { email: string }
@@ -69,6 +76,7 @@ export function AuthIdentifierStep({
 }: AuthIdentifierStepProps) {
   const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm, legalAcceptance } = vm
   const emailValue = emailForm.watch('email') ?? ''
+  const phoneAuthOn = isPhoneAuthEnabled()
 
   const [emailErrorKey, setEmailErrorKey] = useState(0)
   const emailErrorRef = useRef<HTMLDivElement>(null)
@@ -122,27 +130,29 @@ export function AuthIdentifierStep({
 
       {/* ── Content ── */}
       <div className="space-y-4">
-        {/* Mode tabs — pill style */}
-        <div className="flex gap-1 rounded-full bg-surface-tinted p-1">
-          {(['phone', 'email'] as Mode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => onModeSwitch(m)}
-              data-testid={m === 'phone' ? 'auth-mode-phone' : 'auth-mode-email'}
-              className={cn(
-                'flex-1 rounded-full py-2.5 text-sm font-medium transition-all',
-                mode === m
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-text-secondary hover:text-foreground',
-              )}
-            >
-              {m === 'phone' ? 'Телефон' : 'Email'}
-            </button>
-          ))}
-        </div>
+        {/* Mode tabs — only when phone-auth is on. See main variant for rationale. */}
+        {phoneAuthOn && (
+          <div className="flex gap-1 rounded-full bg-surface-tinted p-1">
+            {(['phone', 'email'] as Mode[]).map((m) => (
+              <button
+                key={m}
+                onClick={() => onModeSwitch(m)}
+                data-testid={m === 'phone' ? 'auth-mode-phone' : 'auth-mode-email'}
+                className={cn(
+                  'flex-1 rounded-full py-2.5 text-sm font-medium transition-all',
+                  mode === m
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-text-secondary hover:text-foreground',
+                )}
+              >
+                {m === 'phone' ? 'Телефон' : 'Email'}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {/* Phone input */}
-        {mode === 'phone' && (
+        {/* Phone input — gated by flag + mode */}
+        {phoneAuthOn && mode === 'phone' && (
           <PhoneInput
             onChange={onPhoneChange}
             onReady={onPhoneReady}
@@ -152,8 +162,8 @@ export function AuthIdentifierStep({
           />
         )}
 
-        {/* Email input */}
-        {mode === 'email' && (
+        {/* Email input — also shown when phone-auth is off (default mode coerces to email) */}
+        {(mode === 'email' || !phoneAuthOn) && (
           <form id="email-form" noValidate onSubmit={emailForm.handleSubmit(onSubmitEmail, () => setEmailErrorKey((k) => k + 1))}>
             <input
               type="email"
@@ -212,14 +222,11 @@ export function AuthIdentifierStep({
         </div>
 
         <TurnstileWidget
-          /* Force unmount/remount when action changes (mode toggle phone↔email).
-             A token minted for phone_otp_request cannot be used to satisfy
-             email_otp_request — re-init is the correct UX even though the
-             user momentarily sees the widget refresh. */
-          key={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
+          /* When phone-auth is off the action is unconditionally email. */
+          key={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
           onSuccess={turnstile.onSuccess}
           onExpire={turnstile.onExpire}
-          action={mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
+          action={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
         />
 
         {/* Legal acceptance — required for first-time creation. The same
@@ -232,18 +239,18 @@ export function AuthIdentifierStep({
           onChange={onLegalAcceptanceChange}
         />
 
-        {/* Submit */}
+        {/* Submit — when phone-auth is off it always submits the email form. */}
         <button
           data-testid="auth-send-code-btn"
           className="w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition-transform duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={
             loading || !canSubmitOtp || !legalAcceptance.ready ||
-            (mode === 'phone' && !phoneReady) ||
-            (mode === 'email' && !emailValue.trim())
+            (phoneAuthOn && mode === 'phone' && !phoneReady) ||
+            ((!phoneAuthOn || mode === 'email') && !emailValue.trim())
           }
-          onClick={mode === 'phone' ? onSubmitPhone : undefined}
-          type={mode === 'email' ? 'submit' : 'button'}
-          form={mode === 'email' ? 'email-form' : undefined}
+          onClick={phoneAuthOn && mode === 'phone' ? onSubmitPhone : undefined}
+          type={phoneAuthOn && mode === 'phone' ? 'button' : 'submit'}
+          form={phoneAuthOn && mode === 'phone' ? undefined : 'email-form'}
         >
           {loading ? 'Отправляем...' : ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}
         </button>

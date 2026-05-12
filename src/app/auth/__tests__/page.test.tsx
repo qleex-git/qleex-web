@@ -81,6 +81,13 @@ beforeEach(() => {
   mockReplace.mockClear()
   mockSearchParams = new URLSearchParams('returnTo=/masters')
   useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false })
+  // Phone-auth is currently gated OFF by default in prod via
+  // NEXT_PUBLIC_PHONE_AUTH_ENABLED. This file's legacy assertions all assume
+  // the phone tab is visible (mode-tab + "Телефон" text). Pin the flag ON for
+  // the file so they keep covering the phone path — when the flag flips back
+  // ON in prod, these tests stay green without churn. The flag-off DOM
+  // assertions live in e2e/auth-email-only.spec.ts.
+  vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', 'true')
 })
 
 describe('AuthPage', () => {

@@ -11,7 +11,12 @@ test.describe('Auth flow', () => {
     await resetDatabase()
   })
 
-  test('auth page renders with phone input and mode tabs', async ({ page }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  // Phone-auth flag is OFF by default until ИП registration completes — see
+  // docs/runbooks/phone-auth-toggle.md. Phone tab + input are absent from the
+  // DOM in the default build; the matching DOM-absence assertions live in
+  // auth-email-only.spec.ts.
+  test.skip('auth page renders with phone input and mode tabs', async ({ page }) => {
     await page.goto('/auth')
 
     await expect(page.getByTestId('auth-mode-phone')).toBeVisible()
@@ -21,7 +26,8 @@ test.describe('Auth flow', () => {
     await expect(page.getByTestId('auth-mode-telegram')).toBeVisible()
   })
 
-  test('phone OTP flow: enter phone → receive code → enter OTP → redirect', async ({ page }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  test.skip('phone OTP flow: enter phone → receive code → enter OTP → redirect', async ({ page }) => {
     await page.goto('/auth')
 
     // Type phone digits (auto-detects Russia for 9xx)
@@ -67,7 +73,9 @@ test.describe('Auth flow', () => {
     await expect(page.getByTestId('auth-name-input')).toBeVisible({ timeout: 10_000 })
   })
 
-  test('new user: after OTP → enter name → redirect to masters', async ({ page }) => {
+  // TODO: unskip when NEXT_PUBLIC_PHONE_AUTH_ENABLED=true.
+  // Replaced by the email-flow new-user test in auth-email-only.spec.ts.
+  test.skip('new user: after OTP → enter name → redirect to masters', async ({ page }) => {
     await page.goto('/auth')
 
     // Quick phone auth
