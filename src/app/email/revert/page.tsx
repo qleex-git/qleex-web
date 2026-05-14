@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import axios from 'axios'
 import { emailApi } from '@/lib/api/email'
@@ -27,7 +27,21 @@ import { emailApi } from '@/lib/api/email'
  */
 type Status = 'idle' | 'loading' | 'success' | 'expired' | 'invalid' | 'error'
 
+/**
+ * Suspense wrapper — Next.js 15+ build fails on `useSearchParams()` without
+ * one (URL state isn't known until client-side hydration completes). The
+ * fallback matches the page's first-paint shell so the skeleton-to-content
+ * transition is silent.
+ */
 export default function EmailRevertPage() {
+  return (
+    <Suspense fallback={<Layout><Title>Загрузка…</Title></Layout>}>
+      <EmailRevertPageInner />
+    </Suspense>
+  )
+}
+
+function EmailRevertPageInner() {
   const params = useSearchParams()
   const token = params.get('token') ?? ''
   const [status, setStatus] = useState<Status>('idle')
@@ -126,7 +140,16 @@ export default function EmailRevertPage() {
 function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-md px-5 py-12 sm:py-20">
-      <div className="space-y-5 rounded-2xl border border-border-rest bg-white p-6 shadow-[var(--shadow-elevated)]">
+      {/*
+        aria-live="polite" so screen readers announce status transitions
+        (idle → success / expired / invalid / error) as the user clicks the
+        revert button — the visible UI replaces the heading + body in-place
+        without moving focus, so without aria-live the change is silent.
+      */}
+      <div
+        className="space-y-5 rounded-2xl border border-border-rest bg-white p-6 shadow-[var(--shadow-elevated)]"
+        aria-live="polite"
+      >
         {children}
       </div>
     </div>

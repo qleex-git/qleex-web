@@ -30,10 +30,14 @@ import { toast } from 'sonner'
  *    `EMAIL_REQUIRED_FOR_BOOKING`. The dialog opens, on success the booking
  *    flow retries `handleConfirm` automatically (`onVerified` callback).
  *
- * Honeypot field is a `<input name="website">` hidden via inert + sr-only —
- * naive spam bots fill every visible-named input. The backend does not yet
- * read this header (plan §9.6); we surface the field now so a future
- * backend handler picks it up without a frontend follow-up.
+ * Honeypot field is a `<input name="website">` positioned off-screen via
+ * `position: absolute; left: -9999px` plus `aria-hidden="true"` and
+ * `tabIndex={-1}` so screen readers and keyboard users skip it; only naive
+ * automated spam bots that read the DOM and fill every visible-named input
+ * touch it. Submit handler short-circuits on truthy value with NO backend
+ * call (no timing oracle for whether the honeypot was the trigger). The
+ * backend does not yet read this signal (plan §9.6 — Turnstile + honeypot
+ * combo) so today the field's only effect is the local short-circuit.
  */
 export interface EmailAddDialogProps {
   open: boolean
@@ -235,12 +239,14 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
 
 /**
  * Pull the human message from a backend error envelope so it can render
- * inline next to the offending field. Fallthrough returns null — the
- * `handleMutationError` toast inside the hook already covered that path.
+ * inline next to the offending field. Returns null on any unexpected shape
+ * — the `handleMutationError` toast inside the hook already covered that
+ * path. Strict `typeof === 'string'` guard so a malformed response with
+ * `error: { code, message }` (object instead of string) doesn't render
+ * "[object Object]" via String() coercion.
  */
 function inlineErrorMessage(err: unknown): string | null {
-  if (axios.isAxiosError(err) && err.response?.data?.error) {
-    return String(err.response.data.error)
-  }
-  return null
+  if (!axios.isAxiosError(err)) return null
+  const raw = err.response?.data?.error
+  return typeof raw === 'string' && raw.length > 0 ? raw : null
 }

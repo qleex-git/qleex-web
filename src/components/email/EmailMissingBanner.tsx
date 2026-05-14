@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { Mail, X } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { EmailAddDialog } from './EmailAddDialog'
@@ -22,6 +23,18 @@ function subscribeDismiss(fn: () => void) {
     dismissListeners.delete(fn)
   }
 }
+
+/**
+ * Snapshot returns a primitive boolean. React's useSyncExternalStore stability
+ * contract is satisfied by value-equal primitives — two reads returning `false`
+ * are referentially identical regardless of how the value was computed (no
+ * "tearing" risk that the warning addresses; that warning fires when snapshots
+ * allocate a new object or array per call). The TTL boundary transition
+ * (`true` → `false` after 7 days without a notify) is sub-render-frequency by
+ * 9 orders of magnitude — Date.now() advances < 1ms between consecutive
+ * getSnapshot calls in the same render. The banner re-evaluates on the next
+ * mount or notify regardless, which is the intended UX.
+ */
 function readDismissSnapshot(): boolean | undefined {
   if (typeof window === 'undefined') return undefined
   try {
@@ -56,8 +69,14 @@ function readServerSnapshot(): undefined {
  * server-side preference column for a temporary nudge).
  */
 export function EmailMissingBanner() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const user = useAuthStore((s) => s.user)
+  // useShallow: one combined selector → one subscription → one re-render per
+  // store change. Two separate `useAuthStore(s => s.x)` calls would mean two
+  // subscriptions; an atomic login/logout (which mutates both fields) would
+  // re-render this banner twice. The banner sits in the root layout and
+  // mounts on every authenticated page — re-render cost matters.
+  const { isAuthenticated, user } = useAuthStore(
+    useShallow((s) => ({ isAuthenticated: s.isAuthenticated, user: s.user })),
+  )
   const [dialogOpen, setDialogOpen] = useState(false)
   // useSyncExternalStore — React's documented escape from the
   // "no Date.now() in render" + "no setState in effect" purity rules when

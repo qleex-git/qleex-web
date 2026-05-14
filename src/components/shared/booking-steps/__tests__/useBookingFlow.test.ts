@@ -427,6 +427,119 @@ describe('useBookingFlow — confirm', () => {
   })
 })
 
+describe('useBookingFlow — email-required guard (PR-7)', () => {
+  // Builds an AxiosError-shaped reject value the catch branch in
+  // handleConfirm narrows on (axios.isAxiosError + errorCode shape).
+  function emailRequiredError(reason?: 'MISSING' | 'SUPPRESSED') {
+    return {
+      isAxiosError: true,
+      response: {
+        status: 409,
+        data: {
+          success: false,
+          errorCode: 'EMAIL_REQUIRED_FOR_BOOKING',
+          error: 'Для подтверждения брони и чека добавьте email',
+          details: reason ? { reason } : {},
+        },
+      },
+    }
+  }
+
+  async function arrive(result: ReturnType<typeof renderFlow>['result']) {
+    act(() => result.current.servicesStep.onSelectService(svc1))
+    act(() => result.current.dateStep.onNext())
+    act(() => result.current.slotStep.onSelectSlot({ startsAt: 'a', endsAt: 'b' }))
+  }
+
+  it('EMAIL_REQUIRED_FOR_BOOKING with reason=MISSING → emailDialog opens with reason MISSING', async () => {
+    mockMutateAsync.mockRejectedValueOnce(emailRequiredError('MISSING'))
+
+    const { result } = renderFlow()
+    await arrive(result)
+
+    await act(async () => {
+      await result.current.confirmStep.onConfirm()
+    })
+
+    expect(result.current.emailDialog.open).toBe(true)
+    expect(result.current.emailDialog.reason).toBe('MISSING')
+  })
+
+  it('EMAIL_REQUIRED_FOR_BOOKING with reason=SUPPRESSED → emailDialog opens with reason SUPPRESSED', async () => {
+    mockMutateAsync.mockRejectedValueOnce(emailRequiredError('SUPPRESSED'))
+
+    const { result } = renderFlow()
+    await arrive(result)
+
+    await act(async () => {
+      await result.current.confirmStep.onConfirm()
+    })
+
+    expect(result.current.emailDialog.open).toBe(true)
+    expect(result.current.emailDialog.reason).toBe('SUPPRESSED')
+  })
+
+  it('emailDialog defaults closed when backend does not return EMAIL_REQUIRED_FOR_BOOKING', async () => {
+    mockMutateAsync.mockResolvedValueOnce({ data: { data: { autopayCompleted: true } } })
+
+    const { result } = renderFlow()
+    await arrive(result)
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+
+    expect(result.current.emailDialog.open).toBe(false)
+  })
+
+  it('onVerified retries handleConfirm and closes the dialog', async () => {
+    // First call → email-required reject. Second call (the retry) → success.
+    mockMutateAsync
+      .mockRejectedValueOnce(emailRequiredError('MISSING'))
+      .mockResolvedValueOnce({ data: { data: { autopayCompleted: true } } })
+
+    const { result } = renderFlow()
+    await arrive(result)
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+
+    expect(result.current.emailDialog.open).toBe(true)
+    expect(mockMutateAsync).toHaveBeenCalledTimes(1)
+
+    await act(async () => { result.current.emailDialog.onVerified() })
+
+    expect(result.current.emailDialog.open).toBe(false)
+    expect(mockMutateAsync).toHaveBeenCalledTimes(2)
+  })
+
+  it('re-entrancy guard — double tap during interstitial fires mutateAsync only once', async () => {
+    mockMutateAsync.mockRejectedValueOnce(emailRequiredError('MISSING'))
+
+    const { result } = renderFlow()
+    await arrive(result)
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+    // Dialog is open; user double-taps the (still-visible) booking confirm button.
+    // Without emailInterstitialRef the second call would fire a redundant mutateAsync.
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+
+    expect(mockMutateAsync).toHaveBeenCalledTimes(1)
+  })
+
+  it('dismissing the dialog without verifying releases the interstitial guard', async () => {
+    mockMutateAsync
+      .mockRejectedValueOnce(emailRequiredError('MISSING'))
+      .mockResolvedValueOnce({ data: { data: { autopayCompleted: true } } })
+
+    const { result } = renderFlow()
+    await arrive(result)
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+
+    // User dismisses without verifying.
+    act(() => result.current.emailDialog.onOpenChange(false))
+    expect(result.current.emailDialog.open).toBe(false)
+
+    // Subsequent confirm should be allowed (guard released).
+    await act(async () => { await result.current.confirmStep.onConfirm() })
+    expect(mockMutateAsync).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('useBookingFlow — done step', () => {
   it('doneStep.onClose resets and closes', async () => {
     mockMutateAsync.mockResolvedValue({ data: { data: { autopayCompleted: true } } })

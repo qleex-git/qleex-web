@@ -65,6 +65,13 @@ export function useBookingFlow({
   // (PR-6 ship state), neither field ever changes from initial.
   const [emailDialogOpen, setEmailDialogOpen] = useState(false)
   const [emailDialogReason, setEmailDialogReason] = useState<'MISSING' | 'SUPPRESSED'>('MISSING')
+  // Re-entrancy guard during the email-add interstitial. Without this, the
+  // confirmingRef.current = false reset in the handleConfirm finally block
+  // would let a second tap on the booking-confirm button fire a redundant
+  // createBooking while the dialog is open. The ref stays true from the
+  // moment we open the dialog until handleEmailVerified retries the call,
+  // gating the confirmingRef early-return at the top of handleConfirm.
+  const emailInterstitialRef = useRef(false)
 
   const contentRef = useRef<HTMLDivElement>(null)
   // Re-entrancy guard: TMA MainButton can fire onClick twice in rapid succession when the
@@ -208,7 +215,7 @@ export function useBookingFlow({
 
   async function handleConfirm() {
     if (!service || !slot) return
-    if (confirmingRef.current) return
+    if (confirmingRef.current || emailInterstitialRef.current) return
     confirmingRef.current = true
     track('booking_confirmed', { masterId: master.id, serviceId: service.id })
     try {
@@ -248,13 +255,16 @@ export function useBookingFlow({
       }
     } catch (err) {
       // EMAIL_REQUIRED_FOR_BOOKING (PR-6 backend) → open the add-email dialog
-      // and let the user resolve inline. The toast from useCreateBooking.onError
-      // is noisy here ("Не удалось создать запись") but unavoidable without a
-      // hook-level signal — acceptable cost; the dialog is the primary signal.
-      // Guard suppression branch carries `details.reason = SUPPRESSED`.
+      // and let the user resolve inline. useCreateBooking.onError suppresses its
+      // toast for this errorCode so the dialog is the only signal. Guard's
+      // SUPPRESSED branch carries `details.reason = SUPPRESSED`.
       if (axios.isAxiosError(err) && err.response?.data?.errorCode === 'EMAIL_REQUIRED_FOR_BOOKING') {
         const reason = err.response.data.details?.reason
         setEmailDialogReason(reason === 'SUPPRESSED' ? 'SUPPRESSED' : 'MISSING')
+        // Hold the interstitial guard before opening — released only after
+        // handleEmailVerified completes (success path) or the user dismisses
+        // the dialog (cancel path; see handleEmailDialogChange).
+        emailInterstitialRef.current = true
         setEmailDialogOpen(true)
       }
       // Other errors handled by useCreateBooking.onError toast.
@@ -265,10 +275,22 @@ export function useBookingFlow({
 
   // After successful add-email the dialog calls this — close itself, then
   // re-fire handleConfirm. The slot may have been taken in the meantime; the
-  // backend slot-conflict path is already handled by createBooking error toast.
+  // backend slot-conflict path surfaces via createBooking error toast.
+  // TODO(Phase 3): map SLOT_CONFLICT specifically on retry path so the user
+  //   knows their email-add succeeded even if the booking didn't.
   function handleEmailVerified() {
+    emailInterstitialRef.current = false
     setEmailDialogOpen(false)
     handleConfirm()
+  }
+
+  // Dismissal path — user closed the dialog without verifying. Release the
+  // interstitial guard so the user can take the next action (close booking,
+  // pick a different slot, etc.) without the confirm button silently
+  // refusing to fire.
+  function handleEmailDialogChange(open: boolean) {
+    if (!open) emailInterstitialRef.current = false
+    setEmailDialogOpen(open)
   }
 
   // ── Side effects ────────────────────────────────────────────────────────
@@ -395,7 +417,7 @@ export function useBookingFlow({
     emailDialog: {
       open: emailDialogOpen,
       reason: emailDialogReason,
-      onOpenChange: setEmailDialogOpen,
+      onOpenChange: handleEmailDialogChange,
       onVerified: handleEmailVerified,
     },
   }

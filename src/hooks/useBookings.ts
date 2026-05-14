@@ -40,7 +40,16 @@ export function useCreateBooking() {
       qc.invalidateQueries({ queryKey: ['salonCalendar'] })
       toast.success('Запись создана!')
     },
-    onError: () => toast.error('Не удалось создать запись'),
+    // EMAIL_REQUIRED_FOR_BOOKING is handled by useBookingFlow, which opens the
+    // EmailAddDialog with the right reason copy. Toasting "Не удалось создать
+    // запись" alongside the dialog would say the same thing twice and undermine
+    // trust in the flow — suppress the toast on that errorCode only.
+    onError: (err) => {
+      if (axios.isAxiosError(err) && err.response?.data?.errorCode === 'EMAIL_REQUIRED_FOR_BOOKING') {
+        return
+      }
+      toast.error('Не удалось создать запись')
+    },
   })
 }
 

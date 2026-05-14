@@ -37,27 +37,15 @@ export const emailApi = {
     api.post<ApiResponse<null>>('/app/me/email/change-confirm', { newEmail, code }),
 
   /**
-   * GET — verifies the token shape + window without consuming. Mailbox
+   * Atomically consumes the revert token + rolls back the identity. Only
+   * fired when the user explicitly clicks the confirm button on the
+   * Next.js-rendered `/email/revert` page. The GET endpoint at the same
+   * URL is intentionally NOT exposed in this client — mailbox security
    * scanners (Gmail Safe Links / Microsoft ATP) pre-fetch every link in
-   * incoming email; this route renders an HTML confirm page so the scanner's
-   * GET never fires the irreversible POST below.
-   *
-   * Returns the rendered HTML directly, NOT a JSON payload. Wrap with
-   * `responseType: 'text'` so axios doesn't try to JSON-parse the response.
-   * The confirm page is rendered server-side by the backend Thymeleaf layer
-   * and contains a `<form method="POST">` that calls the route below.
-   */
-  lookupRevert: (token: string) =>
-    api.get<string>('/public/email/revert', {
-      params: { token },
-      responseType: 'text',
-    }),
-
-  /**
-   * POST — atomically consumes the revert token + rolls back the identity.
-   * Only fired when the user explicitly clicks the confirm button on the
-   * page rendered by `lookupRevert`. Single-use guarantee on the backend
-   * via UPDATE-RETURNING; second click returns 410-equivalent.
+   * incoming email, and a frontend method that fetched + rendered the
+   * GET response would defeat the scanner-safe split. The Next.js page
+   * IS the GET-render layer; backend single-use guarantee on POST via
+   * UPDATE-RETURNING; second click returns 410-equivalent.
    */
   executeRevert: (token: string) =>
     api.post<ApiResponse<null>>('/public/email/revert', { token }),
