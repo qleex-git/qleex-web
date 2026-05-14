@@ -106,7 +106,8 @@ describe('ProfileSecurityPage', () => {
     await user.type(screen.getByTestId('security-new-email-input'), 'new@example.com')
     await user.click(screen.getByTestId('security-change-submit'))
     await waitFor(() => expect(screen.getByTestId('security-change-code-input')).toBeInTheDocument())
-    expect(mocks.requestChange).toHaveBeenCalledWith('new@example.com')
+    // Second arg is the Turnstile token (sentinel when NEXT_PUBLIC_TURNSTILE_SITE_KEY unset).
+    expect(mocks.requestChange).toHaveBeenCalledWith('new@example.com', expect.any(String))
 
     await user.type(screen.getByTestId('security-change-code-input'), '123456')
     await user.click(screen.getByTestId('security-change-confirm'))

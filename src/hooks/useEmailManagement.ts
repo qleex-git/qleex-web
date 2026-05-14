@@ -14,7 +14,8 @@ import { handleMutationError } from '@/lib/handle-mutation-error'
  */
 export function useRequestAddEmail() {
   return useMutation({
-    mutationFn: (email: string) => emailApi.requestAdd(email),
+    mutationFn: ({ email, turnstileToken }: { email: string; turnstileToken?: string | null }) =>
+      emailApi.requestAdd(email, turnstileToken),
     onError: (e) => handleMutationError(e, 'Не удалось отправить код на email'),
   })
 }
@@ -32,7 +33,8 @@ export function useVerifyAddEmail() {
 
 export function useRequestChangeEmail() {
   return useMutation({
-    mutationFn: (newEmail: string) => emailApi.requestChange(newEmail),
+    mutationFn: ({ newEmail, turnstileToken }: { newEmail: string; turnstileToken?: string | null }) =>
+      emailApi.requestChange(newEmail, turnstileToken),
     onError: (e) => handleMutationError(e, 'Не удалось отправить код на новый email'),
   })
 }

@@ -1,4 +1,4 @@
-import { api } from './helpers'
+import { api, turnstileHeaders } from './helpers'
 import type { ApiResponse } from '@/types/api'
 
 /**
@@ -20,17 +20,32 @@ import type { ApiResponse } from '@/types/api'
  *    the single-use token), POST is what actually rolls back the change.
  */
 export const emailApi = {
-  /** Step 1 of add-email flow. Triggers OTP send to `email`. */
-  requestAdd: (email: string) =>
-    api.post<ApiResponse<null>>('/app/me/email/add', { email }),
+  /**
+   * Step 1 of add-email flow. Triggers OTP send to `email`. Carries a
+   * Turnstile token bound to the `EMAIL_ADD_REQUEST` action — backend
+   * `EmailManagementController.add` verifies the token has the matching
+   * action embedded by Cloudflare. Pass `null` only in test contexts where
+   * the backend Turnstile is disabled.
+   */
+  requestAdd: (email: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<null>>('/app/me/email/add', { email }, {
+      headers: turnstileHeaders(turnstileToken),
+    }),
 
   /** Step 2 of add-email flow. Submits OTP; on success backend creates the verified EMAIL identity. */
   verifyAdd: (email: string, code: string) =>
     api.post<ApiResponse<null>>('/app/me/email/verify-add', { email, code }),
 
-  /** Step 1 of change-email flow. Triggers OTP send to the NEW address; requires step-up auth. */
-  requestChange: (newEmail: string) =>
-    api.post<ApiResponse<null>>('/app/me/email/change-request', { newEmail }),
+  /**
+   * Step 1 of change-email flow. Triggers OTP send to the NEW address;
+   * requires step-up auth. Carries a Turnstile token bound to the
+   * `EMAIL_CHANGE_REQUEST` action — separate from add so a token issued
+   * for one form cannot be replayed against the other.
+   */
+  requestChange: (newEmail: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<null>>('/app/me/email/change-request', { newEmail }, {
+      headers: turnstileHeaders(turnstileToken),
+    }),
 
   /** Step 2 of change-email flow. Submits OTP; on success swaps the identity + emits revert alert. */
   confirmChange: (newEmail: string, code: string) =>

@@ -13,6 +13,8 @@ import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/lib/api'
 import { useRequestChangeEmail, useConfirmChangeEmail } from '@/hooks/useEmailManagement'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 
 /**
  * Email-management surface for users who already have a verified email and
@@ -45,6 +47,12 @@ export default function ProfileSecurityPage() {
   const [code, setCode] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
+  // Turnstile token — null until widget invokes onSuccess. Same sentinel-on-
+  // disabled-site-key pattern as EmailAddDialog so submit button isn't
+  // permanently disabled when Turnstile is off.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
+  )
 
   const requestChange = useRequestChangeEmail()
   const confirmChange = useConfirmChangeEmail()
@@ -67,6 +75,9 @@ export default function ProfileSecurityPage() {
     setCode('')
     setEmailError(null)
     setCodeError(null)
+    setTurnstileToken(
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
+    )
   }
 
   async function handleSubmitNewEmail(e: React.FormEvent) {
@@ -82,7 +93,7 @@ export default function ProfileSecurityPage() {
       return
     }
     try {
-      await requestChange.mutateAsync(trimmed)
+      await requestChange.mutateAsync({ newEmail: trimmed, turnstileToken })
       setStep('code')
     } catch (err) {
       const inline = inlineErrorMessage(err)
@@ -177,11 +188,17 @@ export default function ProfileSecurityPage() {
               />
               {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
             </div>
+            <TurnstileWidget
+              key={TurnstileActions.EMAIL_CHANGE_REQUEST}
+              action={TurnstileActions.EMAIL_CHANGE_REQUEST}
+              onSuccess={setTurnstileToken}
+              onExpire={() => setTurnstileToken(null)}
+            />
             <div className="flex gap-2">
               <Button
                 type="submit"
                 data-testid="security-change-submit"
-                disabled={requestChange.isPending}
+                disabled={requestChange.isPending || !turnstileToken}
               >
                 {requestChange.isPending ? 'Отправляем…' : 'Отправить код'}
               </Button>

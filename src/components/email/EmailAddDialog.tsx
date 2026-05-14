@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 import { toast } from 'sonner'
 
 /**
@@ -65,6 +67,15 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('') // see KDoc
+  // Turnstile token — null until the widget invokes onSuccess. Disable submit
+  // while null so a missing-token request doesn't burn an EMAIL_TURNSTILE_FAILED
+  // backend rejection. When NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset, the widget
+  // returns null and renders nothing — set token to a sentinel so submit works
+  // (matches the existing AuthSheet pattern; backend allows pass-through when
+  // turnstile is disabled at the security layer).
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
+  )
 
   const requestAdd = useRequestAddEmail()
   const verifyAdd = useVerifyAddEmail()
@@ -76,6 +87,9 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
     setEmailError(null)
     setCodeError(null)
     setHoneypot('')
+    setTurnstileToken(
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
+    )
   }
 
   function handleClose(next: boolean) {
@@ -97,7 +111,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
       return
     }
     try {
-      await requestAdd.mutateAsync(trimmed)
+      await requestAdd.mutateAsync({ email: trimmed, turnstileToken })
       setStep('code')
     } catch (err) {
       // Specific-error inline display; toast already fired by useRequestAddEmail.
@@ -184,10 +198,20 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
               className="absolute left-[-9999px] h-0 w-0"
               data-testid="email-add-honeypot"
             />
+            <TurnstileWidget
+              key={TurnstileActions.EMAIL_ADD_REQUEST}
+              action={TurnstileActions.EMAIL_ADD_REQUEST}
+              onSuccess={setTurnstileToken}
+              onExpire={() => setTurnstileToken(null)}
+            />
             <Button
               type="submit"
               data-testid="email-add-submit"
-              disabled={requestAdd.isPending}
+              // Disable while no Turnstile token (NEXT_PUBLIC_TURNSTILE_SITE_KEY set
+              // → user must solve CAPTCHA before submit). When the env-var is unset
+              // the widget renders nothing and turnstileToken seeds to a sentinel
+              // so the button is enabled — matches existing AuthSheet semantics.
+              disabled={requestAdd.isPending || !turnstileToken}
               className="w-full"
             >
               {requestAdd.isPending ? 'Отправляем…' : 'Отправить код'}

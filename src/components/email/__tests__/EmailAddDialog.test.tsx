@@ -71,7 +71,10 @@ describe('EmailAddDialog', () => {
     await user.type(screen.getByTestId('email-add-input'), 'alice@example.com')
     await user.click(screen.getByTestId('email-add-submit'))
     await waitFor(() => expect(screen.getByTestId('email-add-code-input')).toBeInTheDocument())
-    expect(mocks.requestAdd).toHaveBeenCalledWith('alice@example.com')
+    // Second arg is the Turnstile token — sentinel `'disabled-no-site-key'` in
+    // tests where NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset (matches the dialog's
+    // disable-vs-enable submit-button rule).
+    expect(mocks.requestAdd).toHaveBeenCalledWith('alice@example.com', expect.any(String))
   })
 
   it('honeypot fill — short-circuits without calling backend (silent success)', async () => {
