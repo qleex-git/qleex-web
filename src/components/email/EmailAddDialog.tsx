@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
-import { TurnstileActions } from '@/lib/turnstile-actions'
+import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 import { toast } from 'sonner'
 
 /**
@@ -67,15 +67,19 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('') // see KDoc
-  // Turnstile token — null until the widget invokes onSuccess. Disable submit
-  // while null so a missing-token request doesn't burn an EMAIL_TURNSTILE_FAILED
-  // backend rejection. When NEXT_PUBLIC_TURNSTILE_SITE_KEY is unset, the widget
-  // returns null and renders nothing — set token to a sentinel so submit works
-  // (matches the existing AuthSheet pattern; backend allows pass-through when
-  // turnstile is disabled at the security layer).
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(
-    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
-  )
+  // Turnstile token — null until the widget invokes onSuccess. Submit gates on
+  // `(TURNSTILE_ENABLED && !turnstileToken)` — when site-key is unset
+  // (TURNSTILE_ENABLED=false) the gate short-circuits to enabled and no header
+  // is sent; matches `useAuthFlow.canSubmitOtp` boolean-gate pattern. No
+  // sentinel string ever travels on the wire.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  // Surfaces a recoverable error when the Turnstile script fails (CDN blocked,
+  // corp firewall) or times out — without this the submit button stays
+  // permanently disabled with no explanation.
+  const [turnstileError, setTurnstileError] = useState<string | null>(null)
+  // Increments on reset to force the Turnstile widget to remount so a
+  // cancelled-mid-flow user gets a fresh challenge on the next open.
+  const [turnstileResetTick, setTurnstileResetTick] = useState(0)
 
   const requestAdd = useRequestAddEmail()
   const verifyAdd = useVerifyAddEmail()
@@ -87,9 +91,9 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
     setEmailError(null)
     setCodeError(null)
     setHoneypot('')
-    setTurnstileToken(
-      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
-    )
+    setTurnstileToken(null)
+    setTurnstileError(null)
+    setTurnstileResetTick((t) => t + 1)
   }
 
   function handleClose(next: boolean) {
@@ -198,20 +202,41 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
               className="absolute left-[-9999px] h-0 w-0"
               data-testid="email-add-honeypot"
             />
+            {/* `key` rebuilds the widget on reset() so a cancelled flow gets a
+                fresh challenge instead of inheriting an expired/solved widget. */}
             <TurnstileWidget
-              key={TurnstileActions.EMAIL_ADD_REQUEST}
+              key={turnstileResetTick}
               action={TurnstileActions.EMAIL_ADD_REQUEST}
-              onSuccess={setTurnstileToken}
+              onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}
               onExpire={() => setTurnstileToken(null)}
+              onError={() => {
+                setTurnstileToken(null)
+                setTurnstileError('Не удалось загрузить проверку. Попробуйте обновить страницу.')
+              }}
+              onTimeout={() => {
+                setTurnstileToken(null)
+                setTurnstileError('Проверка истекла. Решите её ещё раз.')
+              }}
             />
+            {/* Status region — screen-reader users hear the "we're waiting on CAPTCHA"
+                signal that the disabled-button alone doesn't convey. Polite, not
+                assertive — interrupting the keyboard user is overkill. */}
+            {TURNSTILE_ENABLED && !turnstileToken && !turnstileError && (
+              <p role="status" aria-live="polite" className="text-xs text-text-secondary text-center">
+                Подтверждаем, что вы не робот…
+              </p>
+            )}
+            {turnstileError && (
+              <p role="alert" className="text-xs text-state-error text-center">{turnstileError}</p>
+            )}
             <Button
               type="submit"
               data-testid="email-add-submit"
-              // Disable while no Turnstile token (NEXT_PUBLIC_TURNSTILE_SITE_KEY set
-              // → user must solve CAPTCHA before submit). When the env-var is unset
-              // the widget renders nothing and turnstileToken seeds to a sentinel
-              // so the button is enabled — matches existing AuthSheet semantics.
-              disabled={requestAdd.isPending || !turnstileToken}
+              // Boolean-gate matches AuthSheet `useAuthFlow.canSubmitOtp`: when
+              // TURNSTILE_ENABLED is false (no site key in this build) the gate
+              // short-circuits to enabled and no token is sent. When enabled,
+              // submit waits for a real Cloudflare-issued token.
+              disabled={requestAdd.isPending || (TURNSTILE_ENABLED && !turnstileToken)}
               className="w-full"
             >
               {requestAdd.isPending ? 'Отправляем…' : 'Отправить код'}

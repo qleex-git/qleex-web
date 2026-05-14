@@ -20,10 +20,23 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
 interface TurnstileWidgetProps {
   onSuccess: (token: string) => void
   onExpire?: () => void
+  /**
+   * Fires when Cloudflare's challenge script fails to load (CDN blocked,
+   * corp firewall, network blip) or returns an error to the widget. WITHOUT
+   * a handler the widget silently never calls `onSuccess`, leaving any
+   * gated submit button permanently disabled — a hard user-facing block on
+   * any Cloudflare outage. Wire to inline error UI + reset affordance.
+   */
+  onError?: () => void
+  /**
+   * Fires when the challenge times out without user interaction (typically
+   * 5 min from widget render). Same UX risk as `onError` if unhandled.
+   */
+  onTimeout?: () => void
   action: TurnstileAction
 }
 
-export function TurnstileWidget({ onSuccess, onExpire, action }: TurnstileWidgetProps) {
+export function TurnstileWidget({ onSuccess, onExpire, onError, onTimeout, action }: TurnstileWidgetProps) {
   // Memoise options so reference identity is stable across rerenders that
   // don't change action — `@marsidev/react-turnstile` triggers re-init on
   // changed options ref. When `action` actually changes we DO want re-init
@@ -49,6 +62,8 @@ export function TurnstileWidget({ onSuccess, onExpire, action }: TurnstileWidget
         siteKey={SITE_KEY}
         onSuccess={onSuccess}
         onExpire={onExpire}
+        onError={onError}
+        onTimeout={onTimeout}
         options={options}
       />
     </div>

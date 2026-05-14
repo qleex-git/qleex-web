@@ -30,3 +30,18 @@ export const TurnstileActions = {
 } as const
 
 export type TurnstileAction = (typeof TurnstileActions)[keyof typeof TurnstileActions]
+
+/**
+ * Single source of truth for "is Turnstile gating active in this build".
+ * `NEXT_PUBLIC_*` env vars are inlined by Next.js at build time so this
+ * resolves to a literal `true`/`false` in the bundle. Importing this from
+ * a single module avoids the duplicated `process.env.NEXT_PUBLIC_…`
+ * checks that drift over time as new gated forms appear.
+ *
+ * Pattern matches `useAuthFlow.turnstileRequired` (auth flow): when the
+ * site key is unset, the widget renders nothing AND no token is required
+ * for submit. When set, both the widget mounts AND submit gates on a real
+ * Cloudflare-issued token. No sentinel string is sent to the backend
+ * regardless — `null` token → header omitted by `turnstileHeaders`.
+ */
+export const TURNSTILE_ENABLED: boolean = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)

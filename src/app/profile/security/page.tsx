@@ -14,7 +14,7 @@ import { authApi } from '@/lib/api'
 import { useRequestChangeEmail, useConfirmChangeEmail } from '@/hooks/useEmailManagement'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
-import { TurnstileActions } from '@/lib/turnstile-actions'
+import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 
 /**
  * Email-management surface for users who already have a verified email and
@@ -47,12 +47,17 @@ export default function ProfileSecurityPage() {
   const [code, setCode] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
-  // Turnstile token — null until widget invokes onSuccess. Same sentinel-on-
-  // disabled-site-key pattern as EmailAddDialog so submit button isn't
-  // permanently disabled when Turnstile is off.
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(
-    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
-  )
+  // Turnstile token — null until widget invokes onSuccess. Boolean-gate via
+  // TURNSTILE_ENABLED in the submit-disabled expression below; when site-key
+  // unset the gate short-circuits and no header is sent. Matches
+  // useAuthFlow.canSubmitOtp pattern in AuthSheet — no sentinel string ever
+  // travels on the wire.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileError, setTurnstileError] = useState<string | null>(null)
+  // Increments on resetChangeFlow to force the widget to remount with a fresh
+  // challenge — the page is persistent so a cancelled-mid-flow widget would
+  // otherwise stay in a solved/expired state across consecutive flow attempts.
+  const [turnstileResetTick, setTurnstileResetTick] = useState(0)
 
   const requestChange = useRequestChangeEmail()
   const confirmChange = useConfirmChangeEmail()
@@ -75,9 +80,9 @@ export default function ProfileSecurityPage() {
     setCode('')
     setEmailError(null)
     setCodeError(null)
-    setTurnstileToken(
-      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? null : 'disabled-no-site-key',
-    )
+    setTurnstileToken(null)
+    setTurnstileError(null)
+    setTurnstileResetTick((t) => t + 1)
   }
 
   async function handleSubmitNewEmail(e: React.FormEvent) {
@@ -189,16 +194,33 @@ export default function ProfileSecurityPage() {
               {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
             </div>
             <TurnstileWidget
-              key={TurnstileActions.EMAIL_CHANGE_REQUEST}
+              key={turnstileResetTick}
               action={TurnstileActions.EMAIL_CHANGE_REQUEST}
-              onSuccess={setTurnstileToken}
+              onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}
               onExpire={() => setTurnstileToken(null)}
+              onError={() => {
+                setTurnstileToken(null)
+                setTurnstileError('Не удалось загрузить проверку. Попробуйте обновить страницу.')
+              }}
+              onTimeout={() => {
+                setTurnstileToken(null)
+                setTurnstileError('Проверка истекла. Решите её ещё раз.')
+              }}
             />
+            {TURNSTILE_ENABLED && !turnstileToken && !turnstileError && (
+              <p role="status" aria-live="polite" className="text-xs text-text-secondary">
+                Подтверждаем, что вы не робот…
+              </p>
+            )}
+            {turnstileError && (
+              <p role="alert" className="text-xs text-state-error">{turnstileError}</p>
+            )}
             <div className="flex gap-2">
               <Button
                 type="submit"
                 data-testid="security-change-submit"
-                disabled={requestChange.isPending || !turnstileToken}
+                // Boolean-gate matches AuthSheet useAuthFlow.canSubmitOtp.
+                disabled={requestChange.isPending || (TURNSTILE_ENABLED && !turnstileToken)}
               >
                 {requestChange.isPending ? 'Отправляем…' : 'Отправить код'}
               </Button>
