@@ -12,6 +12,7 @@ import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
 import { OfflineBanner } from '@/components/shared/OfflineBanner'
+import { EmailMissingBanner } from '@/components/email/EmailMissingBanner'
 import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
 import { getHostContext } from '@/lib/urls'
 
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <UpdateBanner />
             <OfflineBanner />
             {showClientChrome && <CityConfirmBanner />}
+            {showClientChrome && <EmailMissingBanner />}
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
             {showClientChrome && <ClientFooter />}
             {showClientChrome && (

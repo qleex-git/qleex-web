@@ -584,4 +584,19 @@ export interface ApiResponse<T = unknown> {
   message?: string
   error?: string
   errorCode?: string
+  /**
+   * Structured machine-readable extras attached to error responses by
+   * `BusinessRuleException(details = ...)` on the backend. Today's primary
+   * producer is `EmailVerificationGuard` (PR-6) which ships a CTA payload
+   * with `EMAIL_REQUIRED_FOR_BOOKING`:
+   *
+   *   `{ action: "ADD_EMAIL", reason: "MISSING" | "SUPPRESSED",
+   *      addEmailUrl, supportEmail, supportPhone? }`
+   *
+   * Frontend consumers should narrow on `errorCode` first, then read
+   * `details.<key>` with a fallback. New error sources should use the same
+   * key-discipline (kebab-free, action verbs) so a single component can
+   * dispatch on `details.action`.
+   */
+  details?: Record<string, string>
 }

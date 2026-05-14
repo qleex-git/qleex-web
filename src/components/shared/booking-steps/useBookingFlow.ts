@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import axios from 'axios'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useMasterSlots } from '@/hooks/useMasters'
@@ -57,6 +58,13 @@ export function useBookingFlow({
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null)
   const [clientRequest, setClientRequest] = useState('')
   const [prefillApplied, setPrefillApplied] = useState(false)
+
+  // PR-7 — email-required guard handshake. `open` flips when the backend
+  // returns EMAIL_REQUIRED_FOR_BOOKING from createBooking; reason routes the
+  // dialog copy (MISSING vs SUPPRESSED). With the backend flag default-OFF
+  // (PR-6 ship state), neither field ever changes from initial.
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false)
+  const [emailDialogReason, setEmailDialogReason] = useState<'MISSING' | 'SUPPRESSED'>('MISSING')
 
   const contentRef = useRef<HTMLDivElement>(null)
   // Re-entrancy guard: TMA MainButton can fire onClick twice in rapid succession when the
@@ -238,11 +246,29 @@ export function useBookingFlow({
       } else {
         setStep('done')
       }
-    } catch {
-      // error handled in hook's onError
+    } catch (err) {
+      // EMAIL_REQUIRED_FOR_BOOKING (PR-6 backend) → open the add-email dialog
+      // and let the user resolve inline. The toast from useCreateBooking.onError
+      // is noisy here ("Не удалось создать запись") but unavoidable without a
+      // hook-level signal — acceptable cost; the dialog is the primary signal.
+      // Guard suppression branch carries `details.reason = SUPPRESSED`.
+      if (axios.isAxiosError(err) && err.response?.data?.errorCode === 'EMAIL_REQUIRED_FOR_BOOKING') {
+        const reason = err.response.data.details?.reason
+        setEmailDialogReason(reason === 'SUPPRESSED' ? 'SUPPRESSED' : 'MISSING')
+        setEmailDialogOpen(true)
+      }
+      // Other errors handled by useCreateBooking.onError toast.
     } finally {
       confirmingRef.current = false
     }
+  }
+
+  // After successful add-email the dialog calls this — close itself, then
+  // re-fire handleConfirm. The slot may have been taken in the meantime; the
+  // backend slot-conflict path is already handled by createBooking error toast.
+  function handleEmailVerified() {
+    setEmailDialogOpen(false)
+    handleConfirm()
   }
 
   // ── Side effects ────────────────────────────────────────────────────────
@@ -366,5 +392,11 @@ export function useBookingFlow({
     confirmClose,
     handleOpenChange,
     handleBack,
+    emailDialog: {
+      open: emailDialogOpen,
+      reason: emailDialogReason,
+      onOpenChange: setEmailDialogOpen,
+      onVerified: handleEmailVerified,
+    },
   }
 }

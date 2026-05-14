@@ -21,6 +21,7 @@ import {
   BookingStepDone,
 } from '@/components/shared/booking-steps'
 import { useBookingFlow } from '@/components/shared/booking-steps/useBookingFlow'
+import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
 import type { RefObject } from 'react'
@@ -68,6 +69,7 @@ export function BookingSheet({
     confirmClose,
     handleOpenChange,
     handleBack,
+    emailDialog,
   } = useBookingFlow({ master, open, onOpenChange, initialServiceId })
 
   return (
@@ -158,6 +160,14 @@ export function BookingSheet({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* PR-7 — opens when backend returns EMAIL_REQUIRED_FOR_BOOKING from createBooking. */}
+      <EmailAddDialog
+        open={emailDialog.open}
+        onOpenChange={emailDialog.onOpenChange}
+        onVerified={emailDialog.onVerified}
+        reason={emailDialog.reason}
+      />
     </>
   )
 }

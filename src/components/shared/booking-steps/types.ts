@@ -106,4 +106,19 @@ export interface BookingFlowReturn {
   confirmClose: () => void
   handleOpenChange: (v: boolean) => void
   handleBack: () => void
+
+  /**
+   * Email-required guard handshake (PR-7). When the backend rejects
+   * createBooking with `errorCode = EMAIL_REQUIRED_FOR_BOOKING`, this state
+   * goes `open=true` and BookingSheet renders `<EmailAddDialog>`. On
+   * successful add the consumer calls `onVerified` which retries
+   * handleConfirm. With `app.email.required-for-booking.enabled=false`
+   * (PR-6 ship state) `open` never becomes true.
+   */
+  emailDialog: {
+    open: boolean
+    reason: 'MISSING' | 'SUPPRESSED'
+    onOpenChange: (v: boolean) => void
+    onVerified: () => void
+  }
 }

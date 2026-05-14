@@ -1,0 +1,246 @@
+'use client'
+
+import { useState } from 'react'
+import axios from 'axios'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { ChevronLeft } from 'lucide-react'
+import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
+import { toast } from 'sonner'
+
+/**
+ * Modal that walks a user through adding a verified email to their account.
+ *
+ * Two-step flow inside one dialog:
+ *  1. `email`  — input the address, hit "Send code" → backend issues OTP.
+ *  2. `code`   — 6-digit OTP entry, hit "Confirm" → backend creates the
+ *                verified `UserAuthIdentity(EMAIL, …)` and we resolve.
+ *
+ * Triggered from two places:
+ *  - [EmailMissingBanner] (Phase 1 nudge) — user clicks "Add email".
+ *  - `useBookingFlow.handleConfirm` catch path — backend rejects booking with
+ *    `EMAIL_REQUIRED_FOR_BOOKING`. The dialog opens, on success the booking
+ *    flow retries `handleConfirm` automatically (`onVerified` callback).
+ *
+ * Honeypot field is a `<input name="website">` hidden via inert + sr-only —
+ * naive spam bots fill every visible-named input. The backend does not yet
+ * read this header (plan §9.6); we surface the field now so a future
+ * backend handler picks it up without a frontend follow-up.
+ */
+export interface EmailAddDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /**
+   * Fires after the verify-add round-trip succeeds. Caller typically
+   * re-runs whatever blocked operation (e.g. `bookingFlow.handleConfirm`).
+   */
+  onVerified?: () => void
+  /**
+   * Optional `details.reason` from the EMAIL_REQUIRED_FOR_BOOKING error
+   * payload. `SUPPRESSED` switches the title + helper copy to "your address
+   * is bouncing — pick a different one"; default + `MISSING` use the
+   * standard add-email prompt.
+   */
+  reason?: 'MISSING' | 'SUPPRESSED'
+}
+
+type Step = 'email' | 'code'
+
+export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSING' }: EmailAddDialogProps) {
+  const [step, setStep] = useState<Step>('email')
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const [honeypot, setHoneypot] = useState('') // see KDoc
+
+  const requestAdd = useRequestAddEmail()
+  const verifyAdd = useVerifyAddEmail()
+
+  function reset() {
+    setStep('email')
+    setEmail('')
+    setCode('')
+    setEmailError(null)
+    setCodeError(null)
+    setHoneypot('')
+  }
+
+  function handleClose(next: boolean) {
+    onOpenChange(next)
+    if (!next) reset()
+  }
+
+  async function handleSubmitEmail(e: React.FormEvent) {
+    e.preventDefault()
+    setEmailError(null)
+    if (honeypot) {
+      // Bot filled the hidden field — pretend success but don't actually call
+      // the backend. Avoids leaking that the honeypot exists via timing.
+      return
+    }
+    const trimmed = email.trim()
+    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setEmailError('Введите корректный email')
+      return
+    }
+    try {
+      await requestAdd.mutateAsync(trimmed)
+      setStep('code')
+    } catch (err) {
+      // Specific-error inline display; toast already fired by useRequestAddEmail.
+      const inline = inlineErrorMessage(err)
+      if (inline) setEmailError(inline)
+    }
+  }
+
+  async function handleSubmitCode(e: React.FormEvent) {
+    e.preventDefault()
+    setCodeError(null)
+    if (code.length !== 6) {
+      setCodeError('Введите 6-значный код')
+      return
+    }
+    try {
+      await verifyAdd.mutateAsync({ email: email.trim(), code })
+      toast.success('Email подтверждён')
+      handleClose(false)
+      onVerified?.()
+    } catch (err) {
+      const inline = inlineErrorMessage(err)
+      if (inline) setCodeError(inline)
+    }
+  }
+
+  const title = reason === 'SUPPRESSED' ? 'Этот email больше не работает' : 'Добавьте email'
+  const description = reason === 'SUPPRESSED'
+    ? 'Письма на ваш текущий адрес не доставляются. Привяжите другой email, чтобы получать подтверждения броней и чеки.'
+    : 'Email нужен для подтверждения брони и фискального чека. Мы отправим 6-значный код.'
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <div className="flex items-center gap-2">
+            {step === 'code' && (
+              <button
+                type="button"
+                onClick={() => setStep('email')}
+                aria-label="Назад"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+              >
+                <ChevronLeft size={16} />
+              </button>
+            )}
+            <DialogTitle>{title}</DialogTitle>
+          </div>
+          <DialogDescription>
+            {step === 'email' ? description : <>Мы отправили код на <span className="font-medium text-foreground">{email}</span></>}
+          </DialogDescription>
+        </DialogHeader>
+
+        {step === 'email' ? (
+          <form onSubmit={handleSubmitEmail} className="space-y-4" noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="email-add-input">Ваш email</Label>
+              <Input
+                id="email-add-input"
+                data-testid="email-add-input"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={requestAdd.isPending}
+              />
+              {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
+            </div>
+            {/*
+              Honeypot — visually hidden, accessible-tree hidden via aria-hidden + tabIndex=-1.
+              `name=website` is a spam-bait field name; legit users never see/fill it.
+              Submit handler short-circuits on truthy value.
+            */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              className="absolute left-[-9999px] h-0 w-0"
+              data-testid="email-add-honeypot"
+            />
+            <Button
+              type="submit"
+              data-testid="email-add-submit"
+              disabled={requestAdd.isPending}
+              className="w-full"
+            >
+              {requestAdd.isPending ? 'Отправляем…' : 'Отправить код'}
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmitCode} className="space-y-4" noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="email-add-code">Код подтверждения</Label>
+              <Input
+                id="email-add-code"
+                data-testid="email-add-code-input"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                placeholder="• • • • • •"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                disabled={verifyAdd.isPending}
+                className="text-center font-mono text-2xl tracking-[0.4em]"
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+              />
+              {codeError && <p className="text-xs text-state-error" role="alert">{codeError}</p>}
+            </div>
+            <Button
+              type="submit"
+              data-testid="email-add-verify-submit"
+              disabled={verifyAdd.isPending || code.length !== 6}
+              className="w-full"
+            >
+              {verifyAdd.isPending ? 'Проверяем…' : 'Подтвердить'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setStep('email')}
+              className="w-full"
+              disabled={verifyAdd.isPending}
+            >
+              Изменить email
+            </Button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/**
+ * Pull the human message from a backend error envelope so it can render
+ * inline next to the offending field. Fallthrough returns null — the
+ * `handleMutationError` toast inside the hook already covered that path.
+ */
+function inlineErrorMessage(err: unknown): string | null {
+  if (axios.isAxiosError(err) && err.response?.data?.error) {
+    return String(err.response.data.error)
+  }
+  return null
+}
