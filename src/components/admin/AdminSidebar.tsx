@@ -17,6 +17,7 @@ import {
   MessageSquare,
   CreditCard,
   Banknote,
+  Mail,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -40,10 +41,11 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/analytics', icon: BarChart3,       label: 'Аналитика',    permission: 'VIEW_ANALYTICS' },
     { shortPath: '/users',     icon: Users,           label: 'Пользователи', permission: 'VIEW_USERS' },
     { shortPath: '/bookings',  icon: CalendarDays,    label: 'Записи',       permission: 'VIEW_BOOKINGS_ADMIN' },
-    { shortPath: '/payments',  icon: CreditCard,      label: 'Платежи',      permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
-    { shortPath: '/payouts',   icon: Banknote,        label: 'Выплаты',      permission: 'VIEW_PAYOUTS',  visible: showPayoutUi },
-    { shortPath: '/portfolio', icon: ImageIcon,       label: 'Портфолио',    permission: 'MODERATE_PORTFOLIO' },
-    { shortPath: '/audit',     icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
+    { shortPath: '/payments',         icon: CreditCard,      label: 'Платежи',      permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
+    { shortPath: '/payouts',          icon: Banknote,        label: 'Выплаты',      permission: 'VIEW_PAYOUTS',  visible: showPayoutUi },
+    { shortPath: '/portfolio',        icon: ImageIcon,       label: 'Портфолио',    permission: 'MODERATE_PORTFOLIO' },
+    { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
+    { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
   ]
 }
 

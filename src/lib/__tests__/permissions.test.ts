@@ -64,6 +64,18 @@ describe('hasPermission', () => {
     expect(hasPermission('ADMIN', 'VIEW_AUDIT_LOG')).toBe(true)
   })
 
+  it('ADMIN can manage email campaigns (V56)', () => {
+    expect(hasPermission('ADMIN', 'MANAGE_EMAIL_CAMPAIGNS')).toBe(true)
+  })
+
+  it('SUPPORT cannot manage email campaigns', () => {
+    expect(hasPermission('SUPPORT', 'MANAGE_EMAIL_CAMPAIGNS')).toBe(false)
+  })
+
+  it('FINANCE cannot manage email campaigns', () => {
+    expect(hasPermission('FINANCE', 'MANAGE_EMAIL_CAMPAIGNS')).toBe(false)
+  })
+
   it('SUPER_ADMIN has all permissions', () => {
     const allPerms = [
       'VIEW_USERS', 'CHANGE_USER_ROLE', 'CHANGE_USER_STATUS',
@@ -73,6 +85,7 @@ describe('hasPermission', () => {
       'VIEW_TICKETS', 'REPLY_TICKET', 'CHANGE_TICKET_STATUS',
       'VIEW_PAYMENTS', 'FORCE_CAPTURE', 'FORCE_CANCEL', 'VIEW_STUCK_PAYMENTS',
       'VIEW_PAYOUTS', 'RETRY_PAYOUT', 'VERIFY_PAYOUT_SETTINGS', 'REJECT_PAYOUT_SETTINGS', 'VIEW_PAYOUT_STATS',
+      'MANAGE_EMAIL_CAMPAIGNS',
     ] as const
     for (const perm of allPerms) {
       expect(hasPermission('SUPER_ADMIN', perm)).toBe(true)
