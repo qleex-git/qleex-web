@@ -60,6 +60,14 @@ jobs:
       - name: Checkout frontend
         uses: actions/checkout@v4
 
+      - name: Setup @qleex/email-components auth
+        # Configures git for BOTH the frontend `npm ci` below AND the backend
+        # `./gradlew build` (which transitively runs npm install inside backend/).
+        # git config --global persists across the whole job.
+        uses: ./.github/actions/setup-email-components-auth
+        with:
+          token: ${{ secrets.EMAIL_COMPONENTS_TOKEN }}
+
       - name: Checkout backend
         uses: actions/checkout@v4
         with:

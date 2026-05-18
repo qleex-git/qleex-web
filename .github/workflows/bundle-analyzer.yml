@@ -46,6 +46,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup @qleex/email-components auth
+        uses: ./.github/actions/setup-email-components-auth
+        with:
+          token: ${{ secrets.EMAIL_COMPONENTS_TOKEN }}
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
