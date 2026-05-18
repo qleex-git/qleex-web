@@ -80,6 +80,12 @@ jobs:
           tags: ${{ steps.vars.outputs.image }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # BuildKit secret for the private @qleex/email-components git+https
+          # dep resolved by `npm ci` in the Dockerfile builder stage. Token
+          # never bakes into image layers (verified via `docker history`).
+          # See Dockerfile builder stage + docs/runbooks/email-components-upgrade.md.
+          secrets: |
+            EMAIL_COMPONENTS_TOKEN=${{ secrets.EMAIL_COMPONENTS_TOKEN }}
           build-args: |
             NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL || '' }}
             NEXT_PUBLIC_CLIENT_HOST=${{ secrets.NEXT_PUBLIC_CLIENT_HOST || '' }}

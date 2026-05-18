@@ -1,11 +1,45 @@
 # ── Build stage ───────────────────────────────────────────────────────
 # Builder digest pinned (W12.D #10 supply-chain hardening). Совпадает с
 # runtime digest ниже — общий node:22-alpine index. Renovate bumps both.
+#
+# REQUIRES BuildKit (`DOCKER_BUILDKIT=1` or buildx). The `npm ci` step
+# below mounts the EMAIL_COMPONENTS_TOKEN secret (Phase 5 of ADR 0012)
+# at /run/secrets/ — secret never bakes into image layers. Old non-
+# BuildKit builds will silently fail at `npm ci` with HTTP 404 on
+# the private git+https dep.
 FROM node:22-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f AS builder
 WORKDIR /app
 
+# git is required for `npm ci` to resolve the git+https dep on
+# @qleex/email-components. node:22-alpine ships with `apk` but NOT git;
+# install it before npm runs. Combined with the rm-cache cleanup so the
+# layer stays small.
+RUN apk add --no-cache git && rm -rf /var/cache/apk/*
+
 COPY package.json package-lock.json ./
-RUN npm ci
+
+# BuildKit secret mount: token never lands in image history, never
+# appears in `docker history`, never leaks via cached layers. The git
+# config write goes to /tmp/git-config-email-components (scoped to this
+# RUN layer only — wiped at layer end). After `npm ci` resolves the
+# dep, the config file is deleted as part of the same shell command
+# so even a partial failure leaves no residue.
+RUN --mount=type=secret,id=EMAIL_COMPONENTS_TOKEN \
+    set -eu; \
+    if [ ! -s /run/secrets/EMAIL_COMPONENTS_TOKEN ]; then \
+      echo "ERROR: EMAIL_COMPONENTS_TOKEN build secret missing." >&2; \
+      echo "Pass via docker build --secret id=EMAIL_COMPONENTS_TOKEN,env=EMAIL_COMPONENTS_TOKEN" >&2; \
+      echo "See qleex-web/.github/workflows/deploy-frontend.yml + docs/runbooks/email-components-upgrade.md" >&2; \
+      exit 1; \
+    fi; \
+    GIT_CONFIG_GLOBAL=/tmp/git-config-email-components; \
+    export GIT_CONFIG_GLOBAL; \
+    TOKEN=$(cat /run/secrets/EMAIL_COMPONENTS_TOKEN); \
+    git config -f "$GIT_CONFIG_GLOBAL" \
+      "url.https://x-access-token:${TOKEN}@github.com/qleex-git/email-components.insteadOf" \
+      "https://github.com/qleex-git/email-components"; \
+    npm ci; \
+    rm -f "$GIT_CONFIG_GLOBAL"
 
 COPY . .
 

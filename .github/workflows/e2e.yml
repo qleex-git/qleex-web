@@ -71,7 +71,7 @@ jobs:
       - name: Checkout backend
         uses: actions/checkout@v4
         with:
-          repository: qleex-com/Qleex
+          repository: qleex-git/Qleex
           token: ${{ secrets.BACKEND_TOKEN }}
           path: backend
 
