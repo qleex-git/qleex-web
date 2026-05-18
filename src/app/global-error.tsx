@@ -1,5 +1,18 @@
 'use client'
 
+/**
+ * Root-level Next.js error boundary — renders when the app router itself
+ * is broken, so we can't trust globals.css or any provider stack. Inline
+ * styles are mandatory here (token-enforcement test exempts this file).
+ *
+ * Brand colours come from `@qleex/email-components/tokens` — the same
+ * shared package the backend email templates consume (ADR 0012 Phase 5).
+ * This keeps the error-page brand surface in sync with the rest of the
+ * design system without depending on the qleex-web CSS variable plumbing
+ * (`var(--q-*)`) that is presumed broken when this component renders.
+ */
+import { colors } from '@qleex/email-components/tokens'
+
 export default function GlobalError({
   error,
   reset,
@@ -9,12 +22,13 @@ export default function GlobalError({
 }) {
   return (
     <html lang="ru">
-      <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: '#FAFAF8' }}>
+      <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: colors.warmWhite }}>
         <div style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           minHeight: '100vh', padding: '24px', textAlign: 'center', gap: '8px',
         }}>
-          {/* Icon */}
+          {/* Icon — keeps inline danger-red hexes (no brand-token equivalent;
+              red icon is intentionally distinct from brand violet/gold). */}
           <div style={{
             width: 80, height: 80, borderRadius: 24, background: '#FEF2F2',
             display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 8,
@@ -25,15 +39,15 @@ export default function GlobalError({
             </svg>
           </div>
 
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#1A1625', margin: '0 0 4px', fontFamily: "Georgia, 'Times New Roman', serif" }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: colors.dark, margin: '0 0 4px', fontFamily: "Georgia, 'Times New Roman', serif" }}>
             Что-то пошло не так
           </h1>
-          <p style={{ fontSize: 14, color: '#6B5F85', maxWidth: 320, lineHeight: 1.6, margin: 0 }}>
+          <p style={{ fontSize: 14, color: colors.textSecondary, maxWidth: 320, lineHeight: 1.6, margin: 0 }}>
             Критическая ошибка приложения. Попробуйте обновить страницу
           </p>
 
           {error.digest && (
-            <p style={{ fontSize: 11, color: '#8B7FA8', fontFamily: 'monospace', background: '#F5F0FF', padding: '4px 10px', borderRadius: 8, marginTop: 8 }}>
+            <p style={{ fontSize: 11, color: '#8B7FA8', fontFamily: 'monospace', background: colors.surfaceAccent, padding: '4px 10px', borderRadius: 8, marginTop: 8 }}>
               {error.digest}
             </p>
           )}
@@ -43,7 +57,7 @@ export default function GlobalError({
               onClick={reset}
               style={{
                 padding: '10px 24px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                background: '#7C3AED', color: '#fff', fontSize: 14, fontWeight: 600,
+                background: colors.violet, color: '#fff', fontSize: 14, fontWeight: 600,
                 boxShadow: '0 2px 12px rgba(124,58,237,0.25)',
               }}
             >
@@ -56,7 +70,7 @@ export default function GlobalError({
               href="/"
               style={{
                 padding: '10px 24px', borderRadius: 12, border: '1px solid #E8DEFF', cursor: 'pointer',
-                background: 'transparent', color: '#6B5F85', fontSize: 14, fontWeight: 500,
+                background: 'transparent', color: colors.textSecondary, fontSize: 14, fontWeight: 500,
                 textDecoration: 'none', display: 'inline-flex', alignItems: 'center',
               }}
             >
