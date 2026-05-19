@@ -319,14 +319,20 @@ export default function EmailCampaignDetailPage() {
         <pre className="text-xs bg-surface-tinted p-3 rounded overflow-x-auto">{c.audienceFilter}</pre>
       </div>
 
-      {/* Body HTML preview (sanitised by backend) */}
+      {/* Body HTML preview — defense in depth.
+          Backend already strips scripts / on* / javascript: / data: URIs via jsoup
+          Safelist on every write. The iframe with sandbox="" adds a browser-level
+          isolation layer: even if a future backend regression leaks an executable
+          payload, `sandbox=""` (empty allow-list) blocks JS, forms, top-level
+          navigation, and same-origin access. Bonus: closer to how the recipient
+          mail client will render the body. */}
       <div className="rounded-2xl border bg-white p-4">
         <h2 className="font-medium mb-2">Тело письма (после sanitize)</h2>
-        <div
-          className="prose prose-sm max-w-none border rounded p-3 bg-white"
-          // Server returns sanitised HTML — jsoup Safelist already stripped
-          // scripts / on* / javascript: / data: URIs at create/update time.
-          dangerouslySetInnerHTML={{ __html: c.bodyHtml }}
+        <iframe
+          title="Превью тела письма"
+          sandbox=""
+          srcDoc={c.bodyHtml}
+          className="w-full min-h-[360px] border rounded bg-white"
         />
       </div>
 

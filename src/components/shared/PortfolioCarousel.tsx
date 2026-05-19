@@ -172,9 +172,9 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
 
       {/* Dots */}
       <div className="flex justify-center gap-1.5 mt-3" role="tablist">
-        {photos.map((_, i) => (
+        {photos.map((photo, i) => (
           <button
-            key={i}
+            key={photo.id}
             role="tab"
             aria-selected={i === currentIndex}
             aria-label={`Перейти к фото ${i + 1}`}

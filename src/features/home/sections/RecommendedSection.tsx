@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react'
 import { HomeMasterCard, HomeMasterCardSkeleton } from './HomeMasterCard'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
+import { nbsp } from '@/lib/format'
 import { useCityStore } from '@/stores/city'
 
 interface RecommendedSectionProps {
@@ -44,10 +45,9 @@ function PlaceholderCard({ label, gradient }: { label: string; gradient: string 
     >
       <div className="relative h-40 sm:h-44" style={{ background: gradient }} />
       <div className="flex flex-1 flex-col p-5">
-        <h3
-          className="font-display text-base font-semibold text-foreground sm:text-lg"
-          dangerouslySetInnerHTML={{ __html: label }}
-        />
+        <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
+          {nbsp(label)}
+        </h3>
         <p className="mt-1 text-xs text-text-muted">Скоро здесь будут мастера</p>
       </div>
     </div>

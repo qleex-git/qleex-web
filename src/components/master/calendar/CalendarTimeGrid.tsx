@@ -121,12 +121,23 @@ export function CalendarTimeGrid({
 // ── Now line (memoized, self-updating) ───────────────────────────────
 
 const NowLine = memo(function NowLine({ startHour, endHour }: { startHour: number; endHour: number }) {
-  const [now, setNow] = useState(new Date())
+  // Initialise null on first render so server and client render the same (no line)
+  // pre-hydration; swap in real time post-mount. Same pattern as the project-wide
+  // useToday hook. `useState(new Date())` produced a hydration mismatch in any
+  // path that streams this component or pre-renders it.
+  const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
+    // Same pattern as useToday: deliberate setState-in-effect to flip from null
+    // (SSR-safe initial value) to a real Date after the first commit. The setInterval
+    // below carries the recurring update — only the bootstrap setNow needs the disable.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(new Date())
     const timer = setInterval(() => setNow(new Date()), 60_000)
     return () => clearInterval(timer)
   }, [])
+
+  if (now === null) return null
 
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
   const gridStartMinutes = startHour * 60

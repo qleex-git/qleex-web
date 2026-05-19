@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { MASTER_GRADIENTS } from '@/features/home/constants'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
+import { nbsp } from '@/lib/format'
 import { useCityStore } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -82,10 +83,9 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
               >
                 <div className="relative h-36 sm:h-40" style={{ background: c.gradient }} />
                 <div className="flex flex-1 flex-col p-5">
-                  <h3
-                    className="font-display text-base font-semibold text-foreground sm:text-lg"
-                    dangerouslySetInnerHTML={{ __html: c.label }}
-                  />
+                  <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
+                    {nbsp(c.label)}
+                  </h3>
                   <p className="mt-1 text-xs text-text-muted">Скоро здесь будут мастера</p>
                 </div>
               </div>

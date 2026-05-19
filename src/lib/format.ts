@@ -1,3 +1,16 @@
+/**
+ * Replace literal `&nbsp;` markers in plain text with the U+00A0 NO-BREAK SPACE
+ * character so the visual non-breaking space renders through a normal `{text}`
+ * binding — no `dangerouslySetInnerHTML` required.
+ *
+ * Why: writing `&nbsp;` in JSX and then injecting via `dangerouslySetInnerHTML`
+ * leaves an always-on XSS surface in the file (false positives in SAST and a
+ * paste-trap for future contributors who copy the pattern with API data).
+ */
+export function nbsp(text: string): string {
+  return text.replace(/&nbsp;/g, ' ')
+}
+
 /** 12345 → "123,45 ₽", 10000 → "100 ₽" (RU locale, comma separator) */
 export function formatKopecks(kopecks: number): string {
   const rub = kopecks / 100
