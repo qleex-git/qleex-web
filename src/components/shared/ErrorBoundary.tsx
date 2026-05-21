@@ -1,6 +1,7 @@
 'use client'
 
 import { Component, type ReactNode, type ErrorInfo } from 'react'
+import * as Sentry from '@sentry/nextjs'
 import { Button } from '@/components/ui/button'
 import { track } from '@/lib/analytics'
 
@@ -28,6 +29,17 @@ export class ErrorBoundary extends Component<Props, State> {
     if (process.env.NODE_ENV !== 'production') {
       console.error('ErrorBoundary caught:', error, info)
     }
+    // F9 — Sentry capture for cross-stack visibility. The `track()` call
+    // remains for analytics correlation (digest tag flows into our
+    // first-party event stream), but without Sentry every render-time
+    // crash silently swallows the stacktrace and groups badly. Sentry
+    // adds: stacktrace + componentStack via mechanism.handled=true (the
+    // boundary intentionally caught it), plus the React `componentStack`
+    // from info.
+    Sentry.captureException(error, {
+      contexts: { react: { componentStack: info.componentStack } },
+      tags: { mechanism: 'react_error_boundary' },
+    })
     track('error_boundary', {
       digest: (error as Error & { digest?: string }).digest,
     })

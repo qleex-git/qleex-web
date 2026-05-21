@@ -184,6 +184,11 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
     if (ALLOWED_SUGGEST_PARAMS.has(key)) extra[key] = body[key]
   }
 
+  // F6 — bound upstream wait at 3s. DaData rarely takes longer; at p99 our
+  // own 10s edge timeout would be hit by the user anyway. Without this,
+  // a hung DaData call blocks the Node worker thread for the platform's
+  // default fetch timeout (effectively unbounded), wiping the connection
+  // pool under load.
   const res = await fetch(SUGGEST_URL, {
     method: 'POST',
     headers: {
@@ -192,6 +197,7 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
       'Authorization': `Token ${token}`,
     },
     body: JSON.stringify({ query, count, ...extra }),
+    signal: AbortSignal.timeout(3_000),
   })
 
   if (!res.ok) {
@@ -219,6 +225,7 @@ async function handleReverse(body: Record<string, unknown>, token: string, rateH
     if (ALLOWED_REVERSE_PARAMS.has(key)) extra[key] = body[key]
   }
 
+  // F6 — see handleSuggest for timeout rationale.
   const res = await fetch(GEOLOCATE_URL, {
     method: 'POST',
     headers: {
@@ -227,6 +234,7 @@ async function handleReverse(body: Record<string, unknown>, token: string, rateH
       'Authorization': `Token ${token}`,
     },
     body: JSON.stringify({ lat, lon, count, ...extra }),
+    signal: AbortSignal.timeout(3_000),
   })
 
   if (!res.ok) {

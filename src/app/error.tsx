@@ -3,11 +3,20 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { RefreshCw, Home, AlertTriangle } from 'lucide-react'
+import * as Sentry from '@sentry/nextjs'
 import { track } from '@/lib/analytics'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') console.error(error)
+    // F9 — Sentry capture for the root error.tsx boundary. The `track()`
+    // call records the analytics event for first-party correlation; Sentry
+    // captures the stacktrace + Next.js digest tag so render-time crashes
+    // group correctly in the dashboard.
+    Sentry.captureException(error, {
+      tags: { mechanism: 'next_error_tsx', route: 'root' },
+      extra: { digest: error.digest },
+    })
     track('error_boundary', { digest: error.digest, route: 'root' })
   }, [error])
 

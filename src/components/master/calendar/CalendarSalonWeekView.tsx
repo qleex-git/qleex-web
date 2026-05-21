@@ -442,8 +442,13 @@ function MobileWeekView({
                 >
                   {allBlocks.map((block) => {
                     const booking = allBookingMaps.get(block.id)
+                    // F8 — Booking already has `salonMasterId?: string | null`
+                    // in src/types/api.ts:25 (added with the salon CRM feature).
+                    // The pre-fix cast through `Record<string, unknown>` was a
+                    // workaround that disabled TypeScript's ability to flag a
+                    // future API rename — drop it.
                     const masterColor = booking
-                      ? masterColors.get((booking as Record<string, unknown>).salonMasterId as string | null ?? null)
+                      ? masterColors.get(booking.salonMasterId ?? null)
                       : undefined
 
                     return (

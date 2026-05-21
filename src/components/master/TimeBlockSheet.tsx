@@ -21,13 +21,29 @@ interface TimeBlockSheetProps {
   existingBlocks?: TimeBlock[]
   onDelete?: (id: string) => void
   isDeleting?: boolean
+  // F2 — optional injected mutation. When provided, the sheet uses it
+  // instead of the personal-master `useCreateTimeBlock` default. Lets the
+  // /master/salon/[id] page route block creation through the salon-master
+  // variant (which hits a different backend endpoint). Without this hook,
+  // that page was calling `useCreateSalonMasterTimeBlock(smId)` but
+  // discarding the result — creating personal-master blocks instead of
+  // salon-master ones.
+  onCreate?: (data: { startsAt: string; endsAt: string; reason?: string }, options?: { onSuccess?: () => void }) => void
+  isCreating?: boolean
 }
 
-export function TimeBlockSheet({ open, onOpenChange, date, existingBlocks = [], onDelete, isDeleting }: TimeBlockSheetProps) {
+export function TimeBlockSheet({
+  open, onOpenChange, date, existingBlocks = [], onDelete, isDeleting,
+  onCreate, isCreating,
+}: TimeBlockSheetProps) {
   const [startTime, setStartTime] = useState('12:00')
   const [endTime, setEndTime] = useState('13:00')
   const [reason, setReason] = useState('')
-  const create = useCreateTimeBlock()
+  // F2 — use injected mutation if provided, else fall back to the personal-
+  // master default for /master/schedule callers.
+  const defaultCreate = useCreateTimeBlock()
+  const mutate = onCreate ?? defaultCreate.mutate
+  const pending = isCreating ?? defaultCreate.isPending
 
   function handleCreate() {
     const startsAt = new Date(`${date}T${startTime}:00`).toISOString()
@@ -36,7 +52,7 @@ export function TimeBlockSheet({ open, onOpenChange, date, existingBlocks = [], 
       toast.error('Время окончания должно быть после начала')
       return
     }
-    create.mutate(
+    mutate(
       { startsAt, endsAt, reason: reason.trim() || undefined },
       { onSuccess: () => { setReason(''); setStartTime('12:00'); setEndTime('13:00') } },
     )
@@ -116,8 +132,8 @@ export function TimeBlockSheet({ open, onOpenChange, date, existingBlocks = [], 
               />
             </label>
           </div>
-          <Button className="w-full rounded-xl h-11 font-semibold" onClick={handleCreate} disabled={create.isPending}>
-            {create.isPending ? 'Сохраняем...' : 'Заблокировать'}
+          <Button className="w-full rounded-xl h-11 font-semibold" onClick={handleCreate} disabled={pending}>
+            {pending ? 'Сохраняем...' : 'Заблокировать'}
           </Button>
         </div>
       </div>

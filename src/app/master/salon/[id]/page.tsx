@@ -168,7 +168,10 @@ export default function SalonMasterDetailPage() {
   const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [])
   const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [])
   const { data: timeBlocks } = useSalonMasterTimeBlocks(smId, blockFrom, blockTo)
-  useCreateSalonMasterTimeBlock(smId)
+  // F2 — save the mutation so TimeBlockSheet can call it (was discarded
+  // before, leaving salon-master block creation completely non-functional
+  // from this page).
+  const createTimeBlock = useCreateSalonMasterTimeBlock(smId)
   const deleteTimeBlock = useDeleteSalonMasterTimeBlock(smId)
   const [timeBlockDate, setTimeBlockDate] = useState<string | null>(null)
 
@@ -324,6 +327,10 @@ export default function SalonMasterDetailPage() {
           existingBlocks={timeBlocks?.filter(b => b.startsAt.startsWith(timeBlockDate)) ?? []}
           onDelete={(id) => deleteTimeBlock.mutate(id)}
           isDeleting={deleteTimeBlock.isPending}
+          // F2 — route block creation through the salon-master mutation,
+          // not the personal-master default the sheet would otherwise use.
+          onCreate={(data, opts) => createTimeBlock.mutate(data, opts)}
+          isCreating={createTimeBlock.isPending}
         />
       )}
 

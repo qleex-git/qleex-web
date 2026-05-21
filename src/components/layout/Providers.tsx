@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from 'next-themes'
+import * as Sentry from '@sentry/nextjs'
 import { Toaster } from '@/components/ui/sonner'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytics'
@@ -41,14 +42,24 @@ export function Providers({
   useEffect(() => {
     if (!hydrated || !hasUser || hasToken || refreshedRef.current) return
     refreshedRef.current = true
-    refreshSession().then((result) => {
-      if (result) {
-        useAuthStore.getState().setAccessToken(result.accessToken)
-      } else {
-        // RT cookie expired or missing — logout clears cookie + state
+    refreshSession()
+      .then((result) => {
+        if (result) {
+          useAuthStore.getState().setAccessToken(result.accessToken)
+        } else {
+          // RT cookie expired or missing — logout clears cookie + state
+          useAuthStore.getState().logout()
+        }
+      })
+      .catch((e: unknown) => {
+        // F1 — refreshSession is supposed to swallow errors and return null,
+        // but a throw before its internal try (or a future bug regressing
+        // that contract) was previously an unhandled rejection in the root
+        // provider. Treat as session-loss + report to Sentry so the
+        // regression surfaces.
+        Sentry.captureException(e)
         useAuthStore.getState().logout()
-      }
-    })
+      })
   }, [hydrated, hasUser, hasToken])
 
   const [queryClient] = useState(
