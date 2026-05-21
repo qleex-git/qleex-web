@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { bookingsApi } from '@/lib/api'
+import { extractErrorCode } from '@/lib/api-error'
 import {
   useBookingLock,
   applyPendingPatchesToAllBookingQueries,
@@ -45,7 +46,10 @@ export function useCreateBooking() {
     // запись" alongside the dialog would say the same thing twice and undermine
     // trust in the flow — suppress the toast on that errorCode only.
     onError: (err) => {
-      if (axios.isAxiosError(err) && err.response?.data?.errorCode === 'EMAIL_REQUIRED_FOR_BOOKING') {
+      // Wave 6 part 4 — `extractErrorCode` reads the code from either
+      // ApiError (envelope guard ON) or AxiosError (legacy path), so
+      // this branch keeps working regardless of the feature-flag state.
+      if (extractErrorCode(err) === 'EMAIL_REQUIRED_FOR_BOOKING') {
         return
       }
       toast.error('Не удалось создать запись')

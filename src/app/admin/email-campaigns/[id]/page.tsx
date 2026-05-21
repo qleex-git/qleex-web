@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { emailCampaignsApi } from '@/lib/admin-email-campaigns-api'
 import { handleStaffError } from '@/lib/admin-api'
+import { extractErrorCode, extractErrorStatus } from '@/lib/api-error'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -86,9 +87,8 @@ export default function EmailCampaignDetailPage() {
     mutationFn: (reason: string) => emailCampaignsApi.approve(id, reason),
     onSuccess: () => { toast.success('Кампания одобрена'); setDialog(null); invalidate() },
     onError: (err) => {
-      const status = (err as { response?: { status?: number } }).response?.status
-      const code = (err as { response?: { data?: { errorCode?: string } } }).response?.data?.errorCode
-      if (status === 409 && code === 'EMAIL_CAMPAIGN_SELF_APPROVAL_FORBIDDEN') {
+      // Wave 6 part 4 — helpers resolve through ApiError or AxiosError.
+      if (extractErrorStatus(err) === 409 && extractErrorCode(err) === 'EMAIL_CAMPAIGN_SELF_APPROVAL_FORBIDDEN') {
         toast.error('Самоодобрение запрещено: одобрить может только другой администратор.')
       } else {
         handleStaffError(err)
@@ -108,9 +108,7 @@ export default function EmailCampaignDetailPage() {
       emailCampaignsApi.schedule(id, scheduledAt, reason),
     onSuccess: () => { toast.success('Кампания запланирована'); setDialog(null); setScheduledAtInput(''); invalidate() },
     onError: (err) => {
-      const status = (err as { response?: { status?: number } }).response?.status
-      const code = (err as { response?: { data?: { errorCode?: string } } }).response?.data?.errorCode
-      if (status === 409 && code === 'EMAIL_CAMPAIGN_NOT_APPROVED') {
+      if (extractErrorStatus(err) === 409 && extractErrorCode(err) === 'EMAIL_CAMPAIGN_NOT_APPROVED') {
         toast.error('Кампания не одобрена. Сначала вызовите /approve.')
       } else {
         handleStaffError(err)

@@ -4,6 +4,7 @@ import { Suspense, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import axios from 'axios'
 import { emailApi } from '@/lib/api/email'
+import { extractErrorCode } from '@/lib/api-error'
 
 /**
  * Public confirm page for the email-revert flow. Reachable from the
@@ -60,16 +61,21 @@ function EmailRevertPageInner() {
       // 410 / 409 / 400 from the backend are all "token can't be consumed".
       // Map by errorCode where possible; transport errors fall through to
       // generic "error" with retry CTA.
+      //
+      // Wave 6 part 4 — extractErrorCode handles both ApiError (envelope
+      // guard on) and AxiosError (legacy / network).
+      const code = extractErrorCode(err)
+      if (code === 'EMAIL_REVERT_EXPIRED') {
+        setStatus('expired')
+        return
+      }
+      if (code === 'EMAIL_REVERT_INVALID_TOKEN') {
+        setStatus('invalid')
+        return
+      }
       if (axios.isAxiosError(err)) {
-        const code = err.response?.data?.errorCode
-        if (code === 'EMAIL_REVERT_EXPIRED') {
-          setStatus('expired')
-          return
-        }
-        if (code === 'EMAIL_REVERT_INVALID_TOKEN') {
-          setStatus('invalid')
-          return
-        }
+        // Backend's legacy `.error` field — only present in the AxiosError
+        // path (envelope guard doesn't carry it through the ApiError).
         setErrorMessage(err.response?.data?.error ?? null)
       }
       setStatus('error')

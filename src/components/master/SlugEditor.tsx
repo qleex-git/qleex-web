@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { mastersApi } from '@/lib/api'
+import { extractErrorCode } from '@/lib/api-error'
 import { toClient } from '@/lib/urls'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
@@ -23,12 +24,11 @@ type CheckStatus =
   | { type: 'taken'; suggestion?: string | null }
   | { type: 'error' }
 
-interface AxiosLikeError {
-  response?: { data?: { errorCode?: string } }
-}
-
 function getSlugErrorMessage(error: unknown): string {
-  const code = (error as AxiosLikeError)?.response?.data?.errorCode
+  // Wave 6 part 4 — extractErrorCode resolves through ApiError (envelope
+  // guard on) or the AxiosError shape (legacy / network), so this branch
+  // works under both flag states.
+  const code = extractErrorCode(error)
   switch (code) {
     case 'SLUG_COOLDOWN': return 'Ссылку можно менять раз в 7 дней'
     case 'SLUG_TAKEN': return 'Эта ссылка занята'
@@ -137,7 +137,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
       qc.invalidateQueries({ queryKey: ['master', 'slug'] })
       onUpdated()
     } catch (err) {
-      const errorCode = (err as AxiosLikeError)?.response?.data?.errorCode
+      const errorCode = extractErrorCode(err)
       track('slug_change_failed', { slug: value, errorCode })
       toast.error(getSlugErrorMessage(err))
     } finally {

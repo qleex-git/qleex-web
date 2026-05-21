@@ -72,12 +72,18 @@ const ENVELOPE_GUARD = process.env.NEXT_PUBLIC_ENVELOPE_GUARD_ENABLED === 'true'
 api.interceptors.response.use(
   (res) => {
     if (!ENVELOPE_GUARD) return res
-    const body = res.data as { success?: boolean; message?: string | null; errorCode?: string | null } | undefined
+    const body = res.data as {
+      success?: boolean
+      message?: string | null
+      errorCode?: string | null
+      details?: Record<string, unknown> | null
+    } | undefined
     if (body && typeof body === 'object' && 'success' in body && body.success === false) {
       throw new ApiError({
         message: body.message,
         errorCode: body.errorCode,
         status: res.status,
+        details: body.details,
       })
     }
     return res

@@ -6,7 +6,7 @@
 // shows up as a unit failure rather than a silent data-exposure bug.
 
 import { describe, it, expect } from 'vitest'
-import { ApiError, isApiError, scrubPiiFromMessage } from '../api-error'
+import { ApiError, extractErrorCode, isApiError, scrubPiiFromMessage } from '../api-error'
 
 describe('ApiError', () => {
   it('exposes message, errorCode, status from constructor opts', () => {
@@ -63,5 +63,34 @@ describe('scrubPiiFromMessage (defence-in-depth for backend PII leaks)', () => {
   it('flows through the ApiError constructor', () => {
     const err = new ApiError({ message: 'No user with anna@x.com' })
     expect(err.message).toBe('No user with [email]')
+  })
+})
+
+describe('extractErrorCode — unified error-code lookup across guard ON/OFF', () => {
+  it('returns errorCode from ApiError (envelope-guard-ON path)', () => {
+    const err = new ApiError({ errorCode: 'BOOKING_CONFLICT' })
+    expect(extractErrorCode(err)).toBe('BOOKING_CONFLICT')
+  })
+
+  it('returns errorCode from AxiosError shape (envelope-guard-OFF or 4xx/5xx)', () => {
+    // Simulate the AxiosError surface a `try/catch (err)` block sees
+    // without importing axios into the unit-test bundle.
+    const axiosLike = {
+      response: { data: { errorCode: 'EMAIL_REQUIRED_FOR_BOOKING' } },
+    }
+    expect(extractErrorCode(axiosLike)).toBe('EMAIL_REQUIRED_FOR_BOOKING')
+  })
+
+  it('returns undefined for ApiError with no errorCode', () => {
+    expect(extractErrorCode(new ApiError({}))).toBeUndefined()
+  })
+
+  it('returns undefined for arbitrary thrown values', () => {
+    expect(extractErrorCode(new Error('regular'))).toBeUndefined()
+    expect(extractErrorCode(null)).toBeUndefined()
+    expect(extractErrorCode(undefined)).toBeUndefined()
+    expect(extractErrorCode('string')).toBeUndefined()
+    expect(extractErrorCode({ response: {} })).toBeUndefined()
+    expect(extractErrorCode({ response: { data: { errorCode: 42 } } })).toBeUndefined()
   })
 })

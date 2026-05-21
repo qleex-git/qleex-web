@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import axios from 'axios'
 import { useRouter } from 'next/navigation'
+import { extractErrorCode, extractErrorDetails } from '@/lib/api-error'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useMasterSlots } from '@/hooks/useMasters'
 import { useCreateBooking } from '@/hooks/useBookings'
@@ -259,8 +259,11 @@ export function useBookingFlow({
       // and let the user resolve inline. useCreateBooking.onError suppresses its
       // toast for this errorCode so the dialog is the only signal. Guard's
       // SUPPRESSED branch carries `details.reason = SUPPRESSED`.
-      if (axios.isAxiosError(err) && err.response?.data?.errorCode === 'EMAIL_REQUIRED_FOR_BOOKING') {
-        const reason = err.response.data.details?.reason
+      //
+      // Wave 6 part 4 — read errorCode + details through the shared
+      // helpers so this branch fires under both envelope-guard states.
+      if (extractErrorCode(err) === 'EMAIL_REQUIRED_FOR_BOOKING') {
+        const reason = extractErrorDetails(err)?.reason
         setEmailDialogReason(reason === 'SUPPRESSED' ? 'SUPPRESSED' : 'MISSING')
         // Hold the interstitial guard before opening — released only after
         // handleEmailVerified completes (success path) or the user dismisses
