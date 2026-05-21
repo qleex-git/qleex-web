@@ -44,8 +44,11 @@ function validateIndividual(inn: string): InnError | null {
 }
 
 function computeChecksum(digits: number[], weights: readonly number[]): number {
+  // Wave 11a — `noUncheckedIndexedAccess`: both arrays are in-bounds by
+  // the loop invariant `i < digits.length`; weights is checked at the
+  // callsite to be at least as long as digits.
   let sum = 0
-  for (let i = 0; i < digits.length; i++) sum += digits[i] * weights[i]
+  for (let i = 0; i < digits.length; i++) sum += digits[i]! * weights[i]!
   return (sum % 11) % 10
 }
 

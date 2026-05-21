@@ -79,7 +79,10 @@ export interface ReturnToPolicy {
 
 /** Strip port from host header: 'master.qleex.com:443' → 'master.qleex.com' */
 export function stripPort(host: string): string {
-  return host.split(':')[0].toLowerCase()
+  // Wave 11a — `split(':')[0]` is `string | undefined` under
+  // `noUncheckedIndexedAccess`, but split() of any string always returns
+  // at least one element (the input itself when no separator matches).
+  return host.split(':')[0]!.toLowerCase()
 }
 
 /** Prefix-safe match: '/master' matches '/master' and '/master/x', but NOT '/masters' */
@@ -315,7 +318,11 @@ export function getPolicy(ctx: Exclude<HostContext, 'dev' | 'support'>): HostPol
 }
 
 function getClientHost(): string {
-  return CLIENT_POLICY.hostnames[0]
+  // Wave 11a — `hostnames[0]` is `string | undefined` under
+  // `noUncheckedIndexedAccess`. CLIENT_POLICY.hostnames is a non-empty
+  // const tuple by construction (declared with at least one entry); `!`
+  // captures that invariant.
+  return CLIENT_POLICY.hostnames[0]!
 }
 
 /**

@@ -50,9 +50,12 @@ export function validateJwtShape(token: string, nowEpochSeconds: number = Math.f
   }
   // header presence is enough; we don't enforce `alg` because we don't verify
   // signatures here. payload is what we care about.
+  // Wave 11a — `parts[1]` is `string | undefined` under
+  // `noUncheckedIndexedAccess`; the `parts.length !== 3` guard above
+  // narrows it to definitely-defined.
   let payloadJson: string
   try {
-    payloadJson = base64UrlDecode(parts[1])
+    payloadJson = base64UrlDecode(parts[1]!)
   } catch {
     return { ok: false, reason: 'malformed_base64' }
   }
@@ -87,7 +90,10 @@ export function extractBearerToken(authHeader: string | null | undefined): strin
   if (!authHeader) return null
   const m = authHeader.match(/^Bearer\s+(.+)$/)
   if (!m) return null
-  return m[1].trim()
+  // Wave 11a — `m[1]` is `string | undefined` under
+  // `noUncheckedIndexedAccess`. The regex has one capture group that
+  // always matches when `m` is non-null.
+  return m[1]!.trim()
 }
 
 function base64UrlDecode(input: string): string {

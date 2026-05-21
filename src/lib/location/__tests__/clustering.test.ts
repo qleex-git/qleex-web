@@ -54,7 +54,11 @@ describe('createClusterer', () => {
     ])
     const result = c.getClusters(MSK, 12)
     expect(result.length).toBe(1)
-    expect(result[0].kind === 'INDIVIDUAL' && result[0].point.id).toBe('MSK')
+    // Wave 11a — `result[0]` is `ClusterEntryOrPoint<string> | undefined`
+    // under `noUncheckedIndexedAccess`; the length===1 assert proves
+    // index 0 is defined. Narrow via discriminant before reading `.point`.
+    const first = result[0]!
+    expect(first.kind === 'INDIVIDUAL' && first.point.id).toBe('MSK')
   })
 
   it('cluster centroid averages member coords', () => {

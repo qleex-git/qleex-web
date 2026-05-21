@@ -53,11 +53,15 @@ describe('analytics', () => {
   })
 
   it('track() flushes when batch size reached', () => {
+    // Wave 11a — `mockPost.mock.calls[0]` is a tuple `[endpoint, body] |
+    // undefined` under `noUncheckedIndexedAccess`. `expect(mockPost)
+    // .toHaveBeenCalled()` above proves index 0 exists; `!`-assert the
+    // tuple lookup chain.
     for (let i = 0; i < 10; i++) {
       track('event_' + i)
     }
     expect(mockPost).toHaveBeenCalled()
-    const [endpoint, body] = mockPost.mock.calls[0]
+    const [endpoint, body] = mockPost.mock.calls[0]!
     expect(endpoint).toBe('/public/events')
     expect((body as { events: unknown[] }).events.length).toBe(10)
   })
@@ -70,7 +74,7 @@ describe('analytics', () => {
       track('auth_event_' + i)
     }
     expect(mockPost).toHaveBeenCalled()
-    expect(mockPost.mock.calls[0][0]).toBe('/app/events')
+    expect(mockPost.mock.calls[0]![0]).toBe('/app/events')
   })
 
   it('track() generates consistent session ID per batch', () => {
@@ -78,21 +82,21 @@ describe('analytics', () => {
       track('event_' + i)
     }
     expect(mockPost).toHaveBeenCalled()
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ sessionId: string }> }).events
-    expect(events[0].sessionId).toBeTruthy()
-    const sessionId = events[0].sessionId
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ sessionId: string }> }).events
+    expect(events[0]!.sessionId).toBeTruthy()
+    const sessionId = events[0]!.sessionId
     events.forEach(e => expect(e.sessionId).toBe(sessionId))
   })
 
   it('track() detects device type', () => {
     for (let i = 0; i < 10; i++) track('event_' + i)
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ deviceType: string }> }).events
-    expect(['mobile', 'tablet', 'desktop']).toContain(events[0].deviceType)
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ deviceType: string }> }).events
+    expect(['mobile', 'tablet', 'desktop']).toContain(events[0]!.deviceType)
   })
 
   it('track() forwards GA4 conversion events via marketing sinks', async () => {
     const { MARKETING_SINKS } = await import('../marketing-sinks')
-    const conversionSpy = vi.spyOn(MARKETING_SINKS[0], 'trackConversion')
+    const conversionSpy = vi.spyOn(MARKETING_SINKS[0]!, 'trackConversion')
 
     track('auth_success', { method: 'phone' })
     expect(conversionSpy).toHaveBeenCalledWith('auth_success', { method: 'phone' })
@@ -116,27 +120,27 @@ describe('analytics', () => {
 
   it('track() includes page URL and timestamp', () => {
     for (let i = 0; i < 10; i++) track('test_' + i)
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ pageUrl: string; timestamp: number }> }).events
-    expect(events[0].pageUrl).toBe('/')
-    expect(events[0].timestamp).toBeGreaterThan(0)
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ pageUrl: string; timestamp: number }> }).events
+    expect(events[0]!.pageUrl).toBe('/')
+    expect(events[0]!.timestamp).toBeGreaterThan(0)
   })
 
   it('track() includes event_version', () => {
     for (let i = 0; i < 10; i++) track('test_' + i)
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ event_version: number }> }).events
-    expect(events[0].event_version).toBe(1)
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ event_version: number }> }).events
+    expect(events[0]!.event_version).toBe(1)
   })
 
   it('track() injects host_context into properties', () => {
     for (let i = 0; i < 10; i++) track('event_' + i, { page: '/' })
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ properties: Record<string, unknown> }> }).events
-    expect(events[0].properties).toHaveProperty('host_context')
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ properties: Record<string, unknown> }> }).events
+    expect(events[0]!.properties).toHaveProperty('host_context')
   })
 
   it('track() preserves explicit host_context over fallback', () => {
     for (let i = 0; i < 10; i++) track('event_' + i, { host_context: 'master' })
-    const events = (mockPost.mock.calls[0][1] as { events: Array<{ properties: Record<string, unknown> }> }).events
-    expect(events[0].properties.host_context).toBe('master')
+    const events = (mockPost.mock.calls[0]![1] as { events: Array<{ properties: Record<string, unknown> }> }).events
+    expect(events[0]!.properties.host_context).toBe('master')
   })
 
   it('track() warns on PII keys in dev', () => {

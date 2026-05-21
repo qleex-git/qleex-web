@@ -91,8 +91,11 @@ export async function checkRateLimit(opts: RateLimitOptions): Promise<RateLimitR
 }
 
 function registerRedisError(now: number): void {
-  // Drop stale entries outside the detection window.
-  while (recentErrors.length > 0 && now - recentErrors[0] > CIRCUIT_WINDOW_MS) {
+  // Drop stale entries outside the detection window. Wave 11a —
+  // `recentErrors[0]` is `number | undefined` under
+  // `noUncheckedIndexedAccess`; the `recentErrors.length > 0` guard
+  // narrows it to definitely-defined.
+  while (recentErrors.length > 0 && now - recentErrors[0]! > CIRCUIT_WINDOW_MS) {
     recentErrors.shift()
   }
   recentErrors.push(now)

@@ -17,10 +17,13 @@ describe('filters', () => {
   })
 
   it('RATING_OPTIONS has 3 options', () => {
+    // Wave 11a — `noUncheckedIndexedAccess`: array access returns T |
+    // undefined. `toHaveLength(3)` above pins the length, so the three
+    // index lookups are safe to `!`-assert.
     expect(RATING_OPTIONS).toHaveLength(3)
-    expect(RATING_OPTIONS[0].value).toBeUndefined()
-    expect(RATING_OPTIONS[1].value).toBe(4.0)
-    expect(RATING_OPTIONS[2].value).toBe(4.5)
+    expect(RATING_OPTIONS[0]!.value).toBeUndefined()
+    expect(RATING_OPTIONS[1]!.value).toBe(4.0)
+    expect(RATING_OPTIONS[2]!.value).toBe(4.5)
   })
 
   it('formatPriceRange with min and max', () => {
