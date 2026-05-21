@@ -20,8 +20,9 @@ import { toast } from 'sonner'
 import type { MasterProfile, MasterService, ServiceVariant, PaymentMode } from '@/types/api'
 import type { Step, BookingFlowReturn } from './types'
 
-function today() {
-  return new Date().toISOString().split('T')[0]
+function today(): string {
+  // Wave 11a — split always returns at least one element.
+  return new Date().toISOString().split('T')[0]!
 }
 
 export function useBookingFlow({

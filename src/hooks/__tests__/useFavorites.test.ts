@@ -77,7 +77,7 @@ describe('useFavoritesList', () => {
     const { result } = renderHook(() => useFavoritesList(), { wrapper })
 
     await waitFor(() => expect(result.current.data).toHaveLength(1))
-    expect(result.current.data![0].displayName).toBe('Master')
+    expect(result.current.data![0]!.displayName).toBe('Master')
   })
 })
 

@@ -34,7 +34,8 @@ function generateNonce(): string {
  */
 function isPermissiveCspContext(host: string): boolean {
   if (process.env.NODE_ENV === 'production') return false
-  const h = host.toLowerCase().split(':')[0]
+  // Wave 11a — split(':')[0] always defined (split returns >=1 element).
+  const h = host.toLowerCase().split(':')[0]!
   return h === 'localhost'
     || h === '127.0.0.1'
     || h.endsWith('.local')

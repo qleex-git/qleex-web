@@ -131,7 +131,7 @@ describe('RescheduleSheet', () => {
 
     // Click the first slot
     const slotButtons = screen.getAllByRole('button')
-    fireEvent.click(slotButtons[0])
+    fireEvent.click(slotButtons[0]!)
 
     // Step 3: confirm
     await waitFor(() => {
@@ -152,7 +152,7 @@ describe('RescheduleSheet', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
     })
-    fireEvent.click(screen.getAllByRole('button')[0])
+    fireEvent.click(screen.getAllByRole('button')[0]!)
 
     await waitFor(() => {
       expect(screen.getByTestId('reschedule-payment-info')).toBeInTheDocument()
@@ -185,7 +185,7 @@ describe('RescheduleSheet', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
     })
-    fireEvent.click(screen.getAllByRole('button')[0])
+    fireEvent.click(screen.getAllByRole('button')[0]!)
 
     await waitFor(() => {
       expect(screen.getByTestId('reschedule-payment-info')).toBeInTheDocument()
@@ -207,7 +207,7 @@ describe('RescheduleSheet', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
     })
-    fireEvent.click(screen.getAllByRole('button')[0])
+    fireEvent.click(screen.getAllByRole('button')[0]!)
 
     await waitFor(() => {
       expect(screen.getByTestId('reschedule-confirm-btn')).toBeInTheDocument()
@@ -218,7 +218,8 @@ describe('RescheduleSheet', () => {
     expect(mockMutate).toHaveBeenCalled()
 
     // Simulate 409 error via onError callback
-    const mutateCall = mockMutate.mock.calls[0]
+    // Wave 11a — `toHaveBeenCalled()` above proves index 0 exists.
+    const mutateCall = mockMutate.mock.calls[0]!
     const callbacks = mutateCall[1]
 
     // Import axios to create proper error

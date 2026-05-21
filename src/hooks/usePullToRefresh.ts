@@ -75,8 +75,11 @@ export function usePullToRefresh(
         container!.scrollTop || document.documentElement.scrollTop || 0
       if (scrollTop > 0) return
 
-      startYRef.current = e.touches[0].clientY
-      startXRef.current = e.touches[0].clientX
+      // Wave 11a — TouchEvent.touches[0] is non-null for the touchstart
+      // path that fired this handler (single-touch invariant). Same for
+      // touchmove below.
+      startYRef.current = e.touches[0]!.clientY
+      startXRef.current = e.touches[0]!.clientX
       directionRef.current = 'undecided'
       hapticFiredRef.current = false
     }
@@ -85,8 +88,8 @@ export function usePullToRefresh(
       if (refreshingRef.current) return
       if (startYRef.current === 0) return
 
-      const currentY = e.touches[0].clientY
-      const currentX = e.touches[0].clientX
+      const currentY = e.touches[0]!.clientY
+      const currentX = e.touches[0]!.clientX
       const deltaY = currentY - startYRef.current
       const deltaX = currentX - startXRef.current
 

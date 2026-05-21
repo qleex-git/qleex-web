@@ -129,13 +129,13 @@ test.describe('Mobile', () => {
 test.describe('Components', () => {
   test('booking card — pending', async ({ page }) => {
     const clientToken = (await authenticateByPhone(seed.clientPhone)).accessToken
-    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0])
+    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0]!)
     test.skip(slots.length === 0, 'No available slots')
     const booking = await createBooking(
       clientToken,
       seed.masterId,
-      seed.serviceIds[0],
-      slots[0].startsAt,
+      seed.serviceIds[0]!,
+      slots[0]!.startsAt,
     )
     await loginAsClient(page)
     await stableGoto(page, '/bookings')
@@ -147,13 +147,13 @@ test.describe('Components', () => {
 
   test('booking card — confirmed', async ({ page }) => {
     const clientToken = (await authenticateByPhone(seed.clientPhone)).accessToken
-    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0])
+    const slots = await getSlots(seed.masterId, '2026-03-16', seed.serviceIds[0]!)
     test.skip(slots.length === 0, 'No available slots')
     const booking = await createBooking(
       clientToken,
       seed.masterId,
-      seed.serviceIds[0],
-      slots[0].startsAt,
+      seed.serviceIds[0]!,
+      slots[0]!.startsAt,
     )
     const masterToken = (await authenticateByPhone(seed.masterPhone, 'MASTER')).accessToken
     await fetch(`http://localhost:8080/api/v1/app/bookings/${booking.id}/confirm`, {

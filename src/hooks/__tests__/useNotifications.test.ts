@@ -41,7 +41,7 @@ describe('useNotifications', () => {
     mockList.mockResolvedValue({ data: { success: true, data: [notification] } } as never)
     const { result } = renderHook(() => useNotifications(), { wrapper })
     await waitFor(() => expect(result.current.data).toHaveLength(1))
-    expect(result.current.data![0].title).toBe('Новая запись')
+    expect(result.current.data![0]!.title).toBe('Новая запись')
   })
 })
 

@@ -202,7 +202,9 @@ export function MasterProfilePage({
             >
               <div className="relative h-full min-h-0 overflow-hidden bg-surface-tinted">
                 <Image
-                  src={master.portfolio[0]?.url}
+                  // Wave 11a — outer `portfolio.length > 0` guard at line 189
+                  // proves [0] exists.
+                  src={master.portfolio[0]!.url}
                   alt={master.displayName}
                   fill
                   sizes="(min-width: 1024px) 600px, 100vw"

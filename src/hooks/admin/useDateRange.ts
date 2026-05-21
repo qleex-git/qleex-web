@@ -5,7 +5,8 @@ import { useState, useMemo } from 'react'
 type Preset = '7d' | '30d' | '90d' | 'custom'
 
 function formatDate(d: Date): string {
-  return d.toISOString().split('T')[0]
+  // Wave 11a — split always returns at least one element.
+  return d.toISOString().split('T')[0]!
 }
 
 function daysAgo(n: number): string {

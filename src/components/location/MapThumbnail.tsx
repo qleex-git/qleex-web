@@ -44,8 +44,9 @@ export function MapThumbnail({
     const node = active ? divRef.current : buttonRef.current
     if (!node || inView) return
     const obs = new IntersectionObserver(
+      // Wave 11a — IntersectionObserver fires with one entry per observed target.
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry!.isIntersecting) {
           setInView(true)
           obs.disconnect()
         }

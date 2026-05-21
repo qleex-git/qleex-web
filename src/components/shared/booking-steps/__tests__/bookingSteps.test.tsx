@@ -171,8 +171,8 @@ describe('BookingStepVariant', () => {
       />,
     )
     const buttons = screen.getAllByRole('button')
-    // First button should have the selected styling (border-primary)
-    expect(buttons[0].className).toContain('border-primary')
+    // Wave 11a — at least one variant button rendered; index 0 defined.
+    expect(buttons[0]!.className).toContain('border-primary')
   })
 })
 

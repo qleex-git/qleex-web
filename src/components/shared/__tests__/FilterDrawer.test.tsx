@@ -71,7 +71,7 @@ describe('FilterDrawer', () => {
       </FilterDrawer>,
     )
     // Click the first Apply button (desktop inline)
-    fireEvent.click(screen.getAllByText('Применить')[0])
+    fireEvent.click(screen.getAllByText('Применить')[0]!)
     expect(onApply).toHaveBeenCalledTimes(1)
   })
 
@@ -82,7 +82,7 @@ describe('FilterDrawer', () => {
         <div>Content</div>
       </FilterDrawer>,
     )
-    fireEvent.click(screen.getAllByText('Сбросить')[0])
+    fireEvent.click(screen.getAllByText('Сбросить')[0]!)
     expect(onReset).toHaveBeenCalledTimes(1)
   })
 

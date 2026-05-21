@@ -62,8 +62,9 @@ export function useMasterProfilePageState(masterId: string) {
     const el = bookBtnRef.current
     if (!el) return
     const io = new IntersectionObserver(
+      // Wave 11a — IntersectionObserver fires with one entry per target.
       ([entry]) => {
-        if (!entry.isIntersecting && !bookingOpen) {
+        if (!entry!.isIntersecting && !bookingOpen) {
           setShowStickyBtn(true)
           if (!trackedStickyRef.current) {
             trackedStickyRef.current = true

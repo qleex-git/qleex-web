@@ -57,8 +57,9 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
         img.src = url
       }
     }
-    if (photos[currentIndex + 1]) prefetch(photos[currentIndex + 1].url)
-    if (!saveData && photos[currentIndex - 1]) prefetch(photos[currentIndex - 1].url)
+    // Wave 11a — truthy guard proves the lookup is in-bounds.
+    if (photos[currentIndex + 1]) prefetch(photos[currentIndex + 1]!.url)
+    if (!saveData && photos[currentIndex - 1]) prefetch(photos[currentIndex - 1]!.url)
   }, [currentIndex, photos, slowConnection, saveData])
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi])
@@ -84,7 +85,8 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
           }}
         >
           <Image
-            src={photos[0].url}
+            // Wave 11a — `photos.length === 1` guard above proves [0] exists.
+            src={photos[0]!.url}
             alt={masterName ? `Портфолио ${masterName}` : 'Фото портфолио'}
             width={600}
             height={450}

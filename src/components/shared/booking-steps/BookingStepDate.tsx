@@ -22,8 +22,10 @@ function toDateStr(d: Date): string {
 }
 
 function parseDate(s: string): Date {
+  // Wave 11a — caller passes a `YYYY-MM-DD` string built by `formatDate`
+  // above (or upstream `useToday`), so the 3-segment shape is invariant.
   const [y, m, d] = s.split('-').map(Number)
-  return new Date(y, m - 1, d)
+  return new Date(y!, m! - 1, d!)
 }
 
 /* ── Types ────────────────────────────────────────────────────────── */

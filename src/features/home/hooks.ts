@@ -22,8 +22,9 @@ export function useScrollReveal(): { ref: React.RefObject<HTMLDivElement | null>
     const el = ref.current
     if (!el) return
     const observer = new IntersectionObserver(
+      // Wave 11a — IntersectionObserver fires with one entry per target.
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry!.isIntersecting) {
           setVisible(true)
           observer.disconnect()
         }

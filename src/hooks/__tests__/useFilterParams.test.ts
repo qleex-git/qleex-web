@@ -92,7 +92,7 @@ describe('useFilterParams', () => {
     const { result } = renderHook(() => useFilterParams(defaultConfig))
     act(() => result.current.setFilter('status', 'all'))
     // 'all' is default → should NOT be in URL
-    const url = mockReplace.mock.calls[0][0] as string
+    const url = mockReplace.mock.calls[0]![0] as string
     expect(url).not.toContain('status=')
   })
 
@@ -100,7 +100,7 @@ describe('useFilterParams', () => {
     mockSearchParams = new URLSearchParams('page=3&status=PENDING')
     const { result } = renderHook(() => useFilterParams(defaultConfig))
     act(() => result.current.setFilter('status', 'CONFIRMED'))
-    const url = mockReplace.mock.calls[0][0] as string
+    const url = mockReplace.mock.calls[0]![0] as string
     expect(url).not.toContain('page=')
     expect(url).toContain('status=CONFIRMED')
   })
@@ -108,7 +108,7 @@ describe('useFilterParams', () => {
   it('page change does NOT reset page', () => {
     const { result } = renderHook(() => useFilterParams(defaultConfig))
     act(() => result.current.setFilter('page', 2))
-    const url = mockReplace.mock.calls[0][0] as string
+    const url = mockReplace.mock.calls[0]![0] as string
     expect(url).toContain('page=2')
   })
 
@@ -116,7 +116,7 @@ describe('useFilterParams', () => {
     mockSearchParams = new URLSearchParams('selected=abc-123')
     const { result } = renderHook(() => useFilterParams(defaultConfig))
     act(() => result.current.setFilter('status', 'PENDING'))
-    const url = mockReplace.mock.calls[0][0] as string
+    const url = mockReplace.mock.calls[0]![0] as string
     expect(url).toContain('selected=abc-123')
     expect(url).toContain('status=PENDING')
   })
@@ -125,7 +125,7 @@ describe('useFilterParams', () => {
     mockSearchParams = new URLSearchParams('status=PENDING&q=anna&page=2&selected=abc')
     const { result } = renderHook(() => useFilterParams(defaultConfig))
     act(() => result.current.resetFilters())
-    const url = mockReplace.mock.calls[0][0] as string
+    const url = mockReplace.mock.calls[0]![0] as string
     expect(url).not.toContain('status=')
     expect(url).not.toContain('q=')
     expect(url).not.toContain('page=')

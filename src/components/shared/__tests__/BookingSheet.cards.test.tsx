@@ -156,7 +156,7 @@ async function navigateToConfirm() {
     expect(screen.getAllByTestId('booking-slot-btn').length).toBeGreaterThan(0)
   })
   // Click first slot
-  fireEvent.click(screen.getAllByTestId('booking-slot-btn')[0])
+  fireEvent.click(screen.getAllByTestId('booking-slot-btn')[0]!)
   // Wait for confirm step
   await waitFor(() => {
     expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
@@ -202,7 +202,7 @@ describe('BookingSheet — saved cards integration', () => {
 
     // Select card-1
     const cardLabels = screen.getAllByRole('radio')
-    fireEvent.click(cardLabels[0]) // first saved card
+    fireEvent.click(cardLabels[0]!) // first saved card
 
     fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
@@ -223,7 +223,7 @@ describe('BookingSheet — saved cards integration', () => {
     })
     await navigateToConfirm()
 
-    fireEvent.click(screen.getAllByRole('radio')[0])
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
     fireEvent.click(screen.getByTestId('booking-confirm-btn'))
 
     await waitFor(() => {

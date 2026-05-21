@@ -49,8 +49,10 @@ export function useSwipeAction(
     if (!el) return
 
     function handleTouchStart(e: TouchEvent) {
-      startXRef.current = e.touches[0].clientX
-      startYRef.current = e.touches[0].clientY
+      // Wave 11a — touchstart fires with at least one touch; under
+      // `noUncheckedIndexedAccess` touches[0] is `Touch | undefined`.
+      startXRef.current = e.touches[0]!.clientX
+      startYRef.current = e.touches[0]!.clientY
       dirRef.current = 'undecided'
       hapticFiredRef.current = false
     }
@@ -58,8 +60,8 @@ export function useSwipeAction(
     function handleTouchMove(e: TouchEvent) {
       if (startXRef.current === 0) return
 
-      const deltaX = e.touches[0].clientX - startXRef.current
-      const deltaY = e.touches[0].clientY - startYRef.current
+      const deltaX = e.touches[0]!.clientX - startXRef.current
+      const deltaY = e.touches[0]!.clientY - startYRef.current
 
       if (dirRef.current === 'undecided') {
         dirRef.current = detectGestureDirection(deltaX, deltaY)

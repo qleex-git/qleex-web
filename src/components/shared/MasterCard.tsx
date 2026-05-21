@@ -196,7 +196,9 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
                   data-testid={`badge-${badge}`}
                   className="rounded-full bg-surface-tinted px-2 py-0.5 text-[11px] font-medium text-primary"
                 >
-                  {BADGE_CONFIG[badge].label}
+                  {/* Wave 11a — `visibleBadges` is filtered above by
+                      `BADGE_CONFIG[b]` truthiness, so the entry exists. */}
+                  {BADGE_CONFIG[badge]!.label}
                 </span>
               ))}
             </div>

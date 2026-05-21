@@ -366,7 +366,8 @@ function ContentParagraph({ item }: { item: ContentItem }) {
 
 export function TermsPage() {
   const sections = getVisibleSections()
-  const [activeId, setActiveId] = useState(sections[0].id)
+  // Wave 11a — getVisibleSections always returns at least one section.
+  const [activeId, setActiveId] = useState(sections[0]!.id)
 
   useEffect(() => {
     const observer = new IntersectionObserver(

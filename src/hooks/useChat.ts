@@ -70,7 +70,8 @@ export function useChat(bookingId: string, enabled: boolean) {
   // Track last message id for cursor
   useEffect(() => {
     if (data?.messages?.length) {
-      lastMessageIdRef.current = data.messages[data.messages.length - 1].id
+      // Wave 11a — `data.messages.length` truthy ensures [length-1] is defined.
+      lastMessageIdRef.current = data.messages[data.messages.length - 1]!.id
     }
   }, [data?.messages])
 

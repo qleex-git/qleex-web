@@ -78,7 +78,7 @@ describe('TipSheet — saved cards integration', () => {
 
     // Select saved card
     const radios = screen.getAllByRole('radio')
-    fireEvent.click(radios[0])
+    fireEvent.click(radios[0]!)
 
     // Select a preset tip
     fireEvent.click(screen.getByTestId('preset-10'))

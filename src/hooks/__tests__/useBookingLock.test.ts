@@ -67,8 +67,8 @@ describe('applyPendingPatches', () => {
     const bookings = [makeBooking('b1', 'PENDING'), makeBooking('b2', 'PENDING')]
     const patched = applyPendingPatches(bookings)
 
-    expect(patched[0].status).toBe('CANCELLED')
-    expect(patched[1].status).toBe('PENDING')
+    expect(patched[0]!.status).toBe('CANCELLED')
+    expect(patched[1]!.status).toBe('PENDING')
   })
 
   it('leaves bookings without patches untouched', () => {
@@ -78,7 +78,7 @@ describe('applyPendingPatches', () => {
     const bookings = [makeBooking('b1', 'PENDING'), makeBooking('b2', 'PENDING')]
     const patched = applyPendingPatches(bookings)
 
-    expect(patched[0].status).toBe('PENDING')
-    expect(patched[1].status).toBe('CONFIRMED')
+    expect(patched[0]!.status).toBe('PENDING')
+    expect(patched[1]!.status).toBe('CONFIRMED')
   })
 })

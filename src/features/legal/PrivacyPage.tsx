@@ -317,7 +317,9 @@ function TableOfContents({
 
 export function PrivacyPage() {
   const sections = getVisibleSections()
-  const [activeId, setActiveId] = useState(sections[0].id)
+  // Wave 11a — getVisibleSections returns a non-empty list (legal sections
+  // are statically declared upstream); index 0 is always defined.
+  const [activeId, setActiveId] = useState(sections[0]!.id)
 
   useEffect(() => {
     const observer = new IntersectionObserver(

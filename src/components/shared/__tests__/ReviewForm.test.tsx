@@ -53,7 +53,8 @@ describe('ReviewForm', () => {
 
     // Stars are role="radio", click the 5th one
     const stars = screen.getAllByRole('radio')
-    await user.click(stars[4])
+    // Wave 11a — ReviewForm renders 5 rating stars; index 4 = 5th star.
+    await user.click(stars[4]!)
 
     await user.click(screen.getByText('Отправить отзыв'))
 

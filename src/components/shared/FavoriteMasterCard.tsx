@@ -224,7 +224,8 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
                   data-testid={`badge-${badge}`}
                   className="rounded-full bg-surface-tinted px-2 py-0.5 text-[11px] font-medium text-primary"
                 >
-                  {BADGE_CONFIG[badge].label}
+                  {/* Wave 11a — `visibleBadges` is BADGE_CONFIG-filtered above. */}
+                  {BADGE_CONFIG[badge]!.label}
                 </span>
               ))}
             </div>

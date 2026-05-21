@@ -226,7 +226,10 @@ export function RouteChoiceSheet({
     return opts
   }, [home, work])
 
-  const selectedFrom = fromOptions.find((o) => o.id === from) ?? fromOptions[0]
+  // Wave 11a — fromOptions is constructed upstream with at least one
+  // entry (current location fallback); the ?? branch always lands on
+  // index 0 which is defined.
+  const selectedFrom = fromOptions.find((o) => o.id === from) ?? fromOptions[0]!
 
   const visible = PROVIDERS.filter((p) => p.visibleOn(platform) && p.supports(mode))
 

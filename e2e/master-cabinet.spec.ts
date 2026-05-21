@@ -6,7 +6,8 @@ import { loginAsMaster } from './fixtures/auth'
 function nextMonday(): string {
   const d = new Date()
   d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7))
-  return d.toISOString().split('T')[0]
+  // Wave 11a — split always returns at least one element.
+  return d.toISOString().split('T')[0]!
 }
 
 test.describe('Master cabinet', () => {
@@ -31,13 +32,15 @@ test.describe('Master cabinet', () => {
     // Create booking as client via API
     const clientTokens = await authenticateByPhone(seed.clientPhone)
     const monday = nextMonday()
-    const slots = await getSlots(seed.masterId, monday, seed.serviceIds[0])
+    // Wave 11a — `seed.serviceIds` always has at least one entry per the
+    // fixture seed; `slots.length > 0` proves `slots[0]` is defined.
+    const slots = await getSlots(seed.masterId, monday, seed.serviceIds[0]!)
     expect(slots.length).toBeGreaterThan(0)
     const booking = await createBooking(
       clientTokens.accessToken,
       seed.masterId,
-      seed.serviceIds[0],
-      slots[0].startsAt,
+      seed.serviceIds[0]!,
+      slots[0]!.startsAt,
     )
 
     // Login as master and open bookings page

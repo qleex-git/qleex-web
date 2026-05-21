@@ -341,15 +341,20 @@ function levenshtein(a: string, b: string): number {
   if (a.length > 20 || b.length > 20) return 99 // skip long strings
   const m = a.length
   const n = b.length
+  // Wave 11a — `dp` is allocated with `m+1` rows of `n+1` columns
+  // upfront via the nested Array.from, so every `dp[i][j]` with
+  // `0 <= i <= m` and `0 <= j <= n` is in-bounds by construction. Same
+  // applies to `a[i-1]`/`b[j-1]` (loop bound `i >= 1`, `i <= m =
+  // a.length`).
   const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
     Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
   )
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
-      dp[i][j] = a[i - 1] === b[j - 1]
-        ? dp[i - 1][j - 1]
-        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+      dp[i]![j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1]![j - 1]!
+        : 1 + Math.min(dp[i - 1]![j]!, dp[i]![j - 1]!, dp[i - 1]![j - 1]!)
     }
   }
-  return dp[m][n]
+  return dp[m]![n]!
 }

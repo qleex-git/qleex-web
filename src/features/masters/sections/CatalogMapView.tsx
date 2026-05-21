@@ -307,7 +307,8 @@ export function CatalogMapView({
         const isSelected = master.id === selectedId
         const isHovered = master.id === hoveredId
         const label = getMinPriceLabel(master)
-        const priceLabel = label || master.displayName.split(' ')[0]
+        // Wave 11a — split always returns at least one element.
+        const priceLabel = label || master.displayName.split(' ')[0]!
         const ariaLabel = [
           master.displayName,
           master.averageRating != null ? `рейтинг ${master.averageRating.toFixed(1)}` : null,

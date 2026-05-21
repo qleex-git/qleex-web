@@ -48,7 +48,7 @@ describe('crmApi', () => {
     )
     const res = await crmApi.getBirthdays(7)
     expect(res.data.data).toHaveLength(1)
-    expect(res.data.data![0].name).toBe('Anna')
+    expect(res.data.data![0]!.name).toBe('Anna')
   })
 
   it('getClientNote calls GET /app/masters/me/client-notes/:id', async () => {
@@ -109,7 +109,7 @@ describe('crmApi', () => {
     )
     const res = await crmApi.getTags()
     expect(res.data.data).toHaveLength(1)
-    expect(res.data.data![0].name).toBe('VIP')
+    expect(res.data.data![0]!.name).toBe('VIP')
   })
 
   it('createTag calls POST /app/masters/me/tags', async () => {

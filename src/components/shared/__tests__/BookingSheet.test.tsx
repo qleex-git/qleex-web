@@ -156,7 +156,7 @@ async function goToSlot() {
 async function goToConfirm() {
   await goToSlot()
   const slotBtns = screen.getAllByTestId('booking-slot-btn')
-  fireEvent.click(slotBtns[0])
+  fireEvent.click(slotBtns[0]!)
   await waitFor(() => {
     expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
   })

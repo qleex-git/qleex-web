@@ -94,7 +94,8 @@ export const FALLBACK_CITIES: City[] = [
 ]
 
 /** Default = Moscow (highest-traffic, lowest UX cost on misdetection). */
-export const DEFAULT_CITY: City = FALLBACK_CITIES[0]
+// Wave 11a — FALLBACK_CITIES is a non-empty constant list (Moscow first).
+export const DEFAULT_CITY: City = FALLBACK_CITIES[0]!
 
 /** Lookup helper used by SSR bootstrap path. Returns DEFAULT_CITY for unknown ids. */
 export function findFallbackCity(id: string | null | undefined): City {

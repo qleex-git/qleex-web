@@ -59,7 +59,7 @@ describe('CardSelector', () => {
 
     const radios = screen.getAllByRole('radio')
     // card2 is the second radio
-    fireEvent.click(radios[1])
+    fireEvent.click(radios[1]!)
 
     expect(defaultProps.onSelectCard).toHaveBeenCalledWith('c2')
   })

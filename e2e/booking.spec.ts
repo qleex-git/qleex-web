@@ -6,7 +6,8 @@ import { loginAsClient } from './fixtures/auth'
 function nextMonday(): string {
   const d = new Date()
   d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7))
-  return d.toISOString().split('T')[0]
+  // Wave 11a — split always returns at least one element.
+  return d.toISOString().split('T')[0]!
 }
 
 test.describe('Bookings', () => {
@@ -47,7 +48,7 @@ test.describe('Bookings', () => {
     await page.getByTestId('master-profile-book-btn').click()
 
     // Step 1: Select first service
-    const serviceBtn = page.getByTestId(`booking-service-${seed.serviceIds[0]}`)
+    const serviceBtn = page.getByTestId(`booking-service-${seed.serviceIds[0]!}`)
     await expect(serviceBtn).toBeVisible({ timeout: 5_000 })
     await serviceBtn.click()
 
@@ -77,14 +78,17 @@ test.describe('Bookings', () => {
 
     // Create booking via API
     const monday = nextMonday()
-    const slots = await getSlots(seed.masterId, monday, seed.serviceIds[0])
+    // Wave 11a — `seed.serviceIds` always has at least one entry per the
+    // fixture seed; `slots.length > 0` assert proves `slots[0]` is
+    // defined for the subsequent createBooking call.
+    const slots = await getSlots(seed.masterId, monday, seed.serviceIds[0]!)
     expect(slots.length).toBeGreaterThan(0)
 
     const booking = await createBooking(
       accessToken,
       seed.masterId,
-      seed.serviceIds[0],
-      slots[0].startsAt,
+      seed.serviceIds[0]!,
+      slots[0]!.startsAt,
     )
 
     // Navigate to bookings

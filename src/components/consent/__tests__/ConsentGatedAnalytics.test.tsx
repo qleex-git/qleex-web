@@ -50,13 +50,13 @@ describe('ConsentGatedAnalytics', () => {
   it('loads marketing sinks when marketing GRANTED', () => {
     useConsentStore.setState({ marketing: 'GRANTED' })
     render(<ConsentGatedAnalytics gaId="G-TEST"><div /></ConsentGatedAnalytics>)
-    expect(MARKETING_SINKS[0].load).toHaveBeenCalledWith({ gaId: 'G-TEST', nonce: undefined })
+    expect(MARKETING_SINKS[0]!.load).toHaveBeenCalledWith({ gaId: 'G-TEST', nonce: undefined })
   })
 
   it('unloads marketing sinks when marketing not GRANTED', () => {
     useConsentStore.setState({ marketing: 'DENIED' })
     render(<ConsentGatedAnalytics gaId="G-TEST"><div /></ConsentGatedAnalytics>)
-    expect(MARKETING_SINKS[0].unload).toHaveBeenCalled()
+    expect(MARKETING_SINKS[0]!.unload).toHaveBeenCalled()
   })
 
   it('renders children', () => {

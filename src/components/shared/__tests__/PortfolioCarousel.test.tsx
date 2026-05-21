@@ -135,7 +135,8 @@ describe('PortfolioCarousel', () => {
 
     // Click first slide
     const slides = screen.getAllByRole('group')
-    const button = slides[0].querySelector('button')!
+    // Wave 11a — 3 photos → 3 slide groups; index 0 is defined.
+    const button = slides[0]!.querySelector('button')!
     await user.click(button)
 
     expect(screen.getByTestId('portfolio-fullscreen')).toBeInTheDocument()

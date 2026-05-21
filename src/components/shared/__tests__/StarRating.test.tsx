@@ -22,7 +22,8 @@ describe('StarRating', () => {
     render(<StarRating value={0} onChange={onChange} />)
 
     const radios = screen.getAllByRole('radio')
-    await user.click(radios[2]) // Click 3rd star
+    // Wave 11a — StarRating always renders 5 stars; index 2 is defined.
+    await user.click(radios[2]!) // Click 3rd star
     expect(onChange).toHaveBeenCalledWith(3)
   })
 
