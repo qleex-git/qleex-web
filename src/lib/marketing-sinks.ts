@@ -20,6 +20,16 @@ const ga4Sink: MarketingSink = {
       return
     }
 
+    // F28 — both gtag.js and the inline init script carry the per-request
+    // nonce when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` triggers strict CSP.
+    // GA4's *measurement* requests (subsequent gtag-injected probe scripts
+    // for cross-domain tracking, conversion enhancements, etc.) are NOT
+    // nonced — Google's SDK doesn't propagate nonce values to dynamically-
+    // created elements. The production CSP relies on `script-src
+    // 'strict-dynamic'` to propagate trust transitively from this nonced
+    // root: a script loaded by a nonced+trusted script is itself trusted
+    // without a nonce. The trade-off is documented in
+    // docs/audits/2026-05-21-prod-readiness-audit.md (F28 closure note).
     const gtag = document.createElement('script')
     gtag.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`
     gtag.async = true

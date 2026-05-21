@@ -27,9 +27,14 @@ export async function GET() {
     },
     {
       headers: {
-        // Short-lived cache so operators see deploys quickly while still
-        // saving round-trips during a smoke loop.
-        'Cache-Control': 'public, max-age=60, s-maxage=60',
+        // F29 — `private` (not `public`) so this response never lands in a
+        // shared CDN cache and become available to other tenants on the
+        // same edge. The payload is intentionally non-sensitive but its
+        // existence in a public cache is an information-disclosure
+        // surface (anyone with the URL learns feature-flag state of the
+        // last cached deploy without authenticating). Short max-age
+        // (60s) preserves the smoke-loop ergonomics.
+        'Cache-Control': 'private, max-age=60',
       },
     },
   )
