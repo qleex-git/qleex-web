@@ -10,10 +10,18 @@ import { NotificationItemSkeleton } from '@/components/shared/NotificationItemSk
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { handleNotificationClick } from '@/lib/notification-targets'
 import { PushNotificationPrompt } from '@/components/shared/PushNotificationPrompt'
+import { useToday } from '@/hooks/useToday'
 import type { InboxNotification } from '@/types/api'
 
-function groupByDate(items: InboxNotification[]) {
-  const today = new Date()
+// F5 — `now` is a parameter rather than `new Date()` in the function body.
+// Previously the body's `new Date()` produced different values on server vs.
+// client, causing hydration mismatch on the "Сегодня / Вчера / Ранее" grouping
+// when SSR rendered near midnight. Caller passes a `useToday()` snapshot;
+// while it's null (initial render), groupByDate returns an empty array and
+// the page renders the loading skeleton — matches the server output.
+function groupByDate(items: InboxNotification[], now: Date | null) {
+  if (now == null) return []
+  const today = new Date(now)
   today.setHours(0, 0, 0, 0)
   const yesterday = new Date(today)
   yesterday.setDate(yesterday.getDate() - 1)
@@ -43,6 +51,7 @@ export default function NotificationsPage() {
   const router = useRouter()
   const { data: notifications, isLoading, refetch } = useNotifications()
   const { mutate: markRead } = useMarkRead()
+  const now = useToday()
 
   const hasUnread = useMemo(() => notifications?.some((n) => !n.read) ?? false, [notifications])
 
@@ -105,7 +114,7 @@ export default function NotificationsPage() {
 
         {/* Content */}
         {!isLoading && notifications && notifications.length > 0 && (() => {
-          const groups = groupByDate(notifications)
+          const groups = groupByDate(notifications, now)
           return (
             <>
               <div className="flex items-center justify-between">

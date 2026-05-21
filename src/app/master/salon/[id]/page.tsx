@@ -32,6 +32,7 @@ import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
 import { StatCard } from '@/components/master/dashboard/shared'
 import { DAYS, defaultSchedule, todayStr, addDays, type Schedule, type ExceptionEntry } from '@/app/master/schedule/schedule-utils'
+import { useTodayDateString } from '@/hooks/useToday'
 import type { RevenueByDay, ScheduleExceptionType } from '@/types/api'
 
 type ChartMode = 'revenue' | 'bookings'
@@ -112,7 +113,16 @@ export default function SalonMasterDetailPage() {
     return map
   }, [exceptions])
 
-  const calendarDays = useMemo(() => Array.from({ length: 30 }, (_, i) => addDays(todayStr(), i)), [])
+  // F4 — recompute the 30-day window when local midnight crosses. Previously
+  // the empty-deps memo froze the value at mount: a master opening the page
+  // at 23:59 would still see yesterday's date range a minute later, and any
+  // time-block they tried to create that morning would target the wrong day.
+  // `useToday` from @/hooks/useToday provides the SSR-safe midnight tick.
+  const todayKey = useTodayDateString()
+  const calendarDays = useMemo(
+    () => Array.from({ length: 30 }, (_, i) => addDays(todayStr(), i)),
+    [todayKey],
+  )
 
   const [customHoursDate, setCustomHoursDate] = useState<string | null>(null)
   const [customStart, setCustomStart] = useState('09:00')
@@ -165,8 +175,11 @@ export default function SalonMasterDetailPage() {
   }, [setVacation])
 
   // ── Time Blocks ──
-  const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [])
-  const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [])
+  // F4 — same midnight-tick dependency as `calendarDays` above; otherwise the
+  // time-block fetch window goes stale at midnight and the master misses
+  // brand-new blocks until the page reloads.
+  const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [todayKey])
+  const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [todayKey])
   const { data: timeBlocks } = useSalonMasterTimeBlocks(smId, blockFrom, blockTo)
   // F2 — save the mutation so TimeBlockSheet can call it (was discarded
   // before, leaving salon-master block creation completely non-functional

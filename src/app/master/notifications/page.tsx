@@ -10,10 +10,15 @@ import { useNotifications, useMarkRead } from '@/hooks/useNotifications'
 import { NotificationItem } from '@/components/shared/NotificationItem'
 import { handleNotificationClick } from '@/lib/notification-targets'
 import { PushNotificationPrompt } from '@/components/shared/PushNotificationPrompt'
+import { useToday } from '@/hooks/useToday'
 import type { InboxNotification } from '@/types/api'
 
-function groupByDate(items: InboxNotification[]) {
-  const today = new Date()
+// F5 — see /app/notifications/page.tsx for rationale (identical to the
+// client side). `now` parameter rather than `new Date()` body call keeps
+// hydration stable.
+function groupByDate(items: InboxNotification[], now: Date | null) {
+  if (now == null) return []
+  const today = new Date(now)
   today.setHours(0, 0, 0, 0)
   const yesterday = new Date(today)
   yesterday.setDate(yesterday.getDate() - 1)
@@ -43,6 +48,7 @@ export default function MasterNotificationsPage() {
   const router = useRouter()
   const { data: notifications, isLoading } = useNotifications()
   const { mutate: markRead } = useMarkRead()
+  const now = useToday()
 
   const hasUnread = useMemo(() => notifications?.some((n) => !n.read) ?? false, [notifications])
 
@@ -89,7 +95,7 @@ export default function MasterNotificationsPage() {
     )
   }
 
-  const groups = groupByDate(notifications)
+  const groups = groupByDate(notifications, now)
 
   return (
     <div className="mx-auto max-w-lg px-4 pt-4 pb-6">

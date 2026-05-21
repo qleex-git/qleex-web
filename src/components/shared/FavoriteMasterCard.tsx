@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
+import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
@@ -24,16 +25,21 @@ const GRADIENTS = [
   'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
 ]
 
-function isNewMaster(createdAt?: string): boolean {
-  if (!createdAt) return false
+// F5 — `now` is a parameter (not `new Date()` in the function body) so the
+// helpers stay SSR-safe. Callers pass a stable `useToday()` snapshot;
+// returning `null` for the initial-render case until hydration completes
+// avoids the otherwise-guaranteed hydration mismatch when SSR computed a
+// different "now" than the client.
+function isNewMaster(createdAt: string | undefined, now: Date | null): boolean {
+  if (!createdAt || now == null) return false
   const created = new Date(createdAt)
-  const now = new Date()
   const diffDays = (now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24)
   return diffDays <= 30
 }
 
-function relativeDate(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime()
+function relativeDate(iso: string, now: Date | null): string | null {
+  if (now == null) return null
+  const diff = now.getTime() - new Date(iso).getTime()
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
   if (days === 0) return 'сегодня'
   if (days === 1) return 'вчера'
@@ -59,6 +65,10 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
   const motion = cardEnter({ index, motionOK, seen: isSeen(master.id) })
+  // F5 — SSR-safe "now" for the new-badge + relative-date display. The
+  // helpers above accept `Date | null` and degrade gracefully during the
+  // first render; `useToday()` flips to a real Date after hydration.
+  const now = useToday()
 
   useEffect(() => { if (!motionOK) markSeen(master.id) }, [motionOK, master.id, markSeen])
 
@@ -132,7 +142,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
           <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
             В отпуске
           </div>
-        ) : isNewMaster(master.createdAt) && (
+        ) : isNewMaster(master.createdAt, now) && (
           <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
 
@@ -234,7 +244,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
           </p>
         )}
 
-        {isNewMaster(master.createdAt) && (
+        {isNewMaster(master.createdAt, now) && (
           <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
         )}
 
@@ -244,7 +254,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
             {card.lastBookedServiceTitle && card.lastBookedAt && (
               <p className="text-xs text-text-secondary">
                 <span className="font-medium">{card.lastBookedServiceTitle}</span>
-                <span className="text-text-muted"> · {relativeDate(card.lastBookedAt)}</span>
+                <span className="text-text-muted"> · {relativeDate(card.lastBookedAt, now) ?? ''}</span>
               </p>
             )}
             {card.completedBookingsCount > 0 && (
