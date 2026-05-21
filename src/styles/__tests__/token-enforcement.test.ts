@@ -88,12 +88,18 @@ function findViolations(files: string[]): Violation[] {
       for (let i = 0; i < lines.length; i++) {
         // Reset regex lastIndex for global patterns
         pattern.lastIndex = 0
-        if (pattern.test(lines[i])) {
+        // Wave 11 — `noUncheckedIndexedAccess`: lines[i] is now `string |
+        // undefined` because array access is no longer assumed in-bounds.
+        // We iterate by i < lines.length so we know it's defined; safe to
+        // assert via `!`. `lines` is the split of a freshly-loaded file,
+        // can be empty but never returns a hole.
+        const line = lines[i]!
+        if (pattern.test(line)) {
           violations.push({
             file: `src/${rel}`,
             line: i + 1,
             pattern: label,
-            text: lines[i].trim().slice(0, 100),
+            text: line.trim().slice(0, 100),
           })
         }
       }
