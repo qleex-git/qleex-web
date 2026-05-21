@@ -86,8 +86,11 @@ export default function SalonMasterDetailPage() {
 
   const replaceSchedule = useReplaceSalonMasterSchedule()
   const handleSaveSchedule = useCallback(() => {
-    const slots = DAYS.filter(({ key }) => schedule[key].enabled)
-      .map(({ key }) => ({ dayOfWeek: key, startTime: schedule[key].startTime, endTime: schedule[key].endTime }))
+    // Wave 11a — `schedule[key]` is `DaySchedule | undefined` under
+    // `noUncheckedIndexedAccess`; defaultSchedule() seeds every DAYS.key,
+    // and there is no codepath that strips keys before this call.
+    const slots = DAYS.filter(({ key }) => schedule[key]!.enabled)
+      .map(({ key }) => ({ dayOfWeek: key, startTime: schedule[key]!.startTime, endTime: schedule[key]!.endTime }))
     replaceSchedule.mutate({ id: smId, slots })
   }, [schedule, smId, replaceSchedule])
 
@@ -299,8 +302,12 @@ export default function SalonMasterDetailPage() {
       {/* ═══ SCHEDULE ═══ */}
       <ScheduleWeeklyEditor
         schedule={schedule}
-        onToggle={(key) => setSchedule(s => ({ ...s, [key]: { ...s[key], enabled: !s[key].enabled } }))}
-        onSetTime={(key, field, value) => setSchedule(s => ({ ...s, [key]: { ...s[key], [field]: value } }))}
+        // Wave 11a — `s[key]` is `DaySchedule | undefined` under
+        // `noUncheckedIndexedAccess`; spread-then-merge needs a non-
+        // undefined source. Editor only emits keys from the rendered
+        // DAYS list, all of which defaultSchedule() seeds.
+        onToggle={(key) => setSchedule(s => ({ ...s, [key]: { ...s[key]!, enabled: !s[key]!.enabled } }))}
+        onSetTime={(key, field, value) => setSchedule(s => ({ ...s, [key]: { ...s[key]!, [field]: value } }))}
         onSave={handleSaveSchedule}
         isSaving={replaceSchedule.isPending}
       />

@@ -44,7 +44,8 @@ describe('ScheduleWeeklyEditor', () => {
     const onToggle = vi.fn()
     render(<ScheduleWeeklyEditor schedule={makeSchedule()} onToggle={onToggle} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={false} />)
     const toggles = screen.getAllByRole('switch')
-    fireEvent.click(toggles[0])
+    // Wave 11a — 7 weekday rows render 7 switches; index 0 = Monday.
+    fireEvent.click(toggles[0]!)
     expect(onToggle).toHaveBeenCalledWith('MONDAY')
   })
 

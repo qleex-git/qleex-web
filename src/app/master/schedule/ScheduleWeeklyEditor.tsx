@@ -18,7 +18,12 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
 
       <div className="space-y-2">
         {DAYS.map(({ key, label }) => {
-          const day = schedule[key]
+          // Wave 11a — `schedule[key]` is `DaySchedule | undefined` under
+          // `noUncheckedIndexedAccess`; defaultSchedule() seeds every
+          // DAYS.key, and every editor entry-point goes through
+          // defaultSchedule (page.tsx + salon page), so a missing entry
+          // here would itself be a bug worth crashing on. `!`-assert.
+          const day = schedule[key]!
           return (
             <div
               key={key}

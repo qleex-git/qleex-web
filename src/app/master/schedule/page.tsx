@@ -51,12 +51,15 @@ export default function MasterSchedulePage() {
 
   const save = useMutation({
     mutationFn: () => {
+      // Wave 11a — `schedule[key]` is `DaySchedule | undefined` under
+      // `noUncheckedIndexedAccess`; `defaultSchedule()` seeds every
+      // DAYS.key, so a missing entry is a bug we'd want to throw on.
       const slots = DAYS
-        .filter(({ key }) => schedule[key].enabled)
+        .filter(({ key }) => schedule[key]!.enabled)
         .map(({ key }) => ({
           dayOfWeek: key,
-          startTime: schedule[key].startTime,
-          endTime: schedule[key].endTime,
+          startTime: schedule[key]!.startTime,
+          endTime: schedule[key]!.endTime,
         }))
       return mastersApi.replaceSchedule(slots)
     },
@@ -238,14 +241,18 @@ export default function MasterSchedulePage() {
   function toggle(key: string) {
     setSchedule((prev) => ({
       ...prev,
-      [key]: { ...prev[key], enabled: !prev[key].enabled },
+      // Wave 11a — `prev[key]` is `DaySchedule | undefined` under
+      // `noUncheckedIndexedAccess`; toggle is only invoked from the
+      // editor row for an existing DAYS.key, and defaultSchedule()
+      // seeds every key. Spread-then-merge needs a non-undefined source.
+      [key]: { ...prev[key]!, enabled: !prev[key]!.enabled },
     }))
   }
 
   function setTime(key: string, field: 'startTime' | 'endTime', value: string) {
     setSchedule((prev) => ({
       ...prev,
-      [key]: { ...prev[key], [field]: value },
+      [key]: { ...prev[key]!, [field]: value },
     }))
   }
 

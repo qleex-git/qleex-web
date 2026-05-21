@@ -14,8 +14,11 @@ describe('schedule-utils', () => {
   describe('constants', () => {
     it('DAYS has all 7 days starting Monday', () => {
       expect(DAYS).toHaveLength(7)
-      expect(DAYS[0].key).toBe('MONDAY')
-      expect(DAYS[6].key).toBe('SUNDAY')
+      // Wave 11a — `DAYS[0]` is `Day | undefined` under
+      // `noUncheckedIndexedAccess`; toHaveLength(7) proves indices 0 and 6
+      // exist.
+      expect(DAYS[0]!.key).toBe('MONDAY')
+      expect(DAYS[6]!.key).toBe('SUNDAY')
       expect(DAYS.map(d => d.label)).toEqual(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'])
     })
 
@@ -29,9 +32,11 @@ describe('schedule-utils', () => {
       const s = defaultSchedule()
       expect(Object.keys(s)).toHaveLength(7)
       for (const day of DAYS) {
-        expect(s[day.key].enabled).toBe(false)
-        expect(s[day.key].startTime).toBe('09:00')
-        expect(s[day.key].endTime).toBe('18:00')
+        // Wave 11a — `defaultSchedule()` populates every DAYS.key, so the
+        // indexed access is guaranteed; `!`-assert past noUncheckedIndexedAccess.
+        expect(s[day.key]!.enabled).toBe(false)
+        expect(s[day.key]!.startTime).toBe('09:00')
+        expect(s[day.key]!.endTime).toBe('18:00')
       }
     })
   })

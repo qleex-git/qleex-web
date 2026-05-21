@@ -83,7 +83,7 @@ describe('AdminPaymentsPage', () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Захватить').length).toBeGreaterThanOrEqual(1))
-    fireEvent.click(screen.getAllByText('Захватить')[0])
+    fireEvent.click(screen.getAllByText('Захватить')[0]!)
     expect(screen.getByText('Захватить платёж вручную?')).toBeInTheDocument()
   })
 
@@ -91,7 +91,7 @@ describe('AdminPaymentsPage', () => {
     mockListStuck.mockResolvedValue({ data: { success: true, data: [stuckPayment] } } as never)
     render(<AdminPaymentsPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Отменить').length).toBeGreaterThanOrEqual(1))
-    fireEvent.click(screen.getAllByText('Отменить')[0])
+    fireEvent.click(screen.getAllByText('Отменить')[0]!)
     expect(screen.getByText('Отменить платёж вручную?')).toBeInTheDocument()
   })
 
@@ -108,7 +108,7 @@ describe('AdminPaymentsPage', () => {
     mockGetProviderState.mockResolvedValue({ data: { success: true, data: { status: 'authorized' } } } as never)
     render(<AdminPaymentsPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Детали').length).toBeGreaterThanOrEqual(1))
-    fireEvent.click(screen.getAllByText('Детали')[0])
+    fireEvent.click(screen.getAllByText('Детали')[0]!)
     expect(screen.getByText('Закрыть')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('Скопировать')).toBeInTheDocument())
   })

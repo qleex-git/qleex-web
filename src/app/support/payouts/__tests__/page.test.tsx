@@ -75,7 +75,7 @@ describe('SupportPayoutsPage', () => {
     render(<SupportPayoutsPage />, { wrapper })
     const input = screen.getByPlaceholderText('Master ID (UUID)')
     fireEvent.change(input, { target: { value: 'not-a-uuid' } })
-    fireEvent.click(screen.getAllByText('Применить')[0])
+    fireEvent.click(screen.getAllByText('Применить')[0]!)
     expect(screen.getByText('Некорректный UUID')).toBeInTheDocument()
   })
 
@@ -86,7 +86,7 @@ describe('SupportPayoutsPage', () => {
     render(<SupportPayoutsPage />, { wrapper })
     const input = screen.getByPlaceholderText('Master ID (UUID)')
     fireEvent.change(input, { target: { value: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' } })
-    fireEvent.click(screen.getAllByText('Применить')[0])
+    fireEvent.click(screen.getAllByText('Применить')[0]!)
     // No error message for valid UUID
     expect(screen.queryByText('Некорректный UUID')).not.toBeInTheDocument()
   })

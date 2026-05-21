@@ -30,15 +30,17 @@ export function defaultSchedule(): Schedule {
   )
 }
 
-export function todayStr() {
-  return new Date().toISOString().split('T')[0]
+export function todayStr(): string {
+  // Wave 11a — `String.prototype.split` always returns at least one
+  // element; under `noUncheckedIndexedAccess` `[0]` is `string | undefined`
+  // anyway, so explicit assert.
+  return new Date().toISOString().split('T')[0]!
 }
 
-export function addDays(dateStr: string, n: number) {
-  // Parse YYYY-MM-DD as UTC midnight to avoid local-tz off-by-one bugs
+export function addDays(dateStr: string, n: number): string {
   const d = new Date(dateStr + 'T00:00:00Z')
   d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().split('T')[0]
+  return d.toISOString().split('T')[0]!
 }
 
 export function formatDate(dateStr: string) {

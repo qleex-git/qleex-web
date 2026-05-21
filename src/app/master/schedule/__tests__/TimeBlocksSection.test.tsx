@@ -17,7 +17,10 @@ describe('TimeBlocksSection', () => {
     const onOpen = vi.fn()
     render(<TimeBlocksSection timeBlocks={[]} calendarDays={calendarDays} onOpenSheet={onOpen} />)
     const buttons = screen.getAllByRole('button')
-    fireEvent.click(buttons[0])
+    // Wave 11a — `getAllByRole` returns `HTMLElement[]`; under
+    // `noUncheckedIndexedAccess` `[0]` is `HTMLElement | undefined`.
+    // The buttons are rendered from 30 calendarDays — index 0/1 exist.
+    fireEvent.click(buttons[0]!)
     expect(onOpen).toHaveBeenCalledWith('2025-06-09')
   })
 
@@ -28,7 +31,7 @@ describe('TimeBlocksSection', () => {
     render(<TimeBlocksSection timeBlocks={blocks as never} calendarDays={calendarDays} onOpenSheet={vi.fn()} />)
     // Day with blocks should have amber/highlight styling
     const buttons = screen.getAllByRole('button')
-    const dayWithBlock = buttons[1] // June 10
+    const dayWithBlock = buttons[1]! // June 10 — Wave 11a `!`-assert past noUncheckedIndexedAccess.
     expect(dayWithBlock.className).toMatch(/amber|yellow|warning/)
   })
 })

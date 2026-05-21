@@ -46,7 +46,7 @@ describe('SupportTicketsPage', () => {
     mockListTickets.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<SupportTicketsPage />, { wrapper })
 
-    fireEvent.change(screen.getAllByTestId('status-filter')[0], { target: { value: 'OPEN' } })
+    fireEvent.change(screen.getAllByTestId('status-filter')[0]!, { target: { value: 'OPEN' } })
 
     await waitFor(() => {
       expect(mockListTickets).toHaveBeenCalledWith(

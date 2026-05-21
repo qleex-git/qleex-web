@@ -49,7 +49,8 @@ describe('ExceptionCalendar', () => {
       />,
     )
     const buttons = screen.getAllByRole('button')
-    fireEvent.click(buttons[0])
+    // Wave 11a — calendar renders 30 buttons; index 0 always present.
+    fireEvent.click(buttons[0]!)
     expect(onToggle).toHaveBeenCalledWith('2025-06-09')
   })
 
@@ -74,7 +75,7 @@ describe('ExceptionCalendar', () => {
     )
     // Day-off should have line-through or error styling
     const dayButtons = screen.getAllByRole('button')
-    const dayOffBtn = dayButtons[1] // June 10 = second day
+    const dayOffBtn = dayButtons[1]! // June 10 = second day — index always present for 30-day grid.
     expect(dayOffBtn.className).toMatch(/line-through|error|red/)
   })
 })

@@ -221,7 +221,9 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
     const el = sentinelRef.current
     if (!el) return
     const io = new IntersectionObserver(
-      ([entry]) => { setIsStuck(!entry.isIntersecting) },
+      // Wave 11a — IntersectionObserver always fires with at least one
+      // entry per observed target; destructuring index 0 is safe.
+      ([entry]) => { setIsStuck(!entry!.isIntersecting) },
       { threshold: [1], rootMargin: '-1px 0px 0px 0px' }
     )
     io.observe(el)

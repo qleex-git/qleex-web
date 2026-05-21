@@ -33,7 +33,13 @@ export default function FunnelAnalyticsPage() {
         <AnalyticsCard title="Анализ потерь">
           <div className="space-y-3">
             {data.steps.slice(1).map((step, i) => {
-              const prev = data.steps[i]
+              // Wave 11a — `slice(1)` indices map to `i` (0-based of the
+              // sliced array) which is `i` in the original from 0..n-1;
+              // `data.steps[i]` is the previous step. Under
+              // `noUncheckedIndexedAccess` the lookup is `Step | undefined`;
+              // the outer `data.steps.length > 1` guard plus loop bound
+              // make `prev` definitely defined.
+              const prev = data.steps[i]!
               const dropOff = prev.count - step.count
               const dropOffPct = prev.count > 0 ? (dropOff / prev.count) * 100 : 0
               return (

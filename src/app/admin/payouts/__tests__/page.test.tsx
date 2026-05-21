@@ -142,7 +142,7 @@ describe('AdminPayoutsPage', () => {
     render(<AdminPayoutsPage />, { wrapper })
     // DataSurface renders both card (mobile) and table (desktop) — multiple "Повторить"
     await waitFor(() => expect(screen.getAllByText('Повторить').length).toBeGreaterThanOrEqual(1))
-    fireEvent.click(screen.getAllByText('Повторить')[0])
+    fireEvent.click(screen.getAllByText('Повторить')[0]!)
     expect(screen.getByText('Повторить выплату?')).toBeInTheDocument()
     expect(screen.getByText(/дублированию/)).toBeInTheDocument()
   })
@@ -154,7 +154,7 @@ describe('AdminPayoutsPage', () => {
     } as never)
     render(<AdminPayoutsPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Повторить').length).toBeGreaterThanOrEqual(1))
-    fireEvent.click(screen.getAllByText('Повторить')[0])
+    fireEvent.click(screen.getAllByText('Повторить')[0]!)
     expect(mockPush).not.toHaveBeenCalled()
   })
 
