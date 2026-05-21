@@ -4,6 +4,7 @@ import { track } from './analytics'
 import { getDeviceId } from './device-id'
 import { refreshSession } from './auth-session'
 import { useAuthStore } from '@/stores/auth'
+import { ApiError } from './api-error'
 
 // Type-safe _retry flag on config
 declare module 'axios' {
@@ -56,10 +57,31 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// F10 — Envelope guard. When enabled, a 2xx response carrying
+// `{success: false}` (backend's ApiResponse shape on business-rule failures)
+// is rethrown as an `ApiError` so the calling code can `catch` it uniformly
+// with network failures. Behind a feature flag so callsite migration can
+// land incrementally without breaking the 73 `.data!` queryFn patterns —
+// once all explicit `r.data.success === false` checks have been converted
+// to try/catch, the flag flips on permanently.
+const ENVELOPE_GUARD = process.env.NEXT_PUBLIC_ENVELOPE_GUARD_ENABLED === 'true'
+
 // On 401 — single-flight refresh, then retry
 // On 429 — show rate-limit toast
+// On 2xx + {success:false} (when ENVELOPE_GUARD=true) — throw ApiError
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    if (!ENVELOPE_GUARD) return res
+    const body = res.data as { success?: boolean; message?: string | null; errorCode?: string | null } | undefined
+    if (body && typeof body === 'object' && 'success' in body && body.success === false) {
+      throw new ApiError({
+        message: body.message,
+        errorCode: body.errorCode,
+        status: res.status,
+      })
+    }
+    return res
+  },
   async (error) => {
     const original: InternalAxiosRequestConfig | undefined = error.config
 
