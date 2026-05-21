@@ -115,8 +115,9 @@ export function CalendarSalonDayView({
     const allSchedules = visibleColumns.flatMap((col) => col.schedule)
     const mergedSchedule = allSchedules.length > 0
       ? {
-          startTime: allSchedules.reduce((min, s) => s.startTime < min ? s.startTime : min, allSchedules[0].startTime),
-          endTime: allSchedules.reduce((max, s) => s.endTime > max ? s.endTime : max, allSchedules[0].endTime),
+          // Wave 11a — length>0 guards index 0 access.
+          startTime: allSchedules.reduce((min, s) => s.startTime < min ? s.startTime : min, allSchedules[0]!.startTime),
+          endTime: allSchedules.reduce((max, s) => s.endTime > max ? s.endTime : max, allSchedules[0]!.endTime),
         }
       : null
 
@@ -212,7 +213,8 @@ export function CalendarSalonDayView({
     } else {
       const allBlocks = processed.flatMap((p) => p.blocks)
       if (allBlocks.length > 0) {
-        const firstBlock = allBlocks.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0]
+        // Wave 11a — length>0 guards [0]; sort returns the same array.
+        const firstBlock = allBlocks.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0]!
         targetPx = bookingTopPx(firstBlock.startsAt, gridConfig.startHour) - HOUR_HEIGHT_PX
       } else {
         targetPx = 0
@@ -469,15 +471,18 @@ function computeNonWorkingRanges(
   const ranges: { topPx: number; heightPx: number }[] = []
   const sorted = [...workingIntervals].sort((a, b) => a.startMinute - b.startMinute)
 
-  if (sorted[0].startMinute > gridStartMin) {
-    const end = Math.min(sorted[0].startMinute, gridEndMin)
+  // Wave 11a — `workingIntervals.length === 0` early-exits above; sorted
+  // shares the array's length so `[0]` and `[length-1]` are defined, and
+  // the for-loop bound covers `[i]` + `[i+1]`.
+  if (sorted[0]!.startMinute > gridStartMin) {
+    const end = Math.min(sorted[0]!.startMinute, gridEndMin)
     const heightPx = (end - gridStartMin) * (HOUR_HEIGHT_PX / 60)
     if (heightPx > 0) ranges.push({ topPx: 0, heightPx })
   }
 
   for (let i = 0; i < sorted.length - 1; i++) {
-    const gapStart = sorted[i].endMinute
-    const gapEnd = sorted[i + 1].startMinute
+    const gapStart = sorted[i]!.endMinute
+    const gapEnd = sorted[i + 1]!.startMinute
     if (gapEnd > gapStart) {
       ranges.push({
         topPx: (gapStart - gridStartMin) * (HOUR_HEIGHT_PX / 60),
@@ -486,7 +491,7 @@ function computeNonWorkingRanges(
     }
   }
 
-  const lastEnd = sorted[sorted.length - 1].endMinute
+  const lastEnd = sorted[sorted.length - 1]!.endMinute
   if (lastEnd < gridEndMin) {
     const heightPx = (gridEndMin - lastEnd) * (HOUR_HEIGHT_PX / 60)
     if (heightPx > 0) {

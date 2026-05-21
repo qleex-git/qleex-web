@@ -63,8 +63,9 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
 
   const daySchedule = useMemo(() => {
     if (workingIntervals.length === 0) return null
-    const first = workingIntervals[0]
-    const last = workingIntervals[workingIntervals.length - 1]
+    // Wave 11a — length>0 proves index 0 and length-1 are defined.
+    const first = workingIntervals[0]!
+    const last = workingIntervals[workingIntervals.length - 1]!
     return {
       startTime: `${String(Math.floor(first.startMinute / 60)).padStart(2, '0')}:${String(first.startMinute % 60).padStart(2, '0')}`,
       endTime: `${String(Math.floor(last.endMinute / 60)).padStart(2, '0')}:${String(last.endMinute % 60).padStart(2, '0')}`,
@@ -101,7 +102,8 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
       targetPx = (nowMinutes - gridConfig.startHour * 60) * (HOUR_HEIGHT_PX / 60) - container.clientHeight * 0.4
       didScroll.current = true
     } else if (blocks.length > 0) {
-      targetPx = bookingTopPx(blocks[0].startsAt, gridConfig.startHour) - HOUR_HEIGHT_PX
+      // Wave 11a — length>0 proves index 0 is defined.
+      targetPx = bookingTopPx(blocks[0]!.startsAt, gridConfig.startHour) - HOUR_HEIGHT_PX
       didScroll.current = true
     } else {
       // No bookings loaded yet — don't lock out future scroll attempts

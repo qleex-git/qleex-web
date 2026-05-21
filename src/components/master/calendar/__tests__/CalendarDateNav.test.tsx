@@ -24,7 +24,7 @@ describe('CalendarDateNav', () => {
 
     await user.click(screen.getByLabelText('Назад'))
     expect(onChange).toHaveBeenCalledTimes(1)
-    const newDate = onChange.mock.calls[0][0] as Date
+    const newDate = onChange.mock.calls[0]![0] as Date
     expect(newDate.getDate()).toBe(3)
   })
 
@@ -35,7 +35,7 @@ describe('CalendarDateNav', () => {
 
     await user.click(screen.getByLabelText('Вперёд'))
     expect(onChange).toHaveBeenCalledTimes(1)
-    const newDate = onChange.mock.calls[0][0] as Date
+    const newDate = onChange.mock.calls[0]![0] as Date
     expect(newDate.getDate()).toBe(5)
   })
 
@@ -45,7 +45,7 @@ describe('CalendarDateNav', () => {
     render(<CalendarDateNav date={new Date(2027, 0, 15)} view="week" onDateChange={onChange} />)
 
     await user.click(screen.getByLabelText('Назад'))
-    const newDate = onChange.mock.calls[0][0] as Date
+    const newDate = onChange.mock.calls[0]![0] as Date
     expect(newDate.getDate()).toBe(8) // Jan 15 - 7 = Jan 8
   })
 
@@ -55,7 +55,7 @@ describe('CalendarDateNav', () => {
     render(<CalendarDateNav date={new Date(2027, 0, 15)} view="3day" onDateChange={onChange} />)
 
     await user.click(screen.getByLabelText('Назад'))
-    const newDate = onChange.mock.calls[0][0] as Date
+    const newDate = onChange.mock.calls[0]![0] as Date
     expect(newDate.getDate()).toBe(12) // Jan 15 - 3 = Jan 12
   })
 
@@ -76,7 +76,7 @@ describe('CalendarDateNav', () => {
     render(<CalendarDateNav date={new Date(2027, 0, 15)} view="day" onDateChange={onChange} />)
 
     await user.click(screen.getByRole('button', { name: 'Сегодня' }))
-    const newDate = onChange.mock.calls[0][0] as Date
+    const newDate = onChange.mock.calls[0]![0] as Date
     expect(newDate.toDateString()).toBe(new Date().toDateString())
   })
 })

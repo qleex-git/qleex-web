@@ -34,20 +34,23 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
   }, [open, master])
 
   function handleToggle(key: string) {
-    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key], enabled: !prev[key].enabled } }))
+    // Wave 11a — `prev[key]` is `DaySchedule | undefined` under
+    // `noUncheckedIndexedAccess`; defaultSchedule() seeds every DAYS.key,
+    // and toggles only fire from the rendered list of DAYS keys.
+    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key]!, enabled: !prev[key]!.enabled } }))
   }
 
   function handleSetTime(key: string, field: 'startTime' | 'endTime', value: string) {
-    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }))
+    setSchedule((prev) => ({ ...prev, [key]: { ...prev[key]!, [field]: value } }))
   }
 
   function handleSave() {
     const slots: SalonMasterSchedulePayload[] = DAYS
-      .filter(({ key }) => schedule[key].enabled)
+      .filter(({ key }) => schedule[key]!.enabled)
       .map(({ key }) => ({
         dayOfWeek: key,
-        startTime: schedule[key].startTime,
-        endTime: schedule[key].endTime,
+        startTime: schedule[key]!.startTime,
+        endTime: schedule[key]!.endTime,
       }))
     onSave(slots)
   }

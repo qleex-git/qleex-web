@@ -28,9 +28,9 @@ describe('MasterBreakdownTable', () => {
   it('default sort is by revenue desc (Анна first)', () => {
     render(<MasterBreakdownTable rows={sampleRows} />)
     const rows = screen.getAllByTestId(/^breakdown-row-/)
-    expect(rows[0].getAttribute('data-testid')).toBe('breakdown-row-m1') // 300k
-    expect(rows[1].getAttribute('data-testid')).toBe('breakdown-row-m2') // 200k
-    expect(rows[2].getAttribute('data-testid')).toBe('breakdown-row-m3') // 0
+    expect(rows[0]!.getAttribute('data-testid')).toBe('breakdown-row-m1') // 300k
+    expect(rows[1]!.getAttribute('data-testid')).toBe('breakdown-row-m2') // 200k
+    expect(rows[2]!.getAttribute('data-testid')).toBe('breakdown-row-m3') // 0
   })
 
   it('sorts by bookings on column click', () => {
@@ -41,11 +41,11 @@ describe('MasterBreakdownTable', () => {
     fireEvent.click(bookingsHeader)
     const rows = screen.getAllByTestId(/^breakdown-row-/)
     // First click = desc → Анна (30) first
-    expect(rows[0].getAttribute('data-testid')).toBe('breakdown-row-m1')
+    expect(rows[0]!.getAttribute('data-testid')).toBe('breakdown-row-m1')
     // Second click = asc → Елена (0) first
     fireEvent.click(bookingsHeader)
     const rowsAsc = screen.getAllByTestId(/^breakdown-row-/)
-    expect(rowsAsc[0].getAttribute('data-testid')).toBe('breakdown-row-m3')
+    expect(rowsAsc[0]!.getAttribute('data-testid')).toBe('breakdown-row-m3')
   })
 
   it('null values sort to bottom', () => {
@@ -60,8 +60,8 @@ describe('MasterBreakdownTable', () => {
     fireEvent.click(ratingHeader)
     const sorted = screen.getAllByTestId(/^breakdown-row-/)
     // B (4.5) first, A (null) last
-    expect(sorted[0].getAttribute('data-testid')).toBe('breakdown-row-m2')
-    expect(sorted[1].getAttribute('data-testid')).toBe('breakdown-row-m1')
+    expect(sorted[0]!.getAttribute('data-testid')).toBe('breakdown-row-m2')
+    expect(sorted[1]!.getAttribute('data-testid')).toBe('breakdown-row-m1')
   })
 
   it('zero-activity master shows muted styling', () => {

@@ -175,18 +175,19 @@ function computeNonWorkingRanges(
   const ranges: { topPx: number; heightPx: number }[] = []
   const sorted = [...workingIntervals].sort((a, b) => a.startMinute - b.startMinute)
 
-  // Before first working interval
-  if (sorted[0].startMinute > gridStartMin) {
-    const end = Math.min(sorted[0].startMinute, gridEndMin)
+  // Wave 11a — `workingIntervals.length === 0` early-exits above, so
+  // `sorted[0]` and `sorted[length-1]` are defined; the for-loop bound
+  // `i < length-1` keeps both `sorted[i]` and `sorted[i+1]` in-bounds.
+  if (sorted[0]!.startMinute > gridStartMin) {
+    const end = Math.min(sorted[0]!.startMinute, gridEndMin)
     const topPx = 0
     const heightPx = (end - gridStartMin) * (HOUR_HEIGHT_PX / 60)
     if (heightPx > 0) ranges.push({ topPx, heightPx })
   }
 
-  // Gaps between working intervals
   for (let i = 0; i < sorted.length - 1; i++) {
-    const gapStart = sorted[i].endMinute
-    const gapEnd = sorted[i + 1].startMinute
+    const gapStart = sorted[i]!.endMinute
+    const gapEnd = sorted[i + 1]!.startMinute
     if (gapEnd > gapStart) {
       const topPx = (gapStart - gridStartMin) * (HOUR_HEIGHT_PX / 60)
       const heightPx = (gapEnd - gapStart) * (HOUR_HEIGHT_PX / 60)
@@ -194,8 +195,7 @@ function computeNonWorkingRanges(
     }
   }
 
-  // After last working interval
-  const lastEnd = sorted[sorted.length - 1].endMinute
+  const lastEnd = sorted[sorted.length - 1]!.endMinute
   if (lastEnd < gridEndMin) {
     const topPx = (lastEnd - gridStartMin) * (HOUR_HEIGHT_PX / 60)
     const heightPx = (gridEndMin - lastEnd) * (HOUR_HEIGHT_PX / 60)

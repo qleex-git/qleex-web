@@ -114,17 +114,22 @@ function buildClusters(blocks: CalendarBlock[]): CalendarBlock[][] {
   if (blocks.length === 0) return []
   const sorted = [...blocks].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
   const clusters: CalendarBlock[][] = []
-  let current: CalendarBlock[] = [sorted[0]]
-  let clusterEnd = sorted[0].endsAt
+  // Wave 11a — `noUncheckedIndexedAccess`: array lookups are `T |
+  // undefined`. Length-zero exits early, so index 0 is defined; the
+  // for-loop invariant `i < sorted.length` proves every `sorted[i]` is
+  // defined as well.
+  let current: CalendarBlock[] = [sorted[0]!]
+  let clusterEnd = sorted[0]!.endsAt
 
   for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i].startsAt < clusterEnd) {
-      current.push(sorted[i])
-      if (sorted[i].endsAt > clusterEnd) clusterEnd = sorted[i].endsAt
+    const b = sorted[i]!
+    if (b.startsAt < clusterEnd) {
+      current.push(b)
+      if (b.endsAt > clusterEnd) clusterEnd = b.endsAt
     } else {
       clusters.push(current)
-      current = [sorted[i]]
-      clusterEnd = sorted[i].endsAt
+      current = [b]
+      clusterEnd = b.endsAt
     }
   }
   clusters.push(current)
@@ -136,8 +141,11 @@ function assignColumns(cluster: CalendarBlock[]): void {
 
   for (const block of cluster) {
     let placed = false
+    // Wave 11a — `columnEnds[col]` is `Date | undefined` under
+    // `noUncheckedIndexedAccess`; loop bound `col < columnEnds.length`
+    // proves every read is in-bounds.
     for (let col = 0; col < columnEnds.length; col++) {
-      if (columnEnds[col] <= block.startsAt) {
+      if (columnEnds[col]! <= block.startsAt) {
         block.column = col
         columnEnds[col] = block.endsAt
         placed = true
@@ -179,10 +187,15 @@ export function computeGridConfig(
   let endHour = DEFAULT_END_HOUR
 
   if (schedule) {
+    // Wave 11a — `"HH:MM".split(':').map(Number)` yields a 2-element
+    // numeric tuple by shape, but TS sees `(number | undefined)[]` under
+    // `noUncheckedIndexedAccess`. Schedule times are validated to
+    // `HH:MM` upstream (TimeInput component), so the split shape is
+    // guaranteed; `!`-assert past the strict-mode lookup.
     const [sh] = schedule.startTime.split(':').map(Number)
     const [eh, em] = schedule.endTime.split(':').map(Number)
-    startHour = Math.min(startHour, sh)
-    endHour = Math.max(endHour, eh + (em > 0 ? 1 : 0))
+    startHour = Math.min(startHour, sh!)
+    endHour = Math.max(endHour, eh! + ((em ?? 0) > 0 ? 1 : 0))
   }
 
   for (const b of bookings) {
@@ -222,11 +235,14 @@ export function getWorkingIntervals(
   date: Date,
 ): WorkingInterval[] {
   const dayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
-  const dayName = dayNames[date.getDay()]
+  // Wave 11a — `Date.getDay()` returns 0..6 by spec; the 7-element
+  // `dayNames` covers the full range. Same `HH:MM` invariant as
+  // `computeGridConfig` above for the split-tuple.
+  const dayName = dayNames[date.getDay()]!
   return schedule.filter(s => s.dayOfWeek === dayName).map(s => {
     const [sh, sm] = s.startTime.split(':').map(Number)
     const [eh, em] = s.endTime.split(':').map(Number)
-    return { startMinute: sh * 60 + sm, endMinute: eh * 60 + em }
+    return { startMinute: sh! * 60 + sm!, endMinute: eh! * 60 + em! }
   })
 }
 
@@ -259,8 +275,10 @@ export function formatDayLabel(date: Date): string {
 
 export function formatWeekLabel(date: Date): string {
   const days = getWeekDays(date)
-  const start = format(days[0], 'd MMM', { locale: ru })
-  const end = format(days[6], 'd MMM yyyy', { locale: ru })
+  // Wave 11a \u2014 `getWeekDays` always returns a 7-element array (Array.from
+  // with explicit length 7), so indices 0 and 6 are guaranteed.
+  const start = format(days[0]!, 'd MMM', { locale: ru })
+  const end = format(days[6]!, 'd MMM yyyy', { locale: ru })
   return `${start} \u2013 ${end}`
 }
 

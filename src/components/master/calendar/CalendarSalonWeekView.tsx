@@ -64,7 +64,9 @@ export function CalendarSalonWeekView({
   // component consistent with the rest of the codebase and removes the
   // latent hydration risk if rendering surface ever changes.
   const todayDate = useToday()
-  const today = todayDate ?? days[0] // safe fallback during initial render
+  // Wave 11a — `days[0]` is `Date | undefined`; `getWeekDays` always
+  // returns 7 elements (Array.from(length:7)), so index 0 is defined.
+  const today: Date = todayDate ?? days[0]!
 
   // Filter columns
   const visibleColumns = useMemo(() => {
@@ -111,8 +113,9 @@ export function CalendarSalonWeekView({
     const allSchedules = visibleColumns.flatMap((col) => col.schedule)
     const mergedSchedule = allSchedules.length > 0
       ? {
-          startTime: allSchedules.reduce((min, s) => s.startTime < min ? s.startTime : min, allSchedules[0].startTime),
-          endTime: allSchedules.reduce((max, s) => s.endTime > max ? s.endTime : max, allSchedules[0].endTime),
+          // Wave 11a — length>0 guards index 0 access.
+          startTime: allSchedules.reduce((min, s) => s.startTime < min ? s.startTime : min, allSchedules[0]!.startTime),
+          endTime: allSchedules.reduce((max, s) => s.endTime > max ? s.endTime : max, allSchedules[0]!.endTime),
         }
       : null
     const allBlocks = processedDays.flatMap((d) => d.masterColumns.flatMap((mc) => mc.blocks))
@@ -537,15 +540,18 @@ function computeNonWorkingRanges(
   const ranges: { topPx: number; heightPx: number }[] = []
   const sorted = [...workingIntervals].sort((a, b) => a.startMinute - b.startMinute)
 
-  if (sorted[0].startMinute > gridStartMin) {
-    const end = Math.min(sorted[0].startMinute, gridEndMin)
+  // Wave 11a — early-exit when `workingIntervals.length === 0`; `sorted`
+  // shares the source length, so [0] and [length-1] are defined and the
+  // for-loop bound keeps [i] + [i+1] in-bounds.
+  if (sorted[0]!.startMinute > gridStartMin) {
+    const end = Math.min(sorted[0]!.startMinute, gridEndMin)
     const heightPx = (end - gridStartMin) * (HOUR_HEIGHT_PX / 60)
     if (heightPx > 0) ranges.push({ topPx: 0, heightPx })
   }
 
   for (let i = 0; i < sorted.length - 1; i++) {
-    const gapStart = sorted[i].endMinute
-    const gapEnd = sorted[i + 1].startMinute
+    const gapStart = sorted[i]!.endMinute
+    const gapEnd = sorted[i + 1]!.startMinute
     if (gapEnd > gapStart) {
       ranges.push({
         topPx: (gapStart - gridStartMin) * (HOUR_HEIGHT_PX / 60),
@@ -554,7 +560,7 @@ function computeNonWorkingRanges(
     }
   }
 
-  const lastEnd = sorted[sorted.length - 1].endMinute
+  const lastEnd = sorted[sorted.length - 1]!.endMinute
   if (lastEnd < gridEndMin) {
     const heightPx = (gridEndMin - lastEnd) * (HOUR_HEIGHT_PX / 60)
     if (heightPx > 0) {
@@ -576,7 +582,9 @@ const MASTER_COLOR_CLASSES = [
 function buildMasterColors(columns: SalonCalendarColumn[]): Map<string | null, string> {
   const map = new Map<string | null, string>()
   columns.forEach((col, i) => {
-    map.set(col.salonMasterId, MASTER_COLOR_CLASSES[i % MASTER_COLOR_CLASSES.length])
+    // Wave 11a — modulo by non-empty MASTER_COLOR_CLASSES (10 entries)
+    // produces 0..9, always in-bounds.
+    map.set(col.salonMasterId, MASTER_COLOR_CLASSES[i % MASTER_COLOR_CLASSES.length]!)
   })
   return map
 }

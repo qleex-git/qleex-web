@@ -15,7 +15,7 @@ describe('ProfileTypeSelector', () => {
     const onChange = vi.fn()
     render(<ProfileTypeSelector value={null as never} onChange={onChange} />)
     const buttons = screen.getAllByRole('button')
-    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[0]!)
     expect(onChange).toHaveBeenCalled()
   })
 })

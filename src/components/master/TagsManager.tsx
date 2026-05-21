@@ -34,7 +34,8 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
 
   const [showAdd, setShowAdd] = useState(false)
   const [newName, setNewName] = useState('')
-  const [newColor, setNewColor] = useState<string>(PRESET_COLORS[0])
+  // Wave 11a — PRESET_COLORS is a non-empty constant tuple; [0] is defined.
+  const [newColor, setNewColor] = useState<string>(PRESET_COLORS[0]!)
   const [editId, setEditId] = useState<string | null>(null)
   const [editName, setEditName] = useState('')
   const [editColor, setEditColor] = useState<string>('')

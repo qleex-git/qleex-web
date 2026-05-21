@@ -71,21 +71,21 @@ describe('TagsManager', () => {
   it('edit opens inline editor', () => {
     render(<TagsManager open={true} onOpenChange={vi.fn()} />, { wrapper })
     const editBtns = screen.getAllByTestId('edit-tag-btn')
-    fireEvent.click(editBtns[0])
+    fireEvent.click(editBtns[0]!)
     expect(screen.getByTestId('edit-tag-name')).toHaveValue('VIP')
   })
 
   it('delete shows confirmation dialog', () => {
     render(<TagsManager open={true} onOpenChange={vi.fn()} />, { wrapper })
     const deleteBtns = screen.getAllByTestId('delete-tag-btn')
-    fireEvent.click(deleteBtns[0])
+    fireEvent.click(deleteBtns[0]!)
     expect(screen.getByText('Удалить тег?')).toBeInTheDocument()
   })
 
   it('confirms delete calls mutation', () => {
     render(<TagsManager open={true} onOpenChange={vi.fn()} />, { wrapper })
     const deleteBtns = screen.getAllByTestId('delete-tag-btn')
-    fireEvent.click(deleteBtns[0])
+    fireEvent.click(deleteBtns[0]!)
     fireEvent.click(screen.getByTestId('confirm-delete'))
     expect(mockDeleteMutate).toHaveBeenCalledWith('t1', expect.anything())
   })

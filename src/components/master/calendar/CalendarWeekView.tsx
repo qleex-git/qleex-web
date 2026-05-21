@@ -38,7 +38,8 @@ export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: 
     if (schedule.length === 0) return null
     const starts = schedule.map(s => s.startTime).sort()
     const ends = schedule.map(s => s.endTime).sort()
-    return { startTime: starts[0], endTime: ends[ends.length - 1] }
+    // Wave 11a — length>0 guards both indexed reads.
+    return { startTime: starts[0]!, endTime: ends[ends.length - 1]! }
   }, [schedule])
 
   const gridConfig = useMemo(
@@ -61,7 +62,8 @@ export function CalendarWeekView({ date, bookings, schedule, onSelectBooking }: 
   // Working intervals (use first day that has schedule, for now line)
   const todayIndex = days.findIndex(d => d.toDateString() === todayStr)
   const workingIntervals = useMemo(
-    () => todayIndex >= 0 ? getWorkingIntervals(schedule, days[todayIndex]) : [],
+    // Wave 11a — findIndex>=0 guarantees days[todayIndex] is defined.
+    () => todayIndex >= 0 ? getWorkingIntervals(schedule, days[todayIndex]!) : [],
     [schedule, days, todayIndex],
   )
 

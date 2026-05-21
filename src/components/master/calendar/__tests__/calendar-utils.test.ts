@@ -77,25 +77,25 @@ describe('resolveOverlaps', () => {
   it('1 block = column 0, totalColumns 1', () => {
     const blocks = [makeBlock('a', 10, 0, 11, 0)]
     resolveOverlaps(blocks)
-    expect(blocks[0].column).toBe(0)
-    expect(blocks[0].totalColumns).toBe(1)
-    expect(blocks[0].hidden).toBe(false)
+    expect(blocks[0]!.column).toBe(0)
+    expect(blocks[0]!.totalColumns).toBe(1)
+    expect(blocks[0]!.hidden).toBe(false)
   })
 
   it('2 non-overlapping blocks = both column 0', () => {
     const blocks = [makeBlock('a', 10, 0, 11, 0), makeBlock('b', 11, 0, 12, 0)]
     resolveOverlaps(blocks)
-    expect(blocks[0].column).toBe(0)
-    expect(blocks[1].column).toBe(0)
+    expect(blocks[0]!.column).toBe(0)
+    expect(blocks[1]!.column).toBe(0)
   })
 
   it('2 overlapping blocks = columns 0 and 1', () => {
     const blocks = [makeBlock('a', 10, 0, 11, 0), makeBlock('b', 10, 30, 11, 30)]
     resolveOverlaps(blocks)
-    expect(blocks[0].column).toBe(0)
-    expect(blocks[1].column).toBe(1)
-    expect(blocks[0].totalColumns).toBe(2)
-    expect(blocks[1].totalColumns).toBe(2)
+    expect(blocks[0]!.column).toBe(0)
+    expect(blocks[1]!.column).toBe(1)
+    expect(blocks[0]!.totalColumns).toBe(2)
+    expect(blocks[1]!.totalColumns).toBe(2)
   })
 
   it('3 overlapping blocks = columns 0, 1, 2', () => {
@@ -107,24 +107,24 @@ describe('resolveOverlaps', () => {
     resolveOverlaps(blocks)
     const cols = blocks.map(b => b.column).sort()
     expect(cols).toEqual([0, 1, 2])
-    expect(blocks[0].totalColumns).toBe(3)
+    expect(blocks[0]!.totalColumns).toBe(3)
   })
 
   it('nested overlap: A contains B', () => {
     const blocks = [makeBlock('a', 9, 0, 12, 0), makeBlock('b', 10, 0, 11, 0)]
     resolveOverlaps(blocks)
-    expect(blocks[0].column).toBe(0)
-    expect(blocks[1].column).toBe(1)
-    expect(blocks[0].totalColumns).toBe(2)
+    expect(blocks[0]!.column).toBe(0)
+    expect(blocks[1]!.column).toBe(1)
+    expect(blocks[0]!.totalColumns).toBe(2)
   })
 
   it('adjacent non-overlapping: A ends when B starts', () => {
     const blocks = [makeBlock('a', 10, 0, 11, 0), makeBlock('b', 11, 0, 12, 0)]
     resolveOverlaps(blocks)
     // Should NOT overlap — both in column 0
-    expect(blocks[0].column).toBe(0)
-    expect(blocks[1].column).toBe(0)
-    expect(blocks[0].totalColumns).toBe(1)
+    expect(blocks[0]!.column).toBe(0)
+    expect(blocks[1]!.column).toBe(0)
+    expect(blocks[0]!.totalColumns).toBe(1)
   })
 
   it('5+ overlapping: excess marked hidden', () => {
@@ -189,8 +189,8 @@ describe('getWeekDays', () => {
   it('returns 7 days starting Monday', () => {
     const days = getWeekDays(new Date(2026, 3, 4)) // Saturday Apr 4
     expect(days.length).toBe(7)
-    expect(days[0].getDay()).toBe(1) // Monday
-    expect(days[6].getDay()).toBe(0) // Sunday
+    expect(days[0]!.getDay()).toBe(1) // Monday
+    expect(days[6]!.getDay()).toBe(0) // Sunday
   })
 })
 

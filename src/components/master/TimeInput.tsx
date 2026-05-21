@@ -195,9 +195,12 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, id,
 
   // ── Preset select ──
   function selectPreset(time: string) {
+    // Wave 11a — presets are hard-coded `HH:MM` strings; split shape is
+    // guaranteed by the constant set above. `!`-assert past
+    // `noUncheckedIndexedAccess` rather than re-validate.
     const [h, m] = time.split(':')
-    setHText(h)
-    setMText(m)
+    setHText(h!)
+    setMText(m!)
     onChange(time)
     setOpen(false)
   }

@@ -52,7 +52,8 @@ export function Calendar3DayView({ date, bookings, nextWeekBookings, schedule, o
     if (schedule.length === 0) return null
     const starts = schedule.map(s => s.startTime).sort()
     const ends = schedule.map(s => s.endTime).sort()
-    return { startTime: starts[0], endTime: ends[ends.length - 1] }
+    // Wave 11a — length>0 guards both indexed reads.
+    return { startTime: starts[0]!, endTime: ends[ends.length - 1]! }
   }, [schedule])
 
   const gridConfig = useMemo(
@@ -73,7 +74,9 @@ export function Calendar3DayView({ date, bookings, nextWeekBookings, schedule, o
 
   const todayIndex = useMemo(() => days.findIndex(d => d.toDateString() === todayStr), [days, todayStr])
   const workingIntervals = useMemo(
-    () => getWorkingIntervals(schedule, todayIndex >= 0 ? days[todayIndex] : days[0]),
+    // Wave 11a — `days` is a 3-element array; `findIndex>=0` confirms the
+    // hit. Both fallbacks reference defined indices.
+    () => getWorkingIntervals(schedule, todayIndex >= 0 ? days[todayIndex]! : days[0]!),
     [schedule, days, todayIndex],
   )
 
