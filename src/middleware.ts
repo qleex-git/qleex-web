@@ -43,7 +43,25 @@ function isPermissiveCspContext(host: string): boolean {
     || h.endsWith('.qleex.test')
 }
 
-function buildCsp(ctx: HostContext, nonce: string, host: string): string {
+// F12 — narrow `img-src` allowlist for the Report-Only mirror. Production
+// enforcing CSP keeps `https:` wildcard until staging soak proves no
+// legitimate image source falls outside this set; the operator then
+// flips enforcing→narrow in a follow-up.
+//
+// Hosts: own CDN + Yandex Object Storage (avatars, portfolio), Google
+// OAuth avatar CDN (`lh3.googleusercontent.com`), Telegram avatar CDN
+// (`t.me/i/`). MapLibre vector tiles fetch via XHR (connect-src above),
+// not img-src; raster tile fallback hosts (if any) need adding here
+// when observed in csp-report.
+const NARROW_IMG_ALLOWLIST = [
+  "'self'", 'data:', 'blob:',
+  'https://storage.yandexcloud.net',
+  'https://cdn.qleex.com',
+  'https://lh3.googleusercontent.com',
+  'https://t.me',
+].join(' ')
+
+function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = false): string {
   const isDev = isPermissiveCspContext(host)
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
   const apiOrigin = apiUrl.replace(/\/api.*$/, '')
@@ -79,11 +97,18 @@ function buildCsp(ctx: HostContext, nonce: string, host: string): string {
         "style-src-attr 'unsafe-inline'",
       ]
 
+  // F12 — `narrowImgSrc=true` for the Report-Only sibling header in prod
+  // (observe-first deploy). Default keeps the permissive wildcard so the
+  // enforcing header doesn't change behaviour yet.
+  const imgSrcDirective = narrowImgSrc
+    ? `img-src ${NARROW_IMG_ALLOWLIST}`
+    : "img-src 'self' data: blob: https:"
+
   const directives = [
     "default-src 'self'",
     scriptSrc,
     ...styleDirectives,
-    "img-src 'self' data: blob: https:",
+    imgSrcDirective,
     // tiles.openfreemap.org serves the vector tile JSON + glyph PBFs for CatalogMapView
     // / LazyMapView. Both are fetched via XHR and therefore need connect-src coverage.
     // (The raster PNG tiles go through img-src via the `https:` allowance above.)
@@ -112,6 +137,18 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
   const cspHeader = isDev ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy'
 
   res.headers.set(cspHeader, buildCsp(ctx, nonce, host))
+
+  // F12 — Report-Only mirror with the narrow img-src allowlist. Runs alongside
+  // the enforcing header for ~1 week post-deploy so the operator can observe
+  // csp-report violations (presumably zero — but a legit asset host that
+  // we missed in NARROW_IMG_ALLOWLIST surfaces here without breaking
+  // production). When the violation rate is stable at zero, the operator
+  // flips by removing the enforcing-permissive path and swapping the narrow
+  // version in.
+  if (!isDev) {
+    res.headers.set('Content-Security-Policy-Report-Only', buildCsp(ctx, nonce, host, true))
+  }
+
   res.headers.set('X-Content-Type-Options', 'nosniff')
   res.headers.set('X-DNS-Prefetch-Control', 'off')
 

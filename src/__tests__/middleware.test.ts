@@ -365,7 +365,20 @@ describe('Security headers', () => {
   it('non-dev (test env): uses Content-Security-Policy (enforce)', async () => {
     const res = await middleware(createRequest('/masters', 'qleex.com'))
     expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
-    expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
+    // F12 — Report-Only is now ALSO emitted in production carrying the narrow
+    // img-src allowlist (observe-first deploy; soaks for 1 week before the
+    // operator flips the enforcing path to the narrow set). Enforcing CSP
+    // keeps the permissive `img-src ... https:` until then. Both headers
+    // present is the correct post-fix state.
+    const reportOnly = res.headers.get('Content-Security-Policy-Report-Only')
+    expect(reportOnly).not.toBeNull()
+    expect(reportOnly).toContain('img-src')
+    // The narrow allowlist on Report-Only does NOT contain bare `https:`
+    // wildcard (followed by space or end-of-directive). `https://host`
+    // entries with the `//host` suffix are allowed.
+    const imgSrcMatch = reportOnly!.match(/img-src ([^;]*)/)
+    expect(imgSrcMatch).not.toBeNull()
+    expect(imgSrcMatch![1]).not.toMatch(/(^|\s)https:(\s|$)/)
   })
 
   it('development on localhost: uses Content-Security-Policy-Report-Only', async () => {
@@ -389,7 +402,11 @@ describe('Security headers', () => {
       const res = await middleware(createRequest('/masters', 'qleex.com'))
       // Mis-deployed staging with NODE_ENV=development must NOT silently drop enforcement.
       expect(res.headers.get('Content-Security-Policy')).not.toBeNull()
-      expect(res.headers.get('Content-Security-Policy-Report-Only')).toBeNull()
+      // F12 — same dual-header expectation as the non-dev case above. The
+      // narrow Report-Only mirror is decided by `isPermissiveCspContext(host)`
+      // (prod-like host) not by NODE_ENV, so it ships regardless of the
+      // mis-deployed env var.
+      expect(res.headers.get('Content-Security-Policy-Report-Only')).not.toBeNull()
     } finally {
       ;(process.env as Record<string, string | undefined>).NODE_ENV = orig
     }

@@ -14,6 +14,8 @@ import { formatPhone } from '@/lib/format'
 import { isPhoneAuthEnabled } from '@/lib/features'
 import { cn } from '@/lib/utils'
 import { sanitizeReturnTo } from '@/lib/routes'
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'identifier' | 'otp' | 'role-check'
 type Mode = 'phone' | 'email'
@@ -41,6 +43,12 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
   const fullPhone = `+7${digits}`
+  // F11 — Turnstile gates the OTP request to defeat brute-force / SMS-bomb
+  // attacks against staff accounts. Token is one-shot; cleared on success
+  // so a second request requires a fresh challenge. When SITE_KEY is unset
+  // (local dev), `turnstileRequired=false` and the gate is a no-op.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
   const verifyOtp = useCallback(async (code: string) => {
     setLoading(true)
@@ -78,15 +86,18 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
     } else {
       if (!isValidEmail(email)) return
     }
+    if (turnstileRequired && !turnstileToken) return
     setLoading(true)
     try {
       if (mode === 'phone' && phoneAuthOn) {
-        await authApi.requestPhoneOtp(fullPhone)
+        await authApi.requestPhoneOtp(fullPhone, turnstileToken)
       } else {
-        await authApi.requestEmailOtp(email)
+        await authApi.requestEmailOtp(email, turnstileToken)
       }
+      setTurnstileToken(null) // one-shot — fresh challenge for the next request
       setStep('otp'); resendTimer.start(60); toast.success('Код отправлен')
     } catch (err) {
+      setTurnstileToken(null) // failed attempt also consumes the token
       toast.error(extractError(err, 'Ошибка'))
     } finally {
       setLoading(false)
@@ -96,18 +107,22 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   function doLogout() {
     logout(); setStep('identifier'); setDigits(''); setEmail(''); otp.reset(); setRoleResult('loading')
     setMode(phoneAuthOn ? 'phone' : 'email')
+    setTurnstileToken(null)
   }
 
   async function resend() {
     if (resendTimer.isActive) return
+    if (turnstileRequired && !turnstileToken) return
     try {
       if (mode === 'phone' && phoneAuthOn) {
-        await authApi.requestPhoneOtp(fullPhone)
+        await authApi.requestPhoneOtp(fullPhone, turnstileToken)
       } else {
-        await authApi.requestEmailOtp(email)
+        await authApi.requestEmailOtp(email, turnstileToken)
       }
+      setTurnstileToken(null)
       resendTimer.start(60); toast.success('Код отправлен')
     } catch {
+      setTurnstileToken(null)
       toast.error('Ошибка')
     }
   }
@@ -115,7 +130,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const otpIdentifier = mode === 'phone' && phoneAuthOn ? `+7 ${formatPhone(digits)}` : email
   const submitDisabled = loading || (
     mode === 'phone' && phoneAuthOn ? digits.length < 10 : !isValidEmail(email)
-  )
+  ) || (turnstileRequired && !turnstileToken)
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[#fafafa]">
@@ -183,6 +198,20 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                     </div>
                   </div>
                 )}
+
+                {/* F11 — Turnstile challenge gating the OTP request. The
+                    action="STAFF_LOGIN" name is the backend's canonical staff
+                    action; backend rejects tokens whose embedded action does
+                    not match the endpoint. onError leaves the gate disabled
+                    rather than silently passing — operator hits "retry" to
+                    re-init the widget. */}
+                <TurnstileWidget
+                  action={TurnstileActions.STAFF_LOGIN}
+                  onSuccess={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                  onError={() => setTurnstileToken(null)}
+                  onTimeout={() => setTurnstileToken(null)}
+                />
 
                 <button onClick={requestOtp} disabled={submitDisabled}
                   className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">

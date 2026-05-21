@@ -1,3 +1,10 @@
+// F13 — server-only barrier. If a client component ever imports this module
+// (refactor mistake, copy-paste), the Next.js build aborts with a clear
+// error rather than shipping `API_INTERNAL_URL` + the IP-resolver helpers
+// to the browser bundle. Every other file in `src/lib/server/` already
+// has this; bff-security.ts was the lone holdout.
+import 'server-only'
+
 import type { NextRequest } from 'next/server'
 
 /**

@@ -14,6 +14,8 @@ import { extractError } from '@/app/auth/utils'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { isPhoneAuthEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 
 const PhoneInput = dynamic(
   () => import('@/components/auth/PhoneInput').then((m) => ({ default: m.PhoneInput })),
@@ -79,6 +81,11 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
   const [isNewUser, setIsNewUser] = useState(false)
+  // F11 — Turnstile gates OTP request to defeat brute-force / SMS-bomb against
+  // master accounts. Master accounts hold payout settings + client data so
+  // they are high-value; same pattern as admin/support auth.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
   /* ── Request OTP ───────────────────────────────────────────────── */
 
@@ -90,17 +97,20 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     const usePhone = mode === 'phone' && phoneAuthOn
     if (usePhone && !phoneReady) return
     if (!usePhone && !isValidEmail(email)) return
+    if (turnstileRequired && !turnstileToken) return
     setLoading(true)
     try {
       if (usePhone) {
-        await authApi.requestPhoneOtp(fullPhone!)
+        await authApi.requestPhoneOtp(fullPhone!, turnstileToken)
       } else {
-        await authApi.requestEmailOtp(email)
+        await authApi.requestEmailOtp(email, turnstileToken)
       }
+      setTurnstileToken(null)
       setStep('otp')
       resendTimer.start(60)
       toast.success('Код отправлен')
     } catch (err) {
+      setTurnstileToken(null)
       toast.error(extractError(err, 'Не удалось отправить код'))
     } finally {
       setLoading(false)
@@ -259,12 +269,15 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
   async function handleResend() {
     if (resendTimer.isActive) return
+    if (turnstileRequired && !turnstileToken) return
     try {
-      if (mode === 'phone' && phoneAuthOn) await authApi.requestPhoneOtp(fullPhone!)
-      else await authApi.requestEmailOtp(email)
+      if (mode === 'phone' && phoneAuthOn) await authApi.requestPhoneOtp(fullPhone!, turnstileToken)
+      else await authApi.requestEmailOtp(email, turnstileToken)
+      setTurnstileToken(null)
       resendTimer.start(60)
       toast.success('Код отправлен повторно')
     } catch (err) {
+      setTurnstileToken(null)
       toast.error(extractError(err, 'Ошибка'))
     }
   }
@@ -402,9 +415,22 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   </div>
                 )}
 
+                {/* F11 — Turnstile gates OTP request. See AdminAuthPage for rationale. */}
+                <TurnstileWidget
+                  action={TurnstileActions.STAFF_LOGIN}
+                  onSuccess={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                  onError={() => setTurnstileToken(null)}
+                  onTimeout={() => setTurnstileToken(null)}
+                />
+
                 <button
                   onClick={handleRequestOtp}
-                  disabled={((mode === 'phone' && phoneAuthOn) ? !phoneReady : !isValidEmail(email)) || loading}
+                  disabled={
+                    ((mode === 'phone' && phoneAuthOn) ? !phoneReady : !isValidEmail(email))
+                    || loading
+                    || (turnstileRequired && !turnstileToken)
+                  }
                   className={BTN}
                   style={BTN_STYLE}
                 >
