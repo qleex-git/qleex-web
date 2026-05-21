@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
+import { useToday } from '@/hooks/useToday'
 
 export type Gender = 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
 
@@ -31,7 +32,11 @@ const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
  * a binary choice and our enum has no third option in MVP.
  */
 export function DemographicsStep({ value, onChange }: Props) {
-  const today = useMemo(() => new Date(), [])
+  // F14 — `useToday()` for SSR safety; fall back to a frozen Date if the
+  // hook hasn't flipped yet (first render). The min/max DoB derivations
+  // below are stable across that flip — diff = 18 / 100 years either way.
+  const todayHook = useToday()
+  const today = useMemo(() => todayHook ?? new Date(), [todayHook])
   const maxDate = useMemo(() => {
     const d = new Date(today)
     d.setFullYear(d.getFullYear() - 18)

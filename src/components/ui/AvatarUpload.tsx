@@ -43,9 +43,15 @@ export function AvatarUpload({
       }
       setLocalError(null)
 
-      // Show instant preview
+      // Show instant preview. F19: typeof-check before cast — readAsDataURL
+      // is supposed to populate result as string, but a failure path leaves
+      // result null and the previous `as string` cast slid that null into
+      // setPreview, breaking the <img src=null> render. Defensive check.
       const reader = new FileReader()
-      reader.onload = (e) => setPreview(e.target?.result as string)
+      reader.onload = (e) => {
+        const result = e.target?.result
+        if (typeof result === 'string') setPreview(result)
+      }
       reader.readAsDataURL(file)
 
       try {

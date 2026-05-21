@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Section, Field } from '@/components/master/MasterForm'
 import { cn } from '@/lib/utils'
 import { formatDate } from './schedule-utils'
+import { useToday } from '@/hooks/useToday'
 
 // ── Date Picker Button ───────────────────────────────────────
 
@@ -85,7 +86,12 @@ export function VacationSection({
   onVacation, vacationEnd, vacStart, vacEnd,
   onVacStartChange, onVacEndChange, onSetVacation, onClearVacation, isSaving,
 }: VacationSectionProps) {
-  const today = new Date().toISOString().split('T')[0]
+  // F15 — `useToday()` provides an SSR-safe + midnight-refreshed value so
+  // the `min` bound on vacation date inputs stays correct across renders.
+  // Falls back to undefined during the first render (no min constraint
+  // before hydration completes), then snaps to today's ISO string.
+  const todayDate = useToday()
+  const today = todayDate?.toISOString().split('T')[0]
 
   return (
     <Section title="Отпуск" description="Клиенты не смогут записаться на период отпуска">

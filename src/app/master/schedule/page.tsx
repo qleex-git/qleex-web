@@ -14,7 +14,9 @@ import {
 import { useSetVacation } from '@/hooks/useVacation'
 import { useTimeBlocks, useDeleteTimeBlock } from '@/hooks/useTimeBlocks'
 import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
-import type { ScheduleExceptionType } from '@/types/api'
+// F21 — `ScheduleExceptionType` was previously imported for the `as` casts
+// inline below; literals now narrow directly so the import is no longer
+// needed.
 import { DAYS, defaultSchedule, todayStr, addDays, type Schedule } from './schedule-utils'
 import { ScheduleWeeklyEditor } from './ScheduleWeeklyEditor'
 import { BufferSelector } from './BufferSelector'
@@ -129,8 +131,9 @@ export default function MasterSchedulePage() {
         onError: () => toast.error('Ошибка удаления'),
       })
     } else {
+      // F21 — literal `'DAY_OFF'` already narrows to ScheduleExceptionType.
       upsertException.mutate(
-        { date: dateStr, type: 'DAY_OFF' as ScheduleExceptionType },
+        { date: dateStr, type: 'DAY_OFF' },
         { onError: () => toast.error('Ошибка сохранения') },
       )
     }
@@ -153,7 +156,8 @@ export default function MasterSchedulePage() {
     upsertException.mutate(
       {
         date: customHoursDate,
-        type: 'CUSTOM_HOURS' as ScheduleExceptionType,
+        // F21 — literal narrows; explicit cast was a no-op.
+        type: 'CUSTOM_HOURS',
         startTime: customStart,
         endTime: customEnd,
       },

@@ -27,8 +27,14 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
         return
       }
       setLocalError(null)
+      // F19 — typeof-check on FileReader result. See AvatarUpload for
+      // rationale; defensive guard against a failure path silently
+      // pushing null into preview.
       const reader = new FileReader()
-      reader.onload = (e) => setPreview(e.target?.result as string)
+      reader.onload = (e) => {
+        const result = e.target?.result
+        if (typeof result === 'string') setPreview(result)
+      }
       reader.readAsDataURL(file)
       onUpload(file)
     },

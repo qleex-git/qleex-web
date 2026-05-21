@@ -119,9 +119,12 @@ export default function SalonMasterDetailPage() {
   // time-block they tried to create that morning would target the wrong day.
   // `useToday` from @/hooks/useToday provides the SSR-safe midnight tick.
   const todayKey = useTodayDateString()
+  // F4: `todayKey` is the explicit dep that triggers recomputation when local
+  // midnight crosses; `todayStr()` is a module function call that produces
+  // different output across midnight but ESLint can't see it.
   const calendarDays = useMemo(
     () => Array.from({ length: 30 }, (_, i) => addDays(todayStr(), i)),
-    [todayKey],
+    [todayKey], // eslint-disable-line react-hooks/exhaustive-deps
   )
 
   const [customHoursDate, setCustomHoursDate] = useState<string | null>(null)
@@ -133,14 +136,18 @@ export default function SalonMasterDetailPage() {
     if (existing?.type === 'DAY_OFF') {
       deleteException.mutate(existing.id)
     } else {
-      upsertException.mutate({ date, type: 'DAY_OFF' as ScheduleExceptionType })
+      // F21 — `'DAY_OFF'` is already a member of the
+      // `ScheduleExceptionType` literal union; the cast was a no-op that
+      // disabled the compiler from flagging a future union rename.
+      upsertException.mutate({ date, type: 'DAY_OFF' })
     }
   }, [exceptionMap, upsertException, deleteException])
 
   const handleSaveCustomHours = useCallback(() => {
     if (!customHoursDate) return
     upsertException.mutate(
-      { date: customHoursDate, type: 'CUSTOM_HOURS' as ScheduleExceptionType, startTime: customStart, endTime: customEnd },
+      // F21 — literal narrows; explicit cast was a no-op.
+      { date: customHoursDate, type: 'CUSTOM_HOURS', startTime: customStart, endTime: customEnd },
       { onSuccess: () => setCustomHoursDate(null) },
     )
   }, [customHoursDate, customStart, customEnd, upsertException])
@@ -178,8 +185,9 @@ export default function SalonMasterDetailPage() {
   // F4 — same midnight-tick dependency as `calendarDays` above; otherwise the
   // time-block fetch window goes stale at midnight and the master misses
   // brand-new blocks until the page reloads.
-  const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [todayKey])
-  const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [todayKey])
+  // F4: see calendarDays above for the todayKey-only-deps rationale.
+  const blockFrom = useMemo(() => new Date(todayStr()).toISOString(), [todayKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const blockTo = useMemo(() => { const d = new Date(todayStr()); d.setDate(d.getDate() + 30); return d.toISOString() }, [todayKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const { data: timeBlocks } = useSalonMasterTimeBlocks(smId, blockFrom, blockTo)
   // F2 — save the mutation so TimeBlockSheet can call it (was discarded
   // before, leaving salon-master block creation completely non-functional

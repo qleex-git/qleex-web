@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePublicAvailability } from '@/hooks/usePublicAvailability'
+import { useToday } from '@/hooks/useToday'
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
@@ -39,7 +40,11 @@ interface BookingStepDateProps {
 /* ── Component ────────────────────────────────────────────────────── */
 
 export function BookingStepDate({ date, minDate, masterId, className, onDateChange, onNext }: BookingStepDateProps) {
-  const today = useMemo(() => toDateStr(new Date()), [])
+  // F14 — `useToday()` keeps SSR / first-client-render consistent and
+  // also refreshes at local midnight, so a long-lived "select date" step
+  // doesn't lock the user out of today's slots after midnight.
+  const todayDate = useToday()
+  const today = useMemo(() => toDateStr(todayDate ?? new Date()), [todayDate])
   const minD = useMemo(() => parseDate(minDate), [minDate])
 
   const selected = parseDate(date || today)

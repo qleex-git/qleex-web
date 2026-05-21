@@ -297,7 +297,11 @@ export default function EmailCampaignDetailPage() {
           </p>
           <p className="text-sm text-text-muted mt-2 mb-1">Выборка адресов (маскированные):</p>
           <ul className="text-sm font-mono space-y-0.5">
-            {preview.sampleMaskedEmails.map((e, i) => <li key={i}>{e}</li>)}
+            {/* F17 — key={e} not {i}: emails inside the preview sample are
+                masked but each entry is a distinct user; re-using the
+                index as key breaks reconciliation when the operator
+                re-runs preview with different filters. */}
+            {preview.sampleMaskedEmails.map((e) => <li key={e}>{e}</li>)}
           </ul>
         </div>
       )}

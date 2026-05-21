@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { Loader2, AlertCircle, Sparkles } from 'lucide-react'
 import axios from 'axios'
 import { useRescheduleSuggestions } from '@/hooks/useRescheduleSuggestions'
+import { useToday } from '@/hooks/useToday'
 import type { Booking } from '@/types/api'
 
 type Step = 'date' | 'slot' | 'confirm'
@@ -21,9 +22,12 @@ interface RescheduleSheetProps {
   onSuccess: () => void
 }
 
-function todayISO() {
-  const d = new Date()
-  return d.toISOString().split('T')[0]
+// F15 — `todayISO(now)` takes a Date param. Caller threads `useToday()`
+// so SSR / first-client-render emit the same min-date and midnight
+// rollover updates the bound automatically.
+function todayISO(now: Date | null): string | undefined {
+  if (now == null) return undefined
+  return now.toISOString().split('T')[0]
 }
 
 function formatSlotTime(iso: string) {
@@ -55,6 +59,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
   const reschedule = useRescheduleBooking()
   const { redirectToPayment } = usePayment()
   const { data: suggestions = [] } = useRescheduleSuggestions(booking.id)
+  const today = useToday()
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     booking.masterId,
@@ -168,7 +173,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             aria-label="Дата переноса"
             data-testid="reschedule-date-input"
             type="date"
-            min={todayISO()}
+            min={todayISO(today)}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="w-full rounded-xl border px-3 py-2 text-sm bg-surface-base"
