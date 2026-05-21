@@ -89,8 +89,17 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
       >
         {preview ? (
           <>
+            {/* F18 — see AvatarUpload for the lazy + async rationale.
+                The h-32 container + object-cover bounds the visual size
+                regardless of the underlying file dimensions. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="" className="h-32 w-full rounded-xl object-cover" />
+            <img
+              src={preview}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-32 w-full rounded-xl object-cover"
+            />
             {isUploading && (
               <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/40">
                 <Loader2 size={28} className="animate-spin text-white" />

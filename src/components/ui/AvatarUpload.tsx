@@ -88,8 +88,19 @@ export function AvatarUpload({
         >
           {displayUrl ? (
             <>
+              {/* F18 — `loading="lazy"` defers off-viewport decode;
+                  `decoding="async"` keeps the main thread off the decode
+                  path. The image size is bounded by `sizeClass` square +
+                  `object-cover`, so a 10 MB JPEG preview still renders
+                  within the avatar slot. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={displayUrl} alt="" className="h-full w-full object-cover" />
+              <img
+                src={displayUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
               <div className={cn(
                 'absolute inset-0 flex items-center justify-center bg-black/0 transition-colors hover:bg-black/30',
                 isUploading && 'bg-black/40',

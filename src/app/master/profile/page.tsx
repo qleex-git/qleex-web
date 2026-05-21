@@ -362,13 +362,17 @@ export default function MasterProfilePage() {
       {profile && (
         <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
           <div className="flex items-center gap-5">
-            {/* F101: QR is served from the backend host, which is intentionally
-                NOT in next.config.ts remotePatterns (avoids letting the Image
-                Optimizer proxy arbitrary backend paths). `unoptimized` keeps
-                next/image's error/loading semantics without the optimization
-                round-trip. */}
+            {/* F22 — QR routed through the BFF proxy `/api/masters/[id]/qr`
+                (see src/app/api/masters/[id]/qr/route.ts). Decouples the
+                frontend bundle from the backend host (re-domain / firewall
+                change is a server-side flip, not a frontend redeploy),
+                avoids cross-origin CORS preflight on every cache miss, and
+                stays compatible with the narrower `img-src 'self'` CSP
+                that Wave 7 F12 is observing toward. `unoptimized` retained
+                so next/image's loading/error semantics still apply
+                without the Image Optimizer round-trip. */}
             <Image
-              src={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+              src={`/api/masters/${profile.id}/qr`}
               alt="QR-код профиля"
               width={112}
               height={112}
