@@ -345,11 +345,11 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ IDENTIFIER — phone/email ═══ */}
             {step === 'identifier' && (
               <div className="space-y-6">
-                {/* Logo */}
+                {/* Logo — wordmark + Master pill UNDER it (matches Admin layout) */}
                 <div className="text-center">
-                  <div className="flex items-center justify-center gap-2.5">
-                    <span className="font-display text-[30px] font-bold text-white">Qleex</span>
-                    <span className="rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                  <span className="font-display block text-[30px] font-bold text-white">Qleex</span>
+                  <div className="mt-2">
+                    <span className="inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
                       style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: '#1A1625' }}>Master</span>
                   </div>
                   <p className="mt-2 text-[14px] text-white/40">Портал для мастеров красоты</p>

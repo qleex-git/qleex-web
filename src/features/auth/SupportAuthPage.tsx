@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ChevronLeft, LogOut, ShieldX, HeadphonesIcon, Loader2, Mail, Phone } from 'lucide-react'
+import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Phone } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
@@ -131,20 +131,39 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surface-base">
+      {/* Soft violet radial wash at top — shifted from gold to violet to
+          anchor the new wordmark-pill identity (parallels Admin's dark-
+          stripe + Master's dark-glass treatment, support gets the violet
+          glow as its signature). */}
       <div className="pointer-events-none fixed inset-x-0 top-0 h-72 -z-10"
-        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-gold-rgb),0.06) 0%, transparent 70%)' }} />
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.07) 0%, transparent 70%)' }} />
 
       <div className="flex min-h-full items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
-          <div className="mb-8 flex flex-col items-center text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-tinted">
-              <HeadphonesIcon size={24} className="text-primary" />
-            </div>
-            <h1 className="font-display text-[24px] font-semibold text-foreground">Qleex Support</h1>
-            <p className="mt-1 text-[13px] text-text-muted">Панель поддержки</p>
+          {/* Logo — "Qleex" + violet "Support" chip UNDER it, both stacked
+              on the same vertical axis (flex flex-col items-center, not
+              text-center — the latter only centers inline content within
+              each block, leading to sub-pixel offset between Qleex and
+              the chip when the chip's width ≠ wordmark width). */}
+          {/* Same solid-violet rounded-md pill pattern as Master/Admin, but
+              Geist Mono font for the third distinct font in the trio
+              (Master=Inter, Admin=Lora, Support=Mono). flex-col items-center
+              keeps wordmark + pill on the same axis (text-center alone
+              caused sub-pixel offset). */}
+          <div className="mb-8 flex flex-col items-center">
+            <h1 className="font-display m-0 text-[32px] font-bold leading-none tracking-tight text-foreground">Qleex</h1>
+            <span className="font-mono mt-3 inline-block rounded-md bg-primary px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+              Support
+            </span>
+            <p className="mt-3 text-[13px] text-text-muted">Панель поддержки</p>
           </div>
 
-          <div className="rounded-2xl border border-border-rest bg-white p-7 shadow-sm">
+          {/* Card — violet outline + soft violet glow shadow */}
+          <div className="rounded-2xl border bg-white p-7"
+            style={{
+              borderColor: 'rgba(124,58,237,0.18)',
+              boxShadow: '0 12px 40px rgba(124,58,237,0.10), 0 2px 8px rgba(26,22,37,0.04)',
+            }}>
             {step === 'identifier' && (
               <div className="space-y-5">
                 {/* Mode tabs — hidden when phone-auth is off (email-only) */}

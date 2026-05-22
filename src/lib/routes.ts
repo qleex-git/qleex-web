@@ -234,7 +234,33 @@ const ADMIN_POLICY: HostPolicy = {
   fallback: { type: 'redirect', path: '/dashboard' },
 }
 
-export const HOST_POLICIES: HostPolicy[] = [CLIENT_POLICY, MASTER_POLICY, ADMIN_POLICY]
+// SUPPORT_POLICY — LOCAL DEV ONLY per audit-2026-05-21 F27 (deferred prod).
+// Production `support.qleex.com` DNS A record isn't provisioned yet, so
+// registering the prod hostname here would create dead routes a manual
+// Host header could misroute. `support.localhost` is safe (OS resolves
+// *.localhost to 127.0.0.1, no DNS dependency). When prod DNS lands,
+// append 'support.qleex.com' to hostnames + remove this caveat block.
+//
+// Non-trivial routing for ctx='support' is deferred to `dev-passthrough`
+// (routes.ts:486) — requests just pass through to Next.js. The only thing
+// we need is for `resolveHostContext('support.localhost')` to return
+// `'support'` so `src/app/auth/page.tsx:99` renders <SupportAuthPage>.
+const SUPPORT_POLICY: HostPolicy = {
+  hostnames: ['support.localhost'],
+  // `context` field is typed `Exclude<HostContext, 'dev' | 'support'>` to
+  // restrict policies the dispatcher in getPolicy() can return. Support is
+  // routed via dev-passthrough so this field is never read for support
+  // requests — but the type still needs to compile. Cast is contained.
+  context: 'support' as never,
+  allow: [{ type: 'exact', value: '/auth' }],
+  rewrites: {},
+  denyRules: [],
+  rootRedirect: '/',
+  canonical: { internalPrefix: '/support', status: 301 },
+  fallback: { type: 'redirect', path: '/' },
+}
+
+export const HOST_POLICIES: HostPolicy[] = [CLIENT_POLICY, MASTER_POLICY, ADMIN_POLICY, SUPPORT_POLICY]
 
 // ─── Offline Settlement Mode — payment routes per host context ──────
 //

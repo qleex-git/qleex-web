@@ -139,7 +139,11 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">
             <h1 className="font-display text-[32px] font-bold tracking-tight text-foreground">Qleex</h1>
-            <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.2em] text-text-muted">Администрирование</p>
+            <div className="mt-2">
+              <span className="font-display inline-block rounded-md bg-foreground px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-background">
+                Admin
+              </span>
+            </div>
           </div>
 
           <div className="rounded-xl border border-border-rest bg-white p-7 shadow-sm">
