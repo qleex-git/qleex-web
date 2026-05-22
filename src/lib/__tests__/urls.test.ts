@@ -493,3 +493,73 @@ describe('DEV_INTERNAL_PREFIXES', () => {
     expect(DEV_INTERNAL_PREFIXES).toContain('/support')
   })
 })
+
+// ─── buildLocalAuthUrl (2026-05-23 ctx-aware collapse) ────────────────
+
+import { buildLocalAuthUrl } from '../urls'
+
+describe('buildLocalAuthUrl — ctx-aware returnTo collapse', () => {
+  describe('legacy (no ctx) — back-compat for non-layout callers', () => {
+    it('undefined returnTo → /auth', () => {
+      expect(buildLocalAuthUrl()).toBe('/auth')
+    })
+    it('"/" returnTo → /auth (universal collapse — round-trips otherwise)', () => {
+      expect(buildLocalAuthUrl('/')).toBe('/auth')
+    })
+    it('"/users" returnTo → /auth?returnTo=%2Fusers', () => {
+      expect(buildLocalAuthUrl('/users')).toBe('/auth?returnTo=%2Fusers')
+    })
+  })
+
+  describe('staff ctx — / collapses + default collapses', () => {
+    it('admin "/" → /auth', () => {
+      expect(buildLocalAuthUrl('/', 'admin')).toBe('/auth')
+    })
+    it('admin "/dashboard" → /auth (default-collision)', () => {
+      expect(buildLocalAuthUrl('/dashboard', 'admin')).toBe('/auth')
+    })
+    it('master "/" → /auth', () => {
+      expect(buildLocalAuthUrl('/', 'master')).toBe('/auth')
+    })
+    it('master "/dashboard" → /auth (default-collision)', () => {
+      expect(buildLocalAuthUrl('/dashboard', 'master')).toBe('/auth')
+    })
+    it('support "/" → /auth', () => {
+      expect(buildLocalAuthUrl('/', 'support')).toBe('/auth')
+    })
+    it('support "/dashboard" → /auth (default-collision)', () => {
+      expect(buildLocalAuthUrl('/dashboard', 'support')).toBe('/auth')
+    })
+    it('admin "/users" → preserves returnTo', () => {
+      expect(buildLocalAuthUrl('/users', 'admin')).toBe('/auth?returnTo=%2Fusers')
+    })
+    it('master "/calendar" → preserves returnTo', () => {
+      expect(buildLocalAuthUrl('/calendar', 'master')).toBe('/auth?returnTo=%2Fcalendar')
+    })
+  })
+
+  describe('client ctx — / collapses (universal), /masters collapses (default)', () => {
+    it('client "/" → /auth (universal collapse)', () => {
+      expect(buildLocalAuthUrl('/', 'client')).toBe('/auth')
+    })
+    it('client "/masters" → /auth (default-collision)', () => {
+      expect(buildLocalAuthUrl('/masters', 'client')).toBe('/auth')
+    })
+    it('client "/profile" → preserves returnTo', () => {
+      expect(buildLocalAuthUrl('/profile', 'client')).toBe('/auth?returnTo=%2Fprofile')
+    })
+  })
+
+  describe('property: non-default paths roundtrip preserved', () => {
+    it('arbitrary URL-safe paths preserve via encodeURIComponent', () => {
+      const cases = ['/x', '/abc', '/path/with/slashes', '/path?q=1', '/path#frag']
+      for (const p of cases) {
+        if (p === '/' || p === '/dashboard' || p === '/masters') continue
+        const out = buildLocalAuthUrl(p, 'admin')
+        const m = out.match(/returnTo=([^&]+)/)
+        expect(m).not.toBeNull()
+        expect(decodeURIComponent(m![1]!)).toBe(p)
+      }
+    })
+  })
+})

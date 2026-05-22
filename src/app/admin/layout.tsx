@@ -16,7 +16,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (!hydrated) return
-    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname)); return }
+    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname, 'admin')); return }
     if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
   }, [hydrated, accessToken, user, router, pathname])
 

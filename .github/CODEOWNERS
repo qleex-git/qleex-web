@@ -1,0 +1,16 @@
+# CODEOWNERS — routing security boundary.
+#
+# Solo dev for now; team handle to be configured once @qleex/routing is set
+# up on GitHub. Placeholder uses git config user.email = admin@qleex.com.
+#
+# Format: <path> <owner1> [<owner2> ...]
+# Path globs follow .gitignore rules but are anchored to repo root.
+
+src/lib/routes.ts                            @risandkiss
+src/middleware.ts                            @risandkiss
+src/lib/urls.ts                              @risandkiss
+src/lib/defaultPathByContext.ts              @risandkiss
+src/lib/getRequestHost.ts                    @risandkiss
+src/lib/classifyUnknownHost.ts               @risandkiss
+docs/runbooks/router-unknown-host.md         @risandkiss
+docs/audits/router-*.md                      @risandkiss

@@ -13,6 +13,7 @@ import {
   RETURN_TO_POLICY,
   type HostContext,
 } from './routes'
+import { DEFAULT_PATH_BY_CTX } from './defaultPathByContext'
 
 // ─── Hostnames (env-var-driven, read each call for testability) ──────
 
@@ -50,7 +51,7 @@ export function getSupportOrigin(): string {
   return process.env.NEXT_PUBLIC_SUPPORT_URL || 'http://localhost:3000'
 }
 
-export function getOriginForContext(ctx: Exclude<HostContext, 'dev' | 'support'>): string {
+export function getOriginForContext(ctx: Exclude<HostContext, 'dev' | 'support' | 'unknown'>): string {
   switch (ctx) {
     case 'client': return getClientOrigin()
     case 'master': return getMasterOrigin()
@@ -72,11 +73,31 @@ export function buildFullPath(pathname: string, search: string): string {
 
 /**
  * Build a same-domain auth redirect URL.
- * Uses RETURN_TO_POLICY.paramName as the query param name (single source of truth).
- * returnTo will be URI-encoded; pass the raw path+query.
+ *
+ * Collapse rules (avoid noise like `/auth?returnTo=%2F` that round-trips):
+ *   1. No returnTo                              → '/auth'
+ *   2. returnTo === '/'                          → '/auth'  (universal — '/'
+ *                                                 round-trips back through
+ *                                                 routing to /auth anyway)
+ *   3. ctx given AND returnTo === DEFAULT_PATH_BY_CTX[ctx]
+ *                                              → '/auth'  (post-auth lands
+ *                                                 there by default; preserving
+ *                                                 returnTo is redundant)
+ *   4. Otherwise                                 → '/auth?returnTo=…'
+ *
+ * `ctx` is optional for back-compat with legacy callers (they get rules 1-2
+ * only). Pass it from layouts that know which subdomain they're on so the
+ * default-collision optimisation kicks in (matches V3-review recommendation).
+ *
+ * Owner: routing — see CODEOWNERS.
  */
-export function buildLocalAuthUrl(returnTo?: string): string {
+export function buildLocalAuthUrl(
+  returnTo?: string,
+  ctx?: Exclude<HostContext, 'dev' | 'unknown'>,
+): string {
   if (!returnTo) return '/auth'
+  if (returnTo === '/') return '/auth'
+  if (ctx && returnTo === DEFAULT_PATH_BY_CTX[ctx]) return '/auth'
   return `/auth?${RETURN_TO_POLICY.paramName}=${encodeURIComponent(returnTo)}`
 }
 
@@ -219,7 +240,7 @@ export function getLinkKind(href: string): LinkKind {
  * Invalid returnTo is silently dropped (no param).
  */
 export function getAuthUrl(
-  ctx: Exclude<HostContext, 'dev' | 'support'>,
+  ctx: Exclude<HostContext, 'dev' | 'support' | 'unknown'>,
   returnTo?: string,
 ): string {
   const origin = getOriginForContext(ctx)
@@ -235,7 +256,7 @@ export function getAuthUrl(
  * for proper sanitization. Otherwise plain joinOrigin.
  */
 export function buildCrossDomainHref(
-  ctx: Exclude<HostContext, 'dev' | 'support'>,
+  ctx: Exclude<HostContext, 'dev' | 'support' | 'unknown'>,
   path: string,
   returnTo?: string,
 ): string {
@@ -253,7 +274,7 @@ export function buildCrossDomainHref(
  * Client paths never get a prefix.
  */
 export function toCtxPath(
-  targetCtx: Exclude<HostContext, 'dev'>,
+  targetCtx: Exclude<HostContext, 'dev' | 'unknown'>,
   shortPath: string,
   currentCtx: HostContext,
 ): string {

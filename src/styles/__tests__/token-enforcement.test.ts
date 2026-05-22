@@ -42,6 +42,11 @@ const EXCEPTION_FILES = new Set([
   // Concept pages use inline styles intentionally (design exploration) — skipped via SKIP_DIRS
   // global-error uses inline styles for standalone error page (no CSS available)
   'src/app/global-error.tsx',
+  // middleware unknown-host reject body uses inline styles for the branded 404
+  // page (edge runtime has no CSS access — visually mirrors not-found.tsx;
+  // keep in sync when brand tokens change). See setSecurityHeaders 'unknown'
+  // arm comment for the CSP relaxation rationale.
+  'src/middleware.ts',
   // MasterSidebar/MasterAuthPage use raw hex for dark theme (will migrate to CSS vars)
   'src/components/master/MasterSidebar.tsx',
   'src/features/auth/MasterAuthPage.tsx',

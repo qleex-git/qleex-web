@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCrossDomainLink } from '@/hooks/useCrossDomainLink'
 import type { HostContext } from '@/lib/routes'
 
-type NavCtx = Exclude<HostContext, 'dev'>
+type NavCtx = Exclude<HostContext, 'dev' | 'unknown'>
 
 interface CrossDomainLinkProps {
   targetCtx: NavCtx

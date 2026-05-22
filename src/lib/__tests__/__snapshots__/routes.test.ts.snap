@@ -9,8 +9,10 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "qleex.com/auth",
-    "kind": "next",
-    "ruleId": "allow",
+    "kind": "redirect",
+    "location": "/",
+    "ruleId": "client-auth-removed",
+    "status": 302,
   },
   {
     "input": "qleex.com/masters",
@@ -204,7 +206,7 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "status": 302,
   },
   {
-    "destination": "/admin/dashboard",
+    "destination": "/admin",
     "input": "admin.qleex.com/dashboard",
     "kind": "rewrite",
     "ruleId": "rewrite",
@@ -318,8 +320,8 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "www.master.qleex.com/dashboard",
-    "kind": "next",
-    "ruleId": "dev-passthrough",
+    "kind": "reject",
+    "ruleId": "unknown-host",
   },
   {
     "input": "qleex.com/dashboard/",
@@ -493,13 +495,13 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "staging.internal:8080/admin",
-    "kind": "next",
-    "ruleId": "dev-passthrough",
+    "kind": "reject",
+    "ruleId": "unknown-host",
   },
   {
     "input": "/",
-    "kind": "next",
-    "ruleId": "dev-passthrough",
+    "kind": "reject",
+    "ruleId": "unknown-host",
   },
 ]
 `;

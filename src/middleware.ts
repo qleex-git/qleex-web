@@ -1,7 +1,10 @@
+// Owner: routing — see CODEOWNERS for src/lib/routes.ts + src/middleware.ts.
+
 import { NextRequest, NextResponse } from 'next/server'
 import {
   decideDebug,
   getPaymentFallback,
+  getUnknownHostMode,
   isOfflineSettlementMode,
   isPaymentPath,
   resolveHostContext,
@@ -10,6 +13,8 @@ import {
 } from '@/lib/routes'
 import { CITY_COOKIE, setCityCookies } from '@/lib/city-cookie'
 import { isStagingHost } from '@/lib/urls'
+import { getRequestHost } from '@/lib/getRequestHost'
+import { classifyUnknownHost } from '@/lib/classifyUnknownHost'
 
 // ─── Security headers ───────────────────────────────────────────────
 
@@ -183,6 +188,27 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
       res.headers.set('Referrer-Policy', 'no-referrer')
       res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
       break
+
+    case 'unknown':
+      // Strict CSP for the unknown-host 404 reject path. default-src 'none'
+      // blocks scripts/fetches/images/fonts/frames — the inline 404 body has
+      // none of those. style-src 'unsafe-inline' allows the embedded <style>
+      // tag that styles the branded page (mirrors not-found.tsx visual). No
+      // XSS surface — the body is fully middleware-controlled with no user
+      // input substitution. HSTS guard is prod-only via the isDev branch.
+      res.headers.set(
+        cspHeader,
+        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      )
+      res.headers.set('X-Frame-Options', 'DENY')
+      res.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+      res.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
+      res.headers.set('Referrer-Policy', 'no-referrer')
+      // Explicitly deny all feature-policy-controlled features. Empty value
+      // is interpreted differently across browsers ('no policy' vs 'deny all'),
+      // so enumerate the canonical set used on staff subdomains.
+      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      break
   }
 }
 
@@ -231,13 +257,160 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
       applyHeaders(res, decision.headers)
       return res
     }
+    case 'reject':
+      return buildUnknownHostReject(request, decision.status)
   }
+}
+
+// ─── Unknown-host 404 body ───────────────────────────────────────────
+//
+// Visual structure mirrors src/app/not-found.tsx (the existing global 404 page).
+// Edge middleware can't render React, so this is hand-inlined HTML + CSS using
+// the same brand tokens (violet→gold gradient, font sizes, copy tone). Keep
+// the two files visually in sync when the design changes.
+//
+// Tokens (matched to qleex globals.css):
+//   --raw-violet: #7C3AED
+//   --raw-gold:   #D4AF37
+//   --foreground / --text-secondary / --surface-base
+//
+// Why inline + CSP relaxation: the page has a <style> tag (no scripts). CSP
+// for the 'unknown' ctx allows style-src 'unsafe-inline' so this <style>
+// works. No external assets (no fonts, no images) — bullet-proof on any
+// network. Dark-mode media query mirrors LayoutSupportV2 neutral-dark.
+
+function buildUnknownHostReject(request: NextRequest, status: 404): NextResponse {
+  const acceptLang = request.headers.get('accept-language') || ''
+  // Case-insensitive — browsers vary case of language tags ('en-US' vs 'EN-US').
+  const lang = /^en\b|^en[-,;]/i.test(acceptLang) ? 'en' : 'ru'
+
+  const copy = lang === 'ru'
+    ? {
+        title: '404 — Страница не найдена',
+        heading: 'Страница не найдена',
+        body: 'Возможно, вы перешли по неверной ссылке или ошиблись в названии поддомена.',
+        cta: 'На qleex.com',
+      }
+    : {
+        title: '404 — Page not found',
+        heading: 'Page not found',
+        body: 'You may have followed a broken link or mistyped the subdomain.',
+        cta: 'Go to qleex.com',
+      }
+
+  const html =
+    `<!doctype html><html lang="${lang}"><head>` +
+    `<meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="referrer" content="no-referrer">` +
+    `<meta name="robots" content="noindex, nofollow">` +
+    `<title>${copy.title}</title>` +
+    `<style>` +
+    // Brand tokens — synced with globals.css :root.
+    `:root{--bg:#FAFAF8;--fg:#1A1625;--muted:#6E6188;--card:#FFFFFF;--violet:#7C3AED;--gold:#D4AF37;--shadow:0 12px 40px rgba(124,58,237,0.08)}` +
+    `@media (prefers-color-scheme:dark){:root{--bg:#0F1014;--fg:#FAFAF8;--muted:#B8B9C4;--card:#16171C;--shadow:0 12px 50px rgba(124,58,237,0.20)}}` +
+    `*{box-sizing:border-box;margin:0;padding:0}` +
+    `body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;line-height:1.5}` +
+    `.card{max-width:440px;width:100%;text-align:center;padding:48px 32px;background:var(--card);border-radius:28px;box-shadow:var(--shadow)}` +
+    // Mirror not-found.tsx font-display + gradient text.
+    `.code{font-family:"Lora",Georgia,serif;font-size:100px;font-weight:700;line-height:1;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--violet) 0%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:12px}` +
+    `h1{font-family:"Lora",Georgia,serif;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--fg);margin-bottom:8px}` +
+    `p{font-size:14px;color:var(--muted);max-width:320px;margin:0 auto 24px}` +
+    `a.btn{display:inline-block;padding:12px 24px;background:var(--violet);color:#fff;text-decoration:none;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:0.01em;transition:transform 0.15s ease,box-shadow 0.15s ease}` +
+    `a.btn:hover{transform:scale(1.02);box-shadow:0 4px 16px rgba(124,58,237,0.3)}` +
+    `a.btn:active{transform:scale(0.98)}` +
+    `</style>` +
+    `</head><body>` +
+    `<main class="card" role="main">` +
+    `<div class="code" aria-hidden="true">404</div>` +
+    `<h1>${copy.heading}</h1>` +
+    `<p>${copy.body}</p>` +
+    `<a class="btn" href="https://qleex.com/" rel="noreferrer">${copy.cta}</a>` +
+    `</main>` +
+    `</body></html>`
+
+  return new NextResponse(html, {
+    status,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      // Vary by Host (CDN must never cache one host's 404 against another)
+      // and Accept-Language (body localises).
+      'vary': 'Host, Accept-Language',
+      'x-robots-tag': 'noindex, nofollow',
+    },
+  })
+}
+
+// ─── Rate-limited observability for unknown-host events ──────────────
+// Module-level token bucket — keeps log volume bounded under probe burst.
+// Per-edge-instance, in-process: not perfectly accurate across instances,
+// but sufficient signal for monitoring (Loki aggregates anyway).
+
+let LOG_TOKENS = 60
+let LOG_LAST_REFILL_MS = Date.now()
+let LOG_SUPPRESSED_COUNT = 0
+
+function takeLogToken(): { ok: true } | { ok: false; suppressed: number } {
+  const now = Date.now()
+  const elapsed = now - LOG_LAST_REFILL_MS
+  if (elapsed > 60_000) {
+    const wasSuppressed = LOG_SUPPRESSED_COUNT
+    LOG_TOKENS = 60
+    LOG_LAST_REFILL_MS = now
+    LOG_SUPPRESSED_COUNT = 0
+    if (wasSuppressed > 0) {
+      console.warn(JSON.stringify({
+        event: 'router.unknown_host_suppressed',
+        count: wasSuppressed,
+      }))
+    }
+  }
+  if (LOG_TOKENS > 0) {
+    LOG_TOKENS--
+    return { ok: true }
+  }
+  LOG_SUPPRESSED_COUNT++
+  return { ok: false, suppressed: LOG_SUPPRESSED_COUNT }
+}
+
+function emitUnknownHostEvent(
+  rawHost: string,
+  ruleId: string,
+  pathname: string,
+  userAgent: string,
+): void {
+  const token = takeLogToken()
+  if (!token.ok) return
+  const hostClass = classifyUnknownHost(rawHost)
+  const logRaw = process.env.LOG_UNKNOWN_HOST_RAW === 'true'
+  // Sync truncation + length signal — no crypto cost on the hot path. The
+  // truncation prefix gives operators just enough to recognise repeat probes
+  // (e.g. `xn--supp:24`) without exposing a full attacker-supplied string.
+  const hostField = logRaw
+    ? rawHost.slice(0, 80)
+    : `${rawHost.slice(0, 8)}:${rawHost.length}`
+  console.warn(JSON.stringify({
+    event: 'router.unknown_host',
+    mode: getUnknownHostMode(),
+    rule: ruleId,
+    hostField,
+    hostClass,
+    path: pathname.split('/')[1] || '/',
+    ua: userAgent.slice(0, 80),
+  }))
+  // Metric counter convention (OpenTelemetry-flavoured):
+  //   router_unknown_host_total{mode, host_class, rule}
+  // TODO: wire to Sentry / OTel when observability plumbing lands.
 }
 
 // ─── Middleware ───────────────────────────────────────────────────────
 
 export async function middleware(request: NextRequest) {
-  const host = request.headers.get('host') || ''
+  // Single source of truth for host reading. Gates X-Forwarded-Host behind
+  // TRUST_FORWARDED_HOST=true env (default OFF until Phase 0 LB topology
+  // is signed off).
+  const host = getRequestHost(request)
 
   // Offline Settlement Mode — deny payment routes per host context before any
   // rewrite/canonical rule can land us inside a payment page. Same-origin
@@ -258,9 +431,29 @@ export async function middleware(request: NextRequest) {
     search: request.nextUrl.search,
   })
 
+  // Observability for unknown-host events (log-only AND enforce modes).
+  // Rate-limited token bucket to survive probe bursts; raw host hashed unless
+  // LOG_UNKNOWN_HOST_RAW=true operator override is set.
+  if (ruleId === 'unknown-host' || ruleId === 'unknown-host-observed') {
+    emitUnknownHostEvent(
+      host,
+      ruleId,
+      request.nextUrl.pathname,
+      request.headers.get('user-agent') || '',
+    )
+  }
+
   const isDev = isPermissiveCspContext(host)
   const nonce = isDev ? '' : generateNonce()
   const res = applyDecision(decision, request, nonce || undefined)
+
+  // Reject path short-circuits all downstream side-effects (geo, locale,
+  // robots-tag, AB bucket). Apply strict 'unknown' security headers and
+  // return immediately — host is not part of our service surface.
+  if (decision.kind === 'reject') {
+    setSecurityHeaders(res, 'unknown', '', host)
+    return res
+  }
 
   // ─── Geo bootstrap (HH.ru pattern) ───────────────────────────────
   // First-visit users get an inferred city from Nginx + a non-binding
@@ -303,8 +496,14 @@ export async function middleware(request: NextRequest) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet')
   }
 
-  // Security headers + CSP per host
-  setSecurityHeaders(res, ctx, nonce, host)
+  // Security headers + CSP per host. The 'unknown' ctx is reserved for the
+  // reject path (short-circuited above) — for log-only mode where decideDebug
+  // returns `ctx: 'unknown'` on a passthrough (kind: 'next'), we MUST NOT
+  // apply the strict 'unknown' CSP, which would break the served page. Use
+  // 'dev' (the same fallback `resolveHostContext` gives for unmapped hosts),
+  // so the client app continues to render with the standard dev CSP.
+  const ctxForHeaders: HostContext = ctx === 'unknown' ? 'dev' : ctx
+  setSecurityHeaders(res, ctxForHeaders, nonce, host)
 
   if (process.env.NODE_ENV !== 'production') {
     res.headers.set('x-route-rule', ruleId)

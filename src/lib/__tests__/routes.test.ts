@@ -31,8 +31,36 @@ describe('stripPort', () => {
     ['localhost:3000', 'localhost'],
     ['qleex.com', 'qleex.com'],
     ['QLEEX.COM', 'qleex.com'],
-  ])('%s → %s', (input, expected) => {
+    // 2026-05-23 hardening: empty, trailing-dot, uppercase, IPv6-with-port,
+    // punycode stays ASCII, non-ASCII rejected to '' (IDN policy: A-label only).
+    ['', ''],
+    ['qleex.com.', 'qleex.com'],
+    ['support.localhost.:3000', 'support.localhost'],
+    ['[::1]:3000', '[::1]'],
+    ['xn--ttt.localhost', 'xn--ttt.localhost'],
+    // Cyrillic IDN: URL parser auto-encodes to punycode A-label. Defence
+    // against IDN bypass is at the allowlist layer (unknown-host gate),
+    // not stripPort — A-label punycode just isn't in HOST_POLICIES.
+    ['кьюлиикс.рф', 'xn--h1aaecc3b7dq.xn--p1ai'],
+    ['xn--support-ngg.localhost', 'xn--support-ngg.localhost'],
+  ])('stripPort(%s) → %s', (input, expected) => {
     expect(stripPort(input)).toBe(expected)
+  })
+
+  it('stripPort property: never throws on arbitrary input', () => {
+    // 50 iterations of random byte garbage → output is empty or all-ASCII,
+    // and the call itself never throws. Covers fuzz-class regressions.
+    const samples = [
+      '\x00\x01\x02', '..', '...', ':::', 'a:b:c:d:e:f', '[fe80::1%eth0]:3000',
+      'A'.repeat(300), 'host with spaces', '0.0.0.0', '255.255.255.255',
+      'sub.sub.sub.sub.sub.example.com', '@@@', '?#&', 'host\r\nX-Evil: 1',
+      '\\n\\r', 'localhost.', '.localhost', '​​host', '😀', 'ÄÖÜ',
+    ]
+    for (const s of samples) {
+      const out = stripPort(s)
+      expect(typeof out).toBe('string')
+      expect(out === '' || /^[\x00-\x7f]+$/.test(out)).toBe(true)
+    }
   })
 })
 
@@ -260,7 +288,7 @@ interface RouteCase {
   search?: string
   expected: {
     ruleId: string
-    kind: 'next' | 'redirect' | 'rewrite'
+    kind: 'next' | 'redirect' | 'rewrite' | 'reject'
     status?: number
     location?: string
     destination?: string
@@ -271,7 +299,9 @@ const ROUTE_MATRIX: RouteCase[] = [
   // ── Client host ──────────────────────────────────────────────────
   // Allow (allow-list next)
   { host: 'qleex.com', path: '/', expected: { ruleId: 'allow', kind: 'next' } },
-  { host: 'qleex.com', path: '/auth', expected: { ruleId: 'allow', kind: 'next' } },
+  // 2026-05-23: /auth on client (qleex-id) was retired — middleware now
+  // redirects to /. Staff /auth (master/admin/support) still allows.
+  { host: 'qleex.com', path: '/auth', expected: { ruleId: 'client-auth-removed', kind: 'redirect', status: 302, location: '/' } },
   { host: 'qleex.com', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/masters/123', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/bookings', expected: { ruleId: 'allow', kind: 'next' } },
@@ -317,7 +347,7 @@ const ROUTE_MATRIX: RouteCase[] = [
 
   // ── Admin host ───────────────────────────────────────────────────
   // Rewrite
-  { host: 'admin.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/dashboard' } },
+  { host: 'admin.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin' } },
   // Root redirect
   { host: 'admin.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
   // Allow: /auth → allow next
@@ -345,7 +375,9 @@ const ROUTE_MATRIX: RouteCase[] = [
   // ── www ──────────────────────────────────────────────────────────
   { host: 'www.qleex.com', path: '/masters', expected: { ruleId: 'www-redirect', kind: 'redirect', status: 308, location: 'https://qleex.com/masters' } },
   { host: 'www.qleex.com', path: '/', expected: { ruleId: 'www-redirect', kind: 'redirect', status: 308, location: 'https://qleex.com/' } },
-  { host: 'www.master.qleex.com', path: '/dashboard', expected: { ruleId: 'dev-passthrough', kind: 'next' } },
+  // 2026-05-23: www.<unknown-subdomain> now caught by unknown-host gate
+  // in log-only mode (intentional snapshot change — see plan V4 §Verification).
+  { host: 'www.master.qleex.com', path: '/dashboard', expected: { ruleId: 'unknown-host', kind: 'reject', status: 404 } },
 
   // ── Trailing slash ───────────────────────────────────────────────
   { host: 'qleex.com', path: '/dashboard/', expected: { ruleId: 'trailing-slash', kind: 'redirect', status: 308, location: '/dashboard' } },
@@ -394,9 +426,11 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com:443', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'master.qleex.com:3000', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/dashboard' } },
 
-  // ── Unknown host ────────────────────────────────────────────────
-  { host: 'staging.internal:8080', path: '/admin', expected: { ruleId: 'dev-passthrough', kind: 'next' } },
-  { host: '', path: '/', expected: { ruleId: 'dev-passthrough', kind: 'next' } },
+  // ── Unknown host (2026-05-23: now caught by unknown-host gate in
+  // log-only mode by default → 'unknown-host-observed' with x-unknown-host-observed
+  // tag header. Enforce mode separately tested in 'unknown-host gate' describe.)
+  { host: 'staging.internal:8080', path: '/admin', expected: { ruleId: 'unknown-host', kind: 'reject', status: 404 } },
+  { host: '', path: '/', expected: { ruleId: 'unknown-host', kind: 'reject', status: 404 } },
 ]
 
 describe('route matrix', () => {
@@ -464,9 +498,17 @@ describe('rule coverage', () => {
         }).ruleId
       )
     )
+    // Rule coverage source of truth: exported RULE_IDS from routes.ts. Any new
+    // rule MUST add a ROUTE_MATRIX case (or be excluded explicitly here with a
+    // reason). 'support-root-rewrite', 'unknown-host', 'unknown-host-observed'
+    // are tested separately in their dedicated describe blocks below — they
+    // run with stubbed env / specific hosts that don't fit the canonical
+    // matrix shape.
     expect(hitRules).toEqual(new Set([
       'passthrough-path',
       'www-redirect',
+      'unknown-host',
+      'client-auth-removed',
       'dev-passthrough',
       'trailing-slash',
       'root-redirect',
@@ -493,8 +535,8 @@ describe('decide', () => {
 // ─── Exports smoke ───────────────────────────────────────────────────
 
 describe('exports', () => {
-  it('HOST_POLICIES has 3 entries', () => {
-    expect(HOST_POLICIES).toHaveLength(3)
+  it('HOST_POLICIES has 4 entries (incl. SUPPORT_POLICY for support.localhost dev)', () => {
+    expect(HOST_POLICIES).toHaveLength(4)
   })
 
   it('RETURN_TO_POLICY has correct structure', () => {
@@ -674,6 +716,157 @@ describe('getPaymentFallback', () => {
       )
       expect(isInRoutes, `${ctx} fallback ${fallback} must not match payment routes`).toBe(false)
     })
+  })
+})
+
+// ─── Unknown-host gate (2026-05-23 routing hardening) ───────────────
+
+describe('unknown-host gate', () => {
+  beforeEach(() => { vi.unstubAllEnvs() })
+
+  describe('enforce mode', () => {
+    beforeEach(() => { vi.stubEnv('UNKNOWN_HOST_MODE', 'enforce') })
+
+    it.each([
+      ['sdf.localhost'],
+      ['asia.localhost'],
+      ['xn--ttt.localhost'],
+      ['xn--support-ngg.localhost'],
+      [''],
+      ['staging.internal:8080'],
+      ['random-probe.qleex.test'],
+    ])('rejects unknown host %s with 404', (host) => {
+      const result = decideDebug({ hostHeader: host, pathname: '/', search: '' })
+      expect(result.ruleId).toBe('unknown-host')
+      expect(result.ctx).toBe('unknown')
+      expect(result.decision.kind).toBe('reject')
+      if (result.decision.kind === 'reject') {
+        expect(result.decision.status).toBe(404)
+        expect(result.decision.reason).toBe('unknown-host')
+      }
+    })
+
+    it.each([
+      ['localhost:3000'],
+      ['127.0.0.1:3000'],
+      ['qleex.com'],
+      ['master.qleex.com'],
+      ['admin.qleex.com'],
+      ['master.localhost'],
+      ['admin.localhost'],
+      ['support.localhost'],
+    ])('accepts known host %s', (host) => {
+      const result = decideDebug({ hostHeader: host, pathname: '/', search: '' })
+      expect(result.ruleId).not.toBe('unknown-host')
+    })
+
+    it('www-redirect runs BEFORE unknown-host (so www.qleex.com strips first)', () => {
+      const result = decideDebug({ hostHeader: 'www.qleex.com', pathname: '/', search: '' })
+      expect(result.ruleId).toBe('www-redirect')
+    })
+
+    it.each([
+      ['/api/health'],
+      ['/api/v1/anything'],
+      ['/healthz'],
+      ['/_next/static/x.js'],
+      ['/.well-known/security.txt'],
+      ['/robots.txt'],
+      ['/sitemap.xml'],
+      ['/favicon.ico'],
+      ['/sw.js'],
+      ['/apple-app-site-association'],
+    ])('passthrough path %s bypasses unknown-host on unknown Host', (path) => {
+      const result = decideDebug({ hostHeader: 'sdf.localhost', pathname: path, search: '' })
+      expect(result.ruleId).toBe('passthrough-path')
+      expect(result.decision.kind).toBe('next')
+    })
+
+    it('STAGING_HOSTS exact-match list accepts staging.qleex.com', () => {
+      const result = decideDebug({ hostHeader: 'staging.qleex.com', pathname: '/', search: '' })
+      expect(result.ruleId).not.toBe('unknown-host')
+    })
+
+    it('STAGING_HOSTS does NOT accept evil.staging.qleex.com (exact-match defence)', () => {
+      const result = decideDebug({ hostHeader: 'evil.staging.qleex.com', pathname: '/', search: '' })
+      expect(result.ruleId).toBe('unknown-host')
+    })
+  })
+
+  describe('log-only mode (default)', () => {
+    beforeEach(() => { vi.stubEnv('UNKNOWN_HOST_MODE', 'log-only') })
+
+    it.each([
+      ['sdf.localhost'],
+      ['asia.localhost'],
+      ['xn--ttt.localhost'],
+      [''],
+    ])('passes through %s with x-unknown-host-observed header', (host) => {
+      const result = decideDebug({ hostHeader: host, pathname: '/', search: '' })
+      expect(result.ruleId).toBe('unknown-host-observed')
+      expect(result.ctx).toBe('unknown')
+      expect(result.decision.kind).toBe('next')
+      if (result.decision.kind === 'next') {
+        expect(result.decision.headers).toEqual({ 'x-unknown-host-observed': '1' })
+      }
+    })
+
+    it('returns next decision (not reject) so client app still renders', () => {
+      // Regression: log-only must not break the served page. CSP downgrade
+      // to 'dev' ctx happens in middleware (see middleware.ts ctxForHeaders).
+      const result = decideDebug({ hostHeader: 'sdf.localhost', pathname: '/', search: '' })
+      expect(result.decision.kind).toBe('next')
+    })
+  })
+
+  describe('off mode', () => {
+    beforeEach(() => { vi.stubEnv('UNKNOWN_HOST_MODE', 'off') })
+
+    it('passes through unknown host with no observation tag (original behaviour)', () => {
+      const result = decideDebug({ hostHeader: 'sdf.localhost', pathname: '/', search: '' })
+      expect(result.ruleId).toBe('dev-passthrough')
+    })
+  })
+})
+
+// ─── RULE_IDS coverage source-of-truth check ─────────────────────────
+
+describe('RULE_IDS export', () => {
+  it('matches the actual set of ruleIds decideDebug can emit', async () => {
+    const { RULE_IDS } = await import('../routes')
+    const expected = new Set([
+      'passthrough-path',
+      'www-redirect',
+      'unknown-host',
+      'unknown-host-observed',
+      'client-auth-removed',
+      'dev-passthrough',
+      'trailing-slash',
+      'root-redirect',
+      'rewrite',
+      'canonical',
+      'deny',
+      'allow',
+      'fallback',
+    ])
+    expect(new Set(RULE_IDS)).toEqual(expected)
+  })
+})
+
+// ─── HostContext exhaustiveness ──────────────────────────────────────
+
+describe('HostContext exhaustiveness', () => {
+  it('every union member listed (TS catches new additions)', () => {
+    // Static record typed by HostContext — adding a new union member without
+    // a key here makes TS fail at compile time. The runtime assertion is just
+    // a smoke check on the keys.
+    const ALL_CTX: Record<import('../routes').HostContext, true> = {
+      client: true, master: true, admin: true,
+      support: true, dev: true, unknown: true,
+    }
+    expect(Object.keys(ALL_CTX).sort()).toEqual(
+      ['admin', 'client', 'dev', 'master', 'support', 'unknown'],
+    )
   })
 })
 

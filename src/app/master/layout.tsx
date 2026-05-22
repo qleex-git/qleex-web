@@ -29,7 +29,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (isPublicPage || !hydrated) return
-    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname)); return }
+    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname, 'master')); return }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }

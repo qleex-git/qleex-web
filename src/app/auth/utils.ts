@@ -29,6 +29,8 @@ export function getDefaultRedirect(ctx: HostContext): string {
     case 'master': return '/dashboard'
     case 'admin': return '/dashboard'
     case 'support': return '/dashboard'
+    case 'unknown': return '/'
+    // client | dev — same default
     default: return '/masters'
   }
 }
