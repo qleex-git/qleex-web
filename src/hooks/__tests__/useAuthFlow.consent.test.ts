@@ -110,7 +110,9 @@ describe('useAuthFlow — split-consent flow', () => {
     await runOtpToConsent(result)
 
     // 4th argument (registrationData) should be undefined per plan AD-1.
-    expect(vi.mocked(authApi.verifyEmailOtp).mock.calls[0][3]).toBeUndefined()
+    const call = vi.mocked(authApi.verifyEmailOtp).mock.calls[0]
+    expect(call).toBeDefined()
+    expect(call![3]).toBeUndefined()
   })
 
   it('verify response with result=authenticated + newUser:false → existing-user fast path (no consent)', async () => {
@@ -147,7 +149,9 @@ describe('useAuthFlow — split-consent flow', () => {
     })
 
     expect(vi.mocked(authApi.completeRegistration)).toHaveBeenCalledTimes(1)
-    const [pendingTokenArg, regDataArg, marketingArg] = vi.mocked(authApi.completeRegistration).mock.calls[0]
+    const call = vi.mocked(authApi.completeRegistration).mock.calls[0]
+    expect(call).toBeDefined()
+    const [pendingTokenArg, regDataArg, marketingArg] = call!
     expect(pendingTokenArg).toBe('TOK')
     expect(regDataArg.acceptances).toEqual(['t', 'p', 'pd'])
     expect(regDataArg.ageDeclared).toBe(true)
@@ -260,8 +264,9 @@ describe('useAuthFlow — split-consent flag OFF (legacy)', () => {
 
     // 4th argument should be a regData object, not undefined.
     const args = vi.mocked(authApi.verifyEmailOtp).mock.calls[0]
-    expect(args[3]).toBeDefined()
-    expect(args[3]).toMatchObject({ acceptances: expect.any(Array), ageDeclared: expect.any(Boolean) })
+    expect(args).toBeDefined()
+    expect(args![3]).toBeDefined()
+    expect(args![3]).toMatchObject({ acceptances: expect.any(Array), ageDeclared: expect.any(Boolean) })
   })
 
   it('marketing opt-in still fire-and-forget on legacy path', async () => {

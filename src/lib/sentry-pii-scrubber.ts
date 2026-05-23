@@ -20,7 +20,47 @@ type ScrubbableEvent = {
   request?: {
     headers?: Record<string, string> | unknown
     query_string?: string | unknown
+    data?: unknown
   }
+}
+
+/**
+ * Keys whose values must be redacted from any request body, breadcrumb data,
+ * or other free-form object captured by Sentry. Lower-cased for case-insensitive
+ * matching. Add new entries here when introducing any new high-sensitivity
+ * field that may travel in `request.data` (POST body) — Sentry SDK 10's
+ * `sendDefaultPii: false` default does NOT capture XHR bodies, but a future
+ * developer enabling it or adding `Sentry.addBreadcrumb({data:{...}})` with
+ * a sensitive field would leak otherwise.
+ */
+const SENSITIVE_BODY_KEYS = new Set([
+  'pendingtoken',              // /auth/registration/complete — opaque registration token
+  'registrationdata',          // legal acceptance bundle (acceptances UUIDs + birthDate)
+  'accesstoken',
+  'refreshtoken',
+  'password',
+  'idtoken',                   // Google/Apple OAuth id_token
+  'initdata',                  // Telegram Mini App init data (signed payload)
+  'sessiontoken',              // Telegram login deep-link session token
+  'code',                      // OTP code
+])
+
+function redactSensitiveBody(value: unknown): unknown {
+  if (value == null) return value
+  if (Array.isArray(value)) return value.map(redactSensitiveBody)
+  if (typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(obj)) {
+      if (SENSITIVE_BODY_KEYS.has(k.toLowerCase())) {
+        out[k] = '[Redacted]'
+      } else {
+        out[k] = redactSensitiveBody(v)
+      }
+    }
+    return out
+  }
+  return value
 }
 
 const PHONE_RU =
@@ -65,6 +105,11 @@ export function scrubSentryEvent<E extends ScrubbableEvent>(event: E): E {
         if (crumb.data && typeof crumb.data.url === 'string') {
           crumb.data.url = maskPii(crumb.data.url)
         }
+        // Breadcrumb data objects (e.g. XHR body captured if sendDefaultPii is
+        // accidentally enabled) — recursively redact sensitive keys.
+        if (crumb.data) {
+          crumb.data = redactSensitiveBody(crumb.data) as Record<string, unknown>
+        }
       }
     }
 
@@ -79,6 +124,13 @@ export function scrubSentryEvent<E extends ScrubbableEvent>(event: E): E {
       }
       if (typeof event.request.query_string === 'string') {
         event.request.query_string = maskPii(event.request.query_string) ?? event.request.query_string
+      }
+      // Request body — recursively redact any sensitive keys. The Sentry SDK
+      // does not capture bodies by default, but a future `sendDefaultPii: true`
+      // flip or a programmatic `Sentry.setContext('request', { data })` call
+      // would otherwise leak pendingToken / accessToken / OTP code.
+      if (event.request.data != null) {
+        event.request.data = redactSensitiveBody(event.request.data)
       }
     }
 
