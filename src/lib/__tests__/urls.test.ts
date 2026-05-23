@@ -191,6 +191,28 @@ describe('resolveHostContextFromEnv', () => {
     vi.stubEnv('NEXT_PUBLIC_MASTER_HOST', 'master.qleex.com')
     expect(resolveHostContextFromEnv('www.master.qleex.com')).toBe('master')
   })
+
+  // 2026-05-23: server-side `resolveHostContext` now returns 'support' for
+  // support.localhost. The client-side helper here must agree, otherwise
+  // hydration mismatches kick in on components branching on ctx.
+  it('support.localhost → support (dev convenience fallback)', () => {
+    // No env stubs → all *_HOST default to 'localhost'. Helper should still
+    // recognise the canonical support.localhost dev hostname.
+    expect(resolveHostContextFromEnv('support.localhost')).toBe('support')
+  })
+
+  it('master.localhost → master (dev convenience fallback)', () => {
+    expect(resolveHostContextFromEnv('master.localhost')).toBe('master')
+  })
+
+  it('admin.localhost → admin (dev convenience fallback)', () => {
+    expect(resolveHostContextFromEnv('admin.localhost')).toBe('admin')
+  })
+
+  it('support.qleex.com → support when NEXT_PUBLIC_SUPPORT_HOST set', () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPPORT_HOST', 'support.qleex.com')
+    expect(resolveHostContextFromEnv('support.qleex.com')).toBe('support')
+  })
 })
 
 // ─── getHostContext SSR ──────────────────────────────────────────────

@@ -760,8 +760,12 @@ export function decideDebug(input: DecideInput): DecisionDebug {
   // are unaffected — they have their own dedicated /auth pages with
   // distinct flows.
   if ((ctx === 'client' || ctx === 'dev') && input.pathname === '/auth') {
+    // Strip search params: the retired qleex-id page is gone, so any returnTo/
+    // from / token query is meaningless on the homepage and would just clutter
+    // analytics. If a future flow (magic-link, recovery) needs to carry state,
+    // it gets its own dedicated path under /auth/* that's allow-listed here.
     return {
-      decision: { kind: 'redirect', status: 302, location: `/${input.search}` },
+      decision: { kind: 'redirect', status: 302, location: '/' },
       ruleId: 'client-auth-removed',
       ctx,
     }

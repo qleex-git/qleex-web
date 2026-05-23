@@ -146,6 +146,13 @@ export function toSupport(path: string): string {
 /**
  * Resolve host context from hostname string using env vars.
  * Testable core — does not read window.location.
+ *
+ * 2026-05-23: mirror the server-side `resolveHostContext` semantics now
+ * that SUPPORT_POLICY is a full first-class policy. Client-side ctx
+ * computation MUST agree with the server-side header `x-host-context` so
+ * components branching on `ctx === 'support'` don't render the wrong arm
+ * during hydration. The dev convenience block recognises the canonical
+ * `<role>.localhost` shorthand without requiring env-var overrides.
  */
 export function resolveHostContextFromEnv(host: string): HostContext {
   let h = stripPort(host)
@@ -153,7 +160,12 @@ export function resolveHostContextFromEnv(host: string): HostContext {
   if (h === getClientHost()) return 'client'
   if (h === getMasterHost()) return 'master'
   if (h === getAdminHost()) return 'admin'
-  // Support returns 'dev' (variant A: no support in HostContext policy yet)
+  if (h === getSupportHost() && getSupportHost() !== 'localhost') return 'support'
+  // Dev convenience — recognise canonical *.localhost names without
+  // requiring NEXT_PUBLIC_*_HOST env overrides on every dev box.
+  if (h === 'master.localhost') return 'master'
+  if (h === 'admin.localhost') return 'admin'
+  if (h === 'support.localhost') return 'support'
   return 'dev'
 }
 

@@ -11,20 +11,36 @@
  * runtime which has access to server env, and we explicitly DO NOT want this
  * flag in the public client bundle.
  *
+ * Multi-hop XFH handling: per RFC 7239, when multiple proxies are in the
+ * chain each proxy APPENDS its forwarded-from to the comma-separated list,
+ * so the LEFTMOST value is the original client-supplied (attacker-controlled)
+ * value, and the RIGHTMOST is what the LAST trusted proxy verified. For
+ * single-hop setups (the only configuration we currently endorse — Yandex
+ * Cloud LB → Next.js direct), XFH has exactly one value and both ends are
+ * equivalent. To stay safe against future multi-hop chains, this helper
+ * REFUSES to interpret a multi-value XFH and falls back to the Host header.
+ * If multi-hop is needed, configure the upstream proxy to STRIP/REPLACE
+ * XFH so only one value arrives.
+ *
+ * Read env per-call (not module-cached) so tests can stub via vi.stubEnv.
+ *
  * Owner: routing — see CODEOWNERS.
  */
 import type { NextRequest } from 'next/server'
 
-const TRUSTED_PROXY = process.env.TRUST_FORWARDED_HOST === 'true'
+function trustForwardedHost(): boolean {
+  return process.env.TRUST_FORWARDED_HOST === 'true'
+}
 
 export function getRequestHost(req: NextRequest): string {
-  if (TRUSTED_PROXY) {
+  if (trustForwardedHost()) {
     const xfh = req.headers.get('x-forwarded-host')
-    if (xfh) {
-      // Take only the first hop (rightmost is closest to client; leftmost is
-      // closest to upstream LB which is what we're trusting here).
-      const first = xfh.split(',')[0]
-      if (first) return first.trim()
+    // Single-hop only: if a comma appears, we can't safely determine the
+    // trusted value without a configured trusted-proxy CIDR (out of scope).
+    // Fall back to Host header — the LB's immediate hop is what landed here.
+    if (xfh && !xfh.includes(',')) {
+      const trimmed = xfh.trim()
+      if (trimmed) return trimmed
     }
   }
   return req.headers.get('host') || ''

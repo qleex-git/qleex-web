@@ -189,17 +189,23 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
       res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
       break
 
-    case 'unknown':
+    case 'unknown': {
       // Strict CSP for the unknown-host 404 reject path. default-src 'none'
       // blocks scripts/fetches/images/fonts/frames — the inline 404 body has
       // none of those. style-src 'unsafe-inline' allows the embedded <style>
       // tag that styles the branded page (mirrors not-found.tsx visual). No
       // XSS surface — the body is fully middleware-controlled with no user
       // input substitution. HSTS guard is prod-only via the isDev branch.
-      res.headers.set(
-        cspHeader,
-        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
-      )
+      const strictCsp =
+        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+      res.headers.set(cspHeader, strictCsp)
+      // Override the F12 Report-Only mirror that line ~155 set with the full
+      // production policy — otherwise the reject response leaks the entire
+      // connect-src subdomain list + script-src nonce structure to anyone
+      // probing an unknown host. Belt-and-braces: set both header names so
+      // either is overridden regardless of which one isDev picked above.
+      res.headers.set('Content-Security-Policy-Report-Only', strictCsp)
+      res.headers.set('Content-Security-Policy', strictCsp)
       res.headers.set('X-Frame-Options', 'DENY')
       res.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
       res.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
@@ -209,6 +215,7 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
       // so enumerate the canonical set used on staff subdomains.
       res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
       break
+    }
   }
 }
 
@@ -282,7 +289,9 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
 function buildUnknownHostReject(request: NextRequest, status: 404): NextResponse {
   const acceptLang = request.headers.get('accept-language') || ''
   // Case-insensitive — browsers vary case of language tags ('en-US' vs 'EN-US').
-  const lang = /^en\b|^en[-,;]/i.test(acceptLang) ? 'en' : 'ru'
+  // The `_` variant (`en_US`) is accepted too: `_` is in `\w` so `\b` doesn't
+  // match between `n` and `_`; spell out the separator class explicitly.
+  const lang = /^en\b|^en[-_,;]/i.test(acceptLang) ? 'en' : 'ru'
 
   const copy = lang === 'ru'
     ? {
