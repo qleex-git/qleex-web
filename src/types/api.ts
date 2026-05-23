@@ -16,7 +16,25 @@ import type { components } from './api-generated'
 // ─── Core entities ────────────────────────────────────────────────────────────
 
 export type User                 = components['schemas']['UserDto']
-export type TokenResponse        = components['schemas']['TokenResponseDto']
+
+/**
+ * Two-stage registration flow (`app.auth.split-consent.enabled=true`):
+ * verify endpoints may return a `result: "registration_pending"` shape
+ * instead of the regular authenticated tokens. Widening here until the
+ * next `npm run gen:schema` regen picks up `AuthVerifyResponseDto`.
+ */
+export type PendingRegistration = {
+  pendingToken: string
+  expiresInSeconds: number
+}
+export type TokenResponse        = components['schemas']['TokenResponseDto'] & {
+  /** "authenticated" | "registration_pending" — discriminator field. */
+  result?: 'authenticated' | 'registration_pending'
+  /** Present iff result === "registration_pending". */
+  pendingRegistration?: PendingRegistration
+  /** Server-driven next-step hint: "consent" | "name" | "home". */
+  next?: 'consent' | 'name' | 'home'
+}
 export type CreateBookingDto     = components['schemas']['CreateBookingDto']
 export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto']
 // unreadChatCount, chatAvailable, chatWritable, overdue are now in generated BookingDto.

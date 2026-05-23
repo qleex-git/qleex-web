@@ -1,4 +1,5 @@
 export { AuthIdentifierStep } from './AuthIdentifierStep'
 export { AuthOtpStep } from './AuthOtpStep'
 export { AuthTelegramOtpStep } from './AuthTelegramOtpStep'
+export { AuthConsentStep } from './AuthConsentStep'
 export { AuthNameStep } from './AuthNameStep'

@@ -22,6 +22,7 @@ import {
   AuthIdentifierStep,
   AuthOtpStep,
   AuthTelegramOtpStep,
+  AuthConsentStep,
   AuthNameStep,
 } from '@/components/auth/steps'
 
@@ -34,7 +35,7 @@ interface AuthSheetProps {
 
 /* ── Step progress dots ───────────────────────────────────────────── */
 
-const DOT_STEPS = ['identifier', 'otp', 'name'] as const // visual dots (otp and telegram-otp share same dot)
+const DOT_STEPS = ['identifier', 'otp', 'consent', 'name'] as const // visual dots (telegram-otp shares the OTP dot)
 
 function StepDots({ step }: { step: string }) {
   const currentIdx = step === 'telegram-otp'
@@ -196,6 +197,16 @@ export function AuthSheet({
           loading={flow.loading}
           onSubmit={flow.submitTelegramOtp}
           onBack={flow.handleOtpBack}
+        />
+      )}
+
+      {flow.step === 'consent' && (
+        <AuthConsentStep
+          legalAcceptance={flow.legalAcceptance}
+          loading={flow.loading}
+          onLegalAcceptanceChange={flow.setLegalAcceptance}
+          onSubmit={flow.submitConsent}
+          onBack={flow.handleConsentBack}
         />
       )}
 

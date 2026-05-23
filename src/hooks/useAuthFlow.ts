@@ -12,7 +12,7 @@ import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
-import { isPhoneAuthEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isSplitConsentEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -25,7 +25,7 @@ import {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'name'
+export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name'
 export type AuthMode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
@@ -63,9 +63,11 @@ export interface AuthFlow {
   submitEmail: (data: EmailForm) => Promise<void>
   submitOtp: (data: OtpForm) => Promise<void>
   submitTelegramOtp: (data: OtpForm) => Promise<void>
+  submitConsent: () => Promise<void>
   submitName: () => Promise<void>
   startTelegramLogin: () => Promise<void>
   handleOtpBack: () => void
+  handleConsentBack: () => void
   setPhone: (phone: string | null) => void
   setPhoneReady: (ready: boolean) => void
   setNameValue: (name: string) => void
@@ -101,6 +103,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const [demographics, setDemographics] = useState<DemographicsState>(
     initialDemographicsState,
   )
+  // Pending-registration token returned by /verify when split-consent flag is
+  // ON and the user is new. Held in React state only (NOT localStorage) — see
+  // plan AD-9: on reload, user re-requests OTP which invalidates the old
+  // pending and issues a fresh one (backend invalidate-on-reissue).
+  const [pendingToken, setPendingToken] = useState<string | null>(null)
+  const consentSubmittingRef = useRef(false)
 
   const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
   const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
@@ -193,7 +201,15 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function submitOtp({ code }: OtpForm) {
     setLoading(true)
     try {
-      const regData = buildRegistrationData()
+      // When split-consent flag is ON, the consent step lives AFTER verify —
+      // so verify carries no `registrationData`. The backend issues a
+      // pending-registration token instead, and the consent step POSTs the
+      // legal bundle to /auth/registration/complete to finalise.
+      //
+      // When flag is OFF (legacy), verify must carry `registrationData` for
+      // new users — the backend's `findOrCreateUserWithLegalGate` throws on
+      // missing legal bundle.
+      const regData = isSplitConsentEnabled() ? undefined : buildRegistrationData()
       // Same defense-in-depth pattern as submitPhone — phone branch must be
       // both selected AND flag-on. With flag off `mode` cannot become 'phone'
       // (switchMode is a no-op, initial mode coerced to email), so the email
@@ -204,6 +220,16 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         : await authApi.verifyEmailOtp(identifier, code, registrationContext, regData)
       const tokens = res.data.data
       if (!tokens) throw new Error('Auth response missing tokens')
+
+      // Split-consent flow: new user → pending-registration handoff.
+      if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
+        setPendingToken(tokens.pendingRegistration.pendingToken)
+        track('auth_consent_step_shown', { mode })
+        setStep('consent')
+        return
+      }
+
+      // Legacy / existing-user authenticated path.
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
@@ -217,14 +243,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setUser(me)
         completeAuth()
       }
-      // 38-ФЗ ст.18 — marketing opt-in is recorded as a separate consent
-      // entry via the existing ConsentService rather than bundled into
-      // registrationData. We send it post-verify (regardless of newUser
-      // flag) so returning users who tick the box at re-registration also
-      // update their preference. Failure here is non-fatal — the user is
-      // already authenticated; the toast surfaces but doesn't block the
-      // session.
-      if (legalAcceptance.marketingOptIn) {
+      // Legacy marketing path (flag OFF): fire-and-forget post-verify. Per
+      // plan AD-8, the split-consent flow bundles this into /complete body
+      // instead — see submitConsent below.
+      if (!isSplitConsentEnabled() && legalAcceptance.marketingOptIn) {
         consentApi.updateAuth({ marketing: 'GRANTED' }).catch(() => {
           // Silent — consent will be retried on next opportunity (banner
           // re-prompt, settings page).
@@ -242,6 +264,77 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     } finally {
       setLoading(false)
     }
+  }
+
+  /**
+   * Stage 2 of the two-stage registration flow. Called from `AuthConsentStep`
+   * after the user ticks the 4 mandatory checkboxes (+ optional marketing).
+   *
+   * Sends pendingToken + regData + marketingOptIn to `/auth/registration/complete`
+   * in one POST — marketing decision lands in the same DB transaction as user
+   * creation (plan AD-8).
+   *
+   * Replay guard: `consentSubmittingRef` prevents double-click while in-flight.
+   *
+   * Lockout-on-reload (plan AD-9): if the backend returns
+   * `REGISTRATION_PENDING_INVALID` or `_EXPIRED` (e.g., 10-min TTL exceeded,
+   * old token re-used), reset pendingToken and bounce back to identifier so
+   * the user re-requests an OTP (which invalidates the old pending and issues
+   * a fresh one server-side).
+   */
+  async function submitConsent() {
+    if (consentSubmittingRef.current) return
+    if (!pendingToken) {
+      toast.error('Сессия регистрации потеряна. Начните вход заново.')
+      setStep('identifier')
+      return
+    }
+    if (!legalAcceptance.ready) {
+      toast.error('Подтвердите все обязательные согласия.')
+      return
+    }
+    consentSubmittingRef.current = true
+    setLoading(true)
+    try {
+      const regData = buildRegistrationData()
+      const res = await authApi.completeRegistration(
+        pendingToken,
+        regData,
+        legalAcceptance.marketingOptIn,
+      )
+      const tokens = res.data.data
+      if (!tokens || !tokens.accessToken || !tokens.refreshToken) {
+        throw new Error('Auth response missing tokens')
+      }
+      await createSession(tokens.refreshToken)
+      setTokens(tokens.accessToken, tokens.refreshToken)
+      setPendingToken(null)
+      track('auth_success', { mode, via: 'consent' })
+      // Server-driven next step — default to 'name' for new users.
+      setStep(tokens.next === 'home' ? 'identifier' : 'name')
+      if (tokens.next === 'home') completeAuth()
+    } catch (err) {
+      const message = extractError(err, 'Не удалось завершить регистрацию')
+      toast.error(message)
+      track('auth_failed', { mode, via: 'consent' })
+      // Backend signals stale pending → kick user back to identifier so they
+      // can re-request OTP and get a fresh pending.
+      const code = ((err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code) ?? null
+      if (code === 'REGISTRATION_PENDING_INVALID' || code === 'REGISTRATION_PENDING_EXPIRED') {
+        setPendingToken(null)
+        setStep('identifier')
+      }
+    } finally {
+      consentSubmittingRef.current = false
+      setLoading(false)
+    }
+  }
+
+  function handleConsentBack() {
+    // Drop the pending token (it can't be reused — single-use) and return to
+    // identifier. User will re-request a fresh OTP if they want to continue.
+    setPendingToken(null)
+    setStep('identifier')
   }
 
   async function submitName() {
@@ -300,8 +393,23 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function submitTelegramOtp({ code }: OtpForm) {
     setLoading(true)
     try {
+      // Telegram deeplink (TelegramLoginService) is on the LEGACY strict path
+      // per the PR-1 carve-out (session-state coupling). Always send regData
+      // for the deeplink flow regardless of split-consent flag — backend will
+      // throw on missing legalContext otherwise.
       const res = await authApi.telegramVerify(telegramSession, code, buildRegistrationData())
       const tokens = res.data.data!
+
+      // Defensive: in case the backend ever issues a pending here (would be
+      // surprising for the deeplink flow), surface the consent step rather
+      // than crashing.
+      if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
+        setPendingToken(tokens.pendingRegistration.pendingToken)
+        track('auth_consent_step_shown', { mode: 'telegram' })
+        setStep('consent')
+        return
+      }
+
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode: 'telegram' })
@@ -313,7 +421,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setUser(meRes.data.data!)
         completeAuth()
       }
-      // 38-ФЗ ст.18 — see submitOtp comment.
+      // 38-ФЗ ст.18 — legacy marketing path for deeplink (always-fire because
+      // deeplink doesn't take the split-consent path).
       if (legalAcceptance.marketingOptIn) {
         consentApi.updateAuth({ marketing: 'GRANTED' }).catch(() => { /* silent */ })
       }
@@ -399,6 +508,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setPhoneReady(false)
     setLegalAcceptance(initialLegalAcceptanceState)
     setDemographics(initialDemographicsState)
+    setPendingToken(null)
+    consentSubmittingRef.current = false
     submittedRef.current = false
     emailForm.reset()
     otpForm.reset()
@@ -424,9 +535,11 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     submitEmail,
     submitOtp,
     submitTelegramOtp,
+    submitConsent,
     submitName,
     startTelegramLogin,
     handleOtpBack,
+    handleConsentBack,
     setPhone,
     setPhoneReady,
     setNameValue,

@@ -91,6 +91,30 @@ export const authApi = {
     ),
 
   /**
+   * Stage 2 of the two-stage registration flow — POSTs the legal acceptance
+   * bundle + optional marketing opt-in to finalise a pending registration
+   * issued by a prior verify call.
+   *
+   * Backend gated by `app.auth.split-consent.enabled`. Frontend should only
+   * call this when a prior verify response carried `result: "registration_pending"`.
+   *
+   * `marketingOptIn` rides in the body (NOT a separate fire-and-forget POST):
+   * the marketing consent decision is written in the same database transaction
+   * as user creation, so no drift between auth state and consent state.
+   */
+  completeRegistration: (
+    pendingToken: string,
+    registrationData: RegistrationData,
+    marketingOptIn: boolean,
+  ) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/registration/complete', {
+      pendingToken,
+      deviceId: getDeviceId(),
+      registrationData,
+      marketingOptIn,
+    }),
+
+  /**
    * F128 — DEPRECATED. Production callers must use `refreshSession()` from
    * `@/lib/auth-session` (which proxies through the BFF route at
    * `/api/auth/refresh`, where the RT lives in an HttpOnly cookie). This
