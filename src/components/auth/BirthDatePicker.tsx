@@ -97,8 +97,18 @@ export function BirthDatePicker({
   }
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    // Strip everything that isn't a digit; cap at 8 (DDMMYYYY).
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 8)
+    const rawValue = e.target.value
+    // Browser autofill via `autocomplete="bday"` writes the ISO form
+    // `YYYY-MM-DD` per the WHATWG spec (Chrome / Safari behaviour). If
+    // we strip non-digits first we'd mis-interpret "1985-01-15" as
+    // DDMMYYYY → "19.85.0115" — garbled date + the user has no idea
+    // why their autofill failed. Detect ISO BEFORE stripping and
+    // reorder to DDMMYYYY so the rest of the pipeline is unchanged.
+    const isoAutofill = rawValue.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+    const digits = isoAutofill
+      ? `${isoAutofill[3]}${isoAutofill[2]}${isoAutofill[1]}`
+      : rawValue.replace(/\D/g, '')
+    const raw = digits.slice(0, 8)
     setInputText(applyMask(raw))
 
     if (raw.length < 8) {
@@ -166,6 +176,7 @@ export function BirthDatePicker({
         value={inputText}
         onChange={handleInputChange}
         aria-label="Дата рождения"
+        aria-required="true"
         aria-describedby={ariaDescribedBy}
         aria-invalid={visuallyInvalid || undefined}
         maxLength={10}
