@@ -36,6 +36,8 @@ export const LEGAL_URLS = {
  *
  * If you need to change this — talk to legal first.
  */
+import { formatRussianYears } from '@/lib/age'
+
 export const IDENTIFIER_DISCLOSURE = {
   // Visible text variants by primary button action context.
   prefixClient: 'Нажимая «Получить код», вы подтверждаете, что ознакомлены с',
@@ -108,15 +110,3 @@ export function consentStatusText(state: {
   return ''
 }
 
-/**
- * Russian inflection for "лет / года / год". Quick-and-dirty since this
- * only renders for whole-years 18..120 — no need to ship a full Slavic
- * pluralization library.
- */
-function formatRussianYears(years: number): string {
-  const mod10 = years % 10
-  const mod100 = years % 100
-  if (mod10 === 1 && mod100 !== 11) return `${years} год`
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${years} года`
-  return `${years} лет`
-}

@@ -58,3 +58,16 @@ export function isAdult(
   const age = computeAge(birthDate, today)
   return age !== null && age >= MIN_AGE_YEARS
 }
+
+/**
+ * Russian plural form for whole-year counts: "1 год", "2 года", "5 лет".
+ * Quick-and-dirty rule (mod 10 + mod 100) — full Slavic pluralization
+ * library is overkill for 0-150 years.
+ */
+export function formatRussianYears(years: number): string {
+  const mod10 = years % 10
+  const mod100 = years % 100
+  if (mod10 === 1 && mod100 !== 11) return `${years} год`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${years} года`
+  return `${years} лет`
+}

@@ -8,10 +8,8 @@ import {
 } from '@/components/auth/LegalAcceptanceCheckboxes'
 import { BirthDatePicker } from '@/components/auth/BirthDatePicker'
 import { useToday } from '@/hooks/useToday'
-import { computeAge, isAdult } from '@/lib/age'
 import {
   CONSENT_FOOTER_DISCLOSURE,
-  CONSENT_LABELS,
   CONSENT_SUBHEADING,
   LEGAL_URLS,
   consentStatusText,
@@ -73,22 +71,17 @@ export function AuthConsentStep({
     headingRef.current?.focus()
   }, [])
 
-  // F14 — `useToday()` for SSR safety; fall back to frozen Date if hook
-  // not flipped yet. BirthDatePicker accepts `today` directly and clamps
-  // its own year range to 18-100 yrs ago — no manual min/max strings.
+  // F14 — `useToday()` for SSR safety; fall back to frozen Date if
+  // the hook hasn't flipped yet. BirthDatePicker accepts `today`
+  // directly and clamps its own year range — no min/max derivation
+  // needed here, no isAdult re-check (picker only emits valid ISO).
   const todayHook = useToday()
   const today = useMemo(() => todayHook ?? new Date(), [todayHook])
 
-  // DOB-first ordering (iteration-2 polish, 2026-05-24): DOB sits ABOVE
-  // the consent checkboxes — natural flow ("tell me about you, then
-  // approve"); mirrors VK/Yandex/Ozon. `computeAge` is local UI
-  // computation, not 152-ФЗ-grade processing (no transmission/storage
-  // until /complete). Server-side LegalGateService is authoritative.
-  const dobAge = useMemo(() => computeAge(birthDate, today), [birthDate, today])
-  const birthDateValid = useMemo(
-    () => birthDate !== null && isAdult(birthDate, today),
-    [birthDate, today],
-  )
+  // BirthDatePicker self-validates and emits `null` for any
+  // invalid/incomplete state. A non-null `birthDate` is therefore
+  // already confirmed valid + in the 18-121 yr range.
+  const birthDateValid = birthDate !== null
 
   const pdChecked = legalAcceptance.acceptances.length >= 1
   const statusText = consentStatusText({
@@ -97,10 +90,7 @@ export function AuthConsentStep({
   })
 
   const submitDisabled =
-    loading ||
-    !legalAcceptance.ready ||
-    !birthDate ||
-    !birthDateValid
+    loading || !legalAcceptance.ready || !birthDateValid
 
   return (
     <>
@@ -118,44 +108,12 @@ export function AuthConsentStep({
       </div>
 
       <div className="space-y-5">
-        <div className="space-y-2">
-          <span className="block text-sm font-medium text-foreground">
-            {CONSENT_LABELS.birthDateLabel}
-            <span className="ml-1 text-state-error" aria-hidden="true">*</span>
-          </span>
-          <BirthDatePicker
-            value={birthDate}
-            onChange={onBirthDateChange}
-            invalid={!!birthDate && !birthDateValid}
-            today={today}
-            ariaDescribedBy={
-              !birthDate
-                ? 'auth-consent-birth-date-hint'
-                : birthDateValid
-                  ? 'auth-consent-birth-date-success'
-                  : 'auth-consent-birth-date-error'
-            }
-          />
-          {!birthDate && (
-            <p id="auth-consent-birth-date-hint" className="text-xs text-text-muted">
-              {CONSENT_LABELS.birthDateHelp}
-            </p>
-          )}
-          {!!birthDate && birthDateValid && dobAge !== null && (
-            <p id="auth-consent-birth-date-success" className="text-xs text-state-success">
-              {CONSENT_LABELS.birthDateAgeReveal(dobAge)}
-            </p>
-          )}
-          {!!birthDate && !birthDateValid && (
-            <p
-              id="auth-consent-birth-date-error"
-              role="alert"
-              className="text-xs text-state-error"
-            >
-              {CONSENT_LABELS.birthDateError}
-            </p>
-          )}
-        </div>
+        <BirthDatePicker
+          value={birthDate}
+          onChange={onBirthDateChange}
+          today={today}
+          testId="auth-consent-birth-date"
+        />
 
         <LegalAcceptanceCheckboxes
           value={legalAcceptance}
