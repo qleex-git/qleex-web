@@ -112,6 +112,37 @@ export function BirthDatePicker({
           startMonth={startMonth}
           endMonth={endMonth}
           disabled={{ before: startMonth, after: endMonth }}
+          classNames={{
+            // Caption row: dropdowns sit here, centered, with breathing room
+            // — the shared Calendar's flex-h-8 was too tight and clashed
+            // with the new dropdown captionLayout.
+            month_caption: 'flex justify-center items-center gap-2 py-1 pb-2',
+            // Hide the sighted label — the dropdowns ARE the label now;
+            // showing both produced duplicate "май май 2001 2001" text.
+            // Keep sr-only so screen-readers still announce the month.
+            caption_label: 'sr-only',
+            // Container for year + month selects
+            dropdowns: 'flex items-center gap-1.5',
+            // Each native <select> wrapper. dropdown_root contains the
+            // select + chevron icon side by side; we make it look like
+            // a soft pill button.
+            dropdown_root: cn(
+              'relative inline-flex items-center rounded-lg px-2.5 py-1',
+              'bg-surface-tinted hover:bg-surface-tinted/70 transition-colors',
+              'focus-within:ring-2 focus-within:ring-primary/20',
+            ),
+            // The actual <select>; visually transparent over the wrapper.
+            dropdown: cn(
+              'appearance-none bg-transparent pr-5 text-sm font-semibold capitalize',
+              'cursor-pointer outline-none',
+            ),
+            // The dropdown chevron icon (rendered by react-day-picker)
+            chevron: 'h-3.5 w-3.5 text-text-muted',
+            // Hide prev/next month nav — the year+month dropdowns handle
+            // navigation more directly for DOB picking (no one wants to
+            // chevron through 480 months from today back to 1985).
+            nav: 'hidden',
+          }}
         />
       </PopoverContent>
     </Popover>
