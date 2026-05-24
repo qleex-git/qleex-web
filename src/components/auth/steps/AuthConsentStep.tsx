@@ -88,17 +88,13 @@ export function AuthConsentStep({
     return d.toISOString().slice(0, 10)
   }, [today])
 
-  // PD-gate proxy: gate the DOB input on "user has clicked something on the
-  // consent form". The dedicated PD-row identity isn't exposed here without
-  // plumbing PD_CONSENT doc UUID, which the LegalAcceptanceCheckboxes
-  // internally tracks. Acceptable proxy because:
-  //   1) Server is authoritative on age (computeAge >= 18 cross-check)
-  //   2) Server requires PD_CONSENT UUID in acceptances; FE-side bypass
-  //      doesn't help an attacker
-  //   3) The UX intent is "show user nothing happens until they engage" —
-  //      coarse proxy is fine for UX, real security is server-side
-  const dobInputEnabled = legalAcceptance.acceptances.length > 0
-
+  // DOB-first ordering (iteration-2 polish, 2026-05-24): DOB sits ABOVE the
+  // consent checkboxes — natural flow ("tell me about you, then approve"),
+  // mirrors VK/Yandex/Ozon. The previous "DOB-gated-on-PD" proxy was UX-only
+  // theatre: `computeAge` is local UI computation, not 152-ФЗ-grade
+  // processing (no transmission/storage until /complete). Server is
+  // authoritative — `LegalGateService` rejects /complete without PD_CONSENT
+  // in acceptances; the FE-side gate added nothing real.
   const dobAge = useMemo(() => computeAge(birthDate, today), [birthDate, today])
   const birthDateValid = useMemo(
     () => birthDate !== null && isAdult(birthDate, today),
@@ -138,11 +134,6 @@ export function AuthConsentStep({
       </div>
 
       <div className="space-y-5">
-        <LegalAcceptanceCheckboxes
-          value={legalAcceptance}
-          onChange={onLegalAcceptanceChange}
-        />
-
         <div className="space-y-2">
           <label
             htmlFor="auth-consent-birth-date"
@@ -169,23 +160,16 @@ export function AuthConsentStep({
                     : 'auth-consent-birth-date-error'
               }
               value={birthDate ?? ''}
-              disabled={!dobInputEnabled}
               onChange={(e) => setBirthDate(e.target.value)}
               className={cn(
                 'mt-2 h-12 w-full rounded-xl border bg-surface-base px-3 text-sm outline-none transition-all',
-                'disabled:cursor-not-allowed disabled:opacity-50',
                 !!birthDate && !birthDateValid
                   ? 'border-state-error focus:border-state-error'
                   : 'border-border-interactive focus:border-border-focus',
               )}
             />
           </label>
-          {!dobInputEnabled && (
-            <p id="auth-consent-birth-date-hint" className="text-xs text-text-muted">
-              Сначала отметьте согласие, чтобы продолжить
-            </p>
-          )}
-          {dobInputEnabled && !birthDate && (
+          {!birthDate && (
             <p id="auth-consent-birth-date-hint" className="text-xs text-text-muted">
               {CONSENT_LABELS.birthDateHelp}
             </p>
@@ -205,6 +189,11 @@ export function AuthConsentStep({
             </p>
           )}
         </div>
+
+        <LegalAcceptanceCheckboxes
+          value={legalAcceptance}
+          onChange={onLegalAcceptanceChange}
+        />
 
         {submitDisabled && statusText && (
           <p role="status" className="text-xs text-text-muted">

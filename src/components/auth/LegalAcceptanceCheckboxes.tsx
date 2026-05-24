@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { legalApi, type LegalDocumentSummary } from '@/lib/api/legal'
 import { CONSENT_LABELS, LEGAL_URLS } from '@/lib/legalCopy'
+import { cn } from '@/lib/utils'
 
 /**
  * Only the document type that requires explicit click-wrap per
@@ -161,6 +162,16 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   )
 }
 
+/**
+ * Card-style checkbox row (iteration-2 polish, 2026-05-24).
+ *
+ * Visual: full-width tappable card with rounded corners, hover/checked
+ * background tint, and a custom checkmark SVG so the tick uses the
+ * brand-primary colour reliably across light/dark/system colour schemes.
+ * Native <input type="checkbox"> stays in the DOM for screen-readers and
+ * form semantics but is visually hidden (peer-checked drives the custom
+ * box state).
+ */
 function CheckboxRow({
   id,
   testId,
@@ -181,7 +192,14 @@ function CheckboxRow({
   return (
     <label
       htmlFor={id}
-      className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"
+      className={cn(
+        'group flex w-full cursor-pointer items-start gap-3 rounded-2xl border bg-surface-base p-3.5 text-sm leading-relaxed text-foreground transition-all',
+        'hover:bg-surface-tinted',
+        checked
+          ? 'border-primary/40 bg-primary/5 shadow-sm'
+          : 'border-border-rest',
+        disabled && 'pointer-events-none opacity-50',
+      )}
     >
       {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
       <input
@@ -191,9 +209,36 @@ function CheckboxRow({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-interactive text-primary focus:ring-2 focus:ring-border-focus disabled:opacity-50"
+        className="peer sr-only"
       />
-      <span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all',
+          checked
+            ? 'border-primary bg-primary text-white'
+            : 'border-border-interactive bg-surface-base group-hover:border-primary/60',
+          'peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-base',
+        )}
+      >
+        {checked && (
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            className="h-3 w-3"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 8L6.5 11.5L13 5"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </span>
+      <span className="flex-1">
         {label}
         {mandatory && <span className="ml-1 text-state-error" aria-hidden="true">*</span>}
       </span>

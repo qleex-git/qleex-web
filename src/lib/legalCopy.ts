@@ -93,11 +93,12 @@ export function consentStatusText(state: {
   pdConsentChecked: boolean
   birthDateValid: boolean
 }): string {
-  if (!state.pdConsentChecked) {
-    return 'Отметьте согласие на обработку персональных данных, чтобы продолжить'
-  }
+  // DOB-first order — matches the visual layout (DOB above checkboxes).
   if (!state.birthDateValid) {
     return 'Укажите дату рождения, чтобы продолжить'
+  }
+  if (!state.pdConsentChecked) {
+    return 'Отметьте согласие на обработку персональных данных, чтобы продолжить'
   }
   return ''
 }

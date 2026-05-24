@@ -116,20 +116,10 @@ describe('AuthConsentStep', () => {
     expect(screen.getByTestId('auth-consent-submit-btn')).toBeDisabled()
   })
 
-  it('birthDate input is disabled until user clicks at least one consent (PD-gate proxy)', () => {
+  it('birthDate input is always enabled (DOB-first layout, no PD-gate)', () => {
     render(<AuthConsentStep {...baseProps} />)
     const dob = screen.getByTestId('auth-consent-birth-date')
-    expect(dob).toBeDisabled()
-  })
-
-  it('birthDate input enables after at least one acceptance is present', () => {
-    render(
-      <AuthConsentStep
-        {...baseProps}
-        legalAcceptance={{ ...baseProps.legalAcceptance, acceptances: ['doc-pd'] }}
-      />,
-    )
-    expect(screen.getByTestId('auth-consent-birth-date')).not.toBeDisabled()
+    expect(dob).not.toBeDisabled()
   })
 
   it('shows footer disclosure linking to /terms and /privacy (browse-wrap acquaintance)', () => {
