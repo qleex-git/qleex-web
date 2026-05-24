@@ -290,24 +290,37 @@ function TableOfContents({
   activeId: string
   className?: string
 }) {
+  // 2026-05-24 UX fix: click on a TOC item must NOT change the URL hash.
+  // The previous `<a href="#...">` left `?#section-id` in the address bar
+  // (and in browser history), which makes copy-link surface noisy and
+  // breaks the back-button intuition for users expecting "I just clicked
+  // a sidebar nav, not bookmarked an anchor". Switched to <button> with
+  // scrollIntoView; ARIA semantics preserved via the wrapping <nav>.
+  function handleNavigate(id: string) {
+    const target = document.getElementById(id)
+    if (!target) return
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   return (
-    <nav className={className}>
+    <nav className={className} aria-label="Содержание">
       <p className="mb-3 text-xs font-bold uppercase tracking-wider text-text-muted">
         Содержание
       </p>
       <ul className="space-y-1.5">
         {sections.map((section, i) => (
           <li key={section.id}>
-            <a
-              href={`#${section.id}`}
-              className={`block text-sm leading-snug transition-colors ${
+            <button
+              type="button"
+              onClick={() => handleNavigate(section.id)}
+              aria-current={activeId === section.id ? 'true' : undefined}
+              className={`block w-full text-left text-sm leading-snug transition-colors ${
                 activeId === section.id
                   ? 'font-medium text-foreground'
                   : 'text-text-secondary hover:text-foreground'
               }`}
             >
               {i + 1}. {section.heading}
-            </a>
+            </button>
           </li>
         ))}
       </ul>
@@ -381,9 +394,18 @@ export function PrivacyPage() {
 
       {/* 2-column layout */}
       <div className="mx-auto flex max-w-6xl gap-6 px-5 pb-20 sm:px-8 md:gap-10">
-        {/* Desktop sidebar TOC */}
-        <aside className="hidden w-52 shrink-0 md:block">
-          <div className="sticky top-24">
+        {/* Desktop sidebar TOC — sticky so it stays in view while the main
+            content scrolls, AND independently scrollable when the TOC list
+            is taller than the viewport. 2026-05-24 UX:
+              - w-64 (256px) so long items like "Категории субъектов
+                персональных данных" don't wrap onto a 4th line
+              - `scrollbar-gutter:stable` reserves the scrollbar lane so
+                the bar doesn't overlay the rightmost letters
+              - max-h shaved to 6rem so the viewport's natural overflow
+                still kicks in and the list stays scrollable when it
+                otherwise would have fit exactly */}
+        <aside className="hidden w-64 shrink-0 md:block">
+          <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto pr-3 [scrollbar-gutter:stable]">
             <TableOfContents sections={sections} activeId={activeId} />
           </div>
         </aside>
