@@ -228,87 +228,22 @@ describe('useAuthFlow — submitName', () => {
 })
 
 describe('useAuthFlow — marketingOptIn consent (38-ФЗ ст.18)', () => {
-  // Guards the post-verify branch in submitOtp + submitTelegramOtp that records
-  // the marketing opt-in via consentApi.updateAuth when the user ticked the
-  // optional 5th checkbox in LegalAcceptanceCheckboxes. The branch is
-  // intentionally fire-and-forget (silent .catch); a regression that removes
-  // it or that flips the default to GRANTED would bypass 38-ФЗ ст.18 (cold
-  // marketing requires explicit opt-in).
-  function primePhoneOtpFlow() {
-    vi.mocked(authApi.requestPhoneOtp).mockResolvedValue({} as never)
-    vi.mocked(authApi.verifyPhoneOtp).mockResolvedValue({
-      data: { data: { accessToken: 'a', refreshToken: 'r', newUser: true } },
-    } as never)
-  }
-
+  // Two-stage registration (2026-05-23+): submitOtp NO LONGER records
+  // marketing consent post-verify. Marketing opt-in is collected on the
+  // dedicated consent step (AuthConsentStep) for new users only and rides
+  // in the /auth/registration/complete body — see useAuthFlow.consent.test.ts
+  // for that coverage.
+  //
+  // Telegram deeplink (submitTelegramOtp) stays on the LEGACY strict path
+  // per the documented carve-out (session-state coupling deferred to PR-1b),
+  // so it still calls consentApi.updateAuth fire-and-forget when marketingOptIn.
   function primeTelegramOtpFlow() {
     vi.mocked(authApi.telegramVerify).mockResolvedValue({
-      data: { data: { accessToken: 'a', refreshToken: 'r', newUser: true } },
+      data: { data: { result: 'authenticated', accessToken: 'a', refreshToken: 'r', newUser: true } },
     } as never)
   }
 
-  it('submitOtp records GRANTED when marketingOptIn=true', async () => {
-    primePhoneOtpFlow()
-    const { result } = renderHook(() => useAuthFlow())
-    act(() => {
-      result.current.setPhone('+79991234567')
-      result.current.setPhoneReady(true)
-      result.current.setLegalAcceptance({
-        acceptances: ['t', 'p', 'pd', 'a'],
-        ageDeclared: true,
-        marketingOptIn: true,
-        ready: true,
-      })
-    })
-    await act(async () => { await result.current.submitPhone() })
-    await act(async () => { await result.current.submitOtp({ code: '123456' }) })
-
-    expect(consentApi.updateAuth).toHaveBeenCalledWith({ marketing: 'GRANTED' })
-    expect(consentApi.updateAuth).toHaveBeenCalledTimes(1)
-  })
-
-  it('submitOtp does NOT record consent when marketingOptIn=false (default)', async () => {
-    primePhoneOtpFlow()
-    const { result } = renderHook(() => useAuthFlow())
-    act(() => {
-      result.current.setPhone('+79991234567')
-      result.current.setPhoneReady(true)
-      // legalAcceptance stays at initial (marketingOptIn=false)
-    })
-    await act(async () => { await result.current.submitPhone() })
-    await act(async () => { await result.current.submitOtp({ code: '123456' }) })
-
-    expect(consentApi.updateAuth).not.toHaveBeenCalled()
-  })
-
-  it('submitOtp swallows consentApi failure silently (auth not blocked)', async () => {
-    primePhoneOtpFlow()
-    vi.mocked(consentApi.updateAuth).mockRejectedValueOnce(new Error('consent boom'))
-
-    const onComplete = vi.fn()
-    const { result } = renderHook(() => useAuthFlow({ onComplete }))
-    act(() => {
-      result.current.setPhone('+79991234567')
-      result.current.setPhoneReady(true)
-      result.current.setLegalAcceptance({
-        acceptances: ['t'],
-        ageDeclared: true,
-        marketingOptIn: true,
-        ready: true,
-      })
-    })
-    await act(async () => { await result.current.submitPhone() })
-    await act(async () => { await result.current.submitOtp({ code: '123456' }) })
-
-    // Verify call happened (so we know the branch executed) but the rejection
-    // did not surface as a toast.error or revert the auth state.
-    expect(consentApi.updateAuth).toHaveBeenCalled()
-    expect(toast.error).not.toHaveBeenCalled()
-    // newUser=true path → step='name', onComplete not yet called
-    expect(result.current.step).toBe('name')
-  })
-
-  it('submitTelegramOtp records GRANTED when marketingOptIn=true', async () => {
+  it('submitTelegramOtp records GRANTED when marketingOptIn=true (legacy deeplink carve-out)', async () => {
     primeTelegramOtpFlow()
     const { result } = renderHook(() => useAuthFlow())
     act(() => {

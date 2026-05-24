@@ -12,7 +12,7 @@ import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { track } from '@/lib/analytics'
-import { isPhoneAuthEnabled, isSplitConsentEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -201,27 +201,23 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function submitOtp({ code }: OtpForm) {
     setLoading(true)
     try {
-      // When split-consent flag is ON, the consent step lives AFTER verify —
-      // so verify carries no `registrationData`. The backend issues a
-      // pending-registration token instead, and the consent step POSTs the
-      // legal bundle to /auth/registration/complete to finalise.
-      //
-      // When flag is OFF (legacy), verify must carry `registrationData` for
-      // new users — the backend's `findOrCreateUserWithLegalGate` throws on
-      // missing legal bundle.
-      const regData = isSplitConsentEnabled() ? undefined : buildRegistrationData()
+      // Two-stage registration is the only flow: verify NEVER carries
+      // `registrationData`. Backend either authenticates immediately
+      // (existing user) or issues a pending-registration token (new user).
+      // The consent step POSTs the legal bundle to
+      // /auth/registration/complete to finalise — see submitConsent.
       // Same defense-in-depth pattern as submitPhone — phone branch must be
       // both selected AND flag-on. With flag off `mode` cannot become 'phone'
       // (switchMode is a no-op, initial mode coerced to email), so the email
       // path is reached even if a future call site forgets to honour the flag.
       const usePhone = mode === 'phone' && isPhoneAuthEnabled()
       const res = usePhone
-        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext, regData)
-        : await authApi.verifyEmailOtp(identifier, code, registrationContext, regData)
+        ? await authApi.verifyPhoneOtp(identifier, code, registrationContext)
+        : await authApi.verifyEmailOtp(identifier, code, registrationContext)
       const tokens = res.data.data
       if (!tokens) throw new Error('Auth response missing tokens')
 
-      // Split-consent flow: new user → pending-registration handoff.
+      // New user → pending-registration handoff to the consent step.
       if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
         setPendingToken(tokens.pendingRegistration.pendingToken)
         track('auth_consent_step_shown', { mode })
@@ -229,7 +225,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         return
       }
 
-      // Legacy / existing-user authenticated path.
+      // Existing-user authenticated path.
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       track('auth_success', { mode })
@@ -243,15 +239,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setUser(me)
         completeAuth()
       }
-      // Legacy marketing path (flag OFF): fire-and-forget post-verify. Per
-      // plan AD-8, the split-consent flow bundles this into /complete body
-      // instead — see submitConsent below.
-      if (!isSplitConsentEnabled() && legalAcceptance.marketingOptIn) {
-        consentApi.updateAuth({ marketing: 'GRANTED' }).catch(() => {
-          // Silent — consent will be retried on next opportunity (banner
-          // re-prompt, settings page).
-        })
-      }
+      // Marketing opt-in is ONLY collected on the consent step (new users)
+      // and ships in the /complete body — no fire-and-forget POST here.
+      // For returning users the marketing-checkbox isn't shown at all.
     } catch (err) {
       submittedRef.current = false
       // Allow the user to retry the same OTP code they just typed if the

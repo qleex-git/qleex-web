@@ -245,47 +245,7 @@ describe('useAuthFlow — split-consent flow', () => {
   })
 })
 
-describe('useAuthFlow — split-consent flag OFF (legacy)', () => {
-  beforeEach(() => {
-    vi.unstubAllEnvs()
-    vi.stubEnv('NEXT_PUBLIC_PHONE_AUTH_ENABLED', 'true')
-    vi.stubEnv('NEXT_PUBLIC_SPLIT_CONSENT_ENABLED', 'false')
-  })
-
-  it('verify carries registrationData (legacy behaviour)', async () => {
-    vi.mocked(authApi.requestEmailOtp).mockResolvedValue({ data: {} } as unknown as Awaited<ReturnType<typeof authApi.requestEmailOtp>>)
-    vi.mocked(authApi.verifyEmailOtp).mockResolvedValue(authenticatedResponse({ newUser: false }) as unknown as Awaited<ReturnType<typeof authApi.verifyEmailOtp>>)
-    vi.mocked(authApi.whoami).mockResolvedValue({ data: { data: { id: 'u' } } } as unknown as Awaited<ReturnType<typeof authApi.whoami>>)
-
-    const { result } = renderHook(() => useAuthFlow())
-    act(() => result.current.switchMode('email'))
-    await act(async () => { await result.current.submitEmail({ email: 'u@example.com' }) })
-    await act(async () => { await result.current.submitOtp({ code: '123456' }) })
-
-    // 4th argument should be a regData object, not undefined.
-    const args = vi.mocked(authApi.verifyEmailOtp).mock.calls[0]
-    expect(args).toBeDefined()
-    expect(args![3]).toBeDefined()
-    expect(args![3]).toMatchObject({ acceptances: expect.any(Array), ageDeclared: expect.any(Boolean) })
-  })
-
-  it('marketing opt-in still fire-and-forget on legacy path', async () => {
-    vi.mocked(authApi.requestEmailOtp).mockResolvedValue({ data: {} } as unknown as Awaited<ReturnType<typeof authApi.requestEmailOtp>>)
-    vi.mocked(authApi.verifyEmailOtp).mockResolvedValue(authenticatedResponse({ newUser: true }) as unknown as Awaited<ReturnType<typeof authApi.verifyEmailOtp>>)
-
-    const { result } = renderHook(() => useAuthFlow())
-    act(() => result.current.switchMode('email'))
-    act(() => {
-      result.current.setLegalAcceptance({
-        acceptances: ['t', 'p', 'pd'],
-        ageDeclared: true,
-        marketingOptIn: true,
-        ready: true,
-      })
-    })
-    await act(async () => { await result.current.submitEmail({ email: 'u@example.com' }) })
-    await act(async () => { await result.current.submitOtp({ code: '123456' }) })
-
-    expect(vi.mocked(consentApi.updateAuth)).toHaveBeenCalledWith({ marketing: 'GRANTED' })
-  })
-})
+// "split-consent flag OFF (legacy)" describe block removed 2026-05-23 —
+// the legacy path (verify with registrationData + post-verify marketing
+// fire-and-forget POST) no longer runs in production code. New flow is the
+// only flow. Coverage of the new flow lives in the top describe block.

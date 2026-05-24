@@ -25,21 +25,6 @@ export function isPhoneAuthEnabled(): boolean {
   return process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === 'true'
 }
 
-/**
- * Two-stage registration flow: when ON, the identifier screen drops the
- * 5 legal-acceptance checkboxes (replaced by a micro-copy under the submit
- * button), and a new `consent` step appears between `otp` and `name` for
- * new users only. Returning users skip consent entirely.
- *
- * The backend mirror flag is `app.auth.split-consent.enabled`. Both must
- * move together — see `docs/runbooks/auth-consent-split.md`.
- *
- * Build-time only (NEXT_PUBLIC_*). Default OFF.
- */
-export function isSplitConsentEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_SPLIT_CONSENT_ENABLED === 'true'
-}
-
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {

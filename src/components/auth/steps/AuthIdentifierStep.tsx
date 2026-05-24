@@ -7,14 +7,12 @@ import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
-import {
-  LegalAcceptanceCheckboxes,
-  type LegalAcceptanceState,
-} from '@/components/auth/LegalAcceptanceCheckboxes'
+// LegalAcceptanceCheckboxes intentionally NOT imported — checkboxes moved
+// to AuthConsentStep (new users only, after OTP verify).
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { isPhoneAuthEnabled, isSplitConsentEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import type { HostContext } from '@/lib/routes'
 
 // Lazy PhoneInput — see main AuthIdentifierStep for rationale.
@@ -34,7 +32,6 @@ interface IdentifierViewModel {
   phone: string | null
   phoneReady: boolean
   emailForm: UseFormReturn<EmailForm>
-  legalAcceptance: LegalAcceptanceState
 }
 
 interface TelegramCapability {
@@ -58,7 +55,6 @@ interface AuthIdentifierStepProps {
   onStartTelegram: () => void
   onPhoneChange: (phone: string | null) => void
   onPhoneReady: (ready: boolean) => void
-  onLegalAcceptanceChange: (next: LegalAcceptanceState) => void
   onBack: () => void
 }
 
@@ -72,17 +68,11 @@ export function AuthIdentifierStep({
   onStartTelegram,
   onPhoneChange,
   onPhoneReady,
-  onLegalAcceptanceChange,
   onBack,
 }: AuthIdentifierStepProps) {
-  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm, legalAcceptance } = vm
+  const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm } = vm
   const emailValue = emailForm.watch('email') ?? ''
   const phoneAuthOn = isPhoneAuthEnabled()
-  // Split-consent flag (plan AD-12): when ON, hide the 5 legal checkboxes from
-  // the identifier screen — they move to a dedicated post-OTP step that only
-  // renders for new users. A micro-copy under the submit button preserves the
-  // implicit-by-clicking-Далее notice required for 152-ФЗ ст.6 ч.1 п.5 basis.
-  const splitConsentOn = isSplitConsentEnabled()
 
   const [emailErrorKey, setEmailErrorKey] = useState(0)
   const emailErrorRef = useRef<HTMLDivElement>(null)
@@ -235,25 +225,17 @@ export function AuthIdentifierStep({
           action={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
         />
 
-        {/* Legal acceptance — required for first-time creation on the LEGACY
-            path (when split-consent flag is OFF). The backend gate runs
-            unconditionally on user-creation, so even if a returning user
-            reaches this UI the data is collected & ignored.
-            Submit button stays disabled until all four mandatory boxes are
-            ticked (Guardrail 3 frontend half). */}
-        {!splitConsentOn && (
-          <LegalAcceptanceCheckboxes
-            value={legalAcceptance}
-            onChange={onLegalAcceptanceChange}
-          />
-        )}
+        {/* No legal checkboxes here — the dedicated AuthConsentStep collects
+            full ст.9 affirmative-action consent ONLY for new users after OTP
+            verify. Returning users go straight to home from /otp, no consent
+            UI ever shown on subsequent logins. */}
 
         {/* Submit — when phone-auth is off it always submits the email form. */}
         <button
           data-testid="auth-send-code-btn"
           className="w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition-transform duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={
-            loading || !canSubmitOtp || (!splitConsentOn && !legalAcceptance.ready) ||
+            loading || !canSubmitOtp ||
             (phoneAuthOn && mode === 'phone' && !phoneReady) ||
             ((!phoneAuthOn || mode === 'email') && !emailValue.trim())
           }
@@ -264,22 +246,20 @@ export function AuthIdentifierStep({
           {loading ? 'Отправляем...' : ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}
         </button>
 
-        {/* Micro-copy under submit — appears only on the new (split-consent)
-            flow as the implicit notice for 152-ФЗ ст.6 ч.1 п.5 legal basis.
-            Full ст.9 affirmative-action consent is collected on the dedicated
-            consent step after OTP verify (new users only). */}
-        {splitConsentOn && (
-          <p className="mt-2 text-center text-xs text-text-muted">
-            Нажимая «{ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}», вы соглашаетесь с{' '}
-            <Link href="/terms" target="_blank" className="text-primary hover:underline">
-              Условиями использования
-            </Link>{' '}и{' '}
-            <Link href="/privacy" target="_blank" className="text-primary hover:underline">
-              Политикой конфиденциальности
-            </Link>
-            .
-          </p>
-        )}
+        {/* Micro-copy under submit — implicit notice for 152-ФЗ ст.6 ч.1 п.5
+            legal basis (sending OTP / pre-contractual measure). Full ст.9
+            affirmative-action consent is collected on the dedicated consent
+            step after OTP verify (new users only). */}
+        <p className="mt-2 text-center text-xs text-text-muted">
+          Нажимая «{ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}», вы соглашаетесь с{' '}
+          <Link href="/terms" target="_blank" className="text-primary hover:underline">
+            Условиями использования
+          </Link>{' '}и{' '}
+          <Link href="/privacy" target="_blank" className="text-primary hover:underline">
+            Политикой конфиденциальности
+          </Link>
+          .
+        </p>
       </div>
 
       {/* Footer — switch context */}
