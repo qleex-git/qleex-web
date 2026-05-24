@@ -13,6 +13,7 @@ import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { isPhoneAuthEnabled } from '@/lib/features'
+import { IDENTIFIER_DISCLOSURE, LEGAL_URLS } from '@/lib/legalCopy'
 import type { HostContext } from '@/lib/routes'
 
 // Lazy PhoneInput — see main AuthIdentifierStep for rationale.
@@ -246,17 +247,23 @@ export function AuthIdentifierStep({
           {loading ? 'Отправляем...' : ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}
         </button>
 
-        {/* Micro-copy under submit — implicit notice for 152-ФЗ ст.6 ч.1 п.5
-            legal basis (sending OTP / pre-contractual measure). Full ст.9
-            affirmative-action consent is collected on the dedicated consent
-            step after OTP verify (new users only). */}
+        {/* Micro-copy under submit — informational notice of acquaintance for
+            152-ФЗ ст.6 ч.1 п.5 pre-contractual basis (sending OTP).
+            Phrasing is «вы подтверждаете, что ознакомлены с …» — NOT
+            «вы соглашаетесь с …». Roskomnadzor + ФАС 2025-2026 enforcement
+            (156-ФЗ от 24.06.2025) no longer recognises browse-wrap
+            «соглашаетесь» as valid ПДн consent. Full ст.9 affirmative
+            consent collected on the dedicated consent step (new users
+            only). Strings live in `lib/legalCopy.ts` — DO NOT inline
+            edits here without a legal review. */}
         <p className="mt-2 text-center text-xs text-text-muted">
-          Нажимая «{ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}», вы соглашаетесь с{' '}
-          <Link href="/terms" target="_blank" className="text-primary hover:underline">
-            Условиями использования
-          </Link>{' '}и{' '}
-          <Link href="/privacy" target="_blank" className="text-primary hover:underline">
-            Политикой конфиденциальности
+          {ctx === 'master' ? IDENTIFIER_DISCLOSURE.prefixMaster : IDENTIFIER_DISCLOSURE.prefixClient}{' '}
+          <Link href={LEGAL_URLS.terms} target="_blank" className="text-primary hover:underline">
+            {IDENTIFIER_DISCLOSURE.termsLinkText}
+          </Link>
+          {IDENTIFIER_DISCLOSURE.conjunction}
+          <Link href={LEGAL_URLS.privacy} target="_blank" className="text-primary hover:underline">
+            {IDENTIFIER_DISCLOSURE.privacyLinkText}
           </Link>
           .
         </p>

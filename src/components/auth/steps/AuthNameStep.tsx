@@ -48,7 +48,15 @@ export function AuthNameStep({
           className="h-14 w-full rounded-2xl border border-border-interactive bg-surface-base px-5 text-center text-lg font-medium text-foreground outline-none transition-all placeholder:text-text-placeholder focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]"
         />
 
-        <DemographicsStep value={demographics} onChange={onDemographicsChange} />
+        {/* showBirthDate={false} — DOB collected on the consent step (slim
+            UX 2026-05-24). Name step now only collects gender (optional)
+            to avoid duplicate field. Profile-edit page keeps the default
+            (true) so the user can still update DOB later. */}
+        <DemographicsStep
+          value={demographics}
+          onChange={onDemographicsChange}
+          showBirthDate={false}
+        />
 
         <button
           data-testid="auth-name-submit-btn"

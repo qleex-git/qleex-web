@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
 import { useToday } from '@/hooks/useToday'
+import { isAdult } from '@/lib/age'
 
 export type Gender = 'NOT_SPECIFIED' | 'MALE' | 'FEMALE'
 
@@ -15,6 +16,14 @@ export interface DemographicsState {
 interface Props {
   value: DemographicsState
   onChange: (next: DemographicsState) => void
+  /**
+   * Hide the birthDate input when the caller already collected it
+   * elsewhere — e.g. the slim consent step on registration captures DOB
+   * before this name step renders, so re-showing the field here would be
+   * a duplicate. Defaults to `true` for back-compat with `/profile/edit`
+   * where DemographicsStep is still the DOB editor.
+   */
+  showBirthDate?: boolean
 }
 
 const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
@@ -31,7 +40,7 @@ const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
  * Gender defaults to NOT_SPECIFIED — РФ social context discourages forcing
  * a binary choice and our enum has no third option in MVP.
  */
-export function DemographicsStep({ value, onChange }: Props) {
+export function DemographicsStep({ value, onChange, showBirthDate = true }: Props) {
   // F14 — `useToday()` for SSR safety; fall back to a frozen Date if the
   // hook hasn't flipped yet (first render). The min/max DoB derivations
   // below are stable across that flip — diff = 18 / 100 years either way.
@@ -104,49 +113,47 @@ export function DemographicsStep({ value, onChange }: Props) {
         </div>
       </fieldset>
 
-      <div className="space-y-2">
-        <label htmlFor="birth-date-input" className="block text-sm font-medium text-foreground">
-          <span>Дата рождения (опционально)</span>
-          <input
-            id="birth-date-input"
-            data-testid="demographics-birth-date"
-            type="date"
-            min={minDate}
-            max={maxDate}
-            aria-label="Дата рождения"
-            aria-invalid={!value.birthDateValid}
-            aria-describedby={!value.birthDateValid ? 'birth-date-error' : undefined}
-            value={value.birthDate ?? ''}
-            onChange={(e) => setBirthDate(e.target.value)}
-            className={cn(
-              'mt-2 h-12 w-full rounded-xl border bg-surface-base px-3 text-sm outline-none transition-all',
-              value.birthDateValid
-                ? 'border-border-interactive focus:border-border-focus'
-                : 'border-state-error focus:border-state-error',
-            )}
-          />
-        </label>
-        {!value.birthDateValid && (
-          <p
-            id="birth-date-error"
-            role="alert"
-            className="text-xs text-state-error"
-          >
-            Сервис доступен с 18 лет.
-          </p>
-        )}
-      </div>
+      {showBirthDate && (
+        <div className="space-y-2">
+          <label htmlFor="birth-date-input" className="block text-sm font-medium text-foreground">
+            <span>Дата рождения (опционально)</span>
+            <input
+              id="birth-date-input"
+              data-testid="demographics-birth-date"
+              type="date"
+              min={minDate}
+              max={maxDate}
+              aria-label="Дата рождения"
+              aria-invalid={!value.birthDateValid}
+              aria-describedby={!value.birthDateValid ? 'birth-date-error' : undefined}
+              value={value.birthDate ?? ''}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className={cn(
+                'mt-2 h-12 w-full rounded-xl border bg-surface-base px-3 text-sm outline-none transition-all',
+                value.birthDateValid
+                  ? 'border-border-interactive focus:border-border-focus'
+                  : 'border-state-error focus:border-state-error',
+              )}
+            />
+          </label>
+          {!value.birthDateValid && (
+            <p
+              id="birth-date-error"
+              role="alert"
+              className="text-xs text-state-error"
+            >
+              Сервис доступен с 18 лет.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }
 
-function isAdult(birthDate: string, today: Date): boolean {
-  const dob = new Date(birthDate)
-  if (Number.isNaN(dob.getTime())) return false
-  const eighteenYearsAgo = new Date(today)
-  eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18)
-  return dob.getTime() <= eighteenYearsAgo.getTime()
-}
+// `isAdult` moved to @/lib/age (shared with AuthConsentStep + age.test.ts).
+// The implementation now uses date-fns/differenceInYears which correctly
+// handles leap-year DOB Feb 29 per ГК ст.192.
 
 export const initialDemographicsState: DemographicsState = {
   gender: 'NOT_SPECIFIED',

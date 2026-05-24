@@ -15,11 +15,18 @@ export function LegalDocStub({
   title,
   effectiveDate,
   intro,
+  futureEffective,
   children,
 }: {
   title: string
   effectiveDate: string
   intro: string
+  /**
+   * If true, renders a prominent yellow banner under the heading flagging
+   * that the document is published but not yet legally in force.
+   * Used for 289-ФЗ Ranking + Dispute docs which take effect 1 окт 2026.
+   */
+  futureEffective?: boolean
   children: ReactNode
 }) {
   return (
@@ -46,6 +53,26 @@ export function LegalDocStub({
       </section>
 
       <main className="mx-auto max-w-4xl px-5 pb-20 sm:px-8">
+        {futureEffective && (
+          <div
+            role="note"
+            className="mb-6 rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm leading-relaxed text-yellow-900 dark:text-yellow-200"
+          >
+            <p className="font-semibold">
+              ⚠️ Документ вступает в силу с {effectiveDate}
+            </p>
+            <p className="mt-1 text-xs text-yellow-800 dark:text-yellow-300/90">
+              Опубликован заблаговременно в соответствии с 289-ФЗ
+              «О платформенной экономике» ст.13 ч.2, требующей минимум
+              30-дневного уведомления о новых процедурах. До даты вступления
+              в силу применяется предыдущая редакция (см.{' '}
+              <Link href="/legal" className="font-medium underline">
+                раздел «Все документы»
+              </Link>
+              ).
+            </p>
+          </div>
+        )}
         <p className="mb-6 text-sm leading-relaxed text-text-secondary">{intro}</p>
         <div className="space-y-6 text-sm leading-relaxed text-text-secondary">
           {children}

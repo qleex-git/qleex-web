@@ -201,8 +201,10 @@ export function AuthSheet({
       {flow.step === 'consent' && (
         <AuthConsentStep
           legalAcceptance={flow.legalAcceptance}
+          birthDate={flow.demographics.birthDate}
           loading={flow.loading}
           onLegalAcceptanceChange={flow.setLegalAcceptance}
+          onBirthDateChange={flow.setBirthDate}
           onSubmit={flow.submitConsent}
           onBack={flow.handleConsentBack}
         />

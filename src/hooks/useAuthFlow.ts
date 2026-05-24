@@ -11,6 +11,7 @@ import { consentApi } from '@/lib/consent-api'
 import type { AccountContext } from '@/lib/account-context'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
+import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
@@ -74,6 +75,13 @@ export interface AuthFlow {
   setTurnstileToken: (token: string | null) => void
   setLegalAcceptance: (next: LegalAcceptanceState) => void
   setDemographics: (next: DemographicsState) => void
+  /**
+   * Slim consent step (2026-05-24) — sets birthDate on demographics and
+   * derives birthDateValid via the shared [isAdult] util. Single setter
+   * keeps the consent step from importing date-fns + age helpers itself
+   * (which would split the source-of-truth).
+   */
+  setBirthDate: (birthDate: string | null) => void
 
   // Reset
   reset: () => void
@@ -505,6 +513,20 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     otpForm.reset()
   }
 
+  /**
+   * Slim consent step birthDate setter — propagates to demographics and
+   * derives birthDateValid via shared `isAdult`. Done here so the consent
+   * step doesn't need to import date-fns + age helpers itself.
+   */
+  function setBirthDate(birthDate: string | null) {
+    const today = new Date()
+    setDemographics({
+      ...demographics,
+      birthDate,
+      birthDateValid: birthDate === null || isAdult(birthDate, today),
+    })
+  }
+
   return {
     step,
     mode,
@@ -536,6 +558,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setTurnstileToken,
     setLegalAcceptance,
     setDemographics,
+    setBirthDate,
     reset,
   }
 }

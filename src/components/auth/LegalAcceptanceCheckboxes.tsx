@@ -3,18 +3,19 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { legalApi, type LegalDocumentSummary } from '@/lib/api/legal'
+import { CONSENT_LABELS, LEGAL_URLS } from '@/lib/legalCopy'
 
 const MANDATORY_TYPES = ['TERMS', 'PRIVACY', 'PD_CONSENT', 'AGE_DECLARATION'] as const
 
-interface CheckboxRow {
-  type: string
-  label: React.ReactNode
-  mandatory: boolean
-  documentId?: string
-  contentUrl?: string
-}
-
 export interface LegalAcceptanceState {
+  /**
+   * Document UUIDs the user **actually clicked**. Includes both TERMS and
+   * PRIVACY when the combined "Условия + Политика" row is ticked — we
+   * still record one acceptance row per document for audit completeness
+   * (one user-action → two persisted rows). PD_CONSENT and AGE_DECLARATION
+   * each correspond to their own row. No hidden auto-include — every UUID
+   * here maps to an explicit user act per 156-ФЗ active-consent rule.
+   */
   acceptances: string[]
   ageDeclared: boolean
   marketingOptIn: boolean
@@ -27,14 +28,31 @@ interface Props {
 }
 
 /**
- * 4 mandatory + 1 opt-in checkbox group rendered above the auth submit
- * button. Loads current legal-document IDs from the backend on mount so
- * `acceptances` carries real UUIDs that match `legal_documents` rows.
+ * Slim consent shape (2026-05-24): 3 mandatory checkboxes + 1 optional.
  *
- * Guardrail 3 (frontend half): submit button must remain disabled until
- * `value.ready === true`. The backend re-validates the same set on the
- * verify call, so frontend devtools manipulation cannot bypass the gate
- * (the backend rejects with 400).
+ * Row 1 — combined T&C + Privacy (1 checkbox → 2 acceptance rows on submit).
+ *   Civil-law oferta acceptance (ГК ст.435) + publication acknowledgement
+ *   (152-ФЗ ст.18.1 ч.2) — bundled into one click is acceptable since
+ *   neither is ПДн consent under 156-ФЗ.
+ *
+ * Row 2 — ПДн consent (separate per 156-ФЗ от 24.06.2025).
+ *
+ * Row 3 — Age 18+ + legal capacity self-declaration. Distinct from the
+ *   factual DOB the user enters on the consent step — this is the
+ *   AGE_DECLARATION document (synthetic) where the user attests their
+ *   legal capacity (дееспособность). Server cross-checks DOB → computed
+ *   age; AGE_DECLARATION mismatch (computed <18 with declared >=18)
+ *   triggers AGE_DECLARATION_MISMATCH audit + 400 in completePendingRegistration.
+ *
+ * Row 4 — Marketing (optional, 38-ФЗ ст.18 strict opt-in).
+ *
+ * **`acceptances` invariant**: contains UUIDs ONLY for documents the
+ * user actively clicked. NO hidden auto-include — that would be a false
+ * attestation (300-700k₽ fine per Roskomnadzor reading).
+ *
+ * Backend guard: `LegalGateService.assertAcceptanceComplete` independently
+ * verifies all 4 mandatory UUIDs (TERMS, PRIVACY, PD_CONSENT, AGE_DECLARATION)
+ * are present.
  */
 export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   const [documents, setDocuments] = useState<LegalDocumentSummary[] | null>(null)
@@ -45,9 +63,6 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
     legalApi.listCurrentDocuments('ru').then(
       (docs) => {
         if (cancelled) return
-        // Guard against malformed-but-200 responses (backend bug, MITM, future
-        // schema drift). An empty list also blocks the gate — better a visible
-        // error than a silent permanent disable.
         if (!Array.isArray(docs) || docs.length === 0) {
           setError('Документы временно недоступны. Попробуйте обновить страницу.')
           return
@@ -65,79 +80,51 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   const docsByType = new Map<string, LegalDocumentSummary>(
     (documents ?? []).map((d) => [d.type, d]),
   )
+  const termsId = docsByType.get('TERMS')?.id
+  const privacyId = docsByType.get('PRIVACY')?.id
+  const pdId = docsByType.get('PD_CONSENT')?.id
+  const ageId = docsByType.get('AGE_DECLARATION')?.id
 
-  const rows: CheckboxRow[] = [
-    {
-      type: 'TERMS',
-      mandatory: true,
-      documentId: docsByType.get('TERMS')?.id,
-      contentUrl: docsByType.get('TERMS')?.contentUrl ?? '/terms',
-      label: (
-        <>Я согласен с{' '}
-          <Link href="/terms" target="_blank" className="text-primary hover:underline">
-            Пользовательским соглашением
-          </Link>
-        </>
-      ),
-    },
-    {
-      type: 'PRIVACY',
-      mandatory: true,
-      documentId: docsByType.get('PRIVACY')?.id,
-      contentUrl: docsByType.get('PRIVACY')?.contentUrl ?? '/privacy',
-      label: (
-        <>Я ознакомлен с{' '}
-          <Link href="/privacy" target="_blank" className="text-primary hover:underline">
-            Политикой конфиденциальности
-          </Link>
-        </>
-      ),
-    },
-    {
-      type: 'PD_CONSENT',
-      mandatory: true,
-      documentId: docsByType.get('PD_CONSENT')?.id,
-      contentUrl: docsByType.get('PD_CONSENT')?.contentUrl ?? '/legal/pd-consent',
-      label: (
-        <>Я даю{' '}
-          <Link href="/legal/pd-consent" target="_blank" className="text-primary hover:underline">
-            согласие на обработку персональных данных
-          </Link>
-        </>
-      ),
-    },
-    {
-      type: 'AGE_DECLARATION',
-      mandatory: true,
-      documentId: docsByType.get('AGE_DECLARATION')?.id,
-      label: <>Мне есть 18 лет, и я являюсь дееспособным лицом</>,
-    },
-    {
-      type: 'MARKETING',
-      mandatory: false,
-      label: <>Согласен получать рассылку о новостях и предложениях (опционально)</>,
-    },
-  ]
+  const termsAndPrivacyChecked =
+    !!termsId && !!privacyId &&
+    value.acceptances.includes(termsId) && value.acceptances.includes(privacyId)
+  const pdChecked = !!pdId && value.acceptances.includes(pdId)
+  const ageChecked = value.ageDeclared && !!ageId && value.acceptances.includes(ageId)
 
-  function setRow(row: CheckboxRow, checked: boolean) {
+  function setTermsAndPrivacy(checked: boolean) {
+    if (!termsId || !privacyId) return
     const ids = new Set(value.acceptances)
-    let ageDeclared = value.ageDeclared
-    let marketingOptIn = value.marketingOptIn
-
-    if (row.type === 'AGE_DECLARATION') {
-      ageDeclared = checked
-      if (row.documentId) {
-        if (checked) ids.add(row.documentId)
-        else ids.delete(row.documentId)
-      }
-    } else if (row.type === 'MARKETING') {
-      marketingOptIn = checked
-    } else if (row.documentId) {
-      if (checked) ids.add(row.documentId)
-      else ids.delete(row.documentId)
+    if (checked) {
+      ids.add(termsId)
+      ids.add(privacyId)
+    } else {
+      ids.delete(termsId)
+      ids.delete(privacyId)
     }
+    propagate([...ids], value.ageDeclared, value.marketingOptIn)
+  }
 
-    const acceptances = [...ids]
+  function setPd(checked: boolean) {
+    if (!pdId) return
+    const ids = new Set(value.acceptances)
+    if (checked) ids.add(pdId)
+    else ids.delete(pdId)
+    propagate([...ids], value.ageDeclared, value.marketingOptIn)
+  }
+
+  function setAge(checked: boolean) {
+    if (!ageId) return
+    const ids = new Set(value.acceptances)
+    if (checked) ids.add(ageId)
+    else ids.delete(ageId)
+    propagate([...ids], checked, value.marketingOptIn)
+  }
+
+  function setMarketing(checked: boolean) {
+    propagate(value.acceptances, value.ageDeclared, checked)
+  }
+
+  function propagate(acceptances: string[], ageDeclared: boolean, marketingOptIn: boolean) {
     const ready = computeReady(acceptances, ageDeclared, documents)
     onChange({ acceptances, ageDeclared, marketingOptIn, ready })
   }
@@ -150,49 +137,107 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
     )
   }
 
+  const disabled = !documents
+
   return (
     <div className="space-y-2.5">
-      {rows.map((row) => {
-        const isChecked = (() => {
-          if (row.type === 'AGE_DECLARATION') return value.ageDeclared
-          if (row.type === 'MARKETING') return value.marketingOptIn
-          if (row.documentId) return value.acceptances.includes(row.documentId)
-          return false
-        })()
+      <CheckboxRow
+        id="legal-checkbox-terms-privacy"
+        testId="legal-checkbox-terms-privacy"
+        checked={termsAndPrivacyChecked}
+        disabled={disabled}
+        mandatory
+        onChange={setTermsAndPrivacy}
+        label={
+          <>
+            Я принимаю{' '}
+            <Link href={LEGAL_URLS.terms} target="_blank" className="text-primary hover:underline">
+              Условия использования
+            </Link>{' '}и{' '}
+            <Link href={LEGAL_URLS.privacy} target="_blank" className="text-primary hover:underline">
+              Политику конфиденциальности
+            </Link>
+          </>
+        }
+      />
 
-        const id = `legal-checkbox-${row.type}`
-        const disabled = !documents
+      <CheckboxRow
+        id="legal-checkbox-pd-consent"
+        testId="legal-checkbox-pd_consent"
+        checked={pdChecked}
+        disabled={disabled}
+        mandatory
+        onChange={setPd}
+        label={
+          <>
+            Я даю{' '}
+            <Link href={LEGAL_URLS.pdConsent} target="_blank" className="text-primary hover:underline">
+              согласие на обработку персональных данных
+            </Link>
+          </>
+        }
+      />
 
-        return (
-          <label
-            key={row.type}
-            htmlFor={id}
-            className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"
-          >
-            {/*
-              Label association: the parent <label htmlFor={id}> wraps both this
-              input and its visible text (row.label), satisfying both nesting and
-              for/id ARIA association. The lint rule flags the input because it
-              has no inline-text sibling, but the parent label provides the name.
-            */}
-            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-            <input
-              id={id}
-              data-testid={`legal-checkbox-${row.type.toLowerCase()}`}
-              type="checkbox"
-              checked={isChecked}
-              disabled={disabled}
-              onChange={(e) => setRow(row, e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-interactive text-primary focus:ring-2 focus:ring-border-focus disabled:opacity-50"
-            />
-            <span>
-              {row.label}
-              {row.mandatory && <span className="ml-1 text-state-error" aria-hidden="true">*</span>}
-            </span>
-          </label>
-        )
-      })}
+      <CheckboxRow
+        id="legal-checkbox-age"
+        testId="legal-checkbox-age_declaration"
+        checked={ageChecked}
+        disabled={disabled}
+        mandatory
+        onChange={setAge}
+        label={CONSENT_LABELS.age}
+      />
+
+      <CheckboxRow
+        id="legal-checkbox-marketing"
+        testId="legal-checkbox-marketing"
+        checked={value.marketingOptIn}
+        disabled={disabled}
+        mandatory={false}
+        onChange={setMarketing}
+        label={CONSENT_LABELS.marketing}
+      />
     </div>
+  )
+}
+
+function CheckboxRow({
+  id,
+  testId,
+  checked,
+  disabled,
+  mandatory,
+  onChange,
+  label,
+}: {
+  id: string
+  testId: string
+  checked: boolean
+  disabled: boolean
+  mandatory: boolean
+  onChange: (next: boolean) => void
+  label: React.ReactNode
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="flex items-start gap-2.5 text-sm leading-relaxed text-text-secondary"
+    >
+      {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+      <input
+        id={id}
+        data-testid={testId}
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-interactive text-primary focus:ring-2 focus:ring-border-focus disabled:opacity-50"
+      />
+      <span>
+        {label}
+        {mandatory && <span className="ml-1 text-state-error" aria-hidden="true">*</span>}
+      </span>
+    </label>
   )
 }
 
