@@ -59,7 +59,10 @@ export const CONSENT_LABELS = {
   pdConsent: 'Я даю согласие на обработку персональных данных',
   marketing: 'Согласен(а) получать рассылку о новостях и предложениях (опционально)',
   birthDateLabel: 'Дата рождения',
-  birthDateHelp: 'Регистрация доступна с 18 лет',
+  // Empty-state hint — action-oriented call to fill the field. Shown
+  // directly under the DOB input so the user sees what to do next
+  // without scrolling down to the submit area.
+  birthDateHelp: 'Укажите дату рождения, чтобы продолжить',
   birthDateError: 'Регистрация доступна с 18 лет',
   birthDateAgeReveal: (years: number) => `Вам ${formatRussianYears(years)} ✓`,
 } as const
@@ -93,11 +96,13 @@ export function consentStatusText(state: {
   pdConsentChecked: boolean
   birthDateValid: boolean
 }): string {
-  // DOB-first order — matches the visual layout (DOB above checkboxes).
-  if (!state.birthDateValid) {
-    return 'Укажите дату рождения, чтобы продолжить'
-  }
-  if (!state.pdConsentChecked) {
+  // DOB-related state is announced inline under the DOB input
+  // (birthDateHelp / birthDateError / birthDateAgeReveal). The bottom
+  // status text now only addresses the PD-consent checkbox so the two
+  // hint locations don't compete for attention. The DOB block stays the
+  // sole authority on date issues; this line stays the sole authority
+  // on consent issues.
+  if (state.birthDateValid && !state.pdConsentChecked) {
     return 'Отметьте согласие на обработку персональных данных, чтобы продолжить'
   }
   return ''
