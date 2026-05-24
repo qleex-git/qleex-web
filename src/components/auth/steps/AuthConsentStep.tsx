@@ -6,6 +6,7 @@ import {
   LegalAcceptanceCheckboxes,
   type LegalAcceptanceState,
 } from '@/components/auth/LegalAcceptanceCheckboxes'
+import { BirthDatePicker } from '@/components/auth/BirthDatePicker'
 import { useToday } from '@/hooks/useToday'
 import { computeAge, isAdult } from '@/lib/age'
 import {
@@ -15,7 +16,6 @@ import {
   LEGAL_URLS,
   consentStatusText,
 } from '@/lib/legalCopy'
-import { cn } from '@/lib/utils'
 
 interface AuthConsentStepProps {
   legalAcceptance: LegalAcceptanceState
@@ -74,37 +74,21 @@ export function AuthConsentStep({
   }, [])
 
   // F14 — `useToday()` for SSR safety; fall back to frozen Date if hook
-  // not flipped yet. min/max derivations are stable across the flip.
+  // not flipped yet. BirthDatePicker accepts `today` directly and clamps
+  // its own year range to 18-100 yrs ago — no manual min/max strings.
   const todayHook = useToday()
   const today = useMemo(() => todayHook ?? new Date(), [todayHook])
-  const maxDate = useMemo(() => {
-    const d = new Date(today)
-    d.setFullYear(d.getFullYear() - 18)
-    return d.toISOString().slice(0, 10)
-  }, [today])
-  const minDate = useMemo(() => {
-    const d = new Date(today)
-    d.setFullYear(d.getFullYear() - 100)
-    return d.toISOString().slice(0, 10)
-  }, [today])
 
-  // DOB-first ordering (iteration-2 polish, 2026-05-24): DOB sits ABOVE the
-  // consent checkboxes — natural flow ("tell me about you, then approve"),
-  // mirrors VK/Yandex/Ozon. The previous "DOB-gated-on-PD" proxy was UX-only
-  // theatre: `computeAge` is local UI computation, not 152-ФЗ-grade
-  // processing (no transmission/storage until /complete). Server is
-  // authoritative — `LegalGateService` rejects /complete without PD_CONSENT
-  // in acceptances; the FE-side gate added nothing real.
+  // DOB-first ordering (iteration-2 polish, 2026-05-24): DOB sits ABOVE
+  // the consent checkboxes — natural flow ("tell me about you, then
+  // approve"); mirrors VK/Yandex/Ozon. `computeAge` is local UI
+  // computation, not 152-ФЗ-grade processing (no transmission/storage
+  // until /complete). Server-side LegalGateService is authoritative.
   const dobAge = useMemo(() => computeAge(birthDate, today), [birthDate, today])
   const birthDateValid = useMemo(
     () => birthDate !== null && isAdult(birthDate, today),
     [birthDate, today],
   )
-
-  function setBirthDate(value: string) {
-    const trimmed = value.trim()
-    onBirthDateChange(trimmed === '' ? null : trimmed)
-  }
 
   const pdChecked = legalAcceptance.acceptances.length >= 1
   const statusText = consentStatusText({
@@ -135,40 +119,23 @@ export function AuthConsentStep({
 
       <div className="space-y-5">
         <div className="space-y-2">
-          <label
-            htmlFor="auth-consent-birth-date"
-            className="block text-sm font-medium text-foreground"
-          >
-            <span>
-              {CONSENT_LABELS.birthDateLabel}
-              <span className="ml-1 text-state-error" aria-hidden="true">*</span>
-            </span>
-            <input
-              id="auth-consent-birth-date"
-              data-testid="auth-consent-birth-date"
-              type="date"
-              min={minDate}
-              max={maxDate}
-              required
-              aria-label={CONSENT_LABELS.birthDateLabel}
-              aria-invalid={!!birthDate && !birthDateValid}
-              aria-describedby={
-                !birthDate
-                  ? 'auth-consent-birth-date-hint'
-                  : birthDateValid
-                    ? 'auth-consent-birth-date-success'
-                    : 'auth-consent-birth-date-error'
-              }
-              value={birthDate ?? ''}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className={cn(
-                'mt-2 h-12 w-full rounded-xl border bg-surface-base px-3 text-sm outline-none transition-all',
-                !!birthDate && !birthDateValid
-                  ? 'border-state-error focus:border-state-error'
-                  : 'border-border-interactive focus:border-border-focus',
-              )}
-            />
-          </label>
+          <span className="block text-sm font-medium text-foreground">
+            {CONSENT_LABELS.birthDateLabel}
+            <span className="ml-1 text-state-error" aria-hidden="true">*</span>
+          </span>
+          <BirthDatePicker
+            value={birthDate}
+            onChange={onBirthDateChange}
+            invalid={!!birthDate && !birthDateValid}
+            today={today}
+            ariaDescribedBy={
+              !birthDate
+                ? 'auth-consent-birth-date-hint'
+                : birthDateValid
+                  ? 'auth-consent-birth-date-success'
+                  : 'auth-consent-birth-date-error'
+            }
+          />
           {!birthDate && (
             <p id="auth-consent-birth-date-hint" className="text-xs text-text-muted">
               {CONSENT_LABELS.birthDateHelp}
