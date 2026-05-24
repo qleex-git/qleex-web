@@ -20,7 +20,6 @@ const DOCS = [
   { id: 'terms-id', type: 'TERMS', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/terms', contentHash: 'h' },
   { id: 'privacy-id', type: 'PRIVACY', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/privacy', contentHash: 'h' },
   { id: 'pd-id', type: 'PD_CONSENT', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/legal/pd-consent', contentHash: 'h' },
-  { id: 'age-id', type: 'AGE_DECLARATION', version: 1, locale: 'ru', effectiveAt: '', contentUrl: '/legal/age', contentHash: 'h' },
 ]
 
 function Harness({ onChange }: { onChange?: (s: LegalAcceptanceState) => void }) {
@@ -36,87 +35,61 @@ function Harness({ onChange }: { onChange?: (s: LegalAcceptanceState) => void })
   )
 }
 
-describe('LegalAcceptanceCheckboxes — slim 3-mandatory shape', () => {
+describe('LegalAcceptanceCheckboxes — slim 1-mandatory shape (iteration 2)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(legalApi.listCurrentDocuments).mockResolvedValue(DOCS)
   })
 
-  it('renders 3 mandatory rows (T&C+Privacy combined / PD / Age) + 1 marketing', async () => {
+  it('renders only PD-consent (mandatory) + marketing (optional) rows', async () => {
     render(<Harness />)
     await waitFor(() => {
-      expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled()
+      expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled()
     })
-    expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeInTheDocument()
-    expect(screen.getByTestId('legal-checkbox-age_declaration')).toBeInTheDocument()
     expect(screen.getByTestId('legal-checkbox-marketing')).toBeInTheDocument()
+    // T&C+Privacy + Age rows must NOT render — they're browse-wrap server-side
+    expect(screen.queryByTestId('legal-checkbox-terms-privacy')).toBeNull()
+    expect(screen.queryByTestId('legal-checkbox-age_declaration')).toBeNull()
   })
 
-  it('ready stays false when any mandatory row unchecked (no hidden auto-include)', async () => {
+  it('ready stays false until PD is ticked', async () => {
     const onChange = vi.fn<(s: LegalAcceptanceState) => void>()
     render(<Harness onChange={onChange} />)
-    await waitFor(() => expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled())
+    await waitFor(() => expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled())
 
-    const user = userEvent.setup({ delay: null })
-    // Tick combined T&C+Privacy (one click → 2 UUIDs in acceptances)
-    await user.click(screen.getByTestId('legal-checkbox-terms-privacy'))
-    // Tick PD
-    await user.click(screen.getByTestId('legal-checkbox-pd_consent'))
-    // Age NOT ticked yet
-
-    const last = onChange.mock.calls.at(-1)![0]
-    expect(last.ready).toBe(false)
-    expect(last.acceptances).toContain('terms-id')
-    expect(last.acceptances).toContain('privacy-id')
-    expect(last.acceptances).toContain('pd-id')
-    expect(last.acceptances).not.toContain('age-id')
-    expect(last.ageDeclared).toBe(false)
+    // No clicks yet — onChange untouched
+    expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('ready becomes true only when all 3 mandatory rows ticked (4 UUIDs total)', async () => {
+  it('ready becomes true once PD is ticked; acceptances contains ONLY PD UUID', async () => {
     const onChange = vi.fn<(s: LegalAcceptanceState) => void>()
     render(<Harness onChange={onChange} />)
-    await waitFor(() => expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled())
+    await waitFor(() => expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled())
 
     const user = userEvent.setup({ delay: null })
-    await user.click(screen.getByTestId('legal-checkbox-terms-privacy'))
     await user.click(screen.getByTestId('legal-checkbox-pd_consent'))
-    await user.click(screen.getByTestId('legal-checkbox-age_declaration'))
 
     const last = onChange.mock.calls.at(-1)![0]
     expect(last.ready).toBe(true)
-    expect(last.acceptances).toEqual(
-      expect.arrayContaining(['terms-id', 'privacy-id', 'pd-id', 'age-id']),
-    )
-    expect(last.ageDeclared).toBe(true)
-  })
-
-  it('combined T&C+Privacy row adds AND removes both UUIDs as one act', async () => {
-    const onChange = vi.fn<(s: LegalAcceptanceState) => void>()
-    render(<Harness onChange={onChange} />)
-    await waitFor(() => expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled())
-
-    const user = userEvent.setup({ delay: null })
-    const tp = screen.getByTestId('legal-checkbox-terms-privacy')
-    await user.click(tp)
-    let last = onChange.mock.calls.at(-1)![0]
-    expect(last.acceptances).toContain('terms-id')
-    expect(last.acceptances).toContain('privacy-id')
-
-    await user.click(tp)
-    last = onChange.mock.calls.at(-1)![0]
+    expect(last.acceptances).toEqual(['pd-id'])
+    // Critical: NO false attestation — TERMS / PRIVACY UUIDs absent here.
+    // They're appended server-side as browse-wrap.
     expect(last.acceptances).not.toContain('terms-id')
     expect(last.acceptances).not.toContain('privacy-id')
   })
 
-  it('does NOT auto-include any document UUID before user clicks (no false attestation)', async () => {
+  it('unticking PD flips ready back to false', async () => {
     const onChange = vi.fn<(s: LegalAcceptanceState) => void>()
     render(<Harness onChange={onChange} />)
-    await waitFor(() => expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled())
-    // No clicks yet — onChange should not have been called with anything
-    // pre-populated. (Docs loading itself doesn't emit onChange in this
-    // component — only user actions do.)
-    expect(onChange).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled())
+
+    const user = userEvent.setup({ delay: null })
+    const pd = screen.getByTestId('legal-checkbox-pd_consent')
+    await user.click(pd)
+    expect(onChange.mock.calls.at(-1)![0].ready).toBe(true)
+    await user.click(pd)
+    expect(onChange.mock.calls.at(-1)![0].ready).toBe(false)
+    expect(onChange.mock.calls.at(-1)![0].acceptances).toEqual([])
   })
 
   it('marketing opt-in is independent of ready', async () => {
@@ -129,7 +102,7 @@ describe('LegalAcceptanceCheckboxes — slim 3-mandatory shape', () => {
 
     const last = onChange.mock.calls.at(-1)![0]
     expect(last.marketingOptIn).toBe(true)
-    expect(last.ready).toBe(false) // mandatory still unchecked
+    expect(last.ready).toBe(false) // PD still unchecked
   })
 
   it('shows error when document fetch fails', async () => {
@@ -142,14 +115,24 @@ describe('LegalAcceptanceCheckboxes — slim 3-mandatory shape', () => {
     })
   })
 
-  it('disables checkboxes until docs load', async () => {
+  it('disables PD checkbox until docs load', async () => {
     let resolveDocs!: (docs: typeof DOCS) => void
     vi.mocked(legalApi.listCurrentDocuments).mockReturnValueOnce(
       new Promise((r) => { resolveDocs = r }),
     )
     render(<Harness />)
-    expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeDisabled()
+    expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeDisabled()
     await act(async () => { resolveDocs(DOCS) })
-    await waitFor(() => expect(screen.getByTestId('legal-checkbox-terms-privacy')).toBeEnabled())
+    await waitFor(() => expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled())
+  })
+
+  it('ageDeclared always reported as true (server derives from DOB now)', async () => {
+    const onChange = vi.fn<(s: LegalAcceptanceState) => void>()
+    render(<Harness onChange={onChange} />)
+    await waitFor(() => expect(screen.getByTestId('legal-checkbox-pd_consent')).toBeEnabled())
+
+    const user = userEvent.setup({ delay: null })
+    await user.click(screen.getByTestId('legal-checkbox-pd_consent'))
+    expect(onChange.mock.calls.at(-1)![0].ageDeclared).toBe(true)
   })
 })

@@ -5,18 +5,29 @@ import Link from 'next/link'
 import { legalApi, type LegalDocumentSummary } from '@/lib/api/legal'
 import { CONSENT_LABELS, LEGAL_URLS } from '@/lib/legalCopy'
 
-const MANDATORY_TYPES = ['TERMS', 'PRIVACY', 'PD_CONSENT', 'AGE_DECLARATION'] as const
+/**
+ * Only the document type that requires explicit click-wrap per
+ * 156-ФЗ от 24.06.2025 + 152-ФЗ ст.9. TERMS + PRIVACY are accepted
+ * via browse-wrap (footer disclosure + click on «Создать аккаунт») and
+ * recorded server-side in `AuthService.completePendingRegistration` with
+ * `acceptance_mode = BROWSE` — no checkbox shown.
+ */
+const MANDATORY_TYPES = ['PD_CONSENT'] as const
 
 export interface LegalAcceptanceState {
   /**
-   * Document UUIDs the user **actually clicked**. Includes both TERMS and
-   * PRIVACY when the combined "Условия + Политика" row is ticked — we
-   * still record one acceptance row per document for audit completeness
-   * (one user-action → two persisted rows). PD_CONSENT and AGE_DECLARATION
-   * each correspond to their own row. No hidden auto-include — every UUID
-   * here maps to an explicit user act per 156-ФЗ active-consent rule.
+   * Document UUIDs the user **actually clicked**. In the iteration-2
+   * slim UX this is at most one entry: PD_CONSENT UUID. TERMS + PRIVACY
+   * are appended server-side as browse-wrap rows (not shipped from the
+   * client). No hidden auto-include — every UUID here maps to an
+   * explicit user act per 156-ФЗ active-consent rule.
    */
   acceptances: string[]
+  /**
+   * Vestigial — kept on the type for back-compat with callers
+   * (useAuthFlow.buildRegistrationData). Always `true` in the new flow;
+   * server derives 18+ from the mandatory DOB field.
+   */
   ageDeclared: boolean
   marketingOptIn: boolean
   ready: boolean
@@ -28,31 +39,35 @@ interface Props {
 }
 
 /**
- * Slim consent shape (2026-05-24): 3 mandatory checkboxes + 1 optional.
+ * Slim consent shape — iteration 2 (2026-05-24): 1 mandatory checkbox +
+ * 1 optional. Matches the registration shape of top RU services
+ * (Yandex / VK / Ozon / Tinkoff / Sber / WB / Avito):
  *
- * Row 1 — combined T&C + Privacy (1 checkbox → 2 acceptance rows on submit).
- *   Civil-law oferta acceptance (ГК ст.435) + publication acknowledgement
- *   (152-ФЗ ст.18.1 ч.2) — bundled into one click is acceptable since
- *   neither is ПДн consent under 156-ФЗ.
+ * Row 1 — ПДн consent (separate per 156-ФЗ от 24.06.2025;
+ *   click-wrap mandatory; cannot be browse-wrap).
  *
- * Row 2 — ПДн consent (separate per 156-ФЗ от 24.06.2025).
+ * Row 2 — Marketing (optional, 38-ФЗ ст.18 strict opt-in).
  *
- * Row 3 — Age 18+ + legal capacity self-declaration. Distinct from the
- *   factual DOB the user enters on the consent step — this is the
- *   AGE_DECLARATION document (synthetic) where the user attests their
- *   legal capacity (дееспособность). Server cross-checks DOB → computed
- *   age; AGE_DECLARATION mismatch (computed <18 with declared >=18)
- *   triggers AGE_DECLARATION_MISMATCH audit + 400 in completePendingRegistration.
- *
- * Row 4 — Marketing (optional, 38-ФЗ ст.18 strict opt-in).
+ * **NOT shown as checkboxes** (recorded server-side as browse-wrap):
+ *  - TERMS — civil-law oferta (ГК ст.435), acceptance via conclusive
+ *    action per ст.438 ч.3 (clicking «Создать аккаунт»). Footer
+ *    disclosure on the consent screen carries the visible notice.
+ *  - PRIVACY — 152-ФЗ ст.18.1 ч.2 publication; not consent, no row
+ *    semantically required — but recorded anyway with
+ *    `acceptance_mode = BROWSE` so DSAR export shows the canonical
+ *    version the user was exposed to.
+ *  - AGE 18+ — derived from the mandatory DOB field on the consent
+ *    step + server-side `Period.between` check.
  *
  * **`acceptances` invariant**: contains UUIDs ONLY for documents the
- * user actively clicked. NO hidden auto-include — that would be a false
- * attestation (300-700k₽ fine per Roskomnadzor reading).
+ * user actively clicked (PD_CONSENT in this flow). NO hidden auto-
+ * include — that would be a false attestation (300-700k₽ fine per
+ * Roskomnadzor 2025-2026 enforcement reading).
  *
  * Backend guard: `LegalGateService.assertAcceptanceComplete` independently
- * verifies all 4 mandatory UUIDs (TERMS, PRIVACY, PD_CONSENT, AGE_DECLARATION)
- * are present.
+ * verifies PD_CONSENT UUID + birthDate ≥ 18; `AuthService.findOrCreate
+ * UserWithLegalGate` appends TERMS+PRIVACY browse-wrap rows in the same
+ * transaction so audit completeness is preserved.
  */
 export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   const [documents, setDocuments] = useState<LegalDocumentSummary[] | null>(null)
@@ -80,53 +95,28 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   const docsByType = new Map<string, LegalDocumentSummary>(
     (documents ?? []).map((d) => [d.type, d]),
   )
-  const termsId = docsByType.get('TERMS')?.id
-  const privacyId = docsByType.get('PRIVACY')?.id
   const pdId = docsByType.get('PD_CONSENT')?.id
-  const ageId = docsByType.get('AGE_DECLARATION')?.id
 
-  const termsAndPrivacyChecked =
-    !!termsId && !!privacyId &&
-    value.acceptances.includes(termsId) && value.acceptances.includes(privacyId)
   const pdChecked = !!pdId && value.acceptances.includes(pdId)
-  const ageChecked = value.ageDeclared && !!ageId && value.acceptances.includes(ageId)
-
-  function setTermsAndPrivacy(checked: boolean) {
-    if (!termsId || !privacyId) return
-    const ids = new Set(value.acceptances)
-    if (checked) {
-      ids.add(termsId)
-      ids.add(privacyId)
-    } else {
-      ids.delete(termsId)
-      ids.delete(privacyId)
-    }
-    propagate([...ids], value.ageDeclared, value.marketingOptIn)
-  }
 
   function setPd(checked: boolean) {
     if (!pdId) return
     const ids = new Set(value.acceptances)
     if (checked) ids.add(pdId)
     else ids.delete(pdId)
-    propagate([...ids], value.ageDeclared, value.marketingOptIn)
-  }
-
-  function setAge(checked: boolean) {
-    if (!ageId) return
-    const ids = new Set(value.acceptances)
-    if (checked) ids.add(ageId)
-    else ids.delete(ageId)
-    propagate([...ids], checked, value.marketingOptIn)
+    propagate([...ids], value.marketingOptIn)
   }
 
   function setMarketing(checked: boolean) {
-    propagate(value.acceptances, value.ageDeclared, checked)
+    propagate(value.acceptances, checked)
   }
 
-  function propagate(acceptances: string[], ageDeclared: boolean, marketingOptIn: boolean) {
-    const ready = computeReady(acceptances, ageDeclared, documents)
-    onChange({ acceptances, ageDeclared, marketingOptIn, ready })
+  function propagate(acceptances: string[], marketingOptIn: boolean) {
+    const ready = computeReady(acceptances, documents)
+    // ageDeclared kept always-true for back-compat with the regData
+    // payload — server derives age from the DOB field, no longer from
+    // this flag.
+    onChange({ acceptances, ageDeclared: true, marketingOptIn, ready })
   }
 
   if (error) {
@@ -142,26 +132,6 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
   return (
     <div className="space-y-2.5">
       <CheckboxRow
-        id="legal-checkbox-terms-privacy"
-        testId="legal-checkbox-terms-privacy"
-        checked={termsAndPrivacyChecked}
-        disabled={disabled}
-        mandatory
-        onChange={setTermsAndPrivacy}
-        label={
-          <>
-            Я принимаю{' '}
-            <Link href={LEGAL_URLS.terms} target="_blank" className="text-primary hover:underline">
-              Условия использования
-            </Link>{' '}и{' '}
-            <Link href={LEGAL_URLS.privacy} target="_blank" className="text-primary hover:underline">
-              Политику конфиденциальности
-            </Link>
-          </>
-        }
-      />
-
-      <CheckboxRow
         id="legal-checkbox-pd-consent"
         testId="legal-checkbox-pd_consent"
         checked={pdChecked}
@@ -176,16 +146,6 @@ export function LegalAcceptanceCheckboxes({ value, onChange }: Props) {
             </Link>
           </>
         }
-      />
-
-      <CheckboxRow
-        id="legal-checkbox-age"
-        testId="legal-checkbox-age_declaration"
-        checked={ageChecked}
-        disabled={disabled}
-        mandatory
-        onChange={setAge}
-        label={CONSENT_LABELS.age}
       />
 
       <CheckboxRow
@@ -243,11 +203,9 @@ function CheckboxRow({
 
 function computeReady(
   acceptances: string[],
-  ageDeclared: boolean,
   documents: LegalDocumentSummary[] | null,
 ): boolean {
   if (!documents) return false
-  if (!ageDeclared) return false
   const docsByType = new Map<string, LegalDocumentSummary>(documents.map((d) => [d.type, d]))
   for (const required of MANDATORY_TYPES) {
     const doc = docsByType.get(required)
@@ -259,7 +217,7 @@ function computeReady(
 
 export const initialLegalAcceptanceState: LegalAcceptanceState = {
   acceptances: [],
-  ageDeclared: false,
+  ageDeclared: true,
   marketingOptIn: false,
   ready: false,
 }

@@ -32,25 +32,29 @@ interface AuthConsentStepProps {
  * after a successful OTP verify returns `result: "registration_pending"`.
  * Returning users never see this screen.
  *
- * **Slim consent UX (2026-05-24)** — three mandatory checkboxes + DOB input
- * + optional marketing. Aligned to 156-ФЗ от 24.06.2025 + Roskomnadzor
- * 2025-2026 enforcement reading:
+ * **Slim consent UX, iteration 2 (2026-05-24)** — ONE mandatory checkbox
+ * + mandatory DOB input + optional marketing. Matches the registration
+ * shape of top RU services (Yandex / VK / Ozon / Tinkoff / Sber / WB):
  *
- *  - TERMS+Privacy (1 combined checkbox, civil-law oferta)
- *  - PD consent (separate per 156-ФЗ)
- *  - Age 18+ legal-capacity declaration (AGE_DECLARATION document)
- *  - DOB input — data field, GATED behind PD checkbox so the DOB is never
- *    processed before PD consent is given (per Habr 989886 «согласие ДО
- *    обработки»)
+ *  - PD consent (separate, click-wrap mandatory per 156-ФЗ от 24.06.2025)
+ *  - DOB input — mandatory data field, GATED behind PD checkbox so the
+ *    DOB is never processed before PD consent is given (per Habr 989886
+ *    «согласие ДО обработки»)
  *  - Marketing opt-in (optional, 38-ФЗ ст.18)
+ *  - Footer disclosure («Создавая аккаунт, вы подтверждаете, что
+ *    ознакомлены с Условиями использования и Политикой конфиденциальности»)
+ *    — browse-wrap acceptance of T&C (ГК ст.438 ч.3 conclusive action)
+ *    + Privacy publication acknowledgement (152-ФЗ ст.18.1 ч.2). Server
+ *    records both with `acceptance_mode = BROWSE` in the same transaction
+ *    so audit trail stays complete.
  *
  * Submit-button label stays «Создать аккаунт» always (a11y — screen-readers
  * not re-announced on each keystroke). Missing-action hint shown as
  * `role="status"` text above the button.
  *
  * Server cross-checks DOB → computed age >= 18 in
- * `AuthService.completePendingRegistration`. DevTools-modified ageDeclared
- * is rejected with AGE_DECLARATION_MISMATCH audit + 400.
+ * `AuthService.completePendingRegistration`. DevTools-modified DOB
+ * < 18 is rejected with AGE_DECLARATION_MISMATCH audit + 400.
  *
  * Focus management on mount per WCAG 2.1 §3.2.1.
  */
@@ -106,12 +110,9 @@ export function AuthConsentStep({
     onBirthDateChange(trimmed === '' ? null : trimmed)
   }
 
-  const termsPrivacyChecked = legalAcceptance.acceptances.length >= 2
-  const pdChecked = legalAcceptance.acceptances.length >= 3
+  const pdChecked = legalAcceptance.acceptances.length >= 1
   const statusText = consentStatusText({
-    termsAndPrivacyChecked: termsPrivacyChecked,
     pdConsentChecked: pdChecked,
-    ageChecked: legalAcceptance.ageDeclared,
     birthDateValid,
   })
 

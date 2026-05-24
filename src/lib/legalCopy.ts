@@ -49,11 +49,14 @@ export const IDENTIFIER_DISCLOSURE = {
  * Consent-step row labels. Each label maps to a single explicit checkbox
  * tick (no hidden auto-include). The audit row records ONLY the documents
  * actually clicked — 0 false attestations.
+ *
+ * Iteration 2 (2026-05-24) reduced this to the minimum legally-required
+ * click-wrap surface: PD consent + marketing opt-in. T&C+Privacy labels
+ * are gone — those documents are accepted browse-wrap via the footer
+ * disclosure (see CONSENT_FOOTER_DISCLOSURE) and recorded server-side.
  */
 export const CONSENT_LABELS = {
-  termsAndPrivacy: 'Я принимаю Условия использования и Политику конфиденциальности',
   pdConsent: 'Я даю согласие на обработку персональных данных',
-  age: 'Мне 18 лет и я являюсь дееспособным лицом',
   marketing: 'Согласен(а) получать рассылку о новостях и предложениях (опционально)',
   birthDateLabel: 'Дата рождения',
   birthDateHelp: 'Регистрация доступна с 18 лет',
@@ -81,11 +84,13 @@ export const CONSENT_FOOTER_DISCLOSURE = {
  * announce progress without us mutating the button label. Returns a single
  * Russian sentence describing the missing action; empty string when
  * everything is filled.
+ *
+ * Iteration 2 (2026-05-24) reduced the consent shape to one mandatory
+ * checkbox (PD consent) + mandatory DOB. T&C+Privacy moved to footer
+ * browse-wrap; 18+ derived from DOB → no separate checkboxes to report.
  */
 export function consentStatusText(state: {
-  termsAndPrivacyChecked: boolean
   pdConsentChecked: boolean
-  ageChecked: boolean
   birthDateValid: boolean
 }): string {
   if (!state.pdConsentChecked) {
@@ -93,12 +98,6 @@ export function consentStatusText(state: {
   }
   if (!state.birthDateValid) {
     return 'Укажите дату рождения, чтобы продолжить'
-  }
-  if (!state.termsAndPrivacyChecked) {
-    return 'Подтвердите принятие Условий использования и Политики конфиденциальности'
-  }
-  if (!state.ageChecked) {
-    return 'Подтвердите, что вам исполнилось 18 лет'
   }
   return ''
 }

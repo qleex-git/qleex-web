@@ -28,7 +28,8 @@ function adultBirthDateIso(): string {
 const baseProps = {
   legalAcceptance: {
     acceptances: [],
-    ageDeclared: false,
+    // iteration-2: derived from DOB server-side; component always reports true
+    ageDeclared: true,
     marketingOptIn: false,
     ready: false,
   },
