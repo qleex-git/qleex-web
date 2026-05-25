@@ -82,16 +82,16 @@ export function CityConfirmBanner() {
       aria-label="Подтверждение города"
       className="border-b border-violet-200/60 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/20 dark:to-fuchsia-950/20"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-3 sm:px-8">
-        <MapPin size={18} className="shrink-0 text-violet-600 dark:text-violet-400" />
-        <p className="flex-1 text-sm text-violet-900 dark:text-violet-200">
+      <div className="mx-auto flex max-w-6xl items-center gap-2.5 px-5 py-1.5 sm:px-8">
+        <MapPin size={14} className="shrink-0 text-violet-600 dark:text-violet-400" />
+        <p className="flex-1 min-w-0 truncate text-xs text-violet-900 dark:text-violet-200">
           Похоже, вы в&nbsp;<b>{selectedCity.name}</b> — это правильно?
         </p>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={confirm}
-            className="rounded-full bg-foreground px-4 py-1.5 text-xs font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="rounded-full bg-foreground px-3 py-1 text-[11px] font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             Да, всё верно
           </button>
@@ -109,7 +109,7 @@ export function CityConfirmBanner() {
           >
             <button
               type="button"
-              className="rounded-full border border-violet-300 dark:border-violet-700 bg-white/80 px-4 py-1.5 text-xs font-bold text-violet-900 dark:text-violet-200 dark:bg-violet-950/40 transition-colors hover:bg-white"
+              className="rounded-full border border-violet-300 dark:border-violet-700 bg-white/80 px-3 py-1 text-[11px] font-bold text-violet-900 dark:text-violet-200 dark:bg-violet-950/40 transition-colors hover:bg-white"
             >
               Сменить город
             </button>
@@ -119,9 +119,9 @@ export function CityConfirmBanner() {
             onClick={dismiss}
             aria-label="Закрыть"
             data-testid="city-banner-dismiss"
-            className="flex size-7 items-center justify-center rounded-md text-violet-900/60 transition-colors hover:bg-violet-100 dark:hover:bg-violet-900/40"
+            className="flex size-6 items-center justify-center rounded-md text-violet-900/60 transition-colors hover:bg-violet-100 dark:hover:bg-violet-900/40"
           >
-            <X size={14} />
+            <X size={12} />
           </button>
         </div>
       </div>

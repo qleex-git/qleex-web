@@ -1,0 +1,106 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import {
+  clearUserScopedClientState,
+  __LEGACY_LS_KEYS_TO_DELETE,
+} from '../client-state-cleanup'
+
+// V67 / PR-1: cleanup helper invoked from `useAuthStore.logout()`. Two
+// non-negotiable behaviours:
+//   1. Legacy un-prefixed localStorage keys (set before V67) get wiped.
+//   2. User-scoped keys (`qleex.installPrompt.${userId}.*`,
+//      `fee-promo-celebration:v1:${userId}`, `onboarding:profile-complete:v1:${userId}`)
+//      are PRESERVED — that's the entire point of the userId suffix.
+
+const resetBookingLock = vi.fn()
+const clearReportedRoutes = vi.fn()
+const clearAllSeenIds = vi.fn()
+const clearRecentAddresses = vi.fn()
+
+vi.mock('@/hooks/useBookingLock', () => ({
+  resetBookingLock: () => resetBookingLock(),
+}))
+vi.mock('@/lib/web-vitals', () => ({
+  clearReportedRoutes: () => clearReportedRoutes(),
+}))
+vi.mock('@/hooks/useSeenIds', () => ({
+  clearAllSeenIds: () => clearAllSeenIds(),
+}))
+vi.mock('@/stores/useRecentAddresses', () => ({
+  useRecentAddresses: { getState: () => ({ clear: clearRecentAddresses }) },
+}))
+
+beforeEach(() => {
+  localStorage.clear()
+  resetBookingLock.mockClear()
+  clearReportedRoutes.mockClear()
+  clearAllSeenIds.mockClear()
+  clearRecentAddresses.mockClear()
+})
+
+describe('clearUserScopedClientState', () => {
+  it('deletes every legacy un-prefixed localStorage key', () => {
+    for (const k of __LEGACY_LS_KEYS_TO_DELETE) {
+      localStorage.setItem(k, 'legacy-value')
+    }
+    clearUserScopedClientState()
+    for (const k of __LEGACY_LS_KEYS_TO_DELETE) {
+      expect(localStorage.getItem(k)).toBeNull()
+    }
+  })
+
+  it('PRESERVES user-scoped keys (the entire point of the userId suffix)', () => {
+    const userId = '00000000-0000-0000-0000-000000000001'
+    const keepers = [
+      `qleex.installPrompt.${userId}.dismissedAt`,
+      `fee-promo-celebration:v1:${userId}`,
+      `onboarding:profile-complete:v1:${userId}`,
+    ]
+    for (const k of keepers) {
+      localStorage.setItem(k, 'survives-logout')
+    }
+
+    clearUserScopedClientState()
+
+    for (const k of keepers) {
+      expect(localStorage.getItem(k)).toBe('survives-logout')
+    }
+  })
+
+  it('preserves device-natural keys (city, consent, install marker)', () => {
+    const keepers = [
+      'qleex-city',
+      'qleex-consent',
+      'qleex-installed',
+      'qleex-device-id',
+      'qleex_city_id',
+      'qleex_city_clarified',
+    ]
+    for (const k of keepers) {
+      localStorage.setItem(k, 'device-bound')
+    }
+
+    clearUserScopedClientState()
+
+    for (const k of keepers) {
+      expect(localStorage.getItem(k)).toBe('device-bound')
+    }
+  })
+
+  it('calls every module-level resetter', () => {
+    clearUserScopedClientState()
+    expect(resetBookingLock).toHaveBeenCalledOnce()
+    expect(clearReportedRoutes).toHaveBeenCalledOnce()
+    expect(clearAllSeenIds).toHaveBeenCalledOnce()
+    expect(clearRecentAddresses).toHaveBeenCalledOnce()
+  })
+
+  it('survives localStorage throwing (private mode / quota)', () => {
+    const original = Storage.prototype.removeItem
+    Storage.prototype.removeItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    // Should NOT throw — best-effort cleanup.
+    expect(() => clearUserScopedClientState()).not.toThrow()
+    Storage.prototype.removeItem = original
+  })
+})

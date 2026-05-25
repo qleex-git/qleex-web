@@ -240,11 +240,16 @@ export function MastersCatalogClient({ initialQuery, initialData }: Props) {
       {/* Sentinel for sticky shadow detection */}
       <div ref={sentinelRef} className="h-px" />
 
-      {/* Sticky search + sort */}
-      <div data-testid="masters-sticky-search" className={cn(
-        'sticky top-0 z-10 bg-surface-base/95 backdrop-blur pb-3 -mx-4 px-4 transition-shadow',
-        isStuck && 'shadow-sm'
-      )}>
+      {/* Sticky search + sort — sticks just below the TopBar (which itself
+          sits below the banner stack via --banner-stack-h). */}
+      <div
+        data-testid="masters-sticky-search"
+        className={cn(
+          'sticky z-10 bg-surface-base/95 backdrop-blur pb-3 -mx-4 px-4 transition-shadow',
+          isStuck && 'shadow-sm',
+        )}
+        style={{ top: 'calc(var(--topbar-h) + var(--banner-stack-h, 0px))' }}
+      >
         {/* Search */}
         <div className="relative mb-3">
           <Search

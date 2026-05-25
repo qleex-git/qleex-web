@@ -191,7 +191,7 @@ export function MasterProfilePage({
             <button
               onClick={handleBack}
               className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
-              style={{ top: 'calc(var(--topbar-h, 64px) + 2rem)', left: '1.5rem' }}
+              style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >
               <ChevronLeft size={20} />
@@ -231,7 +231,7 @@ export function MasterProfilePage({
             <button
               onClick={handleBack}
               className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
-              style={{ top: 'calc(var(--topbar-h, 64px) + 2rem)', left: '1.5rem' }}
+              style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >
               <ChevronLeft size={20} />

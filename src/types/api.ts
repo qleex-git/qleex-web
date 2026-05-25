@@ -15,7 +15,17 @@ import type { components } from './api-generated'
 
 // ─── Core entities ────────────────────────────────────────────────────────────
 
-export type User                 = components['schemas']['UserDto']
+/**
+ * Extended with `uiState` until the next `npm run gen:schema` regenerates
+ * UserDto (V67 added `users.ui_state` JSONB column + PATCH /me/ui-state).
+ * Once regen runs the OpenAPI schema will carry `uiState` natively and this
+ * intersection becomes redundant — keep the alias type, drop the intersect.
+ */
+export type User = components['schemas']['UserDto'] & {
+  /** Per-account UI dismissals + preferences. Forward-compatible — backend
+   *  can add keys without FE regen; useUiState's Zod schema is `.passthrough()`. */
+  uiState?: Record<string, unknown>
+}
 
 /**
  * Two-stage registration flow (`app.auth.split-consent.enabled=true`):

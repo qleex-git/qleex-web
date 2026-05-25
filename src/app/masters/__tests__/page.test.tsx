@@ -164,7 +164,10 @@ describe('MastersCatalogClient', () => {
       error: null,
     } as never)
     const { container } = render(<MastersCatalogClient {...defaultProps} />, { wrapper })
-    const stickyEl = container.querySelector('.sticky.top-0')
+    // Sticky top is set dynamically via inline style (var(--topbar-h) +
+    // var(--banner-stack-h)) so it stays below TopBar + banner stack;
+    // the `top-0` class is gone. Match by testid + sticky class instead.
+    const stickyEl = container.querySelector('[data-testid="masters-sticky-search"].sticky')
     expect(stickyEl).toBeInTheDocument()
   })
 

@@ -196,8 +196,11 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
           </button>
         </div>
 
-        {/* ═══ PILL TABS — sticky on scroll ═══ */}
-        <div className="sticky top-0 z-30 border-b border-border-rest bg-surface-base/95 px-5 py-3 backdrop-blur-md sm:px-8">
+        {/* ═══ PILL TABS — sticky on scroll, below TopBar+banner stack ═══ */}
+        <div
+          className="sticky z-30 border-b border-border-rest bg-surface-base/95 px-5 py-3 backdrop-blur-md sm:px-8"
+          style={{ top: 'calc(var(--topbar-h) + var(--banner-stack-h, 0px))' }}
+        >
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
             {tabs.map((tab) => (
               <button

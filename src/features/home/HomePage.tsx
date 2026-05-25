@@ -71,6 +71,26 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Top-chrome gradient backdrop — sits behind the transparent
+          HomeTopBar and the TopBannerStack so the topmost strip blends
+          with the HeroSection's `#F0E8FF` start instead of showing a
+          white `bg-surface-base` gap. Height is exactly `topbar-h +
+          banner-stack-h` so it disappears the moment the banner is
+          dismissed. Fixed positioning keeps it pinned during scroll;
+          z-0 sits below the banner (z-[45]) and HomeTopBar (z-50).
+          pointer-events-none so it never intercepts clicks. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-0"
+        style={{
+          height: 'calc(var(--topbar-h, 3.5rem) + var(--banner-stack-h, 0px))',
+          background:
+            'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),' +
+            'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),' +
+            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.15) 0%, transparent 50%),' +
+            '#F0E8FF',
+        }}
+      />
       <div
         className="relative min-h-dvh bg-surface-base text-foreground"
       >

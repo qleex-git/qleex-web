@@ -155,6 +155,13 @@ describe('useInstallPrompt', () => {
       result.current.dismiss()
     })
     expect(result.current.showIosHint).toBe(false)
-    expect(localStorage.getItem('qleex-install-dismissed')).toBe('1')
+    // V67 / PR-1: dismissal moved from device-scoped legacy key to a
+    // user-scoped namespaced key. With no logged-in user the hook falls back
+    // to the `anon` partition; the value is an ISO timestamp (not '1').
+    expect(localStorage.getItem('qleex.installPrompt.anon.dismissedAt')).toMatch(
+      /^\d{4}-\d{2}-\d{2}T/,
+    )
+    // Legacy key is no longer written.
+    expect(localStorage.getItem('qleex-install-dismissed')).toBeNull()
   })
 })

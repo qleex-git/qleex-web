@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { User, LogOut, CalendarDays, Heart, Bell, LayoutDashboard, Briefcase, X } from 'lucide-react'
 import { GradientText } from '@/components/shared/GradientText'
@@ -30,6 +30,30 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
   const [avatarOpen, setAvatarOpen] = useState(false)
   const { user, logout } = useAuthStore()
   const router = useRouter()
+  const headerRef = useRef<HTMLElement>(null)
+
+  // Publish the actually-rendered header height as --topbar-h so the
+  // TopBannerStack (which sits at `top: var(--topbar-h)`) lines up exactly
+  // under it. Static `3.5rem` from globals.css doesn't match the
+  // homepage's larger Lora-logo header (~68px), causing the banner to
+  // peek under the bar once HomeTopBar turns opaque on scroll.
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const root = document.documentElement
+    const update = () => {
+      const h = el.offsetHeight
+      if (h > 0) root.style.setProperty('--topbar-h', `${h}px`)
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--topbar-h')
+    }
+  }, [])
 
   const progress = Math.min(scrollY / 80, 1)
   const bgOpacity = progress * 0.97
@@ -54,6 +78,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
 
   return (
     <header
+      ref={headerRef}
       className="fixed left-0 right-0 top-0 z-50"
       style={{
         background: `rgba(255, 255, 255, ${bgOpacity})`,

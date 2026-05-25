@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   MapPin, ChevronDown, Search, Heart, CalendarDays,
   User, Bell, LogOut, LayoutDashboard, Briefcase, X,
@@ -42,6 +42,30 @@ export function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
 
+  const headerRef = useRef<HTMLElement>(null)
+
+  // Publish the actually-rendered header height as --topbar-h so the
+  // TopBannerStack lines up exactly under the bar regardless of mobile-
+  // search-row toggling or sai-top differences. The static 3.5rem value
+  // in globals.css is only a pre-mount fallback.
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const root = document.documentElement
+    const update = () => {
+      const h = el.offsetHeight
+      if (h > 0) root.style.setProperty('--topbar-h', `${h}px`)
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--topbar-h')
+    }
+  }, [])
+
   const { data: bookings } = useBookings(isAuthenticated)
   const activeCount = useMemo(
     () => bookings?.filter((b) => ACTIVE_STATUSES.has(b.status)).length ?? 0,
@@ -70,6 +94,7 @@ export function TopBar() {
   return (
     <>
     <header
+      ref={headerRef}
       className="fixed left-0 right-0 top-0 z-50 border-b border-border-rest/60 bg-white pt-[var(--sai-top)]"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">

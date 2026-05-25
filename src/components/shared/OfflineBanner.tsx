@@ -51,13 +51,13 @@ export function OfflineBanner() {
       aria-live="polite"
       aria-atomic="true"
       className={cn(
-        'flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors',
+        'flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium transition-colors',
         online
           ? 'bg-green-500/10 text-green-700 dark:text-green-400'
           : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
       )}
     >
-      {online ? <Wifi size={16} /> : <WifiOff size={16} />}
+      {online ? <Wifi size={14} /> : <WifiOff size={14} />}
       {online ? 'Подключение восстановлено' : 'Нет подключения к интернету'}
     </div>
   )

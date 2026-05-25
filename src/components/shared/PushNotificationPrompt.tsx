@@ -1,12 +1,14 @@
 'use client'
 
-import { useState } from 'react'
 import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { usePushSubscription } from '@/hooks/usePushSubscription'
-
-const DISMISS_KEY = 'push-prompt-dismissed-at'
-const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+import {
+  useUiState,
+  useUpdateUiState,
+  isDismissedRecently,
+  SEVEN_DAYS_MS,
+} from '@/hooks/useUiState'
 
 function isStandalone() {
   if (typeof window === 'undefined') return false
@@ -23,21 +25,21 @@ function isIOS() {
 
 export function PushNotificationPrompt() {
   const { permission, isSubscribed, isSupported, subscribePush, isLoading } = usePushSubscription()
-  const [dismissed, setDismissed] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const stored = localStorage.getItem(DISMISS_KEY)
-    if (!stored) return false
-    return Date.now() - Number(stored) < DISMISS_COOLDOWN_MS
-  })
+  // Dismissal moved from device-scoped localStorage to per-account
+  // ui_state — new account on the same browser must see the prompt fresh.
+  // See PR-1 in ~/.claude/plans/snazzy-swinging-river.md.
+  const uiState = useUiState()
+  const updateUiState = useUpdateUiState()
+  const dismissed = isDismissedRecently(uiState.pushPromptDismissedAt, SEVEN_DAYS_MS)
 
   function handleDismiss() {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()))
-    setDismissed(true)
+    updateUiState.mutate({ pushPromptDismissedAt: new Date().toISOString() })
   }
 
   async function handleEnable() {
     await subscribePush()
-    setDismissed(true)
+    // Mark dismissed too — enabling clears the prompt for the cooldown window.
+    updateUiState.mutate({ pushPromptDismissedAt: new Date().toISOString() })
   }
 
   // iOS Safari non-PWA: show hint

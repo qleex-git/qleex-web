@@ -5,6 +5,18 @@ let inpMax = 0
 let clsTotal = 0
 let sessionReported = false
 
+/**
+ * Reset web-vitals dedup state on logout. Without this, the next user
+ * inherits "LCP for /home already reported" and we under-count vitals per
+ * account on shared devices. Called from `clearUserScopedClientState`.
+ */
+export function clearReportedRoutes() {
+  reportedRoutes.clear()
+  inpMax = 0
+  clsTotal = 0
+  sessionReported = false
+}
+
 export function initWebVitals() {
   if (typeof window === 'undefined' || typeof PerformanceObserver === 'undefined') return
 

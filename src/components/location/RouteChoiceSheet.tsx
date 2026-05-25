@@ -6,6 +6,7 @@ import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import type { LatLng } from '@/lib/location/types'
 import { trackDirectionsOpened, type LocationContext, type RouteProvider } from '@/lib/location/analytics'
 import { useSavedAddresses } from '@/hooks/useSavedAddresses'
+import { useUiState, useUpdateUiState, type UiState } from '@/hooks/useUiState'
 import { cn } from '@/lib/utils'
 
 interface RouteChoiceSheetProps {
@@ -64,8 +65,13 @@ interface Provider {
   emoji?: string
 }
 
-const MODE_PREF_KEY = 'qleex_route_mode'
-const PROVIDER_PREF_KEY = 'qleex_preferred_map_provider'
+// Server-side per-account preferences live in `users.ui_state` via useUiState.
+// These local-storage keys are LEGACY (pre-V67); kept here ONLY for one-time
+// fallback during the localStorage→server migration window. The cleanup helper
+// `clearUserScopedClientState` deletes them on logout. Stop reading them as
+// soon as the user has touched their preference in the new system.
+const LEGACY_MODE_PREF_KEY = 'qleex_route_mode'
+const LEGACY_PROVIDER_PREF_KEY = 'qleex_preferred_map_provider'
 
 function detectPlatform(): Platform {
   if (typeof navigator === 'undefined') return 'desktop'
@@ -178,9 +184,14 @@ export function RouteChoiceSheet({
 }: RouteChoiceSheetProps) {
   const platform = detectPlatform()
   const saved = useSavedAddresses()
+  const uiState = useUiState()
+  const updateUiState = useUpdateUiState()
 
-  // Remembered mode; defaults to car on first open.
-  const [mode, setMode] = useState<TransportMode>(() => loadMode())
+  // Remembered mode: server uiState wins, legacy localStorage as fallback,
+  // car as final default. Per-account, not per-device (V67 migration).
+  const [mode, setMode] = useState<TransportMode>(
+    () => (uiState.preferredRouteMode as TransportMode | undefined) ?? loadMode(),
+  )
   // "FROM" defaults to "none" (let the provider pick current) — doesn't
   // persist between opens because the right origin changes with time
   // of day; pre-filling wrong is worse than asking again.
@@ -194,10 +205,14 @@ export function RouteChoiceSheet({
    * want different origins, and stale state is worse than asking. */
   useEffect(() => {
     if (open) {
-      setMode(loadMode())
+      // On open, re-hydrate from server-canonical uiState (it may have changed
+      // since mount on another device). Fall back to legacy LS only when the
+      // user has no server-side preference yet.
+      const serverMode = uiState.preferredRouteMode as TransportMode | undefined
+      setMode(serverMode ?? loadMode())
       setFrom('none')
     }
-  }, [open])
+  }, [open, uiState.preferredRouteMode])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const home = saved.data?.find((r) => r.label === 'HOME')
@@ -242,18 +257,18 @@ export function RouteChoiceSheet({
         address: displayAddress,
       })
       trackDirectionsOpened({ provider: provider.id, context, entityType, entityId })
+      // Persist per-account to ui_state (server-side). Fire-and-forget: if the
+      // PATCH fails the optimistic update rolls back, but the user has already
+      // navigated away — UX-irrelevant.
+      const patch: Partial<UiState> = { preferredRouteMode: mode }
+      if (rememberChoice) patch.preferredMapProvider = provider.id
+      updateUiState.mutate(patch)
       if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(MODE_PREF_KEY, mode)
-          if (rememberChoice) window.localStorage.setItem(PROVIDER_PREF_KEY, provider.id)
-        } catch {
-          /* ignore */
-        }
         window.open(url, '_blank', 'noopener,noreferrer')
       }
       onOpenChange(false)
     },
-    [destination, displayAddress, selectedFrom, mode, context, entityType, entityId, onOpenChange],
+    [destination, displayAddress, selectedFrom, mode, context, entityType, entityId, onOpenChange, updateUiState],
   )
 
   return (
@@ -357,7 +372,7 @@ export function RouteChoiceSheet({
 function loadMode(): TransportMode {
   if (typeof window === 'undefined') return 'car'
   try {
-    const v = window.localStorage.getItem(MODE_PREF_KEY)
+    const v = window.localStorage.getItem(LEGACY_MODE_PREF_KEY)
     if (v === 'car' || v === 'public' || v === 'walk' || v === 'taxi') return v
   } catch {
     /* ignore */
@@ -369,7 +384,7 @@ function loadMode(): TransportMode {
 export function getPreferredRouteProvider(): RouteProvider | null {
   if (typeof window === 'undefined') return null
   try {
-    const v = window.localStorage.getItem(PROVIDER_PREF_KEY)
+    const v = window.localStorage.getItem(LEGACY_PROVIDER_PREF_KEY)
     return (v as RouteProvider) || null
   } catch {
     return null
@@ -380,8 +395,8 @@ export function getPreferredRouteProvider(): RouteProvider | null {
 export function clearPreferredRouteProvider(): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.removeItem(PROVIDER_PREF_KEY)
-    window.localStorage.removeItem(MODE_PREF_KEY)
+    window.localStorage.removeItem(LEGACY_PROVIDER_PREF_KEY)
+    window.localStorage.removeItem(LEGACY_MODE_PREF_KEY)
   } catch {
     /* ignore */
   }

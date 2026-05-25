@@ -64,9 +64,13 @@ describe('ProfileSecurityPage', () => {
     mocks.isReady = true
   })
 
-  it('renders current email + change-trigger button when user has email', () => {
+  it('renders masked current email + change-trigger button when user has email', () => {
     render(<ProfileSecurityPage />, { wrapper })
-    expect(screen.getByText('old@example.com')).toBeInTheDocument()
+    // Stage-1: email is masked (`o••@example.com`) — raw address no longer
+    // appears over-the-shoulder. Assert on the testid + masked shape.
+    const display = screen.getByTestId('security-email-display')
+    expect(display.textContent).toContain('@example.com')
+    expect(display.textContent).not.toContain('old@example.com')
     expect(screen.getByTestId('security-change-email-trigger')).toBeInTheDocument()
   })
 

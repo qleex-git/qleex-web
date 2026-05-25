@@ -4,14 +4,33 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
-import { LogOut, LayoutDashboard, ChevronRight, HelpCircle, CreditCard, Smartphone, Tag, Bell, BarChart3, Shield, Lock, Mail, Pencil, User as UserIcon } from 'lucide-react'
+import {
+  LogOut, ChevronRight, Pencil, LayoutDashboard, Briefcase,
+  // АККАУНТ
+  User as UserIcon, MapPin, CreditCard,
+  // БЕЗОПАСНОСТЬ
+  Mail,
+  // АКТИВНОСТЬ
+  CalendarDays, BarChart3, Heart, Tag,
+  // УВЕДОМЛЕНИЯ
+  Bell,
+  // ПРИВАТНОСТЬ
+  Shield,
+  // ПОДДЕРЖКА
+  HelpCircle,
+  // О ПРИЛОЖЕНИИ
+  Info,
+} from 'lucide-react'
 import {
   showPaymentProcessingUi,
   showPromoCodesUi,
 } from '@/lib/payment-visibility'
+import { maskEmail, maskPhone } from '@/lib/identifier-mask'
+import { useSessions, useRevokeOtherSessions } from '@/hooks/useSessions'
 import { useRouter } from 'next/navigation'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { useConsentUiStore } from '@/stores/consent-ui'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 
 const ROLE_LABEL: Record<string, string> = {
   CLIENT: 'Клиент',
@@ -42,7 +61,15 @@ function ProfileSkeleton() {
   )
 }
 
-/* ── Nav Card ─────────────────────────────────────────────────────── */
+/* ── Section + Nav Card ───────────────────────────────────────────── */
+
+function SectionHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="mt-8 mb-3 px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+      {children}
+    </h2>
+  )
+}
 
 function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
   href?: string
@@ -93,8 +120,19 @@ export default function ProfilePage() {
     .join('')
     .toUpperCase() || 'Q'
 
+  const isClient = user.role === 'CLIENT'
+  // «Кабинет мастера» is master-only — staff (SUPPORT/FINANCE/ADMIN) get their
+  // own surfaces. ADMIN/SUPER_ADMIN кеep MASTER privileges so they also see it.
+  const isMaster = user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+  const showPayments = showPaymentProcessingUi()
+  const showPromos = showPromoCodesUi()
+  // «Стать мастером» CTA only for plain CLIENT; «Кабинет мастера» for masters.
+  // Section header is suppressed when both branches are off to avoid an
+  // orphaned «Действия» heading for staff-only accounts.
+  const hasActionItems = isClient || isMaster
+
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 lg:max-w-4xl">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-12 sm:px-8 lg:max-w-4xl">
 
       {/* Ambient gradient */}
       <div
@@ -115,8 +153,11 @@ export default function ProfilePage() {
         </Avatar>
         <div className="flex-1 min-w-0">
           <p className="font-display text-[20px] font-semibold text-foreground truncate">{displayName}</p>
-          {user.phone && <p className="mt-0.5 text-[13px] text-text-muted">{user.phone}</p>}
-          {user.email && <p className="text-[13px] text-text-muted truncate">{user.email}</p>}
+          {/* Mask identifiers in the hero card too — the security page hardens
+              the same over-the-shoulder leak, and a shared device can see this
+              hero card without unlocking any sub-page. */}
+          {user.phone && <p className="mt-0.5 text-[13px] text-text-muted">{maskPhone(user.phone)}</p>}
+          {user.email && <p className="text-[13px] text-text-muted truncate">{maskEmail(user.email)}</p>}
           <span className="mt-2 inline-block rounded-full bg-surface-tinted px-3 py-1 text-[11px] font-medium text-primary">
             {ROLE_LABEL[user.role] ?? user.role}
           </span>
@@ -136,53 +177,112 @@ export default function ProfilePage() {
         </Link>
       </div>
 
-      {/* ═══ NAVIGATION CARDS ═══ */}
-      {(() => {
-        const isStaff = user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
-        type NavItem = {
-          key: string
-          href?: string
-          onClick?: () => void
-          icon: typeof BarChart3
-          title: string
-          subtitle: string
-          visible: boolean
-        }
-        const items: NavItem[] = [
-          { key: 'edit',    href: '/profile/edit',          icon: UserIcon,        title: 'Редактировать профиль', subtitle: 'Имя, пол, дата рождения',        visible: true },
-          { key: 'security', href: '/profile/security',     icon: Mail,            title: 'Email и безопасность',  subtitle: 'Привязка и смена email',         visible: true },
-          { key: 'master',  href: '/master/dashboard',      icon: LayoutDashboard, title: 'Кабинет мастера',       subtitle: 'Управление записями и профилем', visible: isStaff },
-          { key: 'stats',   href: '/profile/stats',         icon: BarChart3,       title: 'Моя статистика',        subtitle: 'Визиты, расходы, избранное',     visible: true },
-          { key: 'tickets', href: '/tickets',               icon: HelpCircle,      title: 'Помощь',                subtitle: 'Мои обращения в поддержку',      visible: true },
-          { key: 'promo',   href: '/profile/promo-codes',   icon: Tag,             title: 'Промокоды',             subtitle: 'Персональные скидки и акции',    visible: showPromoCodesUi() },
-          { key: 'cards',   href: '/profile/cards',         icon: CreditCard,      title: 'Сохранённые карты',     subtitle: 'Управление способами оплаты',    visible: showPaymentProcessingUi() },
-          { key: 'notifs',  href: '/profile/notifications', icon: Bell,            title: 'Уведомления',           subtitle: 'Push, email, SMS — настройки каналов', visible: true },
-          { key: 'devices', href: '/profile/devices',       icon: Smartphone,      title: 'Доверенные устройства', subtitle: 'Устройства для быстрой оплаты',  visible: showPaymentProcessingUi() },
-          { key: 'consent', onClick: () => useConsentUiStore.getState().openPreferences(), icon: Shield, title: 'Конфиденциальность', subtitle: 'Аналитика, маркетинг, cookie', visible: true },
-          { key: 'privacy', href: '/settings/privacy', icon: Lock, title: 'Данные и удаление аккаунта', subtitle: 'Скачать данные, удалить аккаунт, права 152-ФЗ', visible: true },
-        ]
-        const visible = items.filter(i => i.visible)
-        return (
-          <div className="mt-6 space-y-3">
-            {visible.map(item => (
-              <NavCard
-                key={item.key}
-                href={item.href}
-                onClick={item.onClick}
-                icon={item.icon}
-                title={item.title}
-                subtitle={item.subtitle}
-              />
-            ))}
-          </div>
-        )
-      })()}
+      {/* ═══ АККАУНТ ═══ */}
+      <SectionHeader>Аккаунт</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/profile/edit" icon={UserIcon} title="Профиль" subtitle="Имя, пол, дата рождения, аватар" />
+        <NavCard href="/profile/addresses" icon={MapPin} title="Адреса" subtitle="Дом, работа, недавние" />
+        {showPayments && (
+          <NavCard href="/profile/cards" icon={CreditCard} title="Способы оплаты" subtitle="Карты и сертификаты" />
+        )}
+      </div>
 
-      {/* ═══ LOGOUT ═══ */}
-      {/* Data export + account deletion live в /settings/privacy (W2 audit-fix:
-          убран duplicate чтобы не было double rate-limit hits + чтобы права 152-ФЗ
-          были сгруппированы на одной focused page). */}
-      <div className="mt-6">
+      {/* ═══ БЕЗОПАСНОСТЬ И ВХОД ═══ */}
+      <SectionHeader>Безопасность и вход</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/profile/security" icon={Mail} title="Email и телефон" subtitle="Маска · смена" />
+        {/* Stage 2: «Сессии и устройства» здесь */}
+        {/* Stage 4: «Подключённые сервисы» здесь */}
+        {/* Stage 5: «Уведомления о входе» здесь */}
+      </div>
+
+      {/* ═══ АКТИВНОСТЬ ═══ */}
+      <SectionHeader>Активность</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/bookings" icon={CalendarDays} title="Мои записи" subtitle="Предстоящие и история" />
+        <NavCard href="/profile/stats" icon={BarChart3} title="Статистика" subtitle="Визиты, расходы, мастера" />
+        <NavCard href="/favorites" icon={Heart} title="Избранное" subtitle="Мастера и услуги" />
+        {showPromos && (
+          <NavCard href="/profile/promo-codes" icon={Tag} title="Промокоды и сертификаты" subtitle="Активные и история" />
+        )}
+      </div>
+
+      {/* ═══ УВЕДОМЛЕНИЯ ═══ */}
+      <SectionHeader>Уведомления</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/profile/notifications" icon={Bell} title="Каналы и события" subtitle="Push, email, SMS, Telegram" />
+        {/* Stage 5: «По событиям» + «Тихие часы» здесь */}
+      </div>
+
+      {/* ═══ ПРИВАТНОСТЬ И ДАННЫЕ ═══ */}
+      <SectionHeader>Приватность и данные</SectionHeader>
+      <div className="space-y-3">
+        <NavCard
+          onClick={() => useConsentUiStore.getState().openPreferences()}
+          icon={Shield}
+          title="Конфиденциальность"
+          subtitle="Cookies, аналитика, маркетинг"
+        />
+        <NavCard
+          href="/settings/privacy"
+          icon={Shield}
+          title="Данные и удаление аккаунта"
+          subtitle="Скачать данные, удалить аккаунт, права 152-ФЗ"
+        />
+      </div>
+
+      {/* ═══ ПОДДЕРЖКА ═══ */}
+      <SectionHeader>Поддержка</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/help" icon={HelpCircle} title="Помощь и FAQ" subtitle="Частые вопросы и инструкции" />
+        <NavCard href="/tickets" icon={HelpCircle} title="Мои обращения" subtitle="Открытые и закрытые тикеты" />
+      </div>
+
+      {/* ═══ О ПРИЛОЖЕНИИ ═══ */}
+      <SectionHeader>О приложении</SectionHeader>
+      <div className="space-y-3">
+        <NavCard href="/profile/about" icon={Info} title="О приложении" subtitle="Версия и юридические документы" />
+      </div>
+
+      {/* ═══ ACTION ZONE ═══
+          Hidden for staff-only roles (SUPPORT/FINANCE) — otherwise we'd
+          render an orphaned «Действия» header above an empty body. */}
+      {hasActionItems && (
+        <>
+          <SectionHeader>Действия</SectionHeader>
+          <div className="space-y-3">
+            {isMaster && (
+              <NavCard
+                href="/master/dashboard"
+                icon={LayoutDashboard}
+                title="Кабинет мастера"
+                subtitle="Управление записями и профилем"
+              />
+            )}
+            {isClient && (
+              <CrossDomainLink targetCtx="master" path="/auth" className="block">
+                <div className="rounded-2xl border border-border-rest bg-white px-5 py-4 flex items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-gold">
+                      <Briefcase size={18} className="text-accent" />
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-foreground">Стать мастером</p>
+                      <p className="text-[12px] text-text-muted">Создать профиль и принимать клиентов</p>
+                    </div>
+                  </div>
+                  <ChevronRight size={16} className="text-text-muted" />
+                </div>
+              </CrossDomainLink>
+            )}
+            {/* Stage 2: «Выйти со всех устройств» здесь */}
+          </div>
+        </>
+      )}
+
+      {/* ═══ LOGOUT (current device) + Logout others (Stage 2) ═══ */}
+      <div className="mt-6 space-y-3">
+        <LogoutOthersButton />
         <button
           onClick={handleLogout}
           className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
@@ -191,6 +291,45 @@ export default function ProfilePage() {
           Выйти
         </button>
       </div>
+
     </div>
   )
+}
+
+/**
+ * Stage 2: «Завершить все остальные сеансы» — revokes every RT except the
+ * one tied to the current session. The current session keeps working
+ * (Airbnb / Yandex pattern, user-decision in plan). Hidden when there are
+ * no other sessions to revoke — no need to surface a no-op button.
+ */
+function LogoutOthersButton() {
+  const sessions = useSessions()
+  const revokeOther = useRevokeOtherSessions()
+  const list = sessions.data ?? []
+  const otherCount = list.filter((s) => !s.current).length
+  if (otherCount === 0) return null
+  return (
+    <button
+      type="button"
+      data-testid="profile-logout-others"
+      disabled={revokeOther.isPending}
+      onClick={() => {
+        if (confirm(`Завершить ${otherCount} ${pluralRu(otherCount, 'сеанс', 'сеанса', 'сеансов')} на других устройствах?`)) {
+          revokeOther.mutate()
+        }
+      }}
+      className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+    >
+      <LogOut size={16} />
+      {revokeOther.isPending ? 'Завершаем…' : `Выйти с других устройств (${otherCount})`}
+    </button>
+  )
+}
+
+function pluralRu(n: number, one: string, few: string, many: string): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return one
+  if (mod10 in { 2: 1, 3: 1, 4: 1 } && !(mod100 in { 12: 1, 13: 1, 14: 1 })) return few
+  return many
 }

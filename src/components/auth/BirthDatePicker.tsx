@@ -140,10 +140,20 @@ export function BirthDatePicker({
   // React docs "Adjusting state when a prop changes" pattern — runs
   // during render, no useEffect, no `react-hooks/set-state-in-effect`
   // lint flag.
+  //
+  // Skip the re-mask when the current local text already represents the
+  // same ISO (or same null). Otherwise typing past a valid date —
+  // backspace from "15.01.1985" to "15.01.198" — would emit
+  // `onChange(null)`, the parent would echo `value=null` back here, and
+  // this block would wipe the in-progress text to '' instead of leaving
+  // the partial digits alone.
   const [prevValue, setPrevValue] = useState(value)
   if (value !== prevValue) {
     setPrevValue(value)
-    setInputText(isoToMasked(value))
+    const currentIso = parseMasked(inputText, { today, startMonth, endMonth }).iso
+    if (currentIso !== value) {
+      setInputText(isoToMasked(value))
+    }
   }
 
   // After every render, if we scheduled a caret restore, apply it.

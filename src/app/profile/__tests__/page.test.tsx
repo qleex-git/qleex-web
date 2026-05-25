@@ -3,6 +3,14 @@ import { render, screen } from '@testing-library/react'
 
 vi.mock('@/hooks/useRequireAuth', () => ({ useRequireAuth: vi.fn() }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: vi.fn() }))
+// Stage 2: profile/page renders <LogoutOthersButton/> which uses useSessions().
+// Mock the entire module so tests don't need QueryClientProvider wiring +
+// no network call is attempted at render-time. Each test that needs custom
+// session state can override the return values.
+vi.mock('@/hooks/useSessions', () => ({
+  useSessions: () => ({ data: [] }),
+  useRevokeOtherSessions: () => ({ mutate: vi.fn(), isPending: false }),
+}))
 // W3 audit-fix: DataExportButton + DeleteAccountDialog больше не используются на /profile
 // (вынесены в /settings/privacy). Оставлен только PendingDeletionBanner.
 vi.mock('@/components/shared/PendingDeletionBanner', () => ({
@@ -88,13 +96,16 @@ describe('ProfilePage', () => {
     expect(screen.getByTestId('pending-deletion-banner')).toBeInTheDocument()
   })
 
-  it('renders "Помощь" link', () => {
+  it('renders the help section (FAQ + tickets)', () => {
     mockUseRequireAuth.mockReturnValue(true)
     mockUseAuthStore.mockReturnValue({ user: { name: 'Иван', role: 'CLIENT', status: 'ACTIVE', phone: '+79991234567' }, logout: vi.fn(), hydrated: true } as never)
 
     render(<ProfilePage />)
 
-    expect(screen.getByText('Помощь')).toBeInTheDocument()
+    // Stage-1 reorg renamed «Помощь» to «Помощь и FAQ» and added a
+    // separate «Мои обращения» link in the Support section.
+    expect(screen.getByText('Помощь и FAQ')).toBeInTheDocument()
+    expect(screen.getByText('Мои обращения')).toBeInTheDocument()
   })
 
   it('renders member since text when createdAt is present', () => {

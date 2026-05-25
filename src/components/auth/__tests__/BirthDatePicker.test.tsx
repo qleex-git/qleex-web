@@ -250,4 +250,18 @@ describe('BirthDatePicker — component', () => {
     expect(onChange).toHaveBeenLastCalledWith('1985-01-15')
     expect(input.value).toBe('15.01.1985')
   })
+
+  it('backspace from a valid date deletes one char, not the whole field', async () => {
+    // Regression: typing a valid date emits ISO, parent echoes value
+    // back, the prop-sync block was unconditionally re-masking from
+    // value=null and wiping the in-progress text. After fix, backspace
+    // should leave the user with the partial digits.
+    render(<Harness />)
+    const input = screen.getByTestId('birth-date-picker') as HTMLInputElement
+    const user = userEvent.setup({ delay: null })
+    await user.type(input, '15011985')
+    expect(input.value).toBe('15.01.1985')
+    await user.type(input, '{Backspace}')
+    expect(input.value).toBe('15.01.198')
+  })
 })

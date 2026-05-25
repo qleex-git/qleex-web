@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Mail, ChevronLeft, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Mail, Phone, Smartphone, ChevronLeft, AlertCircle } from 'lucide-react'
+import { maskEmail, maskPhone } from '@/lib/identifier-mask'
+import { isPhoneAuthEnabled } from '@/lib/features'
+import { useSessions, useRevokeSession, useRevokeOtherSessions } from '@/hooks/useSessions'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -130,7 +133,7 @@ export default function ProfileSecurityPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Назад" className="shrink-0">
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">Email и безопасность</h1>
+        <h1 className="font-display text-[20px] font-semibold text-foreground">Email и телефон</h1>
       </div>
 
       <section className="rounded-2xl border border-border-rest bg-white p-5">
@@ -140,8 +143,13 @@ export default function ProfileSecurityPage() {
           </div>
           <div>
             <h2 className="font-medium text-foreground">Email</h2>
-            <p className="text-sm text-text-secondary">
-              {user.email ?? 'Email не привязан'}
+            <p
+              data-testid="security-email-display"
+              className="text-sm text-text-secondary font-mono"
+            >
+              {/* Mask the address — recognition without over-the-shoulder leak.
+                  Stage 1 of profile-menu plan. */}
+              {user.email ? maskEmail(user.email) : 'Email не привязан'}
             </p>
           </div>
         </div>
@@ -276,6 +284,54 @@ export default function ProfileSecurityPage() {
         )}
       </section>
 
+      {/* ═══ Phone section (Stage 1 / flag-aware) ═══
+          Three states:
+          1. No phone identity + PHONE_AUTH_ENABLED=false  → section HIDDEN entirely
+             (no honest path exists to add a phone — don't show a dead control).
+          2. No phone identity + flag on  → "Добавить телефон" disabled with "Скоро"
+             copy (Stage 3 ships the actual flow).
+          3. Has phone identity  → masked number + "Сменить" disabled "В разработке".
+
+          Stage-3 backend (PhoneManagementController mirror of EmailManagement)
+          will activate the buttons; UI is wired here so that change is a 2-line diff. */}
+      {(user.phone || isPhoneAuthEnabled()) && (
+        <section
+          data-testid="security-phone-section"
+          className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+        >
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
+              <Phone size={18} />
+            </div>
+            <div>
+              <h2 className="font-medium text-foreground">Телефон</h2>
+              <p
+                data-testid="security-phone-display"
+                className="text-sm text-text-secondary font-mono"
+              >
+                {user.phone ? maskPhone(user.phone) : 'Телефон не привязан'}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled
+            data-testid="security-change-phone"
+            className="w-full sm:w-auto"
+            title="В разработке"
+          >
+            {user.phone ? 'Сменить телефон' : 'Добавить телефон'}
+          </Button>
+          <p className="mt-2 text-xs text-text-muted">
+            В разработке — следите за обновлениями.
+          </p>
+        </section>
+      )}
+
+      {/* ═══ Active sessions section (Stage 2) ═══ */}
+      <SessionsSection />
+
       <EmailAddDialog open={addOpen} onOpenChange={setAddOpen} onVerified={refreshUser} />
     </div>
   )
@@ -292,4 +348,159 @@ function inlineErrorMessage(err: unknown): string | null {
   if (!axios.isAxiosError(err)) return null
   const raw = err.response?.data?.error
   return typeof raw === 'string' && raw.length > 0 ? raw : null
+}
+
+/**
+ * Stage-2 section: active sessions list. Loads via React Query; offers per-row
+ * revoke (disabled on the current row — the user uses /logout for that) and
+ * a «Завершить остальные» action that revokes everything except the current.
+ *
+ * Single-session revoke deletes the RT only; the corresponding AT keeps
+ * working until the next refresh (≤15 min). UI surfaces this honestly so
+ * users don't expect immediate logout-elsewhere.
+ */
+function SessionsSection() {
+  const sessions = useSessions()
+  const revokeOne = useRevokeSession()
+  const revokeOther = useRevokeOtherSessions()
+
+  if (sessions.isLoading) {
+    return (
+      <section
+        data-testid="security-sessions-section"
+        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+      >
+        <div className="h-6 w-48 motion-shimmer rounded-md" />
+        <div className="mt-3 space-y-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="h-12 motion-shimmer rounded-xl" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  const list = sessions.data ?? []
+  if (list.length === 0) return null
+
+  const hasOther = list.some((s) => !s.current)
+
+  return (
+    <section
+      data-testid="security-sessions-section"
+      className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+    >
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
+          <Smartphone size={18} />
+        </div>
+        <div>
+          <h2 className="font-medium text-foreground">Активные сессии</h2>
+          <p className="text-sm text-text-secondary">Где вы вошли в аккаунт</p>
+        </div>
+      </div>
+      <ul className="space-y-2">
+        {list.map((s) => {
+          const deviceLabel = formatDeviceLabel(s.userAgent)
+          const ago = formatLastUsed(s.lastUsedAt ?? s.createdAt)
+          const ip = s.ipPrefix ?? 'IP неизвестен'
+          return (
+            <li
+              key={s.id}
+              data-testid={`session-row-${s.id}`}
+              className="flex items-center gap-3 rounded-xl border border-border-rest bg-surface-tinted/40 p-3"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-text-muted">
+                <Smartphone size={16} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="truncate text-[13px] font-medium text-foreground">
+                  {deviceLabel}
+                  {s.current && (
+                    <span
+                      data-testid="session-current-chip"
+                      className="ml-2 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary align-middle"
+                    >
+                      Текущая
+                    </span>
+                  )}
+                </p>
+                <p className="truncate text-[11px] text-text-muted">{ago} · {ip}</p>
+              </div>
+              {!s.current && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={revokeOne.isPending}
+                  data-testid={`session-revoke-${s.id}`}
+                  onClick={() => revokeOne.mutate(s.id)}
+                  aria-label="Завершить сеанс"
+                  className="shrink-0 text-xs"
+                >
+                  {revokeOne.isPending && revokeOne.variables === s.id ? 'Завершаем…' : 'Завершить'}
+                </Button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-[11px] text-text-muted">
+        После завершения сеанс полностью пропадёт в течение 15 минут (на других устройствах).
+      </p>
+      {hasOther && (
+        <div className="mt-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={revokeOther.isPending}
+            data-testid="security-revoke-other"
+            onClick={() => {
+              if (confirm('Завершить все сеансы кроме текущего?')) revokeOther.mutate()
+            }}
+          >
+            {revokeOther.isPending ? 'Завершаем…' : 'Завершить все остальные'}
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Lightweight UA → device-label parser. We don't ship a full ua-parser-js
+ * (extra bundle weight for one bullet) — the patterns here cover ≥99 % of
+ * real traffic; anything else falls back to «Неизвестное устройство».
+ */
+function formatDeviceLabel(ua: string | null): string {
+  if (!ua) return 'Неизвестное устройство'
+  const lower = ua.toLowerCase()
+  if (lower.includes('iphone')) return 'iPhone'
+  if (lower.includes('ipad')) return 'iPad'
+  if (lower.includes('android')) return 'Android'
+  if (lower.includes('mac os x') || lower.includes('macintosh')) return 'Mac'
+  if (lower.includes('windows')) return 'Windows'
+  if (lower.includes('linux')) return 'Linux'
+  return 'Браузер'
+}
+
+/**
+ * «5 минут назад», «вчера», «3 дня назад» — coarse RU phrasing matching the
+ * rest of the app's relative-time labels.
+ */
+function formatLastUsed(iso: string): string {
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return ''
+  const diffMs = Date.now() - t
+  if (diffMs < 60_000) return 'только что'
+  const min = Math.floor(diffMs / 60_000)
+  if (min < 60) return `${min} мин назад`
+  const hr = Math.floor(min / 60)
+  if (hr < 24) return `${hr} ч назад`
+  const day = Math.floor(hr / 24)
+  if (day === 1) return 'вчера'
+  if (day < 7) return `${day} дн назад`
+  if (day < 30) return `${Math.floor(day / 7)} нед назад`
+  return new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
 }

@@ -7,12 +7,8 @@ import { TopBar } from '@/components/layout/TopBar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { ClientFooter } from '@/components/layout/ClientFooter'
 import { CityProvider } from '@/components/layout/CityProvider'
-import { CityConfirmBanner } from '@/components/shared/CityConfirmBanner'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
-import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
-import { UpdateBanner } from '@/components/shared/UpdateBanner'
-import { OfflineBanner } from '@/components/shared/OfflineBanner'
-import { EmailMissingBanner } from '@/components/email/EmailMissingBanner'
+import { TopBannerStack } from '@/components/layout/TopBannerStack'
 import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
 import { getHostContext } from '@/lib/urls'
 
@@ -106,12 +102,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <TopBar />
               </DevChromeGate>
             )}
-            <InstallPromptBanner />
-            <UpdateBanner />
-            <OfflineBanner />
-            {showClientChrome && <CityConfirmBanner />}
-            {showClientChrome && <EmailMissingBanner />}
-            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+            <TopBannerStack showClientChrome={showClientChrome} />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex-1 outline-none"
+              style={{ paddingTop: 'var(--banner-stack-h, 0px)' }}
+            >
+              {children}
+            </main>
             {showClientChrome && <ClientFooter />}
             {showClientChrome && (
               <DevChromeGate>

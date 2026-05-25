@@ -2,16 +2,49 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Canonical text input. Style aligned with the BirthDatePicker /
+ * DemographicsStep "comfortable" form-field pattern so dialogs, settings,
+ * and auth all share the same look:
+ *   - h-12, rounded-xl (matches the rest of the rounded-card aesthetic)
+ *   - bg-surface-base (opaque, not transparent — sits cleanly on tinted surfaces)
+ *   - border-border-interactive (visible at rest, focuses to brand violet)
+ *   - focus: 2-px ring in primary/10 + primary border (premium, no shadcn glow)
+ *   - aria-invalid maps to state-error border + matching ring
+ *
+ * For the "hero" auth identifier input (large, text-lg) use the bespoke
+ * style inside AuthIdentifierStep.tsx — that one is intentionally bigger
+ * because it's the primary input of the whole flow.
+ */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
       type={type}
       data-slot="input"
       className={cn(
-        "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-11 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-        className
+        // Base shape + typography. Tinted bg + soft border = the field reads
+        // as an inset card on white dialogs/surfaces without needing a heavy
+        // stroke — same pattern Stripe / Linear use.
+        "h-12 w-full min-w-0 rounded-xl border px-3.5 text-sm outline-none transition-all",
+        "bg-surface-tinted text-foreground placeholder:text-text-placeholder",
+        "selection:bg-primary selection:text-primary-foreground",
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+        // Default border (subtle violet on tinted) + hover (lift) + focus (brand).
+        // Focus uses a soft 3-px shadow-glow at 0.08 opacity instead of
+        // Tailwind's `ring-*` utility — same pattern as AuthIdentifierStep,
+        // gives the premium subtle look. `ring-*` produces a chunky solid
+        // halo that reads as a debug outline, not a focus state.
+        "border-border-interactive",
+        "hover:border-border-focus hover:bg-surface-base",
+        "focus:bg-surface-base focus:border-primary",
+        "focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]",
+        // Error state takes precedence — red border + matching soft glow on focus.
+        "aria-invalid:border-state-error",
+        "aria-invalid:focus:border-state-error",
+        "aria-invalid:focus:shadow-[0_0_0_3px_rgba(var(--raw-error-rgb),0.10)]",
+        // File-input grooming (kept from shadcn for parity on rare file inputs)
+        "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
+        className,
       )}
       {...props}
     />

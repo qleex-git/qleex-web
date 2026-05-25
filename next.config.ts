@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzerInit from "@next/bundle-analyzer";
+import pkg from "./package.json";
 
 const withBundleAnalyzer = withBundleAnalyzerInit({
   enabled: process.env.ANALYZE === "true",
@@ -9,6 +10,12 @@ const withBundleAnalyzer = withBundleAnalyzerInit({
 const nextConfig: NextConfig = {
   output: "standalone",
   productionBrowserSourceMaps: false,
+  // Expose app version to client bundle so /profile/about can render it
+  // without bundling all of package.json. NO raw commit SHA is exposed —
+  // healthz also drops it, see audit memory `healthz drops commit SHA`.
+  env: {
+    NEXT_PUBLIC_APP_VERSION: pkg.version,
+  },
   // Anti-fingerprinting: drop the `X-Powered-By: Next.js` response header so a
   // CVE feed against a specific Next.js version doesn't hand attackers a list
   // of confirmed targets. Audit-2026-05-09 Phase 8.

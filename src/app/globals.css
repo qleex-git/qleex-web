@@ -78,6 +78,9 @@
    * ═══════════════════════════════════════════════════════════ */
   --raw-violet: #7C3AED;
   --raw-violet-rgb: 124, 58, 237;
+  /* rgba form of --raw-error (#DC2626) for shadow-glow utilities that need
+     a comma-separated rgb triplet inside rgba(). */
+  --raw-error-rgb: 220, 38, 38;
   --raw-gold: #D4AF37;
   --raw-gold-rgb: 212, 175, 55;
   --raw-dark: #1A1625;

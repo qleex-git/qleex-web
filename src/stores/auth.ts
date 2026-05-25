@@ -1,8 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { destroySession } from '@/lib/auth-session'
-import { useRecentAddresses } from './useRecentAddresses'
-import { clearAllSeenIds } from '@/hooks/useSeenIds'
+import { clearUserScopedClientState } from '@/lib/client-state-cleanup'
 import type { User } from '@/types/api'
 
 /**
@@ -52,15 +51,13 @@ export const useAuthStore = create<AuthState>()(
         // still wiped so the tab cannot act as an authenticated client, but we
         // surface the error so ops can investigate a server-side auth outage.
         destroySession().catch((err) => {
-
           console.error('[auth] destroySession failed', err)
         })
-        // Wipe on-device PII so a shared device does not leak the previous
-        // user's location history to the next signed-in account.
-        useRecentAddresses.getState().clear()
-        // Reset module-level "seen" sets (master cards, etc.) so the next user
-        // sees fresh entry animations instead of inheriting prior session state.
-        clearAllSeenIds()
+        // Single source-of-truth for clearing per-user client state: module-
+        // level "seen" sets, in-flight booking locks, web-vitals dedup, recent
+        // addresses, and legacy un-prefixed localStorage keys that leaked
+        // across accounts before the V67 ui_state migration.
+        clearUserScopedClientState()
         set({ user: null, accessToken: null, isAuthenticated: false })
       },
     }),

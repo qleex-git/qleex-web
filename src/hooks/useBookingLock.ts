@@ -15,6 +15,18 @@ function clearTimer(id: string) {
   }
 }
 
+/**
+ * Wipe all in-flight locks, pending patches, and timeouts. Called from
+ * `clearUserScopedClientState` on logout so the next user doesn't inherit
+ * a phantom "this booking is being mutated" lock from the prior session.
+ */
+export function resetBookingLock() {
+  for (const t of timers.values()) clearTimeout(t)
+  timers.clear()
+  inFlight.clear()
+  pendingPatch.clear()
+}
+
 export function useBookingLock() {
   return {
     isLocked: (id: string) => inFlight.has(id),
