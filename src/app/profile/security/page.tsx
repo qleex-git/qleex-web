@@ -15,7 +15,9 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/lib/api'
 import { useRequestChangeEmail, useConfirmChangeEmail } from '@/hooks/useEmailManagement'
+import { useRequestChangePhone, useConfirmChangePhone } from '@/hooks/usePhoneManagement'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
+import { PhoneAddDialog } from '@/components/profile/PhoneAddDialog'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 
@@ -44,6 +46,20 @@ export default function ProfileSecurityPage() {
   // pixel-identical across surfaces.
   const [addOpen, setAddOpen] = useState(false)
 
+  // Phone add-dialog state — opens when user clicks "Добавить телефон" and
+  // they don't already have a verified phone identity. Stage 3 PhoneAddDialog
+  // walks them through phone → SMS OTP → verified identity creation.
+  const [phoneAddOpen, setPhoneAddOpen] = useState(false)
+
+  // Phone change-flow inline state — mirrors the email change-flow shape,
+  // but no Turnstile widget (per Stage 3 plan: SMS rate-limit + per-IP
+  // fail-closed limiter + per-user OTP cooldown carry the abuse load).
+  const [phoneStep, setPhoneStep] = useState<'idle' | 'phone' | 'code'>('idle')
+  const [newPhone, setNewPhone] = useState('')
+  const [phoneCode, setPhoneCode] = useState('')
+  const [newPhoneError, setNewPhoneError] = useState<string | null>(null)
+  const [phoneCodeError, setPhoneCodeError] = useState<string | null>(null)
+
   // Change-flow inline state.
   const [step, setStep] = useState<'idle' | 'email' | 'code'>('idle')
   const [newEmail, setNewEmail] = useState('')
@@ -64,6 +80,8 @@ export default function ProfileSecurityPage() {
 
   const requestChange = useRequestChangeEmail()
   const confirmChange = useConfirmChangeEmail()
+  const requestChangePhone = useRequestChangePhone()
+  const confirmChangePhone = useConfirmChangePhone()
 
   if (!isReady || !user) return null
 
@@ -124,6 +142,67 @@ export default function ProfileSecurityPage() {
     } catch (err) {
       const inline = inlineErrorMessage(err)
       if (inline) setCodeError(inline)
+    }
+  }
+
+  function resetPhoneChangeFlow() {
+    setPhoneStep('idle')
+    setNewPhone('')
+    setPhoneCode('')
+    setNewPhoneError(null)
+    setPhoneCodeError(null)
+  }
+
+  async function handleSubmitNewPhone(e: React.FormEvent) {
+    e.preventDefault()
+    setNewPhoneError(null)
+    const trimmed = newPhone.trim()
+    const digits = trimmed.replace(/\D/g, '')
+    if (digits.length < 10) {
+      setNewPhoneError('Введите корректный номер телефона')
+      return
+    }
+    // Compare normalised digits against the current phone — the user's stored
+    // phone is in canonical E.164 (+79...), the typed value may use 8-prefix
+    // or formatting noise. Normalising both sides catches "same number, just
+    // typed differently" without a round-trip.
+    const currentDigits = (user!.phone ?? '').replace(/\D/g, '')
+    const normalisedTyped = digits.length === 11 && digits.startsWith('8')
+      ? '7' + digits.slice(1)
+      : digits
+    if (normalisedTyped === currentDigits) {
+      setNewPhoneError('Новый номер совпадает с текущим')
+      return
+    }
+    try {
+      await requestChangePhone.mutateAsync({ newPhone: trimmed })
+      setPhoneStep('code')
+    } catch (err) {
+      const inline = inlineErrorMessage(err)
+      if (inline) setNewPhoneError(inline)
+    }
+  }
+
+  async function handleSubmitPhoneCode(e: React.FormEvent) {
+    e.preventDefault()
+    setPhoneCodeError(null)
+    if (phoneCode.length !== 6) {
+      setPhoneCodeError('Введите 6-значный код')
+      return
+    }
+    try {
+      await confirmChangePhone.mutateAsync({ newPhone: newPhone.trim(), code: phoneCode })
+      // Honest disclosure of the 24h SMS revert window — the user MUST know
+      // that an alert SMS just went to their OLD number with a revert link.
+      // Without this copy a stolen-session attacker successfully hides the
+      // change; with it the legitimate owner reading the toast knows to
+      // expect (and trust) the revert SMS.
+      toast.success('Номер изменён. На старый номер отправлено SMS со ссылкой для отмены (действительна 24 часа).')
+      resetPhoneChangeFlow()
+      await refreshUser()
+    } catch (err) {
+      const inline = inlineErrorMessage(err)
+      if (inline) setPhoneCodeError(inline)
     }
   }
 
@@ -284,16 +363,18 @@ export default function ProfileSecurityPage() {
         )}
       </section>
 
-      {/* ═══ Phone section (Stage 1 / flag-aware) ═══
-          Three states:
-          1. No phone identity + PHONE_AUTH_ENABLED=false  → section HIDDEN entirely
-             (no honest path exists to add a phone — don't show a dead control).
-          2. No phone identity + flag on  → "Добавить телефон" disabled with "Скоро"
-             copy (Stage 3 ships the actual flow).
-          3. Has phone identity  → masked number + "Сменить" disabled "В разработке".
+      {/* ═══ Phone section (Stage 3 — active) ═══
+          Visibility:
+          - User has a phone identity → ALWAYS show (allows change even if
+            login flag is off; management surface is independent per backend).
+          - No phone identity + PHONE_AUTH_ENABLED=false → section HIDDEN
+            (no honest path to add a phone when login flag is off — both
+            ends are gated together at the auth-server level).
+          - No phone identity + flag on → show "Добавить телефон" → opens
+            [PhoneAddDialog] (Stage 3 backend ready).
 
-          Stage-3 backend (PhoneManagementController mirror of EmailManagement)
-          will activate the buttons; UI is wired here so that change is a 2-line diff. */}
+          Change-flow is inline two-step (request newPhone → submit OTP) for
+          parity with the email change-flow; PhoneAddDialog handles first-add. */}
       {(user.phone || isPhoneAuthEnabled()) && (
         <section
           data-testid="security-phone-section"
@@ -313,19 +394,110 @@ export default function ProfileSecurityPage() {
               </p>
             </div>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            disabled
-            data-testid="security-change-phone"
-            className="w-full sm:w-auto"
-            title="В разработке"
-          >
-            {user.phone ? 'Сменить телефон' : 'Добавить телефон'}
-          </Button>
-          <p className="mt-2 text-xs text-text-muted">
-            В разработке — следите за обновлениями.
-          </p>
+
+          {!user.phone && (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="security-add-phone"
+              className="w-full sm:w-auto"
+              onClick={() => setPhoneAddOpen(true)}
+            >
+              Добавить телефон
+            </Button>
+          )}
+
+          {user.phone && phoneStep === 'idle' && (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="security-change-phone"
+              className="w-full sm:w-auto"
+              onClick={() => setPhoneStep('phone')}
+            >
+              Сменить телефон
+            </Button>
+          )}
+
+          {user.phone && phoneStep === 'phone' && (
+            <form onSubmit={handleSubmitNewPhone} className="space-y-3" noValidate>
+              <div className="space-y-1.5">
+                <Label htmlFor="new-phone-input">Новый номер</Label>
+                <Input
+                  id="new-phone-input"
+                  data-testid="security-new-phone-input"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+7 999 123-45-67"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  disabled={requestChangePhone.isPending}
+                />
+                {newPhoneError && <p className="text-xs text-state-error" role="alert">{newPhoneError}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  data-testid="security-new-phone-submit"
+                  disabled={requestChangePhone.isPending}
+                >
+                  {requestChangePhone.isPending ? 'Отправляем…' : 'Отправить код'}
+                </Button>
+                <Button type="button" variant="ghost" onClick={resetPhoneChangeFlow} disabled={requestChangePhone.isPending}>
+                  <ChevronLeft size={14} className="mr-1" /> Назад
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {user.phone && phoneStep === 'code' && (
+            <form onSubmit={handleSubmitPhoneCode} className="space-y-3" noValidate>
+              <div className="space-y-1.5">
+                <Label htmlFor="phone-change-code">Код из SMS</Label>
+                <p className="text-xs text-text-secondary">
+                  Мы отправили код на <span className="font-medium text-foreground">{newPhone.trim()}</span>
+                </p>
+                <Input
+                  id="phone-change-code"
+                  data-testid="security-phone-change-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="\d{6}"
+                  maxLength={6}
+                  placeholder="• • • • • •"
+                  value={phoneCode}
+                  onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  disabled={confirmChangePhone.isPending}
+                  className="text-center font-mono text-2xl tracking-[0.4em]"
+                  autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                />
+                {phoneCodeError && <p className="text-xs text-state-error" role="alert">{phoneCodeError}</p>}
+              </div>
+              {/* Honest disclosure BEFORE submit, not just in the post-submit
+                  toast — the user must know that confirming sends an alert
+                  SMS with a 24h revert link to their OLD number. */}
+              <div
+                className="rounded-xl border border-state-warning/30 bg-state-warning/5 p-3 text-xs text-text-secondary"
+                role="note"
+              >
+                <AlertCircle size={14} className="float-left mr-2 mt-0.5 text-state-warning" />
+                После смены на старый номер придёт SMS со ссылкой для отмены — действует 24 часа.
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  data-testid="security-phone-change-confirm"
+                  disabled={confirmChangePhone.isPending || phoneCode.length !== 6}
+                >
+                  {confirmChangePhone.isPending ? 'Проверяем…' : 'Подтвердить смену'}
+                </Button>
+                <Button type="button" variant="ghost" onClick={resetPhoneChangeFlow} disabled={confirmChangePhone.isPending}>
+                  <ChevronLeft size={14} className="mr-1" /> Назад
+                </Button>
+              </div>
+            </form>
+          )}
         </section>
       )}
 
@@ -333,6 +505,7 @@ export default function ProfileSecurityPage() {
       <SessionsSection />
 
       <EmailAddDialog open={addOpen} onOpenChange={setAddOpen} onVerified={refreshUser} />
+      <PhoneAddDialog open={phoneAddOpen} onOpenChange={setPhoneAddOpen} onVerified={refreshUser} />
     </div>
   )
 }
