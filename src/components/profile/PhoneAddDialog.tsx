@@ -69,6 +69,13 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
     setCode('')
     setPhoneError(null)
     setCodeError(null)
+    // Stage 3 review (code MED, current) — React Query mutation hooks keep
+    // their `.isError` / `.error` state across local component resets.
+    // Without `.reset()`, reopening the dialog after a prior failure shows
+    // stale error state in any consumer that reads from the mutation
+    // (today only the dialog itself, but harmless to reset proactively).
+    requestAdd.reset()
+    verifyAdd.reset()
   }
 
   function handleClose(next: boolean) {

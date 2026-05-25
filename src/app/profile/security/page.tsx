@@ -447,6 +447,18 @@ export default function ProfileSecurityPage() {
 
           {user.phone && phoneStep === 'phone' && (
             <form onSubmit={handleSubmitNewPhone} className="space-y-3" noValidate>
+              {/* Stage 3 review (code MED, current) — show the 24h revert
+                  disclosure BEFORE the user even types the new number,
+                  matching the email flow's pre-input warning. Previously
+                  only the step='code' submit had this copy; a user who
+                  abandoned mid-flow never saw the security context. */}
+              <div
+                className="rounded-xl border border-state-warning/30 bg-state-warning/5 p-3 text-xs text-text-secondary"
+                role="note"
+              >
+                <AlertCircle size={14} className="float-left mr-2 mt-0.5 text-state-warning" />
+                После смены на старый номер придёт SMS со ссылкой для отмены — действует 24 часа.
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="new-phone-input">Новый номер</Label>
                 <Input

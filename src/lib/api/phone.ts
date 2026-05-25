@@ -40,11 +40,18 @@ export const phoneApi = {
    * Step 1 of change-phone flow. Triggers OTP SMS to the NEW number;
    * requires step-up auth. Service-layer 48h cooldown applies — surfaces
    * as 409 + PHONE_CHANGE_COOLDOWN.
+   *
+   * Wire field: `newPhone` (Stage 3 review H3) — was `phone` previously
+   * but the backend DTO was renamed to PhoneChangeRequestDto.newPhone so
+   * the OpenAPI shape is self-documenting.
    */
   requestChange: (newPhone: string) =>
-    api.post<ApiResponse<null>>('/app/me/phone/change-request', { phone: newPhone }),
+    api.post<ApiResponse<null>>('/app/me/phone/change-request', { newPhone }),
 
-  /** Step 2 of change-phone flow. Submits OTP; on success swaps identity + alert SMS to OLD. */
+  /**
+   * Step 2 of change-phone flow. Submits OTP; on success swaps identity
+   * + alert SMS to OLD. Wire shape: `{ newPhone, code }`.
+   */
   confirmChange: (newPhone: string, code: string) =>
-    api.post<ApiResponse<null>>('/app/me/phone/change-confirm', { phone: newPhone, code }),
+    api.post<ApiResponse<null>>('/app/me/phone/change-confirm', { newPhone, code }),
 }

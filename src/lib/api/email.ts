@@ -47,7 +47,13 @@ export const emailApi = {
       headers: turnstileHeaders(turnstileToken),
     }),
 
-  /** Step 2 of change-email flow. Submits OTP; on success swaps the identity + emits revert alert. */
+  /**
+   * Step 2 of change-email flow. Submits OTP; on success swaps the identity
+   * + emits revert alert. Wire shape: `{ newEmail, code }` — matches the
+   * backend's EmailChangeVerifyDto. (Previously the backend bound this to
+   * EmailVerifyDto.email — a latent 400 Bad Request when the flag flipped
+   * on. Fixed in Stage 3 review H3.)
+   */
   confirmChange: (newEmail: string, code: string) =>
     api.post<ApiResponse<null>>('/app/me/email/change-confirm', { newEmail, code }),
 
