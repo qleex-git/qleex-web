@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import axios from 'axios'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddPhone, useVerifyAddPhone } from '@/hooks/usePhoneManagement'
+import { inlineErrorMessage } from '@/lib/inline-error'
 import { toast } from 'sonner'
 
 /**
@@ -78,6 +78,10 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
 
   async function handleSubmitPhone(e: React.FormEvent) {
     e.preventDefault()
+    // Review H4: double-tap guard — `disabled` on the button doesn't catch
+    // keyboard-Enter racing the re-render. Without this early-return, a
+    // rapid keypress fires mutateAsync twice and burns two OTP SMS.
+    if (requestAdd.isPending) return
     setPhoneError(null)
     const trimmed = phone.trim()
     // Lightweight client-side check — backend PhoneNormalizer does the real
@@ -99,6 +103,8 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
 
   async function handleSubmitCode(e: React.FormEvent) {
     e.preventDefault()
+    // Review H4: same double-tap guard as handleSubmitPhone.
+    if (verifyAdd.isPending) return
     setCodeError(null)
     if (code.length !== 6) {
       setCodeError('Введите 6-значный код')
@@ -211,13 +217,3 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
   )
 }
 
-/**
- * Pull the human message from a backend error envelope so it can render
- * inline next to the offending field. Returns null on any unexpected shape —
- * the `handleMutationError` toast inside the hook already covered that path.
- */
-function inlineErrorMessage(err: unknown): string | null {
-  if (!axios.isAxiosError(err)) return null
-  const raw = err.response?.data?.error
-  return typeof raw === 'string' && raw.length > 0 ? raw : null
-}

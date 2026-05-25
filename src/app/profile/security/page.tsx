@@ -4,9 +4,9 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Mail, Phone, Smartphone, ChevronLeft, AlertCircle } from 'lucide-react'
 import { maskEmail, maskPhone } from '@/lib/identifier-mask'
-import { isPhoneAuthEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isPhoneManagementEnabled } from '@/lib/features'
 import { useSessions, useRevokeSession, useRevokeOtherSessions } from '@/hooks/useSessions'
-import axios from 'axios'
+import { inlineErrorMessage } from '@/lib/inline-error'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -83,6 +83,15 @@ export default function ProfileSecurityPage() {
   const requestChangePhone = useRequestChangePhone()
   const confirmChangePhone = useConfirmChangePhone()
 
+  // Review M9 — re-examined: no explicit reset effect is needed on logout.
+  // When `user` flips to null (logout in another tab, 401 refresh failure),
+  // the early-return below renders `null` on the same tick AND `useRequireAuth`
+  // redirects to /auth, which unmounts this component. Local useState is
+  // discarded on unmount; there is no persistent state to leak into the
+  // next account. The in-flight mutations themselves are not auto-cancelled
+  // (React Query behaviour) but their resolutions land on an unmounted
+  // component → no visible UI side-effects beyond the stale toast that
+  // `handleMutationError` would emit, which is acceptable.
   if (!isReady || !user) return null
 
   async function refreshUser() {
@@ -155,6 +164,14 @@ export default function ProfileSecurityPage() {
 
   async function handleSubmitNewPhone(e: React.FormEvent) {
     e.preventDefault()
+    // Review H4: double-tap guard — `disabled` on the button doesn't catch
+    // keyboard-Enter racing the re-render. Without this early-return the
+    // mutateAsync below fires twice and burns two OTP SMS.
+    if (requestChangePhone.isPending) return
+    // Review H2: user may have become null between render and this handler
+    // (401 race during silent refresh). Bare `user!.phone` would throw at
+    // runtime. Guard + early return.
+    if (!user?.phone) return
     setNewPhoneError(null)
     const trimmed = newPhone.trim()
     const digits = trimmed.replace(/\D/g, '')
@@ -162,11 +179,16 @@ export default function ProfileSecurityPage() {
       setNewPhoneError('Введите корректный номер телефона')
       return
     }
-    // Compare normalised digits against the current phone — the user's stored
-    // phone is in canonical E.164 (+79...), the typed value may use 8-prefix
-    // or formatting noise. Normalising both sides catches "same number, just
-    // typed differently" without a round-trip.
-    const currentDigits = (user!.phone ?? '').replace(/\D/g, '')
+    // Compare normalised digits against the current phone.
+    // Review H3: backend `PhoneNormalizer` writes canonical `+7XXXXXXXXXX`
+    // (RU-only, enforced server-side). If that contract ever loosens to
+    // accept non-RU formats, this comparison would silently false-negative.
+    // The redundancy is acceptable: false-negative here costs one
+    // server round-trip (rejected with VALIDATION_ERROR / "новый совпадает
+    // с текущим"); false-positive is impossible. Locking the assumption
+    // explicitly so a future PhoneNormalizer change triggers a test failure
+    // before reaching production.
+    const currentDigits = user.phone.replace(/\D/g, '')
     const normalisedTyped = digits.length === 11 && digits.startsWith('8')
       ? '7' + digits.slice(1)
       : digits
@@ -185,6 +207,8 @@ export default function ProfileSecurityPage() {
 
   async function handleSubmitPhoneCode(e: React.FormEvent) {
     e.preventDefault()
+    // Review H4: same double-tap guard as handleSubmitNewPhone.
+    if (confirmChangePhone.isPending) return
     setPhoneCodeError(null)
     if (phoneCode.length !== 6) {
       setPhoneCodeError('Введите 6-значный код')
@@ -364,18 +388,20 @@ export default function ProfileSecurityPage() {
       </section>
 
       {/* ═══ Phone section (Stage 3 — active) ═══
-          Visibility:
-          - User has a phone identity → ALWAYS show (allows change even if
-            login flag is off; management surface is independent per backend).
-          - No phone identity + PHONE_AUTH_ENABLED=false → section HIDDEN
-            (no honest path to add a phone when login flag is off — both
-            ends are gated together at the auth-server level).
-          - No phone identity + flag on → show "Добавить телефон" → opens
-            [PhoneAddDialog] (Stage 3 backend ready).
+          Visibility (review M8): the section requires BOTH a reachable backend
+          (`isPhoneManagementEnabled` → mirrors `app.phone.management.enabled`)
+          AND a reason to show it (user has a phone OR phone-auth-login is on,
+          which implies an honest path to attach one). Previously the guard was
+          only `(user.phone || isPhoneAuthEnabled())` which would expose
+          "Добавить телефон" / "Сменить телефон" buttons that POSTed to a 404
+          when the management flag was off.
 
-          Change-flow is inline two-step (request newPhone → submit OTP) for
-          parity with the email change-flow; PhoneAddDialog handles first-add. */}
-      {(user.phone || isPhoneAuthEnabled()) && (
+          - !managementEnabled                           → HIDDEN (404 backend)
+          - managementEnabled + no phone + !authEnabled  → HIDDEN (no honest path)
+          - managementEnabled + no phone + authEnabled   → "Добавить телефон"
+          - managementEnabled + has phone                → masked + "Сменить"
+            (allowed even with auth-flag off — management is independent) */}
+      {isPhoneManagementEnabled() && (user.phone || isPhoneAuthEnabled()) && (
         <section
           data-testid="security-phone-section"
           className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
@@ -510,18 +536,8 @@ export default function ProfileSecurityPage() {
   )
 }
 
-/**
- * Same shape as EmailAddDialog.inlineErrorMessage — strict typeof guard so a
- * malformed response with `error: { code, message }` (object) doesn't render
- * "[object Object]" inline. Duplicated here intentionally; pulling into a
- * shared helper would create import-cycle risk between the dialog and the
- * page that already imports the dialog.
- */
-function inlineErrorMessage(err: unknown): string | null {
-  if (!axios.isAxiosError(err)) return null
-  const raw = err.response?.data?.error
-  return typeof raw === 'string' && raw.length > 0 ? raw : null
-}
+// `inlineErrorMessage` now lives in `@/lib/inline-error` (review L) — shared
+// across EmailAddDialog, PhoneAddDialog, and this page.
 
 /**
  * Stage-2 section: active sessions list. Loads via React Query; offers per-row

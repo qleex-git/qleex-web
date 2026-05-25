@@ -25,6 +25,30 @@ export function isPhoneAuthEnabled(): boolean {
   return process.env.NEXT_PUBLIC_PHONE_AUTH_ENABLED === 'true'
 }
 
+/**
+ * Master switch for the phone-MANAGEMENT surface (add / change / revert phone
+ * identity on an authenticated account). Independent of [isPhoneAuthEnabled]:
+ * a deployment can run management while phone-auth-login is off (email-first
+ * cohort attaching a phone for marketing-only notifications).
+ *
+ * When false:
+ *  - `/profile/security` MUST hide the "Добавить телефон" button and the
+ *    inline change-flow even if the user happens to have a phone identity.
+ *    Without this guard, the button POSTs to a 404 endpoint (controller is
+ *    @ConditionalOnProperty-gated server-side).
+ *  - `PhoneAddDialog` should never be opened.
+ *
+ * Review M8: previously the visibility guard was `(user.phone || isPhoneAuthEnabled())`
+ * which would surface the management UI even when the management flag is off
+ * but the auth flag is on. Both flags now contribute to the guard explicitly.
+ *
+ * Build-time only (NEXT_PUBLIC_*). Backend toggle is
+ * `app.phone.management.enabled`; the two MUST be flipped together.
+ */
+export function isPhoneManagementEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED === 'true'
+}
+
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {
