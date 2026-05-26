@@ -131,7 +131,7 @@ export function NotificationPreferencesCard() {
     return (
       <div className="rounded-2xl border bg-white divide-y">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="flex items-center justify-between px-4 py-3">
+          <div key={`skeleton-channel-${i}`} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
               <Skeleton className="h-9 w-9 rounded-lg" />
               <div className="space-y-1">

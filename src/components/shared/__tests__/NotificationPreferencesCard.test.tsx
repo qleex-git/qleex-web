@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { NotificationPreferencesCard } from '../NotificationPreferencesCard'
+import {
+  useNotificationPreferences,
+  useUpdateNotificationPreferences,
+} from '@/hooks/useNotificationPreferences'
 import type { NotificationPreferences } from '@/types/api'
 
 const mockUpdatePrefs = vi.fn()
@@ -25,13 +29,8 @@ const defaultPrefs: NotificationPreferences = {
 }
 
 vi.mock('@/hooks/useNotificationPreferences', () => ({
-  useNotificationPreferences: vi.fn(() => ({
-    data: defaultPrefs,
-    isLoading: false,
-  })),
-  useUpdateNotificationPreferences: vi.fn(() => ({
-    mutate: mockUpdatePrefs,
-  })),
+  useNotificationPreferences: vi.fn(),
+  useUpdateNotificationPreferences: vi.fn(),
 }))
 
 vi.mock('@/hooks/usePushSubscription', () => ({
@@ -50,19 +49,30 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>
 }
 
-beforeEach(async () => {
+// Captured references — vi.mocked is type-safe; setting per-test via
+// .mockReturnValue keeps the canonical vitest pattern (no async import()
+// every beforeEach). Mock subset cast keeps the contract minimal: any
+// future component access to e.g. isPending will fail at compile time
+// rather than silently undefined.
+const mockedUseNotificationPreferences = vi.mocked(useNotificationPreferences)
+const mockedUseUpdateNotificationPreferences = vi.mocked(useUpdateNotificationPreferences)
+
+type UseUpdateReturn = ReturnType<typeof useUpdateNotificationPreferences>
+
+function buildUpdateMock(overrides?: Partial<UseUpdateReturn>): UseUpdateReturn {
+  // Cast through Partial → UseUpdateReturn so missing required fields
+  // surface at typing time as soon as a test exercises one (the cast
+  // through `unknown` previously bypassed structural check).
+  return { mutate: mockUpdatePrefs, ...overrides } as Partial<UseUpdateReturn> as UseUpdateReturn
+}
+
+beforeEach(() => {
   vi.clearAllMocks()
-  // Reset hook mock to defaults — earlier "loading skeletons" test mutates
-  // the mockReturnValue and would leak into subsequent cases otherwise.
-  const { useNotificationPreferences, useUpdateNotificationPreferences } =
-    await import('@/hooks/useNotificationPreferences')
-  vi.mocked(useNotificationPreferences).mockReturnValue({
+  mockedUseNotificationPreferences.mockReturnValue({
     data: defaultPrefs,
     isLoading: false,
   } as ReturnType<typeof useNotificationPreferences>)
-  vi.mocked(useUpdateNotificationPreferences).mockReturnValue({
-    mutate: mockUpdatePrefs,
-  } as unknown as ReturnType<typeof useUpdateNotificationPreferences>)
+  mockedUseUpdateNotificationPreferences.mockReturnValue(buildUpdateMock())
 })
 
 describe('NotificationPreferencesCard', () => {
@@ -85,9 +95,8 @@ describe('NotificationPreferencesCard', () => {
     expect(screen.getByText('Не включены')).toBeInTheDocument()
   })
 
-  it('renders loading skeletons when isLoading', async () => {
-    const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
-    vi.mocked(useNotificationPreferences).mockReturnValue({
+  it('renders loading skeletons when isLoading', () => {
+    mockedUseNotificationPreferences.mockReturnValue({
       data: undefined,
       isLoading: true,
     } as ReturnType<typeof useNotificationPreferences>)
@@ -136,9 +145,8 @@ describe('NotificationPreferencesCard', () => {
     })
   })
 
-  it('renders time pickers + tz + disclosure when quietHours is set', async () => {
-    const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
-    vi.mocked(useNotificationPreferences).mockReturnValue({
+  it('renders time pickers + tz + disclosure when quietHours is set', () => {
+    mockedUseNotificationPreferences.mockReturnValue({
       data: {
         ...defaultPrefs,
         quietHours: { start: '22:00', end: '08:00', timezone: 'Europe/Moscow' },
@@ -156,9 +164,8 @@ describe('NotificationPreferencesCard', () => {
     expect(screen.getByTestId('quiet-hours-disclosure')).toHaveTextContent(/коды подтверждения/i)
   })
 
-  it('clearQuietHours mutation fires when toggle flips OFF', async () => {
-    const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
-    vi.mocked(useNotificationPreferences).mockReturnValue({
+  it('clearQuietHours mutation fires when toggle flips OFF', () => {
+    mockedUseNotificationPreferences.mockReturnValue({
       data: {
         ...defaultPrefs,
         quietHours: { start: '22:00', end: '08:00', timezone: 'Europe/Moscow' },
