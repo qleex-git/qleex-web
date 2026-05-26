@@ -60,6 +60,29 @@ describe('formatRelativeFuture', () => {
     expect(formatRelativeFuture('2026-05-27T12:30:00Z')).toBe('через 30 минут')
   })
 
+  it('RU pluralisation edge cases (mod100 11-14 guard against mod10 1/2-4 rules)', () => {
+    vi.setSystemTime(new Date('2026-05-27T00:00:00Z'))
+    // 11 → "many" form (NOT "one", despite mod10 == 1)
+    expect(formatRelativeFuture('2026-05-27T11:00:00Z')).toBe('через 11 часов')
+    // 21 → "one" form (mod10 == 1, mod100 != 11-14)
+    expect(formatRelativeFuture('2026-05-27T21:00:00Z')).toBe('через 21 час')
+    // 12 → "many" form (NOT "few", despite mod10 == 2)
+    expect(formatRelativeFuture('2026-05-27T12:00:00Z')).toBe('через 12 часов')
+    // 22 → "few" form
+    // 22 hours from now exceeds 24h test boundary — switch to minutes for this case
+    vi.setSystemTime(new Date('2026-05-27T12:00:00Z'))
+    expect(formatRelativeFuture('2026-05-27T12:22:00Z')).toBe('через 22 минуты')
+    // 25 → "many" form (mod10 == 5)
+    expect(formatRelativeFuture('2026-05-27T12:25:00Z')).toBe('через 25 минут')
+    // 100/101/111 days — far-future dates exercise the same mod100 guard
+    // on days. 100 → "many"; 101 → "one"; 111 → "many".
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
+    // Diff is computed at minute-floor; pad 1ms so floor doesn't collapse.
+    expect(formatRelativeFuture('2026-04-11T00:00:01Z')).toBe('через 100 дней')
+    expect(formatRelativeFuture('2026-04-12T00:00:01Z')).toBe('через 101 день')
+    expect(formatRelativeFuture('2026-04-22T00:00:01Z')).toBe('через 111 дней')
+  })
+
   it('returns null for past instants', () => {
     vi.setSystemTime(new Date('2026-05-27T12:00:00Z'))
     expect(formatRelativeFuture('2026-05-27T11:00:00Z')).toBeNull()

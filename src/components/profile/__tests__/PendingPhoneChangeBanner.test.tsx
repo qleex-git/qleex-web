@@ -67,7 +67,7 @@ describe('PendingPhoneChangeBanner', () => {
     expect(screen.getByTestId('pending-phone-change-cancel')).toBeInTheDocument()
   })
 
-  it('cancel CTA confirms before firing the mutation', async () => {
+  it('cancel CTA opens AlertDialog; confirm button fires mutation', async () => {
     mockedUsePendingPhoneChange.mockReturnValue({
       data: {
         oldPhoneMasked: '+7 9•• ••• •• 11',
@@ -77,18 +77,19 @@ describe('PendingPhoneChangeBanner', () => {
       },
       isLoading: false,
     } as unknown as ReturnType<typeof usePendingPhoneChange>)
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     render(<PendingPhoneChangeBanner />, { wrapper: Wrapper })
+    // 1st click opens the AlertDialog — mutation NOT yet fired.
     fireEvent.click(screen.getByTestId('pending-phone-change-cancel'))
-
-    // Wait a microtask for the async handler
+    expect(mockMutateAsync).not.toHaveBeenCalled()
+    // The dialog now exposes the confirm button.
+    const confirmBtn = await screen.findByTestId('pending-phone-change-confirm')
+    fireEvent.click(confirmBtn)
     await Promise.resolve()
-    expect(window.confirm).toHaveBeenCalled()
     expect(mockMutateAsync).toHaveBeenCalledTimes(1)
   })
 
-  it('cancel CTA does NOT fire mutation when confirm dialog rejected', async () => {
+  it('AlertDialog "Не отменять" cancel does NOT fire mutation', async () => {
     mockedUsePendingPhoneChange.mockReturnValue({
       data: {
         oldPhoneMasked: '+7 9•• ••• •• 11',
@@ -98,11 +99,11 @@ describe('PendingPhoneChangeBanner', () => {
       },
       isLoading: false,
     } as unknown as ReturnType<typeof usePendingPhoneChange>)
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
 
     render(<PendingPhoneChangeBanner />, { wrapper: Wrapper })
     fireEvent.click(screen.getByTestId('pending-phone-change-cancel'))
-
+    const cancelBtn = await screen.findByText('Не отменять')
+    fireEvent.click(cancelBtn)
     await Promise.resolve()
     expect(mockMutateAsync).not.toHaveBeenCalled()
   })

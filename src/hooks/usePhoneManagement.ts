@@ -63,9 +63,13 @@ export function useConfirmChangePhone() {
 export function usePendingPhoneChange(enabled: boolean = true) {
   return useQuery({
     queryKey: PENDING_PHONE_CHANGE_KEY,
-    queryFn: async () => {
+    queryFn: async (): Promise<PendingPhoneChange | null> => {
+      // `res.data.data` is already typed `PendingPhoneChange | null` via the
+      // `ApiResponse<…>` generic on phoneApi.getPending(); narrow once via
+      // the explicit return type so callers see a real nullable type
+      // instead of an unchecked cast.
       const res = await phoneApi.getPending()
-      return res.data.data as PendingPhoneChange | null
+      return res.data.data ?? null
     },
     enabled,
   })
@@ -76,10 +80,11 @@ export function useCancelPhoneChange() {
   return useMutation({
     mutationFn: () => phoneApi.changeCancel(),
     onSuccess: () => {
-      // Drop both the pending lookup AND the auth-store phone field so
-      // the security page repaints with the (restored) OLD number.
+      // The pending lookup MUST refetch — banner uses it. The auth-store
+      // phone field is driven by `refreshUser()` (imperative whoami →
+      // Zustand) wherever it's invoked at the call site, not by a React
+      // Query subscription, so there's no `['me']` query to invalidate.
       qc.invalidateQueries({ queryKey: PENDING_PHONE_CHANGE_KEY })
-      qc.invalidateQueries({ queryKey: ['me'] })
     },
     onError: (e) => handleMutationError(e, 'Не удалось отменить смену'),
   })
