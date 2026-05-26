@@ -350,19 +350,52 @@ export interface ChannelPreference {
   contactMasked: string | null
 }
 
+/**
+ * Stage 5 — the six SuppressionCategory values surfaced by the backend.
+ * `true` means "enabled / not opted-out", `false` means the user opted out
+ * (no marketing/soft notifications in that category).
+ */
+export type SuppressionCategory =
+  | 'REBOOK_REMINDERS'
+  | 'DAILY_SUMMARY'
+  | 'BIRTHDAY_MESSAGES'
+  | 'AFTERCARE_TIPS'
+  | 'ABANDONED_BOOKING'
+  | 'PROMO_CAMPAIGNS'
+
+export interface QuietHours {
+  /** HH:mm 24-hour format. */
+  start: string
+  end: string
+  /** IANA tz id (e.g. "Europe/Moscow"). */
+  timezone: string
+}
+
 export interface NotificationPreferences {
   telegram: ChannelPreference
   email: ChannelPreference
   sms: ChannelPreference
   push: ChannelPreference
+  /** Legacy mirror of `categories.REBOOK_REMINDERS`. */
   rebookReminders: boolean
+  /** Null when the user has no quiet-hours window set. */
+  quietHours: QuietHours | null
+  /** All six SuppressionCategory values are always present. */
+  categories: Partial<Record<SuppressionCategory, boolean>>
 }
 
 export interface UpdateNotificationPreferences {
   email?: boolean
   sms?: boolean
   push?: boolean
+  /** Legacy — overridden by `categories.REBOOK_REMINDERS` when both sent. */
   rebookReminders?: boolean
+  /** Non-null = set/replace quiet-hours window. */
+  quietHours?: QuietHours
+  /** Explicit signal to unset quiet-hours; pairs with quietHours=null/absent. */
+  clearQuietHours?: boolean
+  /** Partial update — only the categories present in the map are touched. */
+  categories?: Partial<Record<SuppressionCategory, boolean>>
 }
 
 export interface VapidPublicKey {

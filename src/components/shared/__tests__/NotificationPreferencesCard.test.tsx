@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { NotificationPreferencesCard } from '../NotificationPreferencesCard'
 import type { NotificationPreferences } from '@/types/api'
@@ -13,6 +13,15 @@ const defaultPrefs: NotificationPreferences = {
   sms: { enabled: false, available: true, editable: true, contactMasked: '+7***4567' },
   push: { enabled: false, available: false, editable: false, contactMasked: null },
   rebookReminders: true,
+  quietHours: null,
+  categories: {
+    REBOOK_REMINDERS: true,
+    DAILY_SUMMARY: true,
+    BIRTHDAY_MESSAGES: true,
+    AFTERCARE_TIPS: true,
+    ABANDONED_BOOKING: true,
+    PROMO_CAMPAIGNS: true,
+  },
 }
 
 vi.mock('@/hooks/useNotificationPreferences', () => ({
@@ -41,8 +50,19 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks()
+  // Reset hook mock to defaults — earlier "loading skeletons" test mutates
+  // the mockReturnValue and would leak into subsequent cases otherwise.
+  const { useNotificationPreferences, useUpdateNotificationPreferences } =
+    await import('@/hooks/useNotificationPreferences')
+  vi.mocked(useNotificationPreferences).mockReturnValue({
+    data: defaultPrefs,
+    isLoading: false,
+  } as ReturnType<typeof useNotificationPreferences>)
+  vi.mocked(useUpdateNotificationPreferences).mockReturnValue({
+    mutate: mockUpdatePrefs,
+  } as unknown as ReturnType<typeof useUpdateNotificationPreferences>)
 })
 
 describe('NotificationPreferencesCard', () => {
@@ -75,5 +95,76 @@ describe('NotificationPreferencesCard', () => {
     const { container } = render(<NotificationPreferencesCard />, { wrapper: Wrapper })
     const skeletons = container.querySelectorAll('[class*="animate-pulse"], [data-slot="skeleton"]')
     expect(skeletons.length).toBeGreaterThan(0)
+  })
+
+  // ── Stage 5: quiet-hours + 6 category toggles ─────────────────────
+
+  it('renders quiet-hours toggle in OFF state by default', () => {
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+    const section = screen.getByTestId('quiet-hours-section')
+    const toggle = section.querySelector('button[role="switch"]')
+    expect(toggle).not.toBeNull()
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    // Time pickers + disclosure are hidden when quiet-hours is off.
+    expect(screen.queryByTestId('quiet-hours-start')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('quiet-hours-disclosure')).not.toBeInTheDocument()
+  })
+
+  it('renders time pickers + tz + disclosure when quietHours is set', async () => {
+    const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
+    vi.mocked(useNotificationPreferences).mockReturnValue({
+      data: {
+        ...defaultPrefs,
+        quietHours: { start: '22:00', end: '08:00', timezone: 'Europe/Moscow' },
+      },
+      isLoading: false,
+    } as ReturnType<typeof useNotificationPreferences>)
+
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+
+    expect(screen.getByTestId('quiet-hours-start')).toHaveValue('22:00')
+    expect(screen.getByTestId('quiet-hours-end')).toHaveValue('08:00')
+    expect(screen.getByTestId('quiet-hours-tz')).toHaveValue('Europe/Moscow')
+    expect(screen.getByTestId('quiet-hours-disclosure')).toBeInTheDocument()
+    // Disclosure mentions the non-suppressible floor copy.
+    expect(screen.getByTestId('quiet-hours-disclosure')).toHaveTextContent(/коды подтверждения/i)
+  })
+
+  it('clearQuietHours mutation fires when toggle flips OFF', async () => {
+    const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
+    vi.mocked(useNotificationPreferences).mockReturnValue({
+      data: {
+        ...defaultPrefs,
+        quietHours: { start: '22:00', end: '08:00', timezone: 'Europe/Moscow' },
+      },
+      isLoading: false,
+    } as ReturnType<typeof useNotificationPreferences>)
+
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+
+    const section = screen.getByTestId('quiet-hours-section')
+    const toggle = section.querySelector('button[role="switch"]')!
+    fireEvent.click(toggle)
+    expect(mockUpdatePrefs).toHaveBeenCalledWith({ clearQuietHours: true })
+  })
+
+  it('renders all 6 category toggles', () => {
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+    expect(screen.getByText('Напоминания о повторной записи')).toBeInTheDocument()
+    expect(screen.getByText('Ежедневная сводка')).toBeInTheDocument()
+    expect(screen.getByText('Поздравления с днём рождения')).toBeInTheDocument()
+    expect(screen.getByText('Советы после процедуры')).toBeInTheDocument()
+    expect(screen.getByText('Незавершённые бронирования')).toBeInTheDocument()
+    expect(screen.getByText('Промо-акции и спецпредложения')).toBeInTheDocument()
+  })
+
+  it('toggling a category sends partial categories map', () => {
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+    // PROMO_CAMPAIGNS is the last row — find via label proximity.
+    const promoLabel = screen.getByText('Промо-акции и спецпредложения')
+    const row = promoLabel.closest('div[class*="flex"]')!.parentElement!
+    const toggle = row.querySelector('button[role="switch"]')!
+    fireEvent.click(toggle)
+    expect(mockUpdatePrefs).toHaveBeenCalledWith({ categories: { PROMO_CAMPAIGNS: false } })
   })
 })
