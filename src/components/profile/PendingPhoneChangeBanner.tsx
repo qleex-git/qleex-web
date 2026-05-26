@@ -5,7 +5,6 @@ import { AlertCircle, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -62,21 +61,37 @@ export function PendingPhoneChangeBanner() {
 
   async function handleCancel() {
     if (cancel.isPending) return
-    setConfirmOpen(false)
+    // Stage-3-tail review MEDIUM closure: dialog STAYS OPEN during the
+    // mutation so the user sees the spinner ("Отменяем…" via cancel.isPending
+    // on the button) AND any error toast lands without an instantly-closing
+    // dialog. AlertDialogAction's default behaviour synchronously dispatches
+    // Dialog.Close on click — replaced with a plain Button + manual
+    // setConfirmOpen(false) on success only.
     try {
       await cancel.mutateAsync()
-      // The auth-store `user.phone` is NOT driven by React Query — refresh
-      // it directly so the security page repaints with the restored old
-      // number. Stage-3-tail review HIGH closure (the previous
-      // `qc.invalidateQueries(['me'])` call was a no-op since no useQuery
-      // subscribes to that key).
+    } catch {
+      // Mutation failed — hook's onError already toasted; keep the dialog
+      // open so the user can retry (or hit "Не отменять" to dismiss).
+      return
+    }
+    // Cancel succeeded. Refresh the auth-store BEFORE showing the success
+    // toast so the UI repaints with the restored number simultaneously
+    // with the toast (review MEDIUM closure — previously the toast fired
+    // while whoami still in flight, so user saw success-toast + stale
+    // NEW phone for one frame). whoami failure is non-fatal: dialog
+    // still closes + banner disappears via the cache invalidation in
+    // useCancelPhoneChange.onSuccess; auth-store will catch up on the
+    // next route navigation that triggers refreshUser.
+    try {
       const me = await authApi.whoami()
       const fresh = me.data.data
       if (fresh) setUser(fresh)
-      toast.success('Смена номера отменена — номер восстановлен')
     } catch {
-      // toast already fired via handleMutationError in the hook
+      // Non-fatal — the cache invalidation already hides the banner, and
+      // any subsequent navigation triggers refreshUser. No re-throw.
     }
+    setConfirmOpen(false)
+    toast.success('Смена номера отменена — номер восстановлен')
   }
 
   return (
@@ -125,13 +140,18 @@ export function PendingPhoneChangeBanner() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Не отменять</AlertDialogCancel>
-            <AlertDialogAction
+            <AlertDialogCancel disabled={cancel.isPending}>Не отменять</AlertDialogCancel>
+            {/* Plain Button (NOT AlertDialogAction) — keeps the dialog
+                open during the mutation so the spinner is visible and a
+                failed mutation doesn't auto-dismiss the confirm UI. */}
+            <Button
+              variant="default"
               onClick={handleCancel}
+              disabled={cancel.isPending}
               data-testid="pending-phone-change-confirm"
             >
-              Отменить смену
-            </AlertDialogAction>
+              {cancel.isPending ? 'Отменяем…' : 'Отменить смену'}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
