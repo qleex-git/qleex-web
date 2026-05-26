@@ -380,7 +380,12 @@ export interface NotificationPreferences {
   rebookReminders: boolean
   /** Null when the user has no quiet-hours window set. */
   quietHours: QuietHours | null
-  /** All six SuppressionCategory values are always present. */
+  /**
+   * Per-category opt-out state. Backend currently surfaces all six
+   * SuppressionCategory keys, but consumers should defend against
+   * missing keys (treat `undefined` as `true` / enabled — matches the
+   * "no opt-out row → no opt-out" semantic).
+   */
   categories: Partial<Record<SuppressionCategory, boolean>>
 }
 

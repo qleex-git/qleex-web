@@ -110,6 +110,32 @@ describe('NotificationPreferencesCard', () => {
     expect(screen.queryByTestId('quiet-hours-disclosure')).not.toBeInTheDocument()
   })
 
+  it('Stage-5 review HIGH — toggle ON reveals form but does NOT silently persist', () => {
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+    const section = screen.getByTestId('quiet-hours-section')
+    const toggle = section.querySelector('button[role="switch"]')!
+    fireEvent.click(toggle)
+    // Form is now visible
+    expect(screen.getByTestId('quiet-hours-start')).toBeInTheDocument()
+    expect(screen.getByTestId('quiet-hours-disclosure')).toBeInTheDocument()
+    // BUT nothing was persisted — mutation must NOT have fired with quietHours.
+    const calls = mockUpdatePrefs.mock.calls.flat().filter((c) => c && typeof c === 'object')
+    const sawQuietHoursPersist = calls.some((c) => 'quietHours' in c || 'clearQuietHours' in c)
+    expect(sawQuietHoursPersist).toBe(false)
+  })
+
+  it('Save button persists the draft only when explicitly clicked', () => {
+    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+    // Toggle ON to reveal form
+    const section = screen.getByTestId('quiet-hours-section')
+    fireEvent.click(section.querySelector('button[role="switch"]')!)
+    // Click "Сохранить"
+    fireEvent.click(screen.getByText('Сохранить тихие часы'))
+    expect(mockUpdatePrefs).toHaveBeenCalledWith({
+      quietHours: { start: '22:00', end: '08:00', timezone: expect.any(String) },
+    })
+  })
+
   it('renders time pickers + tz + disclosure when quietHours is set', async () => {
     const { useNotificationPreferences } = await import('@/hooks/useNotificationPreferences')
     vi.mocked(useNotificationPreferences).mockReturnValue({

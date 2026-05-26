@@ -100,6 +100,13 @@ export function NotificationPreferencesCard() {
   const [draftStart, setDraftStart] = useState('22:00')
   const [draftEnd, setDraftEnd] = useState('08:00')
   const [draftTz, setDraftTz] = useState<string>('')
+  // Local flag — when user toggles ON, reveal the form but DO NOT persist
+  // until they press "Save". Toggling OFF on an already-set window
+  // persists clear immediately. Code-review HIGH fix: previously the
+  // toggle ON saved 22:00–08:00 + detected-tz silently before user
+  // could review. Declared HERE (above the loading early-return) so
+  // hooks order is stable across renders.
+  const [showQuietHoursDraft, setShowQuietHoursDraft] = useState(false)
 
   // Sync the draft from server state whenever prefs change (initial load
   // or after save). When the user has no quiet-hours set, we keep the
@@ -147,23 +154,31 @@ export function NotificationPreferencesCard() {
     updatePrefs({ push: value })
   }
 
+  const quietHoursEnabled = prefs.quietHours != null
+  const formVisible = quietHoursEnabled || showQuietHoursDraft
+
   function handleQuietHoursToggle(value: boolean) {
     if (value) {
-      updatePrefs({ quietHours: { start: draftStart, end: draftEnd, timezone: draftTz || detectBrowserTz() } })
+      setShowQuietHoursDraft(true)
+      // No persist — user must press the "Сохранить" button below.
     } else {
-      updatePrefs({ clearQuietHours: true })
+      // Drop both server state AND the local draft visibility.
+      setShowQuietHoursDraft(false)
+      if (quietHoursEnabled) {
+        updatePrefs({ clearQuietHours: true })
+      }
     }
   }
 
   function handleSaveQuietHours() {
     updatePrefs({ quietHours: { start: draftStart, end: draftEnd, timezone: draftTz || detectBrowserTz() } })
+    setShowQuietHoursDraft(false) // server state now non-null; flag no longer needed.
   }
 
   function handleCategoryToggle(category: SuppressionCategory, value: boolean) {
     updatePrefs({ categories: { [category]: value } })
   }
 
-  const quietHoursEnabled = prefs.quietHours != null
   const pushDetail = isSubscribed ? 'Этот браузер' : 'Не включены'
   const pushTooltip = permission === 'denied' ? 'Разрешите уведомления в настройках браузера' : undefined
 
@@ -218,12 +233,12 @@ export function NotificationPreferencesCard() {
           </div>
           <Switch
             data-testid="quiet-hours-toggle"
-            checked={quietHoursEnabled}
+            checked={formVisible}
             onCheckedChange={handleQuietHoursToggle}
           />
         </div>
 
-        {quietHoursEnabled && (
+        {formVisible && (
           <div className="border-t px-4 py-3 space-y-3">
             <div className="flex items-end gap-3">
               <label htmlFor="quiet-hours-start" className="flex flex-col flex-1 text-xs text-text-muted">
@@ -281,7 +296,8 @@ export function NotificationPreferencesCard() {
             >
               <AlertCircle size={14} className="mt-0.5 shrink-0 text-state-warning" />
               <span>
-                Тихие часы не блокируют коды подтверждения, оповещения о входе и важные изменения бронирований.
+                Тихие часы не блокируют коды подтверждения, оповещения о входе, изменения бронирований,
+                напоминания о ваших записях и уведомления листа ожидания.
               </span>
             </div>
           </div>
