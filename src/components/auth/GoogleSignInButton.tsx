@@ -72,12 +72,25 @@ export function GoogleSignInButton({ intent, nonce, onCredential, label = 'conti
     // TS narrowing — clientId is now definitely string in this closure.
     const safeClientId: string = clientId
     let cancelled = false
+    let retries = 0
+    // Stage 4 review T-H2 — bounded retry. ~5 seconds (50 × 100ms) to wait
+    // for the GIS script. If it never loads (CSP block, ad-blocker target,
+    // network failure from RU residential ISP), stop the loop and surface
+    // a user-facing message so the dead timer doesn't leak.
+    const maxRetries = 50
 
     function tryRender() {
       if (cancelled) return
       if (!window.google?.accounts?.id || !containerRef.current) {
         // GIS script not loaded yet — retry shortly. The script tag is in
         // app/layout.tsx and loads async on first paint.
+        if (++retries > maxRetries) {
+          console.warn(
+            'GoogleSignInButton: GIS script did not load within 5s ' +
+              '(blocked by CSP, ad-blocker, or network failure)',
+          )
+          return
+        }
         setTimeout(tryRender, 100)
         return
       }

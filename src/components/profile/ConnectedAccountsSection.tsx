@@ -41,12 +41,17 @@ export function ConnectedAccountsSection() {
   const [connectingProvider, setConnectingProvider] = useState<'GOOGLE' | 'APPLE' | null>(null)
   const [pendingNonce, setPendingNonce] = useState<string | null>(null)
   const tgPollRef = useRef<{ stop: () => void } | null>(null)
+  // Stage 4 review S-M1 — surface the specific action in the step-up modal
+  // (prevents social-engineering / phishing where a victim doesn't realise
+  // what they're authorising). Updated synchronously with runWithStepUp.
+  const [stepUpLabel, setStepUpLabel] = useState<string>('')
 
   // Clean up poll on unmount (Stage-3 review reminder: cancel timers).
   useEffect(() => () => { tgPollRef.current?.stop() }, [])
 
   function handleDisconnect(provider: ProviderName) {
     if (!confirm(`Отключить вход через ${providerLabel(provider)}?`)) return
+    setStepUpLabel(`Отключить ${providerLabel(provider)}`)
     stepUp.runWithStepUp(async () => {
       await disconnect.mutateAsync({ provider })
       toast.success(`${providerLabel(provider)} отключён`)
@@ -54,6 +59,7 @@ export function ConnectedAccountsSection() {
   }
 
   async function handleConnectGoogleClick() {
+    setStepUpLabel('Привязать Google')
     stepUp.runWithStepUp(async () => {
       try {
         const nonce = await requestNonce.mutateAsync()
@@ -66,6 +72,7 @@ export function ConnectedAccountsSection() {
   }
 
   async function handleConnectAppleClick() {
+    setStepUpLabel('Привязать Apple')
     stepUp.runWithStepUp(async () => {
       try {
         const nonce = await requestNonce.mutateAsync()
@@ -78,6 +85,7 @@ export function ConnectedAccountsSection() {
   }
 
   async function handleConnectTelegramClick() {
+    setStepUpLabel('Привязать Telegram')
     stepUp.runWithStepUp(async () => {
       try {
         const res = await connectTelegram.mutateAsync()
@@ -92,9 +100,14 @@ export function ConnectedAccountsSection() {
     })
   }
 
-  // Poll the identities list for ~90s after the TG deeplink opens — the
-  // bot creates the identity out-of-band, so we need to detect it client-
-  // side. Cancels on first detection AND on unmount.
+  // Stage 4 review T-M2 — extract refetch reference (stable identity from
+  // React Query) so this callback isn't recreated every render. Previously
+  // `[identities]` (the full useQuery return object) was the dep — that
+  // object changes on every render (different isFetching, etc.) making
+  // startTelegramPoll unstable. Today this doesn't surface as a bug
+  // (poll is only started on user action), but a future useEffect
+  // depending on it would infinite-loop.
+  const refetchIdentities = identities.refetch
   const startTelegramPoll = useCallback(() => {
     tgPollRef.current?.stop()
     const startedAt = Date.now()
@@ -105,7 +118,7 @@ export function ConnectedAccountsSection() {
         tgPollRef.current = null
         return
       }
-      const refreshed = await identities.refetch()
+      const refreshed = await refetchIdentities()
       const hasTg = refreshed.data?.identities.some((i) => i.provider === 'TELEGRAM')
       if (hasTg) {
         toast.success('Telegram подключён')
@@ -116,11 +129,16 @@ export function ConnectedAccountsSection() {
     }
     tgPollRef.current = { stop: () => { cancelled = true } }
     void tick()
-  }, [identities])
+  }, [refetchIdentities])
 
   // SDK callback handlers — fire the connect mutation with id_token + nonce
   // (the nonce we captured before opening the picker).
-  function handleGoogleCredential(idToken: string) {
+  //
+  // Stage 4 review T-M1 — useCallback so GoogleSignInButton / AppleSignInButton's
+  // useEffect (which depends on `onCredential`) doesn't re-init the SDK on
+  // every parent render. Repeated GIS.initialize() calls on the same client_id
+  // are undocumented behaviour and could reset in-flight pickers.
+  const handleGoogleCredential = useCallback((idToken: string) => {
     if (!pendingNonce) return
     void connectGoogle.mutateAsync({ idToken, nonce: pendingNonce })
       .then(() => toast.success('Google подключён'))
@@ -128,9 +146,9 @@ export function ConnectedAccountsSection() {
         setConnectingProvider(null)
         setPendingNonce(null)
       })
-  }
+  }, [pendingNonce, connectGoogle])
 
-  function handleAppleCredential(idToken: string) {
+  const handleAppleCredential = useCallback((idToken: string) => {
     if (!pendingNonce) return
     void connectApple.mutateAsync({ idToken, nonce: pendingNonce })
       .then(() => toast.success('Apple подключён'))
@@ -138,7 +156,7 @@ export function ConnectedAccountsSection() {
         setConnectingProvider(null)
         setPendingNonce(null)
       })
-  }
+  }, [pendingNonce, connectApple])
 
   if (identities.isLoading) {
     return (
@@ -247,6 +265,7 @@ export function ConnectedAccountsSection() {
         open={stepUp.modalOpen}
         onOpenChange={stepUp.setModalOpen}
         onPassed={stepUp.handlePassed}
+        actionLabel={stepUpLabel}
       />
     </>
   )

@@ -43,9 +43,17 @@ export interface StepUpModalProps {
   onOpenChange: (open: boolean) => void
   /** Called after the step-up marker is successfully planted. */
   onPassed: () => void
+  /**
+   * Stage 4 review S-M1 — optional human-readable label for the action
+   * being authorised (e.g. "Привязать Google", "Отключить Telegram").
+   * Without this the modal description is generic — a phishing/social-eng
+   * attack could walk a victim through confirming an OTP for an action
+   * they don't realise they're authorising.
+   */
+  actionLabel?: string
 }
 
-export function StepUpModal({ open, onOpenChange, onPassed }: StepUpModalProps) {
+export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepUpModalProps) {
   const user = useAuthStore((s) => s.user)
   const hasPhone = Boolean(user?.phone)
   const hasEmail = Boolean(user?.email)
@@ -120,12 +128,21 @@ export function StepUpModal({ open, onOpenChange, onPassed }: StepUpModalProps) 
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Подтвердите действие</DialogTitle>
+          <DialogTitle>{actionLabel ? `Подтвердите: ${actionLabel}` : 'Подтвердите действие'}</DialogTitle>
           <DialogDescription>
             Для безопасности нам нужно убедиться, что это вы. Введите код подтверждения.
           </DialogDescription>
         </DialogHeader>
 
+        {/* Stage 4 review T-M3 — preflight guard. Without verified channel
+            the user can't step up at all; show a clear message instead of
+            letting them click "Отправить код" and hit the silent error
+            inside handleRequestOtp. */}
+        {!hasPhone && !hasEmail ? (
+          <div className="rounded-md border border-state-warning/30 bg-state-warning/5 p-3 text-sm text-text-secondary">
+            Добавьте email или телефон в профиле, чтобы подтверждать действия.
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {hasPhone && hasEmail && (
             <div className="space-y-2">
@@ -209,6 +226,7 @@ export function StepUpModal({ open, onOpenChange, onPassed }: StepUpModalProps) 
             </>
           )}
         </form>
+        )}
       </DialogContent>
     </Dialog>
   )

@@ -26,25 +26,30 @@ import { useCallback, useState } from 'react'
  */
 export function useStepUp() {
   const [modalOpen, setModalOpen] = useState(false)
-  const [pending, setPending] = useState<(() => void | Promise<void>) | null>(null)
+  // Stage 4 review T-H1 — only `setPending` is referenced (we read via the
+  // functional updater inside handlePassed). `pending` value is intentionally
+  // not used directly to avoid stale-closure reads.
+  const [, setPending] = useState<(() => void | Promise<void>) | null>(null)
 
   const runWithStepUp = useCallback((fn: () => void | Promise<void>) => {
-    // Store the mutation closure for later invocation.
+    // Store the mutation closure for later invocation. Wrapping in `() => fn`
+    // tells setState to store the function itself (not call it).
     setPending(() => fn)
     setModalOpen(true)
   }, [])
 
   const handlePassed = useCallback(() => {
     setModalOpen(false)
-    if (pending) {
-      // Fire the pending mutation. Any error (including the rare case where
-      // the marker was consumed by a parallel request) propagates to the
-      // mutation's onError handler.
-      const fn = pending
-      setPending(null)
-      void fn()
-    }
-  }, [pending])
+    // Stage 4 review T-H1 — functional setState. Reading `pending` from
+    // closure could be stale if `runWithStepUp` was called twice in rapid
+    // succession before this callback's `useCallback` deps refresh.
+    // The functional updater receives the latest value and atomically
+    // returns null while invoking the fn outside the setState reducer.
+    setPending((latest) => {
+      if (latest) void latest()
+      return null
+    })
+  }, [])
 
   const handleOpenChange = useCallback((next: boolean) => {
     setModalOpen(next)

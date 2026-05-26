@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { getAppleClientId } from '@/lib/features'
 
@@ -54,21 +54,49 @@ export interface AppleSignInButtonProps {
 
 export function AppleSignInButton({ intent, nonce, onCredential, label = 'Войти через Apple' }: AppleSignInButtonProps) {
   const clientId = getAppleClientId()
+  // Stage 4 review T-H3 — track whether the SDK is loaded so the button can
+  // surface a loading state instead of silently failing on click. Without
+  // this, mounting before the async script resolves leaves the button
+  // clickable but non-functional (the handler hits the `!window.AppleID`
+  // guard and console.debug-fails).
+  const [sdkReady, setSdkReady] = useState(typeof window !== 'undefined' && !!window.AppleID)
 
   useEffect(() => {
-    if (!clientId || !window.AppleID) return
-    try {
-      window.AppleID.auth.init({
-        clientId,
-        scope: 'name email',
-        redirectURI: typeof window !== 'undefined' ? `${window.location.origin}/auth/apple/callback` : '',
-        nonce: intent === 'connect' ? nonce : undefined,
-        usePopup: true,
-      })
-    } catch {
-      // AppleID.auth.init throws if called twice with different configs —
-      // benign when the page re-renders. Swallow.
+    if (!clientId) return
+    const safeClientId: string = clientId
+    let cancelled = false
+    let retries = 0
+    const maxRetries = 50 // ~5s at 100ms — same bound as GoogleSignInButton
+
+    function tryInit() {
+      if (cancelled) return
+      if (!window.AppleID) {
+        if (++retries > maxRetries) {
+          console.warn(
+            'AppleSignInButton: AppleID SDK did not load within 5s ' +
+              '(blocked by CSP, network failure, or not loaded in layout)',
+          )
+          return
+        }
+        setTimeout(tryInit, 100)
+        return
+      }
+      try {
+        window.AppleID.auth.init({
+          clientId: safeClientId,
+          scope: 'name email',
+          redirectURI: `${window.location.origin}/auth/apple/callback`,
+          nonce: intent === 'connect' ? nonce : undefined,
+          usePopup: true,
+        })
+        setSdkReady(true)
+      } catch {
+        // AppleID.auth.init throws if called twice with different configs —
+        // benign when the page re-renders. Swallow.
+      }
     }
+    tryInit()
+    return () => { cancelled = true }
   }, [clientId, intent, nonce])
 
   async function handleClick() {
@@ -105,8 +133,9 @@ export function AppleSignInButton({ intent, nonce, onCredential, label = 'Вой
       onClick={handleClick}
       data-testid="apple-signin-button"
       className="w-full bg-black text-white hover:bg-black/90"
+      disabled={!sdkReady}
     >
-      {label}
+      {sdkReady ? label : 'Загрузка Apple…'}
     </Button>
   )
 }
