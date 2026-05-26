@@ -1,6 +1,8 @@
-import { useMutation } from '@tanstack/react-query'
-import { phoneApi } from '@/lib/api/phone'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { phoneApi, type PendingPhoneChange } from '@/lib/api/phone'
 import { handleMutationError } from '@/lib/handle-mutation-error'
+
+export const PENDING_PHONE_CHANGE_KEY = ['phone-pending-change'] as const
 
 /**
  * React Query mutations for the phone-management surface (Stage 3 of plan
@@ -35,9 +37,50 @@ export function useRequestChangePhone() {
 }
 
 export function useConfirmChangePhone() {
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ newPhone, code }: { newPhone: string; code: string }) =>
       phoneApi.confirmChange(newPhone, code),
+    onSuccess: () => {
+      // The swap just happened — invalidate so the pending-change banner
+      // appears on the next refetch (within ~1 RTT).
+      qc.invalidateQueries({ queryKey: PENDING_PHONE_CHANGE_KEY })
+    },
     onError: (e) => handleMutationError(e, 'Не удалось сменить номер'),
+  })
+}
+
+/**
+ * Stage-3-tail: surfaces the active pending phone change (24h revert
+ * window) for the security-page banner. Returns `data: null` when no
+ * active change. Authenticated; cheap server lookup; safe to enable
+ * with `refetchOnWindowFocus` so a user returning to the tab sees the
+ * window's countdown progressing.
+ *
+ * The hook is gated on `enabled` so pages that don't need it (most of
+ * the app) don't issue the query on every render.
+ */
+export function usePendingPhoneChange(enabled: boolean = true) {
+  return useQuery({
+    queryKey: PENDING_PHONE_CHANGE_KEY,
+    queryFn: async () => {
+      const res = await phoneApi.getPending()
+      return res.data.data as PendingPhoneChange | null
+    },
+    enabled,
+  })
+}
+
+export function useCancelPhoneChange() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => phoneApi.changeCancel(),
+    onSuccess: () => {
+      // Drop both the pending lookup AND the auth-store phone field so
+      // the security page repaints with the (restored) OLD number.
+      qc.invalidateQueries({ queryKey: PENDING_PHONE_CHANGE_KEY })
+      qc.invalidateQueries({ queryKey: ['me'] })
+    },
+    onError: (e) => handleMutationError(e, 'Не удалось отменить смену'),
   })
 }

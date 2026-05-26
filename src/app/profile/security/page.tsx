@@ -8,6 +8,9 @@ import { isPhoneAuthEnabled, isPhoneManagementEnabled, isIdentityManagementEnabl
 import { ConnectedAccountsSection } from '@/components/profile/ConnectedAccountsSection'
 import { useSessions, useRevokeSession, useRevokeOtherSessions } from '@/hooks/useSessions'
 import { inlineErrorMessage } from '@/lib/inline-error'
+import { phoneChangeInlineHint } from '@/lib/phone-change-error'
+import { PENDING_PHONE_CHANGE_KEY } from '@/hooks/usePhoneManagement'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +22,7 @@ import { useRequestChangeEmail, useConfirmChangeEmail } from '@/hooks/useEmailMa
 import { useRequestChangePhone, useConfirmChangePhone } from '@/hooks/usePhoneManagement'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { PhoneAddDialog } from '@/components/profile/PhoneAddDialog'
+import { PendingPhoneChangeBanner } from '@/components/profile/PendingPhoneChangeBanner'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 
@@ -83,6 +87,10 @@ export default function ProfileSecurityPage() {
   const confirmChange = useConfirmChangeEmail()
   const requestChangePhone = useRequestChangePhone()
   const confirmChangePhone = useConfirmChangePhone()
+  // Stage-3-tail inline-error mapping needs a queryClient ref so a
+  // PHONE_CHANGE_PENDING surfaced mid-handler can refetch the pending
+  // lookup → banner appears as the error toast surfaces.
+  const queryClient = useQueryClient()
 
   // Review M9 — re-examined: no explicit reset effect is needed on logout.
   // When `user` flips to null (logout in another tab, 401 refresh failure),
@@ -201,8 +209,22 @@ export default function ProfileSecurityPage() {
       await requestChangePhone.mutateAsync({ newPhone: trimmed })
       setPhoneStep('code')
     } catch (err) {
-      const inline = inlineErrorMessage(err)
-      if (inline) setNewPhoneError(inline)
+      // Stage-3-tail: typed-code hint wins over the generic message
+      // when the BE surfaces PHONE_CHANGE_PENDING (refetch the banner
+      // — user will see it appear above) or PHONE_CHANGE_COOLDOWN
+      // (relative-time copy). Falls back to the generic envelope text
+      // for everything else (PHONE_ALREADY_TAKEN, VALIDATION_ERROR,
+      // PHONE_NO_VERIFIED_IDENTITY).
+      const typedHint = phoneChangeInlineHint(err)
+      if (typedHint) {
+        setNewPhoneError(typedHint)
+        // Refetch so the banner above lights up if the server just
+        // told us we have an active pending change.
+        queryClient.invalidateQueries({ queryKey: PENDING_PHONE_CHANGE_KEY })
+      } else {
+        const inline = inlineErrorMessage(err)
+        if (inline) setNewPhoneError(inline)
+      }
     }
   }
 
@@ -402,6 +424,13 @@ export default function ProfileSecurityPage() {
           - managementEnabled + no phone + authEnabled   → "Добавить телефон"
           - managementEnabled + has phone                → masked + "Сменить"
             (allowed even with auth-flag off — management is independent) */}
+      {/* Stage-3-tail — pending-change banner appears between sections when
+          the user has an active 24h-window change. Gated on the same
+          management flag as the phone section itself; the hook also
+          returns null when nothing active, so the section adds no visual
+          noise for users in the steady state. */}
+      {isPhoneManagementEnabled() && <PendingPhoneChangeBanner />}
+
       {isPhoneManagementEnabled() && (user.phone || isPhoneAuthEnabled()) && (
         <section
           data-testid="security-phone-section"

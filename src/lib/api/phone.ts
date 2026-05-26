@@ -54,4 +54,37 @@ export const phoneApi = {
    */
   confirmChange: (newPhone: string, code: string) =>
     api.post<ApiResponse<null>>('/app/me/phone/change-confirm', { newPhone, code }),
+
+  /**
+   * Stage-3-tail (cancel-from-UI): returns the user's active pending
+   * phone change (24h revert window) or `data: null` when none.
+   * Both phone numbers are MASKED by the backend; the revert token
+   * is intentionally NOT exposed (revert from UI uses `changeCancel`,
+   * not the token endpoint). No step-up — pure read.
+   */
+  getPending: () =>
+    api.get<ApiResponse<PendingPhoneChange | null>>('/app/me/phone/pending'),
+
+  /**
+   * Stage-3-tail: cancel the user's active pending change from the
+   * authenticated UI (alternative to the SMS revert link). Step-up'd.
+   * Returns `{ cancelled: false }` when nothing was active (idempotent
+   * — caller refetches `getPending` and shows nothing).
+   */
+  changeCancel: () =>
+    api.delete<ApiResponse<{ cancelled: boolean }>>('/app/me/phone/change'),
+}
+
+/**
+ * Stage-3-tail shape returned by `GET /me/phone/pending`. Both phones
+ * are pre-masked server-side (`+7 9•• ••• •• 67`-style) — the FE never
+ * sees raw E.164 from this endpoint.
+ */
+export interface PendingPhoneChange {
+  oldPhoneMasked: string
+  newPhoneMasked: string
+  /** ISO-8601 instant — when the change was confirmed (and SMS sent). */
+  createdAt: string
+  /** ISO-8601 instant — when the revert window closes (createdAt + 24h). */
+  revertExpiresAt: string
 }
