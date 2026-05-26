@@ -8,6 +8,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { ClientFooter } from '@/components/layout/ClientFooter'
 import { CityProvider } from '@/components/layout/CityProvider'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
+import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { TopBannerStack } from '@/components/layout/TopBannerStack'
 import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
 import { getHostContext } from '@/lib/urls'
@@ -87,12 +88,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
         {/* Stage 4 — Google Identity Services + AppleID JS SDKs loaded
-            conditionally on the identity-management flag. Both are needed
-            for the Connected accounts section in /profile/security. Loaded
-            in <head> with `async defer` so they don't block initial render;
-            the buttons retry rendering until window.google / window.AppleID
-            are available. */}
-        {process.env.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED === 'true' && (
+            conditionally on the OAuth-connect sub-flag. Both are needed
+            ONLY for the Google/Apple rows inside the Connected accounts
+            section; with the 2026-05-27 product decision to expose only
+            Telegram, the scripts are gated by `isOAuthIdentityConnectEnabled`
+            so no third-party connections fire when those rows are hidden.
+            Loaded in <head> with `async defer` so they don't block initial
+            render. */}
+        {isOAuthIdentityConnectEnabled() && (
           <>
             <script src="https://accounts.google.com/gsi/client" async defer />
             <script

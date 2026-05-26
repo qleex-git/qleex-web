@@ -15,6 +15,7 @@ import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
+import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import type { ProviderName } from '@/lib/api/identities'
 import { toast } from 'sonner'
 
@@ -171,7 +172,13 @@ export function ConnectedAccountsSection() {
 
   const list = identities.data?.identities ?? []
   const byProvider = new Map(list.map((i) => [i.provider, i]))
-  const oauthAndTg: ProviderName[] = ['GOOGLE', 'APPLE', 'TELEGRAM']
+  // 2026-05-27 product decision — only Telegram is exposed for now;
+  // Google + Apple rows are intentionally hidden via
+  // `isOAuthIdentityConnectEnabled()`. The SDK buttons + scripts also
+  // skip loading. See memory/identity-management-fe-hidden.md.
+  const visibleProviders: ProviderName[] = isOAuthIdentityConnectEnabled()
+    ? ['GOOGLE', 'APPLE', 'TELEGRAM']
+    : ['TELEGRAM']
 
   return (
     <>
@@ -192,7 +199,7 @@ export function ConnectedAccountsSection() {
         </div>
 
         <div className="space-y-2">
-          {oauthAndTg.map((provider) => {
+          {visibleProviders.map((provider) => {
             const identity = byProvider.get(provider)
             const isConnected = identity != null
             return (

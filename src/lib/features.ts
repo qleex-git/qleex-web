@@ -51,10 +51,10 @@ export function isPhoneManagementEnabled(): boolean {
 
 /**
  * Master switch for the Stage-4 identity-management surface (Connected
- * accounts — Google / Apple / Telegram attach/detach).
+ * accounts).
  *
  * When false:
- *  - `/profile/security` MUST hide the "Подключённые сервисы" section.
+ *  - `/profile/security` hides the "Подключённые сервисы" section.
  *  - `<script>` tags for Google Identity Services + AppleID JS NOT loaded
  *    (saves bundle + avoids third-party connections).
  *  - Backend returns 404 on every `/me/identities/*` route via
@@ -62,9 +62,41 @@ export function isPhoneManagementEnabled(): boolean {
  *
  * Build-time only (NEXT_PUBLIC_*). Backend flag is
  * `app.identity.management.enabled`; the two MUST be flipped together.
+ *
+ * **🚨 2026-05-27 product decision — Google + Apple rows are hidden via
+ * `<ConnectedAccountsSection>` provider-filter, but TELEGRAM stays
+ * visible.** This `isIdentityManagementEnabled()` flag stays ON so the
+ * section renders at all; finer-grained `isOAuthIdentityConnectEnabled()`
+ * gates the OAuth rows + SDK script loading. See
+ * `memory/identity-management-fe-hidden.md` for the why + re-enablement
+ * procedure.
  */
 export function isIdentityManagementEnabled(): boolean {
   return process.env.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED === 'true'
+}
+
+/**
+ * Sub-flag of [isIdentityManagementEnabled]. Controls whether the
+ * Google / Apple OAuth rows render inside the "Подключённые сервисы"
+ * section AND whether the GIS + AppleID JS SDK scripts load in
+ * `app/layout.tsx`.
+ *
+ * **Deliberately hardcoded `false` (2026-05-27).** Product decision
+ * to ship only the Telegram attach/detach path for now — Google +
+ * Apple connect/disconnect remain code-complete but UI-disabled
+ * until further notice. The backend `IdentityManagementController`
+ * endpoints for OAuth still exist (gated by the broader
+ * `app.identity.management.enabled` flag); hiding here is a FE-only
+ * concern.
+ *
+ * Re-enablement is a coordinated change: flip this to env-var-driven
+ * (restore the `process.env.NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED`
+ * read) AND update the runbook. See
+ * `docs/runbooks/identity-management-toggle.md` Section "OAuth-row
+ * re-enablement" for the full checklist.
+ */
+export function isOAuthIdentityConnectEnabled(): boolean {
+  return false
 }
 
 /** Google OAuth client ID for Google Identity Services SDK. */
