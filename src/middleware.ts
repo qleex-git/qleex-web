@@ -75,9 +75,16 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
   // Why: Next.js Fast Refresh uses eval-based source maps for HMR.
   // Without unsafe-eval in dev, hot updates fail silently.
   // Prod uses nonce-based CSP with strict-dynamic — no eval, no unsafe-inline.
+  // Stage 4 — Google Identity Services + AppleID JS SDK origins added for
+  // the Connected accounts surface. The SDKs load from accounts.google.com
+  // and appleid.cdn-apple.com respectively and need script-src + connect-src
+  // + frame-src (Google One Tap iframe) allowances. The two `<script>` tags
+  // are also flag-gated in app/layout.tsx — when the flag is off the
+  // network requests don't even happen, but the CSP allowance is harmless.
+  const identitySdkScripts = 'https://accounts.google.com https://appleid.cdn-apple.com'
   const scriptSrc = isDev
-    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org"
-    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://telegram.org https://www.googletagmanager.com`
+    ? `script-src 'self' 'unsafe-eval' 'unsafe-inline' https://telegram.org ${identitySdkScripts}`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://telegram.org https://www.googletagmanager.com ${identitySdkScripts}`
 
   const frameAncestors = ctx === 'client' || ctx === 'dev'
     ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
@@ -122,9 +129,11 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
     // F3: explicit subdomain list instead of `https://*.qleex.com` wildcard.
     // A wildcard would let an XSS or DNS takeover on ANY subdomain bypass
     // CSP. We list only the four sub-apps that actually serve traffic.
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org`,
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org https://accounts.google.com https://oauth2.googleapis.com https://appleid.apple.com`,
     "font-src 'self' data:",
-    "frame-src 'none'",
+    // Stage 4 — Google One Tap iframe needs frame-src allowance for
+    // accounts.google.com. Apple uses popup not iframe; no frame-src needed.
+    "frame-src https://accounts.google.com",
     frameAncestors,
     "form-action 'self'",
     // maplibre-gl creates its worker from a blob URL; without blob: the map silently fails to render in prod.

@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Mail, Phone, Smartphone, ChevronLeft, AlertCircle } from 'lucide-react'
 import { maskEmail, maskPhone } from '@/lib/identifier-mask'
-import { isPhoneAuthEnabled, isPhoneManagementEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isPhoneManagementEnabled, isIdentityManagementEnabled } from '@/lib/features'
+import { ConnectedAccountsSection } from '@/components/profile/ConnectedAccountsSection'
 import { useSessions, useRevokeSession, useRevokeOtherSessions } from '@/hooks/useSessions'
 import { inlineErrorMessage } from '@/lib/inline-error'
 import { toast } from 'sonner'
@@ -541,6 +542,11 @@ export default function ProfileSecurityPage() {
 
       {/* ═══ Active sessions section (Stage 2) ═══ */}
       <SessionsSection />
+
+      {/* Stage 4 — Connected accounts (Google / Apple / Telegram). Gated on
+          isIdentityManagementEnabled so the section disappears when the
+          backend flag is off (would otherwise hit 404 on every call). */}
+      {isIdentityManagementEnabled() && <ConnectedAccountsSection />}
 
       <EmailAddDialog open={addOpen} onOpenChange={setAddOpen} onVerified={refreshUser} />
       <PhoneAddDialog open={phoneAddOpen} onOpenChange={setPhoneAddOpen} onVerified={refreshUser} />

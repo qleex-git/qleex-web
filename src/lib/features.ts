@@ -49,6 +49,34 @@ export function isPhoneManagementEnabled(): boolean {
   return process.env.NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED === 'true'
 }
 
+/**
+ * Master switch for the Stage-4 identity-management surface (Connected
+ * accounts — Google / Apple / Telegram attach/detach).
+ *
+ * When false:
+ *  - `/profile/security` MUST hide the "Подключённые сервисы" section.
+ *  - `<script>` tags for Google Identity Services + AppleID JS NOT loaded
+ *    (saves bundle + avoids third-party connections).
+ *  - Backend returns 404 on every `/me/identities/*` route via
+ *    @ConditionalOnProperty.
+ *
+ * Build-time only (NEXT_PUBLIC_*). Backend flag is
+ * `app.identity.management.enabled`; the two MUST be flipped together.
+ */
+export function isIdentityManagementEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED === 'true'
+}
+
+/** Google OAuth client ID for Google Identity Services SDK. */
+export function getGoogleClientId(): string | undefined {
+  return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+}
+
+/** Apple OAuth client ID (Services ID) for AppleID JS SDK. */
+export function getAppleClientId(): string | undefined {
+  return process.env.NEXT_PUBLIC_APPLE_CLIENT_ID
+}
+
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {

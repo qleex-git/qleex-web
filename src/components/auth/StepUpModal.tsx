@@ -1,0 +1,215 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { authApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
+import { inlineErrorMessage } from '@/lib/inline-error'
+import { toast } from 'sonner'
+
+/**
+ * Stage-4 step-up modal. Opens when a sensitive mutation (phone change-*,
+ * email change-*, identity connect / disconnect) requires fresh re-auth.
+ *
+ * Flow:
+ *  1. Caller invokes `useStepUp().runWithStepUp(mutationFn)`.
+ *  2. The hook opens this modal pre-emptively.
+ *  3. User picks channel (phone or email — whichever they have verified),
+ *     requests OTP via the existing /auth/{phone|email}/request endpoints,
+ *     types the OTP into this modal.
+ *  4. Modal POSTs /me/auth/reauth { otp, channel } — backend plants the
+ *     single-use marker.
+ *  5. Modal resolves → hook invokes the wrapped mutation → backend's
+ *     `requireStepUp` consumes the marker → mutation proceeds.
+ *
+ * Channel preference: defaults to phone if the user has both (matches
+ * RU-market preference for SMS over email).
+ *
+ * Reusable across phone-management, email-management, and the new
+ * identity-management surfaces — closes a latent Stage-3 FE gap where the
+ * change-* flows had no step-up coordination.
+ */
+export interface StepUpModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Called after the step-up marker is successfully planted. */
+  onPassed: () => void
+}
+
+export function StepUpModal({ open, onOpenChange, onPassed }: StepUpModalProps) {
+  const user = useAuthStore((s) => s.user)
+  const hasPhone = Boolean(user?.phone)
+  const hasEmail = Boolean(user?.email)
+  const defaultChannel: 'PHONE' | 'EMAIL' = hasPhone ? 'PHONE' : 'EMAIL'
+
+  const [channel, setChannel] = useState<'PHONE' | 'EMAIL'>(defaultChannel)
+  const [otp, setOtp] = useState('')
+  const [requested, setRequested] = useState(false)
+  const [requesting, setRequesting] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  function reset() {
+    setChannel(defaultChannel)
+    setOtp('')
+    setRequested(false)
+    setRequesting(false)
+    setSubmitting(false)
+    setError(null)
+  }
+
+  function handleClose(next: boolean) {
+    onOpenChange(next)
+    if (!next) reset()
+  }
+
+  async function handleRequestOtp() {
+    if (requesting) return
+    setRequesting(true)
+    setError(null)
+    try {
+      if (channel === 'PHONE' && user?.phone) {
+        await authApi.requestPhoneOtp(user.phone)
+      } else if (channel === 'EMAIL' && user?.email) {
+        await authApi.requestEmailOtp(user.email)
+      } else {
+        setError('Нет канала для подтверждения')
+        return
+      }
+      setRequested(true)
+      toast.success(channel === 'PHONE' ? 'Код отправлен в SMS' : 'Код отправлен на email')
+    } catch (err) {
+      const inline = inlineErrorMessage(err)
+      setError(inline ?? 'Не удалось отправить код')
+    } finally {
+      setRequesting(false)
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (submitting) return
+    if (otp.length !== 6) {
+      setError('Введите 6-значный код')
+      return
+    }
+    setSubmitting(true)
+    setError(null)
+    try {
+      await authApi.reauth(otp, channel)
+      handleClose(false)
+      onPassed()
+    } catch (err) {
+      const inline = inlineErrorMessage(err)
+      setError(inline ?? 'Неверный код')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Подтвердите действие</DialogTitle>
+          <DialogDescription>
+            Для безопасности нам нужно убедиться, что это вы. Введите код подтверждения.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {hasPhone && hasEmail && (
+            <div className="space-y-2">
+              <Label>Куда отправить код?</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={channel === 'PHONE' ? 'default' : 'outline'}
+                  onClick={() => { setChannel('PHONE'); setRequested(false) }}
+                  disabled={requesting || submitting}
+                  className="flex-1"
+                >
+                  SMS
+                </Button>
+                <Button
+                  type="button"
+                  variant={channel === 'EMAIL' ? 'default' : 'outline'}
+                  onClick={() => { setChannel('EMAIL'); setRequested(false) }}
+                  disabled={requesting || submitting}
+                  className="flex-1"
+                >
+                  Email
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {!requested && (
+            <Button
+              type="button"
+              data-testid="step-up-request-otp"
+              onClick={handleRequestOtp}
+              disabled={requesting}
+              className="w-full"
+            >
+              {requesting ? 'Отправляем…' : 'Отправить код'}
+            </Button>
+          )}
+
+          {requested && (
+            <div className="space-y-1.5">
+              <Label htmlFor="step-up-otp">Код подтверждения</Label>
+              <Input
+                id="step-up-otp"
+                data-testid="step-up-otp-input"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                placeholder="• • • • • •"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                disabled={submitting}
+                className="text-center font-mono text-2xl tracking-[0.4em]"
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+              />
+            </div>
+          )}
+
+          {error && <p className="text-xs text-state-error" role="alert">{error}</p>}
+
+          {requested && (
+            <>
+              <Button
+                type="submit"
+                data-testid="step-up-submit"
+                disabled={submitting || otp.length !== 6}
+                className="w-full"
+              >
+                {submitting ? 'Проверяем…' : 'Подтвердить'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleRequestOtp}
+                disabled={requesting || submitting}
+                className="w-full"
+              >
+                Отправить код повторно
+              </Button>
+            </>
+          )}
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

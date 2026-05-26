@@ -86,6 +86,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
+        {/* Stage 4 — Google Identity Services + AppleID JS SDKs loaded
+            conditionally on the identity-management flag. Both are needed
+            for the Connected accounts section in /profile/security. Loaded
+            in <head> with `async defer` so they don't block initial render;
+            the buttons retry rendering until window.google / window.AppleID
+            are available. */}
+        {process.env.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED === 'true' && (
+          <>
+            <script src="https://accounts.google.com/gsi/client" async defer />
+            <script
+              src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"
+              async
+              defer
+            />
+          </>
+        )}
       </head>
       <body className={`${inter.className} ${lora.variable} antialiased bg-surface-base text-foreground`}>
         <a

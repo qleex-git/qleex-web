@@ -142,4 +142,15 @@ export const authApi = {
   exportMyData: () => api.post('/app/me/data-export', null, { responseType: 'blob' }),
 
   getMyStats: () => api.get<ApiResponse<ClientSelfStats>>('/app/me/stats').then(r => r.data.data),
+
+  /**
+   * Stage-4 step-up re-authentication. Validates a fresh OTP from the user's
+   * verified phone OR email (channel must be specified — backend doesn't
+   * guess to avoid incrementing attempts on the wrong OTP row). On success
+   * the backend plants a single-use Redis marker that subsequent sensitive
+   * mutations (phone change-*, email change-*, identity connect/disconnect)
+   * consume via [ReAuthService.requireStepUp]. Marker TTL is 5 min.
+   */
+  reauth: (otp: string, channel: 'PHONE' | 'EMAIL') =>
+    api.post<ApiResponse<{ stepUpExpiresAt: string }>>('/app/me/auth/reauth', { otp, channel }),
 }

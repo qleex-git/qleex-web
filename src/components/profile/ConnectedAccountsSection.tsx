@@ -1,0 +1,263 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link2, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  useIdentities,
+  useRequestConnectNonce,
+  useConnectGoogleIdentity,
+  useConnectAppleIdentity,
+  useConnectTelegramIdentity,
+  useDisconnectIdentity,
+} from '@/hooks/useIdentityManagement'
+import { useStepUp } from '@/hooks/useStepUp'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
+import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
+import type { ProviderName } from '@/lib/api/identities'
+import { toast } from 'sonner'
+
+/**
+ * Stage-4 Connected accounts section for /profile/security. Wraps the
+ * three SDK / link flows and the disconnect handler with the shared
+ * step-up modal.
+ *
+ * Visible only when [isIdentityManagementEnabled] is true — the parent
+ * page is responsible for that flag check; this component assumes the
+ * flag is on.
+ */
+export function ConnectedAccountsSection() {
+  const identities = useIdentities()
+  const requestNonce = useRequestConnectNonce()
+  const connectGoogle = useConnectGoogleIdentity()
+  const connectApple = useConnectAppleIdentity()
+  const connectTelegram = useConnectTelegramIdentity()
+  const disconnect = useDisconnectIdentity()
+  const stepUp = useStepUp()
+
+  // Connect-nonce state — refreshed each time the user clicks "Подключить
+  // Google" / "Подключить Apple" inside the step-up flow.
+  const [connectingProvider, setConnectingProvider] = useState<'GOOGLE' | 'APPLE' | null>(null)
+  const [pendingNonce, setPendingNonce] = useState<string | null>(null)
+  const tgPollRef = useRef<{ stop: () => void } | null>(null)
+
+  // Clean up poll on unmount (Stage-3 review reminder: cancel timers).
+  useEffect(() => () => { tgPollRef.current?.stop() }, [])
+
+  function handleDisconnect(provider: ProviderName) {
+    if (!confirm(`Отключить вход через ${providerLabel(provider)}?`)) return
+    stepUp.runWithStepUp(async () => {
+      await disconnect.mutateAsync({ provider })
+      toast.success(`${providerLabel(provider)} отключён`)
+    })
+  }
+
+  async function handleConnectGoogleClick() {
+    stepUp.runWithStepUp(async () => {
+      try {
+        const nonce = await requestNonce.mutateAsync()
+        setPendingNonce(nonce)
+        setConnectingProvider('GOOGLE')
+      } catch {
+        // toast already fired by hook
+      }
+    })
+  }
+
+  async function handleConnectAppleClick() {
+    stepUp.runWithStepUp(async () => {
+      try {
+        const nonce = await requestNonce.mutateAsync()
+        setPendingNonce(nonce)
+        setConnectingProvider('APPLE')
+      } catch {
+        // toast already fired by hook
+      }
+    })
+  }
+
+  async function handleConnectTelegramClick() {
+    stepUp.runWithStepUp(async () => {
+      try {
+        const res = await connectTelegram.mutateAsync()
+        const intent = res.data.data!
+        // Open deeplink in new tab.
+        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
+        toast.success('Откройте Telegram и нажмите Start')
+        startTelegramPoll()
+      } catch {
+        // toast already fired by hook
+      }
+    })
+  }
+
+  // Poll the identities list for ~90s after the TG deeplink opens — the
+  // bot creates the identity out-of-band, so we need to detect it client-
+  // side. Cancels on first detection AND on unmount.
+  const startTelegramPoll = useCallback(() => {
+    tgPollRef.current?.stop()
+    const startedAt = Date.now()
+    let cancelled = false
+    const tick = async () => {
+      if (cancelled) return
+      if (Date.now() - startedAt > 90_000) {
+        tgPollRef.current = null
+        return
+      }
+      const refreshed = await identities.refetch()
+      const hasTg = refreshed.data?.identities.some((i) => i.provider === 'TELEGRAM')
+      if (hasTg) {
+        toast.success('Telegram подключён')
+        tgPollRef.current = null
+        return
+      }
+      setTimeout(tick, 2000)
+    }
+    tgPollRef.current = { stop: () => { cancelled = true } }
+    void tick()
+  }, [identities])
+
+  // SDK callback handlers — fire the connect mutation with id_token + nonce
+  // (the nonce we captured before opening the picker).
+  function handleGoogleCredential(idToken: string) {
+    if (!pendingNonce) return
+    void connectGoogle.mutateAsync({ idToken, nonce: pendingNonce })
+      .then(() => toast.success('Google подключён'))
+      .finally(() => {
+        setConnectingProvider(null)
+        setPendingNonce(null)
+      })
+  }
+
+  function handleAppleCredential(idToken: string) {
+    if (!pendingNonce) return
+    void connectApple.mutateAsync({ idToken, nonce: pendingNonce })
+      .then(() => toast.success('Apple подключён'))
+      .finally(() => {
+        setConnectingProvider(null)
+        setPendingNonce(null)
+      })
+  }
+
+  if (identities.isLoading) {
+    return (
+      <section
+        data-testid="connected-accounts-section"
+        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+      >
+        <div className="h-6 w-48 motion-shimmer rounded-md" />
+      </section>
+    )
+  }
+
+  const list = identities.data?.identities ?? []
+  const byProvider = new Map(list.map((i) => [i.provider, i]))
+  const oauthAndTg: ProviderName[] = ['GOOGLE', 'APPLE', 'TELEGRAM']
+
+  return (
+    <>
+      <section
+        data-testid="connected-accounts-section"
+        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+      >
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
+            <Link2 size={18} />
+          </div>
+          <div>
+            <h2 className="font-medium text-foreground">Подключённые сервисы</h2>
+            <p className="text-sm text-text-secondary">
+              Дополнительные способы входа в аккаунт
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {oauthAndTg.map((provider) => {
+            const identity = byProvider.get(provider)
+            const isConnected = identity != null
+            return (
+              <div
+                key={provider}
+                className="flex items-center justify-between rounded-xl border border-border-rest p-3"
+                data-testid={`identity-row-${provider.toLowerCase()}`}
+              >
+                <div className="flex flex-col">
+                  <span className="font-medium">{providerLabel(provider)}</span>
+                  {isConnected && (
+                    <span className="text-xs text-text-secondary font-mono">
+                      {identity!.maskedSubject}
+                    </span>
+                  )}
+                </div>
+                {isConnected ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDisconnect(provider)}
+                    disabled={!identity!.canDisconnect || disconnect.isPending}
+                    title={
+                      identity!.cannotDisconnectReason === 'LAST_REMAINING'
+                        ? 'Это единственный способ входа — нельзя отключить'
+                        : undefined
+                    }
+                    data-testid={`identity-disconnect-${provider.toLowerCase()}`}
+                  >
+                    <Trash2 size={14} className="mr-1" />
+                    Отключить
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={
+                      provider === 'GOOGLE' ? handleConnectGoogleClick :
+                      provider === 'APPLE' ? handleConnectAppleClick :
+                      handleConnectTelegramClick
+                    }
+                    data-testid={`identity-connect-${provider.toLowerCase()}`}
+                  >
+                    Подключить
+                  </Button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        {/* SDK button rendered inside the section when a connect flow is in
+            progress. Renders below the row list so the user sees the
+            Google/Apple picker right where they clicked. */}
+        {connectingProvider === 'GOOGLE' && pendingNonce && (
+          <div className="mt-4 flex justify-center">
+            <GoogleSignInButton intent="connect" nonce={pendingNonce} onCredential={handleGoogleCredential} />
+          </div>
+        )}
+        {connectingProvider === 'APPLE' && pendingNonce && (
+          <div className="mt-4">
+            <AppleSignInButton intent="connect" nonce={pendingNonce} onCredential={handleAppleCredential} />
+          </div>
+        )}
+      </section>
+
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+      />
+    </>
+  )
+}
+
+function providerLabel(p: ProviderName): string {
+  switch (p) {
+    case 'GOOGLE': return 'Google'
+    case 'APPLE': return 'Apple'
+    case 'TELEGRAM': return 'Telegram'
+    case 'EMAIL': return 'Email'
+    case 'PHONE': return 'Телефон'
+  }
+}
