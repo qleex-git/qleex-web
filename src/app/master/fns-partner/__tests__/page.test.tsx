@@ -124,20 +124,24 @@ describe('FnsPartnerPage', () => {
     expect(screen.getByTestId('fns-cancel-bind')).toBeInTheDocument()
   })
 
-  it('cancelBind requires confirmation + calls API on accept', async () => {
+  it('cancelBind requires AlertDialog confirmation + calls API on accept', async () => {
+    // Phase A2 — window.confirm replaced by Radix AlertDialog.
     mockFnsStatus.mockResolvedValueOnce({ data: { success: true, data: BOUND } } as never)
     mockFnsCancelBind.mockResolvedValue({ data: { success: true, data: { ...BOUND, status: 'REVOKED' } } } as never)
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     const user = userEvent.setup({ delay: null })
     render(<FnsPartnerPage />)
     await waitFor(() => expect(screen.getByTestId('fns-cancel-bind')).toBeInTheDocument())
 
+    // 1st click opens AlertDialog — API NOT yet called.
     await user.click(screen.getByTestId('fns-cancel-bind'))
+    expect(mockFnsCancelBind).not.toHaveBeenCalled()
+    // Click the confirm button inside the dialog.
+    const confirmBtn = await screen.findByTestId('fns-cancel-confirm-confirm')
+    await user.click(confirmBtn)
     await waitFor(() => {
       expect(mockFnsCancelBind).toHaveBeenCalled()
     })
-    confirmSpy.mockRestore()
   })
 
   it('handles API error gracefully on initial load', async () => {

@@ -16,6 +16,7 @@ import { StepUpModal } from '@/components/auth/StepUpModal'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { ProviderName } from '@/lib/api/identities'
 import { toast } from 'sonner'
 
@@ -46,13 +47,21 @@ export function ConnectedAccountsSection() {
   // (prevents social-engineering / phishing where a victim doesn't realise
   // what they're authorising). Updated synchronously with runWithStepUp.
   const [stepUpLabel, setStepUpLabel] = useState<string>('')
+  // Phase A2 — confirm-dialog target. null = closed.
+  const [disconnectTarget, setDisconnectTarget] = useState<ProviderName | null>(null)
 
   // Clean up poll on unmount (Stage-3 review reminder: cancel timers).
   useEffect(() => () => { tgPollRef.current?.stop() }, [])
 
   function handleDisconnect(provider: ProviderName) {
-    if (!confirm(`Отключить вход через ${providerLabel(provider)}?`)) return
+    setDisconnectTarget(provider)
+  }
+
+  function performDisconnect() {
+    const provider = disconnectTarget
+    if (!provider) return
     setStepUpLabel(`Отключить ${providerLabel(provider)}`)
+    setDisconnectTarget(null)
     stepUp.runWithStepUp(async () => {
       await disconnect.mutateAsync({ provider })
       toast.success(`${providerLabel(provider)} отключён`)
@@ -273,6 +282,21 @@ export function ConnectedAccountsSection() {
         onOpenChange={stepUp.setModalOpen}
         onPassed={stepUp.handlePassed}
         actionLabel={stepUpLabel}
+      />
+
+      <ConfirmDestructiveDialog
+        open={disconnectTarget !== null}
+        onOpenChange={(open) => { if (!open) setDisconnectTarget(null) }}
+        title={
+          disconnectTarget != null
+            ? `Отключить вход через ${providerLabel(disconnectTarget)}?`
+            : ''
+        }
+        description="Для подтверждения потребуется код из SMS или email."
+        confirmLabel="Отключить"
+        pending={disconnect.isPending}
+        onConfirm={performDisconnect}
+        testId="identity-disconnect-confirm"
       />
     </>
   )

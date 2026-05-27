@@ -23,6 +23,7 @@ import { useRequestChangePhone, useConfirmChangePhone } from '@/hooks/usePhoneMa
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { PhoneAddDialog } from '@/components/profile/PhoneAddDialog'
 import { PendingPhoneChangeBanner } from '@/components/profile/PendingPhoneChangeBanner'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 
@@ -599,6 +600,7 @@ function SessionsSection() {
   const sessions = useSessions()
   const revokeOne = useRevokeSession()
   const revokeOther = useRevokeOtherSessions()
+  const [confirmRevokeOpen, setConfirmRevokeOpen] = useState(false)
 
   if (sessions.isLoading) {
     return (
@@ -692,14 +694,25 @@ function SessionsSection() {
             size="sm"
             disabled={revokeOther.isPending}
             data-testid="security-revoke-other"
-            onClick={() => {
-              if (confirm('Завершить все сеансы кроме текущего?')) revokeOther.mutate()
-            }}
+            onClick={() => setConfirmRevokeOpen(true)}
           >
             {revokeOther.isPending ? 'Завершаем…' : 'Завершить все остальные'}
           </Button>
         </div>
       )}
+      <ConfirmDestructiveDialog
+        open={confirmRevokeOpen}
+        onOpenChange={setConfirmRevokeOpen}
+        title="Завершить остальные сеансы?"
+        description="Все сеансы кроме текущего будут отключены в течение 15 минут."
+        confirmLabel="Завершить"
+        pendingLabel="Завершаем…"
+        pending={revokeOther.isPending}
+        onConfirm={() => {
+          revokeOther.mutate(undefined, { onSuccess: () => setConfirmRevokeOpen(false) })
+        }}
+        testId="security-revoke-other-confirm"
+      />
     </section>
   )
 }

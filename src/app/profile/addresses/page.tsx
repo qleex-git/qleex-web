@@ -16,6 +16,7 @@ import {
 import { SavedAddressChip } from '@/components/location/SavedAddressChip'
 import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { Location } from '@/lib/location/types'
 
 /**
@@ -42,6 +43,7 @@ export default function ProfileAddressesPage() {
   const del = useDeleteSavedAddress()
 
   const [editor, setEditor] = useState<EditorMode>({ kind: 'closed' })
+  const [deleteTarget, setDeleteTarget] = useState<SavedAddressApi | null>(null)
 
   const addresses = list.data ?? []
   const hasHome = addresses.some((a) => a.label === 'HOME')
@@ -90,12 +92,20 @@ export default function ProfileAddressesPage() {
     }
   }
 
-  const handleDelete = async (row: SavedAddressApi) => {
-    const confirmed = confirm(`Удалить адрес «${labelText(row.label, row.title)}»?`)
-    if (!confirmed) return
+  // Phase A2 — Radix AlertDialog replaces window.confirm. Caller sets
+  // deleteTarget on click; dialog renders with the row's label; confirm
+  // runs the mutation and resets target on success.
+  const handleDelete = (row: SavedAddressApi) => {
+    setDeleteTarget(row)
+  }
+
+  const confirmDelete = async () => {
+    const row = deleteTarget
+    if (!row) return
     try {
       await del.mutateAsync({ id: row.id, label: row.label })
       toast.success('Адрес удалён')
+      setDeleteTarget(null)
     } catch (err: unknown) {
       const message = extractMessage(err) ?? 'Не удалось удалить адрес'
       toast.error(message)
@@ -186,6 +196,21 @@ export default function ProfileAddressesPage() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDestructiveDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Удалить адрес?"
+        description={
+          deleteTarget != null
+            ? `Адрес «${labelText(deleteTarget.label, deleteTarget.title)}» будет удалён без возможности восстановления.`
+            : ''
+        }
+        confirmLabel="Удалить"
+        pendingLabel="Удаляем…"
+        pending={del.isPending}
+        onConfirm={confirmDelete}
+        testId="address-delete-confirm"
+      />
     </div>
   )
 }

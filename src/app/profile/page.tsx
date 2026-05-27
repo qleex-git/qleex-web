@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -29,6 +30,7 @@ import { maskEmail, maskPhone } from '@/lib/identifier-mask'
 import { useSessions, useRevokeOtherSessions } from '@/hooks/useSessions'
 import { useRouter } from 'next/navigation'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import { useConsentUiStore } from '@/stores/consent-ui'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 
@@ -305,24 +307,37 @@ export default function ProfilePage() {
 function LogoutOthersButton() {
   const sessions = useSessions()
   const revokeOther = useRevokeOtherSessions()
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const list = sessions.data ?? []
   const otherCount = list.filter((s) => !s.current).length
   if (otherCount === 0) return null
+  const countWord = pluralRu(otherCount, 'сеанс', 'сеанса', 'сеансов')
   return (
-    <button
-      type="button"
-      data-testid="profile-logout-others"
-      disabled={revokeOther.isPending}
-      onClick={() => {
-        if (confirm(`Завершить ${otherCount} ${pluralRu(otherCount, 'сеанс', 'сеанса', 'сеансов')} на других устройствах?`)) {
-          revokeOther.mutate()
-        }
-      }}
-      className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
-    >
-      <LogOut size={16} />
-      {revokeOther.isPending ? 'Завершаем…' : `Выйти с других устройств (${otherCount})`}
-    </button>
+    <>
+      <button
+        type="button"
+        data-testid="profile-logout-others"
+        disabled={revokeOther.isPending}
+        onClick={() => setConfirmOpen(true)}
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+      >
+        <LogOut size={16} />
+        {revokeOther.isPending ? 'Завершаем…' : `Выйти с других устройств (${otherCount})`}
+      </button>
+      <ConfirmDestructiveDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={`Завершить ${otherCount} ${countWord}?`}
+        description="Активные сеансы на других устройствах будут отключены в течение 15 минут."
+        confirmLabel="Завершить"
+        pendingLabel="Завершаем…"
+        pending={revokeOther.isPending}
+        onConfirm={() => {
+          revokeOther.mutate(undefined, { onSuccess: () => setConfirmOpen(false) })
+        }}
+        testId="profile-logout-others-confirm"
+      />
+    </>
   )
 }
 

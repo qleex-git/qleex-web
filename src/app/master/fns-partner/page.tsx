@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { mastersApi } from '@/lib/api'
 import { extractError } from '@/app/auth/utils'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 
 type FnsStatus = 'NOT_BOUND' | 'PENDING' | 'BOUND' | 'REVOKED' | 'FAILED'
 
@@ -48,6 +49,7 @@ export default function FnsPartnerPage() {
   const [intent, setIntent] = useState<BindIntent | null>(null)
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const fetchedFor = useRef<boolean>(false)
@@ -80,14 +82,14 @@ export default function FnsPartnerPage() {
     }
   }
 
-  async function cancelBind() {
-    if (!confirm('Отменить подключение к «Мой налог»? Чеки нужно будет выпускать вручную.')) return
+  async function performCancelBind() {
     setSubmitting(true)
     try {
       const res = await mastersApi.fnsCancelBind()
       setStatus(res.data.data ?? null)
       setIntent(null)
       toast.success('Подключение отменено')
+      setConfirmCancelOpen(false)
     } catch (err) {
       toast.error(extractError(err, 'Не удалось отменить'))
     } finally {
@@ -141,7 +143,7 @@ export default function FnsPartnerPage() {
         <StatusCard
           status={status}
           onStartBind={startBind}
-          onCancelBind={cancelBind}
+          onCancelBind={() => setConfirmCancelOpen(true)}
           submitting={submitting}
         />
       )}
@@ -190,6 +192,17 @@ export default function FnsPartnerPage() {
         Если у вас возникли вопросы — напишите в поддержку через раздел
         «Помощь».
       </p>
+      <ConfirmDestructiveDialog
+        open={confirmCancelOpen}
+        onOpenChange={setConfirmCancelOpen}
+        title="Отменить подключение к «Мой налог»?"
+        description="Чеки нужно будет выпускать вручную через приложение «Мой налог»."
+        confirmLabel="Отменить подключение"
+        pendingLabel="Отменяем…"
+        pending={submitting}
+        onConfirm={performCancelBind}
+        testId="fns-cancel-confirm"
+      />
     </div>
   )
 }
