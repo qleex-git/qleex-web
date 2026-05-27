@@ -41,6 +41,25 @@ vi.mock('@/hooks/useStepUp', () => ({
 vi.mock('@/components/auth/StepUpModal', () => ({
   StepUpModal: () => null,
 }))
+
+// Iter-6 review HIGH-1 — popup-redirect.ts uses real window.open which
+// jsdom returns `undefined` for (not `null`). Without this mock the
+// production `if (popup === null)` guard would be bypassed in tests and
+// the popup-blocked path would have zero coverage. Module-level mock so
+// the test exercises the helper contract instead of the jsdom quirk.
+const mockPreOpenPopup = vi.fn(() => ({
+  closed: false,
+  document: { write: vi.fn() },
+  location: { replace: vi.fn() },
+}) as unknown as Window)
+const mockClosePopup = vi.fn()
+const mockRedirectPopup = vi.fn()
+vi.mock('@/lib/popup-redirect', () => ({
+  preOpenPopup: () => mockPreOpenPopup(),
+  redirectPopup: (popup: Window | null, url: string) => mockRedirectPopup(popup, url),
+  closePopup: (popup: Window | null) => mockClosePopup(popup),
+}))
+
 vi.mock('@/lib/features', async () => {
   const actual = await vi.importActual<typeof import('@/lib/features')>('@/lib/features')
   return { ...actual, isIdentityManagementEnabled: () => true }
@@ -129,6 +148,8 @@ describe('HeroSection', () => {
       runWithStepUp,
       handlePassed: vi.fn(),
     })
+    mockPreOpenPopup.mockClear()
+    mockRedirectPopup.mockClear()
 
     try {
       renderHero({ isAuthenticated: true })
@@ -137,12 +158,19 @@ describe('HeroSection', () => {
       const ctaButton = screen.getByTestId('hero-open-telegram-bot')
       await user.click(ctaButton)
 
+      // The CTA must pre-open a popup SYNCHRONOUSLY (in the click stack)
+      // BEFORE handing control to runWithStepUp. Without this the post-
+      // fetch window.open at the end of the step-up flow is popup-
+      // blocked. Iter-6 review HIGH-1 sentinel.
+      expect(mockPreOpenPopup).toHaveBeenCalledTimes(1)
       expect(runWithStepUp).toHaveBeenCalledTimes(1)
-      // The wrapped fn is the connectTelegram-then-window.open closure;
-      // its identity is the assertion proof of the new wiring.
-      expect(typeof runWithStepUp.mock.calls[0]![0]).toBe('function')
+      // Second arg must be an options bag with onCancel — closes the
+      // pre-opened popup if the user dismisses the step-up modal.
+      const optionsArg = runWithStepUp.mock.calls[0]![1]
+      expect(typeof optionsArg?.onCancel).toBe('function')
     } finally {
-      mockUseStepUp.mockReset()
+      // Restore default mock for any later tests (mockImplementation alone
+      // replaces both implementation + call history; no separate reset needed).
       mockUseStepUp.mockImplementation(() => ({
         modalOpen: false,
         setModalOpen: vi.fn(),

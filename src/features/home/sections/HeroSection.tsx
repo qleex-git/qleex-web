@@ -100,7 +100,12 @@ export function HeroSection({
   const connectTelegram = useConnectTelegramIdentity()
   const stepUp = useStepUp()
   const alreadyLinked = identities.data?.identities.some((i) => i.provider === 'TELEGRAM') ?? false
-  const tgBusy = connectTelegram.isPending
+  // Disable the button while EITHER the API call is in-flight OR the step-up
+  // modal is open. Without the modal-open gate, rapid double-clicks would
+  // open a second blank popup before the first runWithStepUp resolves, and
+  // the first popup would be orphaned (setPending overwrites the entry, so
+  // its onCancel never fires). Iter-6 review HIGH-2 fix.
+  const tgBusy = connectTelegram.isPending || stepUp.modalOpen
 
   async function handleOpenTelegramBot() {
     // Already-linked + flag-off paths skip the API and open the bot

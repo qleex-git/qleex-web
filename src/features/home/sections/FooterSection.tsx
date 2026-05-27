@@ -102,14 +102,14 @@ export function FooterSection() {
                   <path d="M7 1L1.5 4v6L7 13l5.5-3V4L7 1z" stroke="currentColor" strokeWidth="1.2" />
                   <circle cx="7" cy="7" r="2" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                <a href="https://t.me/QleexBot" target="_blank" rel="noreferrer" className="text-[13px] text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
+                <a href="https://t.me/QleexBot" target="_blank" rel="noopener noreferrer" className="text-[13px] text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
               </li>
             </ul>
 
             {/* Social */}
             <div className="mt-5 flex gap-3">
               {/* Telegram */}
-              <a href="https://t.me/qleex_com" target="_blank" rel="noreferrer" aria-label="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
+              <a href="https://t.me/qleex_com" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
                 <svg width="18" height="18" viewBox="40 60 170 140" fill="none">
                   <path d="M100 156.4l48.4 35.7c5.5 3 9.5 1.5 10.9-5.1l19.7-92.8c2-8.1-3.1-11.7-8.4-9.3L67 127.6c-7.9 3.2-7.8 7.6-1.4 9.6l29.7 9.3 68.7-43.3c3.2-2 6.2-.9 3.8 1.3L100 156.4z" fill="currentColor" />
                 </svg>

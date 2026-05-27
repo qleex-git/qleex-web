@@ -273,6 +273,18 @@ export function ConnectedAccountsSection() {
                       provider === 'APPLE' ? handleConnectAppleClick :
                       handleConnectTelegramClick
                     }
+                    // Iter-6 review HIGH-2 — disable while ANY step-up modal is
+                    // open or any of the 3 connect mutations is in-flight, so
+                    // a rapid double-click can't open a zombie blank popup
+                    // (preOpenPopup fires synchronously before runWithStepUp,
+                    // and the second runWithStepUp call overwrites the pending
+                    // entry — first popup's onCancel never fires).
+                    disabled={
+                      stepUp.modalOpen ||
+                      connectGoogle.isPending ||
+                      connectApple.isPending ||
+                      connectTelegram.isPending
+                    }
                     data-testid={`identity-connect-${provider.toLowerCase()}`}
                   >
                     Подключить

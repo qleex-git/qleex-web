@@ -71,8 +71,18 @@ export function useStepUp() {
     if (!next) {
       // User cancelled — drop the pending mutation + fire onCancel so the
       // caller can roll back any synchronous-at-click setup.
+      //
+      // Iter-6 review MEDIUM-1: setState updaters must be pure. React
+      // double-invokes them under StrictMode, which would fire onCancel
+      // twice (safe today for closePopup which is idempotent, but a trap
+      // for any future non-idempotent callback). Capture inside the
+      // updater (return null), schedule onCancel via microtask so it runs
+      // once after React commits.
       setPending((latest) => {
-        latest?.onCancel?.()
+        if (latest?.onCancel) {
+          const cb = latest.onCancel
+          queueMicrotask(() => cb())
+        }
         return null
       })
     }
