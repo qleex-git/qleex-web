@@ -206,7 +206,7 @@ describe('TopBar', () => {
     mockPathname = '/profile'
     renderWithCtx()
 
-    const input = screen.getAllByLabelText('Поиск мастеров')[0]
+    const input = screen.getAllByLabelText('Поиск мастеров')[0]!
     await userEvent.type(input, 'маникюр{Enter}')
 
     expect(mockPush).toHaveBeenCalledWith('/masters?q=%D0%BC%D0%B0%D0%BD%D0%B8%D0%BA%D1%8E%D1%80')
@@ -214,7 +214,7 @@ describe('TopBar', () => {
 
   it('submitting an empty search navigates to /masters without a query', async () => {
     renderWithCtx()
-    const form = screen.getAllByRole('search')[0]
+    const form = screen.getAllByRole('search')[0]!
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     expect(mockPush).toHaveBeenCalledWith('/masters')
   })
