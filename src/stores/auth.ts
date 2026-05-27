@@ -21,9 +21,14 @@ interface AuthState {
   user: User | null
   accessToken: string | null
   hydrated: boolean
+  // True while the on-load silent refresh (RT cookie → AT) is in flight.
+  // Guards `useRequireAuth` from prompting login before the refresh resolves
+  // — the reload race that logged users out on F5. NOT persisted.
+  refreshing: boolean
   setTokens: (access: string, refresh: string) => void
   setAccessToken: (access: string) => void
   setUser: (user: User) => void
+  setRefreshing: (refreshing: boolean) => void
   logout: () => void
   isAuthenticated: boolean
 }
@@ -34,6 +39,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       hydrated: false,
+      refreshing: false,
       isAuthenticated: false,
       setTokens: (accessToken, _refresh) => {
         // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state.
@@ -46,6 +52,7 @@ export const useAuthStore = create<AuthState>()(
         set({ accessToken, isAuthenticated: true })
       },
       setUser: (user) => set({ user }),
+      setRefreshing: (refreshing) => set({ refreshing }),
       logout: () => {
         // Clear HttpOnly RT cookie. If the server call fails the local state is
         // still wiped so the tab cannot act as an authenticated client, but we
@@ -58,7 +65,7 @@ export const useAuthStore = create<AuthState>()(
         // addresses, and legacy un-prefixed localStorage keys that leaked
         // across accounts before the V67 ui_state migration.
         clearUserScopedClientState()
-        set({ user: null, accessToken: null, isAuthenticated: false })
+        set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false })
       },
     }),
     {

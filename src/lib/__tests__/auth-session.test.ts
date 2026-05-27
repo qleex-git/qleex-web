@@ -1,7 +1,31 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { refreshSession, __resetRefreshDedup } from '../auth-session'
+import { refreshSession, subscribeToTokenBroadcast, __resetRefreshDedup } from '../auth-session'
 
 vi.mock('../device-id', () => ({ getDeviceId: () => 'test-device' }))
+
+// Controllable BroadcastChannel stand-in: `emit` simulates a message arriving
+// from ANOTHER tab (a real channel never delivers a tab its own posts).
+class FakeBroadcastChannel {
+  static instances: FakeBroadcastChannel[] = []
+  onmessage: ((e: MessageEvent) => void) | null = null
+  posted: unknown[] = []
+  constructor(public name: string) {
+    FakeBroadcastChannel.instances.push(this)
+  }
+  postMessage(data: unknown) {
+    this.posted.push(data)
+  }
+  close() {}
+  emit(data: unknown) {
+    this.onmessage?.({ data } as MessageEvent)
+  }
+}
+
+function theChannel(): FakeBroadcastChannel {
+  const ch = FakeBroadcastChannel.instances[0]
+  if (!ch) throw new Error('no BroadcastChannel was created')
+  return ch
+}
 
 describe('refreshSession — singleton in-flight dedup', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>
@@ -75,5 +99,95 @@ describe('refreshSession — singleton in-flight dedup', () => {
     expect(await refreshSession()).toBeNull()
     expect(await refreshSession()).toEqual({ accessToken: 'AT-recovered' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('passes an abort signal so a stalled refresh cannot hang forever', async () => {
+    // Without a timeout, a stalled fetch would hold the Web Lock and pin the
+    // store's `refreshing` flag indefinitely — the login prompt would never show.
+    const fakeSignal = { aborted: false } as AbortSignal
+    const origTimeout = (AbortSignal as { timeout?: unknown }).timeout
+    const timeoutFn = vi.fn(() => fakeSignal)
+    ;(AbortSignal as unknown as { timeout: unknown }).timeout = timeoutFn
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT' }), { status: 200 }),
+    )
+    await refreshSession()
+
+    expect(timeoutFn).toHaveBeenCalled()
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/auth/refresh',
+      expect.objectContaining({ signal: fakeSignal }),
+    )
+    ;(AbortSignal as unknown as { timeout: unknown }).timeout = origTimeout
+  })
+})
+
+describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChannel)', () => {
+  let fetchSpy: ReturnType<typeof vi.spyOn>
+  let origLocks: unknown
+  let origBC: unknown
+  const locksRequest = vi.fn(
+    (_name: string, cb: () => Promise<unknown>) => cb(),
+  )
+
+  beforeEach(() => {
+    origLocks = (navigator as unknown as { locks?: unknown }).locks
+    origBC = (globalThis as unknown as { BroadcastChannel?: unknown }).BroadcastChannel
+    FakeBroadcastChannel.instances = []
+    locksRequest.mockClear()
+    ;(globalThis as unknown as { BroadcastChannel: unknown }).BroadcastChannel =
+      FakeBroadcastChannel
+    ;(navigator as unknown as { locks: unknown }).locks = { request: locksRequest }
+    __resetRefreshDedup()
+    fetchSpy = vi.spyOn(globalThis, 'fetch')
+  })
+
+  afterEach(() => {
+    ;(navigator as unknown as { locks: unknown }).locks = origLocks
+    ;(globalThis as unknown as { BroadcastChannel: unknown }).BroadcastChannel = origBC
+    fetchSpy.mockRestore()
+  })
+
+  it('serialises the refresh through the Web Lock when available', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT-locked' }), { status: 200 }),
+    )
+    const res = await refreshSession()
+    expect(locksRequest).toHaveBeenCalledWith('qleex-auth-refresh', expect.any(Function))
+    expect(res).toEqual({ accessToken: 'AT-locked' })
+  })
+
+  it('broadcasts the rotated AT to sibling tabs', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT-bc' }), { status: 200 }),
+    )
+    await refreshSession()
+    const ch = theChannel()
+    expect(ch.posted).toContainEqual({ type: 'token', accessToken: 'AT-bc' })
+  })
+
+  it('reuses a sibling tab’s freshly broadcast AT instead of replaying the RT', async () => {
+    const seen: string[] = []
+    subscribeToTokenBroadcast((at) => seen.push(at))
+    const ch = theChannel()
+    ch.emit({ type: 'token', accessToken: 'AT-from-sibling' })
+    expect(seen).toEqual(['AT-from-sibling'])
+
+    const res = await refreshSession()
+    expect(res).toEqual({ accessToken: 'AT-from-sibling' })
+    // Short-circuited — no network refresh, so no chance to replay the rotated
+    // RT and trip the backend's reuse-detection.
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('subscribeToTokenBroadcast stops firing after unsubscribe', () => {
+    const seen: string[] = []
+    const unsub = subscribeToTokenBroadcast((at) => seen.push(at))
+    const ch = theChannel()
+    ch.emit({ type: 'token', accessToken: 'first' })
+    unsub()
+    ch.emit({ type: 'token', accessToken: 'second' })
+    expect(seen).toEqual(['first'])
   })
 })

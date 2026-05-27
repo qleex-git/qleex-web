@@ -1,6 +1,18 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
+
+vi.mock('@/lib/auth-session', () => ({
+  refreshSession: vi.fn(),
+  subscribeToTokenBroadcast: vi.fn(() => () => {}),
+  // Imported by the auth store's logout(); keep it a no-op resolver.
+  destroySession: vi.fn(() => Promise.resolve()),
+  createSession: vi.fn(() => Promise.resolve()),
+}))
+vi.mock('@/lib/api/auth', () => ({
+  authApi: { whoami: vi.fn() },
+}))
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }))
 
 vi.mock('@/components/consent/ConsentProvider', () => ({
   ConsentProvider: ({ children }: { children: React.ReactNode }) => <div data-testid="consent-provider">{children}</div>,
@@ -17,6 +29,12 @@ vi.mock('@/components/shared/MotionProvider', () => ({
 vi.mock('@/components/auth/AuthSheetHost', () => ({
   AuthSheetHost: () => <div data-testid="auth-sheet-host" />,
 }))
+// ReacceptanceModal fires a legal API call on mount (axios → real 401
+// interceptor → refreshSession). Stub it so it can't drive auth-store
+// mutations during the silent-refresh tests below.
+vi.mock('@/components/legal/ReacceptanceModal', () => ({
+  ReacceptanceModal: () => null,
+}))
 vi.mock('@/hooks/useHostContext', () => ({
   HostContextProvider: ({ children }: { children: React.ReactNode; value: string }) => <>{children}</>,
 }))
@@ -29,6 +47,14 @@ vi.mock('next-themes', () => ({
 }))
 
 import { Providers } from '../Providers'
+import { useAuthStore } from '@/stores/auth'
+import { refreshSession } from '@/lib/auth-session'
+import { authApi } from '@/lib/api/auth'
+import * as Sentry from '@sentry/nextjs'
+
+const mockedRefresh = vi.mocked(refreshSession)
+const mockedWhoami = vi.mocked(authApi.whoami)
+const mockedCapture = vi.mocked(Sentry.captureException)
 
 describe('Providers', () => {
   it('renders children', () => {
@@ -58,5 +84,112 @@ describe('Providers', () => {
   it('treats dev hostContext as client (shows consent)', () => {
     render(<Providers hostContext="dev">Content</Providers>)
     expect(screen.getByTestId('consent-provider')).toBeInTheDocument()
+  })
+})
+
+describe('Providers — on-load silent refresh', () => {
+  const fakeUser = { id: 'u1' } as unknown as NonNullable<
+    ReturnType<typeof useAuthStore.getState>['user']
+  >
+
+  // Track + unmount each render explicitly. Providers writes to the auth store
+  // imperatively (useAuthStore.getState()...), so a lingering instance whose
+  // mocked (un-deduped) refreshSession resolves late could mutate the shared
+  // store mid-test. Unmounting before the next test keeps each case hermetic.
+  let unmountCurrent: (() => void) | null = null
+  const renderProviders = () => {
+    const result = render(<Providers hostContext="dev">Content</Providers>)
+    unmountCurrent = result.unmount
+    return result
+  }
+
+  beforeEach(() => {
+    mockedRefresh.mockReset()
+    mockedWhoami.mockReset()
+    mockedCapture.mockReset()
+    // Persisted user, no AT in memory — the reload state that triggers the
+    // silent refresh bootstrap.
+    useAuthStore.setState({
+      user: fakeUser,
+      accessToken: null,
+      hydrated: true,
+      refreshing: false,
+      isAuthenticated: true,
+    })
+  })
+
+  afterEach(() => {
+    unmountCurrent?.()
+    unmountCurrent = null
+    useAuthStore.setState({
+      user: null,
+      accessToken: null,
+      refreshing: false,
+      isAuthenticated: false,
+    })
+  })
+
+  it('restores the AT and revalidates the user via whoami', async () => {
+    mockedRefresh.mockResolvedValue({ accessToken: 'AT-restored' })
+    const freshUser = { id: 'u1', name: 'Fresh' } as unknown as typeof fakeUser
+    mockedWhoami.mockResolvedValue({ data: { data: freshUser } } as never)
+
+    renderProviders()
+
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBe('AT-restored'))
+    expect(mockedWhoami).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(useAuthStore.getState().user).toEqual(freshUser))
+    await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
+  })
+
+  it('flips refreshing true during the bootstrap and false after it settles', async () => {
+    let resolveRefresh: (r: { accessToken: string } | null) => void = () => {}
+    mockedRefresh.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRefresh = resolve
+      }),
+    )
+    mockedWhoami.mockResolvedValue({ data: { data: fakeUser } } as never)
+
+    renderProviders()
+
+    await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(true))
+    resolveRefresh({ accessToken: 'AT' })
+    await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
+  })
+
+  it('logs out when the silent refresh returns null (RT expired)', async () => {
+    mockedRefresh.mockResolvedValue(null)
+    renderProviders()
+    await waitFor(() => expect(useAuthStore.getState().user).toBeNull())
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(useAuthStore.getState().refreshing).toBe(false)
+    expect(mockedWhoami).not.toHaveBeenCalled()
+  })
+
+  it('logs out (and reports) when whoami throws after a successful refresh', async () => {
+    mockedRefresh.mockResolvedValue({ accessToken: 'AT' })
+    mockedWhoami.mockRejectedValue(new Error('network'))
+    renderProviders()
+    // Poll for the fully-settled logged-out state — logout() sets all three
+    // atomically, so once isAuthenticated is false the rest holds too.
+    await waitFor(() => {
+      expect(useAuthStore.getState().isAuthenticated).toBe(false)
+      expect(useAuthStore.getState().user).toBeNull()
+      expect(useAuthStore.getState().accessToken).toBeNull()
+      expect(useAuthStore.getState().refreshing).toBe(false)
+    })
+    expect(mockedCapture).toHaveBeenCalled()
+  })
+
+  it('logs out when whoami returns no user after a successful refresh', async () => {
+    mockedRefresh.mockResolvedValue({ accessToken: 'AT' })
+    mockedWhoami.mockResolvedValue({ data: { data: null } } as never)
+    renderProviders()
+    await waitFor(() => {
+      expect(useAuthStore.getState().isAuthenticated).toBe(false)
+      expect(useAuthStore.getState().user).toBeNull()
+      expect(useAuthStore.getState().refreshing).toBe(false)
+    })
   })
 })
