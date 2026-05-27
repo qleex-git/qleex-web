@@ -1,3 +1,4 @@
+import type React from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { isValidEmail, makeOtpHandlers } from '../otpFieldHandlers'
 
