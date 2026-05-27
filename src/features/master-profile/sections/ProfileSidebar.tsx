@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
+import { InstagramLogo, TikTokLogo } from '../icons/SocialLogos'
 import type { MasterProfile, MasterService } from '@/types/api'
 
 interface ProfileSidebarProps {
@@ -16,8 +17,6 @@ interface ProfileSidebarProps {
   readonly bookBtnRef: RefObject<HTMLButtonElement | null>
   readonly onBook: () => void
   readonly renderScheduleRows: () => ReactNode
-  readonly InstagramLogo: (props: { size?: number; className?: string }) => ReactNode
-  readonly TikTokLogo: (props: { size?: number; className?: string }) => ReactNode
 }
 
 export function ProfileSidebar({
@@ -28,8 +27,6 @@ export function ProfileSidebar({
   bookBtnRef,
   onBook,
   renderScheduleRows,
-  InstagramLogo,
-  TikTokLogo,
 }: ProfileSidebarProps) {
   const loc = locationFromMaster(master)
 
