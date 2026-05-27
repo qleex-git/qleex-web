@@ -16,6 +16,7 @@ import { isPhoneAuthEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
+import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
 
 const PhoneInput = dynamic(
   () => import('@/components/auth/PhoneInput').then((m) => ({ default: m.PhoneInput })),
@@ -31,12 +32,6 @@ type RoleResult = 'loading' | 'allowed' | 'needs-profile' | 'denied'
 interface MasterAuthPageProps {
   registrationContext: 'MASTER'
   returnTo: string
-}
-
-/* ── Helpers ──────────────────────────────────────────────────────── */
-
-function isValidEmail(e: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 }
 
 /* ── Styles ──────────────────────────────────────────────────────── */
@@ -118,34 +113,6 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   }
 
   /* ── OTP input handlers ────────────────────────────────────────── */
-
-  function makeOtpHandlers(values: string[], setValues: (v: string[]) => void, refs: React.MutableRefObject<(HTMLInputElement | null)[]>, onComplete: (code: string) => void) {
-    return {
-      onChange(index: number, value: string) {
-        if (!/^\d?$/.test(value)) return
-        const next = [...values]
-        next[index] = value
-        setValues(next)
-        if (value && index < 5) refs.current[index + 1]?.focus()
-        if (value && index === 5) {
-          const code = next.join('')
-          if (code.length === 6) onComplete(code)
-        }
-      },
-      onKeyDown(index: number, e: React.KeyboardEvent) {
-        if (e.key === 'Backspace' && !values[index] && index > 0) refs.current[index - 1]?.focus()
-      },
-      onPaste(e: React.ClipboardEvent) {
-        e.preventDefault()
-        const paste = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
-        if (paste.length === 6) {
-          setValues(paste.split(''))
-          refs.current[5]?.focus()
-          onComplete(paste)
-        }
-      },
-    }
-  }
 
   const submitOtpRef = useRef<(code: string) => void>(() => {})
   const submitSetupOtpRef = useRef<(code: string) => void>(() => {})
