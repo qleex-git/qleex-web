@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect, useMemo } from 'react'
-import { Search, Navigation, MapPin, Check, ChevronLeft, Loader2, Clock, Home, Briefcase, Star } from 'lucide-react'
+import { Search, Navigation, MapPin, Loader2, Clock, Home, Briefcase, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import type { Location, LatLng, AccessNotes, GeoSource, PlaceLabel, RecentAddress } from '@/lib/location/types'
@@ -19,14 +19,11 @@ import {
   isHighConfidence,
   type AddressSuggestion,
 } from '@/lib/location/geocoding'
-import { computeLocationQualityScore } from '@/lib/location/quality'
-import { computeArrivalReadiness } from '@/lib/location/arrival-readiness'
 import { useSavedAddresses, type SavedAddressApi } from '@/hooks/useSavedAddresses'
 import { useRecentAddresses } from '@/stores/useRecentAddresses'
 import { LazyMapView } from '@/components/shared/LazyMapView'
-import { ArrivalDetailsForm } from './picker/ArrivalDetailsForm'
-import { ArrivalReadinessBadge } from './ArrivalReadinessBadge'
-import { QualityScoreBar } from './QualityScoreBar'
+import { ConfirmStep } from './picker/ConfirmStep'
+import { StepHeader } from './picker/StepHeader'
 
 type Step = 'choose' | 'search' | 'map' | 'confirm'
 
@@ -503,111 +500,3 @@ function MapStep({
 
 // ─── Step 3: Confirm ─────────────────────────────────────────────────
 
-function ConfirmStep({
-  draft,
-  accessNotes,
-  onAccessNotesChange,
-  onConfirm,
-  onBack,
-  askArrivalNotes,
-  arrivalIntent,
-  onCancel,
-}: {
-  draft: Location
-  accessNotes: AccessNotes
-  onAccessNotesChange: (n: AccessNotes) => void
-  onConfirm: () => void
-  onBack: () => void
-  askArrivalNotes: boolean
-  arrivalIntent: 'at_home' | 'studio'
-  onCancel?: () => void
-}) {
-  // Optimistic quality + readiness — recomputed on every accessNotes edit
-  // so the owner sees the impact of adding entrance / floor / intercom.
-  const quality = useMemo(
-    () =>
-      computeLocationQualityScore({
-        precisionLevel: draft.precisionLevel,
-        geoSource: draft.geoSource,
-        accessNotes,
-        landmark: draft.landmarkFallback,
-        // We don't have a confidence field on the picker draft yet;
-        // DaData quality feeds into precisionLevel already, so passing
-        // `null` here just skips the confidence contribution.
-        confidence: null,
-        geoUpdatedAt: new Date().toISOString(),
-      }),
-    [draft.precisionLevel, draft.geoSource, accessNotes, draft.landmarkFallback],
-  )
-
-  const readiness = useMemo(
-    () =>
-      computeArrivalReadiness({
-        precisionLevel: draft.precisionLevel,
-        accessNotes,
-        viewerIsOwnerOrStaff: true, // picker is always the owner's view
-      }),
-    [draft.precisionLevel, accessNotes],
-  )
-
-  return (
-    <div className="space-y-3">
-      <StepHeader title="Проверьте адрес" onBack={onBack} />
-      <div className="rounded-xl border border-border-rest bg-white p-3">
-        <div className="flex items-start gap-2">
-          <MapPin size={16} className="mt-0.5 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-[14px] font-medium text-foreground">{draft.displayAddress}</p>
-            {draft.landmarkFallback && (
-              <p className="mt-0.5 text-[12px] text-text-muted">{draft.landmarkFallback}</p>
-            )}
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <ArrivalReadinessBadge state={readiness} compact />
-            </div>
-          </div>
-        </div>
-      </div>
-      {askArrivalNotes && (
-        <ArrivalDetailsForm
-          value={accessNotes}
-          onChange={onAccessNotesChange}
-          intent={arrivalIntent}
-        />
-      )}
-      <QualityScoreBar score={quality} />
-      <div className="flex gap-2 pt-1">
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 rounded-full border border-border-rest bg-white py-3 text-[14px] font-medium text-foreground"
-          >
-            Отмена
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onConfirm}
-          className="flex-1 rounded-full bg-primary py-3 text-[14px] font-semibold text-white transition-colors hover:bg-primary/90"
-        >
-          <span className="inline-flex items-center justify-center gap-1.5">
-            <Check size={16} /> Подтвердить
-          </span>
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function StepHeader({ title, onBack }: { title: string; onBack?: () => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      {onBack && (
-        <button type="button" onClick={onBack} className="rounded-full p-1.5 text-text-muted hover:bg-surface-tinted">
-          <ChevronLeft size={16} />
-        </button>
-      )}
-      <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
-    </div>
-  )
-}

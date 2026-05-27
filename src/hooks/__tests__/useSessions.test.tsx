@@ -30,8 +30,11 @@ const sessions: SessionDto[] = [
   },
 ]
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const apiGet = vi.fn(async (_url: string) => ({ data: { data: sessions } }))
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const apiDelete = vi.fn(async (_url: string) => ({ data: { data: null } }))
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const apiPost = vi.fn(async (_url: string) => ({ data: { data: { revokedCount: 1 } } }))
 
 vi.mock('@/lib/api/helpers', () => ({
