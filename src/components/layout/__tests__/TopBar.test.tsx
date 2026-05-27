@@ -9,6 +9,8 @@ import { HostContextProvider } from '@/hooks/useHostContext'
 
 // Override the global next/navigation mock for this file
 const mockReplace = vi.fn()
+const mockPush = vi.fn()
+let mockPathname = '/masters'
 let mockSearchParams = new URLSearchParams()
 vi.mock('@/hooks/useCities', () => ({
   useCities: () => ({ data: undefined, isLoading: false }),
@@ -19,8 +21,8 @@ vi.mock('@/hooks/useBookings', () => ({
 }))
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn() }),
-  usePathname: () => '/masters',
+  useRouter: () => ({ push: mockPush, replace: mockReplace, back: vi.fn() }),
+  usePathname: () => mockPathname,
   useSearchParams: () => mockSearchParams,
 }))
 
@@ -43,6 +45,8 @@ beforeEach(() => {
   useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false, hydrated: true })
   useCityStore.setState({ selectedCity: FALLBACK_CITIES.find((c) => c.id === 'ekaterinburg')! })
   mockReplace.mockClear()
+  mockPush.mockClear()
+  mockPathname = '/masters'
   mockSearchParams = new URLSearchParams()
 })
 
@@ -185,6 +189,34 @@ describe('TopBar', () => {
 
     // CLIENT-only CrossDomainLink with "Войти как мастер" subtitle
     expect(await screen.findByText('Войти как мастер', {}, { timeout: 3000 })).toBeInTheDocument()
+  })
+
+  it('renders the search field', () => {
+    renderWithCtx()
+    expect(screen.getAllByLabelText('Поиск мастеров').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('shows the search field on non-catalog pages too', () => {
+    mockPathname = '/profile'
+    renderWithCtx()
+    expect(screen.getAllByLabelText('Поиск мастеров').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('submitting the search navigates to /masters with the q param', async () => {
+    mockPathname = '/profile'
+    renderWithCtx()
+
+    const input = screen.getAllByLabelText('Поиск мастеров')[0]
+    await userEvent.type(input, 'маникюр{Enter}')
+
+    expect(mockPush).toHaveBeenCalledWith('/masters?q=%D0%BC%D0%B0%D0%BD%D0%B8%D0%BA%D1%8E%D1%80')
+  })
+
+  it('submitting an empty search navigates to /masters without a query', async () => {
+    renderWithCtx()
+    const form = screen.getAllByRole('search')[0]
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    expect(mockPush).toHaveBeenCalledWith('/masters')
   })
 
   it('MASTER does not see duplicate "Кабинет мастера" orange link', async () => {

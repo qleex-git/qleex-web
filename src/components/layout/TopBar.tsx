@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, type FormEvent } from 'react'
 import {
   MapPin, ChevronDown, Search, Heart, CalendarDays,
   User, Bell, LogOut, LayoutDashboard, Briefcase, X,
@@ -41,6 +41,7 @@ export function TopBar() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const headerRef = useRef<HTMLElement>(null)
 
@@ -75,8 +76,6 @@ export function TopBar() {
   // Homepage has its own HomeTopBar
   if (pathname === '/') return null
 
-  const showSearch = pathname.startsWith('/masters') || pathname.startsWith('/salons')
-
   const displayName = user?.name ?? user?.phone ?? user?.email ?? ''
   const initials = displayName
     .split(' ')
@@ -89,6 +88,16 @@ export function TopBar() {
     logout()
     setMenuOpen(false)
     router.replace('/')
+  }
+
+  // Global search: submitting from any page navigates to the masters catalog,
+  // which reads the `q` param via useCatalogFilters. The catalog hero remains
+  // the in-page search on /masters itself.
+  function submitSearch(e: FormEvent) {
+    e.preventDefault()
+    const q = searchQuery.trim()
+    router.push(q ? `/masters?q=${encodeURIComponent(q)}` : '/masters')
+    setMenuOpen(false)
   }
 
   return (
@@ -106,17 +115,21 @@ export function TopBar() {
 
         {/* Center — Search + Nav */}
         <div className="ml-6 hidden flex-1 items-center gap-1.5 sm:flex">
-          {showSearch && (
-            <div className="flex flex-1 items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white max-w-2xl">
-              <Search size={16} className="shrink-0 text-muted" />
-              <input
-                type="text"
-                aria-label="Поиск мастеров"
-                placeholder="Услуга, мастер..."
-                className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
-              />
-            </div>
-          )}
+          <form
+            onSubmit={submitSearch}
+            role="search"
+            className="flex flex-1 items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white max-w-2xl"
+          >
+            <Search size={16} className="shrink-0 text-text-muted" />
+            <input
+              type="text"
+              aria-label="Поиск мастеров"
+              placeholder="Услуга, мастер..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
+            />
+          </form>
           {/* Мои записи */}
           {(() => {
             const active = pathname.startsWith('/bookings')
@@ -321,20 +334,24 @@ export function TopBar() {
         </div>
       </div>
 
-      {/* Mobile search bar (on /masters, /salons) */}
-      {showSearch && (
-        <div className="border-t border-rest/20 px-4 py-2.5 sm:hidden">
-          <div className="flex items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white">
-            <Search size={16} className="shrink-0 text-muted" />
-            <input
-              type="text"
-              aria-label="Поиск мастеров"
-              placeholder="Услуга, мастер, салон..."
-              className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
-            />
-          </div>
-        </div>
-      )}
+      {/* Mobile search bar — present on every page (homepage uses HomeTopBar) */}
+      <div className="border-t border-rest/20 px-4 py-2.5 sm:hidden">
+        <form
+          onSubmit={submitSearch}
+          role="search"
+          className="flex items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white"
+        >
+          <Search size={16} className="shrink-0 text-text-muted" />
+          <input
+            type="text"
+            aria-label="Поиск мастеров"
+            placeholder="Услуга, мастер, салон..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-placeholder"
+          />
+        </form>
+      </div>
     </header>
     {/* Spacer for fixed header */}
     <div className="h-[var(--topbar-h)]" />
