@@ -47,7 +47,23 @@ export function useCatalogFilters({ cityName }: UseCatalogFiltersOptions) {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const [query, setQuery] = useState(searchParams.get('q') ?? '')
+  const urlQuery = searchParams.get('q') ?? ''
+  const [query, setQuery] = useState(urlQuery)
+
+  // Adopt the `q` param when it changes from OUTSIDE this hook — e.g. the
+  // global TopBar search pushing `/masters?q=…` while the catalog is already
+  // mounted (same-route nav, no remount), or browser back/forward. This is
+  // React's "adjust state while rendering" pattern (https://react.dev/learn/
+  // you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // we track the last URL value seen rather than comparing against `query`,
+  // because in-page typing updates `query` before the URL catches up via
+  // handleSearch — comparing against `query` would clobber what the user types.
+  const [lastUrlQuery, setLastUrlQuery] = useState(urlQuery)
+  if (urlQuery !== lastUrlQuery) {
+    setLastUrlQuery(urlQuery)
+    setQuery(urlQuery)
+  }
+
   const debouncedQuery = useDebounce(query.trim(), 300)
 
   /* ── URL -> filters ── */
