@@ -61,10 +61,12 @@ export function Providers({
         // status / profile) — mirrors the explicit-login path in useAuthFlow.
         try {
           const me = (await authApi.whoami()).data.data
-          if (me) store.setUser(me)
+          if (!me) throw new Error('whoami returned no user after refresh')
+          store.setUser(me)
         } catch (e: unknown) {
-          // whoami failing after a successful refresh means the session is no
-          // longer usable — drop it rather than run on a stale user.
+          // whoami failing (or returning no user) after a successful refresh
+          // means the session is no longer usable — drop it rather than run on
+          // a stale user.
           Sentry.captureException(e)
           store.logout()
         }

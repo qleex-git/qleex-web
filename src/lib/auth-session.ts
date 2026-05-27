@@ -43,6 +43,18 @@ const CHANNEL_NAME = 'qleex-auth'
 // under the access-token TTL, just long enough to cover sibling tabs that
 // queued a refresh moments before the leader finished.
 const BROADCAST_FRESH_MS = 10_000
+// Bound the refresh fetch. Without it, a stalled connection (socket accepted,
+// no bytes) would hang inside the Web Lock — pinning the lock AND the store's
+// `refreshing` flag forever, so every tab waits and the login prompt never
+// appears. On timeout the fetch aborts → we treat it as a failed refresh.
+const REFRESH_TIMEOUT_MS = 15_000
+
+function refreshTimeoutSignal(): AbortSignal | undefined {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.timeout(REFRESH_TIMEOUT_MS)
+  }
+  return undefined
+}
 
 // Evaluated at call time (not module load) so tests can stub the globals.
 function locksAvailable(): boolean {
@@ -123,6 +135,7 @@ async function doRefreshFetch(): Promise<RefreshResult> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ deviceId: getDeviceId() }),
+      signal: refreshTimeoutSignal(),
     })
     if (!res.ok) return null
     const data = await res.json()

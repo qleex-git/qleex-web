@@ -21,7 +21,7 @@ class FakeBroadcastChannel {
   }
 }
 
-function latestChannel(): FakeBroadcastChannel {
+function theChannel(): FakeBroadcastChannel {
   const ch = FakeBroadcastChannel.instances[0]
   if (!ch) throw new Error('no BroadcastChannel was created')
   return ch
@@ -100,6 +100,27 @@ describe('refreshSession — singleton in-flight dedup', () => {
     expect(await refreshSession()).toEqual({ accessToken: 'AT-recovered' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
+
+  it('passes an abort signal so a stalled refresh cannot hang forever', async () => {
+    // Without a timeout, a stalled fetch would hold the Web Lock and pin the
+    // store's `refreshing` flag indefinitely — the login prompt would never show.
+    const fakeSignal = { aborted: false } as AbortSignal
+    const origTimeout = (AbortSignal as { timeout?: unknown }).timeout
+    const timeoutFn = vi.fn(() => fakeSignal)
+    ;(AbortSignal as unknown as { timeout: unknown }).timeout = timeoutFn
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT' }), { status: 200 }),
+    )
+    await refreshSession()
+
+    expect(timeoutFn).toHaveBeenCalled()
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/auth/refresh',
+      expect.objectContaining({ signal: fakeSignal }),
+    )
+    ;(AbortSignal as unknown as { timeout: unknown }).timeout = origTimeout
+  })
 })
 
 describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChannel)', () => {
@@ -142,14 +163,14 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
       new Response(JSON.stringify({ accessToken: 'AT-bc' }), { status: 200 }),
     )
     await refreshSession()
-    const ch = latestChannel()
+    const ch = theChannel()
     expect(ch.posted).toContainEqual({ type: 'token', accessToken: 'AT-bc' })
   })
 
   it('reuses a sibling tab’s freshly broadcast AT instead of replaying the RT', async () => {
     const seen: string[] = []
     subscribeToTokenBroadcast((at) => seen.push(at))
-    const ch = latestChannel()
+    const ch = theChannel()
     ch.emit({ type: 'token', accessToken: 'AT-from-sibling' })
     expect(seen).toEqual(['AT-from-sibling'])
 
@@ -163,7 +184,7 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
   it('subscribeToTokenBroadcast stops firing after unsubscribe', () => {
     const seen: string[] = []
     const unsub = subscribeToTokenBroadcast((at) => seen.push(at))
-    const ch = latestChannel()
+    const ch = theChannel()
     ch.emit({ type: 'token', accessToken: 'first' })
     unsub()
     ch.emit({ type: 'token', accessToken: 'second' })
