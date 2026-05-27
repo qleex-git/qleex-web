@@ -12,6 +12,7 @@ import { useConnectTelegramIdentity, useIdentities } from '@/hooks/useIdentityMa
 import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { isIdentityManagementEnabled } from '@/lib/features'
+import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import {
   Popover,
   PopoverContent,
@@ -104,29 +105,42 @@ export function HeroSection({
   async function handleOpenTelegramBot() {
     // Already-linked + flag-off paths skip the API and open the bot
     // directly. The bot's auto-link path handles the chat-id bind for
-    // returning Telegram users.
+    // returning Telegram users. Direct window.open is safe here — it's
+    // still inside the click event stack (no async/await yet).
     if (!idMgmtOn || alreadyLinked) {
       window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
       return
     }
-    stepUp.runWithStepUp(async () => {
-      try {
-        const res = await connectTelegram.mutateAsync()
-        const intent = res.data.data
-        if (!intent) {
-          // 200 OK with empty data — defensive guard. The hook's onError
-          // wouldn't have fired (status is success); surface a toast here.
-          toast.error('Не удалось получить ссылку Telegram')
-          return
+    // Pre-open a placeholder tab SYNCHRONOUSLY to preserve the user-gesture
+    // context. Without this, window.open called inside the runWithStepUp
+    // callback (after step-up OTP modal resolves, behind await mutateAsync)
+    // is treated as an automated popup and silently blocked. See
+    // popup-redirect.ts for full rationale.
+    const popup = preOpenPopup('Подготавливаем ссылку Telegram…')
+    if (popup === null) {
+      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
+      return
+    }
+    stepUp.runWithStepUp(
+      async () => {
+        try {
+          const res = await connectTelegram.mutateAsync()
+          const intent = res.data.data
+          if (!intent) {
+            closePopup(popup)
+            toast.error('Не удалось получить ссылку Telegram')
+            return
+          }
+          redirectPopup(popup, intent.deepLink)
+          toast.success('Откройте Telegram и нажмите Start')
+        } catch {
+          // Hook's onError already toasted. Close the blank tab so the user
+          // isn't left staring at "Подготавливаем ссылку…".
+          closePopup(popup)
         }
-        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
-        toast.success('Откройте Telegram и нажмите Start')
-      } catch {
-        // Hook's onError already surfaced a toast via handleMutationError.
-        // No need for component-side fallback — alreadyLinked short-circuit
-        // above prevents the most common IDENTITY_ALREADY_CONNECTED case.
-      }
-    })
+      },
+      { onCancel: () => closePopup(popup) },
+    )
   }
 
   const [svcOpen, setSvcOpen] = useState(false)

@@ -24,19 +24,34 @@ import { useCallback, useState } from 'react'
  * `onPassed`, the hook invokes it. If user cancels (closes modal without
  * confirming), the stored mutation is discarded.
  */
+interface StepUpEntry {
+  fn: () => void | Promise<void>
+  onCancel?: () => void
+}
+
 export function useStepUp() {
   const [modalOpen, setModalOpen] = useState(false)
   // Stage 4 review T-H1 — only `setPending` is referenced (we read via the
   // functional updater inside handlePassed). `pending` value is intentionally
   // not used directly to avoid stale-closure reads.
-  const [, setPending] = useState<(() => void | Promise<void>) | null>(null)
+  const [, setPending] = useState<StepUpEntry | null>(null)
 
-  const runWithStepUp = useCallback((fn: () => void | Promise<void>) => {
-    // Store the mutation closure for later invocation. Wrapping in `() => fn`
-    // tells setState to store the function itself (not call it).
-    setPending(() => fn)
-    setModalOpen(true)
-  }, [])
+  /**
+   * Run [fn] after a fresh step-up OTP. Opens the modal immediately; runs
+   * [fn] once the user confirms. If the user dismisses the modal without
+   * confirming, [onCancel] fires so the caller can roll back any
+   * synchronous-at-click setup (e.g. close a pre-opened popup window —
+   * see popup-redirect.ts).
+   */
+  const runWithStepUp = useCallback(
+    (fn: () => void | Promise<void>, options?: { onCancel?: () => void }) => {
+      // Store the mutation closure for later invocation. Wrapping in `() => ...`
+      // tells setState to store the value itself (not call it).
+      setPending(() => ({ fn, onCancel: options?.onCancel }))
+      setModalOpen(true)
+    },
+    [],
+  )
 
   const handlePassed = useCallback(() => {
     setModalOpen(false)
@@ -46,7 +61,7 @@ export function useStepUp() {
     // The functional updater receives the latest value and atomically
     // returns null while invoking the fn outside the setState reducer.
     setPending((latest) => {
-      if (latest) void latest()
+      if (latest) void latest.fn()
       return null
     })
   }, [])
@@ -54,8 +69,12 @@ export function useStepUp() {
   const handleOpenChange = useCallback((next: boolean) => {
     setModalOpen(next)
     if (!next) {
-      // User cancelled — drop the pending mutation.
-      setPending(null)
+      // User cancelled — drop the pending mutation + fire onCancel so the
+      // caller can roll back any synchronous-at-click setup.
+      setPending((latest) => {
+        latest?.onCancel?.()
+        return null
+      })
     }
   }, [])
 

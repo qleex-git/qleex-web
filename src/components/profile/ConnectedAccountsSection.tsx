@@ -18,6 +18,7 @@ import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { ProviderName } from '@/lib/api/identities'
+import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import { toast } from 'sonner'
 
 /**
@@ -95,19 +96,39 @@ export function ConnectedAccountsSection() {
   }
 
   async function handleConnectTelegramClick() {
+    // Pre-open a placeholder tab SYNCHRONOUSLY at click time to preserve
+    // the user-gesture context. Without this, window.open called inside
+    // the runWithStepUp callback (which runs after step-up OTP modal
+    // resolves, deeply nested behind await mutateAsync) is treated as
+    // an automated popup and silently blocked — the "magic link doesn't
+    // open" bug the user reported. See popup-redirect.ts for details.
+    const popup = preOpenPopup('Подготавливаем ссылку Telegram…')
+    if (popup === null) {
+      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
+      return
+    }
     setStepUpLabel('Привязать Telegram')
-    stepUp.runWithStepUp(async () => {
-      try {
-        const res = await connectTelegram.mutateAsync()
-        const intent = res.data.data!
-        // Open deeplink in new tab.
-        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
-        toast.success('Откройте Telegram и нажмите Start')
-        startTelegramPoll()
-      } catch {
-        // toast already fired by hook
-      }
-    })
+    stepUp.runWithStepUp(
+      async () => {
+        try {
+          const res = await connectTelegram.mutateAsync()
+          const intent = res.data.data
+          if (!intent) {
+            closePopup(popup)
+            toast.error('Не удалось получить ссылку Telegram')
+            return
+          }
+          redirectPopup(popup, intent.deepLink)
+          toast.success('Откройте Telegram и нажмите Start')
+          startTelegramPoll()
+        } catch {
+          // Hook's onError already toasted. Clean up the blank tab so the
+          // user isn't left staring at "Подготавливаем ссылку…".
+          closePopup(popup)
+        }
+      },
+      { onCancel: () => closePopup(popup) },
+    )
   }
 
   // Stage 4 review T-M2 — extract refetch reference (stable identity from

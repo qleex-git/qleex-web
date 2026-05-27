@@ -15,6 +15,7 @@ import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
+import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import {
   initialLegalAcceptanceState,
   type LegalAcceptanceState,
@@ -366,6 +367,16 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   async function startTelegramLogin() {
     // Telegram intent doesn't carry registrationData (the deeplink step
     // doesn't create a user); the verify call later does (submitTelegramOtp).
+    //
+    // Pre-open a placeholder tab SYNCHRONOUSLY before any await — preserves
+    // the user-gesture context so the post-fetch redirect isn't blocked by
+    // the popup blocker (silently in Chrome, banner in Safari). See
+    // popup-redirect.ts for the rationale.
+    const popup = preOpenPopup('Подготавливаем вход через Telegram…')
+    if (popup === null) {
+      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
+      return
+    }
     setTelegramLoading(true)
     try {
       const res = await authApi.telegramIntent(registrationContext)
@@ -373,8 +384,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       setTelegramSession(data.sessionToken)
       const deepLink = data.deepLink
       if (typeof deepLink === 'string' && deepLink.startsWith('https://t.me/')) {
-        window.open(deepLink, '_blank', 'noopener,noreferrer')
+        redirectPopup(popup, deepLink)
       } else {
+        closePopup(popup)
         throw new Error('Invalid deep link')
       }
       submittedRef.current = false
@@ -382,6 +394,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       otpForm.reset()
       track('telegram_intent_requested')
     } catch (err) {
+      closePopup(popup)
       toast.error(extractError(err, 'Не удалось начать вход через Telegram'), { duration: 5000 })
     } finally {
       setTelegramLoading(false)
