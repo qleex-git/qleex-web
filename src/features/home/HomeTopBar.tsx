@@ -147,11 +147,11 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                       <div className="flex-1 min-w-0">
                         {user?.name && <p className="font-bold text-base truncate text-foreground">{user.name}</p>}
                         {(user?.phone || user?.email) && (
-                          <p className="text-sm text-muted truncate">{user.phone ?? user.email}</p>
+                          <p className="text-sm text-text-muted truncate">{user.phone ?? user.email}</p>
                         )}
                       </div>
                     </Link>
-                    <button onClick={() => setAvatarOpen(false)} className="shrink-0 rounded-full p-1.5 text-muted hover:text-foreground hover:bg-surface-tinted transition-colors">
+                    <button onClick={() => setAvatarOpen(false)} className="shrink-0 rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors">
                       <X size={20} strokeWidth={2.5} />
                     </button>
                   </div>
@@ -199,7 +199,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                       </span>
                       <div className="flex flex-col">
                         <span className="text-sm">Кабинет мастера</span>
-                        <span className="text-[11px] text-muted font-normal">Войти как мастер</span>
+                        <span className="text-[11px] text-text-muted font-normal">Войти как мастер</span>
                       </div>
                     </CrossDomainLink>
                   )}
