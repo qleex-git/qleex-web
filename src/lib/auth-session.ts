@@ -14,9 +14,87 @@ export async function createSession(refreshToken: string): Promise<void> {
   })
 }
 
+type RefreshResult = { accessToken: string } | null
+
+// --- Cross-tab refresh coordination -----------------------------------------
+//
+// The access token lives in-memory per tab; the refresh token is a single
+// HttpOnly cookie (`qleex_rt`) shared by every tab. The backend ROTATES the RT
+// on each refresh AND performs reuse-detection with full family revocation
+// (RFC 6749 §10.4 — see backend AuthService.refresh): replaying an already-
+// rotated RT deletes ALL of the user's refresh tokens and blocklists every
+// outstanding access token.
+//
+// So two tabs refreshing concurrently (the classic "reload both tabs" action)
+// is catastrophic: tab A rotates the RT, tab B replays the now-used RT → the
+// whole session family is revoked on every device. The per-tab `inflightRefresh`
+// dedup below does NOT help across tabs.
+//
+// We serialize refresh across tabs with the Web Locks API: only the lock holder
+// hits `/api/auth/refresh`. Followers wait, then either reuse the AT the leader
+// broadcast (preferred) or refresh with the already-rotated cookie (still safe,
+// just one extra rotation). A BroadcastChannel propagates the fresh AT so
+// sibling tabs can skip a redundant rotation and keep their in-memory AT in sync.
+// (Industry pattern: Supabase gotrue-js #213, Keycloak #14122, better-auth #8512.)
+
+const REFRESH_LOCK = 'qleex-auth-refresh'
+const CHANNEL_NAME = 'qleex-auth'
+// A broadcast AT is "fresh enough" to reuse instead of refreshing again — well
+// under the access-token TTL, just long enough to cover sibling tabs that
+// queued a refresh moments before the leader finished.
+const BROADCAST_FRESH_MS = 10_000
+
+// Evaluated at call time (not module load) so tests can stub the globals.
+function locksAvailable(): boolean {
+  return typeof navigator !== 'undefined' && 'locks' in navigator && !!navigator.locks
+}
+function broadcastAvailable(): boolean {
+  return typeof BroadcastChannel !== 'undefined'
+}
+
+let channel: BroadcastChannel | null = null
+let lastBroadcast: { accessToken: string; at: number } | null = null
+const tokenListeners = new Set<(accessToken: string) => void>()
+
+function getChannel(): BroadcastChannel | null {
+  if (!broadcastAvailable()) return null
+  if (!channel) {
+    channel = new BroadcastChannel(CHANNEL_NAME)
+    // Note: a BroadcastChannel does NOT receive its own posts, so this fires
+    // only for OTHER tabs' refreshes — exactly what we want for the dedup
+    // short-circuit and for keeping sibling tabs in sync.
+    channel.onmessage = (e: MessageEvent) => {
+      const msg = e.data as { type?: string; accessToken?: unknown } | null
+      if (msg?.type === 'token' && typeof msg.accessToken === 'string') {
+        const accessToken = msg.accessToken
+        lastBroadcast = { accessToken, at: Date.now() }
+        tokenListeners.forEach((cb) => cb(accessToken))
+      }
+    }
+  }
+  return channel
+}
+
 /**
- * Module-level in-flight promise — dedupes concurrent refresh callers so the
- * one-time-use RT-rotation contract on the backend isn't violated.
+ * Register a callback invoked when ANOTHER tab refreshes and broadcasts a new
+ * access token. Returns an unsubscribe fn. Used by Providers to keep this tab's
+ * in-memory AT in sync without performing its own refresh.
+ */
+export function subscribeToTokenBroadcast(cb: (accessToken: string) => void): () => void {
+  getChannel() // ensure the channel + onmessage handler are wired
+  tokenListeners.add(cb)
+  return () => {
+    tokenListeners.delete(cb)
+  }
+}
+
+function broadcastToken(accessToken: string): void {
+  getChannel()?.postMessage({ type: 'token', accessToken })
+}
+
+/**
+ * Module-level in-flight promise — dedupes concurrent refresh callers WITHIN a
+ * tab so the one-time-use RT-rotation contract on the backend isn't violated.
  *
  * Without this, the common page-reload race is:
  *   1. Providers' silent-refresh useEffect fires `refreshSession()` (call A).
@@ -28,16 +106,40 @@ export async function createSession(refreshToken: string): Promise<void> {
  *      forceLogout() → user is wiped → reload "loses" auth.
  *
  * Dedupe makes both callers await the same fetch — backend sees ONE refresh,
- * RT rotates ONCE, no race. Same pattern used by Stripe / Auth0 / Firebase
- * SDKs.
+ * RT rotates ONCE, no race. The Web Lock above extends the same guarantee
+ * ACROSS tabs.
  */
-let inflightRefresh: Promise<{ accessToken: string } | null> | null = null
+let inflightRefresh: Promise<RefreshResult> | null = null
+
+async function doRefreshFetch(): Promise<RefreshResult> {
+  // A sibling tab may have refreshed microseconds ago and broadcast its AT.
+  // Reuse it instead of replaying the (now-rotated) RT, which would trip the
+  // backend's reuse-detection and revoke the whole session family.
+  if (lastBroadcast && Date.now() - lastBroadcast.at < BROADCAST_FRESH_MS) {
+    return { accessToken: lastBroadcast.accessToken }
+  }
+  try {
+    const res = await fetch('/api/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId: getDeviceId() }),
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    if (!data.accessToken) return null
+    broadcastToken(data.accessToken)
+    return { accessToken: data.accessToken }
+  } catch {
+    return null
+  }
+}
 
 /** Exchange RT cookie for a new access token. Returns null if no session.
  *  The rotated refresh token lives only in the HttpOnly cookie — the server
  *  deliberately omits it from the JSON body, so the client never holds it.
  *
  *  Concurrent callers share the same in-flight request — see `inflightRefresh`.
+ *  Across tabs, the Web Lock serialises so only one tab refreshes at a time.
  *
  *  NOT declared `async` deliberately: an async function ALWAYS returns a NEW
  *  Promise even when you `return existingPromise`, which would defeat the
@@ -45,26 +147,22 @@ let inflightRefresh: Promise<{ accessToken: string } | null> | null = null
  *  identity so `Promise.all([refreshSession(), refreshSession()])` resolves
  *  off a single fetch.
  */
-export function refreshSession(): Promise<{ accessToken: string } | null> {
+export function refreshSession(): Promise<RefreshResult> {
   if (inflightRefresh) return inflightRefresh
   inflightRefresh = (async () => {
     try {
-      const res = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deviceId: getDeviceId() }),
-      })
-      if (!res.ok) return null
-      const data = await res.json()
-      if (!data.accessToken) return null
-      return { accessToken: data.accessToken }
-    } catch {
-      return null
+      if (locksAvailable()) {
+        // Serialize across tabs: only the lock holder hits the network.
+        return await navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
+      }
+      // Fallback (e.g. Safari < 15.4 without Web Locks): per-tab dedup only.
+      // Residual multi-tab concurrent-reload race remains for that browser tail.
+      return await doRefreshFetch()
     } finally {
-      // Release the slot AFTER the promise settles so the next refresh
-      // attempt (e.g. when the new AT also expires later in the session)
-      // starts cleanly. Concurrent callers that joined during this window
-      // already received our result via the shared promise.
+      // Release the slot AFTER the promise settles so the next refresh attempt
+      // (e.g. when the new AT also expires later in the session) starts cleanly.
+      // Concurrent callers that joined during this window already received our
+      // result via the shared promise.
       inflightRefresh = null
     }
   })()
@@ -75,6 +173,10 @@ export function refreshSession(): Promise<{ accessToken: string } | null> {
  *  Production code never calls this. */
 export function __resetRefreshDedup(): void {
   inflightRefresh = null
+  lastBroadcast = null
+  tokenListeners.clear()
+  channel?.close()
+  channel = null
 }
 
 /** Clear RT cookie. Call on logout. */

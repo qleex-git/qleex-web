@@ -13,7 +13,8 @@ import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
-import { refreshSession } from '@/lib/auth-session'
+import { refreshSession, subscribeToTokenBroadcast } from '@/lib/auth-session'
+import { authApi } from '@/lib/api/auth'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import type { HostContext } from '@/lib/routes'
@@ -35,6 +36,10 @@ export function Providers({
 
   // Silent refresh: on page load, if user is persisted but no AT in memory,
   // exchange the HttpOnly RT cookie for a fresh access token.
+  //
+  // `refreshing` is set for the whole bootstrap (refresh + whoami) so the
+  // `useRequireAuth` guard waits instead of bouncing to login before the AT is
+  // restored — the reload race that logged users out on F5.
   const hydrated = useAuthStore((s) => s.hydrated)
   const hasUser = useAuthStore((s) => !!s.user)
   const hasToken = useAuthStore((s) => !!s.accessToken)
@@ -42,13 +47,26 @@ export function Providers({
   useEffect(() => {
     if (!hydrated || !hasUser || hasToken || refreshedRef.current) return
     refreshedRef.current = true
+    const store = useAuthStore.getState()
+    store.setRefreshing(true)
     refreshSession()
-      .then((result) => {
-        if (result) {
-          useAuthStore.getState().setAccessToken(result.accessToken)
-        } else {
-          // RT cookie expired or missing — logout clears cookie + state
-          useAuthStore.getState().logout()
+      .then(async (result) => {
+        if (!result) {
+          // RT cookie expired or missing — logout clears cookie + state.
+          store.logout()
+          return
+        }
+        store.setAccessToken(result.accessToken)
+        // Re-validate the persisted user against the backend (fresh role /
+        // status / profile) — mirrors the explicit-login path in useAuthFlow.
+        try {
+          const me = (await authApi.whoami()).data.data
+          if (me) store.setUser(me)
+        } catch (e: unknown) {
+          // whoami failing after a successful refresh means the session is no
+          // longer usable — drop it rather than run on a stale user.
+          Sentry.captureException(e)
+          store.logout()
         }
       })
       .catch((e: unknown) => {
@@ -58,9 +76,21 @@ export function Providers({
         // provider. Treat as session-loss + report to Sentry so the
         // regression surfaces.
         Sentry.captureException(e)
-        useAuthStore.getState().logout()
+        store.logout()
+      })
+      .finally(() => {
+        useAuthStore.getState().setRefreshing(false)
       })
   }, [hydrated, hasUser, hasToken])
+
+  // Keep this tab's in-memory AT in sync when ANOTHER tab refreshes (the Web-
+  // Lock leader broadcasts the rotated AT). Avoids a redundant refresh here and
+  // prevents the reload-race redirect when a sibling tab already restored auth.
+  useEffect(() => {
+    return subscribeToTokenBroadcast((accessToken) => {
+      useAuthStore.getState().setAccessToken(accessToken)
+    })
+  }, [])
 
   const [queryClient] = useState(
     () =>
