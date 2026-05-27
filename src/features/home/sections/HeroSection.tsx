@@ -2,11 +2,16 @@
 
 import { useState, useRef, useEffect, useMemo, type CSSProperties } from 'react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { useToday } from '@/hooks/useToday'
 import { GradientText } from '@/components/shared/GradientText'
 import { CityPicker } from '@/components/shared/CitySheet'
 import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
+import { useConnectTelegramIdentity } from '@/hooks/useIdentityManagement'
+import { useStepUp } from '@/hooks/useStepUp'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { isIdentityManagementEnabled } from '@/lib/features'
 import {
   Popover,
   PopoverContent,
@@ -69,6 +74,46 @@ export function HeroSection({
 }: HeroSectionProps) {
   const { selectedCity, setCity } = useCityStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
+
+  // Telegram-bot CTA — magic-link flow:
+  //  1. Step-up modal (OTP from email/SMS) per the identity-management contract.
+  //  2. POST /me/identities/connect/telegram → TelegramLinkToken minted.
+  //  3. Open `intent.deepLink` (https://t.me/QleexBot?start=link_<token>); the
+  //     bot's /start handler binds the chat to this user on its side.
+  // Pre-fix the CTA used a plain `<a href="https://t.me/QleexBot">`
+  // (no `?start=link_<...>`), so the bot's handleStart fell through to the
+  // generic welcome path — no chat-id bind, "magic link didn't work".
+  const connectTelegram = useConnectTelegramIdentity()
+  const stepUp = useStepUp()
+  const idMgmtOn = isIdentityManagementEnabled()
+  const tgBusy = connectTelegram.isPending
+
+  async function handleOpenTelegramBot() {
+    if (!idMgmtOn) {
+      // Identity-management endpoints not available — fall back to the plain
+      // bot URL. The bot's auto-link path will still bind the chat IFF the
+      // user already has a TELEGRAM identity (Telegram-OAuth signups).
+      window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
+      return
+    }
+    stepUp.runWithStepUp(async () => {
+      try {
+        const res = await connectTelegram.mutateAsync()
+        const intent = res.data.data!
+        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
+        toast.success('Откройте Telegram и нажмите Start')
+      } catch (err) {
+        // IDENTITY_ALREADY_CONNECTED → just open the plain bot URL; the
+        // user is already linked, so the bot's auto-link path takes over.
+        const code = (err as { response?: { data?: { errorCode?: string } } })?.response?.data?.errorCode
+        if (code === 'IDENTITY_ALREADY_CONNECTED') {
+          window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
+          return
+        }
+        // Other errors — hook already surfaced a toast.
+      }
+    })
+  }
 
   const [svcOpen, setSvcOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
@@ -303,11 +348,12 @@ export function HeroSection({
           {isAuthenticated ? (
             <>
               <p className="text-sm text-text-secondary">Записывайтесь, получайте напоминания и управляйте визитами — прямо в Telegram</p>
-              <a
-                href="https://t.me/QleexBot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative inline-flex max-w-full items-center rounded-full border border-border-interactive bg-white py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              <button
+                type="button"
+                onClick={handleOpenTelegramBot}
+                disabled={tgBusy}
+                data-testid="hero-open-telegram-bot"
+                className="relative inline-flex max-w-full items-center rounded-full border border-border-interactive bg-white py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <svg width="44" height="44" viewBox="0 0 240 240" fill="none" className="absolute left-0 top-1/2 -translate-y-1/2 shrink-0">
                   <circle cx="120" cy="120" r="120" fill="url(#tgGrad)" />
@@ -321,8 +367,14 @@ export function HeroSection({
                     </linearGradient>
                   </defs>
                 </svg>
-                Открыть Telegram-бот
-              </a>
+                {tgBusy ? 'Готовим ссылку…' : 'Открыть Telegram-бот'}
+              </button>
+              <StepUpModal
+                open={stepUp.modalOpen}
+                onOpenChange={stepUp.setModalOpen}
+                onPassed={stepUp.handlePassed}
+                actionLabel="Привязать Telegram"
+              />
             </>
           ) : null}
         </div>

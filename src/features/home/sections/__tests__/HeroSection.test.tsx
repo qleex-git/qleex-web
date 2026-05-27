@@ -19,6 +19,30 @@ vi.mock('@/hooks/useCities', () => ({
   }),
 }))
 
+// Telegram bot CTA wires connectTelegram + step-up. The hooks require a
+// QueryClient + step-up store in production; mock as vi.fn so each test
+// can override the return value (see "Telegram CTA fires step-up" test).
+const mockUseConnectTelegramIdentity = vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false }))
+const mockUseStepUp = vi.fn(() => ({
+  modalOpen: false,
+  setModalOpen: vi.fn(),
+  runWithStepUp: vi.fn(),
+  handlePassed: vi.fn(),
+}))
+vi.mock('@/hooks/useIdentityManagement', () => ({
+  useConnectTelegramIdentity: () => mockUseConnectTelegramIdentity(),
+}))
+vi.mock('@/hooks/useStepUp', () => ({
+  useStepUp: () => mockUseStepUp(),
+}))
+vi.mock('@/components/auth/StepUpModal', () => ({
+  StepUpModal: () => null,
+}))
+vi.mock('@/lib/features', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/features')>('@/lib/features')
+  return { ...actual, isIdentityManagementEnabled: () => true }
+})
+
 vi.mock('@/components/shared/GradientText', () => ({
   GradientText: ({ children }: { children: React.ReactNode }) => <span data-testid="gradient-text">{children}</span>,
 }))
@@ -77,5 +101,51 @@ describe('HeroSection', () => {
   it('hides Telegram CTA when not authenticated', () => {
     renderHero({ isAuthenticated: false })
     expect(screen.queryByText('Открыть Telegram-бот')).not.toBeInTheDocument()
+  })
+
+  it('Telegram CTA fires step-up → connectTelegram flow (not a plain bot link)', async () => {
+    // Magic-link regression sentinel — pre-fix the CTA was a plain
+    // <a href="https://t.me/QleexBot">, which opened the bot without a
+    // `?start=link_<token>` payload. The bot's handleStart then fell
+    // through to the generic welcome path — no chat-id bind, "magic link
+    // didn't work" from the user's POV.
+    //
+    // Post-fix: clicking the CTA must trigger stepUp.runWithStepUp; the
+    // wrapped callback then calls connectTelegram.mutateAsync, which
+    // returns an intent.deepLink containing the proper `?start=link_<token>`
+    // payload. This test asserts the step-up runner is invoked — the
+    // mutateAsync + window.open downstream are exercised by the
+    // ConnectedAccountsSection test that already covers the same hooks.
+    const runWithStepUp = vi.fn()
+    // Sticks for all useStepUp() calls during this render (React may invoke
+    // it multiple times under StrictMode); reset after to avoid cross-test
+    // bleed.
+    mockUseStepUp.mockReturnValue({
+      modalOpen: false,
+      setModalOpen: vi.fn(),
+      runWithStepUp,
+      handlePassed: vi.fn(),
+    })
+
+    try {
+      renderHero({ isAuthenticated: true })
+
+      const user = userEvent.setup({ delay: null })
+      const ctaButton = screen.getByTestId('hero-open-telegram-bot')
+      await user.click(ctaButton)
+
+      expect(runWithStepUp).toHaveBeenCalledTimes(1)
+      // The wrapped fn is the connectTelegram-then-window.open closure;
+      // its identity is the assertion proof of the new wiring.
+      expect(typeof runWithStepUp.mock.calls[0]![0]).toBe('function')
+    } finally {
+      mockUseStepUp.mockReset()
+      mockUseStepUp.mockImplementation(() => ({
+        modalOpen: false,
+        setModalOpen: vi.fn(),
+        runWithStepUp: vi.fn(),
+        handlePassed: vi.fn(),
+      }))
+    }
   })
 })
