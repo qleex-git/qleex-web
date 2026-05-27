@@ -60,10 +60,12 @@ export const identitiesApi = {
     }),
 
   /**
-   * Issue a Telegram link-token. FE opens the returned deeplink in a new
-   * tab; the user taps Start in TG; the bot's `/start link_<token>` handler
-   * creates the verified TELEGRAM identity out-of-band. FE then polls
-   * [list] to detect the new identity row.
+   * Issue a Telegram link-token. FE redirects the user same-tab to the
+   * returned deeplink (top-company convention for "connect external
+   * service" — avoids popup-blocker UX). User taps /start in TG; the
+   * bot's `/start link_<token>` handler creates the verified TELEGRAM
+   * identity out-of-band. When the user returns to qleex.com,
+   * useIdentities refresh-on-mount picks up the new identity row.
    */
   connectTelegram: () =>
     api.post<ApiResponse<TelegramConnectIntent>>('/app/me/identities/connect/telegram'),

@@ -132,6 +132,14 @@ export function HeroSection({
           toast.error('Не удалось получить ссылку Telegram')
           return
         }
+        // Open-redirect guard — defence-in-depth even though the BE
+        // constructs the URL server-side from operator-controlled
+        // TelegramBotProperties (not user input). Mirrors the same
+        // check in useAuthFlow.startTelegramLogin. Iter-7 review HIGH-1.
+        if (typeof intent.deepLink !== 'string' || !intent.deepLink.startsWith('https://t.me/')) {
+          toast.error('Не удалось получить ссылку Telegram')
+          return
+        }
         // Same-tab redirect. User navigates AWAY from qleex.com → to
         // t.me intermediate → Telegram desktop/mobile takes over via
         // tg:// protocol. After /start in the bot, link token consumed

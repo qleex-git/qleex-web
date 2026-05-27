@@ -116,6 +116,14 @@ export function ConnectedAccountsSection() {
           toast.error('Не удалось получить ссылку Telegram')
           return
         }
+        // Open-redirect guard — defence-in-depth even though the BE
+        // constructs the URL server-side from operator-controlled
+        // TelegramBotProperties (not user input). Mirrors useAuthFlow
+        // .startTelegramLogin. Iter-7 review HIGH-1.
+        if (typeof intent.deepLink !== 'string' || !intent.deepLink.startsWith('https://t.me/')) {
+          toast.error('Не удалось получить ссылку Telegram')
+          return
+        }
         // Same-tab redirect. No popup-blocker, no permission prompt,
         // no orphan tabs. Works on mobile (Telegram app intercepts
         // t.me links) AND desktop (browser navigates to t.me, page
@@ -245,14 +253,14 @@ export function ConnectedAccountsSection() {
                       provider === 'APPLE' ? handleConnectAppleClick :
                       handleConnectTelegramClick
                     }
-                    // Disable while ANY connect mutation is in-flight so a
-                    // rapid double-click doesn't fire duplicate API calls.
-                    // (No popup to orphan since we use same-tab redirect for
-                    // Telegram now; popup-orphan concern that motivated the
-                    // earlier stepUp.modalOpen gate no longer applies.)
+                    // Iter-7 review HIGH — gate per-provider, not all-at-once.
+                    // Previously ALL connect buttons disabled while ANY of
+                    // the 3 mutations was in-flight; harmless today (only
+                    // Telegram visible per identity-management-fe-hidden)
+                    // but a latent bug once Google/Apple rows are re-enabled.
                     disabled={
-                      connectGoogle.isPending ||
-                      connectApple.isPending ||
+                      provider === 'GOOGLE' ? connectGoogle.isPending :
+                      provider === 'APPLE' ? connectApple.isPending :
                       connectTelegram.isPending
                     }
                     data-testid={`identity-connect-${provider.toLowerCase()}`}

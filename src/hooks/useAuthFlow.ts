@@ -381,10 +381,21 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       const data = res.data.data!
       setTelegramSession(data.sessionToken)
       const deepLink = data.deepLink
-      if (typeof deepLink === 'string' && deepLink.startsWith('https://t.me/')) {
-        window.open(deepLink, '_blank', 'noopener,noreferrer')
-      } else {
+      if (typeof deepLink !== 'string' || !deepLink.startsWith('https://t.me/')) {
         throw new Error('Invalid deep link')
+      }
+      // Iter-7 review MEDIUM-2 — Safari + Brave silently block window.open
+      // after an async fetch (we're past the user-gesture window). Without
+      // a fallback the user clicks "Войти через Telegram", sees nothing
+      // open, and is shown the OTP input waiting for a code that never
+      // came. Surface the link in the toast so the user can open manually.
+      const win = window.open(deepLink, '_blank', 'noopener,noreferrer')
+      if (win === null) {
+        toast.info('Откройте Telegram-бот по ссылке', {
+          description: deepLink,
+          duration: 30_000,
+          action: { label: 'Открыть', onClick: () => { window.location.href = deepLink } },
+        })
       }
       submittedRef.current = false
       setStep('telegram-otp')
