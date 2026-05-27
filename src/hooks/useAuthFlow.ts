@@ -15,7 +15,6 @@ import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
 import { extractError } from '@/app/auth/utils'
-import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import {
   initialLegalAcceptanceState,
   type LegalAcceptanceState,
@@ -368,15 +367,14 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     // Telegram intent doesn't carry registrationData (the deeplink step
     // doesn't create a user); the verify call later does (submitTelegramOtp).
     //
-    // Pre-open a placeholder tab SYNCHRONOUSLY before any await — preserves
-    // the user-gesture context so the post-fetch redirect isn't blocked by
-    // the popup blocker (silently in Chrome, banner in Safari). See
-    // popup-redirect.ts for the rationale.
-    const popup = preOpenPopup('Подготавливаем вход через Telegram…')
-    if (popup === null) {
-      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
-      return
-    }
+    // Login flow: user must stay on qleex.com to enter the OTP code that
+    // the bot sends them, so same-tab redirect would break the auth-sheet
+    // flow. Open the bot in a new tab via plain window.open. Browser may
+    // popup-block on aggressive configurations (Safari, Brave) — silent
+    // fail there is acceptable; the auth-sheet UI explains "we opened
+    // Telegram in a new tab, get the code from the bot". Pre-issuing the
+    // intent (so we can render a real <a href> click) is a planned UX
+    // improvement that requires auth-sheet restructure.
     setTelegramLoading(true)
     try {
       const res = await authApi.telegramIntent(registrationContext)
@@ -384,9 +382,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       setTelegramSession(data.sessionToken)
       const deepLink = data.deepLink
       if (typeof deepLink === 'string' && deepLink.startsWith('https://t.me/')) {
-        redirectPopup(popup, deepLink)
+        window.open(deepLink, '_blank', 'noopener,noreferrer')
       } else {
-        closePopup(popup)
         throw new Error('Invalid deep link')
       }
       submittedRef.current = false
@@ -394,7 +391,6 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       otpForm.reset()
       track('telegram_intent_requested')
     } catch (err) {
-      closePopup(popup)
       toast.error(extractError(err, 'Не удалось начать вход через Telegram'), { duration: 5000 })
     } finally {
       setTelegramLoading(false)

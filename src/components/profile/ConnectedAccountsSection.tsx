@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,7 +18,6 @@ import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { ProviderName } from '@/lib/api/identities'
-import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import { toast } from 'sonner'
 
 /**
@@ -43,16 +42,12 @@ export function ConnectedAccountsSection() {
   // Google" / "Подключить Apple" inside the step-up flow.
   const [connectingProvider, setConnectingProvider] = useState<'GOOGLE' | 'APPLE' | null>(null)
   const [pendingNonce, setPendingNonce] = useState<string | null>(null)
-  const tgPollRef = useRef<{ stop: () => void } | null>(null)
   // Stage 4 review S-M1 — surface the specific action in the step-up modal
   // (prevents social-engineering / phishing where a victim doesn't realise
   // what they're authorising). Updated synchronously with runWithStepUp.
   const [stepUpLabel, setStepUpLabel] = useState<string>('')
   // Phase A2 — confirm-dialog target. null = closed.
   const [disconnectTarget, setDisconnectTarget] = useState<ProviderName | null>(null)
-
-  // Clean up poll on unmount (Stage-3 review reminder: cancel timers).
-  useEffect(() => () => { tgPollRef.current?.stop() }, [])
 
   function handleDisconnect(provider: ProviderName) {
     setDisconnectTarget(provider)
@@ -96,71 +91,48 @@ export function ConnectedAccountsSection() {
   }
 
   async function handleConnectTelegramClick() {
-    // Pre-open a placeholder tab SYNCHRONOUSLY at click time to preserve
-    // the user-gesture context. Without this, window.open called inside
-    // the runWithStepUp callback (which runs after step-up OTP modal
-    // resolves, deeply nested behind await mutateAsync) is treated as
-    // an automated popup and silently blocked — the "magic link doesn't
-    // open" bug the user reported. See popup-redirect.ts for details.
-    const popup = preOpenPopup('Подготавливаем ссылку Telegram…')
-    if (popup === null) {
-      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
-      return
-    }
+    // Same-tab redirect pattern (top-company convention — GitHub OAuth,
+    // Slack OAuth, Discord Connect all use this for "connect external
+    // service" flows). Browser does NOT popup-block window.location.href
+    // assignments, regardless of how deep we are in async/await chains.
+    //
+    // The user navigates AWAY from /profile/security → to Telegram (via
+    // t.me intermediate page or directly via tg:// protocol handler if
+    // TG desktop is installed). After they press /start in the bot, the
+    // chat is bound. They can use back-button to return to qleex.com;
+    // session is preserved.
+    //
+    // Previous iterations tried preOpenPopup (synchronous-at-click new
+    // tab + redirect after await) to preserve a "new tab" UX — but
+    // browsers show a popup-blocker permission prompt even for the
+    // synchronous open, which is worse UX than a silent same-tab
+    // navigation. Reverted to redirect.
     setStepUpLabel('Привязать Telegram')
-    stepUp.runWithStepUp(
-      async () => {
-        try {
-          const res = await connectTelegram.mutateAsync()
-          const intent = res.data.data
-          if (!intent) {
-            closePopup(popup)
-            toast.error('Не удалось получить ссылку Telegram')
-            return
-          }
-          redirectPopup(popup, intent.deepLink)
-          toast.success('Откройте Telegram и нажмите Start')
-          startTelegramPoll()
-        } catch {
-          // Hook's onError already toasted. Clean up the blank tab so the
-          // user isn't left staring at "Подготавливаем ссылку…".
-          closePopup(popup)
+    stepUp.runWithStepUp(async () => {
+      try {
+        const res = await connectTelegram.mutateAsync()
+        const intent = res.data.data
+        if (!intent) {
+          toast.error('Не удалось получить ссылку Telegram')
+          return
         }
-      },
-      { onCancel: () => closePopup(popup) },
-    )
+        // Same-tab redirect. No popup-blocker, no permission prompt,
+        // no orphan tabs. Works on mobile (Telegram app intercepts
+        // t.me links) AND desktop (browser navigates to t.me, page
+        // hands off to Telegram desktop via tg:// or shows fallback).
+        window.location.href = intent.deepLink
+      } catch {
+        // Hook's onError already toasted. Nothing to clean up — no
+        // popup was opened.
+      }
+    })
   }
 
-  // Stage 4 review T-M2 — extract refetch reference (stable identity from
-  // React Query) so this callback isn't recreated every render. Previously
-  // `[identities]` (the full useQuery return object) was the dep — that
-  // object changes on every render (different isFetching, etc.) making
-  // startTelegramPoll unstable. Today this doesn't surface as a bug
-  // (poll is only started on user action), but a future useEffect
-  // depending on it would infinite-loop.
-  const refetchIdentities = identities.refetch
-  const startTelegramPoll = useCallback(() => {
-    tgPollRef.current?.stop()
-    const startedAt = Date.now()
-    let cancelled = false
-    const tick = async () => {
-      if (cancelled) return
-      if (Date.now() - startedAt > 90_000) {
-        tgPollRef.current = null
-        return
-      }
-      const refreshed = await refetchIdentities()
-      const hasTg = refreshed.data?.identities.some((i) => i.provider === 'TELEGRAM')
-      if (hasTg) {
-        toast.success('Telegram подключён')
-        tgPollRef.current = null
-        return
-      }
-      setTimeout(tick, 2000)
-    }
-    tgPollRef.current = { stop: () => { cancelled = true } }
-    void tick()
-  }, [refetchIdentities])
+  // Identity-polling (was used after the popup-opened Telegram tab) is
+  // no longer needed — same-tab redirect navigates the user away
+  // entirely, and useIdentities will refresh on remount/focus when
+  // they return. tgPollRef + startTelegramPoll dropped in the same-tab
+  // redirect migration.
 
   // SDK callback handlers — fire the connect mutation with id_token + nonce
   // (the nonce we captured before opening the picker).
@@ -273,14 +245,12 @@ export function ConnectedAccountsSection() {
                       provider === 'APPLE' ? handleConnectAppleClick :
                       handleConnectTelegramClick
                     }
-                    // Iter-6 review HIGH-2 — disable while ANY step-up modal is
-                    // open or any of the 3 connect mutations is in-flight, so
-                    // a rapid double-click can't open a zombie blank popup
-                    // (preOpenPopup fires synchronously before runWithStepUp,
-                    // and the second runWithStepUp call overwrites the pending
-                    // entry — first popup's onCancel never fires).
+                    // Disable while ANY connect mutation is in-flight so a
+                    // rapid double-click doesn't fire duplicate API calls.
+                    // (No popup to orphan since we use same-tab redirect for
+                    // Telegram now; popup-orphan concern that motivated the
+                    // earlier stepUp.modalOpen gate no longer applies.)
                     disabled={
-                      stepUp.modalOpen ||
                       connectGoogle.isPending ||
                       connectApple.isPending ||
                       connectTelegram.isPending

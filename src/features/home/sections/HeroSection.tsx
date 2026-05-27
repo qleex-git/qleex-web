@@ -12,7 +12,6 @@ import { useConnectTelegramIdentity, useIdentities } from '@/hooks/useIdentityMa
 import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { isIdentityManagementEnabled } from '@/lib/features'
-import { preOpenPopup, redirectPopup, closePopup } from '@/lib/popup-redirect'
 import {
   Popover,
   PopoverContent,
@@ -100,52 +99,50 @@ export function HeroSection({
   const connectTelegram = useConnectTelegramIdentity()
   const stepUp = useStepUp()
   const alreadyLinked = identities.data?.identities.some((i) => i.provider === 'TELEGRAM') ?? false
-  // Disable the button while EITHER the API call is in-flight OR the step-up
-  // modal is open. Without the modal-open gate, rapid double-clicks would
-  // open a second blank popup before the first runWithStepUp resolves, and
-  // the first popup would be orphaned (setPending overwrites the entry, so
-  // its onCancel never fires). Iter-6 review HIGH-2 fix.
-  const tgBusy = connectTelegram.isPending || stepUp.modalOpen
+  // Disable while the connect mutation is in-flight. No popup-orphan
+  // concern since the magic-link flow uses same-tab redirect now (not
+  // window.open) — see the comment on handleOpenTelegramBot.
+  const tgBusy = connectTelegram.isPending
 
   async function handleOpenTelegramBot() {
-    // Already-linked + flag-off paths skip the API and open the bot
-    // directly. The bot's auto-link path handles the chat-id bind for
-    // returning Telegram users. Direct window.open is safe here — it's
-    // still inside the click event stack (no async/await yet).
+    // Already-linked + flag-off paths: real `<a>`-equivalent — direct
+    // window.open in the click stack works fine because there's no async
+    // between click and open. The bot's auto-link path handles the
+    // chat-id bind for returning Telegram users.
     if (!idMgmtOn || alreadyLinked) {
       window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
       return
     }
-    // Pre-open a placeholder tab SYNCHRONOUSLY to preserve the user-gesture
-    // context. Without this, window.open called inside the runWithStepUp
-    // callback (after step-up OTP modal resolves, behind await mutateAsync)
-    // is treated as an automated popup and silently blocked. See
-    // popup-redirect.ts for full rationale.
-    const popup = preOpenPopup('Подготавливаем ссылку Telegram…')
-    if (popup === null) {
-      toast.error('Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для qleex.com')
-      return
-    }
-    stepUp.runWithStepUp(
-      async () => {
-        try {
-          const res = await connectTelegram.mutateAsync()
-          const intent = res.data.data
-          if (!intent) {
-            closePopup(popup)
-            toast.error('Не удалось получить ссылку Telegram')
-            return
-          }
-          redirectPopup(popup, intent.deepLink)
-          toast.success('Откройте Telegram и нажмите Start')
-        } catch {
-          // Hook's onError already toasted. Close the blank tab so the user
-          // isn't left staring at "Подготавливаем ссылку…".
-          closePopup(popup)
+    // Same-tab redirect pattern for the magic-link flow (top-company
+    // convention — GitHub OAuth / Slack OAuth / Discord Connect all do
+    // this for "connect external service" flows). Browser does NOT
+    // popup-block window.location.href assignments, regardless of how
+    // deep we are in async/await chains.
+    //
+    // Previous iterations tried preOpenPopup (sync new-tab + redirect
+    // after await) to preserve the "new tab" UX — but browsers show a
+    // popup-blocker permission prompt even for synchronous opens in
+    // some configs, which is worse UX than a silent same-tab redirect.
+    // Reverted to redirect.
+    stepUp.runWithStepUp(async () => {
+      try {
+        const res = await connectTelegram.mutateAsync()
+        const intent = res.data.data
+        if (!intent) {
+          toast.error('Не удалось получить ссылку Telegram')
+          return
         }
-      },
-      { onCancel: () => closePopup(popup) },
-    )
+        // Same-tab redirect. User navigates AWAY from qleex.com → to
+        // t.me intermediate → Telegram desktop/mobile takes over via
+        // tg:// protocol. After /start in the bot, link token consumed
+        // + chat bound. Back-button or fresh visit returns the user
+        // here, still logged in.
+        window.location.href = intent.deepLink
+      } catch {
+        // Hook's onError already toasted via handleMutationError. Nothing
+        // to clean up (no popup opened).
+      }
+    })
   }
 
   const [svcOpen, setSvcOpen] = useState(false)

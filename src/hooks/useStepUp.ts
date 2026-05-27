@@ -40,8 +40,9 @@ export function useStepUp() {
    * Run [fn] after a fresh step-up OTP. Opens the modal immediately; runs
    * [fn] once the user confirms. If the user dismisses the modal without
    * confirming, [onCancel] fires so the caller can roll back any
-   * synchronous-at-click setup (e.g. close a pre-opened popup window —
-   * see popup-redirect.ts).
+   * synchronous-at-click setup. onCancel is scheduled via queueMicrotask
+   * (NOT inside the setState updater) so it fires exactly once even under
+   * React StrictMode double-render.
    */
   const runWithStepUp = useCallback(
     (fn: () => void | Promise<void>, options?: { onCancel?: () => void }) => {
