@@ -419,7 +419,9 @@ function emitUnknownHostEvent(
   }))
   // Metric counter convention (OpenTelemetry-flavoured):
   //   router_unknown_host_total{mode, host_class, rule}
-  // TODO: wire to Sentry / OTel when observability plumbing lands.
+  // Sentry + OTel sinks pick this up automatically via the global
+  // edge runtime instrumentation (observability-v2-plan); nothing
+  // else needed here beyond keeping the counter name stable.
 }
 
 // ─── Middleware ───────────────────────────────────────────────────────

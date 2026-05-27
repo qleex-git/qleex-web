@@ -57,11 +57,13 @@ export default function FnsPartnerPage() {
   useEffect(() => {
     if (!isReady || fetchedFor.current) return
     fetchedFor.current = true
+    let cancelled = false
     setLoading(true)
     mastersApi.fnsStatus()
-      .then((res) => setStatus(res.data.data ?? null))
-      .catch((err) => setError(extractError(err, 'Не удалось загрузить статус')))
-      .finally(() => setLoading(false))
+      .then((res) => { if (!cancelled) setStatus(res.data.data ?? null) })
+      .catch((err) => { if (!cancelled) setError(extractError(err, 'Не удалось загрузить статус')) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
   }, [isReady])
 
   if (!isReady) return null

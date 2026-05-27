@@ -278,10 +278,11 @@ export function useBookingFlow({
   }
 
   // After successful add-email the dialog calls this — close itself, then
-  // re-fire handleConfirm. The slot may have been taken in the meantime; the
-  // backend slot-conflict path surfaces via createBooking error toast.
-  // TODO(Phase 3): map SLOT_CONFLICT specifically on retry path so the user
-  //   knows their email-add succeeded even if the booking didn't.
+  // re-fire handleConfirm. The slot may have been taken in the meantime;
+  // the backend slot-conflict path surfaces via createBooking error toast.
+  // NOTE: a follow-up could split the toast text by reason (SLOT_CONFLICT
+  // vs other) so the user sees that email-add succeeded even when the
+  // booking failed — not currently scheduled.
   function handleEmailVerified() {
     emailInterstitialRef.current = false
     setEmailDialogOpen(false)

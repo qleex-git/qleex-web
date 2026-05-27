@@ -215,7 +215,10 @@ export function AuthIdentifierStep({
               </svg>
             </button>
           )}
-          {/* TODO: вернуть Google и Apple авторизацию когда будут готовы */}
+          {/* Google + Apple sign-in работают на BE, но FE rows скрыты
+              продукт-решением 2026-05-27 — только Telegram exposed.
+              См. memory/identity-management-fe-hidden.md и
+              isOAuthIdentityConnectEnabled() при включении. */}
         </div>
 
         <TurnstileWidget
