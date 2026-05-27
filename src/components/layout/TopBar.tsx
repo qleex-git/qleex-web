@@ -19,7 +19,7 @@ import { CityPicker } from '@/components/shared/CitySheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
 import { cn } from '@/lib/utils'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuthSheetStore } from '@/stores/auth-sheet'
 
@@ -39,9 +39,24 @@ export function TopBar() {
   const openAuth = useAuthSheetStore((s) => s.openAuth)
   const pathname = usePathname()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+
+  // Keep the search box in sync with the catalog's `q` param so the TopBar and
+  // the /masters hero never show contradictory values: the hero (or back/
+  // forward, or our own push) updates the URL, and we adopt it here. Same
+  // "adjust state while rendering" pattern as useCatalogFilters — compare
+  // against the last URL value seen, not against `searchQuery`, so in-progress
+  // typing (which changes `searchQuery` before any navigation) isn't clobbered.
+  // On pages without a `q` param the box is simply empty, which is correct.
+  const urlQuery = searchParams.get('q') ?? ''
+  const [searchQuery, setSearchQuery] = useState(urlQuery)
+  const [lastUrlQuery, setLastUrlQuery] = useState(urlQuery)
+  if (urlQuery !== lastUrlQuery) {
+    setLastUrlQuery(urlQuery)
+    setSearchQuery(urlQuery)
+  }
 
   const headerRef = useRef<HTMLElement>(null)
 
@@ -123,7 +138,7 @@ export function TopBar() {
             <Search size={16} className="shrink-0 text-text-muted" />
             <input
               type="text"
-              aria-label="Поиск мастеров"
+              aria-label="Поиск мастеров по каталогу"
               placeholder="Услуга, мастер..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -344,7 +359,7 @@ export function TopBar() {
           <Search size={16} className="shrink-0 text-text-muted" />
           <input
             type="text"
-            aria-label="Поиск мастеров"
+            aria-label="Поиск мастеров по каталогу"
             placeholder="Услуга, мастер, салон..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -193,29 +193,35 @@ describe('TopBar', () => {
 
   it('renders the search field', () => {
     renderWithCtx()
-    expect(screen.getAllByLabelText('Поиск мастеров').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByLabelText('Поиск мастеров по каталогу').length).toBeGreaterThanOrEqual(1)
   })
 
   it('shows the search field on non-catalog pages too', () => {
     mockPathname = '/profile'
     renderWithCtx()
-    expect(screen.getAllByLabelText('Поиск мастеров').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByLabelText('Поиск мастеров по каталогу').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('seeds the search box from the q param (stays in sync with the catalog)', () => {
+    mockSearchParams = new URLSearchParams('q=foo')
+    renderWithCtx()
+    const input = screen.getAllByLabelText('Поиск мастеров по каталогу')[0] as HTMLInputElement
+    expect(input.value).toBe('foo')
   })
 
   it('submitting the search navigates to /masters with the q param', async () => {
     mockPathname = '/profile'
     renderWithCtx()
 
-    const input = screen.getAllByLabelText('Поиск мастеров')[0]!
+    const input = screen.getAllByLabelText('Поиск мастеров по каталогу')[0]!
     await userEvent.type(input, 'маникюр{Enter}')
 
     expect(mockPush).toHaveBeenCalledWith('/masters?q=%D0%BC%D0%B0%D0%BD%D0%B8%D0%BA%D1%8E%D1%80')
   })
 
-  it('submitting an empty search navigates to /masters without a query', async () => {
+  it('submitting an empty search navigates to /masters without a query', () => {
     renderWithCtx()
-    const form = screen.getAllByRole('search')[0]!
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    fireEvent.submit(screen.getAllByRole('search')[0]!)
     expect(mockPush).toHaveBeenCalledWith('/masters')
   })
 
