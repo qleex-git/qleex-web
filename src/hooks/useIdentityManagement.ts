@@ -16,7 +16,7 @@ import { handleMutationError } from '@/lib/handle-mutation-error'
 
 const IDENTITIES_QUERY_KEY = ['identities'] as const
 
-export function useIdentities() {
+export function useIdentities(enabled = true) {
   return useQuery({
     queryKey: IDENTITIES_QUERY_KEY,
     queryFn: async () => {
@@ -24,6 +24,7 @@ export function useIdentities() {
       return res.data.data as IdentityListResponse
     },
     staleTime: 30_000,
+    enabled,
   })
 }
 

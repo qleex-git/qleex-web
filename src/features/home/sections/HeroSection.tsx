@@ -8,7 +8,7 @@ import { GradientText } from '@/components/shared/GradientText'
 import { CityPicker } from '@/components/shared/CitySheet'
 import { useCityStore, FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
-import { useConnectTelegramIdentity } from '@/hooks/useIdentityManagement'
+import { useConnectTelegramIdentity, useIdentities } from '@/hooks/useIdentityManagement'
 import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { isIdentityManagementEnabled } from '@/lib/features'
@@ -76,41 +76,55 @@ export function HeroSection({
   const { data: cities = FALLBACK_CITIES } = useCities()
 
   // Telegram-bot CTA — magic-link flow:
-  //  1. Step-up modal (OTP from email/SMS) per the identity-management contract.
-  //  2. POST /me/identities/connect/telegram → TelegramLinkToken minted.
-  //  3. Open `intent.deepLink` (https://t.me/QleexBot?start=link_<token>); the
-  //     bot's /start handler binds the chat to this user on its side.
+  //  1. If user already has a TELEGRAM identity (useIdentities), skip the
+  //     connect flow and open the plain bot URL — the bot's auto-link path
+  //     binds the chat. This avoids:
+  //       (a) a wasted API roundtrip + step-up OTP prompt for users who
+  //           are already linked,
+  //       (b) the IDENTITY_ALREADY_CONNECTED error-toast bleed that the
+  //           shared useConnectTelegramIdentity onError hook produces.
+  //  2. If NOT yet linked, run step-up modal (OTP from email/SMS) →
+  //     POST /me/identities/connect/telegram → open `intent.deepLink`
+  //     (https://t.me/QleexBot?start=link_<token>); the bot's /start
+  //     handler binds the chat on its side.
+  //
   // Pre-fix the CTA used a plain `<a href="https://t.me/QleexBot">`
-  // (no `?start=link_<...>`), so the bot's handleStart fell through to the
-  // generic welcome path — no chat-id bind, "magic link didn't work".
+  // (no `?start=link_<...>`), so the bot's handleStart fell through to
+  // the generic welcome path — no chat-id bind, "magic link didn't work".
+  const idMgmtOn = isIdentityManagementEnabled()
+  // The identities query only fires when authenticated (the parent's
+  // hydrated && isAuthenticated gate keeps this whole branch unmounted
+  // pre-hydration).
+  const identities = useIdentities(isAuthenticated && idMgmtOn)
   const connectTelegram = useConnectTelegramIdentity()
   const stepUp = useStepUp()
-  const idMgmtOn = isIdentityManagementEnabled()
+  const alreadyLinked = identities.data?.identities.some((i) => i.provider === 'TELEGRAM') ?? false
   const tgBusy = connectTelegram.isPending
 
   async function handleOpenTelegramBot() {
-    if (!idMgmtOn) {
-      // Identity-management endpoints not available — fall back to the plain
-      // bot URL. The bot's auto-link path will still bind the chat IFF the
-      // user already has a TELEGRAM identity (Telegram-OAuth signups).
+    // Already-linked + flag-off paths skip the API and open the bot
+    // directly. The bot's auto-link path handles the chat-id bind for
+    // returning Telegram users.
+    if (!idMgmtOn || alreadyLinked) {
       window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
       return
     }
     stepUp.runWithStepUp(async () => {
       try {
         const res = await connectTelegram.mutateAsync()
-        const intent = res.data.data!
-        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
-        toast.success('Откройте Telegram и нажмите Start')
-      } catch (err) {
-        // IDENTITY_ALREADY_CONNECTED → just open the plain bot URL; the
-        // user is already linked, so the bot's auto-link path takes over.
-        const code = (err as { response?: { data?: { errorCode?: string } } })?.response?.data?.errorCode
-        if (code === 'IDENTITY_ALREADY_CONNECTED') {
-          window.open('https://t.me/QleexBot', '_blank', 'noopener,noreferrer')
+        const intent = res.data.data
+        if (!intent) {
+          // 200 OK with empty data — defensive guard. The hook's onError
+          // wouldn't have fired (status is success); surface a toast here.
+          toast.error('Не удалось получить ссылку Telegram')
           return
         }
-        // Other errors — hook already surfaced a toast.
+        window.open(intent.deepLink, '_blank', 'noopener,noreferrer')
+        toast.success('Откройте Telegram и нажмите Start')
+      } catch {
+        // Hook's onError already surfaced a toast via handleMutationError.
+        // No need for component-side fallback — alreadyLinked short-circuit
+        // above prevents the most common IDENTITY_ALREADY_CONNECTED case.
       }
     })
   }
@@ -369,15 +383,23 @@ export function HeroSection({
                 </svg>
                 {tgBusy ? 'Готовим ссылку…' : 'Открыть Telegram-бот'}
               </button>
-              <StepUpModal
-                open={stepUp.modalOpen}
-                onOpenChange={stepUp.setModalOpen}
-                onPassed={stepUp.handlePassed}
-                actionLabel="Привязать Telegram"
-              />
             </>
           ) : null}
         </div>
+
+        {/* StepUpModal lives OUTSIDE the isAuthenticated branch so it
+            survives a session-expiry edge case mid-flow: if the access
+            token refresh fails while the OTP modal is open and the user
+            flips to isAuthenticated=false, an inside-the-branch modal
+            would unmount with stepUp.modalOpen still true, stranding
+            the state machine. Mirrors ConnectedAccountsSection:280
+            pattern. */}
+        <StepUpModal
+          open={stepUp.modalOpen}
+          onOpenChange={stepUp.setModalOpen}
+          onPassed={stepUp.handlePassed}
+          actionLabel="Привязать Telegram"
+        />
       </div>
     </section>
   )

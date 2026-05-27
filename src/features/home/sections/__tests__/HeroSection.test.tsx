@@ -31,6 +31,9 @@ const mockUseStepUp = vi.fn(() => ({
 }))
 vi.mock('@/hooks/useIdentityManagement', () => ({
   useConnectTelegramIdentity: () => mockUseConnectTelegramIdentity(),
+  // Default: no TG identity → CTA falls through to the connect flow.
+  // Tests that need an already-linked path can override per-test.
+  useIdentities: () => ({ data: { identities: [] } }),
 }))
 vi.mock('@/hooks/useStepUp', () => ({
   useStepUp: () => mockUseStepUp(),

@@ -29,8 +29,15 @@ export default function HomePage() {
   const scrollY = useScrollY()
   const router = useRouter()
 
-  // Auth
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // Auth — gated on `hydrated` to suppress SSR/CSR markup divergence.
+  // Zustand persist starts unhydrated → isAuthenticated=false on the server;
+  // after rehydrate on the client, a returning user flips to true and any
+  // auth-conditional markup would change shape mid-hydration (React 19
+  // hydration error). Pass the AND-gated value down so children don't each
+  // have to re-derive the guard.
+  const isAuthenticatedRaw = useAuthStore((s) => s.isAuthenticated)
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const isAuthenticated = hydrated && isAuthenticatedRaw
   const openAuth = useAuthSheetStore((s) => s.openAuth)
 
   // Card pagination (page index per section)
