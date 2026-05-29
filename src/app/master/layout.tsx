@@ -10,7 +10,9 @@ import { EmailVerificationBanner } from '@/components/master/EmailVerificationBa
 import { useTMA } from '@/hooks/useTelegramApp'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
-  const { user, accessToken, hydrated } = useAuthStore()
+  // See AdminLayout note: must wait for `refreshing` to settle before deciding
+  // to bounce to /auth, or every F5 logs returning master users out.
+  const { user, accessToken, hydrated, refreshing } = useAuthStore()
   const { isTMA } = useTMA()
   const router = useRouter()
   const pathname = usePathname()
@@ -28,16 +30,23 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
     pathname === '/master/about'
 
   useEffect(() => {
-    if (isPublicPage || !hydrated) return
-    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname, 'master')); return }
+    if (isPublicPage || !hydrated || refreshing) return
+    if (!accessToken) {
+      // See AdminLayout: child effects run before Providers flips `refreshing`,
+      // so a persisted `user` with no AT means the silent refresh is pending —
+      // wait instead of bouncing a valid session to /auth.
+      if (user) return
+      router.replace(buildLocalAuthUrl(pathname, 'master'))
+      return
+    }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
-  }, [hydrated, accessToken, user, router, pathname, isPublicPage])
+  }, [hydrated, refreshing, accessToken, user, router, pathname, isPublicPage])
 
   if (isPublicPage) return <>{children}</>
 
-  if (!hydrated || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
+  if (!hydrated || refreshing || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-surface-base">

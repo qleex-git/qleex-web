@@ -10,17 +10,26 @@ import { canAccessSupport } from '@/lib/permissions'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 
 export default function SupportLayout({ children }: { children: React.ReactNode }) {
-  const { user, accessToken, hydrated } = useAuthStore()
+  // See AdminLayout note: must wait for `refreshing` to settle before deciding
+  // to bounce to /auth, or every F5 logs returning support users out.
+  const { user, accessToken, hydrated, refreshing } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
 
   useEffect(() => {
-    if (!hydrated) return
-    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname, 'support')); return }
+    if (!hydrated || refreshing) return
+    if (!accessToken) {
+      // See AdminLayout: child effects run before Providers flips `refreshing`,
+      // so a persisted `user` with no AT means the silent refresh is pending —
+      // wait instead of bouncing a valid session to /auth.
+      if (user) return
+      router.replace(buildLocalAuthUrl(pathname, 'support'))
+      return
+    }
     if (user && !canAccessSupport(user.role)) { router.replace('/'); return }
-  }, [hydrated, accessToken, user, router, pathname])
+  }, [hydrated, refreshing, accessToken, user, router, pathname])
 
-  if (!hydrated || !accessToken) return null
+  if (!hydrated || refreshing || !accessToken) return null
   if (user && !canAccessSupport(user.role)) return <AccessDenied />
 
   return (

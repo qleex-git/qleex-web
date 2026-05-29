@@ -29,6 +29,16 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
   const [menuOpen, setMenuOpen] = useState(false)
   const [avatarOpen, setAvatarOpen] = useState(false)
   const { user, logout } = useAuthStore()
+  // Before zustand-persist rehydrates from localStorage, `isAuthenticated` is
+  // false on first paint. Without this gate, returning users see "Войти" flash
+  // on every reload until the silent refresh resolves a few frames later. We
+  // render an invisible same-shape placeholder during the resolving window so
+  // the decision waits until we actually know the answer — server + first
+  // client paint render the placeholder, then it flips straight to avatar OR
+  // "Войти" without ever showing the wrong one.
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const refreshing = useAuthStore((s) => s.refreshing)
+  const authResolving = !hydrated || refreshing
   const router = useRouter()
   const headerRef = useRef<HTMLElement>(null)
 
@@ -112,7 +122,17 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
 
         {/* Right side */}
         <div className="flex items-center gap-3">
-          {isAuthenticated ? (
+          {authResolving ? (
+            // Same shape as the "Войти" button below — invisible content
+            // reserves the layout slot so the eventual avatar/button swap-in
+            // causes zero CLS and zero "Войти" flash.
+            <div
+              aria-hidden
+              className="rounded-full border border-transparent px-10 py-2.5 text-sm font-bold invisible"
+            >
+              Войти
+            </div>
+          ) : isAuthenticated ? (
             <Popover open={avatarOpen} onOpenChange={setAvatarOpen}>
               <PopoverTrigger asChild>
                 <button className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">

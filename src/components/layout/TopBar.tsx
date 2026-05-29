@@ -36,6 +36,14 @@ export function TopBar() {
   const { selectedCity, setCity } = useCityStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
   const { isAuthenticated, user, logout } = useAuthStore()
+  // Before zustand-persist rehydrates from localStorage, `isAuthenticated` is
+  // false on first paint — returning users would see "Войти" flash on F5
+  // until the silent refresh resolves. Defer the avatar/login decision until
+  // we actually know the answer; SSR + first client paint render a same-size
+  // invisible placeholder so the flip happens without CLS or wrong content.
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const refreshing = useAuthStore((s) => s.refreshing)
+  const authResolving = !hydrated || refreshing
   const openAuth = useAuthSheetStore((s) => s.openAuth)
   const pathname = usePathname()
   const router = useRouter()
@@ -201,7 +209,17 @@ export function TopBar() {
           </CityPicker>
 
           {/* Auth: Avatar popover / Login button */}
-          {isAuthenticated ? (
+          {authResolving ? (
+            // Same shape as the "Войти" button — invisible reserves the slot
+            // so the eventual avatar/button swap-in causes zero CLS and zero
+            // "Войти" flash for returning users on F5.
+            <div
+              aria-hidden
+              className="ml-1 rounded-full border border-transparent px-10 py-2.5 text-sm font-bold invisible"
+            >
+              Войти
+            </div>
+          ) : isAuthenticated ? (
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
                 <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">

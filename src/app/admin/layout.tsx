@@ -10,17 +10,35 @@ import { canAccessAdmin } from '@/lib/permissions'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, accessToken, hydrated } = useAuthStore()
+  // `refreshing` is set true by Providers' on-load silent refresh (RT cookie
+  // → AT). Without waiting for it, the F5 sequence on a returning admin is:
+  // hydrate → no AT in memory yet → this effect fires → redirect to /auth
+  // before the cookie-driven refresh can land the AT. Same reload-race the
+  // useRequireAuth guard was hardened against in 4b1fc19 — apply the same
+  // wait here, otherwise admin/support/master subdomains log everyone out
+  // on every reload.
+  const { user, accessToken, hydrated, refreshing } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
 
   useEffect(() => {
-    if (!hydrated) return
-    if (!accessToken) { router.replace(buildLocalAuthUrl(pathname, 'admin')); return }
+    if (!hydrated || refreshing) return
+    if (!accessToken) {
+      // `refreshing` alone is not enough: child effects run before the parent
+      // Providers effect that flips `refreshing` true, so on the post-hydration
+      // commit this fires while `refreshing` is still false. A persisted `user`
+      // with no AT means that silent refresh is about to run — wait for it
+      // rather than bounce a valid session to /auth. On refresh failure
+      // Providers.logout() clears `user`, so this re-runs and falls through to
+      // the redirect. Mirrors the `if (user) return` guard in useRequireAuth.
+      if (user) return
+      router.replace(buildLocalAuthUrl(pathname, 'admin'))
+      return
+    }
     if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
-  }, [hydrated, accessToken, user, router, pathname])
+  }, [hydrated, refreshing, accessToken, user, router, pathname])
 
-  if (!hydrated || !accessToken) return null
+  if (!hydrated || refreshing || !accessToken) return null
   if (user && !canAccessAdmin(user.role)) return <AccessDenied />
 
   return (
