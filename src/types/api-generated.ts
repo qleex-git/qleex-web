@@ -7002,7 +7002,7 @@ export interface components {
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             title: string;
         };
@@ -7104,7 +7104,7 @@ export interface components {
             /** Format: int32 */
             durationMinutes: number;
             name: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
         };
         CreateTagDto: {
@@ -7139,7 +7139,7 @@ export interface components {
             startsAt: string;
         };
         CreateTipDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             amountRubles?: number;
             deviceId?: string;
             /** Format: uuid */
@@ -7684,7 +7684,7 @@ export interface components {
             hasIntakeForm: boolean;
             /** Format: uuid */
             id: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: int32 */
             sortOrder: number;
@@ -8548,9 +8548,9 @@ export interface components {
             /** Format: uuid */
             id?: string;
             name: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
-            /** Format: int32 */
+            /** Format: int64 */
             priceOverride?: number;
             /** Format: uuid */
             salonServiceId: string;
@@ -8796,7 +8796,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: int32 */
             sortOrder: number;
