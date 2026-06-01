@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
@@ -15,6 +15,7 @@ export default function SupportLayout({ children }: { children: React.ReactNode 
   const { user, accessToken, hydrated, refreshing } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   useEffect(() => {
     if (!hydrated || refreshing) return
@@ -23,11 +24,14 @@ export default function SupportLayout({ children }: { children: React.ReactNode 
       // so a persisted `user` with no AT means the silent refresh is pending —
       // wait instead of bouncing a valid session to /auth.
       if (user) return
-      router.replace(buildLocalAuthUrl(pathname, 'support'))
+      // Preserve full path + query as returnTo (see AdminLayout).
+      const search = searchParams.toString()
+      const returnTo = search ? `${pathname}?${search}` : pathname
+      router.replace(buildLocalAuthUrl(returnTo, 'support'))
       return
     }
     if (user && !canAccessSupport(user.role)) { router.replace('/'); return }
-  }, [hydrated, refreshing, accessToken, user, router, pathname])
+  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams])
 
   if (!hydrated || refreshing || !accessToken) return null
   if (user && !canAccessSupport(user.role)) return <AccessDenied />

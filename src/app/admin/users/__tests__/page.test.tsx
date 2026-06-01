@@ -3,6 +3,14 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+let mockSearchParams = new URLSearchParams()
+const mockReplace = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/admin/users',
+  useSearchParams: () => mockSearchParams,
+}))
+
 vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     listUsers: vi.fn(),
@@ -45,7 +53,10 @@ const suspendedUser = {
   identifiers: [{ provider: 'EMAIL', value: 'test@example.com', verified: true }],
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockSearchParams = new URLSearchParams()
+})
 
 describe('AdminUsersPage', () => {
   it('renders heading', () => {
@@ -76,7 +87,18 @@ describe('AdminUsersPage', () => {
     expect(labels).toContain('ADMIN')
   })
 
-  it('filters users by role', async () => {
+  it('filters users by the role param from the URL', async () => {
+    mockSearchParams = new URLSearchParams('role=MASTER')
+    mockListUsers.mockResolvedValue({
+      data: { success: true, data: [activeUser, suspendedUser] },
+    } as never)
+    render(<AdminUsersPage />, { wrapper })
+    await waitFor(() => expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1))
+
+    expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
+  })
+
+  it('clicking a role writes it to the URL (survives nav / back / reload)', async () => {
     mockListUsers.mockResolvedValue({
       data: { success: true, data: [activeUser, suspendedUser] },
     } as never)
@@ -85,8 +107,7 @@ describe('AdminUsersPage', () => {
 
     const masterBtn = screen.getAllByRole('button').find((b) => b.textContent === 'MASTER')!
     fireEvent.click(masterBtn)
-    expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
-    expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1)
+    expect(mockReplace).toHaveBeenCalledWith('/admin/users?role=MASTER', { scroll: false })
   })
 
   it('searches users by identifier', async () => {

@@ -13,10 +13,12 @@ let authState: {
 }
 
 const replace = vi.fn()
+let mockSearchParams = new URLSearchParams()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace }),
   usePathname: () => '/admin',
+  useSearchParams: () => mockSearchParams,
 }))
 
 vi.mock('@/stores/auth', () => ({
@@ -39,6 +41,7 @@ import AdminLayout from '../layout'
 
 beforeEach(() => {
   replace.mockClear()
+  mockSearchParams = new URLSearchParams()
   authState = { user: null, accessToken: null, hydrated: false, refreshing: false }
 })
 
@@ -65,6 +68,13 @@ describe('AdminLayout auth gate', () => {
     authState = { user: null, accessToken: null, hydrated: true, refreshing: false }
     render(<AdminLayout><div>child</div></AdminLayout>)
     expect(replace).toHaveBeenCalledWith('/auth?returnTo=/admin')
+  })
+
+  it('preserves the query string in returnTo so re-auth lands on the filtered page', () => {
+    mockSearchParams = new URLSearchParams('tab=analytics&status=pending')
+    authState = { user: null, accessToken: null, hydrated: true, refreshing: false }
+    render(<AdminLayout><div>child</div></AdminLayout>)
+    expect(replace).toHaveBeenCalledWith('/auth?returnTo=/admin?tab=analytics&status=pending')
   })
 
   it('renders chrome for an authenticated admin', () => {

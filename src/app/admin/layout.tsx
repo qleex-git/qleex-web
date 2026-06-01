@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { buildLocalAuthUrl } from '@/lib/urls'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, accessToken, hydrated, refreshing } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   useEffect(() => {
     if (!hydrated || refreshing) return
@@ -32,11 +33,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       // Providers.logout() clears `user`, so this re-runs and falls through to
       // the redirect. Mirrors the `if (user) return` guard in useRequireAuth.
       if (user) return
-      router.replace(buildLocalAuthUrl(pathname, 'admin'))
+      // Preserve the full path + query as returnTo so post-auth lands the admin
+      // back on the exact filtered sub-page (e.g. /admin/users?status=pending),
+      // not the bare path.
+      const search = searchParams.toString()
+      const returnTo = search ? `${pathname}?${search}` : pathname
+      router.replace(buildLocalAuthUrl(returnTo, 'admin'))
       return
     }
     if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
-  }, [hydrated, refreshing, accessToken, user, router, pathname])
+  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams])
 
   if (!hydrated || refreshing || !accessToken) return null
   if (user && !canAccessAdmin(user.role)) return <AccessDenied />

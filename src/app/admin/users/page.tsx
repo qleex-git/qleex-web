@@ -12,7 +12,7 @@ import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { Search, ExternalLink, ShieldBan, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
@@ -26,11 +26,27 @@ const ROLES = KNOWN_ROLES
 
 export default function AdminUsersPage() {
   const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  // Pagination + role filter live in the URL so they survive navigation,
+  // browser back, and reload (and the page is shareable). The text `query` is
+  // a purely client-side filter over the fetched page, kept local for instant
+  // feedback without a router write per keystroke.
+  const page = Math.max(0, Number(searchParams.get('page') ?? '0') || 0)
+  const roleFilter = searchParams.get('role') ?? 'all'
   const [query, setQuery] = useState('')
-  const [roleFilter, setRoleFilter] = useState<string>('all')
   const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
-  const [page, setPage] = useState(0)
   const qc = useQueryClient()
+
+  function setParams(updates: Record<string, string | undefined>) {
+    const params = new URLSearchParams(searchParams.toString())
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) params.set(key, value)
+      else params.delete(key)
+    }
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
   const actor = useAuthStore((s) => s.user)
   const actorRole = actor?.role ?? ''
 
@@ -93,7 +109,7 @@ export default function AdminUsersPage() {
             variant={roleFilter === r ? 'default' : 'outline'}
             size="sm"
             className="rounded-xl h-9"
-            onClick={() => setRoleFilter(r)}
+            onClick={() => setParams({ role: r === 'all' ? undefined : r, page: undefined })}
           >
             {r === 'all' ? 'Все' : r}
           </Button>
@@ -223,12 +239,12 @@ export default function AdminUsersPage() {
       {/* Pagination controls */}
       <div className="flex items-center justify-between">
         <Button variant="outline" size="sm" className="rounded-xl"
-          disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          disabled={page === 0} onClick={() => setParams({ page: page - 1 > 0 ? String(page - 1) : undefined })}>
           <ChevronLeft size={14} className="mr-1" /> Назад
         </Button>
         <span className="text-xs text-text-muted">Страница {page + 1}</span>
         <Button variant="outline" size="sm" className="rounded-xl"
-          disabled={(users ?? []).length < 50} onClick={() => setPage((p) => p + 1)}>
+          disabled={(users ?? []).length < 50} onClick={() => setParams({ page: String(page + 1) })}>
           Вперёд <ChevronRight size={14} className="ml-1" />
         </Button>
       </div>

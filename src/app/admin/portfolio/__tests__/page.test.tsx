@@ -3,6 +3,14 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+let mockSearchParams = new URLSearchParams()
+const mockReplace = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/admin/portfolio',
+  useSearchParams: () => mockSearchParams,
+}))
+
 vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     listPortfolio: vi.fn(),
@@ -59,7 +67,10 @@ const rejectedPhoto = {
   createdAt: '2025-01-11T10:00:00Z',
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockSearchParams = new URLSearchParams()
+})
 
 describe('AdminPortfolioPage', () => {
   it('renders skeleton while loading', () => {
@@ -93,7 +104,18 @@ describe('AdminPortfolioPage', () => {
     })
   })
 
-  it('filter switches refetch', async () => {
+  it('reads the status filter from the URL and refetches with it', async () => {
+    mockSearchParams = new URLSearchParams('status=APPROVED')
+    mockListPortfolio.mockResolvedValue({
+      data: { success: true, data: [approvedPhoto] },
+    } as never)
+    render(<AdminPortfolioPage />, { wrapper })
+    await waitFor(() => {
+      expect(mockListPortfolio).toHaveBeenCalledWith(0, 50, 'APPROVED')
+    })
+  })
+
+  it('clicking a filter writes status to the URL (survives nav / back / reload)', async () => {
     mockListPortfolio.mockResolvedValue({
       data: { success: true, data: [approvedPhoto] },
     } as never)
@@ -101,9 +123,7 @@ describe('AdminPortfolioPage', () => {
     await waitFor(() => expect(screen.getByText('Анна Мастер')).toBeInTheDocument())
 
     fireEvent.click(screen.getByText('Одобрено'))
-    await waitFor(() => {
-      expect(mockListPortfolio).toHaveBeenCalledWith(0, 50, 'APPROVED')
-    })
+    expect(mockReplace).toHaveBeenCalledWith('/admin/portfolio?status=APPROVED', { scroll: false })
   })
 
   it('moderate button opens ReasonDialog', async () => {

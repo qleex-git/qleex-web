@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { supportApi } from '@/lib/admin-api'
@@ -35,9 +35,21 @@ function SupportTicketsContent() {
   const searchParams = useSearchParams()
   const selectedId = searchParams.get('selected')
 
-  const [status, setStatus] = useState('')
-  const [type, setType] = useState('')
+  // Filters live in the URL so the support agent's status/type selection
+  // survives navigation, browser back, and reload, and stays shareable.
+  const status = searchParams.get('status') ?? ''
+  const type = searchParams.get('type') ?? ''
   const qc = useQueryClient()
+
+  function setParams(updates: Record<string, string | undefined>) {
+    const params = new URLSearchParams(searchParams.toString())
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) params.set(key, value)
+      else params.delete(key)
+    }
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
 
   const { data: tickets, isLoading, isError, refetch } = useQuery({
     queryKey: ['support', 'tickets', { status, type }],
@@ -74,9 +86,7 @@ function SupportTicketsContent() {
   })
 
   function selectTicket(id: string | null) {
-    const params = new URLSearchParams(searchParams.toString())
-    if (id) params.set('selected', id); else params.delete('selected')
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+    setParams({ selected: id ?? undefined })
   }
 
   const activeFilterCount = [status, type].filter(Boolean).length
@@ -92,11 +102,11 @@ function SupportTicketsContent() {
         emptyState={<div className="py-16 text-center text-text-muted">Тикетов не найдено</div>}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
-            <select data-testid="status-filter" value={status} onChange={(e) => setStatus(e.target.value)}
+            <select data-testid="status-filter" value={status} onChange={(e) => setParams({ status: e.target.value || undefined })}
               className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
               {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
-            <select data-testid="type-filter" value={type} onChange={(e) => setType(e.target.value)}
+            <select data-testid="type-filter" value={type} onChange={(e) => setParams({ type: e.target.value || undefined })}
               className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
               {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>

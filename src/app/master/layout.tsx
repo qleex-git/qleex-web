@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth'
 import { buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
@@ -16,6 +16,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const { isTMA } = useTMA()
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   // Public master pages — skip auth, render without chrome.
   // We check BOTH the internal rewrite target (/master/help, /master/about)
@@ -36,13 +37,16 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
       // so a persisted `user` with no AT means the silent refresh is pending —
       // wait instead of bouncing a valid session to /auth.
       if (user) return
-      router.replace(buildLocalAuthUrl(pathname, 'master'))
+      // Preserve full path + query as returnTo (see AdminLayout).
+      const search = searchParams.toString()
+      const returnTo = search ? `${pathname}?${search}` : pathname
+      router.replace(buildLocalAuthUrl(returnTo, 'master'))
       return
     }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
-  }, [hydrated, refreshing, accessToken, user, router, pathname, isPublicPage])
+  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams, isPublicPage])
 
   if (isPublicPage) return <>{children}</>
 

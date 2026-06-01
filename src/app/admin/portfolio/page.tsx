@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { useFilterParams, enumCodec, numberCodec } from '@/hooks/useFilterParams'
 import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
@@ -21,9 +22,16 @@ const STATUS_COLORS: Record<string, string> = {
 
 type StatusFilter = 'all' | ModerationStatus
 
-export default function AdminPortfolioPage() {
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(0)
+function AdminPortfolioContent() {
+  // Status filter + pagination live in the URL (survive back / reload, shareable).
+  const { filters, setFilter } = useFilterParams({
+    codecs: {
+      status: enumCodec(['all', 'APPROVED', 'REJECTED'] as const, 'all'),
+      page: numberCodec(0),
+    },
+  })
+  const statusFilter: StatusFilter = filters.status
+  const page = filters.page
   const [moderateTarget, setModerateTarget] = useState<{ photoId: string; status: ModerationStatus } | null>(null)
   const qc = useQueryClient()
   const actor = useAuthStore((s) => s.user)
@@ -50,8 +58,8 @@ export default function AdminPortfolioPage() {
   })
 
   function handleFilterChange(f: StatusFilter) {
-    setStatusFilter(f)
-    setPage(0)
+    // setFilter auto-resets page when changing any non-page key.
+    setFilter('status', f)
   }
 
   if (isError && !photos) return <QueryErrorCard onRetry={() => void refetch()} />
@@ -147,7 +155,7 @@ export default function AdminPortfolioPage() {
             variant="outline"
             size="sm"
             disabled={page === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            onClick={() => setFilter('page', Math.max(0, page - 1))}
           >
             Назад
           </Button>
@@ -158,7 +166,7 @@ export default function AdminPortfolioPage() {
             variant="outline"
             size="sm"
             disabled={photos.length < 50}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setFilter('page', page + 1)}
           >
             Далее
           </Button>
@@ -178,5 +186,14 @@ export default function AdminPortfolioPage() {
         }}
       />
     </div>
+  )
+}
+
+export default function AdminPortfolioPage() {
+  // useFilterParams reads useSearchParams — needs a Suspense boundary.
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <AdminPortfolioContent />
+    </Suspense>
   )
 }

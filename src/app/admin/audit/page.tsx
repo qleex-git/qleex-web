@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { useFilterParams, stringCodec, numberCodec } from '@/hooks/useFilterParams'
 import { useQuery } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { toast } from 'sonner'
@@ -22,15 +23,24 @@ const ACTIONS = [
 ]
 const ENTITY_TYPES = ['USER', 'BOOKING', 'PAYMENT', 'TICKET', 'MASTER', 'REVIEW']
 
-export default function AdminAuditPage() {
-  const [page, setPage] = useState(0)
-  const [size, setSize] = useState(50)
-  const [action, setAction] = useState('')
-  const [actorId, setActorId] = useState('')
+function AdminAuditContent() {
+  // All server-side filters + pagination live in the URL so they survive
+  // navigation, browser back, and reload, and are shareable. `actorId` (a free
+  // text input) is debounced to avoid a router write per keystroke.
+  const { filters, setFilter, resetFilters } = useFilterParams({
+    codecs: {
+      page: numberCodec(0),
+      size: numberCodec(50),
+      action: stringCodec(''),
+      actorId: stringCodec(''),
+      entityType: stringCodec(''),
+      from: stringCodec(''),
+      to: stringCodec(''),
+    },
+    debounceKeys: ['actorId'],
+  })
+  const { page, size, action, actorId, entityType, from, to } = filters
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null)
-  const [entityType, setEntityType] = useState('')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
 
   const params = {
     page, size,
@@ -41,17 +51,13 @@ export default function AdminAuditPage() {
     ...(to ? { to } : {}),
   }
 
+  // Exclude size + page from the badge count — they aren't "filters".
   const activeFilterCount = [action, actorId, entityType, from, to].filter(Boolean).length
 
   const { data: events, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit', params],
     queryFn: () => adminApi.listAudit(params).then((r) => r.data.data ?? []),
   })
-
-  const resetFilters = () => {
-    setAction(''); setActorId(''); setEntityType('')
-    setFrom(''); setTo(''); setPage(0)
-  }
 
   const handleExport = async () => {
     try {
@@ -73,22 +79,22 @@ export default function AdminAuditPage() {
 
   const filterContent = (
     <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-3">
-      <select value={action} onChange={(e) => { setAction(e.target.value); setPage(0) }}
+      <select value={action} onChange={(e) => setFilter('action', e.target.value)}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
         <option value="">Все действия</option>
         {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
       </select>
-      <select value={entityType} onChange={(e) => { setEntityType(e.target.value); setPage(0) }}
+      <select value={entityType} onChange={(e) => setFilter('entityType', e.target.value)}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>
       <input type="text" placeholder="Actor ID" aria-label="Actor ID" value={actorId}
-        onChange={(e) => { setActorId(e.target.value); setPage(0) }}
+        onChange={(e) => setFilter('actorId', e.target.value)}
         className="w-full md:w-36 rounded-lg border bg-surface-base px-3 py-1.5 text-sm" />
-      <input type="date" aria-label="Дата от" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }}
+      <input type="date" aria-label="Дата от" value={from} onChange={(e) => setFilter('from', e.target.value)}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
-      <input type="date" aria-label="Дата до" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }}
+      <input type="date" aria-label="Дата до" value={to} onChange={(e) => setFilter('to', e.target.value)}
         className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-base" />
       {activeFilterCount > 0 && (
         <button onClick={resetFilters} className="text-sm text-text-muted hover:text-foreground px-2 py-1.5">Сбросить</button>
@@ -101,17 +107,17 @@ export default function AdminAuditPage() {
       <div className="flex items-center gap-2 text-sm">
         <span className="text-text-muted">Размер:</span>
         {[25, 50, 100].map((s) => (
-          <button key={s} onClick={() => { setSize(s); setPage(0) }}
+          <button key={s} onClick={() => setFilter('size', s)}
             className={`px-2 py-0.5 rounded ${size === s ? 'bg-foreground text-background' : 'text-text-muted hover:text-foreground'}`}>
             {s}
           </button>
         ))}
       </div>
       <div className="flex items-center gap-2 text-sm">
-        <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}
+        <button onClick={() => setFilter('page', Math.max(0, page - 1))} disabled={page === 0}
           className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-surface-tinted transition-colors">←</button>
         <span className="text-text-muted">Стр. {page + 1}</span>
-        <button onClick={() => setPage((p) => p + 1)} disabled={!events || events.length < size}
+        <button onClick={() => setFilter('page', page + 1)} disabled={!events || events.length < size}
           className="px-3 py-1 rounded-lg border disabled:opacity-30 hover:bg-surface-tinted transition-colors">→</button>
       </div>
     </div>
@@ -241,5 +247,14 @@ export default function AdminAuditPage() {
         )}
       </ResponsiveSheet>
     </div>
+  )
+}
+
+export default function AdminAuditPage() {
+  // useFilterParams reads useSearchParams — needs a Suspense boundary.
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <AdminAuditContent />
+    </Suspense>
   )
 }

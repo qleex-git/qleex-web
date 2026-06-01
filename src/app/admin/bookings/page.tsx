@@ -1,10 +1,10 @@
 'use client'
 
-import { Suspense, useState, useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { adminApi } from '@/lib/admin-api'
-import { useFilterParams, enumCodec, stringCodec } from '@/hooks/useFilterParams'
+import { useFilterParams, enumCodec, stringCodec, numberCodec } from '@/hooks/useFilterParams'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -30,11 +30,11 @@ function AdminBookingsContent() {
     codecs: {
       status: enumCodec(['all', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'] as const, 'all'),
       q: stringCodec(''),
+      page: numberCodec(0),
     },
     debounceKeys: ['q'],
   })
-
-  const [page, setPage] = useState(0)
+  const page = filters.page
 
   const { data: bookings, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'bookings', page],
@@ -149,12 +149,12 @@ function AdminBookingsContent() {
       {/* Pagination controls */}
       <div className="flex items-center justify-between pt-4">
         <Button variant="outline" size="sm" className="rounded-xl"
-          disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          disabled={page === 0} onClick={() => setFilter('page', Math.max(0, page - 1))}>
           <ChevronLeft size={14} className="mr-1" /> Назад
         </Button>
         <span className="text-xs text-text-muted">Страница {page + 1}</span>
         <Button variant="outline" size="sm" className="rounded-xl"
-          disabled={(bookings ?? []).length < 50} onClick={() => setPage((p) => p + 1)}>
+          disabled={(bookings ?? []).length < 50} onClick={() => setFilter('page', page + 1)}>
           Вперёд <ChevronRight size={14} className="ml-1" />
         </Button>
       </div>

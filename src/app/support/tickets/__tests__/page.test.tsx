@@ -3,10 +3,13 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+let mockSearchParams = new URLSearchParams()
+const mockReplace = vi.fn()
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, back: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/support/tickets',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }))
 
 vi.mock('@/lib/admin-api', () => ({
@@ -33,7 +36,10 @@ const ticket = {
   createdAt: '2025-06-01T10:00:00Z', updatedAt: '2025-06-01T10:00:00Z',
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockSearchParams = new URLSearchParams()
+})
 
 describe('SupportTicketsPage', () => {
   it('renders ticket list from support API', async () => {
@@ -42,17 +48,25 @@ describe('SupportTicketsPage', () => {
     await waitFor(() => expect(screen.getAllByText('Help needed').length).toBeGreaterThanOrEqual(1))
   })
 
-  it('filters by status', async () => {
+  it('reads the status filter from the URL and passes it to the API', async () => {
+    mockSearchParams = new URLSearchParams('status=OPEN')
     mockListTickets.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<SupportTicketsPage />, { wrapper })
-
-    fireEvent.change(screen.getAllByTestId('status-filter')[0]!, { target: { value: 'OPEN' } })
 
     await waitFor(() => {
       expect(mockListTickets).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'OPEN' }),
       )
     })
+  })
+
+  it('writes the status filter to the URL (survives nav / back / reload)', () => {
+    mockListTickets.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    render(<SupportTicketsPage />, { wrapper })
+
+    fireEvent.change(screen.getAllByTestId('status-filter')[0]!, { target: { value: 'OPEN' } })
+
+    expect(mockReplace).toHaveBeenCalledWith('/support/tickets?status=OPEN', { scroll: false })
   })
 
   it('renders heading', () => {

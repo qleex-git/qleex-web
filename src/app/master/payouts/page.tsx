@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { useFilterParams, numberCodec } from '@/hooks/useFilterParams'
 import { usePayouts, usePayoutSummary, usePayoutSettings, useUpdatePayoutSettings } from '@/hooks/usePayouts'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -30,8 +31,10 @@ function formatKopecks(k: number): string {
 
 /* ── Page ─────────────────────────────────────────────────────────── */
 
-export default function PayoutsPage() {
-  const [page, setPage] = useState(0)
+function PayoutsContent() {
+  // Pagination lives in the URL so it survives back / reload and is shareable.
+  const { filters, setFilter } = useFilterParams({ codecs: { page: numberCodec(0) } })
+  const page = filters.page
   const { data: payoutsPage, isLoading } = usePayouts(page)
   const { data: summary } = usePayoutSummary()
   const { data: settings } = usePayoutSettings()
@@ -111,7 +114,7 @@ export default function PayoutsPage() {
               <div className="mt-4 flex items-center justify-center gap-3">
                 <button
                   disabled={page === 0}
-                  onClick={() => setPage(p => p - 1)}
+                  onClick={() => setFilter('page', Math.max(0, page - 1))}
                   className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
                 >
                   Назад
@@ -119,7 +122,7 @@ export default function PayoutsPage() {
                 <span className="text-[13px] text-foreground/50">{page + 1} / {totalPages}</span>
                 <button
                   disabled={page + 1 >= totalPages}
-                  onClick={() => setPage(p => p + 1)}
+                  onClick={() => setFilter('page', page + 1)}
                   className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
                 >
                   Далее
@@ -130,6 +133,15 @@ export default function PayoutsPage() {
         )}
       </Section>
     </div>
+  )
+}
+
+export default function PayoutsPage() {
+  // useFilterParams reads useSearchParams — needs a Suspense boundary.
+  return (
+    <Suspense fallback={<div className="p-4" />}>
+      <PayoutsContent />
+    </Suspense>
   )
 }
 
