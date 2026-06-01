@@ -99,6 +99,7 @@ jobs:
             NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN || '' }}
             NEXT_PUBLIC_GA4_ID=${{ secrets.NEXT_PUBLIC_GA4_ID || '' }}
             NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '' }}
+            NEXT_PUBLIC_MAGIC_LINK_ENABLED=${{ secrets.NEXT_PUBLIC_MAGIC_LINK_ENABLED || '' }}
             NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
 
       # Trivy IMAGE scan: blocks deploy if pushed image has HIGH/CRITICAL
