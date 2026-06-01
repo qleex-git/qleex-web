@@ -3940,6 +3940,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/masters/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMastersByAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/masters/by-slug/{slug}": {
         parameters: {
             query?: never;
@@ -5625,6 +5641,16 @@ export interface components {
         };
         ApiResponseMasterAnalyticsDto: {
             data?: components["schemas"]["MasterAnalyticsDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseMasterCatalogPage: {
+            data?: components["schemas"]["MasterCatalogPage"];
             details?: {
                 [key: string]: string;
             };
@@ -7446,6 +7472,19 @@ export interface components {
             /** Format: int64 */
             totalActive: number;
         };
+        MasterCatalogPage: {
+            degraded: boolean;
+            items: components["schemas"]["MasterProfileSummaryDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: date */
+            suggestedNextDate?: string;
+            /** Format: int32 */
+            total: number;
+            truncated: boolean;
+        };
         MasterClientDto: {
             alert?: string;
             avatarUrl?: string;
@@ -7593,6 +7632,7 @@ export interface components {
             vacationStart?: string;
         };
         MasterProfileSummaryDto: {
+            availableSlotsPreview?: string[];
             avatarUrl?: string;
             /** Format: double */
             averageRating?: number;
@@ -7607,6 +7647,8 @@ export interface components {
             displayName: string;
             /** Format: double */
             distanceKm?: number;
+            /** Format: date-time */
+            earliestSlotAt?: string;
             /** Format: int32 */
             favoritesCount: number;
             featured: boolean;
@@ -16125,7 +16167,7 @@ export interface operations {
                 city?: string;
                 salonId?: string;
                 q?: string;
-                sort?: "DEFAULT" | "RATING" | "POPULAR" | "NEWEST" | "DISTANCE";
+                sort?: "DEFAULT" | "RATING" | "POPULAR" | "NEWEST" | "DISTANCE" | "EARLIEST_AVAILABLE";
                 category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
                 priceMin?: number;
                 priceMax?: number;
@@ -16149,6 +16191,43 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListMasterProfileSummaryDto"];
+                };
+            };
+        };
+    };
+    listMastersByAvailability: {
+        parameters: {
+            query: {
+                city?: string;
+                salonId?: string;
+                q?: string;
+                sort?: "DEFAULT" | "RATING" | "POPULAR" | "NEWEST" | "DISTANCE" | "EARLIEST_AVAILABLE";
+                category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+                priceMin?: number;
+                priceMax?: number;
+                minRating?: number;
+                latitude?: number;
+                longitude?: number;
+                radiusKm?: number;
+                bbox?: string;
+                availableDate: string;
+                timesOfDay?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterCatalogPage"];
                 };
             };
         };
