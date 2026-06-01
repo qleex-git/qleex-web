@@ -324,6 +324,9 @@ const CLIENT_POLICY: HostPolicy = {
     { type: 'exact', value: '/profile' },
     { type: 'exact', value: '/settings/privacy' },
     { type: 'prefix', value: '/salons' },
+    // Magic-link landing — a dedicated /auth/* path (the bare /auth redirect to
+    // `/` is exact-match only, so this is reachable). CLIENT/MASTER only.
+    { type: 'exact', value: '/auth/magic' },
   ],
   rewrites: {},
   denyRules: [
@@ -346,6 +349,7 @@ const MASTER_POLICY: HostPolicy = {
   context: 'master',
   allow: [
     { type: 'exact', value: '/auth' },
+    { type: 'exact', value: '/auth/magic' },
     { type: 'exact', value: '/settings/privacy' },
   ],
   rewrites: {

@@ -26,7 +26,7 @@ import {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name'
+export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name' | 'magic-link-sent'
 export type AuthMode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
@@ -62,6 +62,15 @@ export interface AuthFlow {
   switchMode: (m: AuthMode) => void
   submitPhone: () => Promise<void>
   submitEmail: (data: EmailForm) => Promise<void>
+  /** Request a magic-link email; on success advances to the 'magic-link-sent' step. */
+  submitMagicLink: (data: EmailForm) => Promise<void>
+  /**
+   * Consume a magic-link token (on the /auth/magic landing). Resolves into the
+   * same outcomes as submitOtp: authenticated → completeAuth, new user →
+   * 'name', or registration_pending → 'consent'. **Rethrows** on an invalid/
+   * expired/used token so the landing can show its error UI.
+   */
+  verifyMagicLinkToken: (token: string) => Promise<void>
   submitOtp: (data: OtpForm) => Promise<void>
   submitTelegramOtp: (data: OtpForm) => Promise<void>
   submitConsent: () => Promise<void>
@@ -201,6 +210,61 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       track('otp_requested', { mode: 'email' })
     } catch (err) {
       toast.error(extractError(err, 'Не удалось отправить код'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function submitMagicLink({ email }: EmailForm) {
+    setLoading(true)
+    try {
+      await authApi.requestMagicLink(email, turnstileToken)
+      setTurnstileToken(null)
+      setIdentifier(email)
+      setStep('magic-link-sent')
+      track('magic_link_requested', { mode: 'email' })
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось отправить ссылку'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function verifyMagicLinkToken(token: string) {
+    setLoading(true)
+    try {
+      // Two-stage registration is the only signup flow — verify carries no
+      // registrationData; backend either authenticates (existing) or issues a
+      // pending-registration token (new). Mirrors submitOtp.
+      const res = await authApi.verifyMagicLink(token)
+      const tokens = res.data.data
+      if (!tokens) throw new Error('Auth response missing tokens')
+
+      if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
+        setPendingToken(tokens.pendingRegistration.pendingToken)
+        track('auth_consent_step_shown', { mode: 'magic-link' })
+        setStep('consent')
+        return
+      }
+
+      await createSession(tokens.refreshToken)
+      setTokens(tokens.accessToken, tokens.refreshToken)
+      track('auth_success', { mode: 'magic-link' })
+
+      if (tokens.newUser) {
+        setStep('name')
+      } else {
+        const meRes = await authApi.whoami()
+        const me = meRes.data.data
+        if (!me) throw new Error('Whoami response missing user')
+        setUser(me)
+        completeAuth()
+      }
+    } catch (err) {
+      track('auth_failed', { mode: 'magic-link' })
+      // Rethrow so the landing page renders the "link expired" UI. (Unlike the
+      // sheet flows, there's no inline form to toast against here.)
+      throw err
     } finally {
       setLoading(false)
     }
@@ -565,6 +629,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     switchMode,
     submitPhone,
     submitEmail,
+    submitMagicLink,
+    verifyMagicLinkToken,
     submitOtp,
     submitTelegramOtp,
     submitConsent,

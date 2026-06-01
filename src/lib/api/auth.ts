@@ -63,6 +63,30 @@ export const authApi = {
       withRegContext(context),
     ),
 
+  /**
+   * Passwordless magic-link: request a sign-in link to [email]. Always succeeds
+   * (200) for any valid email — unified sign-in/sign-up, no account-existence
+   * enumeration. CLIENT/MASTER only (backend 404s on admin/support sub-sites).
+   */
+  requestMagicLink: (email: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<null>>('/auth/email/magic-link/request', { email }, {
+      headers: turnstileHeaders(turnstileToken),
+    }),
+
+  /**
+   * Consume the single-use [token] read from the magic-link URL fragment. The
+   * account context is bound server-side to the token (not the client), so no
+   * X-Registration-Context here. Returns the same AuthVerifyResponse shape as
+   * email-OTP verify (authenticated | registration_pending). [registrationData]
+   * carries the consent bundle for a first-time sign-up.
+   */
+  verifyMagicLink: (token: string, registrationData?: RegistrationData) =>
+    api.post<ApiResponse<TokenResponse>>('/auth/email/magic-link/verify', {
+      token,
+      deviceId: getDeviceId(),
+      registrationData,
+    }),
+
   telegramIntent: (context?: AccountContext) =>
     api.post<ApiResponse<TelegramLoginIntentResponse>>('/auth/telegram/intent', null,
       withRegContext(context),

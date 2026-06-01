@@ -27,6 +27,7 @@ export const TurnstileActions = {
   STAFF_EMAIL_OTP_VERIFY: 'staff_email_otp_verify',
   EMAIL_ADD_REQUEST: 'email_add_request',
   EMAIL_CHANGE_REQUEST: 'email_change_request',
+  MAGIC_LINK_REQUEST: 'magic_link_request',
 } as const
 
 export type TurnstileAction = (typeof TurnstileActions)[keyof typeof TurnstileActions]

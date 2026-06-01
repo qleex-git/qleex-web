@@ -104,6 +104,19 @@ export function getGoogleClientId(): string | undefined {
   return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
 }
 
+/**
+ * Master switch for passwordless magic-link sign-in (the "Войти по ссылке на
+ * email" option + the /auth/magic landing). CLIENT/MASTER only — the backend
+ * 404s on admin/support sub-sites, and the button is host-gated too. email-OTP
+ * stays the always-available fallback.
+ *
+ * Build-time only (NEXT_PUBLIC_*). Backend toggle is `app.auth.magic-link.enabled`;
+ * the two MUST be flipped together (backend also exposes it via /api/v1/public/config).
+ */
+export function isMagicLinkEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_MAGIC_LINK_ENABLED === 'true'
+}
+
 /** Apple OAuth client ID (Services ID) for AppleID JS SDK. */
 export function getAppleClientId(): string | undefined {
   return process.env.NEXT_PUBLIC_APPLE_CLIENT_ID
