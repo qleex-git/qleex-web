@@ -268,6 +268,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       track('auth_success', { mode: 'magic-link' })
 
       if (tokens.newUser) {
+        // newUser=true is only reachable when the backend took the NewCreated
+        // branch, which requires a validated legal-acceptance bundle — so consent
+        // is ALREADY recorded server-side and we only need the name. Magic-link
+        // verify sends no registrationData, so in practice this is unreachable
+        // (new users always come back as registration_pending → consent above);
+        // it stays as the correct fallback if registrationData is ever bundled.
         setStep('name')
       } else {
         const meRes = await authApi.whoami()
