@@ -33,7 +33,9 @@ const chipOff = 'border-border-interactive bg-white text-text-secondary hover:bo
 
 export function CatalogDateFilter({ date, timesOfDay, onDateChange, onTimesOfDayChange }: CatalogDateFilterProps) {
   const [calOpen, setCalOpen] = useState(false)
+  // Midnight-normalised so the `before` matcher doesn't disable today itself.
   const today = new Date()
+  today.setHours(0, 0, 0, 0)
   const todayYmd = toYmd(today)
   const tomorrowYmd = toYmd(addDays(today, 1))
   // Parse "YYYY-MM-DD" as LOCAL midnight so the calendar highlights the right day.
@@ -53,18 +55,18 @@ export function CatalogDateFilter({ date, timesOfDay, onDateChange, onTimesOfDay
         Когда
       </p>
       <div className="flex flex-wrap gap-2">
-        <button className={cn(chipBase, !date ? chipOn : chipOff)} onClick={() => onDateChange(undefined)}>
+        <button aria-pressed={!date} className={cn(chipBase, !date ? chipOn : chipOff)} onClick={() => onDateChange(undefined)}>
           Любая дата
         </button>
-        <button className={cn(chipBase, date === todayYmd ? chipOn : chipOff)} onClick={() => onDateChange(todayYmd)}>
+        <button aria-pressed={date === todayYmd} className={cn(chipBase, date === todayYmd ? chipOn : chipOff)} onClick={() => onDateChange(todayYmd)}>
           Сегодня
         </button>
-        <button className={cn(chipBase, date === tomorrowYmd ? chipOn : chipOff)} onClick={() => onDateChange(tomorrowYmd)}>
+        <button aria-pressed={date === tomorrowYmd} className={cn(chipBase, date === tomorrowYmd ? chipOn : chipOff)} onClick={() => onDateChange(tomorrowYmd)}>
           Завтра
         </button>
         <Popover open={calOpen} onOpenChange={setCalOpen}>
           <PopoverTrigger asChild>
-            <button className={cn(chipBase, 'flex items-center gap-1.5', date && !isPreset ? chipOn : chipOff)}>
+            <button aria-pressed={!!date && !isPreset} className={cn(chipBase, 'flex items-center gap-1.5', date && !isPreset ? chipOn : chipOff)}>
               <CalendarDays size={14} />
               {customLabel}
             </button>
@@ -94,6 +96,7 @@ export function CatalogDateFilter({ date, timesOfDay, onDateChange, onTimesOfDay
             <button
               key={opt.token}
               title={opt.hint}
+              aria-pressed={timesOfDay.includes(opt.token)}
               className={cn(chipBase, timesOfDay.includes(opt.token) ? chipOn : chipOff)}
               onClick={() => toggleTod(opt.token)}
             >

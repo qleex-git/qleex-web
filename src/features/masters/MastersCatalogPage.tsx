@@ -145,16 +145,20 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const availPageData = availabilityQuery.data
 
   /* ── Data fetching ── */
-  // Disable the plain list query while availability mode owns the results (the
-  // availability hook is itself disabled without a date, so exactly one is active).
-  const listQuery = useMastersList(availabilityMode ? { ...filters.masterFilters, availableDate: undefined } : filters.masterFilters)
+  // Exactly one query is active: availability mode disables the plain list, and
+  // useMastersAvailability is itself disabled without a date.
+  const listQuery = useMastersList(filters.masterFilters, { enabled: !availabilityMode })
 
   const masters = availabilityMode ? availPageData?.items : listQuery.data
   const isLoading = availabilityMode ? availabilityQuery.isLoading : listQuery.isLoading
   const error = availabilityMode ? availabilityQuery.error : listQuery.error
   const refetch = availabilityMode ? availabilityQuery.refetch : listQuery.refetch
-  const degraded = availabilityMode && availPageData?.degraded === true
-  const truncated = availabilityMode && availPageData?.truncated === true
+  // keepPreviousData shows the prior page while the next loads — gate the
+  // page-level banners/count on FRESH data so a stale page's truncated/degraded
+  // flags or total don't flash during a page turn.
+  const availFresh = availabilityMode && !availabilityQuery.isPlaceholderData
+  const degraded = availFresh && availPageData?.degraded === true
+  const truncated = availFresh && availPageData?.truncated === true
   const suggestedNextDate = availabilityMode ? availPageData?.suggestedNextDate : undefined
 
   // No featured rail in availability mode — it's a filtered, ranked view.
@@ -394,22 +398,41 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               {/* Empty state */}
               {!isLoading && !error && rest.length === 0 && featured.length === 0 && (
                 <div data-testid="masters-empty">
-                {availabilityMode && suggestedNextDate ? (
-                  /* "Next available date" escape hatch — jump the date filter to
-                     the soonest date any candidate has a free slot. */
-                  <div className="py-16 text-center">
-                    <p className="font-medium text-foreground">Нет свободных окон на выбранную дату</p>
-                    <p className="mt-1 text-sm text-text-muted">
-                      Ближайшая дата с записью — {new Date(`${suggestedNextDate}T00:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
-                    </p>
-                    <button
-                      data-testid="availability-next-date"
-                      onClick={() => filters.handleDateChange(suggestedNextDate)}
-                      className="mt-4 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
-                    >
-                      Показать ближайшую свободную дату
-                    </button>
-                  </div>
+                {availabilityMode ? (
+                  /* Availability mode: a date is set, so an empty result means
+                     "no free slots on this date" — not thin supply. Offer the
+                     "next available date" escape hatch when we have a (valid) one. */
+                  (() => {
+                    const next = suggestedNextDate ? new Date(`${suggestedNextDate}T00:00:00`) : null
+                    const nextValid = next && !Number.isNaN(next.getTime())
+                    return (
+                      <div className="py-16 text-center">
+                        <p className="font-medium text-foreground">Нет свободных окон на выбранную дату</p>
+                        {nextValid && (
+                          <>
+                            <p className="mt-1 text-sm text-text-muted">
+                              Ближайшая дата с записью — {next.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
+                            </p>
+                            <button
+                              data-testid="availability-next-date"
+                              onClick={() => filters.handleDateChange(suggestedNextDate)}
+                              className="mt-4 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                            >
+                              Показать ближайшую свободную дату
+                            </button>
+                          </>
+                        )}
+                        <div className="mt-4">
+                          <button
+                            onClick={filters.handleFilterReset}
+                            className="text-sm font-medium text-text-muted transition-colors hover:text-primary hover:underline"
+                          >
+                            Сбросить фильтры
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })()
                 ) : (
                   <CatalogEmptyState
                     reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
@@ -498,7 +521,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                   </button>
                   <span className="text-sm text-text-muted">Стр. {availPage + 1} из {totalPages}</span>
                   <button
-                    disabled={availPage + 1 >= totalPages}
+                    // Also stop at a short page: when truncated, `total` (hence
+                    // totalPages) over-counts the reachable pages, so a partial
+                    // page means there's nothing after it.
+                    disabled={availPage + 1 >= totalPages || rest.length < AVAIL_PAGE_SIZE}
                     onClick={() => { setAvailPage((p) => p + 1); window.scrollTo({ top: 0 }) }}
                     className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
                   >

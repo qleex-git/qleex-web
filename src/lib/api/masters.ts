@@ -49,7 +49,9 @@ export const mastersApi = {
         city: params.city,
         salonId: params.salonId,
         q: params.q,
-        sort: params.sort && params.sort !== 'DEFAULT' ? params.sort : undefined,
+        // EARLIEST_AVAILABLE only exists on the availability endpoint — never
+        // forward it to the plain list (it would otherwise silently fall back).
+        sort: params.sort && params.sort !== 'DEFAULT' && params.sort !== 'EARLIEST_AVAILABLE' ? params.sort : undefined,
         category: params.category,
         priceMin: params.priceMin,
         priceMax: params.priceMax,

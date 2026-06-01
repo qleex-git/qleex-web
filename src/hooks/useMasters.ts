@@ -24,6 +24,9 @@ export interface MasterFilters {
 }
 
 export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
+  // NOTE: availableDate / timesOfDay are intentionally omitted — they belong to
+  // the availability endpoint only, and useMastersAvailability adds them to its
+  // own query key explicitly. Do NOT call useMastersList with those set.
   const result: Record<string, unknown> = {}
   if (f.city) result.city = f.city
   if (f.q) result.q = f.q
@@ -39,7 +42,7 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   return result
 }
 
-export function useMastersList(filters: MasterFilters) {
+export function useMastersList(filters: MasterFilters, options?: { enabled?: boolean }) {
   const normalized = normalizeFilters(filters)
   const listingType = filters.listingType ?? 'all'
   return useQuery({
@@ -50,6 +53,7 @@ export function useMastersList(filters: MasterFilters) {
       if (listingType === 'master') return data.filter(m => m.salonId == null)
       return data
     },
+    enabled: options?.enabled ?? true,
     placeholderData: keepPreviousData,
   })
 }

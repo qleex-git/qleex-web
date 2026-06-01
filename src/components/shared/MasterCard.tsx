@@ -217,17 +217,24 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
         {master.availableSlotsPreview && master.availableSlotsPreview.length > 0 ? (
           <div data-testid="slot-chips" className="mt-2 flex flex-wrap gap-1.5">
             {master.availableSlotsPreview.map((iso) => {
+              // Derive the date in the MASTER's tz so the profile opens on the
+              // right day. Fall back to UTC (not the viewer's local tz) when the
+              // master timezone is missing, to avoid an off-by-one for far tz.
               const dateParam = new Intl.DateTimeFormat('sv-SE', {
                 year: 'numeric', month: '2-digit', day: '2-digit',
-                ...(master.timezone ? { timeZone: master.timezone } : {}),
+                timeZone: master.timezone ?? 'UTC',
               }).format(new Date(iso))
+              const goToSlot = () => router.push(`${href}?date=${dateParam}&slot=${encodeURIComponent(iso)}`)
               return (
                 <button
                   key={iso}
                   className="rounded-lg border border-border-focus bg-surface-tinted px-2.5 py-1 text-[12px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    router.push(`${href}?date=${dateParam}&slot=${encodeURIComponent(iso)}`)
+                  onClick={(e) => { e.stopPropagation(); goToSlot() }}
+                  // Stop Enter/Space from also triggering the card's keydown
+                  // handler (which would navigate to the bare profile and clobber
+                  // the slot deep-link).
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); goToSlot() }
                   }}
                 >
                   {formatSlotTime(iso, master.timezone)}
