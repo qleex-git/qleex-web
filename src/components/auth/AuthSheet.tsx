@@ -40,9 +40,14 @@ interface AuthSheetProps {
 const DOT_STEPS = ['identifier', 'otp', 'consent', 'name'] as const // visual dots (telegram-otp shares the OTP dot)
 
 function StepDots({ step }: { step: string }) {
+  // telegram-otp shares the OTP dot; magic-link / magic-link-sent are an
+  // alternative branch off identifier (the user finishes via the email link),
+  // so they map to the identifier dot rather than leaving every dot unlit.
   const currentIdx = step === 'telegram-otp'
-    ? 1 // telegram-otp shares the OTP dot
-    : DOT_STEPS.indexOf(step as typeof DOT_STEPS[number])
+    ? 1
+    : step === 'magic-link' || step === 'magic-link-sent'
+      ? 0
+      : DOT_STEPS.indexOf(step as typeof DOT_STEPS[number])
 
   return (
     <div className="flex items-center justify-center gap-2 py-3">

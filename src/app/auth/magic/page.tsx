@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useAuthFlow } from '@/hooks/useAuthFlow'
 import { useHostContext } from '@/hooks/useHostContext'
 import { isMagicLinkEnabled } from '@/lib/features'
+import { sanitizeReturnTo } from '@/lib/routes'
 import { AuthConsentStep, AuthNameStep } from '@/components/auth/steps'
 import { Button } from '@/components/ui/button'
 import type { AccountContext } from '@/lib/account-context'
@@ -57,7 +58,9 @@ export default function MagicLinkPage() {
     const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : ''
     const t = new URLSearchParams(hash).get('token')
     const rt = new URLSearchParams(window.location.search).get('returnTo')
-    if (rt && rt.startsWith('/')) setReturnTo(rt)
+    // Full prefix/scheme/host-context validation — a bare `startsWith('/')` still
+    // admits `/\evil.com`, payment paths, and cross-context targets (open redirect).
+    setReturnTo(sanitizeReturnTo(rt, '/', ctx === 'master' ? 'master' : 'client'))
     if (t) {
       setToken(t)
       // Strip the fragment (and any query) from the address bar + history entry.
@@ -65,7 +68,7 @@ export default function MagicLinkPage() {
     }
     setHashRead(true)
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [])
+  }, [ctx])
 
   async function confirm() {
     if (!token) return

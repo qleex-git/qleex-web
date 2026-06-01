@@ -453,7 +453,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ MAGIC-LINK REQUEST ═══ */}
             {step === 'magic-link' && (
               <div className="space-y-6">
-                <button onClick={() => setStep('identifier')} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                {/* Reset the MAGIC_LINK_REQUEST-bound token: the identifier step mints
+                    an EMAIL_OTP_REQUEST token, and a stale action-bound token leaks
+                    across steps and would be rejected by the backend action-binding. */}
+                <button onClick={() => { setTurnstileToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="text-center">
@@ -498,7 +501,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ MAGIC-LINK SENT ═══ */}
             {step === 'magic-link-sent' && (
               <div className="space-y-6">
-                <button onClick={() => setStep('identifier')} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={() => { setTurnstileToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="flex flex-col items-center gap-4 py-4 text-center">
