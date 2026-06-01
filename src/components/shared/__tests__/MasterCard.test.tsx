@@ -85,6 +85,29 @@ describe('MasterCard', () => {
     expect(screen.getByText('от 500 ₽')).toBeInTheDocument()
   })
 
+  it('renders bookable slot chips and deep-links with date + slot on click', async () => {
+    const user = userEvent.setup()
+    render(
+      <MasterCard
+        master={{
+          ...master,
+          timezone: 'UTC',
+          availableSlotsPreview: ['2026-06-20T10:00:00Z', '2026-06-20T10:30:00Z'],
+        }}
+      />,
+    )
+    expect(screen.getByTestId('slot-chips')).toBeInTheDocument()
+    const tenAm = screen.getByRole('button', { name: '10:00' })
+    await user.click(tenAm)
+    expect(mockPush).toHaveBeenCalledWith('/masters/m1?date=2026-06-20&slot=2026-06-20T10%3A00%3A00Z')
+  })
+
+  it('falls back to the next-slot hint when there are no preview slots', () => {
+    render(<MasterCard master={{ ...master, timezone: 'UTC', nextSlotAt: '2026-06-21T09:00:00Z' }} />)
+    expect(screen.queryByTestId('slot-chips')).not.toBeInTheDocument()
+    expect(screen.getByTestId('next-slot')).toBeInTheDocument()
+  })
+
   it('renders up to 3 active service badges + overflow', () => {
     render(<MasterCard master={master} />)
     expect(screen.getByText('Маникюр')).toBeInTheDocument()

@@ -3,10 +3,11 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { useMastersList, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
+import { useMastersList, useMastersAvailability, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useCityStore, findCityByToken } from '@/stores/city'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
+import { isMastersAvailabilityEnabled } from '@/lib/masters-availability'
 import { useCatalogGeo } from '@/hooks/useCatalogGeo'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
@@ -121,12 +122,45 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     seededRef.current = true
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ── Data fetching ── */
-  const { data: masters, isLoading, error, refetch } = useMastersList(filters.masterFilters)
+  /* ── Availability mode (slot-accurate date/time filter) ── */
+  const availabilityEnabled = isMastersAvailabilityEnabled()
+  const availabilityMode = availabilityEnabled && !!filters.urlFilters.availableDate
+  const AVAIL_PAGE_SIZE = 24
+  const [availPage, setAvailPage] = useState(0)
+  // Reset to the first page whenever the availability query shape changes.
+  // "Adjust state during render" pattern (https://react.dev/learn/you-might-not-need-an-effect)
+  // — the same approach useCatalogFilters uses for the URL→query sync.
+  const availSignature = JSON.stringify([
+    filters.urlFilters.availableDate, filters.urlFilters.timesOfDay, filters.masterFilters.sort,
+    filters.masterFilters.city, filters.masterFilters.category, filters.masterFilters.priceMin,
+    filters.masterFilters.priceMax, filters.masterFilters.minRating, filters.debouncedQuery,
+  ])
+  const [lastAvailSignature, setLastAvailSignature] = useState(availSignature)
+  if (availSignature !== lastAvailSignature) {
+    setLastAvailSignature(availSignature)
+    setAvailPage(0)
+  }
 
+  const availabilityQuery = useMastersAvailability(filters.masterFilters, availPage, AVAIL_PAGE_SIZE)
+  const availPageData = availabilityQuery.data
+
+  /* ── Data fetching ── */
+  // Disable the plain list query while availability mode owns the results (the
+  // availability hook is itself disabled without a date, so exactly one is active).
+  const listQuery = useMastersList(availabilityMode ? { ...filters.masterFilters, availableDate: undefined } : filters.masterFilters)
+
+  const masters = availabilityMode ? availPageData?.items : listQuery.data
+  const isLoading = availabilityMode ? availabilityQuery.isLoading : listQuery.isLoading
+  const error = availabilityMode ? availabilityQuery.error : listQuery.error
+  const refetch = availabilityMode ? availabilityQuery.refetch : listQuery.refetch
+  const degraded = availabilityMode && availPageData?.degraded === true
+  const truncated = availabilityMode && availPageData?.truncated === true
+  const suggestedNextDate = availabilityMode ? availPageData?.suggestedNextDate : undefined
+
+  // No featured rail in availability mode — it's a filtered, ranked view.
   const featured = useMemo(
-    () => (!filters.debouncedQuery && masters ? masters.filter(m => m.featured) : []),
-    [masters, filters.debouncedQuery],
+    () => (!availabilityMode && !filters.debouncedQuery && masters ? masters.filter(m => m.featured) : []),
+    [masters, filters.debouncedQuery, availabilityMode],
   )
 
   const rest = useMemo(
@@ -154,7 +188,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   }, [mobileFiltersOpen])
 
   /* ── Computed ── */
-  const totalCount = masters?.length ?? 0
+  const totalCount = availabilityMode ? (availPageData?.total ?? 0) : (masters?.length ?? 0)
+  const totalPages = availabilityMode ? Math.ceil((availPageData?.total ?? 0) / AVAIL_PAGE_SIZE) : 1
 
   /* ── Filter content (rendered inside popover sheet) ── */
   const filterContent = (
@@ -164,6 +199,9 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
       onReset={filters.handleFilterReset}
       hasGeo={geo.geoPermission.isSupported}
       onNearbyToggle={geo.handleNearbyToggle}
+      availabilityEnabled={availabilityEnabled}
+      onDateChange={filters.handleDateChange}
+      onTimesOfDayChange={filters.handleTimesOfDayChange}
     />
   )
 
@@ -259,6 +297,9 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 hasGeo={geo.geoPermission.isSupported}
                 nearbyActive={filters.nearbyActive}
                 onNearbyToggle={geo.handleNearbyToggle}
+                availabilityEnabled={availabilityEnabled}
+                onDateChange={filters.handleDateChange}
+                onTimesOfDayChange={filters.handleTimesOfDayChange}
               />
             )}
 
@@ -294,6 +335,20 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               {filters.nearbyActive && !geo.geoError && (
                 <p data-testid="geo-active" className="mb-4 flex items-center gap-1 text-xs text-text-muted">
                   <MapPin size={11} /> Используется ваше местоположение
+                </p>
+              )}
+
+              {/* Availability: degraded fallback banner (Stage-2 timed out) */}
+              {degraded && (
+                <p data-testid="availability-degraded" className="mb-4 rounded-xl bg-surface-tinted px-3 py-2 text-xs text-text-muted">
+                  Доступность временно недоступна — показаны все мастера.
+                </p>
+              )}
+
+              {/* Availability: truncation note — never present a capped set as exact */}
+              {truncated && !degraded && rest.length > 0 && (
+                <p data-testid="availability-truncated" className="mb-4 text-xs text-text-muted">
+                  Показаны первые {totalCount}+ — уточните город или фильтры, чтобы сузить поиск.
                 </p>
               )}
 
@@ -339,12 +394,30 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               {/* Empty state */}
               {!isLoading && !error && rest.length === 0 && featured.length === 0 && (
                 <div data-testid="masters-empty">
-                <CatalogEmptyState
-                  reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
-                  cityName={cityName}
-                  onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
-                  onBrowseAll={filters.handleFilterReset}
-                />
+                {availabilityMode && suggestedNextDate ? (
+                  /* "Next available date" escape hatch — jump the date filter to
+                     the soonest date any candidate has a free slot. */
+                  <div className="py-16 text-center">
+                    <p className="font-medium text-foreground">Нет свободных окон на выбранную дату</p>
+                    <p className="mt-1 text-sm text-text-muted">
+                      Ближайшая дата с записью — {new Date(`${suggestedNextDate}T00:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
+                    </p>
+                    <button
+                      data-testid="availability-next-date"
+                      onClick={() => filters.handleDateChange(suggestedNextDate)}
+                      className="mt-4 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                    >
+                      Показать ближайшую свободную дату
+                    </button>
+                  </div>
+                ) : (
+                  <CatalogEmptyState
+                    reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
+                    cityName={cityName}
+                    onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
+                    onBrowseAll={filters.handleFilterReset}
+                  />
+                )}
                 </div>
               )}
 
@@ -411,6 +484,27 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                     </div>
                   )}
                 </>
+              )}
+
+              {/* ── Availability pagination ── */}
+              {availabilityMode && !isLoading && totalPages > 1 && (
+                <div data-testid="availability-pagination" className="mt-8 flex items-center justify-center gap-4">
+                  <button
+                    disabled={availPage === 0}
+                    onClick={() => { setAvailPage((p) => Math.max(0, p - 1)); window.scrollTo({ top: 0 }) }}
+                    className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
+                  >
+                    Назад
+                  </button>
+                  <span className="text-sm text-text-muted">Стр. {availPage + 1} из {totalPages}</span>
+                  <button
+                    disabled={availPage + 1 >= totalPages}
+                    onClick={() => { setAvailPage((p) => p + 1); window.scrollTo({ top: 0 }) }}
+                    className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
+                  >
+                    Вперёд
+                  </button>
+                </div>
               )}
 
               {/* spacer */}

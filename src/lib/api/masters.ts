@@ -9,6 +9,7 @@ import type {
   MasterPeakTimes,
   MasterProfile,
   MasterProfileSummary,
+  MasterCatalogPage,
   MasterSchedule,
   MasterService,
   MasterServiceBreakdown,
@@ -54,6 +55,38 @@ export const mastersApi = {
         priceMax: params.priceMax,
         minRating: params.minRating,
         availableToday: params.availableToday || undefined,
+        latitude: params.latitude,
+        longitude: params.longitude,
+        radiusKm: params.radiusKm,
+        bbox: params.bbox,
+      }),
+    }),
+
+  /**
+   * Slot-accurate availability catalog: masters with a real free slot on
+   * `availableDate`, optionally within `timesOfDay` windows ("morning",
+   * "afternoon", "evening"). Returns a paginated {@link MasterCatalogPage}.
+   */
+  availability: (params: {
+    availableDate: string; timesOfDay?: string[]; page?: number; size?: number;
+    city?: string; salonId?: string; q?: string; sort?: string;
+    category?: string; priceMin?: number; priceMax?: number;
+    minRating?: number; latitude?: number; longitude?: number; radiusKm?: number; bbox?: string;
+  }) =>
+    api.get<ApiResponse<MasterCatalogPage>>('/public/masters/availability', {
+      params: cleanParams({
+        availableDate: params.availableDate,
+        timesOfDay: params.timesOfDay?.length ? params.timesOfDay.join(',') : undefined,
+        page: params.page,
+        size: params.size,
+        city: params.city,
+        salonId: params.salonId,
+        q: params.q,
+        sort: params.sort && params.sort !== 'DEFAULT' ? params.sort : undefined,
+        category: params.category,
+        priceMin: params.priceMin,
+        priceMax: params.priceMax,
+        minRating: params.minRating,
         latitude: params.latitude,
         longitude: params.longitude,
         radiusKm: params.radiusKm,

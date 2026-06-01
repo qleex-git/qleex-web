@@ -3,7 +3,9 @@
 import { cn } from '@/lib/utils'
 import { MapPin, X } from 'lucide-react'
 import { SORT_OPTIONS, GEO_SORT, CATEGORY_OPTIONS } from '@/features/masters/constants'
+import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
 import type { MasterFilters } from '@/hooks/useMasters'
+import type { MasterSort } from '@/types/api'
 
 interface DesktopFilterDrawerProps {
   readonly open: boolean
@@ -14,7 +16,12 @@ interface DesktopFilterDrawerProps {
   readonly hasGeo: boolean
   readonly nearbyActive: boolean
   readonly onNearbyToggle: () => void
+  readonly availabilityEnabled?: boolean
+  readonly onDateChange?: (date: string | undefined) => void
+  readonly onTimesOfDayChange?: (tods: string[]) => void
 }
+
+const EARLIEST_SORT: { value: MasterSort; label: string } = { value: 'EARLIEST_AVAILABLE', label: 'Ближайшие' }
 
 export function DesktopFilterDrawer({
   open,
@@ -25,11 +32,19 @@ export function DesktopFilterDrawer({
   hasGeo,
   nearbyActive,
   onNearbyToggle,
+  availabilityEnabled,
+  onDateChange,
+  onTimesOfDayChange,
 }: DesktopFilterDrawerProps) {
   if (!open) return null
 
-  const sortOptions = hasGeo ? [...SORT_OPTIONS, GEO_SORT] : SORT_OPTIONS
+  const sortOptions = [
+    ...SORT_OPTIONS,
+    ...(hasGeo ? [GEO_SORT] : []),
+    ...(filters.availableDate ? [EARLIEST_SORT] : []),
+  ]
   const currentSort = filters.sort ?? 'DEFAULT'
+  const showDate = availabilityEnabled && onDateChange && onTimesOfDayChange
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Фильтры">
@@ -87,6 +102,17 @@ export function DesktopFilterDrawer({
             <div className="h-1 w-1 rounded-full" style={{ background: 'rgba(var(--raw-gold-rgb), 0.5)' }} />
             <div className="h-px flex-1" style={{ background: 'linear-gradient(270deg, rgba(var(--raw-gold-rgb), 0.35), rgba(var(--raw-gold-rgb), 0.08) 80%, transparent)' }} />
           </div>
+
+          {showDate && (
+            <div className="relative px-10 pt-7">
+              <CatalogDateFilter
+                date={filters.availableDate}
+                timesOfDay={filters.timesOfDay ?? []}
+                onDateChange={onDateChange}
+                onTimesOfDayChange={onTimesOfDayChange}
+              />
+            </div>
+          )}
 
           <div className="relative grid grid-cols-[200px_1fr_240px] gap-8 px-10 py-7">
             <div>

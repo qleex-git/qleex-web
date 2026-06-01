@@ -8,10 +8,21 @@ import type { MasterSort, ServiceCategory, MasterProfileSummary } from '@/types/
 
 /* ── URL -> Filter sync ─────────────────────────────────────────── */
 
+export const TIME_OF_DAY_TOKENS = ['morning', 'afternoon', 'evening'] as const
+export type TimeOfDayToken = (typeof TIME_OF_DAY_TOKENS)[number]
+
+/** Parse the `tod` csv param into a deduped, ordered list of valid tokens. */
+export function parseTimesOfDay(raw: string | null): TimeOfDayToken[] {
+  if (!raw) return []
+  const set = new Set(raw.split(',').map((t) => t.trim().toLowerCase()))
+  return TIME_OF_DAY_TOKENS.filter((t) => set.has(t))
+}
+
 export function parseFiltersFromParams(params: URLSearchParams): {
   sort: MasterSort; category?: ServiceCategory; priceMin?: number; priceMax?: number
   minRating?: number; availableToday?: boolean
   latitude?: number; longitude?: number; radiusKm?: number
+  availableDate?: string; timesOfDay: TimeOfDayToken[]
 } {
   return {
     sort: (params.get('sort') as MasterSort) || 'DEFAULT',
@@ -23,6 +34,8 @@ export function parseFiltersFromParams(params: URLSearchParams): {
     latitude: params.get('latitude') ? Number(params.get('latitude')) : undefined,
     longitude: params.get('longitude') ? Number(params.get('longitude')) : undefined,
     radiusKm: params.get('radiusKm') ? Number(params.get('radiusKm')) : undefined,
+    availableDate: params.get('date') || undefined,
+    timesOfDay: parseTimesOfDay(params.get('tod')),
   }
 }
 
@@ -35,6 +48,8 @@ function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): numbe
   if (f.minRating != null) n++
   if (f.availableToday) n++
   if (f.latitude != null) n++
+  if (f.availableDate) n++
+  if (f.timesOfDay.length > 0) n++
   return n
 }
 
@@ -95,6 +110,8 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     latitude: urlFilters.latitude,
     longitude: urlFilters.longitude,
     radiusKm: urlFilters.radiusKm,
+    availableDate: urlFilters.availableDate,
+    timesOfDay: urlFilters.timesOfDay.length ? urlFilters.timesOfDay : undefined,
   }
 
   /* ── URL update utility ── */
@@ -120,6 +137,25 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
   /** Change the catalog city — writes the slug to the URL (the source of truth). */
   const handleCityChange = useCallback((citySlug: string) => {
     updateUrl({ city: citySlug || undefined })
+  }, [updateUrl])
+
+  /**
+   * Set/clear the availability date (YYYY-MM-DD, the `date` param). Clearing it
+   * also drops the time-of-day windows and any EARLIEST_AVAILABLE sort, which
+   * are only meaningful with a date.
+   */
+  const handleDateChange = useCallback((date: string | undefined) => {
+    if (date) {
+      updateUrl({ date })
+    } else {
+      updateUrl({ date: undefined, tod: undefined, sort: urlFilters.sort === 'EARLIEST_AVAILABLE' ? undefined : urlFilters.sort })
+    }
+  }, [updateUrl, urlFilters.sort])
+
+  /** Toggle the set of time-of-day windows (csv `tod` param). No-op without a date. */
+  const handleTimesOfDayChange = useCallback((tods: string[]) => {
+    const ordered = TIME_OF_DAY_TOKENS.filter((t) => tods.includes(t))
+    updateUrl({ tod: ordered.length ? ordered.join(',') : undefined })
   }, [updateUrl])
 
   // Picking a category clears any overlapping free-text `q`. The home
@@ -198,6 +234,8 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     updateUrl,
     handleSearch,
     handleCityChange,
+    handleDateChange,
+    handleTimesOfDayChange,
     handleCategoryChange,
     handleFilterChange,
     handleFilterReset,

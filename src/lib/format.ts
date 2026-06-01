@@ -116,6 +116,13 @@ export function formatNextSlot(isoString: string, timezone?: string): string {
   return `${datePart} в ${time}`
 }
 
+/** Time-only ("14:30") in the master's timezone — for availability slot chips. */
+export function formatSlotTime(isoString: string, timezone?: string): string {
+  const opts: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false }
+  if (timezone) opts.timeZone = timezone
+  return new Intl.DateTimeFormat('ru-RU', opts).format(new Date(isoString))
+}
+
 /**
  * Format 10-digit phone number (without +7 prefix) for display.
  * E.g. "9001234567" -> "(900) 123-45-67"

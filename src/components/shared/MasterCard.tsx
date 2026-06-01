@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 import { Clock, MapPin } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { SocialProofChip } from '@/components/shared/SocialProofChip'
-import { formatNextSlot } from '@/lib/format'
+import { formatNextSlot, formatSlotTime } from '@/lib/format'
 import type { MasterProfileSummary } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
@@ -210,8 +210,33 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold">Рекомендуем</span>
         )}
 
-        {/* Next slot */}
-        {master.nextSlotAt && (
+        {/* Bookable slot chips (availability mode) — clicking a time opens the
+            profile on that date so the user can confirm the booking. The slot is
+            re-verified server-side at booking creation (it may be taken since the
+            catalog was cached), so a stale chip degrades gracefully there. */}
+        {master.availableSlotsPreview && master.availableSlotsPreview.length > 0 ? (
+          <div data-testid="slot-chips" className="mt-2 flex flex-wrap gap-1.5">
+            {master.availableSlotsPreview.map((iso) => {
+              const dateParam = new Intl.DateTimeFormat('sv-SE', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                ...(master.timezone ? { timeZone: master.timezone } : {}),
+              }).format(new Date(iso))
+              return (
+                <button
+                  key={iso}
+                  className="rounded-lg border border-border-focus bg-surface-tinted px-2.5 py-1 text-[12px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    router.push(`${href}?date=${dateParam}&slot=${encodeURIComponent(iso)}`)
+                  }}
+                >
+                  {formatSlotTime(iso, master.timezone)}
+                </button>
+              )
+            })}
+          </div>
+        ) : master.nextSlotAt && (
+          /* Non-availability mode (or no in-window slots): generic next-available hint. */
           <p data-testid="next-slot" className="mt-2 flex items-center gap-1 text-xs text-state-success">
             <Clock size={12} />
             {formatNextSlot(master.nextSlotAt, master.timezone)}

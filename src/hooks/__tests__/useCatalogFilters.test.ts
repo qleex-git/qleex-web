@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 // Import after mocks
-import { useCatalogFilters } from '../useCatalogFilters'
+import { useCatalogFilters, parseFiltersFromParams, parseTimesOfDay } from '../useCatalogFilters'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -142,5 +142,51 @@ describe('useCatalogFilters — selecting a category clears the overlapping text
     const params = new URLSearchParams(url.replace(/^\?/, ''))
     expect(params.get('category')).toBe('HAIR')
     expect(params.get('q')).toBeNull()
+  })
+})
+
+describe('useCatalogFilters — availability (date + time-of-day)', () => {
+  it('parseTimesOfDay keeps valid tokens in canonical order and drops junk', () => {
+    expect(parseTimesOfDay('evening,morning')).toEqual(['morning', 'evening'])
+    expect(parseTimesOfDay('MORNING, lunch')).toEqual(['morning'])
+    expect(parseTimesOfDay(null)).toEqual([])
+  })
+
+  it('parses date + tod URL params into filters', () => {
+    const f = parseFiltersFromParams(new URLSearchParams('date=2026-06-20&tod=morning,evening'))
+    expect(f.availableDate).toBe('2026-06-20')
+    expect(f.timesOfDay).toEqual(['morning', 'evening'])
+  })
+
+  it('exposes availableDate + timesOfDay on masterFilters', () => {
+    mockSearchParams = new URLSearchParams('date=2026-06-20&tod=evening')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+    expect(result.current.masterFilters.availableDate).toBe('2026-06-20')
+    expect(result.current.masterFilters.timesOfDay).toEqual(['evening'])
+  })
+
+  it('handleDateChange writes the date param', () => {
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+    act(() => result.current.handleDateChange('2026-06-21'))
+    const params = new URLSearchParams((mockReplace.mock.calls.at(-1)?.[0] as string).replace(/^\?/, ''))
+    expect(params.get('date')).toBe('2026-06-21')
+  })
+
+  it('clearing the date also drops tod and the EARLIEST_AVAILABLE sort', () => {
+    mockSearchParams = new URLSearchParams('date=2026-06-20&tod=evening&sort=EARLIEST_AVAILABLE')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+    act(() => result.current.handleDateChange(undefined))
+    const params = new URLSearchParams((mockReplace.mock.calls.at(-1)?.[0] as string).replace(/^\?/, ''))
+    expect(params.get('date')).toBeNull()
+    expect(params.get('tod')).toBeNull()
+    expect(params.get('sort')).toBeNull()
+  })
+
+  it('handleTimesOfDayChange writes an ordered csv', () => {
+    mockSearchParams = new URLSearchParams('date=2026-06-20')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+    act(() => result.current.handleTimesOfDayChange(['evening', 'morning']))
+    const params = new URLSearchParams((mockReplace.mock.calls.at(-1)?.[0] as string).replace(/^\?/, ''))
+    expect(params.get('tod')).toBe('morning,evening')
   })
 })

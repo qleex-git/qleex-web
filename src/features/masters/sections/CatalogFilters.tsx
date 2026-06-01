@@ -2,8 +2,10 @@
 
 import { cn } from '@/lib/utils'
 import { MapPin } from 'lucide-react'
+import type { MasterSort } from '@/types/api'
 import type { MasterFilters } from '@/hooks/useMasters'
 import { SORT_OPTIONS, GEO_SORT, CATEGORY_OPTIONS } from '@/features/masters/constants'
+import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -13,7 +15,13 @@ interface CatalogFiltersProps {
   readonly onReset: () => void
   readonly hasGeo?: boolean
   readonly onNearbyToggle?: () => void
+  /** Slot-accurate availability UI (date + time-of-day). Off → section hidden. */
+  readonly availabilityEnabled?: boolean
+  readonly onDateChange?: (date: string | undefined) => void
+  readonly onTimesOfDayChange?: (tods: string[]) => void
 }
+
+const EARLIEST_SORT: { value: MasterSort; label: string } = { value: 'EARLIEST_AVAILABLE', label: 'Ближайшие' }
 
 /* ── Helper ───────────────────────────────────────────────────────── */
 
@@ -31,12 +39,32 @@ function hasActiveFilters(f: MasterFilters): boolean {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyToggle }: CatalogFiltersProps) {
-  const sortOptions = hasGeo ? [...SORT_OPTIONS, GEO_SORT] : SORT_OPTIONS
+export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyToggle, availabilityEnabled, onDateChange, onTimesOfDayChange }: CatalogFiltersProps) {
+  const sortOptions = [
+    ...SORT_OPTIONS,
+    ...(hasGeo ? [GEO_SORT] : []),
+    // "Ближайшие" (earliest available) ranks by free-slot time — only valid
+    // when a date is selected.
+    ...(filters.availableDate ? [EARLIEST_SORT] : []),
+  ]
   const currentSort = filters.sort ?? 'DEFAULT'
+  const showDate = availabilityEnabled && onDateChange && onTimesOfDayChange
 
   return (
     <div className="space-y-6">
+      {/* ── Date + time-of-day (availability) ── */}
+      {showDate && (
+        <>
+          <CatalogDateFilter
+            date={filters.availableDate}
+            timesOfDay={filters.timesOfDay ?? []}
+            onDateChange={onDateChange}
+            onTimesOfDayChange={onTimesOfDayChange}
+          />
+          <div className="border-t border-border-rest" />
+        </>
+      )}
+
       {/* ── Sort — radio pills (vertical) ── */}
       <div>
         <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">

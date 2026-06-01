@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import type { MasterProfile, ServiceCategory } from '@/types/api'
+import type { MasterCatalogPage, MasterProfile, ServiceCategory } from '@/types/api'
 
 export type ListingType = 'all' | 'master' | 'salon'
 
@@ -17,6 +17,10 @@ export interface MasterFilters {
   longitude?: number
   radiusKm?: number
   listingType?: ListingType
+  /** Slot-accurate availability filter (YYYY-MM-DD). Activates the availability catalog. */
+  availableDate?: string
+  /** Time-of-day windows: subset of "morning" | "afternoon" | "evening". */
+  timesOfDay?: string[]
 }
 
 export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
@@ -46,6 +50,42 @@ export function useMastersList(filters: MasterFilters) {
       if (listingType === 'master') return data.filter(m => m.salonId == null)
       return data
     },
+    placeholderData: keepPreviousData,
+  })
+}
+
+const EMPTY_PAGE: MasterCatalogPage = { items: [], total: 0, page: 0, size: 0, truncated: false, degraded: false }
+
+/**
+ * Slot-accurate availability catalog. Enabled only when `filters.availableDate`
+ * is set; otherwise the query is disabled (callers fall back to
+ * {@link useMastersList}). Returns the full {@link MasterCatalogPage} so the UI
+ * can render slot chips, the truncated count, the degraded banner, and the
+ * "next available date" escape hatch.
+ */
+export function useMastersAvailability(filters: MasterFilters, page: number, size: number) {
+  const enabled = !!filters.availableDate
+  const normalized = normalizeFilters(filters)
+  return useQuery({
+    queryKey: ['masters-availability', normalized, filters.availableDate, (filters.timesOfDay ?? []).join(','), page, size],
+    queryFn: () =>
+      mastersApi.availability({
+        availableDate: filters.availableDate!,
+        timesOfDay: filters.timesOfDay,
+        page,
+        size,
+        city: filters.city,
+        q: filters.q,
+        sort: filters.sort,
+        category: filters.category,
+        priceMin: filters.priceMin,
+        priceMax: filters.priceMax,
+        minRating: filters.minRating,
+        latitude: filters.latitude,
+        longitude: filters.longitude,
+        radiusKm: filters.radiusKm,
+      }).then((r) => r.data.data ?? EMPTY_PAGE),
+    enabled,
     placeholderData: keepPreviousData,
   })
 }

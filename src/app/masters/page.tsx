@@ -52,7 +52,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const sp = await searchParams
   const query = normalizeSearchParams(sp)
-  const isFiltered = !!(query.q || query.category)
+  // A date/time availability refinement is a transient, user-specific view —
+  // noindex it alongside q/category-filtered pages.
+  const isFiltered = !!(query.q || query.category || sp.date)
 
   // Display the human city NAME, not the URL slug (`ekaterinburg` → «Екатеринбург»).
   const cityName = query.city ? resolveCityName(query.city) : undefined

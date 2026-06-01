@@ -104,6 +104,10 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   landmark?: string | null
   confidence?: number | null
 }
+/** Paginated slot-accurate availability catalog (GET /public/masters/availability). */
+export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {
+  items: MasterProfileSummary[]
+}
 export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
   deletionRequestedAt?: string | null
@@ -181,7 +185,7 @@ export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING
 
 export type AnyMasterSlot = components['schemas']['AnyMasterSlotDto']
 
-export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
+export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE' | 'EARLIEST_AVAILABLE'
 export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
 
 // ─── Support Tickets (Batch 3) ──────────────────────────────────────────────
