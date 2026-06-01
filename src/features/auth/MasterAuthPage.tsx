@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import dynamic from 'next/dynamic'
 import { extractError } from '@/app/auth/utils'
 import { useResendTimer } from '@/hooks/useResendTimer'
-import { isPhoneAuthEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
@@ -25,7 +25,7 @@ const PhoneInput = dynamic(
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
-type Step = 'identifier' | 'otp' | 'name' | 'email-setup' | 'email-otp' | 'role-check'
+type Step = 'identifier' | 'otp' | 'name' | 'email-setup' | 'email-otp' | 'role-check' | 'magic-link' | 'magic-link-sent'
 type Mode = 'phone' | 'email'
 type RoleResult = 'loading' | 'allowed' | 'needs-profile' | 'denied'
 
@@ -107,6 +107,32 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     } catch (err) {
       setTurnstileToken(null)
       toast.error(extractError(err, 'Не удалось отправить код'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  /* ── Magic-link request ────────────────────────────────────────── */
+
+  function goToMagicLink() {
+    // Carry over a typed email; reset the STAFF_LOGIN Turnstile token — the
+    // magic-link step re-mints one bound to MAGIC_LINK_REQUEST (action-binding).
+    setTurnstileToken(null)
+    setStep('magic-link')
+  }
+
+  async function handleRequestMagicLink() {
+    if (!isValidEmail(email)) return
+    if (turnstileRequired && !turnstileToken) return
+    setLoading(true)
+    try {
+      await authApi.requestMagicLink(email, turnstileToken)
+      setTurnstileToken(null)
+      // Always succeeds (unified sign-in/sign-up; no enumeration) → confirmation.
+      setStep('magic-link-sent')
+    } catch (err) {
+      setTurnstileToken(null)
+      toast.error(extractError(err, 'Не удалось отправить ссылку'))
     } finally {
       setLoading(false)
     }
@@ -404,10 +430,89 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Получить код'}
                 </button>
 
+                {/* Passwordless magic-link — email mode only, behind the flag. Routes
+                    to a dedicated step with its own MAGIC_LINK_REQUEST Turnstile action. */}
+                {isMagicLinkEnabled() && (mode === 'email' || !phoneAuthOn) && (
+                  <button
+                    type="button"
+                    onClick={goToMagicLink}
+                    disabled={loading}
+                    className="w-full rounded-full border border-white/10 py-3 text-[14px] font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white/75 disabled:opacity-40"
+                  >
+                    Войти по ссылке на email
+                  </button>
+                )}
+
                 <p className="text-center text-[13px] text-white/25">
                   Вы клиент?{' '}
                   <Link href="/" className="text-white/40 underline underline-offset-2 hover:text-white/60">Перейти на qleex.com</Link>
                 </p>
+              </div>
+            )}
+
+            {/* ═══ MAGIC-LINK REQUEST ═══ */}
+            {step === 'magic-link' && (
+              <div className="space-y-6">
+                <button onClick={() => setStep('identifier')} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                  <ChevronLeft size={16} /> Назад
+                </button>
+                <div className="text-center">
+                  <h2 className="font-display text-[20px] font-semibold text-white">Вход по ссылке</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40">Пришлём ссылку для входа в один клик. Код не нужен.</p>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
+                  <Mail size={16} className="shrink-0 text-white/30" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') handleRequestMagicLink() }}
+                    aria-label="Email"
+                    placeholder="your@email.com"
+                    className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                    autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                  />
+                </div>
+
+                {/* Own Turnstile action — MAGIC_LINK_REQUEST (action-bound by the backend). */}
+                <TurnstileWidget
+                  action={TurnstileActions.MAGIC_LINK_REQUEST}
+                  onSuccess={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                  onError={() => setTurnstileToken(null)}
+                  onTimeout={() => setTurnstileToken(null)}
+                />
+
+                <button
+                  onClick={handleRequestMagicLink}
+                  disabled={!isValidEmail(email) || loading || (turnstileRequired && !turnstileToken)}
+                  className={BTN}
+                  style={BTN_STYLE}
+                >
+                  {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Прислать ссылку'}
+                </button>
+              </div>
+            )}
+
+            {/* ═══ MAGIC-LINK SENT ═══ */}
+            {step === 'magic-link-sent' && (
+              <div className="space-y-6">
+                <button onClick={() => setStep('identifier')} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                  <ChevronLeft size={16} /> Назад
+                </button>
+                <div className="flex flex-col items-center gap-4 py-4 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }}>
+                    <Mail size={24} className="text-white/70" />
+                  </div>
+                  <h2 className="font-display text-[20px] font-semibold text-white">Проверьте почту</h2>
+                  <p className="text-[14px] leading-relaxed text-white/40">
+                    Мы отправили ссылку для входа на{' '}
+                    <span className="font-medium text-white/70">{email}</span>. Откройте письмо
+                    и нажмите кнопку — ссылка одноразовая и действует ограниченное время.
+                  </p>
+                  <p className="text-[12px] text-white/25">Не пришло? Проверьте «Спам» или запросите ссылку ещё раз.</p>
+                </div>
               </div>
             )}
 
