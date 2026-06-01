@@ -24,6 +24,8 @@ import {
   AuthTelegramOtpStep,
   AuthConsentStep,
   AuthNameStep,
+  AuthMagicLinkStep,
+  AuthMagicLinkSentStep,
 } from '@/components/auth/steps'
 
 interface AuthSheetProps {
@@ -176,7 +178,27 @@ export function AuthSheet({
           onPhoneChange={flow.setPhone}
           onPhoneReady={flow.setPhoneReady}
           onBack={() => onOpenChange(false)}
+          onGoMagicLink={flow.goToMagicLink}
         />
+      )}
+
+      {flow.step === 'magic-link' && (
+        <AuthMagicLinkStep
+          emailForm={flow.emailForm}
+          loading={flow.loading}
+          canSubmit={flow.canSubmitOtp}
+          turnstile={{
+            token: flow.turnstileToken,
+            onSuccess: flow.setTurnstileToken,
+            onExpire: () => flow.setTurnstileToken(null),
+          }}
+          onSubmit={flow.submitMagicLink}
+          onBack={flow.handleMagicLinkBack}
+        />
+      )}
+
+      {flow.step === 'magic-link-sent' && (
+        <AuthMagicLinkSentStep email={flow.identifier} onBack={flow.handleMagicLinkBack} />
       )}
 
       {flow.step === 'otp' && (

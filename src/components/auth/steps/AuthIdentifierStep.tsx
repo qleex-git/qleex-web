@@ -12,7 +12,7 @@ import { GradientText } from '@/components/shared/GradientText'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { isPhoneAuthEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { IDENTIFIER_DISCLOSURE, LEGAL_URLS } from '@/lib/legalCopy'
 import type { HostContext } from '@/lib/routes'
 
@@ -57,6 +57,8 @@ interface AuthIdentifierStepProps {
   onPhoneChange: (phone: string | null) => void
   onPhoneReady: (ready: boolean) => void
   onBack: () => void
+  /** Enter the dedicated magic-link request step (passwordless email link). */
+  onGoMagicLink: () => void
 }
 
 export function AuthIdentifierStep({
@@ -70,6 +72,7 @@ export function AuthIdentifierStep({
   onPhoneChange,
   onPhoneReady,
   onBack,
+  onGoMagicLink,
 }: AuthIdentifierStepProps) {
   const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm } = vm
   const emailValue = emailForm.watch('email') ?? ''
@@ -249,6 +252,23 @@ export function AuthIdentifierStep({
         >
           {loading ? 'Отправляем...' : ctx === 'master' ? 'Войти в кабинет' : 'Получить код'}
         </button>
+
+        {/* Passwordless magic-link — email mode only, CLIENT/MASTER only, behind
+            the build flag. Routes to a dedicated step with its own Turnstile
+            action (MAGIC_LINK_REQUEST). email-OTP stays the default above. */}
+        {isMagicLinkEnabled() &&
+          (ctx === 'client' || ctx === 'master' || ctx === 'dev') &&
+          (mode === 'email' || !phoneAuthOn) && (
+          <button
+            type="button"
+            data-testid="auth-magic-link-btn"
+            onClick={onGoMagicLink}
+            disabled={loading}
+            className="w-full rounded-full border border-border-interactive py-3 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Войти по ссылке на email
+          </button>
+        )}
 
         {/* Micro-copy under submit — informational notice of acquaintance for
             152-ФЗ ст.6 ч.1 п.5 pre-contractual basis (sending OTP).

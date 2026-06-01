@@ -26,7 +26,7 @@ import {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name' | 'magic-link-sent'
+export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name' | 'magic-link' | 'magic-link-sent'
 export type AuthMode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
@@ -62,8 +62,12 @@ export interface AuthFlow {
   switchMode: (m: AuthMode) => void
   submitPhone: () => Promise<void>
   submitEmail: (data: EmailForm) => Promise<void>
+  /** Enter the dedicated magic-link request step (its own Turnstile action). */
+  goToMagicLink: () => void
   /** Request a magic-link email; on success advances to the 'magic-link-sent' step. */
   submitMagicLink: (data: EmailForm) => Promise<void>
+  /** Leave the magic-link / sent steps back to the identifier step. */
+  handleMagicLinkBack: () => void
   /**
    * Consume a magic-link token (on the /auth/magic landing). Resolves into the
    * same outcomes as submitOtp: authenticated → completeAuth, new user →
@@ -213,6 +217,18 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     } finally {
       setLoading(false)
     }
+  }
+
+  function goToMagicLink() {
+    // Reset any OTP-action Turnstile token — the magic-link step re-mints one
+    // bound to MAGIC_LINK_REQUEST (action-binding; the OTP token won't verify).
+    setTurnstileToken(null)
+    setStep('magic-link')
+  }
+
+  function handleMagicLinkBack() {
+    setTurnstileToken(null)
+    setStep('identifier')
   }
 
   async function submitMagicLink({ email }: EmailForm) {
@@ -629,7 +645,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     switchMode,
     submitPhone,
     submitEmail,
+    goToMagicLink,
     submitMagicLink,
+    handleMagicLinkBack,
     verifyMagicLinkToken,
     submitOtp,
     submitTelegramOtp,
