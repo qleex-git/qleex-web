@@ -6449,7 +6449,7 @@ export interface components {
         AssignSalonServiceDto: {
             /** Format: int32 */
             durationOverride?: number;
-            /** Format: int32 */
+            /** Format: int64 */
             priceOverride?: number;
             /** Format: uuid */
             salonServiceId: string;
@@ -6927,7 +6927,7 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             masterNote?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             priceRubles: number;
             salonMasterName?: string;
             serviceTitle: string;
@@ -7075,7 +7075,7 @@ export interface components {
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             title: string;
         };
@@ -7091,7 +7091,7 @@ export interface components {
         CreateServicePackageDto: {
             description?: string;
             name: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: uuid */
             serviceId: string;
@@ -7449,7 +7449,7 @@ export interface components {
         MasterClientDto: {
             alert?: string;
             avatarUrl?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             avgSpendRubles: number;
             /** Format: int32 */
             avgVisitIntervalDays?: number;
@@ -7478,7 +7478,7 @@ export interface components {
             segment: "NEW" | "RETURNING" | "LOYAL" | "LAPSED";
             smartLabels: string[];
             tags: components["schemas"]["TagDto"][];
-            /** Format: int32 */
+            /** Format: int64 */
             totalSpendRubles: number;
             /** Format: int32 */
             totalVisits: number;
@@ -8620,7 +8620,7 @@ export interface components {
             durationMinutes: number;
             /** Format: uuid */
             id: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: int32 */
             sortOrder: number;
@@ -8767,9 +8767,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
-            /** Format: int32 */
+            /** Format: int64 */
             pricePerSession: number;
             /** Format: uuid */
             serviceId: string;
@@ -9213,7 +9213,7 @@ export interface components {
             description?: string;
             /** Format: int32 */
             durationMinutes?: number;
-            /** Format: int32 */
+            /** Format: int64 */
             price?: number;
             /** Format: int32 */
             sortOrder?: number;
