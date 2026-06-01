@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMastersList, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
-import { useCityStore } from '@/stores/city'
+import { useCityStore, findCityByToken } from '@/stores/city'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { useCatalogGeo } from '@/hooks/useCatalogGeo'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
@@ -49,13 +49,30 @@ interface Props {
 
 export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const queryClient = useQueryClient()
-  const { selectedCity } = useCityStore()
+  const { selectedCity, setCity } = useCityStore()
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
   /* ── Filters hook ── */
-  const filters = useCatalogFilters({ cityName: selectedCity.name })
+  // City: the URL `?city=` (set by home links / the TopBar picker) wins;
+  // `selectedCity` is only the fallback when the URL has no city.
+  const filters = useCatalogFilters({ fallbackCityName: selectedCity.name })
+  const cityName = filters.cityName
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
+  /* ── Keep the global city store in step with the URL ── */
+  // Arriving via a `?city=<slug>` link (or the TopBar picker writing the URL)
+  // is the source of truth; mirror it into the store so the TopBar chip and
+  // other surfaces show the same city. Reads the LIVE URL token (the same
+  // source `cityName` uses), not the SSR-frozen prop, so soft nav / back-forward
+  // stay consistent. Idempotent (guarded on id), so it never loops with the
+  // picker — which calls setCity before writing the URL.
+  const urlCityToken = filters.urlCity
+  useEffect(() => {
+    if (!urlCityToken) return
+    const city = findCityByToken(urlCityToken)
+    if (city && city.id !== selectedCity.id) setCity(city)
+  }, [urlCityToken, selectedCity.id, setCity])
 
   /* ── Geo hook ── */
   const geo = useCatalogGeo({
@@ -70,15 +87,35 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const seededRef = useRef(false)
   useEffect(() => {
     if (seededRef.current || !initialData) return
-    const cityForSeed = selectedCity.name || initialQuery.city
+    // Only seed when the URL pins a city. Without `?city=`, the server fetched
+    // an all-city list while the client query is keyed on the store city name —
+    // the seed key could never match, or worse collide and flash all-city data
+    // under a city key. Skip and let the client fetch the correct city list.
+    if (!initialQuery.city) { seededRef.current = true; return }
+
+    // The server fetch only applies city/q/sort/category (see masters/page.tsx
+    // `buildFetchPath`). If the URL also carries client-only filters
+    // (price/rating/geo/availableToday), the SSR list is unfiltered for those —
+    // seeding it under the client's key would briefly show wrong results, so
+    // skip and let the client fetch the correctly-filtered list.
+    const f = filters.urlFilters
+    const hasClientOnlyFilters =
+      f.priceMin != null || f.priceMax != null || f.minRating != null ||
+      f.availableToday === true || f.latitude != null || f.longitude != null
+    if (hasClientOnlyFilters) { seededRef.current = true; return }
+
+    // Mirror EXACTLY the key useMastersList builds on first paint:
+    // ['masters', normalizeFilters(filters), listingType]. `cityName` is the
+    // resolved backend name (matches the server fetch), and useDebounce seeds
+    // its initial value synchronously so debouncedQuery === the URL `q` here.
     const serverFilters: MasterFilters = {
-      city: cityForSeed,
+      city: cityName,
       q: initialQuery.q,
       sort: initialQuery.sort ?? 'DEFAULT',
       category: initialQuery.category,
     }
     queryClient.setQueryData(
-      ['masters', normalizeFilters(serverFilters)],
+      ['masters', normalizeFilters(serverFilters), 'all'],
       initialData,
     )
     seededRef.current = true
@@ -160,7 +197,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
         {/* ═══ HERO ═══ */}
         <div className="relative z-10 mx-auto max-w-screen-2xl px-5 sm:px-8 lg:px-12">
           <CatalogHero
-            cityName={selectedCity.name}
+            cityName={cityName}
             masterCount={totalCount}
             searchQuery={filters.query}
             onSearchChange={filters.setQuery}
@@ -267,7 +304,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                   userLocation={filters.nearbyActive && filters.masterFilters.latitude != null && filters.masterFilters.longitude != null
                     ? { lat: filters.masterFilters.latitude, lng: filters.masterFilters.longitude }
                     : null}
-                  cityName={selectedCity.name}
+                  cityName={cityName}
                   onMasterClick={(id, idx) => {
                     filters.handleSearchResultClick(id, idx)
                     const master = rest.find(m => m.id === id)
@@ -304,12 +341,9 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 <div data-testid="masters-empty">
                 <CatalogEmptyState
                   reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
-                  cityName={selectedCity.name}
+                  cityName={cityName}
                   onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
-                  onBrowseAll={() => {
-                    filters.setQuery('')
-                    router.replace('?', { scroll: false })
-                  }}
+                  onBrowseAll={filters.handleFilterReset}
                 />
                 </div>
               )}

@@ -47,11 +47,19 @@ export function masterMetadata(master: MasterProfile, pageUrl: string): Metadata
   }
 }
 
-export function salonMetadata(salon: { name: string; description?: string | null; city?: string | null }): Metadata {
+export function salonMetadata(
+  salon: { id?: string; name: string; description?: string | null; city?: string | null; isActive?: boolean },
+): Metadata {
   const description = salon.description || `Салон красоты ${salon.name}${salon.city ? ` в ${salon.city}` : ''}`
+  // Self-canonical on the id route (no vanity-slug route for salons) so filtered
+  // variants don't read as duplicates — parity with masterMetadata.
+  const canonical = salon.id ? `https://qleex.com/salons/${salon.id}` : undefined
   return {
     title: `${salon.name} — Qleex`,
     description,
-    openGraph: { title: `${salon.name} — Qleex`, description, siteName: 'Qleex' },
+    ...(canonical ? { alternates: { canonical } } : {}),
+    openGraph: { title: `${salon.name} — Qleex`, description, siteName: 'Qleex', ...(canonical ? { url: canonical } : {}) },
+    // Deleted / deactivated salons must not be indexed — parity with masters.
+    robots: salon.isActive === false ? 'noindex, nofollow' : undefined,
   }
 }

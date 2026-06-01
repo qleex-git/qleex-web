@@ -18,11 +18,6 @@ export interface StepData {
   readonly desc: string
 }
 
-export interface CategoryData {
-  readonly label: string
-  readonly icon: string
-}
-
 export interface CollectionFilter {
   readonly category?: 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
   readonly q?: string

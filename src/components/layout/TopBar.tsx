@@ -116,11 +116,35 @@ export function TopBar() {
   // Global search: submitting from any page navigates to the masters catalog,
   // which reads the `q` param via useCatalogFilters. The catalog hero remains
   // the in-page search on /masters itself.
+  //
+  // When already on /masters, clone the current query string so the search does
+  // NOT wipe the active city / category / sort / price filters — it only sets
+  // `q`. From any other page we start fresh but still carry the selected city
+  // so the catalog opens scoped to it.
   function submitSearch(e: FormEvent) {
     e.preventDefault()
     const q = searchQuery.trim()
-    router.push(q ? `/masters?q=${encodeURIComponent(q)}` : '/masters')
+    const params = pathname === '/masters'
+      ? new URLSearchParams(searchParams.toString())
+      : new URLSearchParams()
+    if (q) params.set('q', q)
+    else params.delete('q')
+    if (!params.get('city')) params.set('city', selectedCity.slug)
+    const qs = params.toString()
+    router.push(qs ? `/masters?${qs}` : '/masters')
     setMenuOpen(false)
+  }
+
+  // Picking a city updates the store + cookie (global default). On the catalog,
+  // the URL `?city=` is the source of truth, so also write it there — otherwise
+  // the chosen city wouldn't appear in the (shareable) URL.
+  function handleCitySelect(city: typeof selectedCity) {
+    setCity(city)
+    if (pathname === '/masters') {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('city', city.slug)
+      router.replace(`/masters?${params.toString()}`, { scroll: false })
+    }
   }
 
   return (
@@ -198,7 +222,7 @@ export function TopBar() {
             open={cityOpen}
             onOpenChange={setCityOpen}
             selected={selectedCity}
-            onSelect={setCity}
+            onSelect={handleCitySelect}
             cities={cities}
           >
             <button className="hidden items-center gap-1.5 rounded-xl bg-[#F4F2F7] px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-[#EEEAF4] active:scale-[0.97] sm:flex">

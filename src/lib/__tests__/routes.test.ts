@@ -278,6 +278,23 @@ describe('sanitizeReturnTo', () => {
     // Raw string starts with / and is just a path on same domain
     expect(sanitizeReturnTo('/%5C%5Cevil.com', fallback)).toBe('/%5C%5Cevil.com')
   })
+
+  it('preserves the query string when the PATH is allowed', () => {
+    // Validation runs on the path only; the query survives so post-auth lands
+    // on the exact filtered sub-page.
+    expect(sanitizeReturnTo('/dashboard?tab=analytics', fallback, 'admin'))
+      .toBe('/dashboard?tab=analytics')
+    expect(sanitizeReturnTo('/calendar?view=week', fallback, 'master'))
+      .toBe('/calendar?view=week')
+  })
+
+  it('rejects a query-bearing returnTo when the PATH is not allowed', () => {
+    expect(sanitizeReturnTo('/admin/users?status=pending', fallback, 'admin')).toBe(fallback)
+  })
+
+  it('preserves a hash fragment when the path is allowed', () => {
+    expect(sanitizeReturnTo('/dashboard#section', fallback, 'support')).toBe('/dashboard#section')
+  })
 })
 
 // ─── Route matrix (tabular) ─────────────────────────────────────────

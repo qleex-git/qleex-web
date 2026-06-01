@@ -103,6 +103,32 @@ export function findFallbackCity(id: string | null | undefined): City {
   return FALLBACK_CITIES.find((c) => c.id === id) ?? DEFAULT_CITY
 }
 
+/**
+ * Resolve a URL city token to a known {@link City}. The token may be a city
+ * `id` (e.g. `ekaterinburg`), a `slug` (e.g. `rostov-na-donu`) or the display
+ * `name` — historically links used `selectedCity.id`, while the catalog now
+ * writes `slug`. Returns `undefined` (not Moscow) for unknown tokens so callers
+ * can choose their own fallback instead of silently snapping to the default.
+ */
+export function findCityByToken(token: string | null | undefined): City | undefined {
+  if (!token) return undefined
+  const lower = token.toLowerCase()
+  return FALLBACK_CITIES.find(
+    (c) => c.id === token || c.slug === token || c.name.toLowerCase() === lower,
+  )
+}
+
+/**
+ * Resolve a URL city token (id | slug | name) to the **backend** city NAME —
+ * the value `/api/v1/public/masters?city=` matches against (`LOWER(mp.city)`).
+ * Unknown tokens are returned verbatim (the backend simply finds no supply)
+ * rather than coerced to Moscow.
+ */
+export function resolveCityName(token: string | null | undefined): string | undefined {
+  if (!token) return undefined
+  return findCityByToken(token)?.name ?? token
+}
+
 /** Display label: "Name" or "Name, Region" for disambiguation */
 export function cityLabel(city: City): string {
   return city.region ? `${city.name}, ${city.region}` : city.name

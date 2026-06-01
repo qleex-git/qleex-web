@@ -8,7 +8,7 @@ import { MASTER_GRADIENTS } from '@/features/home/constants'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
 import { nbsp } from '@/lib/format'
-import { useCityStore } from '@/stores/city'
+import { useCityStore, findCityByToken } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 
 interface NewMastersSectionProps {
@@ -41,7 +41,10 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
 
   const masters = mastersProp ?? (fetchedMasters?.slice(0, 6) ?? [])
   const mastersLoading = mastersLoadingProp ?? fetchLoading
-  const selectedCityId = selectedCityIdProp ?? selectedCity.id
+  // Catalog URLs use the city *slug* as the canonical token (the catalog and
+  // TopBar write slugs). Resolve the incoming id-or-slug prop to a slug.
+  const selectedCitySlug =
+    (selectedCityIdProp ? findCityByToken(selectedCityIdProp)?.slug : undefined) ?? selectedCity.slug
 
   const isEmpty = !mastersLoading && masters.length === 0
 
@@ -61,7 +64,7 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
           </div>
           {masters.length > 0 && (
             <Link
-              href={`/masters?sort=NEWEST&city=${selectedCityId}`}
+              href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
               className="hidden md:inline-flex text-[13px] font-medium text-primary hover:underline"
             >
               Все мастера →
@@ -101,7 +104,7 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
 
             <div className="mt-4 md:hidden text-center">
               <Link
-                href={`/masters?sort=NEWEST&city=${selectedCityId}`}
+                href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
                 className="text-[13px] font-medium text-primary hover:underline"
               >
                 Все мастера →

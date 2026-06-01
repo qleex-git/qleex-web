@@ -1,22 +1,34 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
-import React from 'react'
-
-vi.mock('@/hooks/useScrollReveal', () => ({ useScrollReveal: () => ({ ref: { current: null }, visible: true }) }))
 
 import { CategoriesSection } from '../CategoriesSection'
 
 describe('CategoriesSection', () => {
-  it('renders category buttons', () => {
-    render(<CategoriesSection />)
-    // Should have at least a few service categories
-    const text = document.body.textContent ?? ''
-    expect(text).toMatch(/Волос|Ногт|Бров|Массаж|Маки/i)
+  it('renders category chips as links to the structured ?category= catalog filter', () => {
+    const { container } = render(<CategoriesSection />)
+    const links = Array.from(container.querySelectorAll('a'))
+    expect(links.length).toBeGreaterThanOrEqual(3)
+    // Every chip targets the catalog with a category enum, never a free-text
+    // `q=` search — that's the whole point: clean, shareable, ASCII URLs.
+    for (const a of links) {
+      const href = a.getAttribute('href') ?? ''
+      expect(href).toMatch(/^\/masters\?category=[A-Z_]+/)
+      expect(href).not.toContain('q=')
+    }
   })
 
-  it('renders category icons or images', () => {
+  it('maps «Волосы» to the HAIR enum (not its localized name)', () => {
     const { container } = render(<CategoriesSection />)
-    // Categories have visual elements
-    expect(container.querySelectorAll('a, button').length).toBeGreaterThanOrEqual(3)
+    const hair = Array.from(container.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Волос'),
+    )
+    expect(hair?.getAttribute('href')).toContain('category=HAIR')
+  })
+
+  it('excludes the OTHER/«Другое» category from the rail', () => {
+    const { container } = render(<CategoriesSection />)
+    const text = container.textContent ?? ''
+    expect(text).not.toContain('Другое')
+    expect(container.innerHTML).not.toContain('category=OTHER')
   })
 })

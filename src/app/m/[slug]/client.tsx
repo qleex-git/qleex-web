@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useMasterBySlug } from '@/hooks/useMasters'
 import { useMasterReviews } from '@/hooks/useReviews'
 import { MasterProfilePage } from '@/features/master-profile/MasterProfilePage'
@@ -15,6 +15,7 @@ interface Props {
 
 export function MasterProfileClient({ initialMaster, slug }: Props) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const redirectedRef = useRef(false)
   const { data: master } = useMasterBySlug(slug, initialMaster)
   const currentMaster = master ?? initialMaster
@@ -26,8 +27,12 @@ export function MasterProfileClient({ initialMaster, slug }: Props) {
     if (!masterSlug || masterSlug === slug) return
     redirectedRef.current = true
     track('slug_redirected', { from: slug, to: masterSlug, masterId: currentMaster.id })
-    router.replace(`/m/${masterSlug}`)
-  }, [currentMaster.slug, slug, router, currentMaster.id])
+    // Preserve the query string (e.g. `?serviceId=…&source=rebook`) across the
+    // canonical-slug redirect — otherwise a pre-selected service / booking
+    // context is lost when a master's slug has changed.
+    const qs = searchParams.toString()
+    router.replace(qs ? `/m/${masterSlug}?${qs}` : `/m/${masterSlug}`)
+  }, [currentMaster.slug, slug, router, currentMaster.id, searchParams])
 
   return <MasterProfilePage master={currentMaster} reviews={reviews} masterId={currentMaster.id} source="vanity" />
 }

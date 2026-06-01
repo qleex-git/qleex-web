@@ -47,7 +47,7 @@ export function CitySearchSection({ selectedCity, onCitySelect }: CitySearchSect
           {TOP_SERVICES.map(service => (
             <Link
               key={service}
-              href={`/masters?q=${encodeURIComponent(service)}&city=${selectedCity.id}`}
+              href={`/masters?q=${encodeURIComponent(service)}&city=${selectedCity.slug}`}
               className="rounded-full border border-transparent px-4 py-2 text-[13px] text-text-secondary transition-all hover:border-border-focus hover:text-primary"
             >
               {service}

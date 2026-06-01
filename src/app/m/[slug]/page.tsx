@@ -72,7 +72,13 @@ export async function generateMetadata(
 }
 
 export default async function MasterBySlugPage(
-  { params }: { params: Promise<{ slug: string }> }
+  {
+    params,
+    searchParams,
+  }: {
+    params: Promise<{ slug: string }>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
 ) {
   const { slug } = await params
   const result = await fetchMasterBySlug(slug)
@@ -80,7 +86,17 @@ export default async function MasterBySlugPage(
   if (!result) notFound()
 
   if ('_redirect' in result) {
-    redirect(`/m/${result._redirect}`)
+    // Preserve the query string across the canonical-slug redirect (e.g.
+    // `?serviceId=…&source=rebook`) so a pre-selected service / booking context
+    // survives. Mirrors the client guard in ./client.tsx.
+    const sp = await searchParams
+    const qs = new URLSearchParams()
+    for (const [key, value] of Object.entries(sp)) {
+      if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
+      else if (value != null) qs.set(key, value)
+    }
+    const query = qs.toString()
+    redirect(query ? `/m/${result._redirect}?${query}` : `/m/${result._redirect}`)
   }
 
   return <MasterProfileClient initialMaster={result} slug={slug} />

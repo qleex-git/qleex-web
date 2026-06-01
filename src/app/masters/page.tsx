@@ -1,5 +1,6 @@
 import { publicFetch } from '@/lib/server/public-api'
 import { MastersCatalogPage, type InitialQuery } from '@/features/masters/MastersCatalogPage'
+import { resolveCityName } from '@/stores/city'
 import type { MasterProfileSummary, MasterSort, ServiceCategory } from '@/types/api'
 import type { Metadata } from 'next'
 
@@ -34,7 +35,11 @@ function normalizeSearchParams(
 /** Build the query string for the backend /masters endpoint */
 function buildFetchPath(query: InitialQuery): string {
   const params = new URLSearchParams()
-  if (query.city) params.set('city', query.city)
+  // The URL carries a city *slug/id* (e.g. `ekaterinburg`), but the backend
+  // filters by city *name* (`LOWER(mp.city) = LOWER(:city)`, e.g. «Екатеринбург»).
+  // Resolve before fetching, otherwise SSR always returns an empty list and the
+  // page only recovers via a client-side refetch keyed on the store city name.
+  if (query.city) params.set('city', resolveCityName(query.city) ?? query.city)
   if (query.q) params.set('q', query.q)
   if (query.sort && query.sort !== 'DEFAULT') params.set('sort', query.sort)
   if (query.category) params.set('category', query.category)
@@ -49,12 +54,15 @@ export async function generateMetadata(
   const query = normalizeSearchParams(sp)
   const isFiltered = !!(query.q || query.category)
 
-  const title = query.city
-    ? `Мастера красоты в ${query.city} — Qleex`
+  // Display the human city NAME, not the URL slug (`ekaterinburg` → «Екатеринбург»).
+  const cityName = query.city ? resolveCityName(query.city) : undefined
+
+  const title = cityName
+    ? `Мастера красоты в ${cityName} — Qleex`
     : 'Мастера красоты — Qleex'
 
-  const description = query.city
-    ? `Запись к мастерам красоты в ${query.city}. Маникюр, причёски, макияж и другие услуги.`
+  const description = cityName
+    ? `Запись к мастерам красоты в ${cityName}. Маникюр, причёски, макияж и другие услуги.`
     : 'Мгновенная запись к мастерам красоты. Маникюр, причёски, макияж, брови и ресницы.'
 
   return {

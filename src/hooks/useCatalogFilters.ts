@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useDebounce } from '@/hooks/useDebounce'
 import { track } from '@/lib/analytics'
+import { resolveCityName } from '@/stores/city'
 import type { MasterFilters } from '@/hooks/useMasters'
 import type { MasterSort, ServiceCategory, MasterProfileSummary } from '@/types/api'
 
@@ -40,12 +41,23 @@ function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): numbe
 /* ── Hook ────────────────────────────────────────────────────────── */
 
 export interface UseCatalogFiltersOptions {
-  cityName: string
+  /**
+   * City to use when the URL carries no `?city=` param (typically the
+   * geo/cookie-derived store city). When `?city=` IS present it is the source
+   * of truth and overrides this fallback — see {@link useCatalogFilters}.
+   */
+  fallbackCityName: string
 }
 
-export function useCatalogFilters({ cityName }: UseCatalogFiltersOptions) {
+export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions) {
   const searchParams = useSearchParams()
   const router = useRouter()
+
+  // City: URL is the source of truth so a catalog link is shareable and SSR
+  // and client agree. `?city=` carries a slug/id; resolve it to the backend
+  // city NAME. Fall back to the store-derived city only when absent.
+  const urlCity = searchParams.get('city')
+  const cityName = (urlCity && resolveCityName(urlCity)) || fallbackCityName
 
   const urlQuery = searchParams.get('q') ?? ''
   const [query, setQuery] = useState(urlQuery)
@@ -105,14 +117,35 @@ export function useCatalogFilters({ cityName }: UseCatalogFiltersOptions) {
     updateUrl({ q: query.trim() || undefined })
   }, [query, updateUrl])
 
+  /** Change the catalog city — writes the slug to the URL (the source of truth). */
+  const handleCityChange = useCallback((citySlug: string) => {
+    updateUrl({ city: citySlug || undefined })
+  }, [updateUrl])
+
+  // Picking a category clears any overlapping free-text `q`. The home
+  // "top-services" chips push a *service name* into `q` (e.g. «Маникюр»), which
+  // then AND-combines with a category in the backend query — a master whose
+  // NAILS service isn't literally named «маникюр» would silently drop out. A
+  // category tap is a "browse this category" intent, so the leftover text
+  // search is dropped rather than narrowing the result to (often) nothing.
   const handleCategoryChange = useCallback((cat: ServiceCategory | undefined) => {
-    updateUrl({ category: cat })
+    if (cat) {
+      setQuery('')
+      updateUrl({ category: cat, q: undefined })
+    } else {
+      updateUrl({ category: undefined })
+    }
   }, [updateUrl])
 
   const handleFilterChange = useCallback((partial: Partial<MasterFilters>) => {
     const updates: Record<string, string | undefined> = {}
     if ('sort' in partial) updates.sort = partial.sort
-    if ('category' in partial) updates.category = partial.category
+    if ('category' in partial) {
+      updates.category = partial.category
+      // Same rationale as handleCategoryChange — a category from the filter
+      // sheet also drops the overlapping free-text search.
+      if (partial.category) { setQuery(''); updates.q = undefined }
+    }
     if ('priceMin' in partial) updates.priceMin = partial.priceMin?.toString()
     if ('priceMax' in partial) updates.priceMax = partial.priceMax?.toString()
     if ('minRating' in partial) updates.minRating = partial.minRating?.toString()
@@ -123,10 +156,14 @@ export function useCatalogFilters({ cityName }: UseCatalogFiltersOptions) {
     updateUrl(updates)
   }, [updateUrl])
 
+  // Reset clears search + all filter chips but KEEPS the city — the city is the
+  // catalog locale, not a filter, and is the URL source of truth. Wiping it
+  // would drop `?city=` and make the address bar / shareable link city-less.
   const handleFilterReset = useCallback(() => {
     setQuery('')
-    router.replace('?', { scroll: false })
-  }, [router])
+    const citySlug = searchParams.get('city')
+    router.replace(citySlug ? `?city=${encodeURIComponent(citySlug)}` : '?', { scroll: false })
+  }, [router, searchParams])
 
   /* ── Search analytics ── */
   const lastSearchKeyRef = useRef('')
@@ -152,12 +189,15 @@ export function useCatalogFilters({ cityName }: UseCatalogFiltersOptions) {
     query,
     setQuery,
     debouncedQuery,
+    cityName,
+    urlCity,
     urlFilters,
     nearbyActive,
     activeFilterCount,
     masterFilters,
     updateUrl,
     handleSearch,
+    handleCityChange,
     handleCategoryChange,
     handleFilterChange,
     handleFilterReset,

@@ -1,15 +1,4 @@
-import type { CategoryData, CollectionData, FaqItem, SalonData } from './types'
-
-export const CATEGORIES: readonly CategoryData[] = [
-  { label: 'Волосы', icon: '&#x2702;&#xFE0F;' },
-  { label: 'Ногти', icon: '&#x1F485;' },
-  { label: 'Макияж', icon: '&#x1F484;' },
-  { label: 'Брови и ресницы', icon: '&#x1F441;&#xFE0F;' },
-  { label: 'Массаж', icon: '&#x1F486;' },
-  { label: 'Уход за кожей', icon: '&#x1F9F4;' },
-  { label: 'Депиляция', icon: '&#x1F319;' },
-  { label: 'SPA', icon: '&#x2728;' },
-] as const
+import type { CollectionData, FaqItem, SalonData } from './types'
 
 export const SALONS: readonly SalonData[] = [
   {

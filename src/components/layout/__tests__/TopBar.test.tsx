@@ -209,20 +209,38 @@ describe('TopBar', () => {
     expect(input.value).toBe('foo')
   })
 
-  it('submitting the search navigates to /masters with the q param', async () => {
+  it('submitting the search navigates to /masters with the q param and carries the city', async () => {
     mockPathname = '/profile'
     renderWithCtx()
 
     const input = screen.getAllByLabelText('Поиск мастеров по каталогу')[0]!
     await userEvent.type(input, 'маникюр{Enter}')
 
-    expect(mockPush).toHaveBeenCalledWith('/masters?q=%D0%BC%D0%B0%D0%BD%D0%B8%D0%BA%D1%8E%D1%80')
+    // From a non-catalog page the search opens the catalog scoped to the
+    // selected city (so masters aren't queried for the wrong city).
+    expect(mockPush).toHaveBeenCalledWith('/masters?q=%D0%BC%D0%B0%D0%BD%D0%B8%D0%BA%D1%8E%D1%80&city=ekaterinburg')
   })
 
-  it('submitting an empty search navigates to /masters without a query', () => {
+  it('submitting an empty search navigates to /masters carrying the city', () => {
     renderWithCtx()
     fireEvent.submit(screen.getAllByRole('search')[0]!)
-    expect(mockPush).toHaveBeenCalledWith('/masters')
+    expect(mockPush).toHaveBeenCalledWith('/masters?city=ekaterinburg')
+  })
+
+  it('searching from /masters preserves the active filters (only sets q)', async () => {
+    mockPathname = '/masters'
+    mockSearchParams = new URLSearchParams('city=spb&category=NAILS&sort=RATING')
+    renderWithCtx()
+
+    const input = screen.getAllByLabelText('Поиск мастеров по каталогу')[0]!
+    await userEvent.type(input, 'анна{Enter}')
+
+    const url = mockPush.mock.calls.at(-1)?.[0] as string
+    const params = new URLSearchParams(url.replace('/masters?', ''))
+    expect(params.get('q')).toBe('анна')
+    expect(params.get('city')).toBe('spb')
+    expect(params.get('category')).toBe('NAILS')
+    expect(params.get('sort')).toBe('RATING')
   })
 
   it('MASTER does not see duplicate "Кабинет мастера" orange link', async () => {

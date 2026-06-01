@@ -670,9 +670,15 @@ export function sanitizeReturnTo(
   // Normalize double slashes in path
   const normalized = cleaned.replace(/\/\//g, '/')
 
+  // Prefix / payment validation runs on the PATH only — the query string and
+  // hash are preserved so post-auth lands on the exact filtered sub-page
+  // (e.g. `/dashboard?tab=analytics`). `matchesPrefix(normalized, …)` would
+  // otherwise reject anything carrying a `?`, silently dropping the query.
+  const pathOnly = normalized.split(/[?#]/, 1)[0]!
+
   if (hostContext) {
     const allowed = RETURN_TO_POLICY.allowedPrefixes[hostContext]
-    const isAllowed = allowed.some(prefix => matchesPrefix(normalized, prefix) || normalized === prefix)
+    const isAllowed = allowed.some(prefix => matchesPrefix(pathOnly, prefix) || pathOnly === prefix)
     if (!isAllowed) return fallback
   }
 
@@ -680,7 +686,7 @@ export function sanitizeReturnTo(
   // bounce through the middleware payment-deny redirect and silently drop
   // the user's intent.
   if (hostContext && isOfflineSettlementMode()) {
-    if (isPaymentPath(hostContext, normalized)) return fallback
+    if (isPaymentPath(hostContext, pathOnly)) return fallback
   }
 
   return normalized
