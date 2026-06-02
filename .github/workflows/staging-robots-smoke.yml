@@ -74,9 +74,16 @@ jobs:
             # branch would APPEND another "000" giving "000000" which
             # then fails the `= "000"` comparison.
             HEADERS_FILE=$(mktemp)
+            # `|| true`: GitHub runs this step under `bash -e` (the default
+            # shell), and `set -uo pipefail` above does NOT clear -e. A curl
+            # DNS/connect failure exits non-zero (e.g. 6), and the command
+            # substitution propagates that, so -e would abort the whole loop
+            # BEFORE the STATUS="000" → SKIPPED branch — turning the intended
+            # self-skip (staging not deployed) into a hard red. Swallow the
+            # exit; curl still prints "000" via -w, so STATUS stays correct.
             STATUS=$(curl -sI -m 15 \
               -o /dev/null -D "$HEADERS_FILE" \
-              -w '%{http_code}' "$url" 2>/dev/null)
+              -w '%{http_code}' "$url" 2>/dev/null || true)
             STATUS=${STATUS:-000}
 
             if [ "$STATUS" = "000" ]; then
@@ -95,7 +102,11 @@ jobs:
 
             # Lower-case header lookup — HTTP/2 lower-cases everything;
             # HTTP/1.1 may keep camelCase. Match both.
-            ROBOTS=$(grep -i '^x-robots-tag:' "$HEADERS_FILE" | head -1 | tr -d '\r')
+            # `|| true`: no-match grep exits 1 and (with pipefail + the step's
+            # default -e) would abort before the MISSING branch below — the
+            # very case this check exists to report. Swallow it; empty ROBOTS
+            # is handled explicitly.
+            ROBOTS=$(grep -i '^x-robots-tag:' "$HEADERS_FILE" | head -1 | tr -d '\r' || true)
             rm -f "$HEADERS_FILE"
 
             echo "  ↪ HTTP $STATUS"
