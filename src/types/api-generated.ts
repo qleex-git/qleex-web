@@ -356,6 +356,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit/secret-rotated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logSecretRotated"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bookings": {
         parameters: {
             query?: never;
@@ -452,6 +468,310 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/email-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post: operations["create_6"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch: operations["update_3"];
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-campaigns/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-deliveries/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["diff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-deliveries/send-from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendFromTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-deliveries/{id}/preview.html": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewHtml"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-migration-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-preview/{template}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["renderHtml"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-preview/{template}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["renderText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-suppressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email-suppressions/{email}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["reactivate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/location-quality": {
         parameters: {
             query?: never;
@@ -459,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -690,6 +1010,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["moderatePortfolioPhoto"];
+        trace?: never;
+    };
+    "/api/v1/admin/postbox/simulate-event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/promo-codes": {
@@ -1780,6 +2116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/legal/acceptances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myAcceptances"];
+        put?: never;
+        post: operations["recordAcceptances"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/legal/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["requiredReacceptance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me": {
         parameters: {
             query?: never;
@@ -1979,7 +2347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2014,7 +2382,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2124,6 +2492,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMyFeeStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/fns/bind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["cancelBind"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/fns/bind/intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startBindIntent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/fns/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2548,6 +2964,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/tax-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["declareTaxStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/time-blocks": {
         parameters: {
             query?: never;
@@ -2574,7 +3006,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2676,6 +3108,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/me/auth/reauth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reauth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/me/data-export": {
         parameters: {
             query?: never;
@@ -2708,6 +3156,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/sessions/revoke-other": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokeOther"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeOne"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/me/stats": {
         parameters: {
             query?: never;
@@ -2724,6 +3220,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/me/ui-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patchUiState"];
+        trace?: never;
+    };
     "/api/v1/app/notifications": {
         parameters: {
             query?: never;
@@ -2731,7 +3243,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2955,7 +3467,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3652,6 +4164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/email/magic-link/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestMagicLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email/magic-link/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyMagicLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email/request": {
         parameters: {
             query?: never;
@@ -3742,6 +4286,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/registration/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeRegistration"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3876,6 +4436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/consent": {
         parameters: {
             query?: never;
@@ -3918,6 +4494,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["trackPublic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/legal/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCurrentDocuments"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4110,6 +4702,22 @@ export interface paths {
         get: operations["getAvailableSlots"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/notifications/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["renderConfirmation"];
+        put?: never;
+        post: operations["handlePost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4500,6 +5108,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/postbox-bridge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/tbank": {
         parameters: {
             query?: never;
@@ -4753,7 +5377,7 @@ export interface components {
             /** Format: double */
             masterRating?: number;
             masterSlug?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: uuid */
             serviceId: string;
@@ -4834,8 +5458,28 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseAudiencePreviewDto: {
+            data?: components["schemas"]["AudiencePreviewDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseAuditPageDto: {
             data?: components["schemas"]["AuditPageDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseAuthVerifyResponseDto: {
+            data?: components["schemas"]["AuthVerifyResponseDto"];
             details?: {
                 [key: string]: string;
             };
@@ -5014,6 +5658,36 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseEmailCampaignDto: {
+            data?: components["schemas"]["EmailCampaignDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseEmailDeliveryArchiveDto: {
+            data?: components["schemas"]["EmailDeliveryArchiveDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseEmailDeliveryDiffDto: {
+            data?: components["schemas"]["EmailDeliveryDiffDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseEventQualityDto: {
             data?: components["schemas"]["EventQualityDto"];
             details?: {
@@ -5036,6 +5710,26 @@ export interface components {
         };
         ApiResponseFeeStatusDto: {
             data?: components["schemas"]["FeeStatusDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseFnsBindIntentResponse: {
+            data?: components["schemas"]["FnsBindIntentResponse"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseFnsPartnerStatusDto: {
+            data?: components["schemas"]["FnsPartnerStatusDto"];
             details?: {
                 [key: string]: string;
             };
@@ -5234,6 +5928,26 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListEmailCampaignDto: {
+            data?: components["schemas"]["EmailCampaignDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListEmailSuppressionAdminDto: {
+            data?: components["schemas"]["EmailSuppressionAdminDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListFavoriteMasterCardDto: {
             data?: components["schemas"]["FavoriteMasterCardDto"][];
             details?: {
@@ -5266,6 +5980,16 @@ export interface components {
         };
         ApiResponseListIntakeFormDto: {
             data?: components["schemas"]["IntakeFormDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListLegalDocumentDto: {
+            data?: components["schemas"]["LegalDocumentDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -5506,6 +6230,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListSessionDto: {
+            data?: components["schemas"]["SessionDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListSlotDto: {
             data?: components["schemas"]["SlotDto"][];
             details?: {
@@ -5558,6 +6292,16 @@ export interface components {
         };
         ApiResponseListTrustedDeviceDto: {
             data?: components["schemas"]["TrustedDeviceDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListUserLegalAcceptanceDto: {
+            data?: components["schemas"]["UserLegalAcceptanceDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -5909,6 +6653,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePublicConfigDto: {
+            data?: components["schemas"]["PublicConfigDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePushEndpointInfoDto: {
             data?: components["schemas"]["PushEndpointInfoDto"];
             details?: {
@@ -5921,6 +6675,16 @@ export interface components {
         };
         ApiResponseRealtimeDto: {
             data?: components["schemas"]["RealtimeDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseReauthResponseDto: {
+            data?: components["schemas"]["ReauthResponseDto"];
             details?: {
                 [key: string]: string;
             };
@@ -5981,6 +6745,16 @@ export interface components {
         };
         ApiResponseReviewSummaryDto: {
             data?: components["schemas"]["ReviewSummaryDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseRevokeOtherResponse: {
+            data?: components["schemas"]["RevokeOtherResponse"];
             details?: {
                 [key: string]: string;
             };
@@ -6149,6 +6923,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseSendFromTemplateResponse: {
+            data?: components["schemas"]["SendFromTemplateResponse"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseServiceAnalyticsDto: {
             data?: components["schemas"]["ServiceAnalyticsDto"];
             details?: {
@@ -6181,6 +6965,16 @@ export interface components {
         };
         ApiResponseSetCategoryResultDto: {
             data?: components["schemas"]["SetCategoryResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseSetLegalDocumentType: {
+            data?: ("TERMS" | "PRIVACY" | "PD_CONSENT" | "COOKIE_POLICY" | "MASTER_TERMS" | "REFUND_POLICY" | "AGE_DECLARATION" | "RANKING_POLICY" | "DISPUTE_PROCEDURE")[];
             details?: {
                 [key: string]: string;
             };
@@ -6484,6 +7278,14 @@ export interface components {
             /** Format: uuid */
             assigneeId?: string;
         };
+        AudiencePreviewDto: {
+            /** Format: int64 */
+            audienceSize: number;
+            /** Format: int32 */
+            cap: number;
+            capWarning: boolean;
+            sampleMaskedEmails: string[];
+        };
         AuditEventDto: {
             action: string;
             /** Format: uuid */
@@ -6507,6 +7309,15 @@ export interface components {
             size: number;
             /** Format: int64 */
             totalElements: number;
+        };
+        AuthVerifyResponseDto: {
+            accessToken?: string;
+            newUser?: boolean;
+            next?: string;
+            pendingRegistration?: components["schemas"]["PendingRegistrationDto"];
+            refreshToken?: string;
+            result: string;
+            tokenType?: string;
         };
         BindCardResponseDto: {
             confirmationUrl?: string;
@@ -6677,7 +7488,7 @@ export interface components {
         };
         BookingPromoDto: {
             code: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountRubles: number;
             /** Format: uuid */
             promoCodeId: string;
@@ -6688,7 +7499,7 @@ export interface components {
             lines: components["schemas"]["ReceiptLineDto"][];
             /** Format: date-time */
             paidAt?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             total: number;
         };
         BookingReviewDto: {
@@ -6708,14 +7519,14 @@ export interface components {
             durationMinutes: number;
             /** Format: uuid */
             id: string;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             title: string;
         };
         BookingServiceItemDto: {
             /** Format: int32 */
             durationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             price: number;
             /** Format: uuid */
             serviceId?: string;
@@ -6753,6 +7564,9 @@ export interface components {
             category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
             onlyIfNull: boolean;
             serviceIds: string[];
+        };
+        CampaignTransitionRequest: {
+            reason: string;
         };
         CancelBookingDto: {
             reason?: string;
@@ -7014,6 +7828,14 @@ export interface components {
             /** Format: uuid */
             variantId?: string;
         };
+        CreateEmailCampaignRequest: {
+            audienceFilter: string;
+            bodyHtml: string;
+            /** Format: uuid */
+            idempotencyKey?: string;
+            subject: string;
+            title: string;
+        };
         CreateIntakeFormDto: {
             name: string;
             questions: components["schemas"]["IntakeQuestionDto"][];
@@ -7195,6 +8017,11 @@ export interface components {
             count: number;
             day: string;
         };
+        DeclareTaxStatusDto: {
+            inn: string;
+            /** @enum {string} */
+            taxStatus: "NOT_SET" | "NPD" | "IP" | "OOO";
+        };
         EarningsDto: {
             /** Format: int64 */
             avgCheckRubles: number;
@@ -7213,6 +8040,95 @@ export interface components {
             /** Format: int64 */
             totalKopecks: number;
         };
+        EmailCampaignDto: {
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedByUserId?: string;
+            audienceFilter: string;
+            /** Format: int64 */
+            audienceSize: number;
+            bodyHtml: string;
+            /** Format: int64 */
+            bounceCount: number;
+            /** Format: int64 */
+            complaintCount: number;
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdByEmail: string;
+            createdByRole: string;
+            /** Format: int64 */
+            deliveredCount: number;
+            /** Format: uuid */
+            id: string;
+            reviewNotes?: string;
+            /** Format: date-time */
+            scheduledAt?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED" | "FAILED";
+            subject: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EmailDeliveryArchiveDto: {
+            /** Format: int32 */
+            attempts: number;
+            /** @enum {string} */
+            channel: "TELEGRAM" | "EMAIL" | "SMS" | "PUSH";
+            /** Format: date-time */
+            createdAt: string;
+            errorMessage?: string;
+            eventType: string;
+            /** Format: date-time */
+            failedAt?: string;
+            /** @enum {string} */
+            failureClass?: "TRANSIENT" | "PERMANENT" | "INVALID_RECIPIENT" | "RATE_LIMITED";
+            htmlBody?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxAttempts: number;
+            /** Format: date-time */
+            nextRetryAt?: string;
+            /** Format: uuid */
+            outboxEventId?: string;
+            plainBody?: string;
+            providerMessageId?: string;
+            recipient: string;
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            status: "PENDING" | "SENT" | "FAILED" | "SKIPPED";
+            subject?: string;
+            textBody?: string;
+            /** Format: uuid */
+            userId?: string;
+        };
+        EmailDeliveryDiffDto: {
+            left: components["schemas"]["EmailDeliveryArchiveDto"];
+            right: components["schemas"]["EmailDeliveryArchiveDto"];
+        };
+        EmailMigrationStatusDto: {
+            adr: string;
+            defaultEngine: string;
+            engineByTemplate: {
+                [key: string]: string;
+            };
+            migrationDoc: string;
+            phase4Blockers: string[];
+            phase4ReadinessFromFlag: boolean;
+            /** Format: int32 */
+            templatesOnMjml: number;
+            /** Format: int32 */
+            templatesOnReactEmail: number;
+            /** Format: int32 */
+            templatesTotal: number;
+        };
         EmailOtpRequestDto: {
             /** Format: email */
             email: string;
@@ -7222,6 +8138,16 @@ export interface components {
             deviceId?: string;
             /** Format: email */
             email: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
+        };
+        EmailSuppressionAdminDto: {
+            bounceSubtype?: string;
+            /** Format: date-time */
+            createdAt: string;
+            email: string;
+            notes?: string;
+            reason: string;
+            sourceMessageId?: string;
         };
         EventCount: {
             /** Format: int64 */
@@ -7272,6 +8198,16 @@ export interface components {
             lastBookedServiceTitle?: string;
             master: components["schemas"]["MasterProfileSummaryDto"];
         };
+        FeatureFlagsDto: {
+            emailManagementEnabled: boolean;
+            identityManagementEnabled: boolean;
+            magicLinkEnabled: boolean;
+            paymentsEnabled: boolean;
+            phoneAuthEnabled: boolean;
+            phoneManagementEnabled: boolean;
+            telegramMiniAppEnabled: boolean;
+            turnstileEnabled: boolean;
+        };
         FeaturedMasterDto: {
             isFeatured: boolean;
             /** Format: uuid */
@@ -7284,6 +8220,31 @@ export interface components {
             /** Format: date-time */
             feePromotionEndsAt?: string;
             platformFeePercent: number;
+        };
+        FnsBindIntentResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            instructions: string[];
+            partnerInn: string;
+            partnerName: string;
+            ready: boolean;
+            requestedPermissions: string[];
+            /** @enum {string} */
+            status: "NOT_BOUND" | "PENDING" | "BOUND" | "REVOKED" | "FAILED";
+        };
+        FnsPartnerStatusDto: {
+            /** Format: date-time */
+            bindIntentAt?: string;
+            /** Format: date-time */
+            boundAt?: string;
+            grantedPermissions: string[];
+            /** Format: date-time */
+            lastVerifiedAt?: string;
+            partnerCertConfigured: boolean;
+            /** Format: date-time */
+            revokedAt?: string;
+            /** @enum {string} */
+            status: "NOT_BOUND" | "PENDING" | "BOUND" | "REVOKED" | "FAILED";
         };
         ForcePaymentActionDto: {
             reason: string;
@@ -7309,7 +8270,7 @@ export interface components {
             code: string;
         };
         GiftCardCheckResultDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             balance: number;
             /** Format: date-time */
             expiresAt: string;
@@ -7319,9 +8280,9 @@ export interface components {
             status: "PENDING" | "ACTIVE" | "PARTIALLY_USED" | "FULLY_USED" | "EXPIRED" | "CANCELLED";
         };
         GiftCardDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             amount: number;
-            /** Format: int32 */
+            /** Format: int64 */
             balance: number;
             code: string;
             /** Format: date-time */
@@ -7372,7 +8333,7 @@ export interface components {
             read: boolean;
             title: string;
             /** @enum {string} */
-            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "REMINDER_1H" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "TIP_RECEIVED" | "CHAT_MESSAGE" | "REBOOK_REMINDER" | "WAITLIST_AVAILABLE";
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "REBOOK_REMINDER";
         };
         IntakeAnswerDto: {
             booleanValue?: boolean;
@@ -7405,6 +8366,25 @@ export interface components {
             questions: components["schemas"]["IntakeQuestionDto"][];
             /** Format: date-time */
             submittedAt: string;
+        };
+        KillSwitchesDto: {
+            booking: boolean;
+            chat: boolean;
+            giftCards: boolean;
+            payments: boolean;
+        };
+        LegalDocumentDto: {
+            contentHash: string;
+            contentUrl: string;
+            /** Format: date-time */
+            effectiveAt: string;
+            /** Format: uuid */
+            id: string;
+            locale: string;
+            /** @enum {string} */
+            type: "TERMS" | "PRIVACY" | "PD_CONSENT" | "COOKIE_POLICY" | "MASTER_TERMS" | "REFUND_POLICY" | "AGE_DECLARATION" | "RANKING_POLICY" | "DISPUTE_PROCEDURE";
+            /** Format: int32 */
+            version: number;
         };
         ListingConsistency: {
             issues: ("NAME_UNCANONICAL" | "ADDRESS_NON_DADATA" | "NO_LANDMARK" | "NO_ENTRANCE" | "NO_PHONE" | "NO_HOURS" | "COORDINATES_STALE")[];
@@ -7454,6 +8434,19 @@ export interface components {
             /** Format: int32 */
             score: number;
             suggestions: components["schemas"]["QualitySuggestion"][];
+        };
+        LogSecretRotationDto: {
+            kind: string;
+            reason?: string;
+        };
+        MagicLinkRequestDto: {
+            /** Format: email */
+            email: string;
+        };
+        MagicLinkVerifyDto: {
+            deviceId?: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
+            token: string;
         };
         MarkReadRequestDto: {
             ids?: string[];
@@ -7597,6 +8590,8 @@ export interface components {
             favoritesCount: number;
             /** Format: uuid */
             id: string;
+            innMasked: string;
+            innVerified: boolean;
             landmark?: string;
             /** Format: date-time */
             lastActiveAt?: string;
@@ -7622,6 +8617,9 @@ export interface components {
             slug?: string;
             socialInstagram?: string;
             socialTiktok?: string;
+            taxStatus: string;
+            /** Format: date-time */
+            taxStatusDeclaredAt?: string;
             timezone: string;
             trust?: components["schemas"]["MasterTrustDto"];
             /** Format: uuid */
@@ -7632,7 +8630,7 @@ export interface components {
             vacationStart?: string;
         };
         MasterProfileSummaryDto: {
-            availableSlotsPreview?: string[];
+            availableSlotsPreview: string[];
             avatarUrl?: string;
             /** Format: double */
             averageRating?: number;
@@ -7764,10 +8762,14 @@ export interface components {
             /** Format: date-time */
             memberSince: string;
         };
+        MinAppVersionDto: {
+            hard: components["schemas"]["PlatformVersionsDto"];
+            soft: components["schemas"]["PlatformVersionsDto"];
+        };
         ModeratePortfolioDto: {
             reason: string;
             /** @enum {string} */
-            status: "APPROVED" | "REJECTED";
+            status: "PENDING" | "APPROVED" | "REJECTED";
         };
         ModerateReviewDto: {
             reason?: string;
@@ -7792,8 +8794,12 @@ export interface components {
             totalSent: number;
         };
         NotificationPreferencesDto: {
+            categories: {
+                [key: string]: boolean;
+            };
             email: components["schemas"]["ChannelPreferenceDto"];
             push: components["schemas"]["ChannelPreferenceDto"];
+            quietHours?: components["schemas"]["QuietHoursDto"];
             rebookReminders: boolean;
             sms: components["schemas"]["ChannelPreferenceDto"];
             telegram: components["schemas"]["ChannelPreferenceDto"];
@@ -7809,6 +8815,7 @@ export interface components {
         OAuthLoginDto: {
             deviceId?: string;
             idToken: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
         };
         OnboardingFunnelDto: {
             /** Format: int64 */
@@ -8022,6 +9029,11 @@ export interface components {
             /** Format: int64 */
             pendingAmountKopecks: number;
         };
+        PendingRegistrationDto: {
+            /** Format: int64 */
+            expiresInSeconds: number;
+            pendingToken: string;
+        };
         PerMasterAnalyticsDto: {
             /** Format: double */
             avgRating?: number;
@@ -8078,6 +9090,11 @@ export interface components {
             code: string;
             deviceId?: string;
             phone: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
+        };
+        PlatformVersionsDto: {
+            android: string;
+            ios: string;
         };
         PortfolioPhotoDto: {
             /** Format: uuid */
@@ -8107,7 +9124,7 @@ export interface components {
             /** Format: int64 */
             discountKopecks: number;
             discountLabel?: string;
-            /** Format: int32 */
+            /** Format: int64 */
             discountRubles: number;
             /** @enum {string} */
             discountType?: "PERCENT" | "FIXED";
@@ -8117,8 +9134,13 @@ export interface components {
             reasonCode?: "NOT_FOUND" | "DISABLED" | "EXPIRED" | "NOT_ACTIVE_YET" | "MIN_ORDER_NOT_MET" | "MAX_USES_REACHED" | "ALREADY_USED" | "FULL_CARD_REQUIRED" | "SELF_USE_NOT_ALLOWED";
             valid: boolean;
         };
+        PublicConfigDto: {
+            featureFlags: components["schemas"]["FeatureFlagsDto"];
+            killSwitches: components["schemas"]["KillSwitchesDto"];
+            minSupportedAppVersion: components["schemas"]["MinAppVersionDto"];
+        };
         PurchaseGiftCardDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             amount: number;
             deviceId?: string;
             /** Format: uuid */
@@ -8150,6 +9172,11 @@ export interface components {
             /** Format: int32 */
             scoreImpact: number;
         };
+        QuietHoursDto: {
+            end: string;
+            start: string;
+            timezone: string;
+        };
         RatingCount: {
             /** Format: int64 */
             count: number;
@@ -8171,11 +9198,23 @@ export interface components {
             pendingBookings: number;
             topEventsLast5Min: components["schemas"]["EventCount"][];
         };
+        ReauthRequestDto: {
+            /** @enum {string} */
+            channel: "PHONE" | "EMAIL";
+            otp: string;
+        };
+        ReauthResponseDto: {
+            /** Format: date-time */
+            stepUpExpiresAt: string;
+        };
         ReceiptLineDto: {
-            /** Format: int32 */
+            /** Format: int64 */
             amount: number;
             label: string;
             type: string;
+        };
+        RecordAcceptancesRequest: {
+            documentIds: string[];
         };
         RecoverySuggestion: {
             /** Format: int32 */
@@ -8233,6 +9272,20 @@ export interface components {
             deviceLabel?: string;
             endpoint: string;
             keys?: components["schemas"]["PushKeysDto"];
+        };
+        RegistrationCompleteDto: {
+            deviceId?: string;
+            marketingOptIn: boolean;
+            pendingToken: string;
+            registrationData: components["schemas"]["RegistrationDataDto"];
+        };
+        RegistrationDataDto: {
+            acceptances?: string[];
+            ageDeclared?: boolean;
+            /** Format: date */
+            birthDate?: string;
+            /** @enum {string} */
+            gender?: "NOT_SPECIFIED" | "MALE" | "FEMALE";
         };
         RejectPayoutSettingsDto: {
             reason: string;
@@ -8360,6 +9413,10 @@ export interface components {
             totalCount: number;
             /** Format: int64 */
             withTextCount: number;
+        };
+        RevokeOtherResponse: {
+            /** Format: int32 */
+            revokedCount: number;
         };
         SalonAlertDto: {
             /** Format: date-time */
@@ -8722,6 +9779,11 @@ export interface components {
             lastUsedAt?: string;
             paymentMethodType: string;
         };
+        ScheduleCampaignRequest: {
+            reason: string;
+            /** Format: date-time */
+            scheduledAt: string;
+        };
         ScheduleExceptionDto: {
             /** Format: date */
             date: string;
@@ -8766,6 +9828,22 @@ export interface components {
             clientMessageId?: string;
             message: string;
         };
+        SendFromTemplateRequest: {
+            locale?: string;
+            model: {
+                [key: string]: unknown;
+            };
+            reason?: string;
+            /** Format: uuid */
+            recipientUserId: string;
+            templateId: string;
+        };
+        SendFromTemplateResponse: {
+            /** Format: uuid */
+            deliveryId: string;
+            failureReason?: string;
+            status: string;
+        };
         SendTeamMessageDto: {
             /** Format: uuid */
             bookingRefId?: string;
@@ -8775,7 +9853,7 @@ export interface components {
         ServiceAnalyticsDto: {
             /** Format: int32 */
             avgDurationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             avgPrice: number;
             meta: components["schemas"]["AnalyticsResponseMeta"];
             topServices: components["schemas"]["ServiceRankingDto"][];
@@ -8824,7 +9902,7 @@ export interface components {
         ServiceRankingDto: {
             /** Format: int32 */
             avgDurationMinutes: number;
-            /** Format: int32 */
+            /** Format: int64 */
             avgPrice: number;
             /** Format: int64 */
             completedBookings: number;
@@ -8842,6 +9920,19 @@ export interface components {
             price: number;
             /** Format: int32 */
             sortOrder: number;
+        };
+        SessionDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            ipPrefix?: string;
+            isCurrent: boolean;
+            /** Format: date-time */
+            lastUsedAt?: string;
+            /** Format: uuid */
+            sessionId: string;
+            userAgent?: string;
         };
         SetBufferDto: {
             /** Format: int32 */
@@ -8878,6 +9969,13 @@ export interface components {
             affectedBookingsCount: number;
             cancelledBookingIds: string[];
             profile: components["schemas"]["MasterProfileDto"];
+        };
+        SimulateEventRequest: {
+            eventType: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            providerMessageId: string;
+            reason?: string;
         };
         SitemapEntry: {
             path: string;
@@ -9047,6 +10145,7 @@ export interface components {
         TelegramAuthDto: {
             deviceId?: string;
             initData: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
         };
         TelegramLoginIntentResponseDto: {
             deepLink: string;
@@ -9057,6 +10156,7 @@ export interface components {
         TelegramLoginVerifyDto: {
             code: string;
             deviceId?: string;
+            registrationData?: components["schemas"]["RegistrationDataDto"];
             sessionToken: string;
         };
         TicketBookingSummaryDto: {
@@ -9196,9 +10296,20 @@ export interface components {
             /** @enum {string} */
             marketing?: "UNDECIDED" | "GRANTED" | "DENIED";
         };
+        UpdateEmailCampaignRequest: {
+            audienceFilter?: string;
+            bodyHtml?: string;
+            subject?: string;
+            title?: string;
+        };
         UpdateNotificationPreferencesDto: {
+            categories?: {
+                [key: string]: boolean;
+            };
+            clearQuietHours?: boolean;
             email?: boolean;
             push?: boolean;
+            quietHours?: components["schemas"]["QuietHoursDto"];
             rebookReminders?: boolean;
             sms?: boolean;
         };
@@ -9274,6 +10385,10 @@ export interface components {
         };
         UpdateUserDto: {
             avatarUrl?: string;
+            /** Format: date */
+            birthDate?: string;
+            /** @enum {string} */
+            gender?: "NOT_SPECIFIED" | "MALE" | "FEMALE";
             name: string;
         };
         UploadUrlResponse: {
@@ -9400,6 +10515,23 @@ export interface components {
             telegramClientChatId?: number;
             /** Format: int64 */
             telegramMasterChatId?: number;
+            uiState: {
+                [key: string]: unknown;
+            };
+        };
+        UserLegalAcceptanceDto: {
+            /** Format: date-time */
+            acceptedAt: string;
+            /** Format: uuid */
+            documentId: string;
+            /** @enum {string} */
+            documentType: "TERMS" | "PRIVACY" | "PD_CONSENT" | "COOKIE_POLICY" | "MASTER_TERMS" | "REFUND_POLICY" | "AGE_DECLARATION" | "RANKING_POLICY" | "DISPUTE_PROCEDURE";
+            /** Format: int32 */
+            documentVersion: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            withdrawnAt?: string;
         };
         UserPromoCodeDto: {
             availability: string;
@@ -9408,7 +10540,7 @@ export interface components {
             discountLabel: string;
             /** Format: uuid */
             id: string;
-            /** Format: int32 */
+            /** Format: int64 */
             minOrderRubles: number;
             /** @enum {string} */
             type: "REFERRAL_FRIEND" | "REFERRAL_REWARD" | "PARTNER_PROMO" | "MARKETING";
@@ -9985,6 +11117,30 @@ export interface operations {
             };
         };
     };
+    logSecretRotated: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogSecretRotationDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
     listBookings_1: {
         parameters: {
             query?: {
@@ -10139,7 +11295,531 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_4: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "SCHEDULED" | "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED" | "FAILED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    create_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEmailCampaignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEmailCampaignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAudiencePreviewDto"];
+                };
+            };
+        };
+    };
+    reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleCampaignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailCampaignDto"];
+                };
+            };
+        };
+    };
+    diff: {
+        parameters: {
+            query: {
+                left: string;
+                right: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailDeliveryDiffDto"];
+                };
+            };
+        };
+    };
+    sendFromTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendFromTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSendFromTemplateResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEmailDeliveryArchiveDto"];
+                };
+            };
+        };
+    };
+    previewHtml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    status_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmailMigrationStatusDto"];
+                };
+            };
+        };
+    };
+    index: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    renderHtml: {
+        parameters: {
+            query?: {
+                locale?: string;
+                role?: string;
+                paymentsEnabled?: boolean;
+            };
+            header?: never;
+            path: {
+                template: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    renderText: {
+        parameters: {
+            query?: {
+                locale?: string;
+                role?: string;
+                paymentsEnabled?: boolean;
+            };
+            header?: never;
+            path: {
+                template: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+        };
+    };
+    list_10: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListEmailSuppressionAdminDto"];
+                };
+            };
+        };
+    };
+    reactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    list_9: {
         parameters: {
             query?: {
                 threshold?: number;
@@ -10455,7 +12135,7 @@ export interface operations {
     listPortfolio: {
         parameters: {
             query?: {
-                status?: "APPROVED" | "REJECTED";
+                status?: "PENDING" | "APPROVED" | "REJECTED";
                 page?: number;
                 size?: number;
             };
@@ -10488,6 +12168,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ModeratePortfolioDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulateEventRequest"];
             };
         };
         responses: {
@@ -12244,6 +13948,72 @@ export interface operations {
             };
         };
     };
+    myAcceptances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserLegalAcceptanceDto"];
+                };
+            };
+        };
+    };
+    recordAcceptances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordAcceptancesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserLegalAcceptanceDto"];
+                };
+            };
+        };
+    };
+    requiredReacceptance: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSetLegalDocumentType"];
+                };
+            };
+        };
+    };
     getMyProfile: {
         parameters: {
             query?: never;
@@ -12648,7 +14418,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_8: {
         parameters: {
             query?: {
                 bookingId?: string;
@@ -12698,7 +14468,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -12869,6 +14639,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseFeeStatusDto"];
+                };
+            };
+        };
+    };
+    cancelBind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFnsPartnerStatusDto"];
+                };
+            };
+        };
+    };
+    startBindIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFnsBindIntentResponse"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFnsPartnerStatusDto"];
                 };
             };
         };
@@ -13753,6 +15583,30 @@ export interface operations {
             };
         };
     };
+    declareTaxStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclareTaxStatusDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
     list_1: {
         parameters: {
             query: {
@@ -13800,7 +15654,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14042,6 +15896,30 @@ export interface operations {
             };
         };
     };
+    reauth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReauthRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReauthResponseDto"];
+                };
+            };
+        };
+    };
     exportData: {
         parameters: {
             query?: never;
@@ -14082,6 +15960,68 @@ export interface operations {
             };
         };
     };
+    list_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSessionDto"];
+                };
+            };
+        };
+    };
+    revokeOther: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRevokeOtherResponse"];
+                };
+            };
+        };
+    };
+    revokeOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
     getMyStats: {
         parameters: {
             query?: never;
@@ -14102,7 +16042,33 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    patchUiState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserDto"];
+                };
+            };
+        };
+    };
+    list_6: {
         parameters: {
             query?: {
                 page?: number;
@@ -14433,7 +16399,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -15720,7 +17686,58 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    requestMagicLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Turnstile-Token"?: string;
+                "X-Registration-Context"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MagicLinkRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    verifyMagicLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MagicLinkVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -15772,7 +17789,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -15798,7 +17815,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -15850,7 +17867,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -15875,6 +17892,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                };
+            };
+        };
+    };
+    completeRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationCompleteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -15978,7 +18019,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -16024,7 +18065,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseAuthVerifyResponseDto"];
                 };
             };
         };
@@ -16065,6 +18106,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCityDetectionResultDto"];
+                };
+            };
+        };
+    };
+    config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicConfigDto"];
                 };
             };
         };
@@ -16157,6 +18218,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    listCurrentDocuments: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLegalDocumentDto"];
                 };
             };
         };
@@ -16466,6 +18549,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSlotDto"];
+                };
+            };
+        };
+    };
+    renderConfirmation: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    handlePost: {
+        parameters: {
+            query: {
+                token: string;
+                source?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
@@ -17040,6 +19168,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ApiResponseListAdminUserDto"];
                 };
+            };
+        };
+    };
+    handle: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Postbox-Signature"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
