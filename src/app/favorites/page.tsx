@@ -66,6 +66,7 @@ export default function FavoritesPage() {
         onVacation: false,
         favoritesCount: 0, profileType: 'INDIVIDUAL',
         precisionLevel: 'NONE',
+        availableSlotsPreview: [],
       } as MasterProfileSummary)
       if (result.length >= 4) break
     }

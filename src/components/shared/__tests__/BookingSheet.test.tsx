@@ -113,6 +113,9 @@ const master: MasterProfile = {
   minAdvanceMinutes: 60,
   maxAdvanceDays: 60,
   precisionLevel: 'NONE',
+  innMasked: '',
+  innVerified: false,
+  taxStatus: 'NOT_SET',
 }
 
 function wrapper({ children }: { children: React.ReactNode }) {

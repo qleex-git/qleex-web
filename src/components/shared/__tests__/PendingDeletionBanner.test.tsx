@@ -35,6 +35,7 @@ const activeUser: User = {
   createdAt: '2025-01-01T00:00:00Z',
   accountContext: 'CLIENT',
   gender: 'NOT_SPECIFIED',
+  uiState: {},
 }
 
 const pendingUser: User = {

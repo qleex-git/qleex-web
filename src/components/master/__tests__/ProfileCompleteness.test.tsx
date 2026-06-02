@@ -34,6 +34,9 @@ const fullProfile: MasterProfile = {
   minAdvanceMinutes: 60,
   maxAdvanceDays: 60,
   precisionLevel: 'NONE',
+  innMasked: '',
+  innVerified: false,
+  taxStatus: 'NOT_SET',
 }
 
 const emptyProfile: MasterProfile = {
