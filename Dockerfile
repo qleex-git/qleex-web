@@ -83,6 +83,12 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+# Remove the base image's bundled npm/npx — the Next.js standalone runtime is
+# started via `node server.js` and never needs npm. Eliminates npm's vendored
+# picomatch 4.0.3 (Trivy HIGH CVE-2026-33671) and trims attack surface. Must run
+# as root, before `USER node`.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 # Используем встроенного non-root user `node` (uid/gid 1000) из образа node:22-alpine.
 # COPY с --chown=node:node чтобы dest-пути принадлежали node, не root.
 COPY --from=builder --chown=node:node /app/.next/standalone ./
