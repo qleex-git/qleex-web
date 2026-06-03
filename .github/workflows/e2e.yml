@@ -123,8 +123,17 @@ jobs:
         run: |
           echo "Waiting for backend to start..."
           for i in $(seq 1 180); do
-            if curl -sf http://localhost:8080/actuator/health > /dev/null 2>&1; then
-              echo "Backend healthy after ${i}s"
+            # Accept 200 (healthy) OR 503 (up, but a non-critical contributor is
+            # DOWN). In the e2e profile Postbox is intentionally unconfigured
+            # (MockEmailProvider intercepts sends), so the `email` HealthIndicator
+            # reports DOWN by design → /actuator/health is 503 even though the app
+            # is fully serving. Gating on `curl -sf` (2xx-only) made this step time
+            # out for 180s despite the backend being up. Both codes prove the
+            # context loaded and Tomcat is serving; the POST /api/test/reset smoke
+            # below still verifies the e2e profile is actually active.
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/actuator/health || true)
+            if [ "$code" = "200" ] || [ "$code" = "503" ]; then
+              echo "Backend serving (HTTP $code) after ${i}s"
               break
             fi
             if [ "$i" -eq 180 ]; then
