@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { useStepUp } from '@/hooks/useStepUp'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -79,6 +81,8 @@ function StatusButtons({ userId, status, disabled, invalidate }: {
   userId: string; status: string; disabled?: boolean; invalidate: () => void
 }) {
   const [dialog, setDialog] = useState<null | { to: string; label: string; variant: 'default' | 'destructive' }>(null)
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
+  const stepUp = useStepUp()
   const mut = useMutation({
     mutationFn: ({ to, reason }: { to: string; reason: string }) => adminApi.changeStatus(userId, to, reason),
     onSuccess: () => { toast.success('Статус обновлён'); setDialog(null); invalidate() },
@@ -117,8 +121,15 @@ function StatusButtons({ userId, status, disabled, invalidate }: {
         actionLabel={dialog?.label ?? ''}
         actionVariant={dialog?.variant}
         isPending={mut.isPending}
-        onConfirm={(reason) => { if (dialog) mut.mutate({ to: dialog.to, reason }) }}
+        onConfirm={(reason) => {
+          const d = dialog
+          if (!d) return
+          setDialog(null)
+          setStepUpLabel(d.label)
+          stepUp.runWithStepUp(() => mut.mutateAsync({ to: d.to, reason }))
+        }}
       />
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
     </>
   )
 }
@@ -170,6 +181,8 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   const [name, setName] = useState('')
   const [pwFor, setPwFor] = useState<StaffEntry | null>(null)
   const [emailFor, setEmailFor] = useState<StaffEntry | null>(null)
+  const stepUp = useStepUp()
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'staff'],
@@ -206,7 +219,13 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input placeholder="email@qleex.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <Input placeholder="Имя" value={name} onChange={(e) => setName(e.target.value)} />
-          <Button onClick={() => create.mutate()} disabled={!canSubmit}>
+          <Button
+            onClick={() => {
+              setStepUpLabel('Пригласить сотрудника')
+              stepUp.runWithStepUp(() => create.mutateAsync())
+            }}
+            disabled={!canSubmit}
+          >
             <Send size={15} className="mr-1.5" /> Пригласить
           </Button>
         </div>
@@ -246,7 +265,13 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         label="Новый email" type="email" placeholder="new@qleex.com" actionLabel="Сменить"
         isPending={changeEmail.isPending}
         validate={(v) => (isValidEmail(v) ? null : 'Некорректный email')}
-        onConfirm={(v) => { if (emailFor) changeEmail.mutate({ id: emailFor.id, newEmail: v }) }}
+        onConfirm={(v) => {
+          const target = emailFor
+          if (!target) return
+          setEmailFor(null)
+          setStepUpLabel('Сменить email сотрудника')
+          stepUp.runWithStepUp(() => changeEmail.mutateAsync({ id: target.id, newEmail: v }))
+        }}
       />
       <FieldDialog
         key={pwFor?.id ?? 'pw-none'}
@@ -257,8 +282,15 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         label="Новый пароль" type="password" actionLabel="Установить"
         isPending={setPassword.isPending}
         validate={passwordPolicyError}
-        onConfirm={(v) => { if (pwFor) setPassword.mutate({ id: pwFor.id, password: v }) }}
+        onConfirm={(v) => {
+          const target = pwFor
+          if (!target) return
+          setPwFor(null)
+          setStepUpLabel('Задать пароль сотруднику')
+          stepUp.runWithStepUp(() => setPassword.mutateAsync({ id: target.id, password: v }))
+        }}
       />
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
     </div>
   )
 }
@@ -269,6 +301,8 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
   s: StaffEntry; isSelf: boolean; superAdmin: boolean
   invalidate: () => void; onSetPassword: () => void; onChangeEmail: () => void
 }) {
+  const stepUp = useStepUp()
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
   const reinvite = useMutation({
     mutationFn: () => adminApi.reinviteStaff(s.id),
     onSuccess: () => { toast.success('Новый временный пароль отправлен'); invalidate() },
@@ -294,13 +328,22 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {s.invitePending && (
-          <Button variant="outline" size="sm" onClick={() => reinvite.mutate()} disabled={reinvite.isPending}>
+          <Button variant="outline" size="sm"
+            onClick={() => {
+              setStepUpLabel('Переотправить приглашение')
+              stepUp.runWithStepUp(() => reinvite.mutateAsync())
+            }}
+            disabled={reinvite.isPending}>
             Переотправить
           </Button>
         )}
         {!s.invitePending && (
           <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
-            onClick={() => { if (confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) reinvite.mutate() }}
+            onClick={() => {
+              if (!confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) return
+              setStepUpLabel('Сбросить пароль сотрудника')
+              stepUp.runWithStepUp(() => reinvite.mutateAsync())
+            }}
             disabled={reinvite.isPending}>
             <KeyRound size={14} />
           </Button>
@@ -316,12 +359,17 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         <StatusButtons userId={s.id} status={s.status} disabled={isSelf} invalidate={invalidate} />
         {!isSelf && (
           <Button variant="outline" size="sm" title="Удалить"
-            onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate() }}
+            onClick={() => {
+              if (!confirm(`Удалить ${s.email}?`)) return
+              setStepUpLabel('Удалить сотрудника')
+              stepUp.runWithStepUp(() => remove.mutateAsync())
+            }}
             disabled={remove.isPending}>
             <Trash2 size={14} />
           </Button>
         )}
       </div>
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
     </div>
   )
 }

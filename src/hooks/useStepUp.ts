@@ -29,9 +29,9 @@ export function useStepUp() {
   // Stage 4 review T-H1 — only `setPending` is referenced (we read via the
   // functional updater inside handlePassed). `pending` value is intentionally
   // not used directly to avoid stale-closure reads.
-  const [, setPending] = useState<(() => void | Promise<void>) | null>(null)
+  const [, setPending] = useState<(() => unknown) | null>(null)
 
-  const runWithStepUp = useCallback((fn: () => void | Promise<void>) => {
+  const runWithStepUp = useCallback((fn: () => unknown) => {
     // Store the mutation closure for later invocation. Wrapping in `() => fn`
     // tells setState to store the function itself (not call it).
     setPending(() => fn)

@@ -15,6 +15,16 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }))
+// Step-up is exercised in StepUpModal's own tests; here it's a pass-through so we test the page's
+// own remove/regenerate logic (which is gated behind runWithStepUp on the backend in Phase 2a).
+vi.mock('@/hooks/useStepUp', () => ({
+  useStepUp: () => ({
+    modalOpen: false,
+    setModalOpen: vi.fn(),
+    handlePassed: vi.fn(),
+    runWithStepUp: (fn: () => unknown) => { void fn() },
+  }),
+}))
 
 import MfaSetupPage from '../page'
 import { mfaApi } from '@/lib/api/mfa'

@@ -229,4 +229,14 @@ export const authApi = {
    */
   reauth: (otp: string, channel: 'PHONE' | 'EMAIL') =>
     api.post<ApiResponse<{ stepUpExpiresAt: string }>>('/app/me/auth/reauth', { otp, channel }),
+
+  /**
+   * WebAuthn step-up (enrolled staff). `options` returns the assertion challenge JSON; the FE feeds
+   * its `.publicKey` to @simplewebauthn startAuthentication, then posts the response back to `verify`,
+   * which plants the same single-use step-up marker as the OTP path.
+   */
+  reauthWebauthnOptions: () =>
+    api.post<ApiResponse<string>>('/app/me/auth/reauth/webauthn/options'),
+  reauthWebauthnVerify: (assertion: string) =>
+    api.post<ApiResponse<{ stepUpExpiresAt: string }>>('/app/me/auth/reauth/webauthn/verify', { assertion }),
 }

@@ -9,6 +9,8 @@ import { mfaApi, type StaffCredential } from '@/lib/api/mfa'
 import { useAuthStore } from '@/stores/auth'
 import { extractError } from '@/app/auth/utils'
 import { Button } from '@/components/ui/button'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { useStepUp } from '@/hooks/useStepUp'
 
 /**
  * Staff passkey enrollment + management. Reached voluntarily from the security banner, or forced
@@ -22,6 +24,10 @@ export default function MfaSetupPage() {
   const [creds, setCreds] = useState<StaffCredential[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
+  // Removing a passkey + regenerating recovery codes are factor changes — step-up-gated on the
+  // backend (Phase 2a). Adding the first passkey is intentionally NOT gated (bootstrap).
+  const stepUp = useStepUp()
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
 
   const load = useCallback(async () => {
     try {
@@ -52,28 +58,34 @@ export default function MfaSetupPage() {
     } finally { setBusy(false) }
   }, [load])
 
-  const remove = useCallback(async (id: string) => {
+  const remove = useCallback((id: string) => {
     if (!confirm('Удалить этот passkey? Если он последний — вход вернётся к коду на почту.')) return
-    setBusy(true)
-    try {
-      await mfaApi.removeCredential(id)
-      toast.success('Passkey удалён')
-      await load()
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось удалить passkey'))
-    } finally { setBusy(false) }
-  }, [load])
+    setStepUpLabel('Удалить passkey')
+    stepUp.runWithStepUp(async () => {
+      setBusy(true)
+      try {
+        await mfaApi.removeCredential(id)
+        toast.success('Passkey удалён')
+        await load()
+      } catch (err) {
+        toast.error(extractError(err, 'Не удалось удалить passkey'))
+      } finally { setBusy(false) }
+    })
+  }, [load, stepUp])
 
-  const genRecovery = useCallback(async () => {
+  const genRecovery = useCallback(() => {
     if (!confirm('Сгенерировать новые коды восстановления? Старые перестанут работать.')) return
-    setBusy(true)
-    try {
-      const r = await mfaApi.regenerateRecoveryCodes()
-      setRecoveryCodes(r.data.data ?? [])
-    } catch (err) {
-      toast.error(extractError(err, 'Не удалось сгенерировать коды'))
-    } finally { setBusy(false) }
-  }, [])
+    setStepUpLabel('Перевыпустить коды восстановления')
+    stepUp.runWithStepUp(async () => {
+      setBusy(true)
+      try {
+        const r = await mfaApi.regenerateRecoveryCodes()
+        setRecoveryCodes(r.data.data ?? [])
+      } catch (err) {
+        toast.error(extractError(err, 'Не удалось сгенерировать коды'))
+      } finally { setBusy(false) }
+    })
+  }, [stepUp])
 
   if (!isAuthenticated) {
     return (
@@ -148,6 +160,7 @@ export default function MfaSetupPage() {
           </button>
         </div>
       </div>
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
     </main>
   )
 }

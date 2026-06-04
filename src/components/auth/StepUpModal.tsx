@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { startAuthentication } from '@simplewebauthn/browser'
 import {
   Dialog,
   DialogContent,
@@ -12,9 +13,18 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authApi } from '@/lib/api'
+import { mfaApi } from '@/lib/api/mfa'
 import { useAuthStore } from '@/stores/auth'
 import { inlineErrorMessage } from '@/lib/inline-error'
 import { toast } from 'sonner'
+
+const STAFF_ROLES = ['ADMIN', 'SUPER_ADMIN', 'SUPPORT', 'FINANCE']
+
+// A dismissed OS passkey prompt surfaces as NotAllowedError/AbortError — intentional, not a failure.
+function isWebauthnCancellation(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name
+  return name === 'NotAllowedError' || name === 'AbortError'
+}
 
 /**
  * Stage-4 step-up modal. Opens when a sensitive mutation (phone change-*,
@@ -57,6 +67,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
   const user = useAuthStore((s) => s.user)
   const hasPhone = Boolean(user?.phone)
   const hasEmail = Boolean(user?.email)
+  const isStaff = STAFF_ROLES.includes(user?.role ?? '')
   const defaultChannel: 'PHONE' | 'EMAIL' = hasPhone ? 'PHONE' : 'EMAIL'
 
   const [channel, setChannel] = useState<'PHONE' | 'EMAIL'>(defaultChannel)
@@ -65,6 +76,20 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
   const [requesting, setRequesting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Enrolled staff step up with their passkey (consistent with the sticky login policy); OTP stays
+  // available as a fallback. Non-staff (identity/phone management) always use OTP.
+  const [usePasskey, setUsePasskey] = useState(false)
+
+  // Probe passkey enrollment for staff when the modal opens. Best-effort — any failure leaves the
+  // OTP path active so a probe error can never lock a user out of confirming.
+  useEffect(() => {
+    if (!open || !isStaff) return
+    let cancelled = false
+    mfaApi.listCredentials()
+      .then((r) => { if (!cancelled) setUsePasskey((r.data.data ?? []).length > 0) })
+      .catch(() => { if (!cancelled) setUsePasskey(false) })
+    return () => { cancelled = true }
+  }, [open, isStaff])
 
   function reset() {
     setChannel(defaultChannel)
@@ -73,11 +98,33 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
     setRequesting(false)
     setSubmitting(false)
     setError(null)
+    setUsePasskey(false)
   }
 
   function handleClose(next: boolean) {
     onOpenChange(next)
     if (!next) reset()
+  }
+
+  async function handlePasskey() {
+    if (submitting) return
+    setSubmitting(true)
+    setError(null)
+    try {
+      const opts = await authApi.reauthWebauthnOptions()
+      const optsJson = opts.data.data
+      if (!optsJson) throw new Error('Сервер не вернул параметры passkey')
+      const requestJson = JSON.parse(optsJson) as { publicKey: Parameters<typeof startAuthentication>[0]['optionsJSON'] }
+      const assertion = await startAuthentication({ optionsJSON: requestJson.publicKey })
+      await authApi.reauthWebauthnVerify(JSON.stringify(assertion))
+      handleClose(false)
+      onPassed()
+    } catch (err) {
+      if (isWebauthnCancellation(err)) return // dismissed — stay open, no error
+      setError(inlineErrorMessage(err) ?? 'Не удалось подтвердить passkey')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   async function handleRequestOtp() {
@@ -138,7 +185,31 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
             the user can't step up at all; show a clear message instead of
             letting them click "Отправить код" and hit the silent error
             inside handleRequestOtp. */}
-        {!hasPhone && !hasEmail ? (
+        {usePasskey ? (
+          <div className="space-y-4">
+            <Button
+              type="button"
+              data-testid="step-up-passkey"
+              onClick={() => void handlePasskey()}
+              disabled={submitting}
+              className="w-full"
+            >
+              {submitting ? 'Проверяем…' : 'Подтвердить passkey'}
+            </Button>
+            {error && <p className="text-xs text-state-error" role="alert">{error}</p>}
+            {(hasPhone || hasEmail) && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => { setUsePasskey(false); setError(null) }}
+                disabled={submitting}
+                className="w-full"
+              >
+                Использовать код вместо passkey
+              </Button>
+            )}
+          </div>
+        ) : !hasPhone && !hasEmail ? (
           <div className="rounded-md border border-state-warning/30 bg-state-warning/5 p-3 text-sm text-text-secondary">
             Добавьте email или телефон в профиле, чтобы подтверждать действия.
           </div>

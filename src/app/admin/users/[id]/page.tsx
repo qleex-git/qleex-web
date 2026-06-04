@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { useStepUp } from '@/hooks/useStepUp'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
@@ -45,6 +47,10 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const [pendingRole, setPendingRole] = useState<string | null>(null)
   const [pendingStatus, setPendingStatus] = useState<string | null>(null)
   const [feeReasonOpen, setFeeReasonOpen] = useState(false)
+  // Role + status changes are step-up-gated on the backend (Phase 2a). Re-auth runs AFTER the
+  // reason dialog so the audit reason is captured first, then the marker is planted, then the mutation.
+  const stepUp = useStepUp()
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
 
   const { data: user, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'user', id],
@@ -211,7 +217,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         actionVariant="destructive"
         isPending={changeRole.isPending}
         onConfirm={(reason) => {
-          if (pendingRole) changeRole.mutate({ role: pendingRole, reason })
+          const role = pendingRole
+          if (!role) return
+          setPendingRole(null)
+          setStepUpLabel(`Сменить роль на ${role}`)
+          stepUp.runWithStepUp(() => changeRole.mutateAsync({ role, reason }))
         }}
       />
 
@@ -225,8 +235,19 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         actionVariant="destructive"
         isPending={changeStatus.isPending}
         onConfirm={(reason) => {
-          if (pendingStatus) changeStatus.mutate({ status: pendingStatus, reason })
+          const status = pendingStatus
+          if (!status) return
+          setPendingStatus(null)
+          setStepUpLabel(`Сменить статус на ${status}`)
+          stepUp.runWithStepUp(() => changeStatus.mutateAsync({ status, reason }))
         }}
+      />
+
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+        actionLabel={stepUpLabel}
       />
     </div>
   )
