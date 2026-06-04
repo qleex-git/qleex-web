@@ -1,0 +1,43 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+
+vi.mock('@/lib/api/mfa', () => ({
+  mfaApi: {
+    listCredentials: vi.fn(() => Promise.resolve({ data: { data: [] } })),
+    registerOptions: vi.fn(() => Promise.resolve({ data: { data: JSON.stringify({ publicKey: { challenge: 'x' } }) } })),
+    registerVerify: vi.fn(() => Promise.resolve({ data: { data: null } })),
+    removeCredential: vi.fn(),
+    regenerateRecoveryCodes: vi.fn(() => Promise.resolve({ data: { data: ['aaaa-bbbb', 'cccc-dddd'] } })),
+  },
+}))
+vi.mock('@simplewebauthn/browser', () => ({
+  startRegistration: vi.fn(() => Promise.resolve({ id: 'cred', response: {} })),
+}))
+vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }))
+
+import MfaSetupPage from '../page'
+import { mfaApi } from '@/lib/api/mfa'
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+})
+
+describe('MfaSetupPage', () => {
+  it('adds a passkey: options → startRegistration → verify', async () => {
+    render(<MfaSetupPage />)
+    fireEvent.click(screen.getByText('Добавить passkey'))
+
+    await waitFor(() => expect(mfaApi.registerOptions).toHaveBeenCalled())
+    await waitFor(() => expect(mfaApi.registerVerify).toHaveBeenCalled())
+  })
+
+  it('reveals one-time recovery codes on generate', async () => {
+    render(<MfaSetupPage />)
+    fireEvent.click(screen.getByText('Сгенерировать коды'))
+
+    await waitFor(() => expect(mfaApi.regenerateRecoveryCodes).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByText('aaaa-bbbb')).toBeInTheDocument())
+  })
+})

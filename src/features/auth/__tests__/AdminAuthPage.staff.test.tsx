@@ -5,6 +5,9 @@ vi.mock('@/lib/api', () => ({
   authApi: {
     staffLogin: vi.fn(),
     staffLoginVerify: vi.fn(),
+    staffLoginWebauthnOptions: vi.fn(),
+    staffLoginWebauthnVerify: vi.fn(),
+    staffLoginRecovery: vi.fn(),
     whoami: vi.fn(),
   },
 }))
@@ -14,6 +17,9 @@ vi.mock('@/stores/auth', () => ({
 }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }))
 vi.mock('@/components/auth/TurnstileWidget', () => ({ TurnstileWidget: () => null }))
+vi.mock('@simplewebauthn/browser', () => ({
+  startAuthentication: vi.fn(() => Promise.resolve({ id: 'cred', response: {} })),
+}))
 
 import { AdminAuthPage } from '../AdminAuthPage'
 import { authApi } from '@/lib/api'
@@ -44,5 +50,31 @@ describe('AdminAuthPage — 2-step staff login', () => {
       expect(mockStaffLogin).toHaveBeenCalledWith('admin@qleex.com', 'Secret123!xx', null),
     )
     await waitFor(() => expect(screen.getByText('Код подтверждения')).toBeInTheDocument())
+  })
+
+  it('routes an enrolled (WEBAUTHN) user to the passkey step, then verifies the assertion', async () => {
+    mockStaffLogin.mockResolvedValue({
+      data: { data: { otpRequired: true, preAuthToken: 'pat-wa', mfaMethod: 'WEBAUTHN' } },
+    } as never)
+    vi.mocked(authApi.staffLoginWebauthnOptions).mockResolvedValue({
+      data: { data: JSON.stringify({ publicKey: { challenge: 'x' } }) },
+    } as never)
+    vi.mocked(authApi.staffLoginWebauthnVerify).mockResolvedValue({
+      data: { data: { accessToken: 'at', refreshToken: 'rt', tokenType: 'Bearer', mustChangePassword: false } },
+    } as never)
+    vi.mocked(authApi.whoami).mockResolvedValue({ data: { data: { role: 'ADMIN' } } } as never)
+
+    render(<AdminAuthPage returnTo="/admin" />)
+    fireEvent.change(screen.getByTestId('admin-email-input'), { target: { value: 'admin@qleex.com' } })
+    fireEvent.change(screen.getByTestId('admin-password-input'), { target: { value: 'Secret123!xx' } })
+    fireEvent.click(screen.getByText('Войти'))
+
+    // Passkey step (NOT the OTP step).
+    const passkeyBtn = await screen.findByText('Подтвердить passkey')
+    expect(screen.queryByText('Код подтверждения')).not.toBeInTheDocument()
+    fireEvent.click(passkeyBtn)
+
+    await waitFor(() => expect(authApi.staffLoginWebauthnOptions).toHaveBeenCalledWith('pat-wa'))
+    await waitFor(() => expect(authApi.staffLoginWebauthnVerify).toHaveBeenCalled())
   })
 })
