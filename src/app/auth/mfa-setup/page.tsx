@@ -38,14 +38,17 @@ export default function MfaSetupPage() {
     setBusy(true)
     try {
       const opts = await mfaApi.registerOptions()
-      const createJson = JSON.parse(opts.data.data!) as { publicKey: Parameters<typeof startRegistration>[0]['optionsJSON'] }
+      const optsJson = opts.data.data
+      if (!optsJson) throw new Error('Сервер не вернул параметры passkey')
+      const createJson = JSON.parse(optsJson) as { publicKey: Parameters<typeof startRegistration>[0]['optionsJSON'] }
       const registration = await startRegistration({ optionsJSON: createJson.publicKey })
       const label = typeof navigator !== 'undefined' ? deviceLabel(navigator.userAgent) : null
       await mfaApi.registerVerify(JSON.stringify(registration), label)
       toast.success('Passkey добавлен')
       await load()
     } catch (err) {
-      toast.error(extractError(err, 'Не удалось добавить passkey'))
+      // Cancelled prompt (NotAllowedError/AbortError) is intentional — no error toast.
+      if (!isWebauthnCancellation(err)) toast.error(extractError(err, 'Не удалось добавить passkey'))
     } finally { setBusy(false) }
   }, [load])
 
@@ -124,8 +127,13 @@ export default function MfaSetupPage() {
             На случай потери устройства. Сохраните в надёжном месте — показываются один раз.
           </p>
           {recoveryCodes ? (
-            <div className="rounded-lg bg-surface-tinted p-3 font-mono text-[13px] text-foreground">
-              {recoveryCodes.map((code) => <div key={code}>{code}</div>)}
+            <div className="space-y-2">
+              <div className="rounded-lg bg-surface-tinted p-3 font-mono text-[13px] text-foreground">
+                {recoveryCodes.map((code) => <div key={code}>{code}</div>)}
+              </div>
+              <Button variant="outline" size="sm" className="w-full" onClick={() => void copyCodes(recoveryCodes)}>
+                Скопировать коды
+              </Button>
             </div>
           ) : (
             <Button variant="outline" className="w-full" onClick={() => void genRecovery()} disabled={busy}>
@@ -150,6 +158,21 @@ function Centered({ children }: { children: React.ReactNode }) {
       {children}
     </main>
   )
+}
+
+// A dismissed OS passkey prompt surfaces as NotAllowedError/AbortError — intentional, not a failure.
+function isWebauthnCancellation(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name
+  return name === 'NotAllowedError' || name === 'AbortError'
+}
+
+async function copyCodes(codes: string[]): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(codes.join('\n'))
+    toast.success('Коды скопированы')
+  } catch {
+    toast.error('Не удалось скопировать — выделите и скопируйте вручную')
+  }
 }
 
 function deviceLabel(ua: string): string {

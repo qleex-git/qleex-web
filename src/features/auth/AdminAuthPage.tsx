@@ -26,6 +26,12 @@ function isValidEmail(e: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 }
 
+// A dismissed OS passkey prompt surfaces as NotAllowedError/AbortError — intentional, not a failure.
+function isWebauthnCancellation(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name
+  return name === 'NotAllowedError' || name === 'AbortError'
+}
+
 export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const router = useRouter()
   const { setTokens, setUser, logout } = useAuthStore()
@@ -101,14 +107,17 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
     setLoading(true)
     try {
       const opts = await authApi.staffLoginWebauthnOptions(preAuthToken)
-      const requestJson = JSON.parse(opts.data.data!) as { publicKey: Parameters<typeof startAuthentication>[0]['optionsJSON'] }
+      const optsJson = opts.data.data
+      if (!optsJson) throw new Error('Сервер не вернул параметры passkey')
+      const requestJson = JSON.parse(optsJson) as { publicKey: Parameters<typeof startAuthentication>[0]['optionsJSON'] }
       const assertion = await startAuthentication({ optionsJSON: requestJson.publicKey })
       const res = await authApi.staffLoginWebauthnVerify(preAuthToken, JSON.stringify(assertion))
       const data = res.data.data!
       await finalize(data.accessToken, data.refreshToken, data.mustChangePassword)
     } catch (err) {
-      // NotAllowedError = user cancelled / no passkey — keep them on the step to retry or use recovery.
-      toast.error(extractError(err, 'Не удалось подтвердить passkey'))
+      // Cancelled prompt (NotAllowedError/AbortError) is intentional — keep them on the step to
+      // retry or switch to a recovery code; only surface a toast for genuine failures.
+      if (!isWebauthnCancellation(err)) toast.error(extractError(err, 'Не удалось подтвердить passkey'))
     } finally { setLoading(false) }
   }, [preAuthToken, finalize])
 
