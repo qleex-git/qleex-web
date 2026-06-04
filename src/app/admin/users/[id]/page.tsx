@@ -185,6 +185,12 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         </div>
       )}
 
+      {/* Active sessions (Phase 2b) — only when the actor outranks the target (mirrors the backend
+          hierarchy guard; backend also enforces it). */}
+      {canChangeUserStatus(actorRole) && !isSelf && sessionRank(actorRole) > sessionRank(user.role) && (
+        <SessionsAdminSection userId={id} />
+      )}
+
       {/* Featured toggle — only for masters with a profile */}
       {canToggleFeatured(actorRole) && user.role === 'MASTER' && user.masterProfileId && (
         <FeaturedSection masterProfileId={user.masterProfileId} featured={user.featured ?? false} />
@@ -460,6 +466,95 @@ function PlatformFeeSection({
         actionLabel={stepUpLabel}
       />
     </>
+  )
+}
+
+// Mirrors the backend role hierarchy (AdminUserCommandService.roleRank) so the UI only offers
+// session management when the actor strictly outranks the target. The backend re-enforces it.
+const SESSION_RANK: Record<string, number> = {
+  SUPER_ADMIN: 4, ADMIN: 3, FINANCE: 3, SUPPORT: 2, CLIENT: 1, MASTER: 1,
+}
+function sessionRank(role: string): number {
+  return SESSION_RANK[role] ?? 0
+}
+
+function SessionsAdminSection({ userId }: { userId: string }) {
+  const qc = useQueryClient()
+  const stepUp = useStepUp()
+  // rowId of the session to revoke, or 'ALL' for revoke-all.
+  const [revokeFor, setRevokeFor] = useState<string | null>(null)
+
+  const { data: sessions, isLoading } = useQuery({
+    queryKey: ['admin', 'user', userId, 'sessions'],
+    queryFn: () => adminApi.listUserSessions(userId).then((r) => r.data.data ?? []),
+  })
+  const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'user', userId, 'sessions'] })
+
+  const revokeOne = useMutation({
+    mutationFn: ({ rowId, reason }: { rowId: string; reason: string }) => adminApi.revokeUserSession(userId, rowId, reason),
+    onSuccess: () => { toast.success('Сессия завершена'); invalidate() },
+    onError: handleStaffError,
+  })
+  const revokeAll = useMutation({
+    mutationFn: (reason: string) => adminApi.revokeAllUserSessions(userId, reason),
+    onSuccess: (res) => { toast.success(`Завершено сессий: ${res.data.data?.revokedCount ?? 0}`); invalidate() },
+    onError: handleStaffError,
+  })
+
+  return (
+    <div className="rounded-2xl border bg-white p-5 space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="font-semibold">Активные сессии</p>
+        {(sessions?.length ?? 0) > 0 && (
+          <Button variant="ghost" size="sm" className="text-state-error" onClick={() => setRevokeFor('ALL')}>
+            Завершить все
+          </Button>
+        )}
+      </div>
+      {isLoading ? (
+        <p className="text-sm text-text-muted">Загрузка…</p>
+      ) : (sessions?.length ?? 0) === 0 ? (
+        <p className="text-sm text-text-muted">Нет активных сессий</p>
+      ) : (
+        sessions!.map((s) => (
+          <div key={s.id} className="flex items-center justify-between gap-3 border-t pt-2 first:border-t-0 first:pt-0">
+            <div className="min-w-0 text-sm">
+              <div className="truncate">{s.userAgent ?? 'Неизвестное устройство'}</div>
+              <div className="text-xs text-text-muted">
+                {s.ipPrefix ?? '—'} · {new Date(s.lastUsedAt ?? s.createdAt).toLocaleString('ru-RU')}
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setRevokeFor(s.id)} disabled={revokeOne.isPending}>
+              Завершить
+            </Button>
+          </div>
+        ))
+      )}
+
+      <ReasonDialog
+        open={revokeFor !== null}
+        onOpenChange={(v) => { if (!v) setRevokeFor(null) }}
+        title={revokeFor === 'ALL' ? 'Завершить все сессии' : 'Завершить сессию'}
+        description="Пользователю придётся войти заново. Действие записывается в аудит."
+        actionLabel="Завершить"
+        actionVariant="destructive"
+        isPending={revokeOne.isPending || revokeAll.isPending}
+        onConfirm={(reason) => {
+          const target = revokeFor
+          if (!target) return
+          setRevokeFor(null)
+          stepUp.runWithStepUp(() =>
+            target === 'ALL' ? revokeAll.mutateAsync(reason) : revokeOne.mutateAsync({ rowId: target, reason }),
+          )
+        }}
+      />
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+        actionLabel="Управление сессиями"
+      />
+    </div>
   )
 }
 

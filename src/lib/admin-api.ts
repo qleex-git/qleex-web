@@ -122,6 +122,25 @@ export const adminApi = {
   // Set a specific password for a staff member (SUPER_ADMIN only; PERM_SET_STAFF_PASSWORD).
   setStaffPassword: (id: string, password: string, reason: string) =>
     api.patch<ApiResponse<null>>(`/admin/users/${id}/password`, { password, reason }),
+
+  // --- Phase 2b: admin session management (PERM_CHANGE_USER_STATUS + role-hierarchy guard) ---
+  listUserSessions: (id: string) =>
+    api.get<ApiResponse<AdminSessionDto[]>>(`/admin/users/${id}/sessions`),
+  revokeUserSession: (id: string, rowId: string, reason: string) =>
+    api.post<ApiResponse<null>>(`/admin/users/${id}/sessions/${rowId}/revoke`, { reason }),
+  revokeAllUserSessions: (id: string, reason: string) =>
+    api.post<ApiResponse<{ revokedCount: number }>>(`/admin/users/${id}/sessions/revoke-all`, { reason }),
+}
+
+/** Backend SessionDto (admin view of a target's session). */
+export interface AdminSessionDto {
+  id: string
+  sessionId: string
+  userAgent: string | null
+  ipPrefix: string | null
+  lastUsedAt: string | null
+  createdAt: string
+  current: boolean
 }
 
 /** Staff console row (backend StaffManagementService.StaffEntry). */
