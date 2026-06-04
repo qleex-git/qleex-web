@@ -3,23 +3,21 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Phone } from 'lucide-react'
+import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Lock } from 'lucide-react'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
-import { formatPhone } from '@/lib/format'
-import { isPhoneAuthEnabled } from '@/lib/features'
-import { cn } from '@/lib/utils'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
-type Step = 'identifier' | 'otp' | 'role-check'
-type Mode = 'phone' | 'email'
+type Step = 'credentials' | 'otp' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
+
+const ALLOWED_ROLES = ['SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN']
 
 interface SupportAuthPageProps { returnTo: string }
 
@@ -32,124 +30,102 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
   const { setTokens, setUser, logout } = useAuthStore()
   // Defense-in-depth: re-sanitise to avoid trust-boundary dependency on caller.
   const returnTo = sanitizeReturnTo(rawReturnTo, '/support', 'support')
-  const phoneAuthOn = isPhoneAuthEnabled()
 
-  const [step, setStep] = useState<Step>('identifier')
-  const [mode, setMode] = useState<Mode>(phoneAuthOn ? 'phone' : 'email')
-  const [digits, setDigits] = useState('')
+  const [step, setStep] = useState<Step>('credentials')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [preAuthToken, setPreAuthToken] = useState('')
   const [loading, setLoading] = useState(false)
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
-  const fullPhone = `+7${digits}`
-  // F11 — Turnstile gates OTP request to defeat brute-force / SMS-bomb
-  // attacks against support accounts. See AdminAuthPage for the full
-  // rationale; this file applies the same pattern.
+  // Turnstile gates step 1; see AdminAuthPage for the full rationale.
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
+  const finalize = useCallback(async (accessToken: string, refreshToken: string, mustChange?: boolean) => {
+    await createSession(refreshToken)
+    setTokens(accessToken, refreshToken)
+    if (mustChange) {
+      router.replace('/auth/change-password')
+      return
+    }
+    const me = await authApi.whoami()
+    const user = me.data.data!
+    setStep('role-check')
+    if (ALLOWED_ROLES.includes(user.role)) {
+      setUser(user)
+      setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
+    } else {
+      logout()
+      setRoleResult('denied')
+    }
+  }, [returnTo]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const verifyOtp = useCallback(async (code: string) => {
+    if (!preAuthToken) return
     setLoading(true)
     try {
-      const res = mode === 'phone' && phoneAuthOn
-        ? await authApi.verifyPhoneOtp(fullPhone, code)
-        : await authApi.verifyEmailOtp(email, code)
-      const tokens = res.data.data!
-      // Store RT in HttpOnly cookie, AT in memory for whoami() call
-      await createSession(tokens.refreshToken)
-      setTokens(tokens.accessToken, tokens.refreshToken)
-      const me = await authApi.whoami()
-      const user = me.data.data!
-      setStep('role-check')
-      // Single role-allowlist enforcement point — same call for phone and email
-      // branches (B7 acceptance criterion).
-      if (['SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
-        setUser(user)
-        setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
-      } else {
-        // Role not allowed — immediately clear stored tokens
-        logout()
-        setRoleResult('denied')
-      }
-    } catch (err) { logout(); toast.error(extractError(err, 'Неверный код')); otp.reset() }
-    finally { setLoading(false) }
-  }, [mode, phoneAuthOn, fullPhone, email]) // eslint-disable-line react-hooks/exhaustive-deps
+      const res = await authApi.staffLoginVerify(preAuthToken, code)
+      const data = res.data.data!
+      await finalize(data.accessToken, data.refreshToken, data.mustChangePassword)
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код'))
+      otp.reset()
+    } finally { setLoading(false) }
+  }, [preAuthToken, finalize]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const otp = useOtpInput(verifyOtp)
 
-  async function requestOtp() {
-    if (mode === 'phone' && phoneAuthOn) {
-      if (digits.length < 10) return
-    } else {
-      if (!isValidEmail(email)) return
-    }
-    if (turnstileRequired && !turnstileToken) return
+  const startLogin = useCallback(async (isResend: boolean) => {
     setLoading(true)
     try {
-      if (mode === 'phone' && phoneAuthOn) {
-        await authApi.requestPhoneOtp(fullPhone, turnstileToken)
-      } else {
-        await authApi.requestEmailOtp(email, turnstileToken)
-      }
+      const res = await authApi.staffLogin(email, password, turnstileToken)
+      const data = res.data.data!
       setTurnstileToken(null)
-      setStep('otp'); resendTimer.start(60); toast.success('Код отправлен')
+      if (data.otpRequired) {
+        setPreAuthToken(data.preAuthToken!)
+        setStep('otp'); resendTimer.start(60)
+        toast.success(isResend ? 'Код отправлен заново' : 'Код отправлен')
+      } else {
+        await finalize(data.accessToken!, data.refreshToken!, data.mustChangePassword)
+      }
     } catch (err) {
       setTurnstileToken(null)
-      toast.error(extractError(err, 'Ошибка'))
-    } finally {
-      setLoading(false)
-    }
-  }
+      toast.error(extractError(err, 'Неверный email или пароль'))
+    } finally { setLoading(false) }
+  }, [email, password, turnstileToken, finalize, resendTimer])
 
-  function doLogout() {
-    logout(); setStep('identifier'); setDigits(''); setEmail(''); otp.reset(); setRoleResult('loading')
-    setMode(phoneAuthOn ? 'phone' : 'email')
-    setTurnstileToken(null)
+  function submitCredentials() {
+    if (!isValidEmail(email) || password.length === 0) return
+    if (turnstileRequired && !turnstileToken) return
+    void startLogin(false)
   }
 
   async function resend() {
     if (resendTimer.isActive) return
-    if (turnstileRequired && !turnstileToken) return
-    try {
-      if (mode === 'phone' && phoneAuthOn) {
-        await authApi.requestPhoneOtp(fullPhone, turnstileToken)
-      } else {
-        await authApi.requestEmailOtp(email, turnstileToken)
-      }
-      setTurnstileToken(null)
-      resendTimer.start(60); toast.success('Код отправлен')
-    } catch {
-      setTurnstileToken(null)
-      toast.error('Ошибка')
+    if (turnstileRequired && !turnstileToken) {
+      toast.error('Пройдите проверку заново')
+      setStep('credentials'); otp.reset()
+      return
     }
+    await startLogin(true)
   }
 
-  const otpIdentifier = mode === 'phone' && phoneAuthOn ? `+7 ${formatPhone(digits)}` : email
-  const submitDisabled = loading || (
-    mode === 'phone' && phoneAuthOn ? digits.length < 10 : !isValidEmail(email)
-  ) || (turnstileRequired && !turnstileToken)
+  function doLogout() {
+    logout(); setStep('credentials'); setEmail(''); setPassword(''); setPreAuthToken('')
+    otp.reset(); setRoleResult('loading'); setTurnstileToken(null)
+  }
+
+  const submitDisabled = loading || !isValidEmail(email) || password.length === 0 || (turnstileRequired && !turnstileToken)
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surface-base">
-      {/* Soft violet radial wash at top — shifted from gold to violet to
-          anchor the new wordmark-pill identity (parallels Admin's dark-
-          stripe + Master's dark-glass treatment, support gets the violet
-          glow as its signature). */}
+      {/* Soft violet radial wash at top — support's signature glow. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 h-72 -z-10"
         style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.07) 0%, transparent 70%)' }} />
 
       <div className="flex min-h-full items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
-          {/* Logo — "Qleex" + violet "Support" chip UNDER it, both stacked
-              on the same vertical axis (flex flex-col items-center, not
-              text-center — the latter only centers inline content within
-              each block, leading to sub-pixel offset between Qleex and
-              the chip when the chip's width ≠ wordmark width). */}
-          {/* Same solid-violet rounded-md pill pattern as Master/Admin, but
-              Geist Mono font for the third distinct font in the trio
-              (Master=Inter, Admin=Lora, Support=Mono). flex-col items-center
-              keeps wordmark + pill on the same axis (text-center alone
-              caused sub-pixel offset). */}
           <div className="mb-8 flex flex-col items-center">
             <h1 className="font-display m-0 text-[32px] font-bold leading-none tracking-tight text-foreground">Qleex</h1>
             <span className="font-mono mt-3 inline-block rounded-md bg-primary px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
@@ -164,63 +140,34 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
               borderColor: 'rgba(124,58,237,0.18)',
               boxShadow: '0 12px 40px rgba(124,58,237,0.10), 0 2px 8px rgba(26,22,37,0.04)',
             }}>
-            {step === 'identifier' && (
+            {step === 'credentials' && (
               <div className="space-y-5">
-                {/* Mode tabs — hidden when phone-auth is off (email-only) */}
-                {phoneAuthOn && (
-                  <div className="flex rounded-xl border border-border-rest p-1">
-                    {([
-                      { key: 'phone' as Mode, icon: Phone, label: 'Телефон' },
-                      { key: 'email' as Mode, icon: Mail, label: 'Email' },
-                    ]).map(tab => (
-                      <button
-                        key={tab.key}
-                        onClick={() => setMode(tab.key)}
-                        data-testid={tab.key === 'phone' ? 'support-mode-phone' : 'support-mode-email'}
-                        className={cn(
-                          'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-semibold transition-all',
-                          mode === tab.key
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-text-muted hover:text-foreground',
-                        )}
-                      >
-                        <tab.icon size={14} />
-                        {tab.label}
-                      </button>
-                    ))}
+                <div>
+                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                  <label htmlFor="support-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
+                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
+                    <Mail size={16} className="shrink-0 text-text-muted" />
+                    <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
+                      placeholder="support@qleex.com" data-testid="support-email-input"
+                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                    />
                   </div>
-                )}
+                </div>
 
-                {mode === 'phone' && phoneAuthOn && (
-                  <div>
-                    {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                    <label htmlFor="support-phone-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Телефон</label>
-                    <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
-                      <span className="shrink-0 text-[15px] font-medium text-text-muted">+7</span>
-                      <input id="support-phone-input" type="tel" inputMode="numeric" aria-label="Номер телефона" value={formatPhone(digits)} onChange={e => setDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="(900) 123-45-67"
-                        className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-                      />
-                    </div>
+                <div>
+                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+                  <label htmlFor="support-password-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Пароль</label>
+                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
+                    <Lock size={16} className="shrink-0 text-text-muted" />
+                    <input id="support-password-input" type="password" aria-label="Пароль" value={password} onChange={e => setPassword(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') submitCredentials() }} placeholder="••••••••"
+                      data-testid="support-password-input"
+                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none"
+                    />
                   </div>
-                )}
+                </div>
 
-                {(mode === 'email' || !phoneAuthOn) && (
-                  <div>
-                    {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                    <label htmlFor="support-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
-                    <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
-                      <Mail size={16} className="shrink-0 text-text-muted" />
-                      <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') requestOtp() }} placeholder="support@qleex.com"
-                        data-testid="support-email-input"
-                        className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* F11 — see AdminAuthPage for rationale. */}
+                {/* Turnstile — see AdminAuthPage for rationale. */}
                 <TurnstileWidget
                   action={TurnstileActions.STAFF_LOGIN}
                   onSuccess={setTurnstileToken}
@@ -229,7 +176,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   onTimeout={() => setTurnstileToken(null)}
                 />
 
-                <button onClick={requestOtp} disabled={submitDisabled}
+                <button onClick={submitCredentials} disabled={submitDisabled}
                   className="w-full rounded-full bg-primary py-3 text-[15px] font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
@@ -238,10 +185,10 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
 
             {step === 'otp' && (
               <div className="space-y-5">
-                <button onClick={() => { setStep('identifier'); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => { setStep('credentials'); setPreAuthToken(''); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
                   <h2 className="font-display text-[18px] font-semibold text-foreground">Код подтверждения</h2>
-                  <p className="mt-1 text-[14px] text-text-muted">{otpIdentifier}</p>
+                  <p className="mt-1 text-[14px] text-text-muted">{email}</p>
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (

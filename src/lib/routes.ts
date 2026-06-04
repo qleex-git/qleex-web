@@ -393,7 +393,13 @@ const MASTER_POLICY: HostPolicy = {
 const ADMIN_POLICY: HostPolicy = {
   hostnames: ['admin.qleex.com', 'admin.localhost'],
   context: 'admin',
-  allow: [{ type: 'exact', value: '/auth' }],
+  allow: [
+    { type: 'exact', value: '/auth' },
+    // Staff invite confirm-email + forced first-login password change. Both are
+    // pre-/mid-auth landings on the staff host (see features/auth + app/auth).
+    { type: 'exact', value: '/auth/confirm-email' },
+    { type: 'exact', value: '/auth/change-password' },
+  ],
   rewrites: {
     // The admin "dashboard" content lives at src/app/admin/page.tsx (the admin
     // app root). Unlike master (which has src/app/master/dashboard/), admin
@@ -449,7 +455,11 @@ const ADMIN_POLICY: HostPolicy = {
 const SUPPORT_POLICY: HostPolicy = {
   hostnames: ['support.localhost'],
   context: 'support',
-  allow: [{ type: 'exact', value: '/auth' }],
+  allow: [
+    { type: 'exact', value: '/auth' },
+    { type: 'exact', value: '/auth/confirm-email' },
+    { type: 'exact', value: '/auth/change-password' },
+  ],
   rewrites: {
     '/dashboard': '/support',
     '/tickets': '/support/tickets',
