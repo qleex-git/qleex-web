@@ -84,7 +84,11 @@ function StatusButtons({ userId, status, disabled, invalidate }: {
     onSuccess: () => { toast.success('Статус обновлён'); setDialog(null); invalidate() },
     onError: handleStaffError,
   })
-  if (disabled) return null
+  // Only ACTIVE/SUSPENDED/BANNED are togglable here. PENDING_DELETION/DELETED are lifecycle
+  // states handled elsewhere — offering Unblock/Ban on them would push a wrong (or account-
+  // resurrecting) transition to the backend, so render no status controls.
+  const MANAGEABLE = ['ACTIVE', 'SUSPENDED', 'BANNED']
+  if (disabled || !MANAGEABLE.includes(status)) return null
   return (
     <>
       {status === 'ACTIVE' && (
@@ -179,16 +183,6 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
     onSuccess: () => { toast.success('Приглашение отправлено'); setEmail(''); setName(''); invalidate() },
     onError: handleStaffError,
   })
-  const remove = useMutation({
-    mutationFn: (id: string) => adminApi.removeStaff(id),
-    onSuccess: () => { toast.success('Сотрудник удалён'); invalidate() },
-    onError: handleStaffError,
-  })
-  const reinvite = useMutation({
-    mutationFn: (id: string) => adminApi.reinviteStaff(id),
-    onSuccess: () => { toast.success('Новый временный пароль отправлен'); invalidate() },
-    onError: handleStaffError,
-  })
   const changeEmail = useMutation({
     mutationFn: ({ id, newEmail }: { id: string; newEmail: string }) => adminApi.changeStaffEmail(id, newEmail),
     onSuccess: () => { toast.success('Почта изменена, приглашение отправлено на новый адрес'); setEmailFor(null); invalidate() },
@@ -229,55 +223,17 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         <div className="text-[14px] text-text-muted">Пока нет {role === 'ADMIN' ? 'администраторов' : 'саппортов'}.</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
-          {rows.map((s) => {
-            const isSelf = s.id === actorId
-            const meta = getUserStatusMeta(s.status)
-            return (
-              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</span>
-                    <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
-                    {s.invitePending && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-700">Не подтверждён</span>
-                    )}
-                  </div>
-                  <div className="truncate text-[13px] text-text-muted">{s.email}</div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {s.invitePending && (
-                    <Button variant="outline" size="sm" onClick={() => reinvite.mutate(s.id)}
-                      disabled={reinvite.isPending && reinvite.variables === s.id}>
-                      Переотправить
-                    </Button>
-                  )}
-                  {!s.invitePending && (
-                    <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
-                      onClick={() => { if (confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) reinvite.mutate(s.id) }}
-                      disabled={reinvite.isPending && reinvite.variables === s.id}>
-                      <KeyRound size={14} />
-                    </Button>
-                  )}
-                  {superAdmin && (
-                    <Button variant="outline" size="sm" title="Задать пароль" onClick={() => setPwFor(s)}>
-                      <Lock size={14} />
-                    </Button>
-                  )}
-                  <Button variant="outline" size="sm" title="Сменить email" onClick={() => setEmailFor(s)}>
-                    <Mail size={14} />
-                  </Button>
-                  <StatusButtons userId={s.id} status={s.status} disabled={isSelf} invalidate={invalidate} />
-                  {!isSelf && (
-                    <Button variant="outline" size="sm" title="Удалить"
-                      onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate(s.id) }}
-                      disabled={remove.isPending && remove.variables === s.id}>
-                      <Trash2 size={14} />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          {rows.map((s) => (
+            <StaffRow
+              key={s.id}
+              s={s}
+              isSelf={s.id === actorId}
+              superAdmin={superAdmin}
+              invalidate={invalidate}
+              onSetPassword={() => setPwFor(s)}
+              onChangeEmail={() => setEmailFor(s)}
+            />
+          ))}
         </div>
       )}
 
@@ -303,6 +259,69 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         validate={passwordPolicyError}
         onConfirm={(v) => { if (pwFor) setPassword.mutate({ id: pwFor.id, password: v }) }}
       />
+    </div>
+  )
+}
+
+/** One staff row. Owns its OWN reinvite/remove mutations so an in-flight action on one row
+ *  neither freezes other rows nor allows a concurrent double-fire (per-row isolation). */
+function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEmail }: {
+  s: StaffEntry; isSelf: boolean; superAdmin: boolean
+  invalidate: () => void; onSetPassword: () => void; onChangeEmail: () => void
+}) {
+  const reinvite = useMutation({
+    mutationFn: () => adminApi.reinviteStaff(s.id),
+    onSuccess: () => { toast.success('Новый временный пароль отправлен'); invalidate() },
+    onError: handleStaffError,
+  })
+  const remove = useMutation({
+    mutationFn: () => adminApi.removeStaff(s.id),
+    onSuccess: () => { toast.success('Сотрудник удалён'); invalidate() },
+    onError: handleStaffError,
+  })
+  const meta = getUserStatusMeta(s.status)
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</span>
+          <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
+          {s.invitePending && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-700">Не подтверждён</span>
+          )}
+        </div>
+        <div className="truncate text-[13px] text-text-muted">{s.email}</div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {s.invitePending && (
+          <Button variant="outline" size="sm" onClick={() => reinvite.mutate()} disabled={reinvite.isPending}>
+            Переотправить
+          </Button>
+        )}
+        {!s.invitePending && (
+          <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
+            onClick={() => { if (confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) reinvite.mutate() }}
+            disabled={reinvite.isPending}>
+            <KeyRound size={14} />
+          </Button>
+        )}
+        {superAdmin && (
+          <Button variant="outline" size="sm" title="Задать пароль" onClick={onSetPassword}>
+            <Lock size={14} />
+          </Button>
+        )}
+        <Button variant="outline" size="sm" title="Сменить email" onClick={onChangeEmail}>
+          <Mail size={14} />
+        </Button>
+        <StatusButtons userId={s.id} status={s.status} disabled={isSelf} invalidate={invalidate} />
+        {!isSelf && (
+          <Button variant="outline" size="sm" title="Удалить"
+            onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate() }}
+            disabled={remove.isPending}>
+            <Trash2 size={14} />
+          </Button>
+        )}
+      </div>
     </div>
   )
 }
