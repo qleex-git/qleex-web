@@ -9,6 +9,7 @@ import {
   Users,
   CalendarDays,
   ScrollText,
+  ShieldCheck,
   BarChart3,
   ImageIcon,
   HeadphonesIcon,
@@ -46,6 +47,7 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/portfolio',        icon: ImageIcon,       label: 'Портфолио',    permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
     { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
+    { shortPath: '/staff',            icon: ShieldCheck,     label: 'Сотрудники',   permission: 'MANAGE_STAFF' },
   ]
 }
 
