@@ -108,6 +108,23 @@ export const adminApi = {
     api.post<ApiResponse<string>>(`/admin/payouts/masters/${masterId}/payout-settings/verify`),
   rejectPayoutSettings: (masterId: string, reason: string) =>
     api.post<ApiResponse<string>>(`/admin/payouts/masters/${masterId}/payout-settings/reject`, { reason }),
+
+  // --- Staff management (SUPER_ADMIN→ADMIN, ADMIN→SUPPORT) ---
+  listStaff: () => api.get<ApiResponse<StaffEntry[]>>('/admin/staff'),
+  createStaff: (email: string, name: string, role: 'ADMIN' | 'SUPPORT') =>
+    api.post<ApiResponse<StaffEntry>>('/admin/staff', { email, name, role }),
+  reinviteStaff: (id: string) => api.post<ApiResponse<null>>(`/admin/staff/${id}/reinvite`),
+  removeStaff: (id: string) => api.delete<ApiResponse<null>>(`/admin/staff/${id}`),
+}
+
+/** Staff console row (backend StaffManagementService.StaffEntry). */
+export interface StaffEntry {
+  id: string
+  name: string | null
+  email: string | null
+  role: string
+  status: string
+  invitePending: boolean
 }
 
 // --- Analytics ---

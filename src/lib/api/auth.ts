@@ -30,6 +30,24 @@ export interface RegistrationData {
   birthDate?: string | null
 }
 
+/** Staff login step-1 result: a pre-auth token (OTP required) or tokens (break-glass). */
+export interface StaffLoginStep1Response {
+  otpRequired: boolean
+  preAuthToken?: string
+  accessToken?: string
+  refreshToken?: string
+  tokenType?: string
+  mustChangePassword?: boolean
+}
+
+/** Staff login step-2 result: issued tokens + forced-password-change flag. */
+export interface StaffLoginVerifyResponse {
+  accessToken: string
+  refreshToken: string
+  tokenType: string
+  mustChangePassword: boolean
+}
+
 export const authApi = {
   requestPhoneOtp: (phone: string, turnstileToken?: string | null) =>
     api.post<ApiResponse<null>>('/auth/phone/request', { phone }, {
@@ -62,6 +80,25 @@ export const authApi = {
       { email, code, deviceId: getDeviceId(), registrationData },
       withRegContext(context),
     ),
+
+  // Staff (ADMIN/SUPPORT) 2-step login: email+password → email-OTP.
+  staffLogin: (email: string, password: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<StaffLoginStep1Response>>('/auth/staff/login',
+      { email, password, deviceId: getDeviceId() },
+      { headers: turnstileHeaders(turnstileToken) },
+    ),
+
+  staffLoginVerify: (preAuthToken: string, code: string, turnstileToken?: string | null) =>
+    api.post<ApiResponse<StaffLoginVerifyResponse>>('/auth/staff/login/verify',
+      { preAuthToken, code, deviceId: getDeviceId() },
+      { headers: turnstileHeaders(turnstileToken) },
+    ),
+
+  staffConfirmEmail: (token: string) =>
+    api.post<ApiResponse<null>>('/auth/staff/confirm-email', { token }),
+
+  staffChangePassword: (currentPassword: string, newPassword: string) =>
+    api.post<ApiResponse<null>>('/auth/staff/password/change', { currentPassword, newPassword }),
 
   /**
    * Passwordless magic-link: request a sign-in link to [email]. Always succeeds
