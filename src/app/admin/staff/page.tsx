@@ -4,34 +4,51 @@ import { useState, type ElementType } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { adminApi, handleStaffError, type StaffEntry } from '@/lib/admin-api'
+import type { AdminUser } from '@/types/admin'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useAuthStore } from '@/stores/auth'
 import { isSuperAdmin } from '@/lib/staff'
+import { getUserStatusMeta } from '@/lib/userStatusMeta'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { ShieldCheck, Trash2, Send, Users, UserCog } from 'lucide-react'
+import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban } from 'lucide-react'
 
-type Tab = 'admins' | 'supports' | 'ban-users' | 'ban-masters'
+type Tab = 'admins' | 'supports' | 'users' | 'masters'
+
+function isValidEmail(e: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
+}
 
 export default function AdminStaffPage() {
   const actorRole = useAuthStore((s) => s.user?.role ?? '')
+  const actorId = useAuthStore((s) => s.user?.id ?? '')
   const superAdmin = isSuperAdmin(actorRole)
   const [tab, setTab] = useState<Tab>(superAdmin ? 'admins' : 'supports')
 
   const allTabs: { key: Tab; label: string; icon: ElementType; show: boolean }[] = [
     { key: 'admins', label: 'Админы', icon: ShieldCheck, show: superAdmin },
     { key: 'supports', label: 'Саппорты', icon: UserCog, show: true },
-    { key: 'ban-users', label: 'Бан пользователей', icon: Users, show: true },
-    { key: 'ban-masters', label: 'Бан мастеров', icon: Users, show: true },
+    { key: 'users', label: 'Пользователи', icon: Users, show: true },
+    { key: 'masters', label: 'Мастера', icon: Scissors, show: true },
   ]
   const tabs = allTabs.filter((t) => t.show)
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Сотрудники" description="Управление администраторами и саппортами" />
+      <PageHeader title="Сотрудники и аккаунты" description="Приглашения, роли и блокировки аккаунтов" />
 
       <div className="flex flex-wrap gap-1 rounded-xl bg-surface-tinted p-1">
         {tabs.map(({ key, label, icon: Icon }) => (
@@ -49,35 +66,115 @@ export default function AdminStaffPage() {
         ))}
       </div>
 
-      {tab === 'admins' && superAdmin && <StaffTab staffRole="ADMIN" />}
-      {tab === 'supports' && <StaffTab staffRole="SUPPORT" />}
-      {tab === 'ban-users' && <BanLink banRole="CLIENT" label="пользователей" />}
-      {tab === 'ban-masters' && <BanLink banRole="MASTER" label="мастеров" />}
+      {tab === 'admins' && superAdmin && <StaffTab staffRole="ADMIN" actorId={actorId} superAdmin={superAdmin} />}
+      {tab === 'supports' && <StaffTab staffRole="SUPPORT" actorId={actorId} superAdmin={superAdmin} />}
+      {tab === 'users' && <AccountsTab accountRole="CLIENT" actorId={actorId} />}
+      {tab === 'masters' && <AccountsTab accountRole="MASTER" actorId={actorId} />}
     </div>
   )
 }
 
-/** Create + list + remove ADMIN/SUPPORT staff. */
-function StaffTab({ staffRole: role }: { staffRole: 'ADMIN' | 'SUPPORT' }) {
+/** Freeze (suspend) / unblock (activate) / ban — shared status actions; backend logs + revokes sessions. */
+function StatusButtons({ userId, status, disabled, invalidate }: {
+  userId: string; status: string; disabled?: boolean; invalidate: () => void
+}) {
+  const [dialog, setDialog] = useState<null | { to: string; label: string; variant: 'default' | 'destructive' }>(null)
+  const mut = useMutation({
+    mutationFn: ({ to, reason }: { to: string; reason: string }) => adminApi.changeStatus(userId, to, reason),
+    onSuccess: () => { toast.success('Статус обновлён'); setDialog(null); invalidate() },
+    onError: handleStaffError,
+  })
+  if (disabled) return null
+  return (
+    <>
+      {status === 'ACTIVE' && (
+        <Button variant="outline" size="sm" title="Заморозить"
+          onClick={() => setDialog({ to: 'SUSPENDED', label: 'Заморозить', variant: 'default' })}>
+          <Lock size={14} />
+        </Button>
+      )}
+      {status !== 'ACTIVE' && (
+        <Button variant="outline" size="sm" title="Разблокировать"
+          onClick={() => setDialog({ to: 'ACTIVE', label: 'Разблокировать', variant: 'default' })}>
+          <Unlock size={14} />
+        </Button>
+      )}
+      {status !== 'BANNED' && (
+        <Button variant="outline" size="sm" title="Забанить"
+          onClick={() => setDialog({ to: 'BANNED', label: 'Забанить', variant: 'destructive' })}>
+          <Ban size={14} />
+        </Button>
+      )}
+      <ReasonDialog
+        open={!!dialog}
+        onOpenChange={(o) => { if (!o) setDialog(null) }}
+        title={dialog?.label ?? ''}
+        description="Действие будет записано в аудит. Укажите причину (минимум 5 символов)."
+        actionLabel={dialog?.label ?? ''}
+        actionVariant={dialog?.variant}
+        isPending={mut.isPending}
+        onConfirm={(reason) => { if (dialog) mut.mutate({ to: dialog.to, reason }) }}
+      />
+    </>
+  )
+}
+
+/** Single-field modal (email / password) built on AlertDialog. */
+function FieldDialog({ open, onOpenChange, title, description, label, type, placeholder, actionLabel, isPending, validate, onConfirm }: {
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string
+  label: string; type: 'email' | 'password'; placeholder?: string; actionLabel: string
+  isPending?: boolean; validate: (v: string) => string | null; onConfirm: (v: string) => void
+}) {
+  const [value, setValue] = useState('')
+  const err = value.length > 0 ? validate(value) : null
+  const canSubmit = value.length > 0 && !err && !isPending
+  return (
+    <AlertDialog open={open} onOpenChange={(o) => { if (!o) setValue(''); onOpenChange(o) }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="space-y-1.5">
+          {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+          <label className="text-[13px] font-medium text-foreground">{label}</label>
+          <Input type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
+          {err && <p className="text-[12px] text-state-error">{err}</p>}
+        </div>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => setValue('')}>Отмена</AlertDialogCancel>
+          <Button disabled={!canSubmit} onClick={() => onConfirm(value.trim())}>{actionLabel}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+function passwordPolicyError(pw: string): string | null {
+  if (pw.length < 12 || pw.length > 128) return 'От 12 до 128 символов'
+  if (!/\d/.test(pw) || !/[a-zA-Zа-яА-Я]/.test(pw)) return 'Нужны буквы и цифры'
+  if (!/[^a-zA-Zа-яА-Я0-9]/.test(pw)) return 'Нужен хотя бы один спецсимвол'
+  return null
+}
+
+/** ADMIN/SUPPORT management: invite + list + status + reset/set password + change email + remove. */
+function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN' | 'SUPPORT'; actorId: string; superAdmin: boolean }) {
   const qc = useQueryClient()
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
+  const [pwFor, setPwFor] = useState<StaffEntry | null>(null)
+  const [emailFor, setEmailFor] = useState<StaffEntry | null>(null)
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'staff'],
     queryFn: () => adminApi.listStaff().then((r) => r.data.data ?? []),
   })
   const rows: StaffEntry[] = (data ?? []).filter((s) => s.role === role)
-
   const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'staff'] })
 
   const create = useMutation({
     mutationFn: () => adminApi.createStaff(email.trim(), name.trim(), role),
-    onSuccess: () => {
-      toast.success('Приглашение отправлено')
-      setEmail(''); setName('')
-      invalidate()
-    },
+    onSuccess: () => { toast.success('Приглашение отправлено'); setEmail(''); setName(''); invalidate() },
     onError: handleStaffError,
   })
   const remove = useMutation({
@@ -87,11 +184,22 @@ function StaffTab({ staffRole: role }: { staffRole: 'ADMIN' | 'SUPPORT' }) {
   })
   const reinvite = useMutation({
     mutationFn: (id: string) => adminApi.reinviteStaff(id),
-    onSuccess: () => { toast.success('Приглашение переотправлено'); invalidate() },
+    onSuccess: () => { toast.success('Новый временный пароль отправлен'); invalidate() },
+    onError: handleStaffError,
+  })
+  const changeEmail = useMutation({
+    mutationFn: ({ id, newEmail }: { id: string; newEmail: string }) => adminApi.changeStaffEmail(id, newEmail),
+    onSuccess: () => { toast.success('Почта изменена, приглашение отправлено на новый адрес'); setEmailFor(null); invalidate() },
+    onError: handleStaffError,
+  })
+  const setPassword = useMutation({
+    mutationFn: ({ id, password }: { id: string; password: string }) =>
+      adminApi.setStaffPassword(id, password, 'Admin set password from staff console'),
+    onSuccess: () => { toast.success('Пароль установлен, сессии сброшены'); setPwFor(null) },
     onError: handleStaffError,
   })
 
-  const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && name.trim().length > 0 && !create.isPending
+  const canSubmit = isValidEmail(email) && name.trim().length > 0 && !create.isPending
 
   return (
     <div className="space-y-4">
@@ -119,48 +227,142 @@ function StaffTab({ staffRole: role }: { staffRole: 'ADMIN' | 'SUPPORT' }) {
         <div className="text-[14px] text-text-muted">Пока нет {role === 'ADMIN' ? 'администраторов' : 'саппортов'}.</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
-          {rows.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-3 p-3">
-              <div className="min-w-0">
-                <div className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</div>
-                <div className="truncate text-[13px] text-text-muted">{s.email}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                {s.invitePending && (
-                  <>
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[12px] text-amber-700">Не подтверждён</span>
+          {rows.map((s) => {
+            const isSelf = s.id === actorId
+            const meta = getUserStatusMeta(s.status)
+            return (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</span>
+                    <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
+                    {s.invitePending && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-700">Не подтверждён</span>
+                    )}
+                  </div>
+                  <div className="truncate text-[13px] text-text-muted">{s.email}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {s.invitePending && (
                     <Button variant="outline" size="sm" onClick={() => reinvite.mutate(s.id)} disabled={reinvite.isPending}>
                       Переотправить
                     </Button>
-                  </>
-                )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate(s.id) }}
-                  disabled={remove.isPending}
-                >
-                  <Trash2 size={14} />
-                </Button>
+                  )}
+                  {!s.invitePending && (
+                    <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
+                      onClick={() => { if (confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) reinvite.mutate(s.id) }}
+                      disabled={reinvite.isPending}>
+                      <KeyRound size={14} />
+                    </Button>
+                  )}
+                  {superAdmin && (
+                    <Button variant="outline" size="sm" title="Задать пароль" onClick={() => setPwFor(s)}>
+                      <Lock size={14} />
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" title="Сменить email" onClick={() => setEmailFor(s)}>
+                    <Mail size={14} />
+                  </Button>
+                  <StatusButtons userId={s.id} status={s.status} disabled={isSelf} invalidate={invalidate} />
+                  {!isSelf && (
+                    <Button variant="outline" size="sm" title="Удалить"
+                      onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate(s.id) }}
+                      disabled={remove.isPending}>
+                      <Trash2 size={14} />
+                    </Button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
+
+      <FieldDialog
+        open={!!emailFor}
+        onOpenChange={(o) => { if (!o) setEmailFor(null) }}
+        title="Сменить email"
+        description="Сотруднику уйдёт приглашение на новый адрес: ссылка подтверждения + новый временный пароль. Текущие сессии будут сброшены."
+        label="Новый email" type="email" placeholder="new@qleex.com" actionLabel="Сменить"
+        isPending={changeEmail.isPending}
+        validate={(v) => (isValidEmail(v) ? null : 'Некорректный email')}
+        onConfirm={(v) => { if (emailFor) changeEmail.mutate({ id: emailFor.id, newEmail: v }) }}
+      />
+      <FieldDialog
+        open={!!pwFor}
+        onOpenChange={(o) => { if (!o) setPwFor(null) }}
+        title="Задать пароль"
+        description="Прямая установка пароля. Все сессии сотрудника будут сброшены. Передайте пароль безопасным каналом."
+        label="Новый пароль" type="password" actionLabel="Установить"
+        isPending={setPassword.isPending}
+        validate={passwordPolicyError}
+        onConfirm={(v) => { if (pwFor) setPassword.mutate({ id: pwFor.id, password: v }) }}
+      />
     </div>
   )
 }
 
-/** Bans live on the Users page (full UI: search, reason, pagination) — link there filtered by role. */
-function BanLink({ banRole: role, label }: { banRole: string; label: string }) {
+const ROLE_LABEL: Record<string, string> = { CLIENT: 'пользователей', MASTER: 'мастеров' }
+
+/** CLIENT/MASTER management: paged list + freeze/unblock/ban + link to full detail. */
+function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | 'MASTER'; actorId: string }) {
+  const qc = useQueryClient()
+  const [page, setPage] = useState(0)
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['admin', 'accounts', role, page],
+    queryFn: () => adminApi.listUsers(page, role).then((r) => r.data.data ?? []),
+  })
+  const rows: AdminUser[] = data ?? []
+  const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'accounts', role] })
+
+  function primaryIdentifier(u: AdminUser): string {
+    const id = u.identifiers?.find((i) => i.provider === 'EMAIL') ?? u.identifiers?.[0]
+    return id?.value ?? u.id.slice(0, 8) + '…'
+  }
+
+  if (isError) return <QueryErrorCard onRetry={refetch} />
+
   return (
-    <div className="rounded-xl border border-border-rest p-6 text-center">
-      <p className="text-[14px] text-text-muted">
-        Блокировка {label} — на странице «Пользователи» (поиск, причина, история).
-      </p>
-      <Link href={`/users?role=${role}`} className="mt-3 inline-block">
-        <Button variant="outline">Открыть {label}</Button>
-      </Link>
+    <div className="space-y-4">
+      {isLoading ? (
+        <div className="text-[14px] text-text-muted">Загрузка…</div>
+      ) : rows.length === 0 ? (
+        <div className="text-[14px] text-text-muted">Нет {ROLE_LABEL[role]} на этой странице.</div>
+      ) : (
+        <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
+          {rows.map((u) => {
+            const meta = getUserStatusMeta(u.status)
+            return (
+              <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[14px] font-medium text-foreground">{primaryIdentifier(u)}</span>
+                    <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
+                  </div>
+                  <div className="truncate text-[12px] text-text-muted">{u.id}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusButtons userId={u.id} status={u.status} disabled={u.id === actorId} invalidate={invalidate} />
+                  <Link href={`/users/${u.id}`}>
+                    <Button variant="outline" size="sm">Открыть</Button>
+                  </Link>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between">
+        <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          ← Назад
+        </Button>
+        <span className="text-[13px] text-text-muted">Стр. {page + 1}</span>
+        <Button variant="outline" size="sm" disabled={rows.length < 50} onClick={() => setPage((p) => p + 1)}>
+          Вперёд →
+        </Button>
+      </div>
     </div>
   )
 }

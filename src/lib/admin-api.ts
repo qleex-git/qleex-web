@@ -47,7 +47,8 @@ export function handleStaffError(err: unknown) {
 export const adminApi = {
   stats: () => api.get<ApiResponse<Stats>>('/admin/stats'),
 
-  listUsers: (page = 0) => api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page } }),
+  listUsers: (page = 0, role?: string) =>
+    api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page, ...(role ? { role } : {}) } }),
   getUser: (id: string) => api.get<ApiResponse<AdminUser>>(`/admin/users/${id}`),
   changeRole: (id: string, role: string, reason: string) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role, reason }),
@@ -115,6 +116,12 @@ export const adminApi = {
     api.post<ApiResponse<StaffEntry>>('/admin/staff', { email, name, role }),
   reinviteStaff: (id: string) => api.post<ApiResponse<null>>(`/admin/staff/${id}/reinvite`),
   removeStaff: (id: string) => api.delete<ApiResponse<null>>(`/admin/staff/${id}`),
+  // Change a staff member's email → re-invites to the new address (new temp pw + confirm link).
+  changeStaffEmail: (id: string, email: string) =>
+    api.patch<ApiResponse<null>>(`/admin/staff/${id}/email`, { email }),
+  // Set a specific password for a staff member (SUPER_ADMIN only; PERM_SET_STAFF_PASSWORD).
+  setStaffPassword: (id: string, password: string, reason: string) =>
+    api.patch<ApiResponse<null>>(`/admin/users/${id}/password`, { password, reason }),
 }
 
 /** Staff console row (backend StaffManagementService.StaffEntry). */

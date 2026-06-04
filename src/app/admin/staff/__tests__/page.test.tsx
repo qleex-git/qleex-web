@@ -8,9 +8,13 @@ let mockRole = 'SUPER_ADMIN'
 vi.mock('@/lib/admin-api', () => ({
   adminApi: {
     listStaff: vi.fn(() => Promise.resolve({ data: { data: [] } })),
+    listUsers: vi.fn(() => Promise.resolve({ data: { data: [] } })),
     createStaff: vi.fn(),
     removeStaff: vi.fn(),
     reinviteStaff: vi.fn(),
+    changeStaffEmail: vi.fn(),
+    setStaffPassword: vi.fn(),
+    changeStatus: vi.fn(),
   },
   handleStaffError: vi.fn(),
 }))
@@ -55,11 +59,11 @@ describe('AdminStaffPage — tab gating', () => {
     await waitFor(() => expect(screen.getByText('Пригласить саппорта')).toBeInTheDocument())
   })
 
-  it('always shows the ban tabs', () => {
+  it('always shows the account-management tabs (users + masters)', () => {
     mockRole = 'ADMIN'
     render(<AdminStaffPage />, { wrapper })
 
-    expect(screen.getByText('Бан пользователей')).toBeInTheDocument()
-    expect(screen.getByText('Бан мастеров')).toBeInTheDocument()
+    expect(screen.getByText('Пользователи')).toBeInTheDocument()
+    expect(screen.getByText('Мастера')).toBeInTheDocument()
   })
 })
