@@ -136,9 +136,11 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-1.5">
+          {/* htmlFor/id gives the real screen-reader association; the lint rule is a known false
+              positive on the custom <Input> wrapper (rest of the codebase disables it the same way). */}
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-          <label className="text-[13px] font-medium text-foreground">{label}</label>
-          <Input type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
+          <label htmlFor="field-dialog-input" className="text-[13px] font-medium text-foreground">{label}</label>
+          <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
           {err && <p className="text-[12px] text-state-error">{err}</p>}
         </div>
         <AlertDialogFooter>
@@ -195,7 +197,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   const setPassword = useMutation({
     mutationFn: ({ id, password }: { id: string; password: string }) =>
       adminApi.setStaffPassword(id, password, 'Admin set password from staff console'),
-    onSuccess: () => { toast.success('Пароль установлен, сессии сброшены'); setPwFor(null) },
+    onSuccess: () => { toast.success('Пароль установлен, сессии сброшены'); setPwFor(null); invalidate() },
     onError: handleStaffError,
   })
 
@@ -244,14 +246,15 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {s.invitePending && (
-                    <Button variant="outline" size="sm" onClick={() => reinvite.mutate(s.id)} disabled={reinvite.isPending}>
+                    <Button variant="outline" size="sm" onClick={() => reinvite.mutate(s.id)}
+                      disabled={reinvite.isPending && reinvite.variables === s.id}>
                       Переотправить
                     </Button>
                   )}
                   {!s.invitePending && (
                     <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
                       onClick={() => { if (confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) reinvite.mutate(s.id) }}
-                      disabled={reinvite.isPending}>
+                      disabled={reinvite.isPending && reinvite.variables === s.id}>
                       <KeyRound size={14} />
                     </Button>
                   )}
@@ -267,7 +270,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
                   {!isSelf && (
                     <Button variant="outline" size="sm" title="Удалить"
                       onClick={() => { if (confirm(`Удалить ${s.email}?`)) remove.mutate(s.id) }}
-                      disabled={remove.isPending}>
+                      disabled={remove.isPending && remove.variables === s.id}>
                       <Trash2 size={14} />
                     </Button>
                   )}
@@ -279,6 +282,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
       )}
 
       <FieldDialog
+        key={emailFor?.id ?? 'email-none'}
         open={!!emailFor}
         onOpenChange={(o) => { if (!o) setEmailFor(null) }}
         title="Сменить email"
@@ -289,6 +293,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         onConfirm={(v) => { if (emailFor) changeEmail.mutate({ id: emailFor.id, newEmail: v }) }}
       />
       <FieldDialog
+        key={pwFor?.id ?? 'pw-none'}
         open={!!pwFor}
         onOpenChange={(o) => { if (!o) setPwFor(null) }}
         title="Задать пароль"
