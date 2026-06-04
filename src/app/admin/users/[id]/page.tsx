@@ -191,6 +191,14 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <SessionsAdminSection userId={id} />
       )}
 
+      {/* Time-bound role (Phase 3b) — SUPER_ADMIN sets/clears an expiry on a non-super staff grant. */}
+      {actorRole === 'SUPER_ADMIN' && !isSelf && isStaffRole(user.role) && user.role !== 'SUPER_ADMIN' && (
+        <RoleExpirySection
+          userId={id}
+          currentExpiry={(user as { roleExpiresAt?: string | null }).roleExpiresAt ?? null}
+        />
+      )}
+
       {/* Featured toggle — only for masters with a profile */}
       {canToggleFeatured(actorRole) && user.role === 'MASTER' && user.masterProfileId && (
         <FeaturedSection masterProfileId={user.masterProfileId} featured={user.featured ?? false} />
@@ -554,6 +562,59 @@ function SessionsAdminSection({ userId }: { userId: string }) {
         onPassed={stepUp.handlePassed}
         actionLabel="Управление сессиями"
       />
+    </div>
+  )
+}
+
+function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentExpiry: string | null }) {
+  const qc = useQueryClient()
+  const stepUp = useStepUp()
+  const [when, setWhen] = useState(currentExpiry ? new Date(currentExpiry).toISOString().slice(0, 16) : '')
+  const [pending, setPending] = useState<{ value: string | null } | null>(null)
+
+  const mutate = useMutation({
+    mutationFn: ({ value, reason }: { value: string | null; reason: string }) => adminApi.setRoleExpiry(userId, value, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'user', userId] })
+      toast.success('Срок действия роли обновлён')
+    },
+    onError: handleStaffError,
+  })
+
+  return (
+    <div className="rounded-2xl border bg-white p-5 space-y-3">
+      <p className="font-semibold">Срок действия роли</p>
+      <p className="text-xs text-text-muted">
+        {currentExpiry
+          ? `Доступ истекает: ${new Date(currentExpiry).toLocaleString('ru-RU')} — затем роль автоматически понизится до CLIENT.`
+          : 'Бессрочно. Можно задать дату — по её наступлении роль автоматически понизится до CLIENT.'}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="w-56 rounded-xl" />
+        <Button size="sm" className="rounded-xl" disabled={!when || mutate.isPending}
+          onClick={() => setPending({ value: new Date(when).toISOString() })}>
+          Установить
+        </Button>
+        <Button size="sm" variant="ghost" className="rounded-xl text-state-error" disabled={!currentExpiry || mutate.isPending}
+          onClick={() => setPending({ value: null })}>
+          Снять срок
+        </Button>
+      </div>
+      <ReasonDialog
+        open={pending !== null}
+        onOpenChange={(v) => { if (!v) setPending(null) }}
+        title={pending?.value === null ? 'Снять срок действия' : 'Установить срок действия'}
+        description="Действие записывается в аудит."
+        actionLabel="Подтвердить"
+        isPending={mutate.isPending}
+        onConfirm={(reason) => {
+          const p = pending
+          if (!p) return
+          setPending(null)
+          stepUp.runWithStepUp(() => mutate.mutateAsync({ value: p.value, reason }))
+        }}
+      />
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel="Срок действия роли" />
     </div>
   )
 }

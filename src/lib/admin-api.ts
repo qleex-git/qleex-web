@@ -130,6 +130,11 @@ export const adminApi = {
   rejectGrant: (id: string, reason: string) =>
     api.post<ApiResponse<null>>(`/admin/role-grants/${id}/reject`, { reason }),
 
+  // --- Phase 3b: time-bound roles + access review (SUPER_ADMIN) ---
+  setRoleExpiry: (id: string, expiresAt: string | null, reason: string) =>
+    api.patch<ApiResponse<null>>(`/admin/users/${id}/role-expiry`, { expiresAt, reason }),
+  accessReview: () => api.get<ApiResponse<StaffAccessReviewRow[]>>('/admin/staff/access-review'),
+
   // --- Phase 2b: admin session management (PERM_CHANGE_USER_STATUS + role-hierarchy guard) ---
   listUserSessions: (id: string) =>
     api.get<ApiResponse<AdminSessionDto[]>>(`/admin/users/${id}/sessions`),
@@ -137,6 +142,18 @@ export const adminApi = {
     api.post<ApiResponse<null>>(`/admin/users/${id}/sessions/${rowId}/revoke`, { reason }),
   revokeAllUserSessions: (id: string, reason: string) =>
     api.post<ApiResponse<{ revokedCount: number }>>(`/admin/users/${id}/sessions/revoke-all`, { reason }),
+}
+
+/** A staff access-review row (backend StaffAccessReviewDto). */
+export interface StaffAccessReviewRow {
+  id: string
+  name: string | null
+  email: string | null
+  role: string
+  status: string
+  lastLoginAt: string | null
+  roleExpiresAt: string | null
+  createdAt: string
 }
 
 /** A pending dual-control role-grant request (backend StaffRoleGrantDto). */
