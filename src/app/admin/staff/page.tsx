@@ -3,7 +3,7 @@
 import { useState, type ElementType } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { adminApi, handleStaffError, type StaffEntry } from '@/lib/admin-api'
+import { adminApi, handleStaffError, type StaffEntry, type StaffRoleGrant } from '@/lib/admin-api'
 import type { AdminUser } from '@/types/admin'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -68,10 +68,76 @@ export default function AdminStaffPage() {
         ))}
       </div>
 
+      {tab === 'admins' && superAdmin && <PendingGrantsSection />}
       {tab === 'admins' && superAdmin && <StaffTab staffRole="ADMIN" actorId={actorId} superAdmin={superAdmin} />}
       {tab === 'supports' && <StaffTab staffRole="SUPPORT" actorId={actorId} superAdmin={superAdmin} />}
       {tab === 'users' && <AccountsTab accountRole="CLIENT" actorId={actorId} />}
       {tab === 'masters' && <AccountsTab accountRole="MASTER" actorId={actorId} />}
+    </div>
+  )
+}
+
+/** Phase 3a — dual-control approval queue (SUPER_ADMIN only, «Админы» tab). Hidden when empty. */
+function PendingGrantsSection() {
+  const qc = useQueryClient()
+  const stepUp = useStepUp()
+  const [action, setAction] = useState<{ id: string; kind: 'approve' | 'reject' } | null>(null)
+
+  const { data: grants } = useQuery({
+    queryKey: ['admin', 'pending-grants'],
+    queryFn: () => adminApi.listPendingGrants().then((r) => r.data.data ?? []),
+  })
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['admin', 'pending-grants'] })
+    qc.invalidateQueries({ queryKey: ['admin', 'staff'] })
+  }
+  const approve = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => adminApi.approveGrant(id, reason),
+    onSuccess: () => { toast.success('Повышение применено'); invalidate() },
+    onError: handleStaffError,
+  })
+  const reject = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => adminApi.rejectGrant(id, reason),
+    onSuccess: () => { toast.success('Запрос отклонён'); invalidate() },
+    onError: handleStaffError,
+  })
+
+  if (!grants || grants.length === 0) return null
+  return (
+    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+      <div className="text-[14px] font-medium text-foreground">
+        Запросы на повышение — нужно одобрение второго SUPER_ADMIN
+      </div>
+      {grants.map((g: StaffRoleGrant) => (
+        <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-rest bg-white p-3">
+          <div className="min-w-0 text-sm">
+            <div className="truncate"><span className="font-medium">{g.requestedRole}</span> для {g.targetEmail ?? g.targetUserId}</div>
+            <div className="text-xs text-text-muted">Запросил: {g.requestedByEmail ?? '—'}</div>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => setAction({ id: g.id, kind: 'approve' })} disabled={approve.isPending}>Одобрить</Button>
+            <Button size="sm" variant="outline" className="text-state-error" onClick={() => setAction({ id: g.id, kind: 'reject' })} disabled={reject.isPending}>Отклонить</Button>
+          </div>
+        </div>
+      ))}
+      <ReasonDialog
+        open={action !== null}
+        onOpenChange={(v) => { if (!v) setAction(null) }}
+        title={action?.kind === 'approve' ? 'Одобрить повышение' : 'Отклонить запрос'}
+        description="Действие записывается в аудит. Самоодобрение запрещено."
+        actionLabel={action?.kind === 'approve' ? 'Одобрить' : 'Отклонить'}
+        actionVariant={action?.kind === 'reject' ? 'destructive' : 'default'}
+        isPending={approve.isPending || reject.isPending}
+        onConfirm={(reason) => {
+          const a = action
+          if (!a) return
+          setAction(null)
+          stepUp.runWithStepUp(() =>
+            a.kind === 'approve' ? approve.mutateAsync({ id: a.id, reason }) : reject.mutateAsync({ id: a.id, reason }),
+          )
+        }}
+      />
+      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel="Подтверждение действия" />
     </div>
   )
 }

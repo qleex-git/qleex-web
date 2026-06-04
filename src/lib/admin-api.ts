@@ -123,6 +123,13 @@ export const adminApi = {
   setStaffPassword: (id: string, password: string, reason: string) =>
     api.patch<ApiResponse<null>>(`/admin/users/${id}/password`, { password, reason }),
 
+  // --- Phase 3a: dual-control role-grant approval (SUPER_ADMIN, two-operator) ---
+  listPendingGrants: () => api.get<ApiResponse<StaffRoleGrant[]>>('/admin/role-grants/pending'),
+  approveGrant: (id: string, reason: string) =>
+    api.post<ApiResponse<null>>(`/admin/role-grants/${id}/approve`, { reason }),
+  rejectGrant: (id: string, reason: string) =>
+    api.post<ApiResponse<null>>(`/admin/role-grants/${id}/reject`, { reason }),
+
   // --- Phase 2b: admin session management (PERM_CHANGE_USER_STATUS + role-hierarchy guard) ---
   listUserSessions: (id: string) =>
     api.get<ApiResponse<AdminSessionDto[]>>(`/admin/users/${id}/sessions`),
@@ -130,6 +137,17 @@ export const adminApi = {
     api.post<ApiResponse<null>>(`/admin/users/${id}/sessions/${rowId}/revoke`, { reason }),
   revokeAllUserSessions: (id: string, reason: string) =>
     api.post<ApiResponse<{ revokedCount: number }>>(`/admin/users/${id}/sessions/revoke-all`, { reason }),
+}
+
+/** A pending dual-control role-grant request (backend StaffRoleGrantDto). */
+export interface StaffRoleGrant {
+  id: string
+  targetUserId: string
+  targetEmail: string | null
+  requestedRole: string
+  requestedByEmail: string | null
+  createdAt: string
+  expiresAt: string
 }
 
 /** Backend SessionDto (admin view of a target's session). */
