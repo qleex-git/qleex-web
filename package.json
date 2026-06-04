@@ -34,6 +34,7 @@
     "@marsidev/react-turnstile": "^1.4.2",
     "@qleex/email-components": "git+https://github.com/qleex-git/email-components.git#7b12372d3618664451f371c6dbad8eaa26caab77",
     "@sentry/nextjs": "^10.40.0",
+    "@simplewebauthn/browser": "^13.3.0",
     "@tanstack/react-query": "^5.90.21",
     "@tanstack/react-virtual": "^3.13.19",
     "@telegram-apps/sdk": "^3.11.8",

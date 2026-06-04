@@ -30,7 +30,7 @@ export interface RegistrationData {
   birthDate?: string | null
 }
 
-/** Staff login step-1 result: a pre-auth token (OTP required) or tokens (break-glass). */
+/** Staff login step-1 result: a pre-auth token (step 2 required) or tokens (break-glass). */
 export interface StaffLoginStep1Response {
   otpRequired: boolean
   preAuthToken?: string
@@ -38,6 +38,8 @@ export interface StaffLoginStep1Response {
   refreshToken?: string
   tokenType?: string
   mustChangePassword?: boolean
+  /** Step-2 method the FE must run when otpRequired: 'WEBAUTHN' (passkey) or 'EMAIL_OTP'. */
+  mfaMethod?: 'WEBAUTHN' | 'EMAIL_OTP'
 }
 
 /** Staff login step-2 result: issued tokens + forced-password-change flag. */
@@ -93,6 +95,19 @@ export const authApi = {
       { preAuthToken, code, deviceId: getDeviceId() },
       { headers: turnstileHeaders(turnstileToken) },
     ),
+
+  // Staff login step-2 via WebAuthn passkey. Options returns the browser get-JSON string; verify
+  // takes the assertion JSON (stringified) produced by @simplewebauthn startAuthentication().
+  staffLoginWebauthnOptions: (preAuthToken: string) =>
+    api.post<ApiResponse<string>>('/auth/staff/login/webauthn/options', { preAuthToken }),
+
+  staffLoginWebauthnVerify: (preAuthToken: string, assertion: string) =>
+    api.post<ApiResponse<StaffLoginVerifyResponse>>('/auth/staff/login/webauthn/verify',
+      { preAuthToken, assertion, deviceId: getDeviceId() }),
+
+  staffLoginRecovery: (preAuthToken: string, recoveryCode: string) =>
+    api.post<ApiResponse<StaffLoginVerifyResponse>>('/auth/staff/login/recovery',
+      { preAuthToken, recoveryCode, deviceId: getDeviceId() }),
 
   staffConfirmEmail: (token: string) =>
     api.post<ApiResponse<null>>('/auth/staff/confirm-email', { token }),

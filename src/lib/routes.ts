@@ -399,6 +399,7 @@ const ADMIN_POLICY: HostPolicy = {
     // pre-/mid-auth landings on the staff host (see features/auth + app/auth).
     { type: 'exact', value: '/auth/confirm-email' },
     { type: 'exact', value: '/auth/change-password' },
+    { type: 'exact', value: '/auth/mfa-setup' },
   ],
   rewrites: {
     // The admin "dashboard" content lives at src/app/admin/page.tsx (the admin
@@ -459,6 +460,7 @@ const SUPPORT_POLICY: HostPolicy = {
     { type: 'exact', value: '/auth' },
     { type: 'exact', value: '/auth/confirm-email' },
     { type: 'exact', value: '/auth/change-password' },
+    { type: 'exact', value: '/auth/mfa-setup' },
   ],
   rewrites: {
     '/dashboard': '/support',

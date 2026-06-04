@@ -3,7 +3,8 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Lock } from 'lucide-react'
+import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Lock, KeyRound } from 'lucide-react'
+import { startAuthentication } from '@simplewebauthn/browser'
 import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
@@ -14,7 +15,7 @@ import { sanitizeReturnTo } from '@/lib/routes'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
-type Step = 'credentials' | 'otp' | 'role-check'
+type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
 const ALLOWED_ROLES = ['ADMIN', 'SUPER_ADMIN']
@@ -36,6 +37,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [preAuthToken, setPreAuthToken] = useState('')
+  const [recoveryCode, setRecoveryCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
@@ -93,6 +95,36 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
   const otp = useOtpInput(verifyOtp)
 
+  // Step 2 (WebAuthn): fetch an assertion challenge, prompt the passkey, verify → finalize.
+  const doWebauthn = useCallback(async () => {
+    if (!preAuthToken) return
+    setLoading(true)
+    try {
+      const opts = await authApi.staffLoginWebauthnOptions(preAuthToken)
+      const requestJson = JSON.parse(opts.data.data!) as { publicKey: Parameters<typeof startAuthentication>[0]['optionsJSON'] }
+      const assertion = await startAuthentication({ optionsJSON: requestJson.publicKey })
+      const res = await authApi.staffLoginWebauthnVerify(preAuthToken, JSON.stringify(assertion))
+      const data = res.data.data!
+      await finalize(data.accessToken, data.refreshToken, data.mustChangePassword)
+    } catch (err) {
+      // NotAllowedError = user cancelled / no passkey — keep them on the step to retry or use recovery.
+      toast.error(extractError(err, 'Не удалось подтвердить passkey'))
+    } finally { setLoading(false) }
+  }, [preAuthToken, finalize])
+
+  // Step 2 (recovery code) — fallback when the passkey is unavailable.
+  const submitRecovery = useCallback(async () => {
+    if (!preAuthToken || recoveryCode.trim().length === 0) return
+    setLoading(true)
+    try {
+      const res = await authApi.staffLoginRecovery(preAuthToken, recoveryCode.trim())
+      const data = res.data.data!
+      await finalize(data.accessToken, data.refreshToken, data.mustChangePassword)
+    } catch (err) {
+      toast.error(extractError(err, 'Неверный код восстановления'))
+    } finally { setLoading(false) }
+  }, [preAuthToken, recoveryCode, finalize])
+
   // Step 1: email + password → pre-auth token (OTP sent) or tokens (break-glass).
   const startLogin = useCallback(async (isResend: boolean) => {
     setLoading(true)
@@ -108,8 +140,13 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
           return
         }
         setPreAuthToken(data.preAuthToken)
-        setStep('otp'); resendTimer.start(60)
-        toast.success(isResend ? 'Код отправлен заново' : 'Код отправлен')
+        if (data.mfaMethod === 'WEBAUTHN') {
+          // Passkey path — no OTP sent; user taps the button to run the assertion.
+          setStep('webauthn')
+        } else {
+          setStep('otp'); resendTimer.start(60)
+          toast.success(isResend ? 'Код отправлен заново' : 'Код отправлен')
+        }
       } else {
         // Break-glass (otp-required=false): tokens issued directly after password.
         await finalize(data.accessToken!, data.refreshToken!, data.mustChangePassword)
@@ -140,7 +177,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   }
 
   function doLogout() {
-    logout(); setStep('credentials'); setEmail(''); setPassword(''); setPreAuthToken('')
+    logout(); setStep('credentials'); setEmail(''); setPassword(''); setPreAuthToken(''); setRecoveryCode('')
     otp.reset(); setRoleResult('loading'); setTurnstileToken(null)
   }
 
@@ -223,6 +260,41 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                 </div>
                 {loading && <div className="flex justify-center"><Loader2 size={18} className="animate-spin text-text-muted" /></div>}
                 <div className="text-center">{resendTimer.isActive ? <p className="text-[13px] text-text-placeholder">Повторно через {resendTimer.remaining} сек</p> : <button onClick={resend} className="text-[13px] text-text-muted underline hover:text-foreground">Отправить заново</button>}</div>
+              </div>
+            )}
+
+            {step === 'webauthn' && (
+              <div className="space-y-5">
+                <button onClick={() => { setStep('credentials'); setPreAuthToken('') }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <div className="text-center">
+                  <h2 className="text-[18px] font-semibold text-foreground">Вход по passkey</h2>
+                  <p className="mt-1 text-[14px] text-text-muted">{email}</p>
+                </div>
+                <button onClick={() => void doWebauthn()} disabled={loading}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : <><KeyRound size={16} /> Подтвердить passkey</>}
+                </button>
+                <div className="text-center">
+                  <button onClick={() => setStep('recovery')} className="text-[13px] text-text-muted underline hover:text-foreground">Использовать код восстановления</button>
+                </div>
+              </div>
+            )}
+
+            {step === 'recovery' && (
+              <div className="space-y-5">
+                <button onClick={() => setStep('webauthn')} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <div className="text-center">
+                  <h2 className="text-[18px] font-semibold text-foreground">Код восстановления</h2>
+                  <p className="mt-1 text-[14px] text-text-muted">Одноразовый код из списка, выданного при настройке passkey.</p>
+                </div>
+                <input type="text" aria-label="Код восстановления" value={recoveryCode} onChange={e => setRecoveryCode(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') void submitRecovery() }} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off"
+                  className="w-full rounded-lg border border-border-rest px-4 py-3 text-center text-[15px] tracking-wider text-foreground outline-none focus:border-foreground"
+                />
+                <button onClick={() => void submitRecovery()} disabled={loading || recoveryCode.trim().length === 0}
+                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
+                  {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
+                </button>
               </div>
             )}
 
