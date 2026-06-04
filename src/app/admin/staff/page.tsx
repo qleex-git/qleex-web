@@ -91,7 +91,7 @@ function StaffTab({ staffRole: role }: { staffRole: 'ADMIN' | 'SUPPORT' }) {
     onError: handleStaffError,
   })
 
-  const canSubmit = email.includes('@') && name.trim().length > 0 && !create.isPending
+  const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && name.trim().length > 0 && !create.isPending
 
   return (
     <div className="space-y-4">

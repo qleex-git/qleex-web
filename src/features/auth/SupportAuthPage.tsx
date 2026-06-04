@@ -49,8 +49,16 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
       router.replace('/auth/change-password')
       return
     }
-    const me = await authApi.whoami()
-    const user = me.data.data!
+    // whoami failing after setTokens would leave an authenticated-but-userless state — clear
+    // the session and rethrow so the caller surfaces the error.
+    let user
+    try {
+      const me = await authApi.whoami()
+      user = me.data.data!
+    } catch (e) {
+      logout()
+      throw e
+    }
     setStep('role-check')
     if (ALLOWED_ROLES.includes(user.role)) {
       setUser(user)
@@ -83,7 +91,12 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
       const data = res.data.data!
       setTurnstileToken(null)
       if (data.otpRequired) {
-        setPreAuthToken(data.preAuthToken!)
+        if (!data.preAuthToken) {
+          toast.error('Сервер не вернул токен авторизации')
+          setStep('credentials')
+          return
+        }
+        setPreAuthToken(data.preAuthToken)
         setStep('otp'); resendTimer.start(60)
         toast.success(isResend ? 'Код отправлен заново' : 'Код отправлен')
       } else {
@@ -103,6 +116,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
 
   async function resend() {
     if (resendTimer.isActive) return
+    otp.reset() // clear stale digits so they can't auto-submit against the new pre-auth token
     if (turnstileRequired && !turnstileToken) {
       toast.error('Пройдите проверку заново')
       setStep('credentials'); otp.reset()

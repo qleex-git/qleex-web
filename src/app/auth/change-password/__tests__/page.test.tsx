@@ -31,10 +31,10 @@ describe('StaffChangePasswordPage', () => {
     mockChange.mockResolvedValue({ data: { data: null } } as never)
     render(<StaffChangePasswordPage />)
 
-    const inputs = screen.getAllByLabelText(/пароль/i)
-    fireEvent.change(inputs[0], { target: { value: 'TempPass123!x' } }) // current
-    fireEvent.change(inputs[1], { target: { value: 'NewValidPass1!' } }) // new
-    fireEvent.change(inputs[2], { target: { value: 'NewValidPass1!' } }) // confirm
+    const [current, next, confirm] = screen.getAllByLabelText(/пароль/i)
+    fireEvent.change(current!, { target: { value: 'TempPass123!x' } })
+    fireEvent.change(next!, { target: { value: 'NewValidPass1!' } })
+    fireEvent.change(confirm!, { target: { value: 'NewValidPass1!' } })
     fireEvent.click(screen.getByText('Сохранить пароль'))
 
     await waitFor(() => expect(mockChange).toHaveBeenCalledWith('TempPass123!x', 'NewValidPass1!'))
@@ -43,10 +43,10 @@ describe('StaffChangePasswordPage', () => {
 
   it('disables submit when new password fails policy', () => {
     render(<StaffChangePasswordPage />)
-    const inputs = screen.getAllByLabelText(/пароль/i)
-    fireEvent.change(inputs[0], { target: { value: 'whatever' } })
-    fireEvent.change(inputs[1], { target: { value: 'short' } }) // <12, no special
-    fireEvent.change(inputs[2], { target: { value: 'short' } })
+    const [current, next, confirm] = screen.getAllByLabelText(/пароль/i)
+    fireEvent.change(current!, { target: { value: 'whatever' } })
+    fireEvent.change(next!, { target: { value: 'short' } }) // <12, no special
+    fireEvent.change(confirm!, { target: { value: 'short' } })
     expect(screen.getByText('Сохранить пароль').closest('button')).toBeDisabled()
   })
 })

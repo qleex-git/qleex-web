@@ -56,8 +56,17 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       router.replace('/auth/change-password')
       return
     }
-    const me = await authApi.whoami()
-    const user = me.data.data!
+    // whoami can fail (network / 5xx) AFTER tokens are set — that would leave an
+    // authenticated-but-userless state (blank admin shell). Clear the session on any
+    // failure here and rethrow so the caller surfaces the error.
+    let user
+    try {
+      const me = await authApi.whoami()
+      user = me.data.data!
+    } catch (e) {
+      logout()
+      throw e
+    }
     setStep('role-check')
     if (ALLOWED_ROLES.includes(user.role)) {
       setUser(user)
@@ -92,7 +101,13 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       const data = res.data.data!
       setTurnstileToken(null) // one-shot — fresh challenge for the next request
       if (data.otpRequired) {
-        setPreAuthToken(data.preAuthToken!)
+        if (!data.preAuthToken) {
+          // Backend bug / version skew — don't strand the user on a dead OTP screen.
+          toast.error('Сервер не вернул токен авторизации')
+          setStep('credentials')
+          return
+        }
+        setPreAuthToken(data.preAuthToken)
         setStep('otp'); resendTimer.start(60)
         toast.success(isResend ? 'Код отправлен заново' : 'Код отправлен')
       } else {
@@ -113,6 +128,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
   async function resend() {
     if (resendTimer.isActive) return
+    otp.reset() // clear any stale digits so they can't auto-submit against the new pre-auth token
     if (turnstileRequired && !turnstileToken) {
       // Token was consumed by step 1 and there is no widget on the OTP screen;
       // send the operator back to re-challenge rather than fail silently.
