@@ -276,6 +276,9 @@ function PlatformFeeSection({
   // typing in the input can't race with the audit log entry.
   const pendingPromoRef = useRef<string | null>(null)
   const qc = useQueryClient()
+  // Fee + promo changes are step-up-gated on the backend (financial mutations).
+  const stepUp = useStepUp()
+  const [stepUpLabel, setStepUpLabel] = useState<string>()
 
   const changeFee = useMutation({
     mutationFn: ({ value, reason }: { value: number; reason: string }) =>
@@ -430,7 +433,11 @@ function PlatformFeeSection({
         description="Укажите причину изменения комиссии. Это действие будет записано в аудит."
         actionLabel="Сохранить"
         isPending={changeFee.isPending}
-        onConfirm={(reason) => changeFee.mutate({ value: numericFee, reason })}
+        onConfirm={(reason) => {
+          setFeeReasonOpen(false)
+          setStepUpLabel('Изменить комиссию')
+          stepUp.runWithStepUp(() => changeFee.mutateAsync({ value: numericFee, reason }))
+        }}
       />
       <ReasonDialog
         open={promoReasonOpen}
@@ -439,7 +446,18 @@ function PlatformFeeSection({
         description="Укажите причину изменения промо. Это действие будет записано в аудит."
         actionLabel="Подтвердить"
         isPending={changePromo.isPending}
-        onConfirm={(reason) => changePromo.mutate({ value: pendingPromoRef.current, reason })}
+        onConfirm={(reason) => {
+          const value = pendingPromoRef.current
+          setPromoReasonOpen(false)
+          setStepUpLabel('Изменить промо-период')
+          stepUp.runWithStepUp(() => changePromo.mutateAsync({ value, reason }))
+        }}
+      />
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+        actionLabel={stepUpLabel}
       />
     </>
   )

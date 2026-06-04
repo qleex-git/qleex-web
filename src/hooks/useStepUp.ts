@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 /**
  * Stage-4 step-up coordination hook. Pairs with [StepUpModal] to wrap any
@@ -26,37 +26,31 @@ import { useCallback, useState } from 'react'
  */
 export function useStepUp() {
   const [modalOpen, setModalOpen] = useState(false)
-  // Stage 4 review T-H1 — only `setPending` is referenced (we read via the
-  // functional updater inside handlePassed). `pending` value is intentionally
-  // not used directly to avoid stale-closure reads.
-  const [, setPending] = useState<(() => unknown) | null>(null)
+  // The pending mutation lives in a ref, NOT state. A prior state-based version raced under React
+  // 18 batching: on success the modal called onOpenChange(false) (which cleared pending) and then
+  // onPassed() in the same batch, so the functional updater read `null` and the mutation never
+  // fired. A ref is always current and is read/cleared synchronously, sidestepping the race
+  // entirely — and avoids running a side-effect inside a setState updater.
+  const pendingRef = useRef<(() => unknown) | null>(null)
 
   const runWithStepUp = useCallback((fn: () => unknown) => {
-    // Store the mutation closure for later invocation. Wrapping in `() => fn`
-    // tells setState to store the function itself (not call it).
-    setPending(() => fn)
+    pendingRef.current = fn
     setModalOpen(true)
   }, [])
 
   const handlePassed = useCallback(() => {
     setModalOpen(false)
-    // Stage 4 review T-H1 — functional setState. Reading `pending` from
-    // closure could be stale if `runWithStepUp` was called twice in rapid
-    // succession before this callback's `useCallback` deps refresh.
-    // The functional updater receives the latest value and atomically
-    // returns null while invoking the fn outside the setState reducer.
-    setPending((latest) => {
-      if (latest) void latest()
-      return null
-    })
+    const fn = pendingRef.current
+    pendingRef.current = null
+    if (fn) void fn()
   }, [])
 
   const handleOpenChange = useCallback((next: boolean) => {
     setModalOpen(next)
-    if (!next) {
-      // User cancelled — drop the pending mutation.
-      setPending(null)
-    }
+    // User dismissed the modal (Esc / overlay / cancel) — drop the pending mutation. Success closes
+    // the modal via handlePassed (a prop change, which does NOT trigger this), so the ref survives
+    // until handlePassed fires it.
+    if (!next) pendingRef.current = null
   }, [])
 
   return {

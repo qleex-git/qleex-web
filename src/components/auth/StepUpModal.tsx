@@ -79,31 +79,42 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
   // Enrolled staff step up with their passkey (consistent with the sticky login policy); OTP stays
   // available as a fallback. Non-staff (identity/phone management) always use OTP.
   const [usePasskey, setUsePasskey] = useState(false)
+  // True while the staff enrollment probe is in flight — avoids flashing the OTP form before we
+  // know whether to show the passkey button.
+  const [probing, setProbing] = useState(false)
 
   // Probe passkey enrollment for staff when the modal opens. Best-effort — any failure leaves the
   // OTP path active so a probe error can never lock a user out of confirming.
   useEffect(() => {
     if (!open || !isStaff) return
     let cancelled = false
+    setProbing(true)
     mfaApi.listCredentials()
       .then((r) => { if (!cancelled) setUsePasskey((r.data.data ?? []).length > 0) })
       .catch(() => { if (!cancelled) setUsePasskey(false) })
+      .finally(() => { if (!cancelled) setProbing(false) })
     return () => { cancelled = true }
   }, [open, isStaff])
 
-  function reset() {
-    setChannel(defaultChannel)
-    setOtp('')
-    setRequested(false)
-    setRequesting(false)
-    setSubmitting(false)
-    setError(null)
-    setUsePasskey(false)
-  }
+  // Reset local form state whenever the modal closes — covers BOTH the success close (via the
+  // parent's handlePassed → modalOpen=false, which does not call onOpenChange) and an explicit
+  // cancel. Success paths must NOT call onOpenChange(false): that clears the pending mutation
+  // before handlePassed can fire it.
+  useEffect(() => {
+    if (!open) {
+      setChannel(defaultChannel)
+      setOtp('')
+      setRequested(false)
+      setRequesting(false)
+      setSubmitting(false)
+      setError(null)
+      setUsePasskey(false)
+      setProbing(false)
+    }
+  }, [open, defaultChannel])
 
   function handleClose(next: boolean) {
     onOpenChange(next)
-    if (!next) reset()
   }
 
   async function handlePasskey() {
@@ -117,7 +128,8 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
       const requestJson = JSON.parse(optsJson) as { publicKey: Parameters<typeof startAuthentication>[0]['optionsJSON'] }
       const assertion = await startAuthentication({ optionsJSON: requestJson.publicKey })
       await authApi.reauthWebauthnVerify(JSON.stringify(assertion))
-      handleClose(false)
+      // onPassed (NOT handleClose): closes the modal AND fires the pending mutation. Calling
+      // onOpenChange(false) here would clear the pending thunk before it runs.
       onPassed()
     } catch (err) {
       if (isWebauthnCancellation(err)) return // dismissed — stay open, no error
@@ -161,7 +173,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
     setError(null)
     try {
       await authApi.reauth(otp, channel)
-      handleClose(false)
+      // onPassed (NOT handleClose) — see handlePasskey: closing here would drop the pending mutation.
       onPassed()
     } catch (err) {
       const inline = inlineErrorMessage(err)
@@ -185,7 +197,9 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
             the user can't step up at all; show a clear message instead of
             letting them click "Отправить код" and hit the silent error
             inside handleRequestOtp. */}
-        {usePasskey ? (
+        {probing ? (
+          <div className="py-6 text-center text-sm text-text-muted">Загрузка…</div>
+        ) : usePasskey ? (
           <div className="space-y-4">
             <Button
               type="button"
