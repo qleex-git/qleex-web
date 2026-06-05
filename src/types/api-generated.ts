@@ -475,9 +475,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -747,7 +747,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_10"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -779,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_9"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1035,9 +1035,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1119,6 +1119,54 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["deleteReviewPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/role-grants/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPendingGrants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/role-grants/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/role-grants/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectGrant"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1316,6 +1364,102 @@ export interface paths {
         patch: operations["setServiceCategory"];
         trace?: never;
     };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["create_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/access-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accessReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/access-review.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accessReviewCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["changeEmail"];
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/reinvite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reinvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stats": {
         parameters: {
             query?: never;
@@ -1426,6 +1570,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["changeRole"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/role-expiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["setRoleExpiry"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUserSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/sessions/revoke-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokeAllUserSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/sessions/{rowId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokeUserSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/users/{id}/status": {
@@ -2347,7 +2555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3124,6 +3332,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/me/auth/reauth/webauthn/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reauthWebauthnOptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/auth/reauth/webauthn/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reauthWebauthnVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/me/data-export": {
         parameters: {
             query?: never;
@@ -3134,6 +3374,278 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["exportData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities/connect-nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectNonce"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities/connect/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectApple"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities/connect/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities/connect/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectTelegram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/identities/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/mfa/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_9"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/mfa/credentials/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/mfa/register/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["registerOptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/mfa/register/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["registerVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["changeCancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/change-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/change-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me/phone/verify-add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyAdd"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3163,7 +3675,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3243,7 +3755,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3467,7 +3979,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4308,7 +4820,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/staff/email/request": {
+    "/api/v1/auth/staff/confirm-email": {
         parameters: {
             query?: never;
             header?: never;
@@ -4317,23 +4829,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["staffEmailOtpRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/staff/email/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["staffEmailOtpVerify"];
+        post: operations["confirmEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4350,6 +4846,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["staffLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/login/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffLoginRecovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/login/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffLoginVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/login/webauthn/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffLoginWebauthnOptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/login/webauthn/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffLoginWebauthnVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/password/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffChangePassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4718,6 +5294,22 @@ export interface paths {
         get: operations["renderConfirmation"];
         put?: never;
         post: operations["handlePost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/phone/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["revertPage"];
+        put?: never;
+        post: operations["revertExecute"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5310,6 +5902,8 @@ export interface components {
             platformFeePercent?: number;
             /** @enum {string} */
             role: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
+            /** Format: date-time */
+            roleExpiresAt?: string;
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
             /** Format: int64 */
@@ -5628,6 +6222,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseConnectNonceDto: {
+            data?: components["schemas"]["ConnectNonceDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseConsentPreferencesDto: {
             data?: components["schemas"]["ConsentPreferencesDto"];
             details?: {
@@ -5770,6 +6374,26 @@ export interface components {
         };
         ApiResponseGiftCardDto: {
             data?: components["schemas"]["GiftCardDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseIdentityListResponseDto: {
+            data?: components["schemas"]["IdentityListResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseIdentitySummaryDto: {
+            data?: components["schemas"]["IdentitySummaryDto"];
             details?: {
                 [key: string]: string;
             };
@@ -6250,6 +6874,56 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListStaffAccessReviewDto: {
+            data?: components["schemas"]["StaffAccessReviewDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListStaffCredentialDto: {
+            data?: components["schemas"]["StaffCredentialDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListStaffEntry: {
+            data?: components["schemas"]["StaffEntry"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListStaffRoleGrantDto: {
+            data?: components["schemas"]["StaffRoleGrantDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListString: {
+            data?: string[];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListSupportTicketDto: {
             data?: components["schemas"]["SupportTicketDto"][];
             details?: {
@@ -6603,6 +7277,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePendingPhoneChangeDto: {
+            data?: components["schemas"]["PendingPhoneChangeDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePerMasterAnalyticsDto: {
             data?: components["schemas"]["PerMasterAnalyticsDto"];
             details?: {
@@ -6613,8 +7297,38 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePhoneChangeCancelResponse: {
+            data?: components["schemas"]["PhoneChangeCancelResponse"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePhoneOtpResponseDto: {
             data?: components["schemas"]["PhoneOtpResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponsePhoneRequestAck: {
+            data?: components["schemas"]["PhoneRequestAck"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponsePhoneVerifyResponse: {
+            data?: components["schemas"]["PhoneVerifyResponse"];
             details?: {
                 [key: string]: string;
             };
@@ -7033,6 +7747,36 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseStaffEntry: {
+            data?: components["schemas"]["StaffEntry"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseStaffLoginStep1ResponseDto: {
+            data?: components["schemas"]["StaffLoginStep1ResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseStaffLoginVerifyResponseDto: {
+            data?: components["schemas"]["StaffLoginVerifyResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseStatsDto: {
             data?: components["schemas"]["StatsDto"];
             details?: {
@@ -7095,6 +7839,16 @@ export interface components {
         };
         ApiResponseTeamChatMessageDto: {
             data?: components["schemas"]["TeamChatMessageDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseTelegramConnectIntentDto: {
+            data?: components["schemas"]["TelegramConnectIntentDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7602,6 +8356,10 @@ export interface components {
             /** @enum {string} */
             role: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
         };
+        ChangeStaffEmailDto: {
+            /** Format: email */
+            email: string;
+        };
         ChangeStatusDto: {
             reason: string;
             /** @enum {string} */
@@ -7774,6 +8532,11 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             status: string;
+        };
+        ConnectNonceDto: {
+            /** Format: int64 */
+            expiresInSeconds: number;
+            nonce: string;
         };
         ConsentPreferencesDto: {
             /** @enum {string} */
@@ -7954,6 +8717,13 @@ export interface components {
             name: string;
             /** Format: int64 */
             price: number;
+        };
+        CreateStaffDto: {
+            /** Format: email */
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
         };
         CreateTagDto: {
             color?: string;
@@ -8319,6 +9089,18 @@ export interface components {
             provider: string;
             value: string;
             verified: boolean;
+        };
+        IdentityListResponseDto: {
+            identities: components["schemas"]["IdentitySummaryDto"][];
+        };
+        IdentitySummaryDto: {
+            canDisconnect: boolean;
+            cannotDisconnectReason?: string;
+            maskedSubject: string;
+            /** @enum {string} */
+            provider: "PHONE" | "EMAIL" | "TELEGRAM" | "GOOGLE" | "APPLE";
+            /** Format: date-time */
+            verifiedAt: string;
         };
         InboxNotificationDto: {
             body: string;
@@ -8812,6 +9594,10 @@ export interface components {
             /** Format: int64 */
             sent: number;
         };
+        OAuthConnectDto: {
+            idToken: string;
+            nonce: string;
+        };
         OAuthLoginDto: {
             deviceId?: string;
             idToken: string;
@@ -9029,6 +9815,14 @@ export interface components {
             /** Format: int64 */
             pendingAmountKopecks: number;
         };
+        PendingPhoneChangeDto: {
+            /** Format: date-time */
+            createdAt: string;
+            newPhoneMasked: string;
+            oldPhoneMasked: string;
+            /** Format: date-time */
+            revertExpiresAt: string;
+        };
         PendingRegistrationDto: {
             /** Format: int64 */
             expiresInSeconds: number;
@@ -9073,6 +9867,23 @@ export interface components {
             /** Format: int64 */
             uniqueClients: number;
         };
+        PhoneAddRequestDto: {
+            phone: string;
+        };
+        PhoneAddVerifyDto: {
+            code: string;
+            phone: string;
+        };
+        PhoneChangeCancelResponse: {
+            cancelled: boolean;
+        };
+        PhoneChangeRequestDto: {
+            newPhone: string;
+        };
+        PhoneChangeVerifyDto: {
+            code: string;
+            newPhone: string;
+        };
         PhoneOtpRequestDto: {
             /** @enum {string} */
             channel?: "TELEGRAM" | "SMS";
@@ -9091,6 +9902,13 @@ export interface components {
             deviceId?: string;
             phone: string;
             registrationData?: components["schemas"]["RegistrationDataDto"];
+        };
+        PhoneRequestAck: {
+            /** Format: int64 */
+            ttlSeconds: number;
+        };
+        PhoneVerifyResponse: {
+            verified: boolean;
         };
         PlatformVersionsDto: {
             android: string;
@@ -9206,6 +10024,9 @@ export interface components {
         ReauthResponseDto: {
             /** Format: date-time */
             stepUpExpiresAt: string;
+        };
+        ReauthWebauthnVerifyDto: {
+            assertion: string;
         };
         ReceiptLineDto: {
             /** Format: int64 */
@@ -9945,6 +10766,11 @@ export interface components {
             oldCategory?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
             service: components["schemas"]["MasterServiceDto"];
         };
+        SetRoleExpiryDto: {
+            /** Format: date-time */
+            expiresAt?: string;
+            reason: string;
+        };
         SetSalonMasterVacationResultDto: {
             /** Format: int32 */
             affectedBookingsCount: number;
@@ -9997,11 +10823,101 @@ export interface components {
             sorted?: boolean;
             unsorted?: boolean;
         };
+        StaffAccessReviewDto: {
+            /** Format: date-time */
+            createdAt: string;
+            email?: string;
+            /** Format: date-time */
+            grantedAt?: string;
+            grantedByEmail?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastLoginAt?: string;
+            name?: string;
+            role: string;
+            /** Format: date-time */
+            roleExpiresAt?: string;
+            status: string;
+        };
+        StaffChangePasswordDto: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        StaffConfirmEmailDto: {
+            token: string;
+        };
+        StaffCredentialDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            label?: string;
+            /** Format: date-time */
+            lastUsedAt?: string;
+        };
+        StaffEntry: {
+            email?: string;
+            /** Format: uuid */
+            id: string;
+            invitePending: boolean;
+            name?: string;
+            /** @enum {string} */
+            role: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
+            status: string;
+        };
         StaffLoginDto: {
             deviceId?: string;
             /** Format: email */
             email: string;
             password: string;
+        };
+        StaffLoginStep1ResponseDto: {
+            accessToken?: string;
+            mfaMethod?: string;
+            mustChangePassword?: boolean;
+            otpRequired: boolean;
+            preAuthToken?: string;
+            refreshToken?: string;
+            tokenType?: string;
+        };
+        StaffLoginVerifyDto: {
+            code: string;
+            deviceId?: string;
+            preAuthToken: string;
+        };
+        StaffLoginVerifyResponseDto: {
+            accessToken: string;
+            mustChangePassword: boolean;
+            refreshToken: string;
+            tokenType: string;
+        };
+        StaffMfaRegisterDto: {
+            label?: string;
+            response: string;
+        };
+        StaffRecoveryLoginDto: {
+            deviceId?: string;
+            preAuthToken: string;
+            recoveryCode: string;
+        };
+        StaffRoleGrantDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            requestedByEmail?: string;
+            requestedRole: string;
+            targetEmail?: string;
+            /** Format: uuid */
+            targetUserId: string;
+        };
+        StaffWebauthnLoginDto: {
+            assertion?: string;
+            deviceId?: string;
+            preAuthToken: string;
         };
         StatsDto: {
             /** Format: int64 */
@@ -10146,6 +11062,12 @@ export interface components {
             deviceId?: string;
             initData: string;
             registrationData?: components["schemas"]["RegistrationDataDto"];
+        };
+        TelegramConnectIntentDto: {
+            deepLink: string;
+            /** Format: int64 */
+            expiresInSeconds: number;
+            linkToken: string;
         };
         TelegramLoginIntentResponseDto: {
             deepLink: string;
@@ -11295,7 +12217,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "SCHEDULED" | "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED" | "FAILED";
@@ -11319,7 +12241,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -11774,7 +12696,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_13: {
         parameters: {
             query?: {
                 page?: number;
@@ -11819,7 +12741,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_12: {
         parameters: {
             query?: {
                 threshold?: number;
@@ -12206,7 +13128,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 page?: number;
@@ -12229,7 +13151,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -12369,6 +13291,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listPendingGrants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStaffRoleGrantDto"];
+                };
+            };
+        };
+    };
+    approveGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    rejectGrant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
             };
         };
     };
@@ -12654,6 +13648,160 @@ export interface operations {
             };
         };
     };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStaffEntry"];
+                };
+            };
+        };
+    };
+    create_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStaffDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffEntry"];
+                };
+            };
+        };
+    };
+    accessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStaffAccessReviewDto"];
+                };
+            };
+        };
+    };
+    accessReviewCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    remove_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    changeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeStaffEmailDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    reinvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
     stats: {
         parameters: {
             query?: never;
@@ -12679,6 +13827,7 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
+                role?: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
             };
             header?: never;
             path?: never;
@@ -12819,6 +13968,107 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    setRoleExpiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleExpiryDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    listUserSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSessionDto"];
+                };
+            };
+        };
+    };
+    revokeAllUserSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRevokeOtherResponse"];
+                };
+            };
+        };
+    };
+    revokeUserSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                rowId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -14418,7 +15668,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_11: {
         parameters: {
             query?: {
                 bookingId?: string;
@@ -15920,6 +17170,50 @@ export interface operations {
             };
         };
     };
+    reauthWebauthnOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    reauthWebauthnVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReauthWebauthnVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReauthResponseDto"];
+                };
+            };
+        };
+    };
     exportData: {
         parameters: {
             query?: never;
@@ -15936,6 +17230,378 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    list_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdentityListResponseDto"];
+                };
+            };
+        };
+    };
+    connectNonce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseConnectNonceDto"];
+                };
+            };
+        };
+    };
+    connectApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OAuthConnectDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdentitySummaryDto"];
+                };
+            };
+        };
+    };
+    connectGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OAuthConnectDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdentitySummaryDto"];
+                };
+            };
+        };
+    };
+    connectTelegram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTelegramConnectIntentDto"];
+                };
+            };
+        };
+    };
+    disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    list_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStaffCredentialDto"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    recoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListString"];
+                };
+            };
+        };
+    };
+    registerOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    registerVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffMfaRegisterDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneAddRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePhoneRequestAck"];
+                };
+            };
+        };
+    };
+    changeCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePhoneChangeCancelResponse"];
+                };
+            };
+        };
+    };
+    changeConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneChangeVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePhoneVerifyResponse"];
+                };
+            };
+        };
+    };
+    changeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneChangeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePhoneRequestAck"];
+                };
+            };
+        };
+    };
+    pending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePendingPhoneChangeDto"];
+                };
+            };
+        };
+    };
+    verifyAdd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneAddVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePhoneVerifyResponse"];
                 };
             };
         };
@@ -15960,7 +17626,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -16068,7 +17734,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 page?: number;
@@ -16399,7 +18065,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -17920,18 +19586,16 @@ export interface operations {
             };
         };
     };
-    staffEmailOtpRequest: {
+    confirmEmail: {
         parameters: {
             query?: never;
-            header?: {
-                "X-Turnstile-Token"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmailOtpRequestDto"];
+                "application/json": components["schemas"]["StaffConfirmEmailDto"];
             };
         };
         responses: {
@@ -17942,32 +19606,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUnit"];
-                };
-            };
-        };
-    };
-    staffEmailOtpVerify: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Turnstile-Token"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailOtpVerifyDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
                 };
             };
         };
@@ -17993,7 +19631,129 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTokenResponseDto"];
+                    "*/*": components["schemas"]["ApiResponseStaffLoginStep1ResponseDto"];
+                };
+            };
+        };
+    };
+    staffLoginRecovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffRecoveryLoginDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffLoginVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    staffLoginVerify: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Turnstile-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffLoginVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffLoginVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    staffLoginWebauthnOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffWebauthnLoginDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseString"];
+                };
+            };
+        };
+    };
+    staffLoginWebauthnVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffWebauthnLoginDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffLoginVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    staffChangePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffChangePasswordDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -18580,6 +20340,50 @@ export interface operations {
             query: {
                 token: string;
                 source?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    revertPage: {
+        parameters: {
+            query: {
+                t: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
+    revertExecute: {
+        parameters: {
+            query: {
+                t: string;
             };
             header?: never;
             path?: never;
