@@ -134,6 +134,7 @@ export const adminApi = {
   setRoleExpiry: (id: string, expiresAt: string | null, reason: string) =>
     api.patch<ApiResponse<null>>(`/admin/users/${id}/role-expiry`, { expiresAt, reason }),
   accessReview: () => api.get<ApiResponse<StaffAccessReviewRow[]>>('/admin/staff/access-review'),
+  accessReviewCsv: () => api.get('/admin/staff/access-review.csv', { responseType: 'blob' }),
 
   // --- Phase 2b: admin session management (PERM_CHANGE_USER_STATUS + role-hierarchy guard) ---
   listUserSessions: (id: string) =>
@@ -151,6 +152,8 @@ export interface StaffAccessReviewRow {
   email: string | null
   role: string
   status: string
+  grantedByEmail: string | null
+  grantedAt: string | null
   lastLoginAt: string | null
   roleExpiresAt: string | null
   createdAt: string

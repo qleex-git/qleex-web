@@ -18,6 +18,7 @@ import {
   MessageSquare,
   CreditCard,
   Banknote,
+  ClipboardCheck,
   Mail,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
@@ -48,6 +49,7 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
     { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
     { shortPath: '/staff',            icon: ShieldCheck,     label: 'Сотрудники',   permission: 'MANAGE_STAFF' },
+    { shortPath: '/access-review',    icon: ClipboardCheck,  label: 'Сверка доступа', permission: 'CHANGE_USER_ROLE' },
   ]
 }
 
