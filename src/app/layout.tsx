@@ -36,7 +36,10 @@ export const metadata: Metadata = {
   description: 'Быстрая запись к бьюти-мастерам',
   applicationName: 'Qleex',
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
     apple: '/icons/apple-touch-icon.png',
   },
   appleWebApp: {
