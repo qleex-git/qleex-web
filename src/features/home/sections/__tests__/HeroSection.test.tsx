@@ -42,9 +42,16 @@ vi.mock('@/components/auth/StepUpModal', () => ({
   StepUpModal: () => null,
 }))
 
+const mockIsTelegramAuthEnabled = vi.fn(() => true)
 vi.mock('@/lib/features', async () => {
   const actual = await vi.importActual<typeof import('@/lib/features')>('@/lib/features')
-  return { ...actual, isIdentityManagementEnabled: () => true }
+  return {
+    ...actual,
+    isIdentityManagementEnabled: () => true,
+    // Telegram CTA gated by its own top-level flag; default ON here, flipped
+    // OFF in the "hides when flag off" test.
+    isTelegramAuthEnabled: () => mockIsTelegramAuthEnabled(),
+  }
 })
 
 vi.mock('@/components/shared/GradientText', () => ({
@@ -105,6 +112,16 @@ describe('HeroSection', () => {
   it('hides Telegram CTA when not authenticated', () => {
     renderHero({ isAuthenticated: false })
     expect(screen.queryByText('Открыть Telegram-бот')).not.toBeInTheDocument()
+  })
+
+  it('hides Telegram CTA when isTelegramAuthEnabled() is off (even if authenticated)', () => {
+    mockIsTelegramAuthEnabled.mockReturnValue(false)
+    try {
+      renderHero({ isAuthenticated: true })
+      expect(screen.queryByText('Открыть Telegram-бот')).not.toBeInTheDocument()
+    } finally {
+      mockIsTelegramAuthEnabled.mockReturnValue(true)
+    }
   })
 
   it('Telegram CTA fires step-up → connectTelegram → same-tab redirect', async () => {

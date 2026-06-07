@@ -11,7 +11,7 @@ import { useCities } from '@/hooks/useCities'
 import { useConnectTelegramIdentity, useIdentities } from '@/hooks/useIdentityManagement'
 import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
-import { isIdentityManagementEnabled } from '@/lib/features'
+import { isIdentityManagementEnabled, isTelegramAuthEnabled } from '@/lib/features'
 import {
   Popover,
   PopoverContent,
@@ -92,10 +92,13 @@ export function HeroSection({
   // (no `?start=link_<...>`), so the bot's handleStart fell through to
   // the generic welcome path — no chat-id bind, "magic link didn't work".
   const idMgmtOn = isIdentityManagementEnabled()
-  // The identities query only fires when authenticated (the parent's
-  // hydrated && isAuthenticated gate keeps this whole branch unmounted
-  // pre-hydration).
-  const identities = useIdentities(isAuthenticated && idMgmtOn)
+  const tgAuthOn = isTelegramAuthEnabled()
+  // The identities query only fires when authenticated AND the Telegram CTA
+  // can actually render (idMgmtOn + tgAuthOn) — otherwise `alreadyLinked` is
+  // never read, so we skip the GET /me/identities round-trip entirely. The
+  // parent's hydrated && isAuthenticated gate keeps this branch unmounted
+  // pre-hydration.
+  const identities = useIdentities(isAuthenticated && idMgmtOn && tgAuthOn)
   const connectTelegram = useConnectTelegramIdentity()
   const stepUp = useStepUp()
   const alreadyLinked = identities.data?.identities.some((i) => i.provider === 'TELEGRAM') ?? false
@@ -381,9 +384,10 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Telegram bot CTA */}
+        {/* Telegram bot CTA — gated by isTelegramAuthEnabled() (single FE
+            switch that also hides the auth-modal login button + settings row). */}
         <div className="mt-10 flex flex-col items-center gap-4 sm:mt-12" style={fadeIn(0.3)}>
-          {isAuthenticated ? (
+          {isAuthenticated && tgAuthOn ? (
             <>
               <p className="text-sm text-text-secondary">Записывайтесь, получайте напоминания и управляйте визитами — прямо в Telegram</p>
               <button

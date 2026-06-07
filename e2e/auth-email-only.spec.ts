@@ -35,7 +35,8 @@ test.describe('Phone-auth flag OFF — DOM-absence assertions', () => {
   test('client /auth: phone tab + phone input absent', async ({ page }) => {
     await page.goto('/auth')
 
-    // Email + telegram + submit still visible.
+    // Email + submit still visible. (Telegram login is now gated behind
+    // NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED — absent by default, like phone.)
     await expect(page.getByTestId('auth-email-input')).toBeVisible()
     await expect(page.getByTestId('auth-send-code-btn')).toBeVisible()
 

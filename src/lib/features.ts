@@ -63,13 +63,15 @@ export function isPhoneManagementEnabled(): boolean {
  * Build-time only (NEXT_PUBLIC_*). Backend flag is
  * `app.identity.management.enabled`; the two MUST be flipped together.
  *
- * **🚨 2026-05-27 product decision — Google + Apple rows are hidden via
- * `<ConnectedAccountsSection>` provider-filter, but TELEGRAM stays
- * visible.** This `isIdentityManagementEnabled()` flag stays ON so the
- * section renders at all; finer-grained `isOAuthIdentityConnectEnabled()`
- * gates the OAuth rows + SDK script loading. See
- * `memory/identity-management-fe-hidden.md` for the why + re-enablement
- * procedure.
+ * This is only the *section* master switch. Which provider rows actually
+ * render inside `<ConnectedAccountsSection>` is decided by two finer-grained
+ * top-level flags:
+ *  - `isOAuthIdentityConnectEnabled()` — Google + Apple rows + SDK scripts
+ *    (hidden by the 2026-05-27 product decision);
+ *  - `isTelegramAuthEnabled()` — the Telegram row (also off by default).
+ * If both are off the section has nothing to show and renders `null`, even
+ * when this master switch is ON. See `memory/identity-management-fe-hidden.md`
+ * for the why + re-enablement procedure.
  */
 export function isIdentityManagementEnabled(): boolean {
   return process.env.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED === 'true'
@@ -81,22 +83,39 @@ export function isIdentityManagementEnabled(): boolean {
  * section AND whether the GIS + AppleID JS SDK scripts load in
  * `app/layout.tsx`.
  *
- * **Deliberately hardcoded `false` (2026-05-27).** Product decision
- * to ship only the Telegram attach/detach path for now — Google +
- * Apple connect/disconnect remain code-complete but UI-disabled
- * until further notice. The backend `IdentityManagementController`
- * endpoints for OAuth still exist (gated by the broader
+ * Env-driven, **default OFF**. The 2026-05-27 product decision to ship
+ * only the Telegram attach/detach path keeps this unset → `false`, so
+ * Google + Apple connect/disconnect stay code-complete but UI-disabled
+ * until the env var is flipped. The backend `IdentityManagementController`
+ * OAuth endpoints still exist (gated by the broader
  * `app.identity.management.enabled` flag); hiding here is a FE-only
  * concern.
  *
- * Re-enablement is a coordinated change: flip this to env-var-driven
- * (restore the `process.env.NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED`
- * read) AND update the runbook. See
+ * Re-enablement: set `NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED=true`
+ * AND update the runbook. See
  * `docs/runbooks/identity-management-toggle.md` Section "OAuth-row
  * re-enablement" for the full checklist.
+ *
+ * Build-time only (NEXT_PUBLIC_*).
  */
 export function isOAuthIdentityConnectEnabled(): boolean {
-  return false
+  return process.env.NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED === 'true'
+}
+
+/**
+ * Единый рубильник Telegram-входа и Telegram-привязки в обычном веб-FE.
+ * Гасит: кнопку «Войти через Telegram» в модалке авторизации (AuthSheet),
+ * CTA «Открыть Telegram-бот» на главной (HeroSection) и строку Telegram в
+ * «Подключённые сервисы» (ConnectedAccountsSection).
+ *
+ * НЕ затрагивает авто-вход внутри Telegram Mini App (loginTelegram по
+ * initData) и канал Telegram-уведомлений — это отдельные подсистемы.
+ *
+ * Build-time only (NEXT_PUBLIC_*), default OFF. Бэкенд `/auth/telegram*` и
+ * `/me/identities/connect/telegram` остаются доступными — скрытие чисто FE.
+ */
+export function isTelegramAuthEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED === 'true'
 }
 
 /** Google OAuth client ID for Google Identity Services SDK. */

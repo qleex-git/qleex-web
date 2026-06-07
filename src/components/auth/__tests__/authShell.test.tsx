@@ -35,12 +35,25 @@ vi.mock('@/components/ui/dialog', () => ({
   DialogTitle: ({ children }: { children: React.ReactNode }) => React.createElement('h2', null, children),
 }))
 
+// Capture the props AuthSheet passes to AuthIdentifierStep so we can assert
+// the `telegram.available` wiring (the real button lives inside the step and
+// renders only when available === true).
+let lastIdentifierProps: { telegram?: { available?: boolean } } = {}
 vi.mock('@/components/auth/steps', () => ({
-  AuthIdentifierStep: () => React.createElement('div', { 'data-testid': 'identifier-step' }, 'Identifier'),
+  AuthIdentifierStep: (props: { telegram?: { available?: boolean } }) => {
+    lastIdentifierProps = props
+    return React.createElement('div', { 'data-testid': 'identifier-step' }, 'Identifier')
+  },
   AuthOtpStep: () => React.createElement('div', null, 'OTP'),
   AuthTelegramOtpStep: () => React.createElement('div', null, 'Telegram'),
   AuthNameStep: () => React.createElement('div', null, 'Name'),
 }))
+
+const mockIsTelegramAuthEnabled = vi.fn(() => false)
+vi.mock('@/lib/features', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/features')>('@/lib/features')
+  return { ...actual, isTelegramAuthEnabled: () => mockIsTelegramAuthEnabled() }
+})
 
 import { AuthSheet } from '../AuthSheet'
 import { AuthSheetHost } from '../AuthSheetHost'
@@ -54,6 +67,22 @@ describe('AuthSheet', () => {
   it('passes open=false to container without crash', () => {
     const { container } = render(<AuthSheet open={false} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
     expect(container).toBeTruthy()
+  })
+
+  it('Telegram login unavailable when isTelegramAuthEnabled() is off', () => {
+    mockIsTelegramAuthEnabled.mockReturnValue(false)
+    render(<AuthSheet open={true} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
+    expect(lastIdentifierProps.telegram?.available).toBe(false)
+  })
+
+  it('Telegram login available when isTelegramAuthEnabled() is on (and not in TMA)', () => {
+    mockIsTelegramAuthEnabled.mockReturnValue(true)
+    try {
+      render(<AuthSheet open={true} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
+      expect(lastIdentifierProps.telegram?.available).toBe(true)
+    } finally {
+      mockIsTelegramAuthEnabled.mockReturnValue(false)
+    }
   })
 })
 

@@ -15,7 +15,7 @@ import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { AppleSignInButton } from '@/components/auth/AppleSignInButton'
-import { isOAuthIdentityConnectEnabled } from '@/lib/features'
+import { isOAuthIdentityConnectEnabled, isTelegramAuthEnabled } from '@/lib/features'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { ProviderName } from '@/lib/api/identities'
 import { toast } from 'sonner'
@@ -182,13 +182,20 @@ export function ConnectedAccountsSection() {
 
   const list = identities.data?.identities ?? []
   const byProvider = new Map(list.map((i) => [i.provider, i]))
-  // 2026-05-27 product decision — only Telegram is exposed for now;
-  // Google + Apple rows are intentionally hidden via
-  // `isOAuthIdentityConnectEnabled()`. The SDK buttons + scripts also
-  // skip loading. See memory/identity-management-fe-hidden.md.
-  const visibleProviders: ProviderName[] = isOAuthIdentityConnectEnabled()
-    ? ['GOOGLE', 'APPLE', 'TELEGRAM']
-    : ['TELEGRAM']
+  // Provider rows are assembled from two top-level FE switches:
+  //  - Google + Apple via `isOAuthIdentityConnectEnabled()` (hidden by
+  //    the 2026-05-27 product decision; see memory/identity-management-fe-hidden.md);
+  //  - Telegram via `isTelegramAuthEnabled()` (single switch that also
+  //    hides the auth-modal login button + the home CTA).
+  // When neither is enabled the section has nothing to show → render null.
+  const visibleProviders: ProviderName[] = [
+    ...(isOAuthIdentityConnectEnabled() ? (['GOOGLE', 'APPLE'] as const) : []),
+    ...(isTelegramAuthEnabled() ? (['TELEGRAM'] as const) : []),
+  ]
+
+  if (visibleProviders.length === 0) {
+    return null
+  }
 
   return (
     <>

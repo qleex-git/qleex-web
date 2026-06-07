@@ -86,3 +86,52 @@ describe('isPhoneAuthEnabled', () => {
     },
   )
 })
+
+describe('isTelegramAuthEnabled', () => {
+  // Default OFF — the Telegram login button (auth modal), home CTA and the
+  // settings "Подключённые сервисы" row must stay hidden unless the flag is
+  // exactly "true". Mini App auto-auth is a separate subsystem, unaffected.
+  it('returns false by default (no env var)', async () => {
+    const { isTelegramAuthEnabled } = await loadFeatures()
+    expect(isTelegramAuthEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED', 'true')
+    const { isTelegramAuthEnabled } = await loadFeatures()
+    expect(isTelegramAuthEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED', val)
+      const { isTelegramAuthEnabled } = await loadFeatures()
+      expect(isTelegramAuthEnabled()).toBe(false)
+    },
+  )
+})
+
+describe('isOAuthIdentityConnectEnabled', () => {
+  // Env-driven, default OFF (Google/Apple rows hidden per 2026-05-27 product
+  // decision). Was previously hardcoded false — now mirrors the other flags.
+  it('returns false by default (no env var)', async () => {
+    const { isOAuthIdentityConnectEnabled } = await loadFeatures()
+    expect(isOAuthIdentityConnectEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED', 'true')
+    const { isOAuthIdentityConnectEnabled } = await loadFeatures()
+    expect(isOAuthIdentityConnectEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED', val)
+      const { isOAuthIdentityConnectEnabled } = await loadFeatures()
+      expect(isOAuthIdentityConnectEnabled()).toBe(false)
+    },
+  )
+})

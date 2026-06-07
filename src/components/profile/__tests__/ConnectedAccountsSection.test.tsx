@@ -42,6 +42,7 @@ vi.mock('@/components/auth/AppleSignInButton', () => ({
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
+const mockIsTelegramAuthEnabled = vi.fn(() => true)
 vi.mock('@/lib/features', async () => {
   const actual = await vi.importActual<typeof import('@/lib/features')>('@/lib/features')
   return {
@@ -49,6 +50,9 @@ vi.mock('@/lib/features', async () => {
     // Hidden Google/Apple rows — only Telegram visible per the 2026-05-27
     // product decision (memory/identity-management-fe-hidden.md).
     isOAuthIdentityConnectEnabled: () => false,
+    // Telegram row gated by its own top-level flag; default ON for these
+    // tests, flipped OFF in the "section hidden" case below.
+    isTelegramAuthEnabled: () => mockIsTelegramAuthEnabled(),
   }
 })
 
@@ -59,6 +63,7 @@ beforeEach(() => {
   // Restore default implementations after clearAllMocks.
   mockUseIdentities.mockImplementation(() => ({ isLoading: false, data: { identities: [] }, refetch: vi.fn() }))
   mockUseConnectTelegramIdentity.mockImplementation(() => ({ mutateAsync: vi.fn(), isPending: false }))
+  mockIsTelegramAuthEnabled.mockReturnValue(true)
   mockUseStepUp.mockImplementation(() => ({
     modalOpen: false,
     setModalOpen: vi.fn(),
@@ -134,5 +139,14 @@ describe('ConnectedAccountsSection', () => {
     render(<ConnectedAccountsSection />)
     const btn = screen.getByTestId('identity-connect-telegram')
     expect(btn).toBeDisabled()
+  })
+
+  it('renders nothing when no providers are enabled (Telegram + OAuth both off)', () => {
+    // OAuth is mocked off; flip Telegram off too → zero visible providers →
+    // the whole section collapses to null (no empty card).
+    mockIsTelegramAuthEnabled.mockReturnValue(false)
+    const { container } = render(<ConnectedAccountsSection />)
+    expect(screen.queryByTestId('connected-accounts-section')).not.toBeInTheDocument()
+    expect(container).toBeEmptyDOMElement()
   })
 })

@@ -17,6 +17,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { useTMA } from '@/hooks/useTelegramApp'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
+import { isTelegramAuthEnabled } from '@/lib/features'
 import type { AccountContext } from '@/lib/account-context'
 import {
   AuthIdentifierStep,
@@ -170,7 +171,7 @@ export function AuthSheet({
             phoneReady: flow.phoneReady,
             emailForm: flow.emailForm,
           }}
-          telegram={{ available: !isTMA, loading: flow.telegramLoading }}
+          telegram={{ available: !isTMA && isTelegramAuthEnabled(), loading: flow.telegramLoading }}
           turnstile={{
             token: flow.turnstileToken,
             onSuccess: flow.setTurnstileToken,

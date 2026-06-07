@@ -16,6 +16,9 @@ test.describe('Auth flow', () => {
   // docs/runbooks/phone-auth-toggle.md. Phone tab + input are absent from the
   // DOM in the default build; the matching DOM-absence assertions live in
   // auth-email-only.spec.ts.
+  // NOTE: the auth-mode-telegram assertion below also requires
+  // NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED=true (Telegram login is flag-gated, off
+  // by default).
   test.skip('auth page renders with phone input and mode tabs', async ({ page }) => {
     await page.goto('/auth')
 
