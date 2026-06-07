@@ -676,22 +676,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/email-migration-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["status_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/email-preview": {
         parameters: {
             query?: never;
@@ -8883,22 +8867,6 @@ export interface components {
             left: components["schemas"]["EmailDeliveryArchiveDto"];
             right: components["schemas"]["EmailDeliveryArchiveDto"];
         };
-        EmailMigrationStatusDto: {
-            adr: string;
-            defaultEngine: string;
-            engineByTemplate: {
-                [key: string]: string;
-            };
-            migrationDoc: string;
-            phase4Blockers: string[];
-            phase4ReadinessFromFlag: boolean;
-            /** Format: int32 */
-            templatesOnMjml: number;
-            /** Format: int32 */
-            templatesOnReactEmail: number;
-            /** Format: int32 */
-            templatesTotal: number;
-        };
         EmailOtpRequestDto: {
             /** Format: email */
             email: string;
@@ -12600,26 +12568,6 @@ export interface operations {
                 };
                 content: {
                     "text/html": string;
-                };
-            };
-        };
-    };
-    status_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["EmailMigrationStatusDto"];
                 };
             };
         };
