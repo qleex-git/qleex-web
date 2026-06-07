@@ -195,7 +195,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       {actorRole === 'SUPER_ADMIN' && !isSelf && isStaffRole(user.role) && user.role !== 'SUPER_ADMIN' && (
         <RoleExpirySection
           userId={id}
-          currentExpiry={(user as { roleExpiresAt?: string | null }).roleExpiresAt ?? null}
+          currentExpiry={user.roleExpiresAt ?? null}
         />
       )}
 

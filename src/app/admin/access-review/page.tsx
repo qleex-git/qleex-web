@@ -24,7 +24,14 @@ export default function AccessReviewPage() {
   const exportCsv = async () => {
     try {
       const res = await adminApi.accessReviewCsv()
-      const blob = new Blob([res.data as BlobPart], { type: 'text/csv' })
+      // With responseType:'blob' the body is already a Blob. Guard against a
+      // non-Blob body (e.g. an error JSON slipped past an interceptor) so we
+      // don't silently download a .csv containing the raw error payload.
+      if (!(res.data instanceof Blob)) {
+        handleStaffError(new Error('Unexpected CSV response'))
+        return
+      }
+      const blob = res.data
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
