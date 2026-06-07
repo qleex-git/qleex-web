@@ -30,7 +30,12 @@ import { toast } from 'sonner'
  * flag is on.
  */
 export function ConnectedAccountsSection() {
-  const identities = useIdentities()
+  // Which provider rows can render at all (top-level FE switches). Computed
+  // first so the identities query is skipped entirely when nothing is shown
+  // (both flags off → the component returns null below).
+  const oauthConnectOn = isOAuthIdentityConnectEnabled()
+  const telegramOn = isTelegramAuthEnabled()
+  const identities = useIdentities(oauthConnectOn || telegramOn)
   const requestNonce = useRequestConnectNonce()
   const connectGoogle = useConnectGoogleIdentity()
   const connectApple = useConnectAppleIdentity()
@@ -189,8 +194,8 @@ export function ConnectedAccountsSection() {
   //    hides the auth-modal login button + the home CTA).
   // When neither is enabled the section has nothing to show → render null.
   const visibleProviders: ProviderName[] = [
-    ...(isOAuthIdentityConnectEnabled() ? (['GOOGLE', 'APPLE'] as const) : []),
-    ...(isTelegramAuthEnabled() ? (['TELEGRAM'] as const) : []),
+    ...(oauthConnectOn ? (['GOOGLE', 'APPLE'] as const) : []),
+    ...(telegramOn ? (['TELEGRAM'] as const) : []),
   ]
 
   if (visibleProviders.length === 0) {
