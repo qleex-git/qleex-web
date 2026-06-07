@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
-import { isPhoneAuthEnabled, isFullCardEnabled } from '@/lib/features'
+import {
+  isPhoneAuthEnabled,
+  isFullCardEnabled,
+  isTelegramAuthEnabled,
+  isOAuthIdentityConnectEnabled,
+} from '@/lib/features'
 
 /**
  * Runtime config probe — returns the feature-flag values baked into the deployed
@@ -24,6 +29,8 @@ export async function GET() {
       phoneAuthEnabled: isPhoneAuthEnabled(),
       paymentsEnabled: isPaymentsEnabled(),
       fullCardEnabled: isFullCardEnabled(),
+      telegramAuthEnabled: isTelegramAuthEnabled(),
+      oauthIdentityConnectEnabled: isOAuthIdentityConnectEnabled(),
     },
     {
       headers: {
