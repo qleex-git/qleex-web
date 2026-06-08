@@ -13,7 +13,7 @@ export function useRequireAuth() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
-  const { accessToken, hydrated, refreshing, user } = useAuthStore()
+  const { accessToken, hydrated, sessionStatus } = useAuthStore()
   const ctx = useHostContext()
   const { isTMA, rawInitData } = useTMA()
   const attemptedRef = useRef(false)
@@ -24,13 +24,12 @@ export function useRequireAuth() {
   useEffect(() => {
     if (!hydrated) return
     if (accessToken) return
-    // Reload race: the on-load silent refresh (RT cookie → AT) is async. Don't
-    // prompt for login while it's in flight, or while a persisted user exists
-    // but its AT hasn't been restored yet — wait for the refresh to resolve.
-    // On refresh failure Providers calls logout() (clears `user`, `refreshing`)
-    // and this effect re-runs to correctly fall through to the prompt below.
-    if (refreshing) return
-    if (user) return
+    // Reload race: the on-load silent refresh (RT cookie → AT) is async. While the
+    // session is `bootstrapping` (persisted user, AT not yet restored), wait —
+    // don't bounce to login. Providers is the terminal authority: on success the
+    // AT is set (caught above); on failure it calls logout() → sessionStatus
+    // 'anonymous' and this effect re-runs to fall through to the prompt below.
+    if (sessionStatus === 'bootstrapping') return
     if (isTMA === null) return
 
     if (isTMA && rawInitData && !attemptedRef.current) {
@@ -56,7 +55,7 @@ export function useRequireAuth() {
         useAuthSheetStore.getState().openAuth()
       }
     }
-  }, [hydrated, accessToken, refreshing, user, isTMA, rawInitData, pathname, search, router, useFullPageAuth])
+  }, [hydrated, accessToken, sessionStatus, isTMA, rawInitData, pathname, search, router, useFullPageAuth])
 
   return hydrated && !!accessToken
 }

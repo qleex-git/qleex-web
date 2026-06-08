@@ -17,6 +17,20 @@ import type { User } from '@/types/api'
  * not need to change; the second arg is now explicitly named `_refresh`
  * to signal it is consumed elsewhere, not stored here.
  */
+/**
+ * Explicit session lifecycle — the source of truth for AUTH GUARDS and the
+ * axios request-gate. Replaces the old ambiguous `isAuthenticated = !!user`
+ * inference (which was `true` on F5 before the access token had been restored,
+ * the root of the reload-logout race).
+ *  - `unknown`        — store not yet hydrated from localStorage.
+ *  - `bootstrapping`  — a persisted user exists; the silent refresh (RT cookie →
+ *                       AT) is in flight. NOT yet safe to treat as logged-in for
+ *                       data fetching, but chrome may render optimistically.
+ *  - `authenticated`  — a live access token is present.
+ *  - `anonymous`      — no session (never logged in, or refresh failed / logout).
+ */
+export type SessionStatus = 'unknown' | 'bootstrapping' | 'authenticated' | 'anonymous'
+
 interface AuthState {
   user: User | null
   accessToken: string | null
@@ -25,11 +39,18 @@ interface AuthState {
   // Guards `useRequireAuth` from prompting login before the refresh resolves
   // — the reload race that logged users out on F5. NOT persisted.
   refreshing: boolean
+  // Explicit session lifecycle — use this (not `isAuthenticated`) for route
+  // guards and the network-layer gate. NOT persisted.
+  sessionStatus: SessionStatus
   setTokens: (access: string, refresh: string) => void
   setAccessToken: (access: string) => void
   setUser: (user: User) => void
   setRefreshing: (refreshing: boolean) => void
   logout: () => void
+  // OPTIMISTIC: true when a persisted user exists (post-hydration). Kept loose
+  // ON PURPOSE so chrome (top-bar avatar etc.) doesn't flash logged-out during
+  // `bootstrapping`. It is NOT a guarantee of a live AT — data fetching is made
+  // safe by the axios request-gate, and guards read `sessionStatus`.
   isAuthenticated: boolean
 }
 
@@ -40,16 +61,17 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       hydrated: false,
       refreshing: false,
+      sessionStatus: 'unknown',
       isAuthenticated: false,
       setTokens: (accessToken, _refresh) => {
         // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state.
         // `_refresh` is intentionally unused here; callers pass it on to
         // `createSession()` separately to set the HttpOnly cookie.
         void _refresh
-        set({ accessToken, isAuthenticated: true })
+        set({ accessToken, isAuthenticated: true, sessionStatus: 'authenticated' })
       },
       setAccessToken: (accessToken) => {
-        set({ accessToken, isAuthenticated: true })
+        set({ accessToken, isAuthenticated: true, sessionStatus: 'authenticated' })
       },
       setUser: (user) => set({ user }),
       setRefreshing: (refreshing) => set({ refreshing }),
@@ -65,7 +87,7 @@ export const useAuthStore = create<AuthState>()(
         // addresses, and legacy un-prefixed localStorage keys that leaked
         // across accounts before the V67 ui_state migration.
         clearUserScopedClientState()
-        set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false })
+        set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false, sessionStatus: 'anonymous' })
       },
     }),
     {
@@ -106,12 +128,16 @@ export const useAuthStore = create<AuthState>()(
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // After rehydration, isAuthenticated is based on persisted user.
-          // AT will be obtained via silent refresh from RT cookie.
+          // A persisted user means we EXPECT to be authenticated, but the AT is
+          // memory-only and gone after reload → enter `bootstrapping` until the
+          // silent refresh (RT cookie → AT) resolves to `authenticated` (success)
+          // or `anonymous` (logout). `isAuthenticated` stays optimistic so chrome
+          // doesn't flash logged-out; guards + the request-gate use `sessionStatus`.
           state.isAuthenticated = !!state.user
+          state.sessionStatus = state.user ? 'bootstrapping' : 'anonymous'
           state.hydrated = true
         } else {
-          useAuthStore.setState({ hydrated: true })
+          useAuthStore.setState({ hydrated: true, sessionStatus: 'anonymous' })
         }
       },
     }

@@ -10,6 +10,7 @@ import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
+import { track } from '@/lib/analytics'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
@@ -82,6 +83,10 @@ export function Providers({
       })
       .finally(() => {
         useAuthStore.getState().setRefreshing(false)
+        // SLI: ~1 bootstrap refresh per load for returning users; outcome should
+        // be overwhelmingly 'authenticated'. A spike in 'anonymous' = sessions
+        // failing to restore (regression / RT-cookie / backend issue).
+        track('auth_bootstrap', { outcome: useAuthStore.getState().sessionStatus })
       })
   }, [hydrated, hasUser, hasToken])
 

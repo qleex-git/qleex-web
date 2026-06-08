@@ -41,6 +41,11 @@ const TYPE_LABELS: Record<string, string> = {
 export function ReacceptanceModal() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const userId = useAuthStore((s) => s.user?.id ?? null)
+  // Gate on a live access token (not just the optimistic `isAuthenticated`) so we
+  // don't probe an authed endpoint during the F5 bootstrap window before the
+  // silent refresh restores the AT. The axios gate would make it wait anyway;
+  // this just avoids the needless queued request + modal flicker.
+  const hasToken = useAuthStore((s) => !!s.accessToken)
 
   const [open, setOpen] = useState(false)
   const [requiredTypes, setRequiredTypes] = useState<string[]>([])
@@ -53,7 +58,7 @@ export function ReacceptanceModal() {
   // the user has just accepted the docs we surface.
   const probedFor = useRef<string | null>(null)
   useEffect(() => {
-    if (!isAuthenticated || !userId) {
+    if (!isAuthenticated || !userId || !hasToken) {
       probedFor.current = null
       return
     }
@@ -79,7 +84,7 @@ export function ReacceptanceModal() {
       },
       () => { /* silent — backend may be transient-down; re-checked next session */ },
     )
-  }, [isAuthenticated, userId])
+  }, [isAuthenticated, userId, hasToken])
 
   function toggle(docId: string, checked: boolean) {
     setAccepted((prev) => {

@@ -281,4 +281,52 @@ describe('axios instance', () => {
     expect(b.data.data).toBe('b')
     expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
+
+  // --- Bootstrap request-gate (F5: persisted user, AT not yet restored) ---
+
+  it('bootstrap gate: authed request awaits the refresh and sends the recovered AT', async () => {
+    let capturedAuth = ''
+    server.use(
+      http.get(`${API_BASE}/app/me`, ({ request }) => {
+        capturedAuth = request.headers.get('Authorization') ?? ''
+        return HttpResponse.json({ success: true, data: { id: 'u1' } })
+      }),
+    )
+    // F5 window: optimistic user, no AT, refresh in flight.
+    useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: null, sessionStatus: 'bootstrapping' })
+    mockRefreshSession.mockResolvedValue({ accessToken: 'recovered-at' })
+
+    await api.get('/app/me')
+
+    // The request must NOT have gone out tokenless — it waited for the AT.
+    expect(capturedAuth).toBe('Bearer recovered-at')
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
+    expect(useAuthStore.getState().accessToken).toBe('recovered-at')
+  })
+
+  it('bootstrap gate: public/anon requests are NOT blocked (no refresh awaited)', async () => {
+    server.use(
+      http.get(`${API_BASE}/public/masters`, () => HttpResponse.json({ success: true, data: [] })),
+    )
+    useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: null, sessionStatus: 'bootstrapping' })
+
+    await api.get('/public/masters')
+
+    expect(mockRefreshSession).not.toHaveBeenCalled()
+  })
+
+  it('does not forceLogout while sessionStatus is bootstrapping (Providers is the authority)', async () => {
+    server.use(
+      http.get(`${API_BASE}/app/me`, () => HttpResponse.json({ error: 'unauthorized' }, { status: 401 })),
+    )
+    // A stale AT present so the gate passes the request straight through to a 401.
+    useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: 'stale-at', sessionStatus: 'bootstrapping' })
+    mockRefreshSession.mockResolvedValue(null) // refresh also fails
+
+    await api.get('/app/me').catch(() => { /* expected reject */ })
+
+    // logout() must NOT have fired — sessionStatus stays bootstrapping, user intact.
+    expect(useAuthStore.getState().user).not.toBeNull()
+    expect(useAuthStore.getState().sessionStatus).toBe('bootstrapping')
+  })
 })

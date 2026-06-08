@@ -130,21 +130,37 @@ async function doRefreshFetch(): Promise<RefreshResult> {
   if (lastBroadcast && Date.now() - lastBroadcast.at < BROADCAST_FRESH_MS) {
     return { accessToken: lastBroadcast.accessToken }
   }
-  try {
-    const res = await fetch('/api/auth/refresh', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId: getDeviceId() }),
-      signal: refreshTimeoutSignal(),
-    })
-    if (!res.ok) return null
-    const data = await res.json()
-    if (!data.accessToken) return null
-    broadcastToken(data.accessToken)
-    return { accessToken: data.accessToken }
-  } catch {
-    return null
+  // Retry ONCE on a 401. A benign same-device rotation race (multi-tab / network
+  // retry) can present an RT the backend just rotated — it's inside the backend's
+  // reuse-GRACE window, so the family is NOT revoked, it's a plain 401. The shared
+  // HttpOnly cookie has meanwhile been rotated, so a second attempt sends the fresh
+  // RT and succeeds. Bounded to one extra try (~150 ms) so a genuinely expired RT
+  // still resolves to logout promptly.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch('/api/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId: getDeviceId() }),
+        credentials: 'same-origin',
+        signal: refreshTimeoutSignal(),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (!data.accessToken) return null
+        broadcastToken(data.accessToken)
+        return { accessToken: data.accessToken }
+      }
+      if (res.status === 401 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 150))
+        continue
+      }
+      return null
+    } catch {
+      return null
+    }
   }
+  return null
 }
 
 /** Exchange RT cookie for a new access token. Returns null if no session.

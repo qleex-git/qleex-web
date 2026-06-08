@@ -81,9 +81,13 @@ describe('refreshSession — singleton in-flight dedup', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('returns null on non-OK response (RT expired/invalid)', async () => {
-    fetchSpy.mockResolvedValueOnce(new Response('No session', { status: 401 }))
+  it('returns null on non-OK response (RT expired/invalid) — both attempts fail', async () => {
+    // The single grace-retry also 401s (genuinely expired RT, not a race) → null.
+    fetchSpy
+      .mockResolvedValueOnce(new Response('No session', { status: 401 }))
+      .mockResolvedValueOnce(new Response('No session', { status: 401 }))
     expect(await refreshSession()).toBeNull()
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
   it('returns null on network error (no throw)', async () => {
@@ -91,12 +95,15 @@ describe('refreshSession — singleton in-flight dedup', () => {
     expect(await refreshSession()).toBeNull()
   })
 
-  it('failed in-flight refresh still releases the slot (next caller retries)', async () => {
+  it('retries once on a 401 (grace race) and recovers when the cookie has rotated', async () => {
+    // Same-device rotation race: the first attempt presents an RT the backend just
+    // rotated → 401 (inside the reuse-grace window, NOT a family revoke). The shared
+    // HttpOnly cookie has meanwhile rotated; the single retry sends the fresh RT and
+    // succeeds — so a benign race no longer cascades into logout.
     fetchSpy
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 'AT-recovered' }), { status: 200 }))
 
-    expect(await refreshSession()).toBeNull()
     expect(await refreshSession()).toEqual({ accessToken: 'AT-recovered' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })

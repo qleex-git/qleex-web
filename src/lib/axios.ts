@@ -39,14 +39,47 @@ function processQueue(error: unknown | null, token: string | null) {
 }
 
 function forceLogout() {
+  // During bootstrap the Providers silent-refresh is the SINGLE terminal authority
+  // that decides authenticated-vs-anonymous. A transient 401 from a request that
+  // raced the refresh must NOT pre-empt it (that's the double-logout race), so
+  // defer — Providers will logout if the bootstrap itself fails.
+  if (useAuthStore.getState().sessionStatus === 'bootstrapping') return
+  track('auth_force_logout', {}) // SLI: should be ~0 once the F5 race is fixed
   useAuthStore.getState().logout() // logout() calls destroySession() internally
   // Don't hard-redirect to /auth — let the page handle auth state.
   // Protected pages show AuthSheet via useRequireAuth; public pages stay put.
 }
 
-// Attach access token + device ID to every request
-api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().accessToken
+// Authed endpoints carry the bearer; public / auth-BFF endpoints are anonymous.
+// `api` baseURL is `${API_BASE}/api/v1`, so config.url is e.g. `/app/me`,
+// `/public/masters`, `/auth/...`. The /api/auth/* BFF is NOT this instance
+// (it's fetched directly in auth-session.ts), so it never reaches here.
+function isAuthedPath(url?: string): boolean {
+  if (!url) return false
+  const p = url.replace(/^\/+/, '')
+  return !(p.startsWith('public/') || p.startsWith('auth/'))
+}
+
+// Attach access token + device ID to every request.
+//
+// Bootstrap gate (defense-in-depth): on F5 the access token is gone (memory-only)
+// but a persisted user remains, so the on-load silent refresh is in flight. For
+// AUTHED endpoints, AWAIT the (deduped) refresh BEFORE sending so the request
+// never goes out tokenless → 401 → forceLogout — the exact F5 cascade. Public /
+// anon requests are never blocked. refreshSession() shares Providers' in-flight
+// refresh (inflightRefresh + Web Lock), so this adds at most one round-trip/load.
+api.interceptors.request.use(async (config) => {
+  const store = useAuthStore.getState()
+  let token = store.accessToken
+  if (!token && store.user && isAuthedPath(config.url)) {
+    const result = await refreshSession()
+    if (result) {
+      useAuthStore.getState().setAccessToken(result.accessToken)
+      token = result.accessToken
+    } else {
+      token = useAuthStore.getState().accessToken
+    }
+  }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }

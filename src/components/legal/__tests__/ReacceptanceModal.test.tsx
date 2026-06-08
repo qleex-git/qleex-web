@@ -34,12 +34,13 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-function setAuth(user: { id: string } | null) {
+function setAuth(user: { id: string } | null, accessToken: string | null = user ? 'at' : null) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   mockUseAuthStore.mockImplementation(((selector?: (s: any) => unknown) => {
     const state = {
       isAuthenticated: !!user,
       user,
+      accessToken,
     }
     return selector ? selector(state) : state
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -55,6 +56,16 @@ describe('ReacceptanceModal', () => {
       expect(mockListRequired).not.toHaveBeenCalled()
     })
     expect(container.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('does not probe during F5 bootstrap (user present, AT not yet restored)', async () => {
+    // The reload race: optimistic user but no access token while the silent
+    // refresh is in flight. Must NOT hit the authed endpoint until the AT lands.
+    setAuth({ id: 'u1' }, null)
+    render(<ReacceptanceModal />)
+    await new Promise((r) => setTimeout(r, 30))
+    expect(mockListRequired).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('does not render when required-set is empty', async () => {

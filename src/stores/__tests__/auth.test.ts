@@ -75,4 +75,23 @@ describe('useAuthStore', () => {
     useAuthStore.getState().setTokens('tok', 'ref')
     expect(useAuthStore.getState().accessToken).toBe('tok')
   })
+
+  // --- sessionStatus lifecycle ---
+
+  it('setTokens / setAccessToken move sessionStatus to authenticated', () => {
+    useAuthStore.setState({ sessionStatus: 'bootstrapping' })
+    useAuthStore.getState().setTokens('a', 'b')
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+
+    useAuthStore.setState({ sessionStatus: 'bootstrapping' })
+    useAuthStore.getState().setAccessToken('at')
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+  })
+
+  it('logout moves sessionStatus to anonymous', () => {
+    useAuthStore.getState().setAccessToken('at')
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+    useAuthStore.getState().logout()
+    expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
+  })
 })
