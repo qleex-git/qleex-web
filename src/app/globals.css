@@ -373,16 +373,26 @@ html {
 }
 
 /* ── Yandex SmartCaptcha challenge popup ──────────────────────────────────
-   The captcha widget lives inside the auth Dialog/Sheet (z-50). When a
-   challenge is required SmartCaptcha appends a fixed-position overlay to
-   <body>; by default it stacks BELOW the z-50 auth panel, so the half that
-   overlaps the panel is hidden ("вылазит под плашкой, половину не видно").
-   Lift its overlay (and the iframe) above the modal so the challenge shows
-   centred on screen, above the auth panel. `body > div:has(iframe …)` targets
-   the body-level overlay SmartCaptcha injects; the other selectors are
-   belt-and-suspenders for nested structures. */
-body > div:has(iframe[src*="smartcaptcha.yandexcloud.net"]),
-div:has(> iframe[src*="smartcaptcha.yandexcloud.net"]),
-iframe[src*="smartcaptcha.yandexcloud.net"] {
-  z-index: 2147483000 !important;
+   `.SmartCaptcha-Overlay` is appended to <body> as a full-screen, fixed,
+   z-index:9999999 backdrop — so it already sits above the z-50 auth modal and
+   is NOT transform-trapped. The bug is INSIDE it: SmartCaptcha positions the
+   challenge <iframe> via JS relative to the widget (the checkbox), so when the
+   widget sits low in the auth panel the iframe renders below it and off-screen
+   ("вылазит под табличкой и ниже, половину не видно"). Force the overlay to
+   centre its iframe on the viewport regardless of the widget's position. */
+.SmartCaptcha-Overlay {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.SmartCaptcha-Overlay iframe {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: auto !important;
+  max-width: 100% !important;
+  max-height: 90vh !important;
 }
