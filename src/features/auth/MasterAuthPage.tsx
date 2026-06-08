@@ -646,9 +646,14 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <h2 className="font-display text-[20px] font-semibold text-white">Почти готово</h2>
                   <p className="mt-1.5 text-[14px] text-white/40">Подтвердите согласия и укажите дату рождения</p>
                 </div>
-                {/* Shared consent UI is light-themed; render on a light card so it
-                    stays readable over the master page's dark background. */}
-                <div className="rounded-2xl bg-white p-5 text-foreground">
+                {/* Master theme: `dark` flips the shared consent UI's design-system
+                    colours (light text / dark surfaces) so it reads as the MASTER
+                    portal, not the client one. Card matches the master page's dark
+                    glass surface. */}
+                <div
+                  className="dark rounded-2xl p-5"
+                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}
+                >
                   <AuthConsentStep
                     legalAcceptance={legalAcceptance}
                     birthDate={birthDate}
