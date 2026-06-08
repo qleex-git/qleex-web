@@ -135,13 +135,15 @@ function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolea
           style={{ background: 'var(--gradient-brand)' }}
         />
 
-        {/* Close — mirror of the step's back button: same row (top-8), same size,
-            same hover/press darkening, so the two controls don't look different. */}
+        {/* Close — mirror of the step's back button: same row, same size, same
+            hover/press darkening, so the two controls don't look different. top-16
+            (64px) matches where the back button lands under the gradient line +
+            StepDots + the DialogContent `grid gap-4` spacing (measured on prod). */}
         <button
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Закрыть"
-          className="absolute right-7 top-8 flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+          className="absolute right-7 top-16 flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
         >
           <X size={20} />
         </button>
