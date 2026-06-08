@@ -22,20 +22,29 @@ export async function publicFetch<T>(
   path: string,
   options: FetchOptions = {},
 ): Promise<T | null> {
-  const { revalidate = 300, timeout = DEFAULT_TIMEOUT } = options
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeout)
+  // `revalidate` is intentionally NOT forwarded to fetch — see below.
+  const { timeout = DEFAULT_TIMEOUT } = options
 
   try {
     // internalApiBase() resolves to API_INTERNAL_URL (server-only) in prod;
     // falls back to NEXT_PUBLIC_API_URL only in dev. Keeps SSR fetches on a
-    // server-side trust boundary — matches the posture the BFF route handlers
-    // adopted in `bff-security.ts` (audit C3 / re-audit N18).
-    const res = await fetch(`${internalApiBase()}/api/v1/public${path}`, {
-      signal: controller.signal,
-      next: { revalidate },
-    })
-    clearTimeout(timer)
+    // server-side trust boundary — matches the BFF route handlers in
+    // `bff-security.ts` (audit C3 / re-audit N18).
+    //
+    // IMPORTANT: do NOT pass an AbortSignal together with Next.js's Data Cache
+    // (`next: { revalidate }`). The cache layer wraps the response body in a
+    // TransformStream that is incompatible with an external signal and throws
+    // `controller[kState].transformAlgorithm is not a function` at request
+    // time — which 502s EVERY SSR-fetching page (homepage, /masters). We use
+    // `cache: 'no-store'` (no cache layer → no TransformStream) and enforce the
+    // timeout with Promise.race instead of a signal. The masters/cities lists
+    // are cheap and benefit from being fresh per request.
+    const res = await Promise.race([
+      fetch(`${internalApiBase()}/api/v1/public${path}`, { cache: 'no-store' }),
+      new Promise<Response>((_, reject) =>
+        setTimeout(() => reject(new Error(`publicFetch ${path} timed out after ${timeout}ms`)), timeout),
+      ),
+    ])
 
     if (res.status === 404) return null
     if (!res.ok) {
@@ -46,7 +55,6 @@ export async function publicFetch<T>(
     const json = await res.json()
     return (json.data as T) ?? null
   } catch (err) {
-    clearTimeout(timer)
     const msg = err instanceof Error ? err.message : String(err)
     console.error(`[ssr] publicFetch ${path} error: ${msg}`)
     return null
