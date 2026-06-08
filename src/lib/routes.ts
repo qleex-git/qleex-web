@@ -4,9 +4,9 @@
  * Subdomains: qleex.com (client), master.qleex.com (master), admin.qleex.com (admin).
  *
  * NOTE: support is a separate product/domain (support.qleex.com),
- * NOT a subset of admin.qleex.com.
- * SD-0 does NOT include any /support/* routing rules.
- * Support host policy will be added when support.qleex.com is ready.
+ * NOT a subset of admin.qleex.com. SUPPORT_POLICY routes /support/* and is
+ * active in prod since 2026-06-08 (F27 DNS + TLS landed — support.qleex.com
+ * added to SUPPORT_POLICY.hostnames).
  */
 
 // Owner: routing — see CODEOWNERS for src/lib/routes.ts + src/middleware.ts.
@@ -454,7 +454,7 @@ const ADMIN_POLICY: HostPolicy = {
 // dashboard); sub-pages get their own rewrite entries; unknown paths fall
 // back to /dashboard via the standard fallback chain.
 const SUPPORT_POLICY: HostPolicy = {
-  hostnames: ['support.localhost'],
+  hostnames: ['support.qleex.com', 'support.localhost'],
   context: 'support',
   allow: [
     { type: 'exact', value: '/auth' },
