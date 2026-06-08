@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import dynamic from 'next/dynamic'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
@@ -236,7 +236,7 @@ export function AuthIdentifierStep({
           </>
         )}
 
-        <TurnstileWidget
+        <CaptchaWidget
           /* When phone-auth is off the action is unconditionally email. */
           key={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
           onSuccess={turnstile.onSuccess}

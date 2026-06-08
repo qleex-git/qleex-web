@@ -16,7 +16,7 @@ vi.mock('@/stores/auth', () => ({
   useAuthStore: () => ({ setTokens: vi.fn(), setUser: vi.fn(), logout: vi.fn() }),
 }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }))
-vi.mock('@/components/auth/TurnstileWidget', () => ({ TurnstileWidget: () => null }))
+vi.mock('@/components/auth/CaptchaWidget', () => ({ CaptchaWidget: () => null }))
 vi.mock('@simplewebauthn/browser', () => ({
   startAuthentication: vi.fn(() => Promise.resolve({ id: 'cred', response: {} })),
 }))

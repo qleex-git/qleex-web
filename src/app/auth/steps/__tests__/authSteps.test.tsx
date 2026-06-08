@@ -11,8 +11,8 @@ vi.mock('@/components/auth/PhoneInput', () => ({
     React.createElement('input', { 'data-testid': 'phone-input', onChange: (e: React.ChangeEvent<HTMLInputElement>) => onPhoneChange(e.target.value) }),
 }))
 
-vi.mock('@/components/auth/TurnstileWidget', () => ({
-  TurnstileWidget: () => React.createElement('div', { 'data-testid': 'turnstile' }),
+vi.mock('@/components/auth/CaptchaWidget', () => ({
+  CaptchaWidget: () => React.createElement('div', { 'data-testid': 'turnstile' }),
 }))
 
 import { AuthOtpStep, AuthTelegramOtpStep, AuthNameStep } from '..'

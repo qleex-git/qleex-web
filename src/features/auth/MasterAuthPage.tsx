@@ -14,7 +14,7 @@ import { extractError } from '@/app/auth/utils'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
 
@@ -409,7 +409,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 )}
 
                 {/* F11 — Turnstile gates OTP request. See AdminAuthPage for rationale. */}
-                <TurnstileWidget
+                <CaptchaWidget
                   action={TurnstileActions.STAFF_LOGIN}
                   onSuccess={setTurnstileToken}
                   onExpire={() => setTurnstileToken(null)}
@@ -479,7 +479,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 </div>
 
                 {/* Own Turnstile action — MAGIC_LINK_REQUEST (action-bound by the backend). */}
-                <TurnstileWidget
+                <CaptchaWidget
                   action={TurnstileActions.MAGIC_LINK_REQUEST}
                   onSuccess={setTurnstileToken}
                   onExpire={() => setTurnstileToken(null)}

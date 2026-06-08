@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import dynamic from 'next/dynamic'
 import { Button } from '@/components/ui/button'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import {
@@ -252,7 +252,7 @@ export function AuthIdentifierStep({
           </button>
         </div>
 
-        <TurnstileWidget
+        <CaptchaWidget
           /* Force unmount/remount when action changes (mode toggle phone↔email).
              A token minted for phone_otp_request cannot be used to satisfy
              email_otp_request — re-init is the correct UX even though the

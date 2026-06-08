@@ -14,6 +14,7 @@ import { createSession } from '@/lib/auth-session'
 import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
+import { isCaptchaEnabled } from '@/lib/captcha'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -131,7 +132,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const [pendingToken, setPendingToken] = useState<string | null>(null)
   const consentSubmittingRef = useRef(false)
 
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  // Provider-agnostic: gated on whichever captcha is active (Yandex / Turnstile /
+  // none) via NEXT_PUBLIC_CAPTCHA_PROVIDER — see @/lib/captcha. `turnstileToken`
+  // holds the active provider's token (name kept for plumbing continuity).
+  const turnstileRequired = isCaptchaEnabled()
   const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
 
   /**

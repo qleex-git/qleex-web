@@ -10,8 +10,8 @@ vi.mock('@/components/auth/PhoneInput', () => ({
   PhoneInput: () => React.createElement('input', { 'data-testid': 'phone-input' }),
 }))
 
-vi.mock('@/components/auth/TurnstileWidget', () => ({
-  TurnstileWidget: () => React.createElement('div', { 'data-testid': 'turnstile' }),
+vi.mock('@/components/auth/CaptchaWidget', () => ({
+  CaptchaWidget: () => React.createElement('div', { 'data-testid': 'turnstile' }),
 }))
 
 vi.mock('@/components/shared/GradientText', () => ({

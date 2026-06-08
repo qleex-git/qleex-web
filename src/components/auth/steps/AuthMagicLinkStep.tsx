@@ -2,7 +2,7 @@
 
 import type { UseFormReturn } from 'react-hook-form'
 import { ChevronLeft } from 'lucide-react'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { cn } from '@/lib/utils'
 
@@ -73,7 +73,7 @@ export function AuthMagicLinkStep({
           )}
         </form>
 
-        <TurnstileWidget
+        <CaptchaWidget
           key={TurnstileActions.MAGIC_LINK_REQUEST}
           onSuccess={turnstile.onSuccess}
           onExpire={turnstile.onExpire}

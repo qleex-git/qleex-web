@@ -23,7 +23,7 @@ import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { PhoneAddDialog } from '@/components/profile/PhoneAddDialog'
 import { PendingPhoneChangeBanner } from '@/components/profile/PendingPhoneChangeBanner'
 import { SessionsSection } from '@/components/profile/SessionsSection'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 
 /**
@@ -327,7 +327,7 @@ export default function ProfileSecurityPage() {
               />
               {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
             </div>
-            <TurnstileWidget
+            <CaptchaWidget
               key={turnstileResetTick}
               action={TurnstileActions.EMAIL_CHANGE_REQUEST}
               onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}

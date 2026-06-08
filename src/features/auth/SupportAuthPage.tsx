@@ -12,7 +12,7 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
@@ -225,7 +225,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                 </div>
 
                 {/* Turnstile — see AdminAuthPage for rationale. */}
-                <TurnstileWidget
+                <CaptchaWidget
                   action={TurnstileActions.STAFF_LOGIN}
                   onSuccess={setTurnstileToken}
                   onExpire={() => setTurnstileToken(null)}

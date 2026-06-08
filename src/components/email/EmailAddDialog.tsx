@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
 import { toast } from 'sonner'
 
@@ -204,7 +204,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
             />
             {/* `key` rebuilds the widget on reset() so a cancelled flow gets a
                 fresh challenge instead of inheriting an expired/solved widget. */}
-            <TurnstileWidget
+            <CaptchaWidget
               key={turnstileResetTick}
               action={TurnstileActions.EMAIL_ADD_REQUEST}
               onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}

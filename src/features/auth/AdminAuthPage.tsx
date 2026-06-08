@@ -12,7 +12,7 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
@@ -238,7 +238,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                     is the backend's canonical staff action; backend rejects
                     tokens whose embedded action does not match. onError leaves
                     the gate disabled rather than silently passing. */}
-                <TurnstileWidget
+                <CaptchaWidget
                   action={TurnstileActions.STAFF_LOGIN}
                   onSuccess={setTurnstileToken}
                   onExpire={() => setTurnstileToken(null)}
