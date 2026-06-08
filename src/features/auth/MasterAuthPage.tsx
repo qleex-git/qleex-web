@@ -646,13 +646,25 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <h2 className="font-display text-[20px] font-semibold text-white">Почти готово</h2>
                   <p className="mt-1.5 text-[14px] text-white/40">Подтвердите согласия и укажите дату рождения</p>
                 </div>
-                {/* Master theme: `dark` flips the shared consent UI's design-system
-                    colours (light text / dark surfaces) so it reads as the MASTER
-                    portal, not the client one. Card matches the master page's dark
-                    glass surface. */}
+                {/* Master theme. `.dark` flips the shadcn vars (foreground, primary,
+                    border…), but the shared consent cards use the qleex `--q-surface-*`
+                    / `--q-border-*` / `--q-text-*` tokens which `.dark` does NOT
+                    override — so we set those to dark-glass values here too, otherwise
+                    the UNCHECKED cards + inputs render white on the dark page. */}
                 <div
                   className="dark rounded-2xl p-5"
-                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}
+                  style={{
+                    background: 'rgba(255,255,255,0.03)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    '--background': 'rgba(255,255,255,0.05)',
+                    '--foreground': 'oklch(0.97 0 0)',
+                    '--q-surface-base': 'rgba(255,255,255,0.05)',
+                    '--q-surface-tinted': 'rgba(255,255,255,0.09)',
+                    '--q-border-rest': 'rgba(255,255,255,0.14)',
+                    '--q-border-interactive': 'rgba(255,255,255,0.28)',
+                    '--q-text-secondary': 'rgba(255,255,255,0.6)',
+                    '--q-text-placeholder': 'rgba(255,255,255,0.4)',
+                  } as React.CSSProperties}
                 >
                   <AuthConsentStep
                     legalAcceptance={legalAcceptance}
