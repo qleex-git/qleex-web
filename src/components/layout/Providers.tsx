@@ -42,16 +42,32 @@ export function Providers({
   // `useRequireAuth` guard waits instead of bouncing to login before the AT is
   // restored — the reload race that logged users out on F5.
   const hydrated = useAuthStore((s) => s.hydrated)
-  const hasUser = useAuthStore((s) => !!s.user)
-  const hasToken = useAuthStore((s) => !!s.accessToken)
+  // Key the one-shot bootstrap off `bootstrapPending` (set at rehydration for a
+  // persisted user), NOT off `accessToken`: the axios request-gate runs from
+  // child effects (which fire before this parent effect) and may have already
+  // restored the AT — keying off the token would then SKIP the whoami
+  // revalidation on F5. The gate never touches `bootstrapPending`, so this still
+  // fires exactly once per reload; a fresh login doesn't set the flag, so no
+  // redundant post-login refresh.
+  const bootstrapPending = useAuthStore((s) => s.bootstrapPending)
   const refreshedRef = useRef(false)
   useEffect(() => {
-    if (!hydrated || !hasUser || hasToken || refreshedRef.current) return
+    if (!hydrated || !bootstrapPending || refreshedRef.current) return
     refreshedRef.current = true
     const store = useAuthStore.getState()
     store.setRefreshing(true)
-    refreshSession()
+    // Reuse the AT if the gate already restored it (no redundant rotation);
+    // otherwise perform the silent refresh ourselves. Either way, revalidate.
+    const existing = useAuthStore.getState().accessToken
+    const tokenP: Promise<{ accessToken: string } | null> = existing
+      ? Promise.resolve({ accessToken: existing })
+      : refreshSession()
+    tokenP
       .then(async (result) => {
+        // Respect a logout that fired WHILE the refresh was in flight — it clears
+        // bootstrapPending. Without this guard, setAccessToken/setUser below would
+        // silently resurrect the session the user just ended.
+        if (!useAuthStore.getState().bootstrapPending) return
         if (!result) {
           // RT cookie expired or missing — logout clears cookie + state.
           store.logout()
@@ -82,13 +98,15 @@ export function Providers({
         store.logout()
       })
       .finally(() => {
-        useAuthStore.getState().setRefreshing(false)
+        const s = useAuthStore.getState()
+        s.setRefreshing(false)
+        s.setBootstrapPending(false) // bootstrap done — don't re-run
         // SLI: ~1 bootstrap refresh per load for returning users; outcome should
         // be overwhelmingly 'authenticated'. A spike in 'anonymous' = sessions
         // failing to restore (regression / RT-cookie / backend issue).
-        track('auth_bootstrap', { outcome: useAuthStore.getState().sessionStatus })
+        track('auth_bootstrap', { outcome: s.sessionStatus })
       })
-  }, [hydrated, hasUser, hasToken])
+  }, [hydrated, bootstrapPending])
 
   // Keep this tab's in-memory AT in sync when ANOTHER tab refreshes (the Web-
   // Lock leader broadcasts the rotated AT). Avoids a redundant refresh here and

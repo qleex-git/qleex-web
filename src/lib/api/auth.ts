@@ -201,7 +201,10 @@ export const authApi = {
   refresh: (refreshToken: string) =>
     api.post<ApiResponse<TokenResponse>>('/auth/refresh', { refreshToken, deviceId: getDeviceId() }),
 
-  whoami: () => api.get<ApiResponse<User>>('/app/me'),
+  // 15s per-request timeout: the on-load bootstrap awaits whoami before clearing
+  // `refreshing`; a stalled connection (no axios global timeout) would otherwise
+  // pin the spinner / blank the staff layouts until the OS/nginx timeout (~60s+).
+  whoami: () => api.get<ApiResponse<User>>('/app/me', { timeout: 15_000 }),
 
   updateMe: (data: {
     name: string

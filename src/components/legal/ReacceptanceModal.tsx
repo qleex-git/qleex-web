@@ -79,10 +79,17 @@ export function ReacceptanceModal() {
             setAccepted(new Set())
             setOpen(true)
           },
-          () => { /* surface as toast on next tick if it persists */ },
+          () => {
+            // Transient failure: clear the probe marker so a later effect run
+            // (navigation / state change) retries — otherwise a 152-ФЗ
+            // re-acceptance would be silently skipped for the whole session.
+            probedFor.current = null
+          },
         )
       },
-      () => { /* silent — backend may be transient-down; re-checked next session */ },
+      () => {
+        probedFor.current = null // transient — allow a later retry (see above)
+      },
     )
   }, [isAuthenticated, userId, hasToken])
 

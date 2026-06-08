@@ -56,6 +56,9 @@ function forceLogout() {
 // (it's fetched directly in auth-session.ts), so it never reaches here.
 function isAuthedPath(url?: string): boolean {
   if (!url) return false
+  // Never gate on (or attach a bearer to) an absolute/cross-origin URL. No call
+  // site passes one to this instance today; this is a defensive guard.
+  if (url.includes('://')) return false
   const p = url.replace(/^\/+/, '')
   return !(p.startsWith('public/') || p.startsWith('auth/'))
 }
@@ -72,11 +75,18 @@ api.interceptors.request.use(async (config) => {
   const store = useAuthStore.getState()
   let token = store.accessToken
   if (!token && store.user && isAuthedPath(config.url)) {
-    const result = await refreshSession()
-    if (result) {
-      useAuthStore.getState().setAccessToken(result.accessToken)
-      token = result.accessToken
-    } else {
+    try {
+      const result = await refreshSession()
+      if (result) {
+        useAuthStore.getState().setAccessToken(result.accessToken)
+        token = result.accessToken
+      } else {
+        token = useAuthStore.getState().accessToken
+      }
+    } catch {
+      // refreshSession is contracted to resolve null (never throw). If a future
+      // regression throws, don't reject the request from the interceptor — let it
+      // proceed; a 401 is then handled by the response interceptor.
       token = useAuthStore.getState().accessToken
     }
   }

@@ -42,10 +42,18 @@ interface AuthState {
   // Explicit session lifecycle — use this (not `isAuthenticated`) for route
   // guards and the network-layer gate. NOT persisted.
   sessionStatus: SessionStatus
+  // Set once at rehydration when a persisted user exists: a reload (F5) that
+  // owes a silent refresh + a `whoami` revalidation. The axios request-gate may
+  // restore the AT first (child effects run before Providers'), so Providers
+  // keys its one-shot bootstrap off THIS flag — which the gate never touches —
+  // rather than off `accessToken`, so the revalidation isn't skipped. Cleared by
+  // Providers after the bootstrap. NOT persisted.
+  bootstrapPending: boolean
   setTokens: (access: string, refresh: string) => void
   setAccessToken: (access: string) => void
   setUser: (user: User) => void
   setRefreshing: (refreshing: boolean) => void
+  setBootstrapPending: (pending: boolean) => void
   logout: () => void
   // OPTIMISTIC: true when a persisted user exists (post-hydration). Kept loose
   // ON PURPOSE so chrome (top-bar avatar etc.) doesn't flash logged-out during
@@ -62,6 +70,7 @@ export const useAuthStore = create<AuthState>()(
       hydrated: false,
       refreshing: false,
       sessionStatus: 'unknown',
+      bootstrapPending: false,
       isAuthenticated: false,
       setTokens: (accessToken, _refresh) => {
         // RT is stored in HttpOnly cookie via /api/auth/session — not in JS state.
@@ -75,6 +84,7 @@ export const useAuthStore = create<AuthState>()(
       },
       setUser: (user) => set({ user }),
       setRefreshing: (refreshing) => set({ refreshing }),
+      setBootstrapPending: (bootstrapPending) => set({ bootstrapPending }),
       logout: () => {
         // Clear HttpOnly RT cookie. If the server call fails the local state is
         // still wiped so the tab cannot act as an authenticated client, but we
@@ -87,7 +97,7 @@ export const useAuthStore = create<AuthState>()(
         // addresses, and legacy un-prefixed localStorage keys that leaked
         // across accounts before the V67 ui_state migration.
         clearUserScopedClientState()
-        set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false, sessionStatus: 'anonymous' })
+        set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false, sessionStatus: 'anonymous', bootstrapPending: false })
       },
     }),
     {
@@ -135,9 +145,10 @@ export const useAuthStore = create<AuthState>()(
           // doesn't flash logged-out; guards + the request-gate use `sessionStatus`.
           state.isAuthenticated = !!state.user
           state.sessionStatus = state.user ? 'bootstrapping' : 'anonymous'
+          state.bootstrapPending = !!state.user
           state.hydrated = true
         } else {
-          useAuthStore.setState({ hydrated: true, sessionStatus: 'anonymous' })
+          useAuthStore.setState({ hydrated: true, sessionStatus: 'anonymous', bootstrapPending: false })
         }
       },
     }

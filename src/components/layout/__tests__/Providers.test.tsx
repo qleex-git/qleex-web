@@ -107,14 +107,16 @@ describe('Providers — on-load silent refresh', () => {
     mockedRefresh.mockReset()
     mockedWhoami.mockReset()
     mockedCapture.mockReset()
-    // Persisted user, no AT in memory — the reload state that triggers the
-    // silent refresh bootstrap.
+    // Persisted user, no AT in memory, bootstrapPending — the reload state that
+    // triggers the silent refresh bootstrap.
     useAuthStore.setState({
       user: fakeUser,
       accessToken: null,
       hydrated: true,
       refreshing: false,
       isAuthenticated: true,
+      sessionStatus: 'bootstrapping',
+      bootstrapPending: true,
     })
   })
 
@@ -126,6 +128,8 @@ describe('Providers — on-load silent refresh', () => {
       accessToken: null,
       refreshing: false,
       isAuthenticated: false,
+      sessionStatus: 'anonymous',
+      bootstrapPending: false,
     })
   })
 
@@ -140,6 +144,44 @@ describe('Providers — on-load silent refresh', () => {
     expect(mockedWhoami).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(useAuthStore.getState().user).toEqual(freshUser))
     await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
+  })
+
+  it('revalidates via whoami even when the gate already restored the AT (no redundant refresh)', async () => {
+    // Regression guard: the axios request-gate runs from child effects (before
+    // this parent effect) and may set the AT first. Keying the bootstrap off the
+    // token would skip whoami; keying off bootstrapPending must still revalidate
+    // — and reuse the gate's token instead of rotating again.
+    useAuthStore.setState({ accessToken: 'gate-at' })
+    const freshUser = { id: 'u1', name: 'Revalidated' } as unknown as typeof fakeUser
+    mockedWhoami.mockResolvedValue({ data: { data: freshUser } } as never)
+
+    renderProviders()
+
+    await waitFor(() => expect(useAuthStore.getState().user).toEqual(freshUser))
+    expect(mockedWhoami).toHaveBeenCalledTimes(1)
+    expect(mockedRefresh).not.toHaveBeenCalled() // gate's token reused, no extra rotation
+    await waitFor(() => expect(useAuthStore.getState().bootstrapPending).toBe(false))
+  })
+
+  it('respects a logout that fires while the bootstrap refresh is in flight', async () => {
+    let resolveRefresh: (r: { accessToken: string } | null) => void = () => {}
+    mockedRefresh.mockReturnValue(new Promise((resolve) => { resolveRefresh = resolve }))
+    mockedWhoami.mockResolvedValue({ data: { data: fakeUser } } as never)
+
+    renderProviders()
+    await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(true))
+
+    // User logs out mid-flight (clears bootstrapPending).
+    useAuthStore.getState().logout()
+    expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
+
+    // Refresh resolves AFTER the logout — must NOT resurrect the session.
+    resolveRefresh({ accessToken: 'AT-late' })
+    await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(mockedWhoami).not.toHaveBeenCalled()
   })
 
   it('flips refreshing true during the bootstrap and false after it settles', async () => {
