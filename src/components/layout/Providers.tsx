@@ -1,6 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import axios from 'axios'
 import { ThemeProvider } from 'next-themes'
 import * as Sentry from '@sentry/nextjs'
 import { Toaster } from '@/components/ui/sonner'
@@ -123,7 +124,19 @@ export function Providers({
         defaultOptions: {
           queries: {
             staleTime: 60 * 1000,
-            retry: 1,
+            // Never retry a 4xx — they don't get better by repeating. Retrying a
+            // 429 (RATE_LIMITED) is actively harmful: the master dashboard fans
+            // out 5 queries, and retrying each amplifies a rate-limit blip into a
+            // self-sustaining storm (~21 req/s seen in a prod HAR). A cancelled
+            // request (axios CanceledError — emitted when the request gate aborts
+            // a tokenless authed call) must not retry either; the session is gone.
+            // 5xx still gets one retry (transient backend blip).
+            retry: (failureCount, error) => {
+              if (axios.isCancel(error)) return false
+              const status = axios.isAxiosError(error) ? error.response?.status : undefined
+              if (status !== undefined && status >= 400 && status < 500) return false
+              return failureCount < 1
+            },
           },
         },
       })

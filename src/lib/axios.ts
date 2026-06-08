@@ -89,6 +89,20 @@ api.interceptors.request.use(async (config) => {
       // proceed; a 401 is then handled by the response interceptor.
       token = useAuthStore.getState().accessToken
     }
+    // Still no token for an authed path → the session is dead (refresh returned
+    // null, or the circuit breaker is open). Firing the request TOKENLESS yields
+    // a 401 — or, under the master dashboard's 5-query fan-out, a 429 storm
+    // (RATE_LIMITED). 429 does NOT trigger forceLogout (only the 401 branch does),
+    // so the page keeps remounting and re-firing the tokenless queries forever
+    // (~21 req/s observed in a prod HAR). Abort this request and log out ONCE
+    // instead of contributing to the storm. forceLogout() self-defers during
+    // bootstrap, so the on-load silent refresh stays the single terminal authority.
+    if (!token) {
+      forceLogout()
+      return Promise.reject(
+        new axios.CanceledError('session-expired: no token for authed request')
+      )
+    }
   }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`

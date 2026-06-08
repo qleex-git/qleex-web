@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import axios from 'axios'
 import { api } from '../axios'
 import { useAuthStore } from '@/stores/auth'
 
@@ -146,7 +147,37 @@ describe('axios instance', () => {
     )
 
     await api.get('/rate-limited').catch(() => {})
-    expect(toast.error).toHaveBeenCalledWith('Слишком много попыток. Подождите минуту')
+    // Fixed id → sonner dedupes a 429 storm down to ONE toast.
+    expect(toast.error).toHaveBeenCalledWith('Слишком много попыток. Подождите минуту', {
+      id: 'rate-limit-429',
+    })
+  })
+
+  it('aborts a tokenless authed request and logs out once (no storm)', async () => {
+    // Degraded session: persisted user, AT lost (e.g. mid-session), refresh fails.
+    useAuthStore.setState({
+      user: { id: 'u1', role: 'MASTER' } as never,
+      accessToken: null,
+      isAuthenticated: true,
+      sessionStatus: 'authenticated',
+      hydrated: true,
+    })
+    mockRefreshSession.mockResolvedValue(null)
+
+    let hit = false
+    server.use(
+      http.get(`${API_BASE}/app/masters/me`, () => {
+        hit = true
+        return HttpResponse.json({ success: true })
+      })
+    )
+
+    const err = await api.get('/app/masters/me').catch((e) => e)
+    // The tokenless request must NOT reach the network (that's the 429-storm path).
+    expect(hit).toBe(false)
+    expect(axios.isCancel(err)).toBe(true)
+    // Logged out exactly once → React Query clears + components unmount → storm dies.
+    expect(useAuthStore.getState().isAuthenticated).toBe(false)
   })
 
   it('tracks api errors via analytics', async () => {
