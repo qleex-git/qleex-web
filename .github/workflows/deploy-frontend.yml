@@ -99,6 +99,13 @@ jobs:
             NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN || '' }}
             NEXT_PUBLIC_GA4_ID=${{ secrets.NEXT_PUBLIC_GA4_ID || '' }}
             NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '' }}
+            # Captcha is Yandex SmartCaptcha (invisible) in prod. These were MISSING
+            # from build-args, so a CI build baked provider='none' → captcha disabled
+            # site-wide (and the staff/master invisible flow can't run). The values
+            # are NEXT_PUBLIC (public, already in the client bundle): sourced from repo
+            # vars with a hardcoded fallback so CI can never silently disable captcha.
+            NEXT_PUBLIC_CAPTCHA_PROVIDER=${{ vars.NEXT_PUBLIC_CAPTCHA_PROVIDER || 'yandex' }}
+            NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY=${{ vars.NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY || 'ysc1_aeMd1bamHeLR7mre8zidAgCzFwO550hMy3XB2ygede9e4f42' }}
             NEXT_PUBLIC_MAGIC_LINK_ENABLED=${{ secrets.NEXT_PUBLIC_MAGIC_LINK_ENABLED || '' }}
             NEXT_PUBLIC_PHONE_AUTH_ENABLED=${{ secrets.NEXT_PUBLIC_PHONE_AUTH_ENABLED || '' }}
             NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED=${{ secrets.NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED || '' }}
