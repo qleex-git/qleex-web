@@ -112,10 +112,17 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
   const styleDirectives = isDev
     ? ["style-src 'self' 'unsafe-inline'"]
     : [
-        // captchaHost: SmartCaptcha may inject a stylesheet/overlay into the
-        // parent document for the challenge popup — allow its origin so the
-        // overlay isn't blocked (the inner iframe has its own CSP).
-        `style-src-elem 'self' ${captchaHost}`,
+        // 'unsafe-inline' is REQUIRED for Yandex SmartCaptcha. Its widget injects
+        // an inline <style> (position:fixed/z-index for the challenge overlay)
+        // with NO CSP nonce — its webpack bundle reads __webpack_require__.nc but
+        // nothing sets it, so the nonce path is dead. Without 'unsafe-inline' the
+        // overlay loses its styling and renders unstyled at the bottom of the
+        // page (overlay computed position:static, y≈doc-height). script-src stays
+        // nonce + strict-dynamic, so script-XSS protection is unaffected; this
+        // only relaxes the lower-severity injected-<style> vector. captchaHost is
+        // kept for any external stylesheet SmartCaptcha may load. Revisit if
+        // SmartCaptcha ever propagates a nonce.
+        `style-src-elem 'self' 'unsafe-inline' ${captchaHost}`,
         "style-src-attr 'unsafe-inline'",
       ]
 

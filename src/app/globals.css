@@ -372,14 +372,14 @@ html {
   transform: translateY(-50%) scale(0.95);
 }
 
-/* ── Yandex SmartCaptcha challenge popup ──────────────────────────────────
-   `.SmartCaptcha-Overlay` is appended to <body> as a full-screen, fixed,
-   z-index:9999999 backdrop — so it already sits above the z-50 auth modal and
-   is NOT transform-trapped. The bug is INSIDE it: SmartCaptcha positions the
-   challenge <iframe> via JS relative to the widget (the checkbox), so when the
-   widget sits low in the auth panel the iframe renders below it and off-screen
-   ("вылазит под табличкой и ниже, половину не видно"). Force the overlay to
-   centre its iframe on the viewport regardless of the widget's position. */
+/* ── Yandex SmartCaptcha challenge overlay ────────────────────────────────
+   The REAL fix is the CSP (style-src-elem 'unsafe-inline' in middleware.ts):
+   SmartCaptcha injects an inline <style> giving .SmartCaptcha-Overlay
+   position:fixed / z-index:9999999 / full-screen — when the CSP blocked it the
+   overlay fell back to position:static and rendered at the page bottom. With
+   the style unblocked it covers the viewport correctly. These flex rules are a
+   belt-and-suspenders guarantee that the challenge iframe is centred within the
+   full-screen overlay regardless of SmartCaptcha's internal positioning. */
 .SmartCaptcha-Overlay {
   display: flex !important;
   align-items: center !important;
@@ -388,10 +388,6 @@ html {
 .SmartCaptcha-Overlay iframe {
   position: relative !important;
   inset: auto !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
   margin: auto !important;
   max-width: 100% !important;
   max-height: 90vh !important;
