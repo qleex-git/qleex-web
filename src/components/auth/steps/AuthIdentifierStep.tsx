@@ -77,6 +77,12 @@ export function AuthIdentifierStep({
   const { mode, ctx, loading, canSubmitOtp, phoneReady, emailForm } = vm
   const emailValue = emailForm.watch('email') ?? ''
   const phoneAuthOn = isPhoneAuthEnabled()
+  // Whether ANY social/external login button is shown. Today only Telegram can
+  // appear here (Google/Apple FE rows are product-hidden — see the comment by
+  // the social block); when they're re-enabled, OR their availability in. When
+  // false, the "или" divider + the empty social row are hidden so the divider
+  // isn't left orphaned above nothing.
+  const hasSocialLogin = telegram.available
 
   const [emailErrorKey, setEmailErrorKey] = useState(0)
   const emailErrorRef = useRef<HTMLDivElement>(null)
@@ -192,6 +198,10 @@ export function AuthIdentifierStep({
           </form>
         )}
 
+        {/* Divider + social providers — only when at least one social login is
+            available, otherwise the "или" divider hangs above an empty row. */}
+        {hasSocialLogin && (
+          <>
         {/* Divider */}
         <div className="flex items-center gap-3">
           <div className="flex-1 border-t border-border-rest" />
@@ -223,6 +233,8 @@ export function AuthIdentifierStep({
               См. memory/identity-management-fe-hidden.md и
               isOAuthIdentityConnectEnabled() при включении. */}
         </div>
+          </>
+        )}
 
         <TurnstileWidget
           /* When phone-auth is off the action is unconditionally email. */
