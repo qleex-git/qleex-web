@@ -69,12 +69,27 @@ function StepDots({ step }: { step: string }) {
 
 /* ── Mobile shell (bottom sheet) ──────────────────────────────────── */
 
+/**
+ * Keep the auth dialog/sheet open + don't swallow the interaction when the user
+ * is inside the Yandex SmartCaptcha challenge overlay (which SmartCaptcha appends
+ * to <body>, outside the dialog). Combined with `modal={false}` on the root —
+ * which drops Radix's body `pointer-events:none` scroll-lock AND its focus-trap —
+ * this lets the challenge's buttons/text input be clicked and typed into. Without
+ * it the overlay inherits pointer-events:none and the focus-trap steals focus, so
+ * the challenge is visible but dead.
+ */
+function keepOpenForCaptcha(e: { detail?: { originalEvent?: Event }; preventDefault: () => void }) {
+  const t = e.detail?.originalEvent?.target as HTMLElement | null | undefined
+  if (t?.closest?.('.SmartCaptcha-Overlay')) e.preventDefault()
+}
+
 function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
       <SheetContent
         side="bottom"
         showCloseButton={false}
+        onInteractOutside={keepOpenForCaptcha}
         className="rounded-t-3xl p-0 max-h-[85vh] overflow-y-auto"
       >
         {/* Gradient accent line */}
@@ -106,9 +121,10 @@ function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean
 
 function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent
         showCloseButton
+        onInteractOutside={keepOpenForCaptcha}
         className="sm:max-w-md p-0 overflow-hidden rounded-2xl border border-border-rest"
       >
         {/* Gradient accent line */}
