@@ -1,12 +1,12 @@
-// ─── Yandex SmartCaptcha widget (invisible) ──────────────────────────────────
+// ─── Yandex SmartCaptcha widget (visible, adaptive) ──────────────────────────
 // Env: NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY=<client-key>. Without it → null.
 //
-// Invisible + adaptive: no checkbox; a challenge popup appears ONLY for traffic
-// SmartCaptcha scores as suspicious. We `execute()` right after render so a
-// token is obtained proactively for normal traffic (mirrors Cloudflare
-// Turnstile's managed mode) — the token then enables the gated submit button.
-// `action` is accepted for interface symmetry with TurnstileWidget but ignored
-// (SmartCaptcha has no per-action token binding).
+// Renders the standard SmartCaptcha widget (the "I'm not a robot" box) centered
+// under the form. It's adaptive: a normal user passes with one click (or none),
+// suspicious traffic gets an extra challenge. On success the issued token
+// enables the gated submit button (canSubmitOtp). `action` is accepted for
+// interface symmetry with TurnstileWidget but ignored (SmartCaptcha has no
+// per-action token binding).
 // ─────────────────────────────────────────────────────────────────────────────
 
 'use client'
@@ -22,12 +22,10 @@ interface SmartCaptcha {
     container: HTMLElement,
     opts: {
       sitekey: string
-      invisible?: boolean
-      hideShield?: boolean
+      hl?: string
       callback?: (token: string) => void
     },
   ) => number
-  execute: (widgetId: number) => void
   destroy: (widgetId: number) => void
   subscribe: (widgetId: number, event: string, cb: () => void) => void
 }
@@ -45,7 +43,7 @@ function loadScript(): Promise<void> {
   if (window.smartCaptcha) return Promise.resolve()
   if (scriptPromise) return scriptPromise
   scriptPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(`script[data-qleex-smartcaptcha]`)
+    const existing = document.querySelector<HTMLScriptElement>('script[data-qleex-smartcaptcha]')
     if (existing) {
       existing.addEventListener('load', () => resolve())
       existing.addEventListener('error', () => reject(new Error('smartcaptcha load error')))
@@ -58,6 +56,10 @@ function loadScript(): Promise<void> {
     script.dataset.qleexSmartcaptcha = '1'
     script.onload = () => resolve()
     script.onerror = () => {
+      // A failed <script> element never fires `load` again; remove it so a later
+      // loadScript() re-appends a fresh one instead of finding the dead element
+      // (whose listeners would hang forever, permanently bricking captcha).
+      script.remove()
       scriptPromise = null // allow retry on remount
       reject(new Error('smartcaptcha load error'))
     }
@@ -68,9 +70,13 @@ function loadScript(): Promise<void> {
 
 interface YandexCaptchaWidgetProps {
   onSuccess: (token: string) => void
+  /** Mapped from SmartCaptcha's `token-expired` event. */
   onExpire?: () => void
+  /** Mapped from SmartCaptcha's `network-error` event. */
   onError?: () => void
+  /** Accepted for TurnstileWidget symmetry; SmartCaptcha has no timeout event → ignored. */
   onTimeout?: () => void
+  /** Ignored — SmartCaptcha has no per-action token binding (Turnstile parity only). */
   action: TurnstileAction
 }
 
@@ -86,18 +92,18 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
       .then(() => {
         if (cancelled || !window.smartCaptcha || !containerRef.current) return
         if (widgetIdRef.current !== null) return
+        // Clear any leftover DOM before rendering. React Strict Mode runs
+        // mount→cleanup→mount; the cleanup's destroy() can race the remount's
+        // synchronous (already-loaded) render, so guarantee an empty container.
+        containerRef.current.replaceChildren()
         const id = window.smartCaptcha.render(containerRef.current, {
           sitekey: CLIENT_KEY,
-          invisible: true,
-          hideShield: true,
+          hl: 'ru',
           callback: (token: string) => onSuccess(token),
         })
         widgetIdRef.current = id
         window.smartCaptcha.subscribe(id, 'token-expired', () => onExpire?.())
         window.smartCaptcha.subscribe(id, 'network-error', () => onError?.())
-        // Proactively run the (invisible) check so good traffic gets a token
-        // without interaction; suspicious traffic sees the challenge popup.
-        window.smartCaptcha.execute(id)
       })
       .catch(() => {
         if (!cancelled) onError?.()
@@ -113,7 +119,8 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
   }, [onSuccess, onExpire, onError])
 
   if (!CLIENT_KEY) return null
-  // Invisible mode renders no inline UI (challenge is a popup); the container is
-  // just the mount point SmartCaptcha needs.
-  return <div ref={containerRef} />
+  // Centered under the form; the SmartCaptcha widget is responsive and sizes
+  // itself. min-height reserves space so the layout doesn't jump while the
+  // script loads.
+  return <div ref={containerRef} className="flex min-h-[72px] items-center justify-center" />
 }

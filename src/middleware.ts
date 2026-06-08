@@ -112,7 +112,10 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
   const styleDirectives = isDev
     ? ["style-src 'self' 'unsafe-inline'"]
     : [
-        "style-src-elem 'self'",
+        // captchaHost: SmartCaptcha may inject a stylesheet/overlay into the
+        // parent document for the challenge popup — allow its origin so the
+        // overlay isn't blocked (the inner iframe has its own CSP).
+        `style-src-elem 'self' ${captchaHost}`,
         "style-src-attr 'unsafe-inline'",
       ]
 

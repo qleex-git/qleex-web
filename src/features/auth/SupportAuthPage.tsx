@@ -13,6 +13,7 @@ import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
+import { isCaptchaEnabled } from '@/lib/captcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
@@ -48,7 +49,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
   const resendTimer = useResendTimer()
   // Turnstile gates step 1; see AdminAuthPage for the full rationale.
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  const turnstileRequired = isCaptchaEnabled()
 
   const finalize = useCallback(async (accessToken: string, refreshToken: string, mustChange?: boolean) => {
     await createSession(refreshToken)

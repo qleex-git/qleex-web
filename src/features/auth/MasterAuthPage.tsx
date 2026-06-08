@@ -15,6 +15,7 @@ import { useResendTimer } from '@/hooks/useResendTimer'
 import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
+import { isCaptchaEnabled } from '@/lib/captcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
 
@@ -80,7 +81,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   // master accounts. Master accounts hold payout settings + client data so
   // they are high-value; same pattern as admin/support auth.
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  const turnstileRequired = isCaptchaEnabled()
 
   /* ── Request OTP ───────────────────────────────────────────────── */
 

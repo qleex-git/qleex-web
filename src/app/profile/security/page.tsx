@@ -24,7 +24,8 @@ import { PhoneAddDialog } from '@/components/profile/PhoneAddDialog'
 import { PendingPhoneChangeBanner } from '@/components/profile/PendingPhoneChangeBanner'
 import { SessionsSection } from '@/components/profile/SessionsSection'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
-import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
+import { TurnstileActions } from '@/lib/turnstile-actions'
+import { isCaptchaEnabled } from '@/lib/captcha'
 
 /**
  * Email-management surface for users who already have a verified email and
@@ -72,7 +73,7 @@ export default function ProfileSecurityPage() {
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
   // Turnstile token — null until widget invokes onSuccess. Boolean-gate via
-  // TURNSTILE_ENABLED in the submit-disabled expression below; when site-key
+  // isCaptchaEnabled() in the submit-disabled expression below; when site-key
   // unset the gate short-circuits and no header is sent. Matches
   // useAuthFlow.canSubmitOtp pattern in AuthSheet — no sentinel string ever
   // travels on the wire.
@@ -341,7 +342,7 @@ export default function ProfileSecurityPage() {
                 setTurnstileError('Проверка истекла. Решите её ещё раз.')
               }}
             />
-            {TURNSTILE_ENABLED && !turnstileToken && !turnstileError && (
+            {isCaptchaEnabled() && !turnstileToken && !turnstileError && (
               <p role="status" aria-live="polite" className="text-xs text-text-secondary">
                 Подтверждаем, что вы не робот…
               </p>
@@ -354,7 +355,7 @@ export default function ProfileSecurityPage() {
                 type="submit"
                 data-testid="security-change-submit"
                 // Boolean-gate matches AuthSheet useAuthFlow.canSubmitOtp.
-                disabled={requestChange.isPending || (TURNSTILE_ENABLED && !turnstileToken)}
+                disabled={requestChange.isPending || (isCaptchaEnabled() && !turnstileToken)}
               >
                 {requestChange.isPending ? 'Отправляем…' : 'Отправить код'}
               </Button>

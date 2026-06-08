@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
-import { TurnstileActions, TURNSTILE_ENABLED } from '@/lib/turnstile-actions'
+import { TurnstileActions } from '@/lib/turnstile-actions'
+import { isCaptchaEnabled } from '@/lib/captcha'
 import { toast } from 'sonner'
 
 /**
@@ -68,8 +69,8 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
   const [codeError, setCodeError] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('') // see KDoc
   // Turnstile token — null until the widget invokes onSuccess. Submit gates on
-  // `(TURNSTILE_ENABLED && !turnstileToken)` — when site-key is unset
-  // (TURNSTILE_ENABLED=false) the gate short-circuits to enabled and no header
+  // `(isCaptchaEnabled() && !turnstileToken)` — when site-key is unset
+  // (isCaptchaEnabled()=false) the gate short-circuits to enabled and no header
   // is sent; matches `useAuthFlow.canSubmitOtp` boolean-gate pattern. No
   // sentinel string ever travels on the wire.
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
@@ -221,7 +222,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
             {/* Status region — screen-reader users hear the "we're waiting on CAPTCHA"
                 signal that the disabled-button alone doesn't convey. Polite, not
                 assertive — interrupting the keyboard user is overkill. */}
-            {TURNSTILE_ENABLED && !turnstileToken && !turnstileError && (
+            {isCaptchaEnabled() && !turnstileToken && !turnstileError && (
               <p role="status" aria-live="polite" className="text-xs text-text-secondary text-center">
                 Подтверждаем, что вы не робот…
               </p>
@@ -233,10 +234,10 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
               type="submit"
               data-testid="email-add-submit"
               // Boolean-gate matches AuthSheet `useAuthFlow.canSubmitOtp`: when
-              // TURNSTILE_ENABLED is false (no site key in this build) the gate
+              // isCaptchaEnabled() is false (no site key in this build) the gate
               // short-circuits to enabled and no token is sent. When enabled,
               // submit waits for a real Cloudflare-issued token.
-              disabled={requestAdd.isPending || (TURNSTILE_ENABLED && !turnstileToken)}
+              disabled={requestAdd.isPending || (isCaptchaEnabled() && !turnstileToken)}
               className="w-full"
             >
               {requestAdd.isPending ? 'Отправляем…' : 'Отправить код'}

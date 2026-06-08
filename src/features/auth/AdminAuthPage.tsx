@@ -13,6 +13,7 @@ import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
+import { isCaptchaEnabled } from '@/lib/captcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
@@ -52,7 +53,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   // needs a fresh challenge. When SITE_KEY is unset (local dev) the gate is a
   // no-op. Password + email-OTP remain the primary factors regardless.
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  const turnstileRequired = isCaptchaEnabled()
 
   // Establish the session and route by role / forced-password-change.
   const finalize = useCallback(async (accessToken: string, refreshToken: string, mustChange?: boolean) => {
