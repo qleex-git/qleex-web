@@ -52,6 +52,25 @@ export function sameOrigin(req: NextRequest): boolean {
   }
 }
 
+/**
+ * Domain for the refresh-token cookie (`qleex_rt`).
+ *
+ * Returns `.qleex.com` for the apex and EVERY sub-app (client / master / admin /
+ * support) so one cookie is shared across all of them. A host-only cookie (no
+ * Domain) was the bug that logged users out on F5 and whenever they crossed
+ * subdomains: a cookie set on `qleex.com` was never sent to `master.qleex.com`'s
+ * `/api/auth/refresh`, so the on-load silent refresh 401'd → logout.
+ *
+ * Derived from the request Host (not an env var) so dev / preview hosts
+ * (localhost, *.vercel.app, …) stay host-only automatically — returning
+ * `undefined` makes the browser scope the cookie to the exact host.
+ */
+export function rtCookieDomain(req: NextRequest): string | undefined {
+  const host = ((req.headers.get('host') ?? '').split(':')[0] ?? '').toLowerCase()
+  if (host === 'qleex.com' || host.endsWith('.qleex.com')) return '.qleex.com'
+  return undefined
+}
+
 // F26 — Cloudflare IPv4 + IPv6 ranges (https://www.cloudflare.com/ips/).
 // Used by `resolveClientIp` below to decide whether to trust the
 // `cf-connecting-ip` header. Static list refreshed manually; Cloudflare

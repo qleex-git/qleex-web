@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
+import { resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -47,7 +47,12 @@ export async function POST(req: NextRequest) {
   res.cookies.set(RT_COOKIE, refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    sameSite: 'strict',
+    // lax (not strict): the cookie must survive cross-subdomain top-level
+    // navigation between the sub-apps (client/master/admin/support). CSRF is
+    // covered by the sameOrigin() check + per-IP rate limit above; this route
+    // is POST-only so lax never sends it on a cross-site POST.
+    sameSite: 'lax',
+    domain: rtCookieDomain(req),
     path: '/api/auth',
     maxAge: RT_MAX_AGE,
   })

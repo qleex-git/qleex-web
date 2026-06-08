@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { internalApiBase, resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
+import { internalApiBase, resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   if (!backendRes.ok) {
     // RT invalid/expired — clear cookie
     const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth' })
+    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
     return errRes
   }
 
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   const payload = data?.data
   if (!payload?.accessToken || !payload?.refreshToken) {
     const errRes = NextResponse.json({ error: 'Invalid refresh response' }, { status: 502 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth' })
+    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
     return errRes
   }
 
@@ -66,7 +66,11 @@ export async function POST(req: NextRequest) {
   res.cookies.set(RT_COOKIE, payload.refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    sameSite: 'strict',
+    // lax + shared .qleex.com domain — see session/route.ts. Must match the
+    // attributes used at set time so the rotated cookie REPLACES the old one
+    // rather than creating a second host-only cookie alongside it.
+    sameSite: 'lax',
+    domain: rtCookieDomain(req),
     path: '/api/auth',
     maxAge: RT_MAX_AGE,
   })
