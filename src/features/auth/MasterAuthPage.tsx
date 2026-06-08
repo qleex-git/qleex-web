@@ -17,6 +17,8 @@ import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
+import { AuthConsentStep } from '@/components/auth/steps/AuthConsentStep'
+import { initialLegalAcceptanceState, type LegalAcceptanceState } from '@/components/auth/LegalAcceptanceCheckboxes'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
 
@@ -27,7 +29,7 @@ const PhoneInput = dynamic(
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
-type Step = 'identifier' | 'otp' | 'name' | 'email-setup' | 'email-otp' | 'role-check' | 'magic-link' | 'magic-link-sent'
+type Step = 'identifier' | 'otp' | 'consent' | 'name' | 'email-setup' | 'email-otp' | 'role-check' | 'magic-link' | 'magic-link-sent'
 type Mode = 'phone' | 'email'
 type RoleResult = 'loading' | 'allowed' | 'needs-profile' | 'denied'
 
@@ -65,6 +67,18 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   // OTP state
   const [otpValues, setOtpValues] = useState(['', '', '', '', '', ''])
   const otpRefs = useRef<(HTMLInputElement | null)[]>([])
+
+  // Two-stage registration (consent step): a NEW master — or an existing CLIENT
+  // logging into master.qleex.com (identities are account-context-scoped, so a
+  // client has no MASTER identity yet) — comes back from verify as
+  // `registration_pending`, NOT with tokens. We must collect legal consent + DOB
+  // and call /auth/registration/complete, exactly like the client AuthSheet.
+  // Without this the OTP-verify response had no tokens, submitOtp fell through to
+  // whoami() with a null token → 401 → misleading "Неверный код". (Fix 2026-06.)
+  const [pendingToken, setPendingToken] = useState<string | null>(null)
+  const [legalAcceptance, setLegalAcceptance] = useState<LegalAcceptanceState>(initialLegalAcceptanceState)
+  const [birthDate, setBirthDate] = useState<string | null>(null)
+  const consentSubmittingRef = useRef(false)
 
   // Name state
   const [nameValue, setNameValue] = useState('')
@@ -170,6 +184,15 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
         ? await authApi.verifyPhoneOtp(fullPhone!, code, registrationContext)
         : await authApi.verifyEmailOtp(email, code, registrationContext)
       const tokens = res.data.data!
+      // New master (or client→master) → two-stage registration: no tokens yet,
+      // collect consent first. MUST be handled before createSession/setTokens
+      // (which assume real tokens) — else we 401 on whoami below.
+      if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
+        setPendingToken(tokens.pendingRegistration.pendingToken)
+        setIsNewUser(true)
+        setStep('consent')
+        return
+      }
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       if (tokens.newUser) {
@@ -190,6 +213,51 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     }
   }, [mode, fullPhone, email, registrationContext]) // eslint-disable-line react-hooks/exhaustive-deps
   submitOtpRef.current = submitOtp
+
+  /* ── Consent submit (two-stage registration) ───────────────────── */
+
+  async function submitConsent() {
+    if (consentSubmittingRef.current) return
+    if (!pendingToken) {
+      toast.error('Сессия регистрации потеряна. Войдите заново.')
+      setStep('identifier')
+      return
+    }
+    if (!legalAcceptance.ready || !birthDate) {
+      toast.error('Подтвердите обязательные согласия и укажите дату рождения.')
+      return
+    }
+    consentSubmittingRef.current = true
+    setLoading(true)
+    try {
+      const res = await authApi.completeRegistration(
+        pendingToken,
+        { acceptances: legalAcceptance.acceptances, ageDeclared: legalAcceptance.ageDeclared, birthDate },
+        legalAcceptance.marketingOptIn,
+      )
+      const tokens = res.data.data
+      if (!tokens || !tokens.accessToken || !tokens.refreshToken) {
+        throw new Error('Auth response missing tokens')
+      }
+      await createSession(tokens.refreshToken)
+      setTokens(tokens.accessToken, tokens.refreshToken)
+      setPendingToken(null)
+      // New master → collect name, then role-check creates the master profile.
+      setStep('name')
+    } catch (err) {
+      toast.error(extractError(err, 'Не удалось завершить регистрацию'))
+      // Stale/expired pending token → bounce back so the user re-requests an OTP
+      // (which invalidates the old pending and issues a fresh one server-side).
+      const code = (err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code ?? null
+      if (code === 'REGISTRATION_PENDING_INVALID' || code === 'REGISTRATION_PENDING_EXPIRED') {
+        setPendingToken(null)
+        setStep('identifier')
+      }
+    } finally {
+      consentSubmittingRef.current = false
+      setLoading(false)
+    }
+  }
 
   /* ── Name submit ───────────────────────────────────────────────── */
 
@@ -567,6 +635,29 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   {resendTimer.isActive
                     ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
                     : <button onClick={handleResend} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">Отправить заново</button>}
+                </div>
+              </div>
+            )}
+
+            {/* ═══ CONSENT (two-stage registration) ═══ */}
+            {step === 'consent' && (
+              <div className="space-y-5">
+                <div className="text-center">
+                  <h2 className="font-display text-[20px] font-semibold text-white">Почти готово</h2>
+                  <p className="mt-1.5 text-[14px] text-white/40">Подтвердите согласия и укажите дату рождения</p>
+                </div>
+                {/* Shared consent UI is light-themed; render on a light card so it
+                    stays readable over the master page's dark background. */}
+                <div className="rounded-2xl bg-white p-5 text-foreground">
+                  <AuthConsentStep
+                    legalAcceptance={legalAcceptance}
+                    birthDate={birthDate}
+                    loading={loading}
+                    onLegalAcceptanceChange={setLegalAcceptance}
+                    onBirthDateChange={setBirthDate}
+                    onSubmit={submitConsent}
+                    onBack={handleBack}
+                  />
                 </div>
               </div>
             )}
