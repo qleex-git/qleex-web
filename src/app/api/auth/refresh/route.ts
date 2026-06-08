@@ -10,7 +10,12 @@ const RT_MAX_AGE = 30 * 24 * 60 * 60
 // above benign headroom. Redis-backed rate limit keeps counters consistent across
 // Node instances; falls back to in-memory when REDIS_URL is absent.
 const RATE_WINDOW_MS = 60_000
-const RATE_MAX = 30
+// Headroom raised 30→60/min: a data-dense page (e.g. the master dashboard fans
+// out 5 authed queries on F5) plus a couple of rapid reloads can legitimately
+// drive >30 refresh-adjacent hits/min from one client. Single-flight keeps the
+// steady state near 1/load, but bursty navigation was clipping the old ceiling →
+// a 429 here surfaced to the user as a logout. 60/min stays well below abuse.
+const RATE_MAX = 60
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) {
@@ -43,9 +48,30 @@ export async function POST(req: NextRequest) {
   })
 
   if (!backendRes.ok) {
-    // RT invalid/expired — clear cookie
+    // Tell a benign rotation race apart from a dead session. The backend's
+    // reuse-leeway grace (a just-rotated RT replayed by the SAME device within
+    // the window) returns 409 + errorCode REFRESH_GRACE_RETRY — NOT a terminal
+    // failure. In that case the cookie has ALREADY been rotated to a fresh RT by
+    // the winning request; deleting it here would destroy that valid cookie and
+    // the client's retry-once (auth-session.ts doRefreshFetch) would have nothing
+    // to send → spurious logout. So on a grace race we KEEP the cookie and let the
+    // client retry; only genuinely terminal failures (expired / device-mismatch /
+    // family-revoked → 401) clear it.
+    let backendErrorCode: string | undefined
+    try {
+      backendErrorCode = (await backendRes.clone().json())?.errorCode
+    } catch {
+      // Non-JSON / empty body → treat as terminal (clear the cookie below).
+    }
+    const isGraceRetry =
+      backendRes.status === 409 && backendErrorCode === 'REFRESH_GRACE_RETRY'
+
+    // Always 401 to the CLIENT (its retry + axios interceptor key on 401); the
+    // 409 is an internal backend↔BFF signal only.
     const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
+    if (!isGraceRetry) {
+      errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
+    }
     return errRes
   }
 
