@@ -14,7 +14,7 @@ import { createSession } from '@/lib/auth-session'
 import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
-import { isCaptchaEnabled } from '@/lib/captcha'
+import { isCaptchaEnabled, getCaptchaProvider } from '@/lib/captcha'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -34,6 +34,29 @@ const emailSchema = z.object({ email: z.string().email('Похоже, адрес
 const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
+
+/**
+ * Map an invisible-captcha rejection (thrown by YandexCaptchaWidget.execute via
+ * resolveCaptchaToken) to a user-facing message. Returns null for non-captcha
+ * errors so the caller falls back to extractError (API/network errors).
+ */
+function captchaErrorMessage(err: unknown): string | null {
+  const m = err instanceof Error ? err.message : ''
+  switch (m) {
+    case 'CAPTCHA_DISMISSED':
+    case 'CAPTCHA_SUPERSEDED':
+      return 'Проверка не пройдена. Попробуйте ещё раз.'
+    case 'CAPTCHA_NETWORK':
+    case 'CAPTCHA_JS':
+      return 'Капча недоступна. Проверьте соединение и попробуйте снова.'
+    case 'CAPTCHA_NOT_READY':
+    case 'CAPTCHA_EXEC_FAILED':
+    case 'CAPTCHA_UNMOUNTED':
+      return 'Капча ещё загружается. Подождите секунду и попробуйте снова.'
+    default:
+      return null
+  }
+}
 
 export interface UseAuthFlowOptions {
   registrationContext?: AccountContext
@@ -87,6 +110,8 @@ export interface AuthFlow {
   setPhoneReady: (ready: boolean) => void
   setNameValue: (name: string) => void
   setTurnstileToken: (token: string | null) => void
+  /** Invisible-captcha bridge: the widget registers its execute() (or null on unmount). */
+  registerCaptchaExecute: (fn: (() => Promise<string>) | null) => void
   setLegalAcceptance: (next: LegalAcceptanceState) => void
   setDemographics: (next: DemographicsState) => void
   /**
@@ -131,12 +156,45 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   // pending and issues a fresh one (backend invalidate-on-reissue).
   const [pendingToken, setPendingToken] = useState<string | null>(null)
   const consentSubmittingRef = useRef(false)
+  // Guards OTP / magic-link REQUEST handlers against a double-tap landing a
+  // second captcha execute() before the button's `loading` disable renders —
+  // the superseded first execute would otherwise surface a false error toast.
+  const requestSubmittingRef = useRef(false)
 
   // Provider-agnostic: gated on whichever captcha is active (Yandex / Turnstile /
   // none) via NEXT_PUBLIC_CAPTCHA_PROVIDER — see @/lib/captcha. `turnstileToken`
-  // holds the active provider's token (name kept for plumbing continuity).
+  // holds the visible-provider (Turnstile) token (name kept for plumbing continuity).
   const turnstileRequired = isCaptchaEnabled()
-  const canSubmitOtp = !turnstileRequired || Boolean(turnstileToken)
+  // Yandex runs INVISIBLE: there's no token until submit (execute()-at-submit),
+  // so the button must NOT be gated on a token — it's always submittable and the
+  // captcha runs inside the submit handler. Turnstile stays visible/token-gated.
+  const captchaInvisible = turnstileRequired && getCaptchaProvider() === 'yandex'
+  const canSubmitOtp = !turnstileRequired || captchaInvisible || Boolean(turnstileToken)
+
+  // Invisible-captcha bridge: the YandexCaptchaWidget registers its execute() here
+  // (and null on unmount). Submit handlers await it to mint a fresh single-use
+  // token exactly when needed — see resolveCaptchaToken.
+  const captchaExecuteRef = useRef<(() => Promise<string>) | null>(null)
+  const registerCaptchaExecute = useCallback((fn: (() => Promise<string>) | null) => {
+    captchaExecuteRef.current = fn
+  }, [])
+
+  /**
+   * Produce the captcha token to send with an OTP / magic-link request:
+   *  - no captcha → null
+   *  - invisible (Yandex) → trigger execute() now and await the fresh token
+   *    (rejects if the user dismisses the challenge / network fails)
+   *  - visible (Turnstile) → the already-solved token from state
+   */
+  const resolveCaptchaToken = useCallback(async (): Promise<string | null> => {
+    if (!turnstileRequired) return null
+    if (captchaInvisible) {
+      const exec = captchaExecuteRef.current
+      if (!exec) throw new Error('CAPTCHA_NOT_READY')
+      return await exec()
+    }
+    return turnstileToken
+  }, [turnstileRequired, captchaInvisible, turnstileToken])
 
   /**
    * Build a registration payload for verify endpoints. Backend gates this
@@ -190,36 +248,42 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     // here as well — never call a 404-gated endpoint behind a stale handler.
     if (!isPhoneAuthEnabled()) return
     if (!phone || !phoneReady) return
+    if (requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
-      await authApi.requestPhoneOtp(phone, turnstileToken)
-      setTurnstileToken(null)
+      const captchaToken = await resolveCaptchaToken()
+      await authApi.requestPhoneOtp(phone, captchaToken)
       setIdentifier(phone)
       submittedRef.current = false
       setStep('otp')
       toast.success('Код отправлен')
       track('otp_requested', { mode: 'phone' })
     } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить код'))
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить код'))
     } finally {
       setLoading(false)
+      requestSubmittingRef.current = false
     }
   }
 
   async function submitEmail({ email }: EmailForm) {
+    if (requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
-      await authApi.requestEmailOtp(email, turnstileToken)
-      setTurnstileToken(null)
+      const captchaToken = await resolveCaptchaToken()
+      await authApi.requestEmailOtp(email, captchaToken)
       setIdentifier(email)
       submittedRef.current = false
       setStep('otp')
       toast.success('Код отправлен')
       track('otp_requested', { mode: 'email' })
     } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить код'))
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить код'))
     } finally {
       setLoading(false)
+      requestSubmittingRef.current = false
     }
   }
 
@@ -236,17 +300,20 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   }
 
   async function submitMagicLink({ email }: EmailForm) {
+    if (requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
-      await authApi.requestMagicLink(email, turnstileToken)
-      setTurnstileToken(null)
+      const captchaToken = await resolveCaptchaToken()
+      await authApi.requestMagicLink(email, captchaToken)
       setIdentifier(email)
       setStep('magic-link-sent')
       track('magic_link_requested', { mode: 'email' })
     } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить ссылку'))
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить ссылку'))
     } finally {
       setLoading(false)
+      requestSubmittingRef.current = false
     }
   }
 
@@ -670,6 +737,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setPhoneReady,
     setNameValue,
     setTurnstileToken,
+    registerCaptchaExecute,
     setLegalAcceptance,
     setDemographics,
     setBirthDate,

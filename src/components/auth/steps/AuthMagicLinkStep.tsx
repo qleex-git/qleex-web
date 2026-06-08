@@ -13,7 +13,13 @@ interface AuthMagicLinkStepProps {
   loading: boolean
   /** Turnstile gate — false until a token is present (when Turnstile is enabled). */
   canSubmit: boolean
-  turnstile: { token: string | null; onSuccess: (token: string) => void; onExpire: () => void }
+  turnstile: {
+    token: string | null
+    onSuccess: (token: string) => void
+    onExpire: () => void
+    /** Invisible-captcha (Yandex) bridge — registers execute() for submit-time verification. */
+    registerExecute?: (fn: (() => Promise<string>) | null) => void
+  }
   onSubmit: (data: EmailForm) => void
   onBack: () => void
 }
@@ -74,9 +80,9 @@ export function AuthMagicLinkStep({
         </form>
 
         <CaptchaWidget
-          key={TurnstileActions.MAGIC_LINK_REQUEST}
           onSuccess={turnstile.onSuccess}
           onExpire={turnstile.onExpire}
+          registerExecute={turnstile.registerExecute}
           action={TurnstileActions.MAGIC_LINK_REQUEST}
         />
 

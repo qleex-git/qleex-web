@@ -44,6 +44,8 @@ interface TurnstileCapability {
   token: string | null
   onSuccess: (token: string) => void
   onExpire: () => void
+  /** Invisible-captcha (Yandex) bridge — registers execute() for submit-time verification. */
+  registerExecute?: (fn: (() => Promise<string>) | null) => void
 }
 
 interface AuthIdentifierStepProps {
@@ -236,11 +238,15 @@ export function AuthIdentifierStep({
           </>
         )}
 
+        {/* No mode-keyed remount: the invisible widget must persist across the
+            phone↔email switch (a changing key would tear it down and re-register
+            its execute(), which is the visible-checkbox reset the user hit).
+            SmartCaptcha has no per-action token binding, so the action is moot;
+            it's kept only for the Turnstile fallback. */}
         <CaptchaWidget
-          /* When phone-auth is off the action is unconditionally email. */
-          key={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
           onSuccess={turnstile.onSuccess}
           onExpire={turnstile.onExpire}
+          registerExecute={turnstile.registerExecute}
           action={phoneAuthOn && mode === 'phone' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
         />
 

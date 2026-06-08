@@ -1,17 +1,25 @@
-// ─── Yandex SmartCaptcha widget (visible, adaptive) ──────────────────────────
+// ─── Yandex SmartCaptcha widget (INVISIBLE) ──────────────────────────────────
 // Env: NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY=<client-key>. Without it → null.
 //
-// Renders the standard SmartCaptcha widget (the "I'm not a robot" box) centered
-// under the form. It's adaptive: a normal user passes with one click (or none),
-// suspicious traffic gets an extra challenge. On success the issued token
-// enables the gated submit button (canSubmitOtp). `action` is accepted for
-// interface symmetry with TurnstileWidget but ignored (SmartCaptcha has no
-// per-action token binding).
+// Invisible mode (Yandex docs: smartcaptcha/concepts/invisible-captcha): there is
+// NO "I'm not a robot" checkbox. The widget is rendered once, hidden, and the
+// flow calls execute() at form-submit time. Good users get a token silently; only
+// suspicious traffic sees a challenge pop-up — and only at the moment of submit.
+// This is the top-company pattern (reCAPTCHA v3 / Turnstile managed / hCaptcha
+// invisible) and removes ALL the visible-checkbox reset friction (phone↔email
+// switch, "вход по ссылке", minimise/reopen) because there is no checkbox state
+// to lose.
+//
+// We expose execute() through `registerExecute`: the parent (useAuthFlow) stores
+// it in a ref and awaits it inside submitPhone/submitEmail/submitMagicLink. The
+// promise resolves with the token on the `success`/callback event and rejects on
+// challenge-dismiss / network / js error so the submit can surface a message.
+// `onSuccess`/`action` are accepted only for CaptchaWidget symmetry and ignored.
 // ─────────────────────────────────────────────────────────────────────────────
 
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { TurnstileAction } from '@/lib/turnstile-actions'
 
 const CLIENT_KEY = process.env.NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY ?? ''
@@ -23,11 +31,17 @@ interface SmartCaptcha {
     opts: {
       sitekey: string
       hl?: string
+      invisible?: boolean
+      hideShield?: boolean
+      shieldPosition?: string
       callback?: (token: string) => void
     },
   ) => number
+  execute: (widgetId: number) => void
+  reset: (widgetId: number) => void
   destroy: (widgetId: number) => void
-  subscribe: (widgetId: number, event: string, cb: () => void) => void
+  subscribe: (widgetId: number, event: string, cb: (arg?: unknown) => void) => void
+  getResponse: (widgetId: number) => string
 }
 
 declare global {
@@ -45,8 +59,12 @@ function loadScript(): Promise<void> {
   scriptPromise = new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-qleex-smartcaptcha]')
     if (existing) {
-      existing.addEventListener('load', () => resolve())
-      existing.addEventListener('error', () => reject(new Error('smartcaptcha load error')))
+      // Reaching here means the tag exists but window.smartCaptcha isn't ready yet
+      // (the top-of-function guard already short-circuits the loaded case), so the
+      // tag is still loading and these listeners will fire. `once` avoids any
+      // listener build-up if this branch is somehow hit more than once.
+      existing.addEventListener('load', () => resolve(), { once: true })
+      existing.addEventListener('error', () => { scriptPromise = null; reject(new Error('smartcaptcha load error')) }, { once: true })
       return
     }
     const script = document.createElement('script')
@@ -69,38 +87,74 @@ function loadScript(): Promise<void> {
 }
 
 interface YandexCaptchaWidgetProps {
-  onSuccess: (token: string) => void
-  /** Mapped from SmartCaptcha's `token-expired` event. */
+  /**
+   * Invisible mode: the widget registers its `execute()` here on mount (and
+   * `null` on unmount). The flow stores it and awaits it at submit to obtain a
+   * fresh single-use token.
+   */
+  registerExecute?: (fn: (() => Promise<string>) | null) => void
+  /** Mapped from SmartCaptcha's `token-expired`. */
   onExpire?: () => void
-  /** Mapped from SmartCaptcha's `network-error` event. */
+  /** Mapped from SmartCaptcha's `network-error` / `javascript-error`. */
   onError?: () => void
-  /** Accepted for TurnstileWidget symmetry; SmartCaptcha has no timeout event → ignored. */
+  /** Accepted for CaptchaWidget symmetry; not used in invisible mode (token flows through execute()). */
+  onSuccess?: (token: string) => void
+  /** Accepted for CaptchaWidget symmetry; SmartCaptcha has no timeout event → ignored. */
   onTimeout?: () => void
-  /** Ignored — SmartCaptcha has no per-action token binding (Turnstile parity only). */
-  action: TurnstileAction
+  /** Ignored — SmartCaptcha has no per-action token binding (Turnstile parity only). Optional to signal it's a no-op here. */
+  action?: TurnstileAction
 }
 
-export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCaptchaWidgetProps) {
+export function YandexCaptchaWidget({ onExpire, onError, registerExecute }: YandexCaptchaWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<number | null>(null)
+  // The in-flight execute() promise settlers. SmartCaptcha is event-based, so we
+  // bridge its callback/events back to the awaiting submit handler.
+  const pendingRef = useRef<{ resolve: (t: string) => void; reject: (e: Error) => void } | null>(null)
+  // challenge-hidden → reject is deferred a tick; track it so unmount can cancel.
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Hold the latest callbacks in refs so the render effect can run exactly ONCE
-  // (empty deps). Parents pass inline arrows (e.g. onExpire={() => setToken(null)})
-  // that change identity every render. If those were effect deps, the very first
-  // success — onSuccess(token) → setState → parent re-render → new onExpire — would
-  // re-run the effect, destroy() the widget and render a fresh one, WIPING the
-  // just-solved challenge (the checkbox snaps back to empty and the token is lost).
-  // Render-once + refs is the standard fix for wrapping imperative third-party
-  // widgets whose callbacks must always see the latest closure.
-  const onSuccessRef = useRef(onSuccess)
+  // Latest callbacks in refs so the render effect runs ONCE (parents pass inline
+  // arrows that change identity every render — see the visible-widget bug where
+  // effect deps recreated the widget and wiped the solved challenge).
   const onExpireRef = useRef(onExpire)
   const onErrorRef = useRef(onError)
-  // Sync refs after each render (commit phase) — never during render.
+  const registerExecuteRef = useRef(registerExecute)
   useEffect(() => {
-    onSuccessRef.current = onSuccess
     onExpireRef.current = onExpire
     onErrorRef.current = onError
+    registerExecuteRef.current = registerExecute
   })
+
+  const settlePending = useCallback((kind: 'resolve' | 'reject', value: string | Error) => {
+    const p = pendingRef.current
+    if (!p) return
+    pendingRef.current = null
+    if (kind === 'resolve') p.resolve(value as string)
+    else p.reject(value as Error)
+  }, [])
+
+  // Stable execute(): reset() to discard any prior single-use token, then
+  // execute() to mint a fresh one. Resolves on the success callback; rejects on
+  // dismiss / network / js error so the submit handler can react.
+  const execute = useCallback((): Promise<string> => {
+    return new Promise<string>((resolve, reject) => {
+      const id = widgetIdRef.current
+      if (id === null || !window.smartCaptcha) {
+        reject(new Error('CAPTCHA_NOT_READY'))
+        return
+      }
+      // Supersede any prior in-flight execute (double-submit guard).
+      settlePending('reject', new Error('CAPTCHA_SUPERSEDED'))
+      pendingRef.current = { resolve, reject }
+      try {
+        window.smartCaptcha.reset(id)
+        window.smartCaptcha.execute(id)
+      } catch {
+        settlePending('reject', new Error('CAPTCHA_EXEC_FAILED'))
+      }
+    })
+  }, [settlePending])
 
   useEffect(() => {
     if (!CLIENT_KEY) return
@@ -110,18 +164,36 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
       .then(() => {
         if (cancelled || !window.smartCaptcha || !containerRef.current) return
         if (widgetIdRef.current !== null) return
-        // Clear any leftover DOM before rendering. React Strict Mode runs
-        // mount→cleanup→mount; the cleanup's destroy() can race the remount's
-        // synchronous (already-loaded) render, so guarantee an empty container.
         containerRef.current.replaceChildren()
         const id = window.smartCaptcha.render(containerRef.current, {
           sitekey: CLIENT_KEY,
           hl: 'ru',
-          callback: (token: string) => onSuccessRef.current(token),
+          invisible: true,
+          callback: (token: string) => {
+            settlePending('resolve', token)
+          },
         })
         widgetIdRef.current = id
+        // Challenge closed: if a submit is still awaiting (user dismissed the
+        // pop-up without solving), reject it — but one tick late so a
+        // near-simultaneous success callback wins the race.
+        window.smartCaptcha.subscribe(id, 'challenge-hidden', () => {
+          const p = pendingRef.current
+          if (!p) return
+          dismissTimerRef.current = setTimeout(() => {
+            if (pendingRef.current === p) settlePending('reject', new Error('CAPTCHA_DISMISSED'))
+          }, 150)
+        })
+        window.smartCaptcha.subscribe(id, 'network-error', () => {
+          onErrorRef.current?.()
+          settlePending('reject', new Error('CAPTCHA_NETWORK'))
+        })
+        window.smartCaptcha.subscribe(id, 'javascript-error', () => {
+          onErrorRef.current?.()
+          settlePending('reject', new Error('CAPTCHA_JS'))
+        })
         window.smartCaptcha.subscribe(id, 'token-expired', () => onExpireRef.current?.())
-        window.smartCaptcha.subscribe(id, 'network-error', () => onErrorRef.current?.())
+        registerExecuteRef.current?.(execute)
       })
       .catch(() => {
         if (!cancelled) onErrorRef.current?.()
@@ -129,17 +201,22 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
 
     return () => {
       cancelled = true
+      if (dismissTimerRef.current !== null) {
+        clearTimeout(dismissTimerRef.current)
+        dismissTimerRef.current = null
+      }
+      registerExecuteRef.current?.(null)
+      settlePending('reject', new Error('CAPTCHA_UNMOUNTED'))
       if (widgetIdRef.current !== null && window.smartCaptcha) {
         window.smartCaptcha.destroy(widgetIdRef.current)
       }
       widgetIdRef.current = null
     }
-    // Render once on mount; latest callbacks are read through refs above.
-  }, [])
+    // Render once on mount; callbacks/execute are stable (refs + useCallback).
+  }, [execute, settlePending])
 
   if (!CLIENT_KEY) return null
-  // Centered under the form; the SmartCaptcha widget is responsive and sizes
-  // itself. min-height reserves space so the layout doesn't jump while the
-  // script loads.
-  return <div ref={containerRef} className="flex min-h-[72px] items-center justify-center" />
+  // Invisible: no checkbox is rendered. The container hosts SmartCaptcha's shield
+  // (the data-processing notice) which keeps us compliant without hideShield.
+  return <div ref={containerRef} className="flex justify-center" />
 }

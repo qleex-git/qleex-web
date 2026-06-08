@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, type ReactNode } from 'react'
+import { X } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -124,7 +125,7 @@ function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolea
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        showCloseButton
+        showCloseButton={false}
         onInteractOutside={keepOpenForCaptcha}
         className="sm:max-w-md p-0 overflow-hidden rounded-2xl border border-border-rest"
       >
@@ -133,6 +134,17 @@ function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolea
           className="h-[2px]"
           style={{ background: 'var(--gradient-brand)' }}
         />
+
+        {/* Close — mirror of the step's back button: same row (top-8), same size,
+            same hover/press darkening, so the two controls don't look different. */}
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          aria-label="Закрыть"
+          className="absolute right-7 top-8 flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+        >
+          <X size={20} />
+        </button>
 
         <StepDots step={step} />
 
@@ -193,6 +205,7 @@ export function AuthSheet({
             token: flow.turnstileToken,
             onSuccess: flow.setTurnstileToken,
             onExpire: () => flow.setTurnstileToken(null),
+            registerExecute: flow.registerCaptchaExecute,
           }}
           onModeSwitch={flow.switchMode}
           onSubmitPhone={flow.submitPhone}
@@ -214,6 +227,7 @@ export function AuthSheet({
             token: flow.turnstileToken,
             onSuccess: flow.setTurnstileToken,
             onExpire: () => flow.setTurnstileToken(null),
+            registerExecute: flow.registerCaptchaExecute,
           }}
           onSubmit={flow.submitMagicLink}
           onBack={flow.handleMagicLinkBack}

@@ -5,6 +5,7 @@ vi.mock('@/lib/api', () => ({
   authApi: {
     requestPhoneOtp: vi.fn(),
     requestEmailOtp: vi.fn(),
+    requestMagicLink: vi.fn(),
     verifyPhoneOtp: vi.fn(),
     verifyEmailOtp: vi.fn(),
     telegramIntent: vi.fn(),
@@ -21,6 +22,12 @@ vi.mock('@/lib/auth-session', () => ({ createSession: vi.fn(() => Promise.resolv
 vi.mock('@/lib/consent-api', () => ({
   consentApi: { updateAuth: vi.fn(() => Promise.resolve()) },
 }))
+// Default to 'none' (matches env-unset behaviour the rest of the file assumes);
+// the invisible-captcha describe overrides to 'yandex'.
+vi.mock('@/lib/captcha', () => ({
+  getCaptchaProvider: vi.fn(() => 'none'),
+  isCaptchaEnabled: vi.fn(() => false),
+}))
 
 const setTokensMock = vi.fn()
 const setUserMock = vi.fn()
@@ -32,6 +39,7 @@ import { useAuthFlow } from '../useAuthFlow'
 import { authApi } from '@/lib/api'
 import { consentApi } from '@/lib/consent-api'
 import { toast } from 'sonner'
+import { getCaptchaProvider, isCaptchaEnabled } from '@/lib/captcha'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -142,6 +150,112 @@ describe('useAuthFlow — submitPhone', () => {
 
     expect(toast.error).toHaveBeenCalled()
     expect(result.current.step).toBe('identifier')
+  })
+})
+
+describe('useAuthFlow — invisible captcha (Yandex)', () => {
+  beforeEach(() => {
+    vi.mocked(getCaptchaProvider).mockReturnValue('yandex')
+    vi.mocked(isCaptchaEnabled).mockReturnValue(true)
+  })
+  afterEach(() => {
+    vi.mocked(getCaptchaProvider).mockReturnValue('none')
+    vi.mocked(isCaptchaEnabled).mockReturnValue(false)
+  })
+
+  it('canSubmitOtp is true with no token (execute-at-submit, not token-gated)', () => {
+    const { result } = renderHook(() => useAuthFlow())
+    expect(result.current.canSubmitOtp).toBe(true)
+    expect(result.current.turnstileToken).toBeNull()
+  })
+
+  it('submitEmail triggers the registered execute() and sends its fresh token', async () => {
+    vi.mocked(authApi.requestEmailOtp).mockResolvedValue({} as never)
+    const execute = vi.fn(() => Promise.resolve('fresh-token'))
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.switchMode('email') })
+    act(() => { result.current.registerCaptchaExecute(execute) })
+
+    await act(async () => {
+      await result.current.submitEmail({ email: 'a@b.com' })
+    })
+
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(authApi.requestEmailOtp).toHaveBeenCalledWith('a@b.com', 'fresh-token')
+    expect(result.current.step).toBe('otp')
+  })
+
+  it('dismissed challenge → no API call, captcha error toast, stays on identifier', async () => {
+    const execute = vi.fn(() => Promise.reject(new Error('CAPTCHA_DISMISSED')))
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.switchMode('email') })
+    act(() => { result.current.registerCaptchaExecute(execute) })
+
+    await act(async () => {
+      await result.current.submitEmail({ email: 'a@b.com' })
+    })
+
+    expect(authApi.requestEmailOtp).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith('Проверка не пройдена. Попробуйте ещё раз.')
+    expect(result.current.step).toBe('identifier')
+  })
+
+  it('execute() not yet registered → friendly "loading" toast, no API call', async () => {
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.switchMode('email') })
+
+    await act(async () => {
+      await result.current.submitEmail({ email: 'a@b.com' })
+    })
+
+    expect(authApi.requestEmailOtp).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith('Капча ещё загружается. Подождите секунду и попробуйте снова.')
+  })
+
+  it('submitPhone triggers execute() and sends its fresh token', async () => {
+    vi.mocked(authApi.requestPhoneOtp).mockResolvedValue({} as never)
+    const execute = vi.fn(() => Promise.resolve('phone-token'))
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.setPhone('+79991234567') })
+    act(() => { result.current.setPhoneReady(true) })
+    act(() => { result.current.registerCaptchaExecute(execute) })
+
+    await act(async () => {
+      await result.current.submitPhone()
+    })
+
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(authApi.requestPhoneOtp).toHaveBeenCalledWith('+79991234567', 'phone-token')
+    expect(result.current.step).toBe('otp')
+  })
+
+  it('submitMagicLink triggers execute() and sends its fresh token', async () => {
+    vi.mocked(authApi.requestMagicLink).mockResolvedValue({} as never)
+    const execute = vi.fn(() => Promise.resolve('link-token'))
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.registerCaptchaExecute(execute) })
+
+    await act(async () => {
+      await result.current.submitMagicLink({ email: 'a@b.com' })
+    })
+
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(authApi.requestMagicLink).toHaveBeenCalledWith('a@b.com', 'link-token')
+    expect(result.current.step).toBe('magic-link-sent')
+  })
+
+  it('network error during execute → connectivity toast, no API call', async () => {
+    const execute = vi.fn(() => Promise.reject(new Error('CAPTCHA_NETWORK')))
+    const { result } = renderHook(() => useAuthFlow())
+    act(() => { result.current.switchMode('email') })
+    act(() => { result.current.registerCaptchaExecute(execute) })
+
+    await act(async () => {
+      await result.current.submitEmail({ email: 'a@b.com' })
+    })
+
+    expect(authApi.requestEmailOtp).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith('Капча недоступна. Проверьте соединение и попробуйте снова.')
   })
 })
 
