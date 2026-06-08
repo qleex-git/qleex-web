@@ -70,7 +70,17 @@ const NARROW_IMG_ALLOWLIST = [
 function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = false): string {
   const isDev = isPermissiveCspContext(host)
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
-  const apiOrigin = apiUrl.replace(/\/api.*$/, '')
+  // Derive the bare origin (scheme://host[:port]) for connect-src. The old
+  // `apiUrl.replace(/\/api.*$/, '')` mangled `https://api.qleex.com` into the
+  // INVALID source `https:/` — the regex matched the `/api` inside `//api.…`
+  // and ate the host. URL().origin is correct for both `…/api/v1` and bare
+  // origins; fall back to the raw string only if the env value isn't a URL.
+  let apiOrigin: string
+  try {
+    apiOrigin = new URL(apiUrl).origin
+  } catch {
+    apiOrigin = apiUrl
+  }
 
   // Why: Next.js Fast Refresh uses eval-based source maps for HMR.
   // Without unsafe-eval in dev, hot updates fail silently.

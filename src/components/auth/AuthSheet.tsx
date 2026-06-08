@@ -70,13 +70,14 @@ function StepDots({ step }: { step: string }) {
 /* ── Mobile shell (bottom sheet) ──────────────────────────────────── */
 
 /**
- * Keep the auth dialog/sheet open + don't swallow the interaction when the user
- * is inside the Yandex SmartCaptcha challenge overlay (which SmartCaptcha appends
- * to <body>, outside the dialog). Combined with `modal={false}` on the root —
- * which drops Radix's body `pointer-events:none` scroll-lock AND its focus-trap —
- * this lets the challenge's buttons/text input be clicked and typed into. Without
- * it the overlay inherits pointer-events:none and the focus-trap steals focus, so
- * the challenge is visible but dead.
+ * The Yandex SmartCaptcha challenge overlay is appended to <body>, OUTSIDE the
+ * Radix dialog. So clicking it counts as an "interact outside" and would dismiss
+ * the dialog. Guard against that: prevent the default close when the interaction
+ * target lives inside `.SmartCaptcha-Overlay`. The dialog stays MODAL (keeps its
+ * dim backdrop + nice UX); `pointer-events:auto` on the overlay (globals.css)
+ * defeats the modal body lock so the challenge is still clickable/typeable, and
+ * Radix's focus-trap ignores cross-origin iframe focus (null relatedTarget), so
+ * typing into the challenge works.
  */
 function keepOpenForCaptcha(e: { detail?: { originalEvent?: Event }; preventDefault: () => void }) {
   const t = e.detail?.originalEvent?.target as HTMLElement | null | undefined
@@ -85,7 +86,7 @@ function keepOpenForCaptcha(e: { detail?: { originalEvent?: Event }; preventDefa
 
 function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
         showCloseButton={false}
@@ -121,7 +122,7 @@ function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean
 
 function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton
         onInteractOutside={keepOpenForCaptcha}

@@ -84,6 +84,24 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<number | null>(null)
 
+  // Hold the latest callbacks in refs so the render effect can run exactly ONCE
+  // (empty deps). Parents pass inline arrows (e.g. onExpire={() => setToken(null)})
+  // that change identity every render. If those were effect deps, the very first
+  // success — onSuccess(token) → setState → parent re-render → new onExpire — would
+  // re-run the effect, destroy() the widget and render a fresh one, WIPING the
+  // just-solved challenge (the checkbox snaps back to empty and the token is lost).
+  // Render-once + refs is the standard fix for wrapping imperative third-party
+  // widgets whose callbacks must always see the latest closure.
+  const onSuccessRef = useRef(onSuccess)
+  const onExpireRef = useRef(onExpire)
+  const onErrorRef = useRef(onError)
+  // Sync refs after each render (commit phase) — never during render.
+  useEffect(() => {
+    onSuccessRef.current = onSuccess
+    onExpireRef.current = onExpire
+    onErrorRef.current = onError
+  })
+
   useEffect(() => {
     if (!CLIENT_KEY) return
     let cancelled = false
@@ -99,14 +117,14 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
         const id = window.smartCaptcha.render(containerRef.current, {
           sitekey: CLIENT_KEY,
           hl: 'ru',
-          callback: (token: string) => onSuccess(token),
+          callback: (token: string) => onSuccessRef.current(token),
         })
         widgetIdRef.current = id
-        window.smartCaptcha.subscribe(id, 'token-expired', () => onExpire?.())
-        window.smartCaptcha.subscribe(id, 'network-error', () => onError?.())
+        window.smartCaptcha.subscribe(id, 'token-expired', () => onExpireRef.current?.())
+        window.smartCaptcha.subscribe(id, 'network-error', () => onErrorRef.current?.())
       })
       .catch(() => {
-        if (!cancelled) onError?.()
+        if (!cancelled) onErrorRef.current?.()
       })
 
     return () => {
@@ -116,7 +134,8 @@ export function YandexCaptchaWidget({ onSuccess, onExpire, onError }: YandexCapt
       }
       widgetIdRef.current = null
     }
-  }, [onSuccess, onExpire, onError])
+    // Render once on mount; latest callbacks are read through refs above.
+  }, [])
 
   if (!CLIENT_KEY) return null
   // Centered under the form; the SmartCaptcha widget is responsive and sizes
