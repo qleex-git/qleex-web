@@ -14,7 +14,7 @@ import { createSession } from '@/lib/auth-session'
 import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled } from '@/lib/features'
-import { isCaptchaEnabled, getCaptchaProvider } from '@/lib/captcha'
+import { isCaptchaEnabled, getCaptchaProvider, captchaErrorMessage } from '@/lib/captcha'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -34,29 +34,6 @@ const emailSchema = z.object({ email: z.string().email('Похоже, адрес
 const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>
-
-/**
- * Map an invisible-captcha rejection (thrown by YandexCaptchaWidget.execute via
- * resolveCaptchaToken) to a user-facing message. Returns null for non-captcha
- * errors so the caller falls back to extractError (API/network errors).
- */
-function captchaErrorMessage(err: unknown): string | null {
-  const m = err instanceof Error ? err.message : ''
-  switch (m) {
-    case 'CAPTCHA_DISMISSED':
-    case 'CAPTCHA_SUPERSEDED':
-      return 'Проверка не пройдена. Попробуйте ещё раз.'
-    case 'CAPTCHA_NETWORK':
-    case 'CAPTCHA_JS':
-      return 'Капча недоступна. Проверьте соединение и попробуйте снова.'
-    case 'CAPTCHA_NOT_READY':
-    case 'CAPTCHA_EXEC_FAILED':
-    case 'CAPTCHA_UNMOUNTED':
-      return 'Капча ещё загружается. Подождите секунду и попробуйте снова.'
-    default:
-      return null
-  }
-}
 
 export interface UseAuthFlowOptions {
   registrationContext?: AccountContext

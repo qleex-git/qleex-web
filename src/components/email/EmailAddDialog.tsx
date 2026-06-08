@@ -16,7 +16,8 @@ import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
-import { isCaptchaEnabled } from '@/lib/captcha'
+import { captchaErrorMessage } from '@/lib/captcha'
+import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { toast } from 'sonner'
 
 /**
@@ -68,12 +69,10 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('') // see KDoc
-  // Turnstile token — null until the widget invokes onSuccess. Submit gates on
-  // `(isCaptchaEnabled() && !turnstileToken)` — when site-key is unset
-  // (isCaptchaEnabled()=false) the gate short-circuits to enabled and no header
-  // is sent; matches `useAuthFlow.canSubmitOtp` boolean-gate pattern. No
-  // sentinel string ever travels on the wire.
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  // Captcha bridge — invisible (Yandex, execute()-at-submit, button NOT gated on
+  // a token) / visible (Turnstile, token via onSuccess) / none (gate is a no-op).
+  // Matches the AuthSheet useAuthFlow pattern; no sentinel string travels the wire.
+  const captcha = useInvisibleCaptcha()
   // Surfaces a recoverable error when the Turnstile script fails (CDN blocked,
   // corp firewall) or times out — without this the submit button stays
   // permanently disabled with no explanation.
@@ -92,7 +91,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
     setEmailError(null)
     setCodeError(null)
     setHoneypot('')
-    setTurnstileToken(null)
+    captcha.setVisibleToken(null)
     setTurnstileError(null)
     setTurnstileResetTick((t) => t + 1)
   }
@@ -116,10 +115,17 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
       return
     }
     try {
-      await requestAdd.mutateAsync({ email: trimmed, turnstileToken })
+      // Invisible captcha runs here (execute()-at-submit); visible token from state.
+      const captchaToken = await captcha.resolveToken()
+      await requestAdd.mutateAsync({ email: trimmed, turnstileToken: captchaToken })
+      captcha.setVisibleToken(null)
       setStep('code')
     } catch (err) {
-      // Specific-error inline display; toast already fired by useRequestAddEmail.
+      captcha.setVisibleToken(null)
+      // Captcha-specific message takes priority; otherwise specific-error inline
+      // display (toast already fired by useRequestAddEmail for API errors).
+      const captchaMsg = captchaErrorMessage(err)
+      if (captchaMsg) { setEmailError(captchaMsg); return }
       const inline = inlineErrorMessage(err)
       if (inline) setEmailError(inline)
     }
@@ -208,21 +214,22 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
             <CaptchaWidget
               key={turnstileResetTick}
               action={TurnstileActions.EMAIL_ADD_REQUEST}
-              onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}
-              onExpire={() => setTurnstileToken(null)}
+              onSuccess={(t) => { captcha.setVisibleToken(t); setTurnstileError(null) }}
+              onExpire={() => captcha.setVisibleToken(null)}
               onError={() => {
-                setTurnstileToken(null)
+                captcha.setVisibleToken(null)
                 setTurnstileError('Не удалось загрузить проверку. Попробуйте обновить страницу.')
               }}
               onTimeout={() => {
-                setTurnstileToken(null)
+                captcha.setVisibleToken(null)
                 setTurnstileError('Проверка истекла. Решите её ещё раз.')
               }}
+              registerExecute={captcha.registerExecute}
             />
-            {/* Status region — screen-reader users hear the "we're waiting on CAPTCHA"
-                signal that the disabled-button alone doesn't convey. Polite, not
-                assertive — interrupting the keyboard user is overkill. */}
-            {isCaptchaEnabled() && !turnstileToken && !turnstileError && (
+            {/* Status region — only meaningful for the VISIBLE provider (waiting on a
+                checkbox token). Invisible runs at submit, so there's nothing to wait
+                on and no hint is shown. */}
+            {captcha.required && !captcha.invisible && !captcha.visibleToken && !turnstileError && (
               <p role="status" aria-live="polite" className="text-xs text-text-secondary text-center">
                 Подтверждаем, что вы не робот…
               </p>
@@ -233,11 +240,10 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
             <Button
               type="submit"
               data-testid="email-add-submit"
-              // Boolean-gate matches AuthSheet `useAuthFlow.canSubmitOtp`: when
-              // isCaptchaEnabled() is false (no site key in this build) the gate
-              // short-circuits to enabled and no token is sent. When enabled,
-              // submit waits for a real Cloudflare-issued token.
-              disabled={requestAdd.isPending || (isCaptchaEnabled() && !turnstileToken)}
+              // Invisible captcha is NOT token-gated (execute()-at-submit) so the
+              // button stays clickable; visible provider waits for a token; 'none'
+              // short-circuits to enabled. See useInvisibleCaptcha.canSubmit.
+              disabled={requestAdd.isPending || !captcha.canSubmit}
               className="w-full"
             >
               {requestAdd.isPending ? 'Отправляем…' : 'Отправить код'}

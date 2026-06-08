@@ -24,7 +24,10 @@ vi.mock('@/lib/consent-api', () => ({
 }))
 // Default to 'none' (matches env-unset behaviour the rest of the file assumes);
 // the invisible-captcha describe overrides to 'yandex'.
-vi.mock('@/lib/captcha', () => ({
+vi.mock('@/lib/captcha', async (importActual) => ({
+  // Keep the real captchaErrorMessage (pure mapper the toast assertions rely on);
+  // only the provider/enabled selectors are stubbed per-test.
+  ...(await importActual<typeof import('@/lib/captcha')>()),
   getCaptchaProvider: vi.fn(() => 'none'),
   isCaptchaEnabled: vi.fn(() => false),
 }))

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { ChevronLeft, LogOut, ShieldX, Loader2, Mail, Lock, KeyRound } from 'lucide-react'
@@ -13,7 +13,8 @@ import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
-import { isCaptchaEnabled } from '@/lib/captcha'
+import { captchaErrorMessage } from '@/lib/captcha'
+import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
@@ -48,12 +49,14 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const [loading, setLoading] = useState(false)
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
-  // Turnstile gates step 1 (credentials) to defeat brute-force against staff
-  // accounts. One-shot token; cleared after each submit so the next request
-  // needs a fresh challenge. When SITE_KEY is unset (local dev) the gate is a
-  // no-op. Password + email-OTP remain the primary factors regardless.
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const turnstileRequired = isCaptchaEnabled()
+  // Captcha gates step 1 (credentials) to defeat brute-force against staff
+  // accounts. The shared bridge runs Yandex INVISIBLE (execute()-at-submit, no
+  // token-gating — the button must stay clickable) and falls back to visible
+  // Turnstile. When the provider is 'none' (local dev) the gate is a no-op.
+  // Password + email-OTP remain the primary factors regardless.
+  const captcha = useInvisibleCaptcha()
+  // Guards startLogin against a double-tap landing a second invisible execute().
+  const requestSubmittingRef = useRef(false)
 
   // Establish the session and route by role / forced-password-change.
   const finalize = useCallback(async (accessToken: string, refreshToken: string, mustChange?: boolean) => {
@@ -137,11 +140,17 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
   // Step 1: email + password → pre-auth token (OTP sent) or tokens (break-glass).
   const startLogin = useCallback(async (isResend: boolean) => {
+    // Guard a double-tap from firing a second invisible execute() before the
+    // button's `loading` disable renders (would surface a CAPTCHA_SUPERSEDED toast).
+    if (requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
-      const res = await authApi.staffLogin(email, password, turnstileToken)
+      // Invisible captcha runs here (execute()-at-submit); visible token from state.
+      const captchaToken = await captcha.resolveToken()
+      const res = await authApi.staffLogin(email, password, captchaToken)
       const data = res.data.data!
-      setTurnstileToken(null) // one-shot — fresh challenge for the next request
+      captcha.setVisibleToken(null) // one-shot — fresh challenge for the next request
       if (data.otpRequired) {
         if (!data.preAuthToken) {
           // Backend bug / version skew — don't strand the user on a dead OTP screen.
@@ -162,23 +171,25 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
         await finalize(data.accessToken!, data.refreshToken!, data.mustChangePassword)
       }
     } catch (err) {
-      setTurnstileToken(null) // failed attempt also consumes the token
-      toast.error(extractError(err, 'Неверный email или пароль'))
-    } finally { setLoading(false) }
-  }, [email, password, turnstileToken, finalize, resendTimer])
+      captcha.setVisibleToken(null) // failed attempt also consumes the token
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Неверный email или пароль'))
+    } finally { requestSubmittingRef.current = false; setLoading(false) }
+  }, [email, password, captcha.resolveToken, captcha.setVisibleToken, finalize, resendTimer]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function submitCredentials() {
     if (!isValidEmail(email) || password.length === 0) return
-    if (turnstileRequired && !turnstileToken) return
+    if (!captcha.canSubmit) return
     void startLogin(false)
   }
 
   async function resend() {
     if (resendTimer.isActive) return
     otp.reset() // clear any stale digits so they can't auto-submit against the new pre-auth token
-    if (turnstileRequired && !turnstileToken) {
-      // Token was consumed by step 1 and there is no widget on the OTP screen;
-      // send the operator back to re-challenge rather than fail silently.
+    if (captcha.required) {
+      // The OTP screen has no captcha widget: the visible token was consumed by
+      // step 1, and the invisible widget (which mints tokens via execute()) is
+      // unmounted. Either way we can't re-challenge here — send the operator back
+      // to the credentials screen rather than fail silently.
       toast.error('Пройдите проверку заново')
       setStep('credentials'); otp.reset()
       return
@@ -188,10 +199,10 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
   function doLogout() {
     logout(); setStep('credentials'); setEmail(''); setPassword(''); setPreAuthToken(''); setRecoveryCode('')
-    otp.reset(); setRoleResult('loading'); setTurnstileToken(null)
+    otp.reset(); setRoleResult('loading'); captcha.setVisibleToken(null)
   }
 
-  const submitDisabled = loading || !isValidEmail(email) || password.length === 0 || (turnstileRequired && !turnstileToken)
+  const submitDisabled = loading || !isValidEmail(email) || password.length === 0 || !captcha.canSubmit
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[#fafafa]">
@@ -235,16 +246,17 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                   </div>
                 </div>
 
-                {/* Turnstile gates the credentials submit. action="STAFF_LOGIN"
-                    is the backend's canonical staff action; backend rejects
-                    tokens whose embedded action does not match. onError leaves
-                    the gate disabled rather than silently passing. */}
+                {/* Captcha gates the credentials submit. Invisible (Yandex) → no
+                    checkbox, execute()-at-submit via registerExecute; visible
+                    (Turnstile) → token via onSuccess. action="STAFF_LOGIN" is the
+                    backend's canonical staff action (Turnstile action-binding). */}
                 <CaptchaWidget
                   action={TurnstileActions.STAFF_LOGIN}
-                  onSuccess={setTurnstileToken}
-                  onExpire={() => setTurnstileToken(null)}
-                  onError={() => setTurnstileToken(null)}
-                  onTimeout={() => setTurnstileToken(null)}
+                  onSuccess={captcha.setVisibleToken}
+                  onExpire={() => captcha.setVisibleToken(null)}
+                  onError={() => captcha.setVisibleToken(null)}
+                  onTimeout={() => captcha.setVisibleToken(null)}
+                  registerExecute={captcha.registerExecute}
                 />
 
                 <button onClick={submitCredentials} disabled={submitDisabled}

@@ -15,7 +15,8 @@ import { useResendTimer } from '@/hooks/useResendTimer'
 import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
-import { isCaptchaEnabled } from '@/lib/captcha'
+import { captchaErrorMessage } from '@/lib/captcha'
+import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
 
@@ -77,11 +78,14 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   const [roleResult, setRoleResult] = useState<RoleResult>('loading')
   const resendTimer = useResendTimer()
   const [isNewUser, setIsNewUser] = useState(false)
-  // F11 — Turnstile gates OTP request to defeat brute-force / SMS-bomb against
-  // master accounts. Master accounts hold payout settings + client data so
-  // they are high-value; same pattern as admin/support auth.
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const turnstileRequired = isCaptchaEnabled()
+  // Captcha gates the OTP / magic-link request to defeat brute-force / SMS-bomb
+  // against master accounts (payout settings + client data → high-value; same
+  // pattern as admin/support). The shared bridge runs Yandex INVISIBLE
+  // (execute()-at-submit, no token-gating) and falls back to visible Turnstile.
+  const captcha = useInvisibleCaptcha()
+  // Guards the request handlers against a double-tap firing a second invisible
+  // execute() before the button's `loading` disable renders (CAPTCHA_SUPERSEDED).
+  const requestSubmittingRef = useRef(false)
 
   /* ── Request OTP ───────────────────────────────────────────────── */
 
@@ -93,22 +97,26 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     const usePhone = mode === 'phone' && phoneAuthOn
     if (usePhone && !phoneReady) return
     if (!usePhone && !isValidEmail(email)) return
-    if (turnstileRequired && !turnstileToken) return
+    if (!captcha.canSubmit || requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
+      // Invisible captcha runs here (execute()-at-submit); visible token comes from state.
+      const captchaToken = await captcha.resolveToken()
       if (usePhone) {
-        await authApi.requestPhoneOtp(fullPhone!, turnstileToken)
+        await authApi.requestPhoneOtp(fullPhone!, captchaToken)
       } else {
-        await authApi.requestEmailOtp(email, turnstileToken)
+        await authApi.requestEmailOtp(email, captchaToken)
       }
-      setTurnstileToken(null)
+      captcha.setVisibleToken(null)
       setStep('otp')
       resendTimer.start(60)
       toast.success('Код отправлен')
     } catch (err) {
-      setTurnstileToken(null)
-      toast.error(extractError(err, 'Не удалось отправить код'))
+      captcha.setVisibleToken(null)
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить код'))
     } finally {
+      requestSubmittingRef.current = false
       setLoading(false)
     }
   }
@@ -116,25 +124,28 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   /* ── Magic-link request ────────────────────────────────────────── */
 
   function goToMagicLink() {
-    // Carry over a typed email; reset the STAFF_LOGIN Turnstile token — the
+    // Carry over a typed email; reset the STAFF_LOGIN visible token — the
     // magic-link step re-mints one bound to MAGIC_LINK_REQUEST (action-binding).
-    setTurnstileToken(null)
+    captcha.setVisibleToken(null)
     setStep('magic-link')
   }
 
   async function handleRequestMagicLink() {
     if (!isValidEmail(email)) return
-    if (turnstileRequired && !turnstileToken) return
+    if (!captcha.canSubmit || requestSubmittingRef.current) return
+    requestSubmittingRef.current = true
     setLoading(true)
     try {
-      await authApi.requestMagicLink(email, turnstileToken)
-      setTurnstileToken(null)
+      const captchaToken = await captcha.resolveToken()
+      await authApi.requestMagicLink(email, captchaToken)
+      captcha.setVisibleToken(null)
       // Always succeeds (unified sign-in/sign-up; no enumeration) → confirmation.
       setStep('magic-link-sent')
     } catch (err) {
-      setTurnstileToken(null)
-      toast.error(extractError(err, 'Не удалось отправить ссылку'))
+      captcha.setVisibleToken(null)
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить ссылку'))
     } finally {
+      requestSubmittingRef.current = false
       setLoading(false)
     }
   }
@@ -262,17 +273,28 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   /* ── Resend + Logout ───────────────────────────────────────────── */
 
   async function handleResend() {
-    if (resendTimer.isActive) return
-    if (turnstileRequired && !turnstileToken) return
+    if (resendTimer.isActive || requestSubmittingRef.current) return
+    if (captcha.required) {
+      // The OTP screen has no captcha widget (invisible widget unmounted; visible
+      // token consumed by the first request) → can't mint a fresh token here.
+      // Send the user back to the identifier screen to re-challenge, mirroring the
+      // staff pages and the client flow (which re-requests from the start).
+      toast.error('Пройдите проверку заново')
+      handleBack()
+      return
+    }
+    requestSubmittingRef.current = true
     try {
-      if (mode === 'phone' && phoneAuthOn) await authApi.requestPhoneOtp(fullPhone!, turnstileToken)
-      else await authApi.requestEmailOtp(email, turnstileToken)
-      setTurnstileToken(null)
+      // No captcha (provider 'none') → resolveToken returns null.
+      const captchaToken = await captcha.resolveToken()
+      if (mode === 'phone' && phoneAuthOn) await authApi.requestPhoneOtp(fullPhone!, captchaToken)
+      else await authApi.requestEmailOtp(email, captchaToken)
       resendTimer.start(60)
       toast.success('Код отправлен повторно')
     } catch (err) {
-      setTurnstileToken(null)
-      toast.error(extractError(err, 'Ошибка'))
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Ошибка'))
+    } finally {
+      requestSubmittingRef.current = false
     }
   }
 
@@ -409,13 +431,16 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   </div>
                 )}
 
-                {/* F11 — Turnstile gates OTP request. See AdminAuthPage for rationale. */}
+                {/* Captcha gates the OTP request. Invisible (Yandex) → no checkbox,
+                    execute()-at-submit via registerExecute; visible (Turnstile) →
+                    token via onSuccess. See AdminAuthPage for rationale. */}
                 <CaptchaWidget
                   action={TurnstileActions.STAFF_LOGIN}
-                  onSuccess={setTurnstileToken}
-                  onExpire={() => setTurnstileToken(null)}
-                  onError={() => setTurnstileToken(null)}
-                  onTimeout={() => setTurnstileToken(null)}
+                  onSuccess={captcha.setVisibleToken}
+                  onExpire={() => captcha.setVisibleToken(null)}
+                  onError={() => captcha.setVisibleToken(null)}
+                  onTimeout={() => captcha.setVisibleToken(null)}
+                  registerExecute={captcha.registerExecute}
                 />
 
                 <button
@@ -423,7 +448,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   disabled={
                     ((mode === 'phone' && phoneAuthOn) ? !phoneReady : !isValidEmail(email))
                     || loading
-                    || (turnstileRequired && !turnstileToken)
+                    || !captcha.canSubmit
                   }
                   className={BTN}
                   style={BTN_STYLE}
@@ -457,7 +482,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {/* Reset the MAGIC_LINK_REQUEST-bound token: the identifier step mints
                     an EMAIL_OTP_REQUEST token, and a stale action-bound token leaks
                     across steps and would be rejected by the backend action-binding. */}
-                <button onClick={() => { setTurnstileToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="text-center">
@@ -479,18 +504,19 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   />
                 </div>
 
-                {/* Own Turnstile action — MAGIC_LINK_REQUEST (action-bound by the backend). */}
+                {/* Own action — MAGIC_LINK_REQUEST (action-bound by the backend for Turnstile). */}
                 <CaptchaWidget
                   action={TurnstileActions.MAGIC_LINK_REQUEST}
-                  onSuccess={setTurnstileToken}
-                  onExpire={() => setTurnstileToken(null)}
-                  onError={() => setTurnstileToken(null)}
-                  onTimeout={() => setTurnstileToken(null)}
+                  onSuccess={captcha.setVisibleToken}
+                  onExpire={() => captcha.setVisibleToken(null)}
+                  onError={() => captcha.setVisibleToken(null)}
+                  onTimeout={() => captcha.setVisibleToken(null)}
+                  registerExecute={captcha.registerExecute}
                 />
 
                 <button
                   onClick={handleRequestMagicLink}
-                  disabled={!isValidEmail(email) || loading || (turnstileRequired && !turnstileToken)}
+                  disabled={!isValidEmail(email) || loading || !captcha.canSubmit}
                   className={BTN}
                   style={BTN_STYLE}
                 >
@@ -502,7 +528,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ MAGIC-LINK SENT ═══ */}
             {step === 'magic-link-sent' && (
               <div className="space-y-6">
-                <button onClick={() => { setTurnstileToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="flex flex-col items-center gap-4 py-4 text-center">

@@ -20,3 +20,27 @@ export function getCaptchaProvider(): CaptchaProvider {
 export function isCaptchaEnabled(): boolean {
   return getCaptchaProvider() !== 'none'
 }
+
+/**
+ * Map an invisible-captcha rejection (thrown by YandexCaptchaWidget.execute via
+ * the useInvisibleCaptcha bridge) to a user-facing message. Returns null for
+ * non-captcha errors so the caller falls back to extractError (API/network).
+ * Shared by useAuthFlow (client) and the staff auth pages (master/admin/support).
+ */
+export function captchaErrorMessage(err: unknown): string | null {
+  const m = err instanceof Error ? err.message : ''
+  switch (m) {
+    case 'CAPTCHA_DISMISSED':
+    case 'CAPTCHA_SUPERSEDED':
+      return 'Проверка не пройдена. Попробуйте ещё раз.'
+    case 'CAPTCHA_NETWORK':
+    case 'CAPTCHA_JS':
+      return 'Капча недоступна. Проверьте соединение и попробуйте снова.'
+    case 'CAPTCHA_NOT_READY':
+    case 'CAPTCHA_EXEC_FAILED':
+    case 'CAPTCHA_UNMOUNTED':
+      return 'Капча ещё загружается. Подождите секунду и попробуйте снова.'
+    default:
+      return null
+  }
+}

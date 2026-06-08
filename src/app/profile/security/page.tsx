@@ -25,7 +25,8 @@ import { PendingPhoneChangeBanner } from '@/components/profile/PendingPhoneChang
 import { SessionsSection } from '@/components/profile/SessionsSection'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
-import { isCaptchaEnabled } from '@/lib/captcha'
+import { captchaErrorMessage } from '@/lib/captcha'
+import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 
 /**
  * Email-management surface for users who already have a verified email and
@@ -72,12 +73,10 @@ export default function ProfileSecurityPage() {
   const [code, setCode] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
-  // Turnstile token — null until widget invokes onSuccess. Boolean-gate via
-  // isCaptchaEnabled() in the submit-disabled expression below; when site-key
-  // unset the gate short-circuits and no header is sent. Matches
-  // useAuthFlow.canSubmitOtp pattern in AuthSheet — no sentinel string ever
-  // travels on the wire.
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  // Captcha bridge — invisible (Yandex, execute()-at-submit, button NOT gated on
+  // a token) / visible (Turnstile) / none. Matches useAuthFlow.canSubmitOtp in
+  // AuthSheet; no sentinel string ever travels on the wire.
+  const captcha = useInvisibleCaptcha()
   const [turnstileError, setTurnstileError] = useState<string | null>(null)
   // Increments on resetChangeFlow to force the widget to remount with a fresh
   // challenge — the page is persistent so a cancelled-mid-flow widget would
@@ -120,7 +119,7 @@ export default function ProfileSecurityPage() {
     setCode('')
     setEmailError(null)
     setCodeError(null)
-    setTurnstileToken(null)
+    captcha.setVisibleToken(null)
     setTurnstileError(null)
     setTurnstileResetTick((t) => t + 1)
   }
@@ -138,9 +137,15 @@ export default function ProfileSecurityPage() {
       return
     }
     try {
-      await requestChange.mutateAsync({ newEmail: trimmed, turnstileToken })
+      // Invisible captcha runs here (execute()-at-submit); visible token from state.
+      const captchaToken = await captcha.resolveToken()
+      await requestChange.mutateAsync({ newEmail: trimmed, turnstileToken: captchaToken })
+      captcha.setVisibleToken(null)
       setStep('code')
     } catch (err) {
+      captcha.setVisibleToken(null)
+      const captchaMsg = captchaErrorMessage(err)
+      if (captchaMsg) { setEmailError(captchaMsg); return }
       const inline = inlineErrorMessage(err)
       if (inline) setEmailError(inline)
     }
@@ -331,18 +336,20 @@ export default function ProfileSecurityPage() {
             <CaptchaWidget
               key={turnstileResetTick}
               action={TurnstileActions.EMAIL_CHANGE_REQUEST}
-              onSuccess={(t) => { setTurnstileToken(t); setTurnstileError(null) }}
-              onExpire={() => setTurnstileToken(null)}
+              onSuccess={(t) => { captcha.setVisibleToken(t); setTurnstileError(null) }}
+              onExpire={() => captcha.setVisibleToken(null)}
               onError={() => {
-                setTurnstileToken(null)
+                captcha.setVisibleToken(null)
                 setTurnstileError('Не удалось загрузить проверку. Попробуйте обновить страницу.')
               }}
               onTimeout={() => {
-                setTurnstileToken(null)
+                captcha.setVisibleToken(null)
                 setTurnstileError('Проверка истекла. Решите её ещё раз.')
               }}
+              registerExecute={captcha.registerExecute}
             />
-            {isCaptchaEnabled() && !turnstileToken && !turnstileError && (
+            {/* Visible-provider only: nothing to wait on for invisible (runs at submit). */}
+            {captcha.required && !captcha.invisible && !captcha.visibleToken && !turnstileError && (
               <p role="status" aria-live="polite" className="text-xs text-text-secondary">
                 Подтверждаем, что вы не робот…
               </p>
@@ -354,8 +361,9 @@ export default function ProfileSecurityPage() {
               <Button
                 type="submit"
                 data-testid="security-change-submit"
-                // Boolean-gate matches AuthSheet useAuthFlow.canSubmitOtp.
-                disabled={requestChange.isPending || (isCaptchaEnabled() && !turnstileToken)}
+                // Invisible captcha is NOT token-gated (execute()-at-submit); visible
+                // waits for a token; 'none' short-circuits. See useInvisibleCaptcha.
+                disabled={requestChange.isPending || !captcha.canSubmit}
               >
                 {requestChange.isPending ? 'Отправляем…' : 'Отправить код'}
               </Button>
