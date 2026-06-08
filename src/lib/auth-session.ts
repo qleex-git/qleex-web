@@ -123,6 +123,17 @@ function broadcastToken(accessToken: string): void {
  */
 let inflightRefresh: Promise<RefreshResult> | null = null
 
+// Circuit breaker — without it, a transient backend blip (deploy restart, rate
+// limit) can start a self-sustaining storm: queries 401 → refresh → fails →
+// forceLogout → redirect → remount → queries 401 → … hammering /api/auth/refresh
+// many times/sec. After N consecutive failed refreshes we OPEN the circuit for a
+// cooldown: refreshSession returns null WITHOUT hitting the network, so the caller
+// logs out cleanly instead of looping. A single success resets it.
+let consecutiveRefreshFailures = 0
+let circuitOpenUntil = 0
+const REFRESH_FAILURE_THRESHOLD = 4
+const CIRCUIT_COOLDOWN_MS = 20_000
+
 async function doRefreshFetch(): Promise<RefreshResult> {
   // A sibling tab may have refreshed microseconds ago and broadcast its AT.
   // Reuse it instead of replaying the (now-rotated) RT, which would trip the
@@ -178,20 +189,28 @@ async function doRefreshFetch(): Promise<RefreshResult> {
  */
 export function refreshSession(): Promise<RefreshResult> {
   if (inflightRefresh) return inflightRefresh
+  // Circuit open → fail fast (no network) so a failing session can't spin a storm.
+  if (Date.now() < circuitOpenUntil) return Promise.resolve(null)
   inflightRefresh = (async () => {
     try {
-      if (locksAvailable()) {
+      const result = locksAvailable()
         // Serialize across tabs: only the lock holder hits the network.
-        return await navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
+        ? await navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
+        // Fallback (e.g. Safari < 15.4 without Web Locks): per-tab dedup only.
+        : await doRefreshFetch()
+      if (result?.accessToken) {
+        consecutiveRefreshFailures = 0
+      } else {
+        consecutiveRefreshFailures += 1
+        if (consecutiveRefreshFailures >= REFRESH_FAILURE_THRESHOLD) {
+          circuitOpenUntil = Date.now() + CIRCUIT_COOLDOWN_MS
+          consecutiveRefreshFailures = 0
+        }
       }
-      // Fallback (e.g. Safari < 15.4 without Web Locks): per-tab dedup only.
-      // Residual multi-tab concurrent-reload race remains for that browser tail.
-      return await doRefreshFetch()
+      return result
     } finally {
       // Release the slot AFTER the promise settles so the next refresh attempt
       // (e.g. when the new AT also expires later in the session) starts cleanly.
-      // Concurrent callers that joined during this window already received our
-      // result via the shared promise.
       inflightRefresh = null
     }
   })()

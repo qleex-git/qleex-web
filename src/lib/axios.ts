@@ -136,7 +136,8 @@ api.interceptors.response.use(
 
     // Rate limit — show user-friendly message, don't retry
     if (error.response?.status === 429) {
-      toast.error('Слишком много попыток. Подождите минуту')
+      // Fixed id → sonner dedupes: a storm of 429s shows ONE toast, not dozens.
+      toast.error('Слишком много попыток. Подождите минуту', { id: 'rate-limit-429' })
       return Promise.reject(error)
     }
 
