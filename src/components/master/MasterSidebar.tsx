@@ -30,7 +30,7 @@ const INDIVIDUAL_NAV: NavItem[] = [
   { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   { href: '/reviews', icon: Star, label: 'Отзывы' },
   { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { href: '/fns-partner', icon: FileText, label: '«Мой налог»' },
+  { href: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi },
   { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
 ]
 

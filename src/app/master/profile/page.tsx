@@ -63,7 +63,7 @@ export default function MasterProfilePage() {
   const cityNames = cities.map((c) => c.name)
   const [profileType, setProfileType] = useState<ProfileType | null>(null)
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isFetched } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
     staleTime: 30_000,
@@ -126,7 +126,12 @@ export default function MasterProfilePage() {
     onError: (err) => handleMutationError(err),
   })
 
-  if (isLoading) {
+  // Gate on isFetched (monotonic), NOT isLoading: a child section
+  // (MasterProfileLifecycleSection) shares this exact ['master','me'] query, and
+  // a no-profile master's 404 makes isLoading toggle on every refetch → skeleton
+  // unmounts the children → remount → refetch → storm. isFetched stays true after
+  // the first settle, so the page renders once and stays. (Same fix as the dashboard.)
+  if (!isFetched) {
     return (
       <div className="space-y-4">
         <div className="h-8 w-48 rounded-lg bg-muted animate-pulse" />
