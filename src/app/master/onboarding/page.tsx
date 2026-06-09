@@ -72,6 +72,8 @@ export default function MasterOnboardingPage() {
         setDisplayName(draft.displayName || profile?.displayName || user.name || '')
         setCity(draft.city || '')
         setCategories(draft.categories || [])
+        setServices(draft.services || {})
+        setAddress(draft.address || '')
         setStep(draft.step || 0)
       } else if (profile) {
         // Already has a profile and no active wizard → don't re-trap, go to cabinet.
@@ -97,10 +99,12 @@ export default function MasterOnboardingPage() {
       displayName,
       city,
       categories,
+      services,
+      address,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, services, address])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -118,12 +122,12 @@ export default function MasterOnboardingPage() {
     setBusy(true)
     try {
       const matched = (cities ?? []).find((c) => c.name === city)
-      const payload = {
+      const payload: UpsertMasterProfileDto = {
         displayName: displayName.trim(),
         city,
         cityId: matched?.id,
         profileType: profileType ?? 'INDIVIDUAL',
-      } as unknown as UpsertMasterProfileDto
+      }
 
       if (hasProfileRef.current) {
         await mastersApi.updateProfile(payload)
@@ -141,6 +145,8 @@ export default function MasterOnboardingPage() {
         }
       }
       hasProfileRef.current = true
+      // Persist synchronously so a tab-close right after create can still resume.
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, services, address, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
     } catch {
@@ -207,7 +213,7 @@ export default function MasterOnboardingPage() {
     setBusy(true)
     try {
       const matched = (cities ?? []).find((c) => c.name === city)
-      await mastersApi.updateProfile({
+      const payload: UpsertMasterProfileDto = {
         displayName: displayName.trim(),
         city,
         cityId: matched?.id,
@@ -215,7 +221,8 @@ export default function MasterOnboardingPage() {
         address: address.trim(),
         latitude: coords.lat,
         longitude: coords.lng,
-      } as unknown as UpsertMasterProfileDto)
+      }
+      await mastersApi.updateProfile(payload)
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       finish('next')
     } catch {
@@ -378,7 +385,7 @@ export default function MasterOnboardingPage() {
               ))}
             </div>
             <div className="flex gap-2">
-              <GhostButton onClick={() => { setSelectedPreset(null); go(5, 'skip') }}>Пропустить</GhostButton>
+              <GhostButton onClick={() => go(5, 'skip')}>Пропустить</GhostButton>
               <PrimaryButton onClick={saveScheduleStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
             </div>
           </Section>

@@ -361,6 +361,7 @@ const MASTER_POLICY: HostPolicy = {
     '/clients': '/master/clients',
     '/portfolio': '/master/portfolio',
     '/profile': '/master/profile',
+    '/onboarding': '/master/onboarding',
     // No /master/settings/privacy file — page identical для master+client (auth-state based).
     // Master subdomain serves shared /settings/privacy via MASTER_POLICY.allow.
     '/salon': '/master/salon',
