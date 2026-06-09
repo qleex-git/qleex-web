@@ -6,7 +6,13 @@ import type { ServiceCategory } from '@/types/api'
 // shared devices — see clearAllOnboardingDrafts wired into client-state-cleanup).
 const PREFIX = 'qleex-onboarding:'
 
+// Bump when the draft SHAPE or step numbering changes. A mismatched draft is
+// discarded on load (default fresh wizard) rather than resumed onto wrong step
+// indices / missing fields. v2 = added the photos step (6→7 step renumber).
+const DRAFT_VERSION = 2
+
 export interface OnboardingDraft {
+  version: number
   step: number
   profileType: ProfileType | null
   displayName: string
@@ -16,6 +22,9 @@ export interface OnboardingDraft {
   // Persisted so a refresh mid-wizard doesn't lose price/duration edits or address.
   services: Record<string, { selected: boolean; price: number; durationMinutes: number }>
   address: string
+  // Portfolio photos attached during the wizard (already uploaded + attached to
+  // the profile — kept here only to render thumbnails on resume, not re-upload).
+  photos: { url: string; storageKey: string }[]
   hasProfile: boolean
 }
 
@@ -25,15 +34,23 @@ export function loadDraft(userId: string): OnboardingDraft | null {
   if (typeof localStorage === 'undefined') return null
   try {
     const raw = localStorage.getItem(keyFor(userId))
-    return raw ? (JSON.parse(raw) as OnboardingDraft) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<OnboardingDraft>
+    // Discard drafts from an older schema/step-numbering (resuming them would land
+    // on the wrong step or read undefined fields). One-time loss is acceptable.
+    if (parsed.version !== DRAFT_VERSION) {
+      localStorage.removeItem(keyFor(userId))
+      return null
+    }
+    return { ...parsed, photos: parsed.photos ?? [] } as OnboardingDraft
   } catch {
     return null
   }
 }
 
-export function saveDraft(userId: string, draft: OnboardingDraft): void {
+export function saveDraft(userId: string, draft: Omit<OnboardingDraft, 'version'>): void {
   try {
-    localStorage.setItem(keyFor(userId), JSON.stringify(draft))
+    localStorage.setItem(keyFor(userId), JSON.stringify({ ...draft, version: DRAFT_VERSION }))
   } catch {
     // private mode / quota — non-fatal, the wizard still works in-memory
   }

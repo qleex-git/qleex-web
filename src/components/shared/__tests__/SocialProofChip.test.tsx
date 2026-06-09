@@ -85,6 +85,53 @@ describe('SocialProofChip', () => {
     })
   })
 
+  describe('demand signal (bookings last 30d)', () => {
+    it('renders "N записей за месяц" when bookingsLast30d ≥ 5', () => {
+      render(<SocialProofChip favoritesCount={0} bookingsLast30d={8} now={NOW} />)
+      expect(screen.getByTestId('social-proof-demand')).toHaveTextContent('8 записей за месяц')
+    })
+
+    it('does not render below threshold (4)', () => {
+      const { container } = render(<SocialProofChip favoritesCount={0} bookingsLast30d={4} now={NOW} />)
+      expect(container.firstChild).toBeNull()
+    })
+
+    it('ranks above popularity but below live activity', () => {
+      // demand beats favorites
+      render(<SocialProofChip favoritesCount={50} bookingsLast30d={9} now={NOW} />)
+      expect(screen.getByTestId('social-proof-demand')).toBeInTheDocument()
+      expect(screen.queryByTestId('social-proof-popular')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      [5, '5 записей'],
+      [21, '21 запись'],
+      [22, '22 записи'],
+      [25, '25 записей'],
+    ])('pluralizes %d correctly', (n, expected) => {
+      render(<SocialProofChip favoritesCount={0} bookingsLast30d={n} now={NOW} />)
+      expect(screen.getByTestId('social-proof-demand')).toHaveTextContent(expected)
+    })
+  })
+
+  describe('responsiveness signal (lowest priority)', () => {
+    it('renders "Отвечает быстро" when avgResponseMinutes ≤ 60 and nothing stronger qualifies', () => {
+      render(<SocialProofChip favoritesCount={0} avgResponseMinutes={30} now={NOW} />)
+      expect(screen.getByTestId('social-proof-fast')).toHaveTextContent('Отвечает быстро')
+    })
+
+    it('does not render above 60 min', () => {
+      const { container } = render(<SocialProofChip favoritesCount={0} avgResponseMinutes={90} now={NOW} />)
+      expect(container.firstChild).toBeNull()
+    })
+
+    it('yields to demand when both qualify', () => {
+      render(<SocialProofChip favoritesCount={0} bookingsLast30d={6} avgResponseMinutes={10} now={NOW} />)
+      expect(screen.getByTestId('social-proof-demand')).toBeInTheDocument()
+      expect(screen.queryByTestId('social-proof-fast')).not.toBeInTheDocument()
+    })
+  })
+
   describe('no-op cases', () => {
     it('renders nothing when no signals qualify', () => {
       const { container } = render(<SocialProofChip favoritesCount={3} now={NOW} />)

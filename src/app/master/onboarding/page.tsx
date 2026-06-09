@@ -11,17 +11,21 @@ import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { AddressInput } from '@/components/master/AddressInput'
+import { ImageUpload } from '@/components/ui/ImageUpload'
+import { useUpload } from '@/hooks/useUpload'
 import { CATEGORY_OPTIONS } from '@/lib/filters'
 import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding/service-templates'
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
 import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 // Step indices. Step 0 = type, 1 = profile (creates), 2 = categories,
-// 3 = services, 4 = schedule, 5 = location, 6 = done.
-const TOTAL_STEPS = 6 // steps shown in the progress bar (done screen excluded)
+// 3 = services, 4 = schedule, 5 = location, 6 = photos, 7 = done.
+const TOTAL_STEPS = 7 // steps shown in the progress bar (done screen excluded)
+const MAX_ONBOARDING_PHOTOS = 3
 
 type DraftServices = Record<string, { selected: boolean; price: number; durationMinutes: number }>
 
@@ -52,7 +56,9 @@ export default function MasterOnboardingPage() {
   const [selectedPreset, setSelectedPreset] = useState<number | null>(0)
   const [address, setAddress] = useState('')
   const [coords, setCoords] = useState<{ lat?: number; lng?: number }>({})
+  const [photos, setPhotos] = useState<{ url: string; storageKey: string }[]>([])
   const hasProfileRef = useRef(false)
+  const { upload, isUploading, error: uploadError } = useUpload()
 
   // ── Bootstrap: resume draft, or redirect already-onboarded masters away ──
   useEffect(() => {
@@ -77,6 +83,7 @@ export default function MasterOnboardingPage() {
         setSpecializations(draft.specializations || [])
         setServices(draft.services || {})
         setAddress(draft.address || '')
+        setPhotos(draft.photos || [])
         setStep(draft.step || 0)
       } else if (profile) {
         // Already has a profile and no active wizard → don't re-trap, go to cabinet.
@@ -96,7 +103,7 @@ export default function MasterOnboardingPage() {
   // Persist the draft as the master moves through the wizard.
   useEffect(() => {
     if (!ready || !user?.id) return
-    const draft: OnboardingDraft = {
+    const draft: Omit<OnboardingDraft, 'version'> = {
       step,
       profileType,
       displayName,
@@ -105,10 +112,11 @@ export default function MasterOnboardingPage() {
       specializations,
       services,
       address,
+      photos,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, address])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, address, photos])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -150,7 +158,7 @@ export default function MasterOnboardingPage() {
       }
       hasProfileRef.current = true
       // Persist synchronously so a tab-close right after create can still resume.
-      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, address, hasProfile: true })
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, address, photos, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
     } catch {
@@ -257,16 +265,16 @@ export default function MasterOnboardingPage() {
     }
   }
 
-  // ── Step 5: location (optional) → updateProfile ──
+  // ── Step 5: location (optional) → updateProfile, then on to photos ──
   async function saveLocationStep() {
     if (!address.trim()) {
-      finish('skip')
+      go(6, 'skip')
       return
     }
     setBusy(true)
     try {
       await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng })
-      finish('next')
+      go(6, 'next')
     } catch {
       toast.error('Не удалось сохранить адрес. Попробуйте ещё раз')
     } finally {
@@ -274,11 +282,28 @@ export default function MasterOnboardingPage() {
     }
   }
 
+  // ── Step 6: portfolio photos (optional, up to 3) — attach immediately ──
+  async function uploadPhoto(file: File) {
+    if (photos.length >= MAX_ONBOARDING_PHOTOS) return
+    setBusy(true)
+    try {
+      const { publicUrl, key } = await upload(file)
+      await mastersApi.addPortfolioPhoto({ url: publicUrl, storageKey: key, sortOrder: photos.length + 1 })
+      // Persisted (transactional) — store for resume thumbnails, never re-upload.
+      setPhotos((prev) => [...prev, { url: publicUrl, storageKey: key }])
+      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+    } catch {
+      toast.error('Не удалось загрузить фото. Попробуйте ещё раз')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function finish(action: 'next' | 'skip' | 'complete') {
     track('master_onboarding_step', { step, action: action === 'complete' ? 'complete' : action })
-    track('master_onboarding_step', { step: 6, action: 'complete' })
+    track('master_onboarding_step', { step: 7, action: 'complete' })
     if (user?.id) clearDraft(user.id)
-    setStep(6)
+    setStep(7)
   }
 
   const templateServices: { category: ServiceCategory; items: ServiceTemplate[] }[] = useMemo(
@@ -315,7 +340,7 @@ export default function MasterOnboardingPage() {
           <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">Qleex</span>
           <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">Master</span>
         </div>
-        {step < 6 && (
+        {step < 7 && (
           <div className="mb-6">
             <div className="mb-2 flex items-center justify-between text-[12px] text-foreground/50">
               <span>Шаг {step + 1} из {TOTAL_STEPS}</span>
@@ -447,7 +472,11 @@ export default function MasterOnboardingPage() {
               ))}
             </div>
             <div className="flex gap-2">
-              <GhostButton onClick={() => go(5, 'skip')}>Пропустить</GhostButton>
+              <GhostButton onClick={() => {
+                // Soft-guard: a master with no schedule is un-bookable. Warn before skipping.
+                if (typeof window !== 'undefined' && !window.confirm('Без расписания клиенты не смогут вас найти и записаться. Настроить можно позже в кабинете. Пропустить сейчас?')) return
+                go(5, 'skip')
+              }}>Пропустить</GhostButton>
               <PrimaryButton onClick={saveScheduleStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
             </div>
           </Section>
@@ -460,19 +489,49 @@ export default function MasterOnboardingPage() {
               <AddressInput value={address} onChange={(v, lat, lng) => { setAddress(v); setCoords({ lat, lng }) }} />
             </Field>
             <div className="flex gap-2">
-              <GhostButton onClick={() => finish('skip')}>Заполнить позже</GhostButton>
-              <PrimaryButton onClick={saveLocationStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Готово'}</PrimaryButton>
+              <GhostButton onClick={() => go(6, 'skip')}>Заполнить позже</GhostButton>
+              <PrimaryButton onClick={saveLocationStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
             </div>
           </Section>
         )}
 
-        {/* ── Step 6: done ── */}
+        {/* ── Step 6: portfolio photos ── */}
         {step === 6 && (
+          <Section title="Покажите свои работы" subtitle="Профили с фото получают в 3× больше записей. Можно добавить позже">
+            {photos.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {photos.map((p) => (
+                  <div key={p.storageKey} className="relative aspect-square overflow-hidden rounded-xl border border-border-rest">
+                    <Image src={p.url} alt="Работа" fill sizes="120px" className="object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {photos.length < MAX_ONBOARDING_PHOTOS && (
+              <ImageUpload
+                onUpload={uploadPhoto}
+                isUploading={isUploading || busy}
+                error={uploadError}
+                disabled={busy}
+              />
+            )}
+            <p className="text-[12px] text-foreground/40">{photos.length} из {MAX_ONBOARDING_PHOTOS} — больше фото можно добавить в портфолио после регистрации.</p>
+            <div className="flex gap-2">
+              <GhostButton onClick={() => finish('skip')}>{photos.length > 0 ? 'Готово' : 'Пропустить'}</GhostButton>
+              {photos.length > 0 && (
+                <PrimaryButton onClick={() => finish('next')} disabled={busy}>Готово</PrimaryButton>
+              )}
+            </div>
+          </Section>
+        )}
+
+        {/* ── Step 7: done ── */}
+        {step === 7 && (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-state-success/10 text-state-success"><Check size={28} /></div>
             <div>
-              <h1 className="font-display text-[24px] font-semibold text-foreground">Профиль готов!</h1>
-              <p className="mt-1 text-[14px] text-foreground/50">Добавьте фото работ — профили с фото получают в 3× больше записей.</p>
+              <h1 className="font-display text-[24px] font-semibold text-foreground">Вы в каталоге! 🎉</h1>
+              <p className="mt-1 text-[14px] text-foreground/50">Клиенты уже могут вас найти и записаться. Заполните профиль, чтобы получать больше записей.</p>
             </div>
             <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
               <p className="mb-2 text-[13px] font-medium text-foreground/70">Что улучшит профиль:</p>

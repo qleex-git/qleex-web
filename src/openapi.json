@@ -11491,6 +11491,10 @@
           "workingSince": {
             "type": "integer",
             "format": "int32"
+          },
+          "bookingsLast30d": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "required": [
@@ -11505,7 +11509,8 @@
           "precisionLevel",
           "profileType",
           "reviewCount",
-          "services"
+          "services",
+          "bookingsLast30d"
         ],
         "type": "object"
       },

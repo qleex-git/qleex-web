@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
   updateProfile: vi.fn(),
   addService: vi.fn(),
   replaceSchedule: vi.fn(),
+  addPortfolioPhoto: vi.fn(),
 }))
 vi.mock('@/lib/api', () => ({ mastersApi: api }))
 
@@ -79,5 +80,35 @@ describe('master onboarding wizard', () => {
     // 409 on create → update fallback ran, wizard advanced to categories (no crash).
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalled())
     expect(await screen.findByText('Чем вы занимаетесь?')).toBeInTheDocument()
+  })
+
+  it('skips through to the photo step then the "you are in the catalog" done screen', async () => {
+    const user = userEvent.setup()
+    api.getMyProfile.mockResolvedValue({ data: { data: null } })
+    api.createProfile.mockResolvedValue({ data: { data: {} } })
+    // Schedule-skip soft-guard confirms before advancing.
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderPage()
+    await screen.findByText('Кто вы?')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // step 0 → 1
+
+    await user.type(await screen.findByLabelText('Имя или название'), 'Анна')
+    await user.type(screen.getByLabelText('Город'), 'Москва')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // create → step 2
+
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // categories → 3
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // services → 4
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // schedule → 5 (guarded)
+    expect(confirmSpy).toHaveBeenCalled()
+
+    // step 5 = location → "Заполнить позже" → step 6 (photos)
+    await user.click(await screen.findByRole('button', { name: 'Заполнить позже' }))
+    expect(await screen.findByText('Покажите свои работы')).toBeInTheDocument()
+
+    // step 6 = photos → "Пропустить" → step 7 (done)
+    await user.click(screen.getByRole('button', { name: 'Пропустить' }))
+    expect(await screen.findByText('Вы в каталоге! 🎉')).toBeInTheDocument()
+    confirmSpy.mockRestore()
   })
 })

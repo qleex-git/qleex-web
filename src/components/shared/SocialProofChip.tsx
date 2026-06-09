@@ -1,6 +1,6 @@
 'use client'
 
-import { Activity, Heart } from 'lucide-react'
+import { Activity, Heart, CalendarCheck, Zap } from 'lucide-react'
 
 /**
  * T6-1 — Social Proof Nudge. Picks ONE highest-priority signal from the
@@ -13,22 +13,27 @@ import { Activity, Heart } from 'lucide-react'
  *   1. Recent activity (lastActiveAt < 30 min) — "Активен <X> мин назад"
  *      / "Онлайн" if < 5 min. Highest-conversion signal: master is at
  *      their phone right now, the booking will likely confirm fast.
- *   2. Popularity (favoritesCount >= 10) — "В избранном у N человек".
+ *   2. Demand (bookingsLast30d >= 5) — "N записей за месяц". Strong, honest
+ *      proof of real completed visits in the trailing 30 days.
+ *   3. Popularity (favoritesCount >= 10) — "В избранном у N человек".
  *      Social-proof; threshold ≥10 because below that the number reads
  *      thin ("3 favorites" undersells).
+ *   4. Responsiveness (avgResponseMinutes <= 60) — "Отвечает быстро".
+ *      Lowest priority — a soft reassurance when nothing stronger qualifies.
  *
  * Returns `null` when no signal qualifies — caller renders nothing.
  *
- * Pure UI from already-fetched DTO fields — no backend changes, no
- * network calls, no new schema. T6-1 minimum delivery.
+ * Pure UI from already-fetched DTO fields — no network calls.
  */
 interface Props {
   lastActiveAt?: string
   favoritesCount: number
+  bookingsLast30d?: number
+  avgResponseMinutes?: number
   now?: Date
 }
 
-export function SocialProofChip({ lastActiveAt, favoritesCount, now }: Props) {
+export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d, avgResponseMinutes, now }: Props) {
   // `now` injected for deterministic tests. Default to runtime clock —
   // intentionally NOT memoised: this component re-renders on every parent
   // render anyway (cheap), and Date.now() drift across renders is sub-ms.
@@ -51,6 +56,18 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, now }: Props) {
     }
   }
 
+  if (bookingsLast30d != null && bookingsLast30d >= DEMAND_THRESHOLD) {
+    return (
+      <span
+        data-testid="social-proof-demand"
+        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+      >
+        <CalendarCheck size={11} className="shrink-0" />
+        {bookingsLast30d} {pluralRecords(bookingsLast30d)} за месяц
+      </span>
+    )
+  }
+
   if (favoritesCount >= POPULARITY_THRESHOLD) {
     return (
       <span
@@ -59,6 +76,18 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, now }: Props) {
       >
         <Heart size={11} className="shrink-0" />
         В избранном у {favoritesCount}{pluralPeople(favoritesCount)}
+      </span>
+    )
+  }
+
+  if (avgResponseMinutes != null && avgResponseMinutes > 0 && avgResponseMinutes <= FAST_RESPONSE_MAX_MIN) {
+    return (
+      <span
+        data-testid="social-proof-fast"
+        className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-[11px] font-medium text-state-success"
+      >
+        <Zap size={11} className="shrink-0" />
+        Отвечает быстро
       </span>
     )
   }
@@ -72,9 +101,26 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, now }: Props) {
 const ONLINE_THRESHOLD_MIN = 5
 const ACTIVITY_FRESHNESS_MIN = 30
 
+// Demand threshold — ≥5 completed visits in 30d reads as "in demand" without
+// over-claiming. Below that the number undersells.
+const DEMAND_THRESHOLD = 5
+
 // Popularity threshold — 10 favorites reads as a meaningful crowd; below
 // that the chip undersells ("в избранном у 3 человек" looks low-signal).
 const POPULARITY_THRESHOLD = 10
+
+// Responsiveness — average confirm time ≤ 1h reads as "fast". Soft, lowest-priority.
+const FAST_RESPONSE_MAX_MIN = 60
+
+// Russian plural for "запись": 1 запись, 2-4 записи, 5+ записей.
+function pluralRecords(n: number): string {
+  const lastTwo = n % 100
+  const last = n % 10
+  if (lastTwo >= 11 && lastTwo <= 14) return 'записей'
+  if (last === 1) return 'запись'
+  if (last >= 2 && last <= 4) return 'записи'
+  return 'записей'
+}
 
 // Russian plural for "человек" (irregular: gen.pl. is identical to nom.sg.):
 //   1, 21, 31, ... (last=1, except 11)     → "1 человек"

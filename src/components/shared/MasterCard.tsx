@@ -39,6 +39,19 @@ function isNewMaster(createdAt: string | undefined, now: Date | null): boolean {
   return diffDays <= 30
 }
 
+/** "опыт N лет/года/год" from a starting year, or null if < 1 year / unset. */
+function experienceYears(workingSince?: number): string | null {
+  if (workingSince == null) return null
+  const n = new Date().getFullYear() - workingSince
+  if (n < 1) return null
+  const mod10 = n % 10
+  const mod100 = n % 100
+  const unit = mod10 === 1 && mod100 !== 11 ? 'год'
+    : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'года'
+    : 'лет'
+  return `опыт ${n} ${unit}`
+}
+
 export function MasterCard({ master, featured, index, compact }: { master: MasterProfileSummary; featured?: boolean; index?: number; compact?: boolean }) {
   const router = useRouter()
   const { motionOK, slowConnection } = useMotion()
@@ -147,11 +160,17 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           )}
         </div>
 
-        {/* City */}
+        {/* City + experience */}
         {master.city && (
           <p className="mt-0.5 flex items-center gap-1 text-xs text-text-muted">
             <MapPin size={11} className="shrink-0" />
             {master.city}
+            {experienceYears(master.workingSince) && (
+              <>
+                <span className="text-[8px] text-border-interactive">●</span>
+                <span>{experienceYears(master.workingSince)}</span>
+              </>
+            )}
           </p>
         )}
 
@@ -184,6 +203,7 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
         {/* Badges */}
         {master.badges && master.badges.length > 0 && (() => {
           const BADGE_CONFIG: Record<string, { label: string }> = {
+            verified: { label: '✓ Проверенный' },
             experienced: { label: 'Опытный' },
             top_rated: { label: 'Топ рейтинг' },
           }
@@ -256,6 +276,8 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
           <SocialProofChip
             lastActiveAt={master.lastActiveAt}
             favoritesCount={master.favoritesCount}
+            bookingsLast30d={master.bookingsLast30d}
+            avgResponseMinutes={master.avgResponseMinutes}
             now={today ?? undefined}
           />
         </div>

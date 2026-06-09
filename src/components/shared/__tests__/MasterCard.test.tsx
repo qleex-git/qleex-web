@@ -59,7 +59,7 @@ const master: MasterProfileSummary = {
     { id: 's5', title: 'Скрытая', price: 1000, durationMinutes: 45, active: false, sortOrder: 4, autoConfirm: false, variants: [], hasIntakeForm: false },
   ],
   onVacation: false,
-  favoritesCount: 0, profileType: 'INDIVIDUAL',
+  favoritesCount: 0, bookingsLast30d: 0, profileType: 'INDIVIDUAL',
   precisionLevel: 'NONE',
   availableSlotsPreview: [],
 }

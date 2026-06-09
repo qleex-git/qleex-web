@@ -9431,6 +9431,8 @@ export interface components {
             timezone?: string;
             /** Format: int32 */
             workingSince?: number;
+            /** Format: int32 */
+            bookingsLast30d: number;
         };
         MasterRankingDto: {
             /** Format: double */

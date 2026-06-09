@@ -64,7 +64,7 @@ export default function FavoritesPage() {
         featured: false,
         badges: b.master.badges ?? [],
         onVacation: false,
-        favoritesCount: 0, profileType: 'INDIVIDUAL',
+        favoritesCount: 0, bookingsLast30d: 0, profileType: 'INDIVIDUAL',
         precisionLevel: 'NONE',
         availableSlotsPreview: [],
       } as MasterProfileSummary)
