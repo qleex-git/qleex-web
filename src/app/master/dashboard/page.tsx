@@ -11,7 +11,7 @@ import { DashboardSkeleton } from '@/components/master/dashboard/shared'
 export default function MasterDashboardPage() {
   const auth = useRequireAuth()
   const { user } = useAuthStore()
-  const { data: profile, isLoading: profileLoading } = useQuery({
+  const { data: profile, isFetched } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
     staleTime: 30_000,
@@ -28,7 +28,14 @@ export default function MasterDashboardPage() {
     )
   }
 
-  if (profileLoading) return <DashboardSkeleton />
+  // Gate on `isFetched` (monotonic — true once the query settles, success OR
+  // error) NOT `isLoading`. A no-profile master gets a 404 here, and `isLoading`
+  // toggles back to true on every refetch (DashboardIndividual shares this exact
+  // query and its mount re-triggers a fetch) → the skeleton unmounts the
+  // dashboard → remount → refetch → an infinite remount/refetch storm that
+  // hammered /app/masters/me* until the rate-limiter 429'd. `isFetched` stays
+  // true after the first settle, so the dashboard mounts once and stays mounted.
+  if (!isFetched) return <DashboardSkeleton />
 
   return profile?.profileType === 'SALON_OWNER'
     ? <DashboardSalon />
