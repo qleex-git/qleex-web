@@ -121,9 +121,29 @@ export default function MasterProfilePage() {
   const switchType = useMutation({
     mutationFn: (newType: 'INDIVIDUAL' | 'SALON_OWNER') => {
       if (!profile) return Promise.reject()
+      // updateProfile is FULL-REPLACE, not PATCH: any field omitted here is
+      // cleared. Send a complete snapshot from the loaded profile so flipping
+      // the type doesn't wipe address/socials/specialization/booking-window.
+      const matchedCity = cities.find((c) => c.name === profile.city)
       return mastersApi.updateProfile({
         displayName: profile.displayName,
+        bio: profile.bio || undefined,
         city: profile.city,
+        cityId: matchedCity?.id,
+        address: profile.address || undefined,
+        avatarUrl: profile.avatarUrl || undefined,
+        cancellationWindowHours: profile.cancellationWindowHours ?? undefined,
+        latitude: profile.latitude ?? undefined,
+        longitude: profile.longitude ?? undefined,
+        socialInstagram: profile.socialInstagram || undefined,
+        socialTiktok: profile.socialTiktok || undefined,
+        socialVk: profile.socialVk || undefined,
+        socialTelegram: profile.socialTelegram || undefined,
+        website: profile.website || undefined,
+        workingSince: profile.workingSince ?? undefined,
+        tags: profile.specializationTags ?? [],
+        minAdvanceMinutes: profile.minAdvanceMinutes ?? undefined,
+        maxAdvanceDays: profile.maxAdvanceDays ?? undefined,
         profileType: newType,
       })
     },

@@ -160,6 +160,38 @@ export default function MasterOnboardingPage() {
     }
   }
 
+  // updateProfile is FULL-REPLACE: a partial payload clears every omitted field.
+  // Build a complete payload from the *current server* profile and apply only the
+  // wizard's overrides, so saving tags (step 2) doesn't later get wiped by saving
+  // the address (step 5), and a resumed/pre-existing profile keeps bio/socials/etc.
+  async function patchProfile(overrides: Partial<UpsertMasterProfileDto>): Promise<void> {
+    const current = await mastersApi.getMyProfile().then((r) => r.data.data)
+    const matched = (cities ?? []).find((c) => c.name === (overrides.city ?? current?.city))
+    const base: UpsertMasterProfileDto = {
+      displayName: current?.displayName ?? displayName.trim(),
+      city: current?.city ?? city,
+      cityId: matched?.id,
+      profileType: current?.profileType ?? profileType ?? 'INDIVIDUAL',
+      bio: current?.bio || undefined,
+      address: current?.address || undefined,
+      avatarUrl: current?.avatarUrl || undefined,
+      cancellationWindowHours: current?.cancellationWindowHours ?? undefined,
+      latitude: current?.latitude ?? undefined,
+      longitude: current?.longitude ?? undefined,
+      socialInstagram: current?.socialInstagram || undefined,
+      socialTiktok: current?.socialTiktok || undefined,
+      socialVk: current?.socialVk || undefined,
+      socialTelegram: current?.socialTelegram || undefined,
+      website: current?.website || undefined,
+      workingSince: current?.workingSince ?? undefined,
+      tags: current?.specializationTags ?? [],
+      minAdvanceMinutes: current?.minAdvanceMinutes ?? undefined,
+      maxAdvanceDays: current?.maxAdvanceDays ?? undefined,
+    }
+    await mastersApi.updateProfile({ ...base, ...overrides })
+    await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+  }
+
   // ── Step 2.5: persist specialization tags (optional) ──
   async function saveCategoriesStep() {
     if (specializations.length === 0) {
@@ -168,13 +200,7 @@ export default function MasterOnboardingPage() {
     }
     setBusy(true)
     try {
-      const matched = (cities ?? []).find((c) => c.name === city)
-      const payload: UpsertMasterProfileDto = {
-        displayName: displayName.trim(), city, cityId: matched?.id,
-        profileType: profileType ?? 'INDIVIDUAL', tags: specializations,
-      }
-      await mastersApi.updateProfile(payload)
-      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      await patchProfile({ tags: specializations })
       go(3, 'next')
     } catch {
       toast.error('Не удалось сохранить специализацию. Попробуйте ещё раз')
@@ -239,18 +265,7 @@ export default function MasterOnboardingPage() {
     }
     setBusy(true)
     try {
-      const matched = (cities ?? []).find((c) => c.name === city)
-      const payload: UpsertMasterProfileDto = {
-        displayName: displayName.trim(),
-        city,
-        cityId: matched?.id,
-        profileType: profileType ?? 'INDIVIDUAL',
-        address: address.trim(),
-        latitude: coords.lat,
-        longitude: coords.lng,
-      }
-      await mastersApi.updateProfile(payload)
-      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng })
       finish('next')
     } catch {
       toast.error('Не удалось сохранить адрес. Попробуйте ещё раз')

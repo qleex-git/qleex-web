@@ -30,6 +30,7 @@ function hasActiveFilters(f: MasterFilters): boolean {
   return !!(
     (f.sort && f.sort !== 'DEFAULT') ||
     f.category ||
+    f.specialization ||
     f.priceMin ||
     f.priceMax ||
     f.minRating ||
