@@ -2,6 +2,7 @@ import { resetBookingLock } from '@/hooks/useBookingLock'
 import { clearReportedRoutes } from '@/lib/web-vitals'
 import { clearAllSeenIds } from '@/hooks/useSeenIds'
 import { useRecentAddresses } from '@/stores/useRecentAddresses'
+import { clearAllOnboardingDrafts } from '@/lib/master-onboarding/draft'
 
 /**
  * Legacy localStorage keys that existed BEFORE the `users.ui_state` migration
@@ -42,6 +43,7 @@ export function clearUserScopedClientState(): void {
   resetBookingLock()
   clearReportedRoutes()
   clearAllSeenIds()
+  clearAllOnboardingDrafts() // master onboarding draft (may hold name/city) — clear on logout
   // Wipe on-device PII so a shared device does not leak the previous
   // user's location history to the next signed-in account.
   useRecentAddresses.getState().clear()

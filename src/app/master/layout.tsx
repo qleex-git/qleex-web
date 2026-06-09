@@ -30,6 +30,11 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
     pathname === '/master/help' ||
     pathname === '/master/about'
 
+  // Onboarding is a focused full-screen wizard: requires auth (so the gate below
+  // still applies) but renders WITHOUT the sidebar/bottom-nav chrome.
+  const isFocusPage =
+    pathname === '/onboarding' || pathname === '/master/onboarding'
+
   useEffect(() => {
     if (isPublicPage || !hydrated || refreshing) return
     if (!accessToken) {
@@ -51,6 +56,9 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   if (isPublicPage) return <>{children}</>
 
   if (!hydrated || refreshing || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
+
+  // Authed but chromeless — the onboarding wizard owns the full screen.
+  if (isFocusPage) return <>{children}</>
 
   return (
     <div className="flex min-h-[100dvh] overflow-hidden bg-surface-base">

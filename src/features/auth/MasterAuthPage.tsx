@@ -792,9 +792,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     </div>
                     <div>
                       <h2 className="font-display text-[18px] font-semibold text-white">Создайте профиль мастера</h2>
-                      <p className="mt-2 text-[14px] text-white/40">Чтобы принимать записи, заполните профиль.</p>
+                      <p className="mt-2 text-[14px] text-white/40">Пара шагов — и вас смогут находить и записываться.</p>
                     </div>
-                    <button onClick={() => router.replace(returnTo)} className={BTN} style={BTN_STYLE}>Создать профиль</button>
+                    {/* Guided onboarding wizard (chromeless, host-rewrites to /master/onboarding). */}
+                    <button onClick={() => router.replace('/onboarding')} className={BTN} style={BTN_STYLE}>Создать профиль</button>
                     <button onClick={handleLogout} className="flex items-center gap-1.5 text-[13px] text-white/30 hover:text-white/50">
                       <LogOut size={14} /> Выйти
                     </button>

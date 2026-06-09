@@ -1,0 +1,446 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth'
+import { mastersApi } from '@/lib/api'
+import { useCities } from '@/hooks/useCities'
+import { track } from '@/lib/analytics'
+import { isAxiosError } from 'axios'
+import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
+import { AddressInput } from '@/components/master/AddressInput'
+import { CATEGORY_OPTIONS } from '@/lib/filters'
+import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding/service-templates'
+import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
+import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
+import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
+import Link from 'next/link'
+
+// Step indices. Step 0 = type, 1 = profile (creates), 2 = categories,
+// 3 = services, 4 = schedule, 5 = location, 6 = done.
+const TOTAL_STEPS = 6 // steps shown in the progress bar (done screen excluded)
+
+type DraftServices = Record<string, { selected: boolean; price: number; durationMinutes: number }>
+
+const SCHEDULE_PRESETS: { label: string; days: string[]; start: string; end: string }[] = [
+  { label: 'Пн–Пт, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], start: '10:00', end: '20:00' },
+  { label: 'Пн–Сб, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], start: '10:00', end: '20:00' },
+  { label: 'Каждый день, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'], start: '10:00', end: '20:00' },
+]
+
+export default function MasterOnboardingPage() {
+  const router = useRouter()
+  const qc = useQueryClient()
+  const { user } = useAuthStore()
+  const { data: cities } = useCities()
+
+  const [step, setStep] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  // Draft fields
+  const [profileType, setProfileType] = useState<ProfileType | null>('INDIVIDUAL')
+  const [displayName, setDisplayName] = useState('')
+  const [city, setCity] = useState('')
+  const [categories, setCategories] = useState<ServiceCategory[]>([])
+  const [services, setServices] = useState<DraftServices>({})
+  const [addedTitles, setAddedTitles] = useState<Set<string>>(new Set())
+  const [selectedPreset, setSelectedPreset] = useState<number | null>(0)
+  const [address, setAddress] = useState('')
+  const [coords, setCoords] = useState<{ lat?: number; lng?: number }>({})
+  const hasProfileRef = useRef(false)
+
+  // ── Bootstrap: resume draft, or redirect already-onboarded masters away ──
+  useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    ;(async () => {
+      const draft = loadDraft(user.id)
+      let profile: { displayName?: string } | null = null
+      try {
+        profile = (await mastersApi.getMyProfile().then((r) => r.data.data)) ?? null
+      } catch {
+        profile = null
+      }
+      if (cancelled) return
+      hasProfileRef.current = !!profile
+      if (draft) {
+        // Resume in-progress wizard (even if the profile was already created).
+        setProfileType(draft.profileType ?? 'INDIVIDUAL')
+        setDisplayName(draft.displayName || profile?.displayName || user.name || '')
+        setCity(draft.city || '')
+        setCategories(draft.categories || [])
+        setStep(draft.step || 0)
+      } else if (profile) {
+        // Already has a profile and no active wizard → don't re-trap, go to cabinet.
+        router.replace('/dashboard')
+        return
+      } else {
+        // Fresh master — start the wizard, prefill the name from registration.
+        setDisplayName(user.name || '')
+      }
+      setReady(true)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id, user?.name, router])
+
+  // Persist the draft as the master moves through the wizard.
+  useEffect(() => {
+    if (!ready || !user?.id) return
+    const draft: OnboardingDraft = {
+      step,
+      profileType,
+      displayName,
+      city,
+      categories,
+      hasProfile: hasProfileRef.current,
+    }
+    saveDraft(user.id, draft)
+  }, [ready, user?.id, step, profileType, displayName, city, categories])
+
+  const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
+
+  function go(next: number, action: 'next' | 'skip' | 'back' | 'complete') {
+    if (action !== 'back') track('master_onboarding_step', { step, action })
+    setStep(next)
+  }
+
+  // ── Step 1: create (or update) the profile — idempotent/resumable ──
+  async function saveProfileStep() {
+    if (!displayName.trim() || !city.trim()) {
+      toast.error('Укажите имя и город')
+      return
+    }
+    setBusy(true)
+    try {
+      const matched = (cities ?? []).find((c) => c.name === city)
+      const payload = {
+        displayName: displayName.trim(),
+        city,
+        cityId: matched?.id,
+        profileType: profileType ?? 'INDIVIDUAL',
+      } as unknown as UpsertMasterProfileDto
+
+      if (hasProfileRef.current) {
+        await mastersApi.updateProfile(payload)
+      } else {
+        try {
+          await mastersApi.createProfile(payload)
+        } catch (e) {
+          // 409 = profile already exists (created in a prior session / race) →
+          // treat as success and update instead of crashing the wizard.
+          if (isAxiosError(e) && e.response?.status === 409) {
+            await mastersApi.updateProfile(payload)
+          } else {
+            throw e
+          }
+        }
+      }
+      hasProfileRef.current = true
+      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      go(2, 'next')
+    } catch {
+      toast.error('Не удалось сохранить профиль. Попробуйте ещё раз')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // ── Step 3: add selected services (skip already-added on retry) ──
+  async function saveServicesStep() {
+    const selected = Object.entries(services).filter(([, v]) => v.selected)
+    if (selected.length === 0) {
+      go(4, 'skip')
+      return
+    }
+    setBusy(true)
+    const failed: string[] = []
+    const justAdded = new Set(addedTitles)
+    for (const [title, v] of selected) {
+      if (justAdded.has(title)) continue
+      try {
+        await mastersApi.addService({ title, price: v.price, durationMinutes: v.durationMinutes })
+        justAdded.add(title)
+      } catch {
+        failed.push(title)
+      }
+    }
+    setAddedTitles(justAdded)
+    setBusy(false)
+    if (failed.length > 0) {
+      toast.error(`Не удалось добавить: ${failed.join(', ')}. Попробуйте ещё раз`)
+      return
+    }
+    await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+    go(4, 'next')
+  }
+
+  // ── Step 4: schedule preset → replaceSchedule ──
+  async function saveScheduleStep() {
+    if (selectedPreset == null) {
+      go(5, 'skip')
+      return
+    }
+    const preset = SCHEDULE_PRESETS[selectedPreset]
+    if (!preset) { go(5, 'skip'); return }
+    setBusy(true)
+    try {
+      await mastersApi.replaceSchedule(preset.days.map((d) => ({ dayOfWeek: d, startTime: preset.start, endTime: preset.end })))
+      go(5, 'next')
+    } catch {
+      toast.error('Не удалось сохранить расписание. Попробуйте ещё раз')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // ── Step 5: location (optional) → updateProfile ──
+  async function saveLocationStep() {
+    if (!address.trim()) {
+      finish('skip')
+      return
+    }
+    setBusy(true)
+    try {
+      const matched = (cities ?? []).find((c) => c.name === city)
+      await mastersApi.updateProfile({
+        displayName: displayName.trim(),
+        city,
+        cityId: matched?.id,
+        profileType: profileType ?? 'INDIVIDUAL',
+        address: address.trim(),
+        latitude: coords.lat,
+        longitude: coords.lng,
+      } as unknown as UpsertMasterProfileDto)
+      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      finish('next')
+    } catch {
+      toast.error('Не удалось сохранить адрес. Попробуйте ещё раз')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function finish(action: 'next' | 'skip' | 'complete') {
+    track('master_onboarding_step', { step, action: action === 'complete' ? 'complete' : action })
+    track('master_onboarding_step', { step: 6, action: 'complete' })
+    if (user?.id) clearDraft(user.id)
+    setStep(6)
+  }
+
+  const templateServices: { category: ServiceCategory; items: ServiceTemplate[] }[] = useMemo(
+    () => categories.map((c) => ({ category: c, items: SERVICE_TEMPLATES[c] ?? [] })).filter((g) => g.items.length > 0),
+    [categories],
+  )
+
+  // Seed the services map when categories change.
+  useEffect(() => {
+    setServices((prev) => {
+      const next: DraftServices = {}
+      for (const cat of categories) {
+        for (const t of SERVICE_TEMPLATES[cat] ?? []) {
+          next[t.title] = prev[t.title] ?? { selected: true, price: t.suggestedPrice, durationMinutes: t.durationMinutes }
+        }
+      }
+      return next
+    })
+  }, [categories])
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-surface-base">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-[100dvh] bg-surface-base">
+      <div className="mx-auto max-w-lg px-5 py-8">
+        {/* Brand + progress */}
+        <div className="mb-6 flex items-center gap-2">
+          <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">Qleex</span>
+          <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">Master</span>
+        </div>
+        {step < 6 && (
+          <div className="mb-6">
+            <div className="mb-2 flex items-center justify-between text-[12px] text-foreground/50">
+              <span>Шаг {step + 1} из {TOTAL_STEPS}</span>
+              {step > 0 && (
+                <button onClick={() => go(step - 1, 'back')} className="flex items-center gap-1 hover:text-foreground">
+                  <ArrowLeft size={12} /> Назад
+                </button>
+              )}
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-tinted">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }} />
+            </div>
+          </div>
+        )}
+
+        {/* ── Step 0: type ── */}
+        {step === 0 && (
+          <Section title="Кто вы?" subtitle="Это настроит ваш кабинет под формат работы">
+            <ProfileTypeSelector value={profileType} onChange={setProfileType} />
+            <PrimaryButton onClick={() => go(1, 'next')}>Далее</PrimaryButton>
+          </Section>
+        )}
+
+        {/* ── Step 1: profile minimum ── */}
+        {step === 1 && (
+          <Section title="Ваш профиль" subtitle="Минимум, чтобы вас могли найти. Остальное — позже">
+            <Field label="Имя / название">
+              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
+            </Field>
+            <Field label="Город">
+              <input aria-label="Город" list="onb-cities" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Начните вводить город" className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
+              <datalist id="onb-cities">{cityNames.map((n) => <option key={n} value={n}>{n}</option>)}</datalist>
+            </Field>
+            <PrimaryButton onClick={saveProfileStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
+          </Section>
+        )}
+
+        {/* ── Step 2: categories ── */}
+        {step === 2 && (
+          <Section title="Чем вы занимаетесь?" subtitle="Выберите до 3 — подберём типовые услуги">
+            <div className="flex flex-wrap gap-2">
+              {CATEGORY_OPTIONS.map((opt) => {
+                const on = categories.includes(opt.value)
+                return (
+                  <button
+                    key={opt.value}
+                    onClick={() => setCategories((prev) => (on ? prev.filter((c) => c !== opt.value) : prev.length >= 3 ? prev : [...prev, opt.value]))}
+                    className={`rounded-full border px-3.5 py-2 text-[14px] transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
+                  >
+                    {on && <Check size={13} className="mr-1 inline" />}{opt.label}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="flex gap-2">
+              <GhostButton onClick={() => go(3, 'skip')}>Пропустить</GhostButton>
+              <PrimaryButton onClick={() => go(3, 'next')}>Далее</PrimaryButton>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Step 3: services ── */}
+        {step === 3 && (
+          <Section title="Ваши услуги" subtitle="Отметьте нужные и поправьте цену. Остальное добавите позже">
+            {templateServices.length === 0 ? (
+              <p className="text-[14px] text-foreground/50">Выберите категорию на прошлом шаге, чтобы увидеть шаблоны — или пропустите и добавьте услуги позже.</p>
+            ) : (
+              <div className="space-y-4">
+                {templateServices.map((g) => (
+                  <div key={g.category}>
+                    <p className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-foreground/40">{CATEGORY_OPTIONS.find((o) => o.value === g.category)?.label}</p>
+                    <div className="space-y-2">
+                      {g.items.map((t) => {
+                        const s = services[t.title] ?? { selected: false, price: t.suggestedPrice, durationMinutes: t.durationMinutes }
+                        return (
+                          <div key={t.title} className={`flex items-center gap-3 rounded-xl border p-3 ${s.selected ? 'border-primary/40 bg-primary/4' : 'border-border-rest'}`}>
+                            <button aria-label={`Выбрать услугу ${t.title}`} onClick={() => setServices((p) => ({ ...p, [t.title]: { ...s, selected: !s.selected } }))} className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${s.selected ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>
+                              {s.selected && <Check size={13} />}
+                            </button>
+                            <span className="flex-1 text-[14px] text-foreground">{t.title}</span>
+                            <input aria-label="Длительность в минутах" type="number" value={s.durationMinutes} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } }))} className="w-14 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                            <span className="text-[12px] text-foreground/40">мин</span>
+                            <input aria-label="Цена в рублях" type="number" value={s.price} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, price: Math.max(0, +e.target.value || 0) } }))} className="w-20 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                            <span className="text-[12px] text-foreground/40">₽</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex gap-2">
+              <GhostButton onClick={() => go(4, 'skip')}>Пропустить</GhostButton>
+              <PrimaryButton onClick={saveServicesStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Step 4: schedule ── */}
+        {step === 4 && (
+          <Section title="Когда вы работаете?" subtitle="Выберите типовой график — детально настроите позже">
+            <div className="space-y-2">
+              {SCHEDULE_PRESETS.map((p, i) => (
+                <button key={p.label} onClick={() => setSelectedPreset(i)} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-[14px] ${selectedPreset === i ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/80 hover:bg-surface-tinted'}`}>
+                  <span className={`flex size-5 items-center justify-center rounded-full border ${selectedPreset === i ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>{selectedPreset === i && <Check size={12} />}</span>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <GhostButton onClick={() => { setSelectedPreset(null); go(5, 'skip') }}>Пропустить</GhostButton>
+              <PrimaryButton onClick={saveScheduleStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Step 5: location ── */}
+        {step === 5 && (
+          <Section title="Где вы принимаете?" subtitle="Можно указать адрес или пропустить, если выезжаете к клиенту">
+            <Field label="Адрес (необязательно)">
+              <AddressInput value={address} onChange={(v, lat, lng) => { setAddress(v); setCoords({ lat, lng }) }} />
+            </Field>
+            <div className="flex gap-2">
+              <GhostButton onClick={() => finish('skip')}>Заполнить позже</GhostButton>
+              <PrimaryButton onClick={saveLocationStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Готово'}</PrimaryButton>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Step 6: done ── */}
+        {step === 6 && (
+          <div className="space-y-5 text-center">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-state-success/10 text-state-success"><Check size={28} /></div>
+            <div>
+              <h1 className="font-display text-[24px] font-semibold text-foreground">Профиль готов!</h1>
+              <p className="mt-1 text-[14px] text-foreground/50">Добавьте фото работ — профили с фото получают в 3× больше записей.</p>
+            </div>
+            <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
+              <p className="mb-2 text-[13px] font-medium text-foreground/70">Что улучшит профиль:</p>
+              <ul className="space-y-1.5 text-[14px] text-foreground/60">
+                <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Добавьте фото работ</li>
+                <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Заполните описание и услуги</li>
+                <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Поделитесь ссылкой на запись</li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
+              <Link href="/portfolio" className="flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/80 hover:bg-surface-tinted"><Share2 size={16} /> Добавить фото работ</Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-display text-[22px] font-semibold text-foreground">{title}</h1>
+        {subtitle && <p className="mt-1 text-[14px] text-foreground/50">{subtitle}</p>}
+      </div>
+      {children}
+    </div>
+  )
+}
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="space-y-1.5"><span className="block text-[13px] font-medium text-foreground/70">{label}</span>{children}</div>
+}
+function PrimaryButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return <button onClick={onClick} disabled={disabled} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-60">{children}</button>
+}
+function GhostButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return <button onClick={onClick} className="flex flex-1 items-center justify-center rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/70 hover:bg-surface-tinted">{children}</button>
+}
