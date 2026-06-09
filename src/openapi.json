@@ -11324,6 +11324,25 @@
           "vacationStart": {
             "format": "date",
             "type": "string"
+          },
+          "socialVk": {
+            "type": "string"
+          },
+          "socialTelegram": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "workingSince": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "specializationTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -11468,6 +11487,10 @@
           },
           "timezone": {
             "type": "string"
+          },
+          "workingSince": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "required": [
@@ -17657,6 +17680,34 @@
             "maxLength": 50,
             "minLength": 0,
             "type": "string"
+          },
+          "socialVk": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "socialTelegram": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "website": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "workingSince": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 2100,
+            "minimum": 1950
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -30519,6 +30570,14 @@
           {
             "in": "query",
             "name": "bbox",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "specialization",
             "required": false,
             "schema": {
               "type": "string"

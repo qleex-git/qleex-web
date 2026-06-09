@@ -65,7 +65,7 @@ describe('master onboarding wizard', () => {
   it('step 2 create is idempotent — a 409 falls back to update without crashing', async () => {
     const user = userEvent.setup()
     api.getMyProfile.mockResolvedValue({ data: { data: null } })
-    api.createProfile.mockRejectedValue({ isAxiosError: true, response: { status: 409 } })
+    api.createProfile.mockRejectedValue(Object.assign(new Error('conflict'), { isAxiosError: true, response: { status: 409 } }))
     api.updateProfile.mockResolvedValue({ data: { data: {} } })
 
     renderPage()

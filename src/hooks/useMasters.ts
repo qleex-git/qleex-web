@@ -9,6 +9,7 @@ export interface MasterFilters {
   q?: string
   sort?: string
   category?: ServiceCategory
+  specialization?: string
   priceMin?: number
   priceMax?: number
   minRating?: number
@@ -32,6 +33,7 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   if (f.q) result.q = f.q
   if (f.sort && f.sort !== 'DEFAULT') result.sort = f.sort
   if (f.category) result.category = f.category
+  if (f.specialization) result.specialization = f.specialization
   if (f.priceMin != null) result.priceMin = f.priceMin
   if (f.priceMax != null) result.priceMax = f.priceMax
   if (f.minRating != null) result.minRating = f.minRating
@@ -82,6 +84,7 @@ export function useMastersAvailability(filters: MasterFilters, page: number, siz
         q: filters.q,
         sort: filters.sort,
         category: filters.category,
+        specialization: filters.specialization,
         priceMin: filters.priceMin,
         priceMax: filters.priceMax,
         minRating: filters.minRating,

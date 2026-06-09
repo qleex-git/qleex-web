@@ -19,7 +19,7 @@ export function parseTimesOfDay(raw: string | null): TimeOfDayToken[] {
 }
 
 export function parseFiltersFromParams(params: URLSearchParams): {
-  sort: MasterSort; category?: ServiceCategory; priceMin?: number; priceMax?: number
+  sort: MasterSort; category?: ServiceCategory; specialization?: string; priceMin?: number; priceMax?: number
   minRating?: number; availableToday?: boolean
   latitude?: number; longitude?: number; radiusKm?: number
   availableDate?: string; timesOfDay: TimeOfDayToken[]
@@ -27,6 +27,7 @@ export function parseFiltersFromParams(params: URLSearchParams): {
   return {
     sort: (params.get('sort') as MasterSort) || 'DEFAULT',
     category: (params.get('category') as ServiceCategory) || undefined,
+    specialization: params.get('specialization') || undefined,
     priceMin: params.get('priceMin') ? Number(params.get('priceMin')) : undefined,
     priceMax: params.get('priceMax') ? Number(params.get('priceMax')) : undefined,
     minRating: params.get('minRating') ? Number(params.get('minRating')) : undefined,
@@ -43,6 +44,7 @@ function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): numbe
   let n = 0
   if (f.sort && f.sort !== 'DEFAULT') n++
   if (f.category) n++
+  if (f.specialization) n++
   if (f.priceMin != null) n++
   if (f.priceMax != null) n++
   if (f.minRating != null) n++
@@ -103,6 +105,7 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     q: debouncedQuery || undefined,
     sort: urlFilters.sort,
     category: urlFilters.category,
+    specialization: urlFilters.specialization,
     priceMin: urlFilters.priceMin,
     priceMax: urlFilters.priceMax,
     minRating: urlFilters.minRating,
@@ -176,6 +179,7 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
   const handleFilterChange = useCallback((partial: Partial<MasterFilters>) => {
     const updates: Record<string, string | undefined> = {}
     if ('sort' in partial) updates.sort = partial.sort
+    if ('specialization' in partial) updates.specialization = partial.specialization
     if ('category' in partial) {
       updates.category = partial.category
       // Same rationale as handleCategoryChange — a category from the filter

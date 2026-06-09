@@ -5,6 +5,7 @@ import { MapPin } from 'lucide-react'
 import type { MasterSort } from '@/types/api'
 import type { MasterFilters } from '@/hooks/useMasters'
 import { SORT_OPTIONS, GEO_SORT, CATEGORY_OPTIONS } from '@/features/masters/constants'
+import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
 
 /* ── Types ────────────────────────────────────────────────────────── */
@@ -103,7 +104,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
             return (
               <button
                 key={cat.value}
-                onClick={() => onChange({ category: isActive ? undefined : cat.value })}
+                onClick={() => onChange({ category: isActive ? undefined : cat.value, specialization: undefined })}
                 className={cn(
                   'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                   isActive
@@ -117,6 +118,34 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
           })}
         </div>
       </div>
+
+      {/* ── Specialization — sub-skills of the selected category (single-select) ── */}
+      {filters.category && SPECIALIZATIONS_BY_CATEGORY[filters.category]?.length > 0 && (
+        <div>
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+            Специализация
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SPECIALIZATIONS_BY_CATEGORY[filters.category].map((opt) => {
+              const isActive = filters.specialization === opt.key
+              return (
+                <button
+                  key={opt.key}
+                  onClick={() => onChange({ specialization: isActive ? undefined : opt.key })}
+                  className={cn(
+                    'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+                    isActive
+                      ? 'border-border-focus bg-surface-tinted text-primary'
+                      : 'border-border-interactive bg-white text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* ── Divider ── */}
       <div className="border-t border-border-rest" />

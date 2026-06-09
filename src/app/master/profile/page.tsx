@@ -28,7 +28,8 @@ import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { AddressInput } from '@/components/master/AddressInput'
-import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft } from 'lucide-react'
+import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe } from 'lucide-react'
+import { ALL_SPECIALIZATIONS } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
   AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
@@ -50,6 +51,11 @@ const schema = z.object({
   cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
   socialInstagram: z.string().max(100).optional().or(z.literal('')),
   socialTiktok: z.string().max(100).optional().or(z.literal('')),
+  socialVk: z.string().max(100).optional().or(z.literal('')),
+  socialTelegram: z.string().max(100).optional().or(z.literal('')),
+  website: z.string().max(500).optional().or(z.literal('')),
+  workingSince: z.union([z.number().int().min(1950).max(new Date().getFullYear()), z.nan().transform(() => undefined)]).optional(),
+  tags: z.array(z.string()).optional(),
   minAdvanceMinutes: z.union([z.number().int().min(0).max(10080), z.nan().transform(() => undefined)]).optional(),
   maxAdvanceDays: z.union([z.number().int().min(1).max(365), z.nan().transform(() => undefined)]).optional(),
 })
@@ -81,6 +87,8 @@ export default function MasterProfilePage() {
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
+        socialVk: profile.socialVk ?? '', socialTelegram: profile.socialTelegram ?? '', website: profile.website ?? '',
+        workingSince: profile.workingSince ?? undefined, tags: profile.specializationTags ?? [],
         minAdvanceMinutes: profile.minAdvanceMinutes ?? 120, maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
     }
@@ -95,6 +103,11 @@ export default function MasterProfilePage() {
         latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
+        socialVk: normalizeSocialHandle(data.socialVk) || undefined,
+        socialTelegram: normalizeSocialHandle(data.socialTelegram) || undefined,
+        website: data.website?.trim() || undefined,
+        workingSince: data.workingSince ?? undefined,
+        tags: data.tags ?? [],
         minAdvanceMinutes: data.minAdvanceMinutes ?? undefined, maxAdvanceDays: data.maxAdvanceDays ?? undefined,
       }
       return profile
@@ -305,7 +318,64 @@ export default function MasterProfilePage() {
                 <FormInput {...register('socialTiktok')} placeholder="username" className="pl-10" />
               </div>
             </Field>
+            <Field label="VK" error={errors.socialVk?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted-foreground">VK</div>
+                <FormInput {...register('socialVk')} placeholder="username или id" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="Telegram" error={errors.socialTelegram?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Send size={16} />
+                </div>
+                <FormInput {...register('socialTelegram')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="Сайт" error={errors.website?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Globe size={16} />
+                </div>
+                <FormInput {...register('website')} placeholder="example.com" className="pl-10" />
+              </div>
+            </Field>
           </div>
+        </Section>
+
+        {/* ═══ О себе: специализация + опыт ═══ */}
+        <Section title="О себе" description="Специализация и опыт повышают доверие и помогают клиентам вас найти">
+          <Field label="Специализация">
+            <div className="flex flex-wrap gap-2">
+              {ALL_SPECIALIZATIONS.map((opt) => {
+                const on = (watch('tags') ?? []).includes(opt.key)
+                return (
+                  <button
+                    type="button"
+                    key={opt.key}
+                    onClick={() => {
+                      const cur = watch('tags') ?? []
+                      setValue('tags', on ? cur.filter((k) => k !== opt.key) : (cur.length >= 12 ? cur : [...cur, opt.key]), { shouldDirty: true })
+                    }}
+                    className={cn(
+                      'rounded-full border px-3 py-1.5 text-[13px] transition-colors',
+                      on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </Field>
+          <Field label="Работаю с (год)" error={errors.workingSince?.message}>
+            <FormInput
+              type="number"
+              {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
+              placeholder={`Например, ${new Date().getFullYear() - 5}`}
+              className="max-w-[180px]"
+            />
+          </Field>
         </Section>
 
         {/* ═══ Параметры записи ═══ */}

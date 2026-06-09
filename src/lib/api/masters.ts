@@ -43,6 +43,7 @@ export const mastersApi = {
      * call sites.
      */
     bbox?: string;
+    specialization?: string;
   } = {}) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
       params: cleanParams({
@@ -61,6 +62,7 @@ export const mastersApi = {
         longitude: params.longitude,
         radiusKm: params.radiusKm,
         bbox: params.bbox,
+        specialization: params.specialization,
       }),
     }),
 
@@ -73,7 +75,7 @@ export const mastersApi = {
     availableDate: string; timesOfDay?: string[]; page?: number; size?: number;
     city?: string; salonId?: string; q?: string; sort?: string;
     category?: string; priceMin?: number; priceMax?: number;
-    minRating?: number; latitude?: number; longitude?: number; radiusKm?: number; bbox?: string;
+    minRating?: number; latitude?: number; longitude?: number; radiusKm?: number; bbox?: string; specialization?: string;
   }) =>
     api.get<ApiResponse<MasterCatalogPage>>('/public/masters/availability', {
       params: cleanParams({
@@ -93,6 +95,7 @@ export const mastersApi = {
         longitude: params.longitude,
         radiusKm: params.radiusKm,
         bbox: params.bbox,
+        specialization: params.specialization,
       }),
     }),
 

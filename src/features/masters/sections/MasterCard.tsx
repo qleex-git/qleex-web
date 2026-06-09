@@ -48,6 +48,7 @@ interface MasterCardMaster {
   onVacation?: boolean
   salonName?: string
   createdAt?: string
+  workingSince?: number
 }
 
 interface MasterCardProps {
@@ -59,6 +60,19 @@ interface MasterCardProps {
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
+
+/** "опыт N лет/года/год" from a starting year, or null if < 1 year / unset. */
+function experienceYears(workingSince?: number): string | null {
+  if (workingSince == null) return null
+  const n = new Date().getFullYear() - workingSince
+  if (n < 1) return null
+  const mod10 = n % 10
+  const mod100 = n % 100
+  const unit = mod10 === 1 && mod100 !== 11 ? 'год'
+    : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'года'
+    : 'лет'
+  return `${n} ${unit}`
+}
 
 export function MasterCard({ master, featured, index, onTap, onBook }: MasterCardProps) {
   const today = useToday()
@@ -172,6 +186,12 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
             <span className="text-[8px] text-border-interactive">●</span>
           )}
           <span className="text-[13px] text-text-muted">{master.city}</span>
+          {experienceYears(master.workingSince) != null && (
+            <>
+              <span className="text-[8px] text-border-interactive">●</span>
+              <span className="text-[13px] text-text-muted">опыт {experienceYears(master.workingSince)}</span>
+            </>
+          )}
         </div>
 
         {/* Salon badge */}

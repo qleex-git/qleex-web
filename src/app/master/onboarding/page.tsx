@@ -13,6 +13,7 @@ import { ProfileTypeSelector, type ProfileType } from '@/components/master/Profi
 import { AddressInput } from '@/components/master/AddressInput'
 import { CATEGORY_OPTIONS } from '@/lib/filters'
 import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding/service-templates'
+import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
 import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
@@ -45,6 +46,7 @@ export default function MasterOnboardingPage() {
   const [displayName, setDisplayName] = useState('')
   const [city, setCity] = useState('')
   const [categories, setCategories] = useState<ServiceCategory[]>([])
+  const [specializations, setSpecializations] = useState<string[]>([])
   const [services, setServices] = useState<DraftServices>({})
   const [addedTitles, setAddedTitles] = useState<Set<string>>(new Set())
   const [selectedPreset, setSelectedPreset] = useState<number | null>(0)
@@ -72,6 +74,7 @@ export default function MasterOnboardingPage() {
         setDisplayName(draft.displayName || profile?.displayName || user.name || '')
         setCity(draft.city || '')
         setCategories(draft.categories || [])
+        setSpecializations(draft.specializations || [])
         setServices(draft.services || {})
         setAddress(draft.address || '')
         setStep(draft.step || 0)
@@ -99,12 +102,13 @@ export default function MasterOnboardingPage() {
       displayName,
       city,
       categories,
+      specializations,
       services,
       address,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, services, address])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, address])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -146,11 +150,34 @@ export default function MasterOnboardingPage() {
       }
       hasProfileRef.current = true
       // Persist synchronously so a tab-close right after create can still resume.
-      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, services, address, hasProfile: true })
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, address, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
     } catch {
       toast.error('Не удалось сохранить профиль. Попробуйте ещё раз')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // ── Step 2.5: persist specialization tags (optional) ──
+  async function saveCategoriesStep() {
+    if (specializations.length === 0) {
+      go(3, 'next')
+      return
+    }
+    setBusy(true)
+    try {
+      const matched = (cities ?? []).find((c) => c.name === city)
+      const payload: UpsertMasterProfileDto = {
+        displayName: displayName.trim(), city, cityId: matched?.id,
+        profileType: profileType ?? 'INDIVIDUAL', tags: specializations,
+      }
+      await mastersApi.updateProfile(payload)
+      await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      go(3, 'next')
+    } catch {
+      toast.error('Не удалось сохранить специализацию. Попробуйте ещё раз')
     } finally {
       setBusy(false)
     }
@@ -315,7 +342,7 @@ export default function MasterOnboardingPage() {
         {step === 2 && (
           <Section title="Чем вы занимаетесь?" subtitle="Выберите до 3 — подберём типовые услуги">
             <div className="flex flex-wrap gap-2">
-              {CATEGORY_OPTIONS.map((opt) => {
+              {CATEGORY_OPTIONS.filter((opt) => opt.value !== 'OTHER').map((opt) => {
                 const on = categories.includes(opt.value)
                 return (
                   <button
@@ -328,9 +355,29 @@ export default function MasterOnboardingPage() {
                 )
               })}
             </div>
+            {categories.some((c) => (SPECIALIZATIONS_BY_CATEGORY[c]?.length ?? 0) > 0) && (
+              <div className="space-y-2">
+                <p className="text-[13px] font-medium text-foreground/70">Специализация (необязательно)</p>
+                <div className="flex flex-wrap gap-2">
+                  {categories.flatMap((c) => SPECIALIZATIONS_BY_CATEGORY[c] ?? []).map((opt) => {
+                    const on = specializations.includes(opt.key)
+                    return (
+                      <button
+                        type="button"
+                        key={opt.key}
+                        onClick={() => setSpecializations((prev) => (on ? prev.filter((k) => k !== opt.key) : prev.length >= 12 ? prev : [...prev, opt.key]))}
+                        className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
+                      >
+                        {on && <Check size={12} className="mr-1 inline" />}{opt.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
             <div className="flex gap-2">
               <GhostButton onClick={() => go(3, 'skip')}>Пропустить</GhostButton>
-              <PrimaryButton onClick={() => go(3, 'next')}>Далее</PrimaryButton>
+              <PrimaryButton onClick={saveCategoriesStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
             </div>
           </Section>
         )}

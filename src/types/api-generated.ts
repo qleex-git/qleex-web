@@ -9378,6 +9378,12 @@ export interface components {
             vacationEnd?: string;
             /** Format: date */
             vacationStart?: string;
+            socialVk?: string;
+            socialTelegram?: string;
+            website?: string;
+            /** Format: int32 */
+            workingSince?: number;
+            specializationTags?: string[];
         };
         MasterProfileSummaryDto: {
             availableSlotsPreview: string[];
@@ -9423,6 +9429,8 @@ export interface components {
             shortAddress?: string;
             slug?: string;
             timezone?: string;
+            /** Format: int32 */
+            workingSince?: number;
         };
         MasterRankingDto: {
             /** Format: double */
@@ -11336,6 +11344,12 @@ export interface components {
             socialInstagram?: string;
             socialTiktok?: string;
             timezone?: string;
+            socialVk?: string;
+            socialTelegram?: string;
+            website?: string;
+            /** Format: int32 */
+            workingSince?: number;
+            tags?: string[];
         };
         UpsertSavedAddressDto: {
             accessNotes?: {
@@ -19968,6 +19982,7 @@ export interface operations {
                 longitude?: number;
                 radiusKm?: number;
                 bbox?: string;
+                specialization?: string;
             };
             header?: never;
             path?: never;

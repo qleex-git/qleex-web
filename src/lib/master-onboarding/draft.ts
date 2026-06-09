@@ -12,6 +12,7 @@ export interface OnboardingDraft {
   displayName: string
   city: string
   categories: ServiceCategory[]
+  specializations: string[]
   // Persisted so a refresh mid-wizard doesn't lose price/duration edits or address.
   services: Record<string, { selected: boolean; price: number; durationMinutes: number }>
   address: string
