@@ -7,13 +7,31 @@ import { validateImageFile } from '@/lib/upload-api'
 
 interface ImageUploadProps {
   onUpload: (file: File) => void
+  /**
+   * Opt-in batch mode. When `multiple` is set, the picker accepts several files
+   * at once and they are forwarded here (validated) instead of via `onUpload`.
+   * Single-file callers (onboarding) leave this undefined and behave as before.
+   */
+  onUploadMany?: (files: File[]) => void
+  multiple?: boolean
+  /** In `multiple` mode, cap how many files are accepted per pick (extra are dropped with a notice). */
+  maxFiles?: number
   isUploading?: boolean
   error?: string | null
   disabled?: boolean
   className?: string
 }
 
-export function ImageUpload({ onUpload, isUploading, error, disabled, className }: ImageUploadProps) {
+export function ImageUpload({
+  onUpload,
+  onUploadMany,
+  multiple,
+  maxFiles,
+  isUploading,
+  error,
+  disabled,
+  className,
+}: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -41,18 +59,55 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
     [onUpload],
   )
 
+  // Batch mode: validate each file, forward the valid ones together. No preview
+  // (the parent grid renders the results). A clear, additive code path so the
+  // single-file behaviour above is untouched.
+  const handleFiles = useCallback(
+    (files: File[]) => {
+      if (!files.length) return
+      let candidates = files
+      let cappedNote: string | null = null
+      if (maxFiles != null && candidates.length > maxFiles) {
+        cappedNote = `Можно добавить ещё ${maxFiles} — лишние пропущены`
+        candidates = candidates.slice(0, maxFiles)
+      }
+      const valid: File[] = []
+      let rejected = 0
+      for (const f of candidates) {
+        if (validateImageFile(f)) rejected++
+        else valid.push(f)
+      }
+      setLocalError(
+        rejected > 0
+          ? `${rejected} файл(ов) пропущено (формат или размер)`
+          : cappedNote,
+      )
+      if (valid.length) onUploadMany?.(valid)
+    },
+    [maxFiles, onUploadMany],
+  )
+
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault()
       setDragOver(false)
       if (disabled || isUploading) return
+      if (multiple) {
+        handleFiles(Array.from(e.dataTransfer.files))
+        return
+      }
       const file = e.dataTransfer.files[0]
       if (file) handleFile(file)
     },
-    [disabled, isUploading, handleFile],
+    [disabled, isUploading, multiple, handleFile, handleFiles],
   )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (multiple) {
+      handleFiles(Array.from(e.target.files ?? []))
+      e.target.value = ''
+      return
+    }
     const file = e.target.files?.[0]
     if (file) handleFile(file)
     e.target.value = ''
@@ -127,7 +182,9 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
           <>
             <Upload size={28} className="text-muted-foreground" />
             <div className="text-center">
-              <p className="text-sm font-medium">Нажмите или перетащите файл</p>
+              <p className="text-sm font-medium">
+                {multiple ? 'Нажмите или перетащите фото (можно несколько)' : 'Нажмите или перетащите файл'}
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, WebP, GIF · до 5 МБ</p>
             </div>
           </>
@@ -136,7 +193,7 @@ export function ImageUpload({ onUpload, isUploading, error, disabled, className 
 
       {displayError && <p className="text-xs text-destructive">{displayError}</p>}
 
-      <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить изображение" className="hidden" onChange={handleChange} />
+      <input ref={inputRef} type="file" accept="image/*" multiple={multiple} aria-label="Загрузить изображение" className="hidden" onChange={handleChange} />
     </div>
   )
 }

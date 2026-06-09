@@ -1,18 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/lib/api', () => ({
   mastersApi: {
     getMyProfile: vi.fn(),
+    addPortfolioPhoto: vi.fn(),
+    deletePortfolioPhoto: vi.fn(),
   },
+}))
+
+const mockUpload = vi.fn()
+vi.mock('@/hooks/useUpload', () => ({
+  useUpload: () => ({ upload: mockUpload, isUploading: false, error: null }),
 }))
 
 import PortfolioPage from '../page'
 import { mastersApi } from '@/lib/api'
 
 const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
+const mockAddPhoto = vi.mocked(mastersApi.addPortfolioPhoto)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -74,5 +82,45 @@ describe('Master Portfolio Page', () => {
     await waitFor(() => {
       expect(screen.getByText(/Нет фото/i)).toBeInTheDocument()
     })
+  })
+
+  it('upload input accepts multiple files (batch work-photo upload)', async () => {
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileNoPhotos } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Добавить фото работ')).toBeInTheDocument()
+    })
+    const input = screen.getByLabelText('Загрузить изображение') as HTMLInputElement
+    expect(input.multiple).toBe(true)
+  })
+
+  it('uploads every picked file sequentially via addPortfolioPhoto', async () => {
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileNoPhotos } } as never)
+    mockUpload.mockResolvedValue({ publicUrl: 'https://cdn/x.jpg', key: 'k' })
+    mockAddPhoto.mockResolvedValue({ data: { success: true, data: {} } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+    await waitFor(() => expect(screen.getByText('Добавить фото работ')).toBeInTheDocument())
+
+    const input = screen.getByLabelText('Загрузить изображение') as HTMLInputElement
+    const files = [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.png', { type: 'image/png' }),
+      new File(['c'], 'c.png', { type: 'image/png' }),
+    ]
+    await act(async () => {
+      fireEvent.change(input, { target: { files } })
+    })
+
+    await waitFor(() => expect(mockAddPhoto).toHaveBeenCalledTimes(3))
+    // sortOrder is appended after the (zero) existing photos: 1, 2, 3
+    expect(mockAddPhoto).toHaveBeenNthCalledWith(1, expect.objectContaining({ sortOrder: 1 }))
+    expect(mockAddPhoto).toHaveBeenNthCalledWith(3, expect.objectContaining({ sortOrder: 3 }))
   })
 })

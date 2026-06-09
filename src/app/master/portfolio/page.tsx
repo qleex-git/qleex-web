@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ImageUpload } from '@/components/ui/ImageUpload'
@@ -10,9 +11,12 @@ import { Trash2, ImageIcon, ShieldX } from 'lucide-react'
 import Image from 'next/image'
 import { useUpload } from '@/hooks/useUpload'
 
+const MAX_PHOTOS = 20
+
 export default function MasterPortfolioPage() {
   const qc = useQueryClient()
   const { upload, isUploading, error: uploadError } = useUpload()
+  const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -31,6 +35,36 @@ export default function MasterPortfolioPage() {
     onError: (err) => handleMutationError(err),
   })
 
+  // Batch upload: several work photos at once. Uploaded sequentially so sortOrder
+  // stays stable and S3/backend aren't hammered. Respects the 20-photo cap and
+  // surfaces per-file failures without aborting the rest.
+  const addMany = async (files: File[]) => {
+    const current = profile?.portfolio.length ?? 0
+    const slots = MAX_PHOTOS - current
+    const picked = files.slice(0, Math.max(0, slots))
+    if (picked.length < files.length) {
+      toast.warning(`Лимит ${MAX_PHOTOS} фото — загружаем ${picked.length} из ${files.length}`)
+    }
+    if (!picked.length) return
+    setBatch({ done: 0, total: picked.length })
+    let ok = 0
+    for (let i = 0; i < picked.length; i++) {
+      const file = picked[i]
+      if (!file) continue
+      try {
+        const { publicUrl, key } = await upload(file)
+        await mastersApi.addPortfolioPhoto({ url: publicUrl, storageKey: key, sortOrder: current + i + 1 })
+        ok++
+      } catch (err) {
+        handleMutationError(err)
+      }
+      setBatch({ done: i + 1, total: picked.length })
+    }
+    setBatch(null)
+    qc.invalidateQueries({ queryKey: ['master', 'me'] })
+    if (ok > 0) toast.success(`Добавлено фото: ${ok} — обработка займёт несколько секунд`)
+  }
+
   const remove = useMutation({
     mutationFn: (id: string) => mastersApi.deletePortfolioPhoto(id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Фото удалено') },
@@ -38,22 +72,30 @@ export default function MasterPortfolioPage() {
   })
 
   const photos = profile?.portfolio ?? []
-  const canAdd = photos.length < 20
+  const canAdd = photos.length < MAX_PHOTOS
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Портфолио" description={`${photos.length} / 20 фото`} />
+      <PageHeader title="Портфолио" description={`${photos.length} / ${MAX_PHOTOS} фото`} />
 
       {/* Upload area */}
       {canAdd && (
         <div className="rounded-2xl border border-border-rest bg-white p-5 space-y-3">
-          <h2 className="text-[14px] font-medium text-foreground">Добавить фото</h2>
+          <h2 className="text-[14px] font-medium text-foreground">Добавить фото работ</h2>
           <ImageUpload
+            multiple
+            maxFiles={MAX_PHOTOS - photos.length}
             onUpload={(file) => add.mutate(file)}
-            isUploading={isUploading || add.isPending}
+            onUploadMany={addMany}
+            isUploading={isUploading || add.isPending || batch != null}
             error={uploadError}
-            disabled={add.isPending}
+            disabled={add.isPending || batch != null}
           />
+          {batch != null && (
+            <p className="text-[13px] text-muted-foreground" aria-live="polite">
+              Загрузка {batch.done} из {batch.total}…
+            </p>
+          )}
         </div>
       )}
 
