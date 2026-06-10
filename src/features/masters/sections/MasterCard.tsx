@@ -40,7 +40,6 @@ interface MasterCardMaster {
   services: { id: string; title: string; price: number; active: boolean }[]
   averageRating?: number
   reviewCount: number
-  premium: boolean
   featured: boolean
   slug?: string
   nextSlotAt?: string

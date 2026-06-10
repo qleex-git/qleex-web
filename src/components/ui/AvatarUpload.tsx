@@ -79,7 +79,7 @@ export function AvatarUpload({
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
           className={cn(
-            'relative flex shrink-0 items-center justify-center overflow-hidden border-2 border-dashed transition-colors',
+            'group relative flex shrink-0 items-center justify-center overflow-hidden border-2 border-dashed transition-colors',
             sizeClass,
             shapeClass,
             displayUrl ? 'border-transparent' : 'border-border hover:border-primary/50 hover:bg-muted/40',
@@ -102,13 +102,13 @@ export function AvatarUpload({
                 className="h-full w-full object-cover"
               />
               <div className={cn(
-                'absolute inset-0 flex items-center justify-center bg-black/0 transition-colors hover:bg-black/30',
+                'absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30 group-focus-visible:bg-black/30',
                 isUploading && 'bg-black/40',
               )}>
                 {isUploading ? (
                   <Loader2 size={20} className="animate-spin text-white" />
                 ) : (
-                  <Camera size={18} className="text-white opacity-0 transition-opacity group-hover:opacity-100 hover:!opacity-100" style={{ opacity: 0 }} onMouseEnter={e => (e.currentTarget.style.opacity = '1')} onMouseLeave={e => (e.currentTarget.style.opacity = '0')} />
+                  <Camera size={18} className="text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
                 )}
               </div>
             </>

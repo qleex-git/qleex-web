@@ -176,7 +176,7 @@ export default function MasterProfilePage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-w-3xl">
       {user && <PendingDeletionBanner user={user} />}
 
       <div>

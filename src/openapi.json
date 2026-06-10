@@ -10384,7 +10384,8 @@
               "REVIEW_CREATED",
               "REVIEW_REPLY",
               "TIP_RECEIVED",
-              "REBOOK_REMINDER"
+              "REBOOK_REMINDER",
+              "REVIEW_REQUEST"
             ],
             "type": "string"
           }
@@ -11297,8 +11298,20 @@
           "socialInstagram": {
             "type": "string"
           },
+          "socialTelegram": {
+            "type": "string"
+          },
           "socialTiktok": {
             "type": "string"
+          },
+          "socialVk": {
+            "type": "string"
+          },
+          "specializationTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "taxStatus": {
             "type": "string"
@@ -11325,24 +11338,12 @@
             "format": "date",
             "type": "string"
           },
-          "socialVk": {
-            "type": "string"
-          },
-          "socialTelegram": {
-            "type": "string"
-          },
           "website": {
             "type": "string"
           },
           "workingSince": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "specializationTags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
@@ -11401,6 +11402,10 @@
           },
           "bio": {
             "type": "string"
+          },
+          "bookingsLast30d": {
+            "format": "int32",
+            "type": "integer"
           },
           "city": {
             "type": "string"
@@ -11489,17 +11494,14 @@
             "type": "string"
           },
           "workingSince": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "bookingsLast30d": {
-            "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "availableSlotsPreview",
           "badges",
+          "bookingsLast30d",
           "city",
           "displayName",
           "favoritesCount",
@@ -11509,8 +11511,7 @@
           "precisionLevel",
           "profileType",
           "reviewCount",
-          "services",
-          "bookingsLast30d"
+          "services"
         ],
         "type": "object"
       },
@@ -13595,6 +13596,23 @@
         },
         "required": [
           "reason"
+        ],
+        "type": "object"
+      },
+      "ReorderPortfolioDto": {
+        "properties": {
+          "photoIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "photoIds"
         ],
         "type": "object"
       },
@@ -17676,13 +17694,13 @@
             "minLength": 0,
             "type": "string"
           },
-          "socialTiktok": {
+          "socialTelegram": {
             "maxLength": 100,
             "minLength": 0,
             "type": "string"
           },
-          "timezone": {
-            "maxLength": 50,
+          "socialTiktok": {
+            "maxLength": 100,
             "minLength": 0,
             "type": "string"
           },
@@ -17691,8 +17709,16 @@
             "minLength": 0,
             "type": "string"
           },
-          "socialTelegram": {
-            "maxLength": 100,
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 0,
+            "type": "array"
+          },
+          "timezone": {
+            "maxLength": 50,
             "minLength": 0,
             "type": "string"
           },
@@ -17702,17 +17728,10 @@
             "type": "string"
           },
           "workingSince": {
-            "type": "integer",
             "format": "int32",
             "maximum": 2100,
-            "minimum": 1950
-          },
-          "tags": {
-            "type": "array",
-            "maxItems": 12,
-            "items": {
-              "type": "string"
-            }
+            "minimum": 1950,
+            "type": "integer"
           }
         },
         "required": [
@@ -25390,6 +25409,36 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePortfolioPhotoDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/portfolio/reorder": {
+      "put": {
+        "operationId": "reorderPortfolio",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPortfolioDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPortfolioPhotoDto"
                 }
               }
             },

@@ -68,9 +68,9 @@ export default function MasterNotificationsPage() {
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <div className="h-6 w-32 rounded-lg bg-muted animate-pulse" />
+        <div className="h-6 w-32 rounded-lg motion-shimmer" />
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-16 w-full rounded-xl bg-muted animate-pulse" />
+          <div key={i} className="h-16 w-full rounded-xl motion-shimmer" />
         ))}
       </div>
     )

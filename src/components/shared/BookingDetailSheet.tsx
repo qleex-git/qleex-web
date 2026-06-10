@@ -58,9 +58,12 @@ interface BookingDetailSheetProps {
   onOpenChange: (open: boolean) => void
   userRole?: 'CLIENT' | 'MASTER'
   isSalonOwner?: boolean
+  // When opened from the review-request CTA (deep link `?open=<id>&review=1`),
+  // auto-open the review form so the client lands directly on it (one tap).
+  autoOpenReview?: boolean
 }
 
-export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CLIENT', isSalonOwner = false }: BookingDetailSheetProps) {
+export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CLIENT', isSalonOwner = false, autoOpenReview = false }: BookingDetailSheetProps) {
   const router = useRouter()
   const cancel = useCancelBooking()
   const confirm = useConfirmBooking()
@@ -77,6 +80,18 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
   const toggleFavorite = useToggleFavorite()
+
+  // Auto-open the review form for the review-request deep link. Once per open
+  // cycle; no-op if the booking can't be reviewed (already reviewed / not
+  // COMPLETED) so a stale link never opens an empty form.
+  const autoReviewDoneRef = useRef(false)
+  useEffect(() => {
+    if (!open) { autoReviewDoneRef.current = false; return }
+    if (autoOpenReview && booking?.canReview && !autoReviewDoneRef.current) {
+      autoReviewDoneRef.current = true
+      setReviewOpen(true)
+    }
+  }, [open, autoOpenReview, booking?.canReview])
 
   if (!booking) return null
 

@@ -12,8 +12,11 @@ export function useOpenBookingFromQuery(options: {
   setSelectedBooking: (b: Booking | null) => void
   setActiveTab?: (tab: string) => void
   activeStatuses: Booking['status'][]
+  // When the deep link carries `review=1` (review-request CTA), signal the page
+  // to auto-open the review form on the opened booking. No-op for plain `open=`.
+  setAutoOpenReview?: (v: boolean) => void
 }) {
-  const { bookings, isLoading, setSelectedBooking, setActiveTab, activeStatuses } = options
+  const { bookings, isLoading, setSelectedBooking, setActiveTab, activeStatuses, setAutoOpenReview } = options
   const searchParams = useSearchParams()
   const router = useRouter()
   // usePathname instead of window.location: SSR-safe (window is undefined during
@@ -22,6 +25,7 @@ export function useOpenBookingFromQuery(options: {
   const resolvedRef = useRef(false)
 
   const openId = searchParams.get('open')
+  const wantsReview = searchParams.get('review') === '1'
 
   useEffect(() => {
     if (!openId || resolvedRef.current || isLoading) return
@@ -29,6 +33,7 @@ export function useOpenBookingFromQuery(options: {
     const clearOpenParam = () => {
       const params = new URLSearchParams(searchParams.toString())
       params.delete('open')
+      params.delete('review')
       const qs = params.toString()
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     }
@@ -51,6 +56,7 @@ export function useOpenBookingFromQuery(options: {
         setActiveTab('history')
       }
       setSelectedBooking(found)
+      if (wantsReview) setAutoOpenReview?.(true)
       clearOpenParam()
       return
     }
@@ -62,6 +68,7 @@ export function useOpenBookingFromQuery(options: {
       .then((res) => {
         if (res.data?.data) {
           setSelectedBooking(res.data.data)
+          if (wantsReview) setAutoOpenReview?.(true)
         } else {
           toast.error('Запись не найдена или недоступна')
         }
@@ -72,5 +79,5 @@ export function useOpenBookingFromQuery(options: {
       .finally(() => {
         clearOpenParam()
       })
-  }, [openId, isLoading, bookings, setSelectedBooking, setActiveTab, activeStatuses, router, searchParams, pathname])
+  }, [openId, wantsReview, isLoading, bookings, setSelectedBooking, setActiveTab, setAutoOpenReview, activeStatuses, router, searchParams, pathname])
 }

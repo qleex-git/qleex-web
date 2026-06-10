@@ -2884,6 +2884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/portfolio/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderPortfolio"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/portfolio/{photoId}": {
         parameters: {
             query?: never;
@@ -9083,7 +9099,7 @@ export interface components {
             read: boolean;
             title: string;
             /** @enum {string} */
-            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "REBOOK_REMINDER";
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "REBOOK_REMINDER" | "REVIEW_REQUEST";
         };
         IntakeAnswerDto: {
             booleanValue?: boolean;
@@ -9366,7 +9382,10 @@ export interface components {
             shortAddress?: string;
             slug?: string;
             socialInstagram?: string;
+            socialTelegram?: string;
             socialTiktok?: string;
+            socialVk?: string;
+            specializationTags?: string[];
             taxStatus: string;
             /** Format: date-time */
             taxStatusDeclaredAt?: string;
@@ -9378,12 +9397,9 @@ export interface components {
             vacationEnd?: string;
             /** Format: date */
             vacationStart?: string;
-            socialVk?: string;
-            socialTelegram?: string;
             website?: string;
             /** Format: int32 */
             workingSince?: number;
-            specializationTags?: string[];
         };
         MasterProfileSummaryDto: {
             availableSlotsPreview: string[];
@@ -9394,6 +9410,8 @@ export interface components {
             avgResponseMinutes?: number;
             badges: string[];
             bio?: string;
+            /** Format: int32 */
+            bookingsLast30d: number;
             city: string;
             cityId?: string;
             /** Format: date-time */
@@ -9431,8 +9449,6 @@ export interface components {
             timezone?: string;
             /** Format: int32 */
             workingSince?: number;
-            /** Format: int32 */
-            bookingsLast30d: number;
         };
         MasterRankingDto: {
             /** Format: double */
@@ -10088,6 +10104,9 @@ export interface components {
         };
         RejectPayoutSettingsDto: {
             reason: string;
+        };
+        ReorderPortfolioDto: {
+            photoIds: string[];
         };
         ReorderServicesDto: {
             serviceIds: string[];
@@ -11344,14 +11363,14 @@ export interface components {
             profileType?: "INDIVIDUAL" | "SALON_OWNER";
             shortAddress?: string;
             socialInstagram?: string;
-            socialTiktok?: string;
-            timezone?: string;
-            socialVk?: string;
             socialTelegram?: string;
+            socialTiktok?: string;
+            socialVk?: string;
+            tags?: string[];
+            timezone?: string;
             website?: string;
             /** Format: int32 */
             workingSince?: number;
-            tags?: string[];
         };
         UpsertSavedAddressDto: {
             accessNotes?: {
@@ -16228,6 +16247,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePortfolioPhotoDto"];
+                };
+            };
+        };
+    };
+    reorderPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderPortfolioDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPortfolioPhotoDto"];
                 };
             };
         };

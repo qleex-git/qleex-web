@@ -8,6 +8,7 @@ vi.mock('@/lib/api', () => ({
     getMyProfile: vi.fn(),
     addPortfolioPhoto: vi.fn(),
     deletePortfolioPhoto: vi.fn(),
+    reorderPortfolio: vi.fn(),
   },
 }))
 
@@ -96,6 +97,41 @@ describe('Master Portfolio Page', () => {
     })
     const input = screen.getByLabelText('Загрузить изображение') as HTMLInputElement
     expect(input.multiple).toBe(true)
+  })
+
+  it('shows drag handles + reorder hint when there is more than one photo', async () => {
+    const withPhotos = {
+      ...profileNoPhotos,
+      portfolio: [
+        { id: 'p1', url: 'https://cdn/1.jpg', thumbnailUrl: null, sortOrder: 0, moderationStatus: 'APPROVED' },
+        { id: 'p2', url: 'https://cdn/2.jpg', thumbnailUrl: null, sortOrder: 1, moderationStatus: 'APPROVED' },
+      ],
+    }
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: withPhotos } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getAllByLabelText('Перетащить фото')).toHaveLength(2)
+    })
+    expect(screen.getByText(/Перетащите фото за уголок/i)).toBeInTheDocument()
+  })
+
+  it('hides drag handles when there is a single photo', async () => {
+    const onePhoto = {
+      ...profileNoPhotos,
+      portfolio: [{ id: 'p1', url: 'https://cdn/1.jpg', thumbnailUrl: null, sortOrder: 0, moderationStatus: 'APPROVED' }],
+    }
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: onePhoto } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+
+    await waitFor(() => expect(screen.getByLabelText('Удалить фото')).toBeInTheDocument())
+    expect(screen.queryByLabelText('Перетащить фото')).not.toBeInTheDocument()
   })
 
   it('uploads every picked file sequentially via addPortfolioPhoto', async () => {

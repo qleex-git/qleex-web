@@ -47,6 +47,7 @@ function BookingsPageInner() {
   const { data: bookings, isLoading, refetch } = useBookings(auth)
   const cancelMutation = useCancelBooking()
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [autoOpenReview, setAutoOpenReview] = useState(false)
   const [activeTab, setActiveTab] = useState('upcoming')
   const [masterQuery, setMasterQuery] = useState('')
 
@@ -83,6 +84,7 @@ function BookingsPageInner() {
     setSelectedBooking,
     setActiveTab,
     activeStatuses: ACTIVE,
+    setAutoOpenReview,
   })
 
   const tabs = [
@@ -247,7 +249,8 @@ function BookingsPageInner() {
       <BookingDetailSheet
         booking={selectedBooking}
         open={!!selectedBooking}
-        onOpenChange={(v) => { if (!v) setSelectedBooking(null) }}
+        autoOpenReview={autoOpenReview}
+        onOpenChange={(v) => { if (!v) { setSelectedBooking(null); setAutoOpenReview(false) } }}
       />
     </PullToRefreshWrapper>
   )

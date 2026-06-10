@@ -165,6 +165,24 @@ describe('BookingDetailSheet', () => {
     expect(screen.getByTestId('detail-cancel-btn')).toBeInTheDocument()
   })
 
+  it('auto-opens the review form when autoOpenReview is set for a reviewable booking', async () => {
+    const reviewable: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
+    render(
+      <BookingDetailSheet booking={reviewable} open autoOpenReview onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(await screen.findByText('Отзыв о визите')).toBeInTheDocument()
+  })
+
+  it('does NOT auto-open the review form when autoOpenReview is false', () => {
+    const reviewable: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
+    render(
+      <BookingDetailSheet booking={reviewable} open autoOpenReview={false} onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByText('Отзыв о визите')).not.toBeInTheDocument()
+  })
+
   it('hides cancel button for COMPLETED booking', () => {
     const completed: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false }
     render(

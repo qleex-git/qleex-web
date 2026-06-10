@@ -21,6 +21,7 @@ import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
 import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { GradientText } from '@/components/shared/GradientText'
 
 // Step indices. Step 0 = type, 1 = profile (creates), 2 = categories,
 // 3 = services, 4 = schedule, 5 = location, 6 = photos, 7 = done.
@@ -337,7 +338,7 @@ export default function MasterOnboardingPage() {
       <div className="mx-auto max-w-lg px-5 py-8">
         {/* Brand + progress */}
         <div className="mb-6 flex items-center gap-2">
-          <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">Qleex</span>
+          <GradientText className="text-lg font-bold">Qleex</GradientText>
           <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">Master</span>
         </div>
         {step < 7 && (

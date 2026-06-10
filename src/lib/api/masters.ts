@@ -197,6 +197,9 @@ export const mastersApi = {
   deletePortfolioPhoto: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),
 
+  reorderPortfolio: (photoIds: string[]) =>
+    api.put<ApiResponse<PortfolioPhoto[]>>(`/app/masters/me/portfolio/reorder`, { photoIds }),
+
   getBySlug: (slug: string) =>
     api.get<ApiResponse<MasterProfile>>(`/public/masters/by-slug/${encodeURIComponent(slug)}`),
 

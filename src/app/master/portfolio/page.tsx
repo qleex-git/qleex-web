@@ -7,9 +7,15 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
-import { Trash2, ImageIcon, ShieldX } from 'lucide-react'
+import { Trash2, ImageIcon, ShieldX, GripVertical } from 'lucide-react'
 import Image from 'next/image'
 import { useUpload } from '@/hooks/useUpload'
+import {
+  DndContext, closestCenter, DragEndEvent, PointerSensor, KeyboardSensor, useSensor, useSensors,
+} from '@dnd-kit/core'
+import { SortableContext, rectSortingStrategy, useSortable, arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import type { MasterProfile, PortfolioPhoto } from '@/types/api'
 
 const MAX_PHOTOS = 20
 
@@ -71,8 +77,45 @@ export default function MasterPortfolioPage() {
     onError: (err) => handleMutationError(err),
   })
 
+  // Drag-to-reorder — optimistic cache flip mirrors the services page so the new
+  // order shows instantly; rolls back + re-fetches on error.
+  const reorder = useMutation({
+    mutationFn: (ids: string[]) => mastersApi.reorderPortfolio(ids),
+    onMutate: async (ids) => {
+      await qc.cancelQueries({ queryKey: ['master', 'me'] })
+      const prev = qc.getQueryData<MasterProfile>(['master', 'me'])
+      qc.setQueryData<MasterProfile | undefined>(['master', 'me'], (old) => {
+        if (!old?.portfolio) return old
+        const map = new Map(old.portfolio.map((p) => [p.id, p]))
+        return { ...old, portfolio: ids.map((id, i) => ({ ...map.get(id)!, sortOrder: i })) }
+      })
+      return { prev }
+    },
+    onError: (_e: unknown, _ids: string[], ctx: { prev?: MasterProfile } | undefined) => {
+      if (ctx?.prev) qc.setQueryData(['master', 'me'], ctx.prev)
+      toast.error('Не удалось изменить порядок')
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['master', 'me'] }),
+  })
+
+  const sensors = useSensors(
+    // distance:8 so a tap (delete) or a scroll never starts a drag.
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
   const photos = profile?.portfolio ?? []
   const canAdd = photos.length < MAX_PHOTOS
+  const canReorder = photos.length > 1
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const oldIndex = photos.findIndex((p) => p.id === active.id)
+    const newIndex = photos.findIndex((p) => p.id === over.id)
+    if (oldIndex < 0 || newIndex < 0) return
+    reorder.mutate(arrayMove(photos, oldIndex, newIndex).map((p) => p.id))
+  }
 
   return (
     <div className="space-y-6">
@@ -115,38 +158,86 @@ export default function MasterPortfolioPage() {
           <p className="mt-1.5 text-[14px] text-muted-foreground">Добавьте первое фото в портфолио</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {photos.map((photo, i) => (
-            <div key={photo.id} className="relative aspect-square overflow-hidden rounded-2xl bg-surface-tinted group">
-              <Image
-                src={photo.thumbnailUrl ?? photo.url}
-                alt=""
-                fill
-                sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 256px"
-                className="object-cover"
-                priority={i < 3}
-              />
-              {photo.moderationStatus === 'REJECTED' && (
-                <div className="absolute inset-0 bg-state-error/20 flex items-end p-1.5">
-                  <span className="flex items-center gap-1 rounded-lg bg-state-error/90 px-2 py-0.5 text-[10px] font-medium text-white">
-                    <ShieldX size={10} /> Отклонено
-                  </span>
-                </div>
-              )}
-              <div className="absolute inset-0 bg-black/40 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-start justify-end p-1.5">
-                <button
-                  aria-label="Удалить фото"
-                  onClick={() => remove.mutate(photo.id)}
-                  disabled={remove.isPending}
-                  className="flex size-10 items-center justify-center rounded-xl bg-state-error text-white transition-colors hover:bg-state-error/90 disabled:opacity-50"
-                >
-                  <Trash2 size={14} />
-                </button>
+        <>
+          {canReorder && (
+            <p className="text-[12px] text-muted-foreground">Перетащите фото за уголок, чтобы изменить порядок — первое видят клиенты в каталоге.</p>
+          )}
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {photos.map((photo, i) => (
+                  <SortablePhoto
+                    key={photo.id}
+                    photo={photo}
+                    priority={i < 3}
+                    showHandle={canReorder}
+                    onDelete={() => remove.mutate(photo.id)}
+                    deleting={remove.isPending}
+                  />
+                ))}
               </div>
-            </div>
-          ))}
+            </SortableContext>
+          </DndContext>
+        </>
+      )}
+    </div>
+  )
+}
+
+function SortablePhoto({ photo, priority, showHandle, onDelete, deleting }: {
+  photo: PortfolioPhoto
+  priority: boolean
+  showHandle: boolean
+  onDelete: () => void
+  deleting: boolean
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: photo.id })
+  const style = { transform: CSS.Transform.toString(transform), transition }
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      data-testid={`portfolio-photo-${photo.id}`}
+      className={`relative aspect-square overflow-hidden rounded-2xl bg-surface-tinted group ${isDragging ? 'z-10 opacity-80 ring-2 ring-primary' : ''}`}
+    >
+      <Image
+        src={photo.thumbnailUrl ?? photo.url}
+        alt=""
+        fill
+        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 256px"
+        className="object-cover"
+        priority={priority}
+      />
+      {photo.moderationStatus === 'REJECTED' && (
+        <div className="absolute inset-0 bg-state-error/20 flex items-end p-1.5 pointer-events-none">
+          <span className="flex items-center gap-1 rounded-lg bg-state-error/90 px-2 py-0.5 text-[10px] font-medium text-white">
+            <ShieldX size={10} /> Отклонено
+          </span>
         </div>
       )}
+
+      {/* Drag handle (top-left) — always visible on mobile, hover/focus on desktop. */}
+      {showHandle && (
+        <button
+          {...attributes}
+          {...listeners}
+          aria-label="Перетащить фото"
+          className="absolute left-1.5 top-1.5 flex size-9 cursor-grab touch-none items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/70 active:cursor-grabbing md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+        >
+          <GripVertical size={14} />
+        </button>
+      )}
+
+      {/* Compact corner delete: always visible on mobile (no full-image dimming),
+          reveal-on-hover/focus on desktop. */}
+      <button
+        aria-label="Удалить фото"
+        onClick={onDelete}
+        disabled={deleting}
+        className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-state-error md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:opacity-50"
+      >
+        <Trash2 size={14} />
+      </button>
     </div>
   )
 }
