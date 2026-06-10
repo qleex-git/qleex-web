@@ -1,11 +1,8 @@
 'use client'
 
-import { useId, useCallback, useRef } from 'react'
-import { AddressSuggestions } from 'react-dadata'
-import type { DaDataSuggestion, DaDataAddress } from 'react-dadata'
+import { useId, useCallback, useRef, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-
-import './AddressInput.css'
+import { searchAddress, type AddressSuggestion } from '@/lib/location/geocoding'
 
 interface AddressInputProps {
   value: string
@@ -13,80 +10,197 @@ interface AddressInputProps {
   placeholder?: string
   error?: boolean
   disabled?: boolean
+  /** Bias suggestions to this city (DaData `locations`), improving relevance. */
+  cityHint?: string
 }
 
+const DEBOUNCE_MS = 300
+const MIN_CHARS = 3
+const MAX_SUGGESTIONS = 7
+
+/**
+ * Accessible address autocomplete driven by the server DaData proxy via the
+ * authenticated `searchAddress` helper (sends the Bearer access token the BFF
+ * requires). This replaces the previous `react-dadata` widget, whose XHR sent an
+ * empty `Authorization: Token ` header and bypassed the axios interceptor, so the
+ * BFF 401'd and suggestions silently came back empty in prod.
+ *
+ * Selecting a suggestion forwards its coordinates → the profile saves it as a
+ * geocoded (trusted) address. Typing free text and leaving without selecting
+ * forwards text only (no coordinates) → the backend flags it NEEDS_VERIFICATION
+ * for the admin queue. ARIA combobox semantics + keyboard nav throughout.
+ */
 export function AddressInput({
   value,
   onChange,
   placeholder = 'Начните вводить адрес...',
   error,
   disabled,
+  cityHint,
 }: AddressInputProps) {
   const uid = useId()
-  // Track whether the last value came from a DaData suggestion (with coordinates)
-  const hadSuggestionRef = useRef(false)
+  const listboxId = `${uid}-listbox`
+  const rootRef = useRef<HTMLDivElement>(null)
 
-  const handleChange = useCallback(
-    (suggestion: DaDataSuggestion<DaDataAddress> | undefined) => {
-      if (!suggestion) return
-      hadSuggestionRef.current = true
-      const lat = suggestion.data.geo_lat ? parseFloat(suggestion.data.geo_lat) : undefined
-      const lng = suggestion.data.geo_lon ? parseFloat(suggestion.data.geo_lon) : undefined
-      onChange(suggestion.value, lat, lng)
+  const [query, setQuery] = useState(value)
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
+  const [open, setOpen] = useState(false)
+  const [highlighted, setHighlighted] = useState(-1)
+  // Suppresses the next debounced fetch right after a programmatic select.
+  const justSelectedRef = useRef(false)
+
+  // Keep the visible text in sync if the parent resets `value` (e.g. form reset).
+  useEffect(() => {
+    setQuery(value)
+  }, [value])
+
+  // Debounced fetch against the authenticated proxy.
+  useEffect(() => {
+    if (justSelectedRef.current) {
+      justSelectedRef.current = false
+      return
+    }
+    const q = query.trim()
+    if (q.length < MIN_CHARS) {
+      setSuggestions([])
+      setOpen(false)
+      return
+    }
+    const ctrl = new AbortController()
+    const t = setTimeout(async () => {
+      const locations = cityHint ? [{ city: cityHint }] : undefined
+      const results = await searchAddress(q, { count: MAX_SUGGESTIONS, locations, signal: ctrl.signal })
+      setSuggestions(results)
+      setHighlighted(-1)
+      setOpen(results.length > 0)
+    }, DEBOUNCE_MS)
+    return () => {
+      clearTimeout(t)
+      ctrl.abort()
+    }
+  }, [query, cityHint])
+
+  // Close on outside click.
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [open])
+
+  const select = useCallback(
+    (s: AddressSuggestion) => {
+      justSelectedRef.current = true
+      setQuery(s.value)
+      setSuggestions([])
+      setOpen(false)
+      setHighlighted(-1)
+      const lat = s.data?.geo_lat ? parseFloat(s.data.geo_lat) : undefined
+      const lng = s.data?.geo_lon ? parseFloat(s.data.geo_lon) : undefined
+      onChange(
+        s.value,
+        lat !== undefined && Number.isFinite(lat) ? lat : undefined,
+        lng !== undefined && Number.isFinite(lng) ? lng : undefined,
+      )
     },
     [onChange],
   )
 
-  // Sync free-form text on blur (react-dadata only calls onChange on suggestion selection)
-  const handleBlur = useCallback(
-    (e: React.FocusEvent<HTMLInputElement>) => {
-      const text = e.target.value
-      if (text !== value && !hadSuggestionRef.current) {
-        // User typed manually without selecting a suggestion — no coordinates
-        onChange(text)
-      }
-      hadSuggestionRef.current = false
-    },
-    [onChange, value],
-  )
-
-  // Also sync on every keystroke so form validation works in real-time
   const handleInput = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      hadSuggestionRef.current = false
-      onChange(e.target.value)
+      const text = e.target.value
+      setQuery(text)
+      // Free-text edit drops any previously-attached coordinates (manual entry).
+      onChange(text)
     },
     [onChange],
+  )
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (!open || suggestions.length === 0) {
+        if (e.key === 'ArrowDown' && suggestions.length > 0) setOpen(true)
+        return
+      }
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault()
+          setHighlighted((i) => (i + 1) % suggestions.length)
+          break
+        case 'ArrowUp':
+          e.preventDefault()
+          setHighlighted((i) => (i <= 0 ? suggestions.length - 1 : i - 1))
+          break
+        case 'Enter': {
+          const chosen = suggestions[highlighted]
+          if (chosen) {
+            e.preventDefault()
+            select(chosen)
+          }
+          break
+        }
+        case 'Escape':
+          setOpen(false)
+          break
+      }
+    },
+    [open, suggestions, highlighted, select],
   )
 
   return (
-    <AddressSuggestions
-      token=""
-      url="/api/dadata"
-      uid={uid}
-      defaultQuery={value}
-      onChange={handleChange}
-      delay={300}
-      minChars={3}
-      count={7}
-      inputProps={{
-        placeholder,
-        disabled,
-        autoComplete: 'off',
-        onBlur: handleBlur,
-        onChange: handleInput,
-        className: cn(
+    <div ref={rootRef} className="relative">
+      <input
+        type="text"
+        role="combobox"
+        aria-label={placeholder}
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-autocomplete="list"
+        aria-activedescendant={highlighted >= 0 ? `${uid}-opt-${highlighted}` : undefined}
+        autoComplete="off"
+        value={query}
+        placeholder={placeholder}
+        disabled={disabled}
+        onChange={handleInput}
+        onKeyDown={handleKeyDown}
+        onFocus={() => suggestions.length > 0 && setOpen(true)}
+        className={cn(
           'h-11 w-full rounded-xl border bg-surface-base pl-4 pr-4 text-[14px] text-foreground outline-none transition-colors',
           'placeholder:text-muted-foreground/50',
           'focus:border-primary focus:ring-2 focus:ring-primary/10',
           error ? 'border-state-error' : 'border-border-rest',
-        ),
-      }}
-      containerClassName="qleex-dadata-container"
-      suggestionsClassName="qleex-dadata-suggestions"
-      suggestionClassName="qleex-dadata-suggestion"
-      currentSuggestionClassName="qleex-dadata-suggestion--current"
-      highlightClassName="qleex-dadata-highlight"
-    />
+        )}
+      />
+      {open && suggestions.length > 0 && (
+        <div
+          id={listboxId}
+          role="listbox"
+          className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-border-rest bg-surface-base py-1 shadow-lg"
+        >
+          {suggestions.map((s, i) => (
+            <div
+              key={`${s.value}-${i}`}
+              id={`${uid}-opt-${i}`}
+              role="option"
+              tabIndex={-1}
+              aria-selected={i === highlighted}
+              onMouseEnter={() => setHighlighted(i)}
+              onMouseDown={(e) => {
+                e.preventDefault() // keep focus; fire before blur
+                select(s)
+              }}
+              className={cn(
+                'cursor-pointer px-4 py-2 text-[14px] text-foreground',
+                i === highlighted ? 'bg-primary/10' : 'hover:bg-surface-muted',
+              )}
+            >
+              {s.value}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

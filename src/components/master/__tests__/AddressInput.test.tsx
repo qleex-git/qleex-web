@@ -1,101 +1,74 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
-// Mock react-dadata before import
-const mockOnChange = vi.fn()
-
-vi.mock('react-dadata', () => ({
-  AddressSuggestions: ({ inputProps, onChange, defaultQuery, uid }: {
-    inputProps?: React.HTMLProps<HTMLInputElement>
-    onChange?: (s: { value: string; unrestricted_value: string; data: { geo_lat: string | null; geo_lon: string | null } } | undefined) => void
-    defaultQuery?: string
-    uid?: string
-  }) => (
-    <div data-testid="address-suggestions">
-      <input
-        {...inputProps}
-        data-testid="address-input"
-        data-uid={uid}
-        defaultValue={defaultQuery}
-        onChange={(e) => {
-          // Simulate suggestion selection for testing
-          if (e.target.value === '__select__') {
-            onChange?.({
-              value: 'г Москва, ул Тверская, д 1',
-              unrestricted_value: 'г Москва, ул Тверская, д 1',
-              data: { geo_lat: '55.7558', geo_lon: '37.6173' },
-            })
-          }
-        }}
-      />
-    </div>
-  ),
+// Mock the authenticated geocoding helper (the working Bearer proxy path).
+const mockSearchAddress = vi.fn()
+vi.mock('@/lib/location/geocoding', () => ({
+  searchAddress: (...args: unknown[]) => mockSearchAddress(...args),
 }))
 
-// Must import after mock
 const { AddressInput } = await import('../AddressInput')
+
+const TVERSKAYA = {
+  value: 'г Москва, ул Тверская, д 1',
+  data: { geo_lat: '55.7558', geo_lon: '37.6173' },
+}
 
 describe('AddressInput', () => {
   beforeEach(() => {
-    mockOnChange.mockClear()
+    mockSearchAddress.mockReset()
+    mockSearchAddress.mockResolvedValue([])
   })
 
-  it('renders with placeholder', () => {
-    render(<AddressInput value="" onChange={mockOnChange} placeholder="Test placeholder" />)
-    expect(screen.getByTestId('address-input')).toHaveAttribute('placeholder', 'Test placeholder')
+  it('renders the combobox with placeholder + ARIA role', () => {
+    render(<AddressInput value="" onChange={vi.fn()} placeholder="Test placeholder" />)
+    const input = screen.getByRole('combobox')
+    expect(input).toHaveAttribute('placeholder', 'Test placeholder')
+    expect(input).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('renders with default placeholder', () => {
-    render(<AddressInput value="" onChange={mockOnChange} />)
-    expect(screen.getByTestId('address-input')).toHaveAttribute('placeholder', 'Начните вводить адрес...')
+  it('shows the initial value', () => {
+    render(<AddressInput value="Москва" onChange={vi.fn()} />)
+    expect(screen.getByRole('combobox')).toHaveDisplayValue('Москва')
   })
 
-  it('renders with initial value as defaultQuery', () => {
-    render(<AddressInput value="Москва" onChange={mockOnChange} />)
-    expect(screen.getByTestId('address-input')).toHaveDisplayValue('Москва')
+  it('applies error styling and disabled state', () => {
+    const { rerender } = render(<AddressInput value="" onChange={vi.fn()} error />)
+    expect(screen.getByRole('combobox').className).toContain('border-state-error')
+    rerender(<AddressInput value="" onChange={vi.fn()} disabled />)
+    expect(screen.getByRole('combobox')).toBeDisabled()
   })
 
-  it('applies error styling', () => {
-    render(<AddressInput value="" onChange={mockOnChange} error />)
-    expect(screen.getByTestId('address-input').className).toContain('border-state-error')
-  })
-
-  it('applies disabled state', () => {
-    render(<AddressInput value="" onChange={mockOnChange} disabled />)
-    expect(screen.getByTestId('address-input')).toBeDisabled()
-  })
-
-  it('has stable uid for SSR hydration', () => {
-    render(<AddressInput value="" onChange={mockOnChange} />)
-    const uid = screen.getByTestId('address-input').getAttribute('data-uid')
-    expect(uid).toBeTruthy()
-    expect(typeof uid).toBe('string')
-  })
-
-  it('passes onChange with coordinates when suggestion selected', async () => {
+  it('fetches suggestions from searchAddress and forwards coordinates on select', async () => {
+    mockSearchAddress.mockResolvedValue([TVERSKAYA])
     const onChange = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressInput value="" onChange={onChange} cityHint="Москва" />)
+
+    await user.type(screen.getByRole('combobox'), 'Тверская')
+
+    // searchAddress was called with the typed query + city bias.
+    await waitFor(() => expect(mockSearchAddress).toHaveBeenCalled())
+    expect(mockSearchAddress.mock.calls.at(-1)?.[1]).toMatchObject({ locations: [{ city: 'Москва' }] })
+
+    // The suggestion renders as a listbox option; selecting it forwards coords.
+    const option = await screen.findByRole('option', { name: TVERSKAYA.value })
+    await user.click(option)
+    expect(onChange).toHaveBeenLastCalledWith(TVERSKAYA.value, 55.7558, 37.6173)
+  })
+
+  it('forwards free text with NO coordinates (manual entry → needs verification)', async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup({ delay: null })
     render(<AddressInput value="" onChange={onChange} />)
 
-    // Simulate selecting a suggestion via our mock
-    const input = screen.getByTestId('address-input')
-    // Trigger the mock's onChange simulation
-    await import('@testing-library/user-event').then(async ({ default: userEvent }) => {
-      const user = userEvent.setup()
-      await user.clear(input)
-      await user.type(input, '__select__')
-    })
+    await user.type(screen.getByRole('combobox'), 'дом у трёх берёз')
 
-    expect(onChange).toHaveBeenCalledWith(
-      'г Москва, ул Тверская, д 1',
-      55.7558,
-      37.6173,
-    )
-  })
-
-  it('uses proxy URL, not direct DaData', () => {
-    render(<AddressInput value="" onChange={mockOnChange} />)
-    // The AddressSuggestions component is mocked, but we can verify
-    // the component renders without trying to call DaData directly
-    expect(screen.getByTestId('address-suggestions')).toBeInTheDocument()
+    // Every keystroke forwards text only — last call has no lat/lng.
+    const last = onChange.mock.calls.at(-1)
+    expect(last?.[0]).toBe('дом у трёх берёз')
+    expect(last?.[1]).toBeUndefined()
+    expect(last?.[2]).toBeUndefined()
   })
 })
