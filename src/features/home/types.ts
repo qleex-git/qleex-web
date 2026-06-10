@@ -18,8 +18,10 @@ export interface StepData {
   readonly desc: string
 }
 
+import type { ServiceCategory } from '@/types/api'
+
 export interface CollectionFilter {
-  readonly category?: 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
+  readonly category?: ServiceCategory
   readonly q?: string
   readonly sort?: 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE'
 }

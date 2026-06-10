@@ -58,8 +58,10 @@ export default function HomePage() {
   const handleSearch = useCallback(() => {
     const params = new URLSearchParams()
     if (searchService) params.set('q', searchService)
+    // slug, не id — все остальные продьюсеры ссылок на каталог (чипы категорий,
+    // популярные услуги) пишут slug, и парсер /masters резолвит именно его.
     const matchedCity = cityList.find((c) => c.name === searchCity)
-    if (matchedCity) params.set('city', matchedCity.id)
+    if (matchedCity) params.set('city', matchedCity.slug)
     const query = params.toString()
     router.push(query ? `/masters?${query}` : '/masters')
   }, [searchService, searchCity, cityList, router])

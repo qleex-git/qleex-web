@@ -9,7 +9,8 @@ const PREFIX = 'qleex-onboarding:'
 // Bump when the draft SHAPE or step numbering changes. A mismatched draft is
 // discarded on load (default fresh wizard) rather than resumed onto wrong step
 // indices / missing fields. v2 = added the photos step (6→7 step renumber).
-const DRAFT_VERSION = 2
+// v3 = taxonomy v2 (12 категорий, старые HAIR/NAILS/… невалидны) + customServices.
+const DRAFT_VERSION = 3
 
 export interface OnboardingDraft {
   version: number
@@ -21,6 +22,9 @@ export interface OnboardingDraft {
   specializations: string[]
   // Persisted so a refresh mid-wizard doesn't lose price/duration edits or address.
   services: Record<string, { selected: boolean; price: number; durationMinutes: number }>
+  // Свои услуги для категории «Другое» (без шаблона) — добавляются через тот же
+  // addService с category=OTHER.
+  customServices: { title: string; price: number; durationMinutes: number }[]
   address: string
   // Portfolio photos attached during the wizard (already uploaded + attached to
   // the profile — kept here only to render thumbnails on resume, not re-upload).
@@ -42,7 +46,7 @@ export function loadDraft(userId: string): OnboardingDraft | null {
       localStorage.removeItem(keyFor(userId))
       return null
     }
-    return { ...parsed, photos: parsed.photos ?? [] } as OnboardingDraft
+    return { ...parsed, photos: parsed.photos ?? [], customServices: parsed.customServices ?? [] } as OnboardingDraft
   } catch {
     return null
   }

@@ -66,11 +66,12 @@ describe('CatalogHero', () => {
     expect(onSearchChange).toHaveBeenCalled()
   })
 
-  it('renders category chips including "Все"', () => {
+  it('renders category chips including "Все" and «Другое» (all 12 visible)', () => {
     renderHero()
     expect(screen.getByText('Все')).toBeInTheDocument()
-    expect(screen.getByText('Волосы')).toBeInTheDocument()
-    expect(screen.getByText('Ногти')).toBeInTheDocument()
+    expect(screen.getByText('Стрижки')).toBeInTheDocument()
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
+    expect(screen.getByText('Другое')).toBeInTheDocument()
   })
 
   it('calls onCategoryChange when category chip clicked', async () => {
@@ -78,14 +79,14 @@ describe('CatalogHero', () => {
     const onCategoryChange = vi.fn()
     renderHero({ onCategoryChange })
 
-    await user.click(screen.getByText('Волосы'))
-    expect(onCategoryChange).toHaveBeenCalledWith('HAIR')
+    await user.click(screen.getByText('Стрижки'))
+    expect(onCategoryChange).toHaveBeenCalledWith('HAIRCUTS')
   })
 
   it('calls onCategoryChange(undefined) when "Все" clicked', async () => {
     const user = userEvent.setup()
     const onCategoryChange = vi.fn()
-    renderHero({ onCategoryChange, activeCategory: 'HAIR' })
+    renderHero({ onCategoryChange, activeCategory: 'HAIRCUTS' })
 
     await user.click(screen.getByText('Все'))
     expect(onCategoryChange).toHaveBeenCalledWith(undefined)

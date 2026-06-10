@@ -1,17 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
-  CATEGORY_OPTIONS,
   PRICE_PRESETS,
   RATING_OPTIONS,
   formatPriceRange,
-  getCategoryLabel,
 } from '../filters'
 
 describe('filters', () => {
-  it('CATEGORY_OPTIONS has 8 categories', () => {
-    expect(CATEGORY_OPTIONS).toHaveLength(8)
-  })
-
   it('PRICE_PRESETS has 4 presets', () => {
     expect(PRICE_PRESETS).toHaveLength(4)
   })
@@ -44,14 +38,5 @@ describe('filters', () => {
 
   it('formatPriceRange with no values returns Цена', () => {
     expect(formatPriceRange()).toBe('Цена')
-  })
-
-  it('getCategoryLabel returns label for known category', () => {
-    expect(getCategoryLabel('HAIR')).toBe('Волосы')
-    expect(getCategoryLabel('NAILS')).toBe('Ногти')
-  })
-
-  it('getCategoryLabel returns value for unknown category', () => {
-    expect(getCategoryLabel('UNKNOWN' as never)).toBe('UNKNOWN')
   })
 })

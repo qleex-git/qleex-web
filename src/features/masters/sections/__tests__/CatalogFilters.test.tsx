@@ -45,11 +45,13 @@ describe('CatalogFilters', () => {
     expect(onChange).toHaveBeenCalledWith({ sort: 'RATING' })
   })
 
-  it('renders category pills', () => {
+  it('renders all 12 category pills including «Другое»', () => {
     renderFilters()
-    expect(screen.getByText('Волосы')).toBeInTheDocument()
-    expect(screen.getByText('Ногти')).toBeInTheDocument()
+    expect(screen.getByText('Стрижки')).toBeInTheDocument()
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
     expect(screen.getByText('Массаж')).toBeInTheDocument()
+    expect(screen.getByText('Тату и перманент')).toBeInTheDocument()
+    expect(screen.getByText('Другое')).toBeInTheDocument()
   })
 
   it('toggles category on click', async () => {
@@ -57,17 +59,18 @@ describe('CatalogFilters', () => {
     const onChange = vi.fn()
     renderFilters({ onChange })
 
-    await user.click(screen.getByText('Волосы'))
-    expect(onChange).toHaveBeenCalledWith({ category: 'HAIR' })
+    await user.click(screen.getByText('Стрижки'))
+    expect(onChange).toHaveBeenCalledWith({ category: 'HAIRCUTS', specialization: undefined })
   })
 
   it('deselects category when already active', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    renderFilters({ filters: { category: 'HAIR' }, onChange })
+    // MASSAGE: ни одна специализация не совпадает по тексту с лейблом категории
+    renderFilters({ filters: { category: 'MASSAGE' }, onChange })
 
-    await user.click(screen.getByText('Волосы'))
-    expect(onChange).toHaveBeenCalledWith({ category: undefined })
+    await user.click(screen.getByText('Массаж'))
+    expect(onChange).toHaveBeenCalledWith({ category: undefined, specialization: undefined })
   })
 
   it('toggles rating filter', async () => {

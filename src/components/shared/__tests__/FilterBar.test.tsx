@@ -25,27 +25,28 @@ describe('FilterBar', () => {
     expect(pills).toHaveLength(5)
   })
 
-  it('category pill opens sheet with 8 categories + Все', async () => {
+  it('category pill opens sheet with 12 categories (incl «Другое») + Все', async () => {
     const user = userEvent.setup()
     render(<FilterBar filters={defaultFilters} onChange={onChange} />)
     await user.click(screen.getByText('Категория'))
     const picker = screen.getByTestId('category-picker')
     expect(picker).toBeInTheDocument()
-    // 8 categories + "Все" = 9 buttons
-    expect(within(picker).getAllByRole('button')).toHaveLength(9)
+    // 12 categories + "Все" = 13 buttons
+    expect(within(picker).getAllByRole('button')).toHaveLength(13)
+    expect(within(picker).getByText('Другое')).toBeInTheDocument()
   })
 
   it('selecting category calls onChange with category', async () => {
     const user = userEvent.setup()
     render(<FilterBar filters={defaultFilters} onChange={onChange} />)
     await user.click(screen.getByText('Категория'))
-    await user.click(screen.getByText('Волосы'))
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ category: 'HAIR' }))
+    await user.click(screen.getByText('Стрижки'))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ category: 'HAIRCUTS' }))
   })
 
   it('active category pill shows category label', () => {
-    render(<FilterBar filters={{ category: 'NAILS' }} onChange={onChange} />)
-    expect(screen.getByText('Ногти')).toBeInTheDocument()
+    render(<FilterBar filters={{ category: 'MANICURE' }} onChange={onChange} />)
+    expect(screen.getByText('Маникюр')).toBeInTheDocument()
   })
 
   it('price pill opens sheet with 4 presets', async () => {
@@ -103,13 +104,13 @@ describe('FilterBar', () => {
   })
 
   it('active filter pill shows clear button', () => {
-    render(<FilterBar filters={{ category: 'HAIR' }} onChange={onChange} />)
+    render(<FilterBar filters={{ category: 'HAIRCUTS' }} onChange={onChange} />)
     expect(screen.getByTestId('filter-clear')).toBeInTheDocument()
   })
 
   it('clicking clear button removes filter', async () => {
     const user = userEvent.setup()
-    render(<FilterBar filters={{ category: 'HAIR' }} onChange={onChange} />)
+    render(<FilterBar filters={{ category: 'HAIRCUTS' }} onChange={onChange} />)
     await user.click(screen.getByTestId('filter-clear'))
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ category: undefined }))
   })

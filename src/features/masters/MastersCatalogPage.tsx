@@ -19,6 +19,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 import { CatalogHero } from './sections/CatalogHero'
 import { CatalogFilters } from './sections/CatalogFilters'
+import { groupByMatchTier, normalizeMatchTier, tierDividerLabel, type TierGroup } from './tiering'
+import { getCategoryLabel } from '@/lib/categories'
 import { DesktopFilterDrawer } from './sections/DesktopFilterDrawer'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { FeaturedSection } from './sections/FeaturedSection'
@@ -39,6 +41,8 @@ export interface InitialQuery {
   q?: string
   sort?: MasterSort
   category?: ServiceCategory
+  /** Явный opt-in ярусной выдачи (чипы главной) — SSR-фетч должен совпадать с клиентским. */
+  tiered?: boolean
 }
 
 interface Props {
@@ -172,10 +176,25 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     [masters],
   )
 
+  /* ── Tiered search (category + q + явный tiered=true из чипа главной) ── */
+  // Бэкенд включает ярусную выдачу и проставляет matchTier ТОЛЬКО при явном
+  // opt-in (?tiered=true) вместе с q+category; между ярусами рисуем
+  // разделители (avito-стиль). Без флага q+category — обычный строгий AND.
+  const tieredMode = !availabilityMode && !!filters.masterFilters.tiered &&
+    !!filters.masterFilters.q && !!filters.masterFilters.category
+  const tierGroups: TierGroup<MasterProfileSummary>[] = useMemo(
+    () => (tieredMode ? groupByMatchTier(rest) : [{ tier: 1, items: rest }]),
+    [rest, tieredMode],
+  )
+
   /* ── Virtualization ── */
   const grid = useVirtualizedGrid<MasterProfileSummary>({
     items: rest,
-    enabled: !isLoading,
+    // Tier dividers split the list into separate grids — incompatible with the
+    // row-chunked virtualizer. Plain grid ONLY when dividers will actually
+    // render (≥2 tier groups); a single-tier result keeps virtualization +
+    // scroll restoration.
+    enabled: !isLoading && !(tieredMode && tierGroups.length > 1),
   })
 
   /* ── Search analytics ── */
@@ -192,7 +211,13 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   }, [mobileFiltersOpen])
 
   /* ── Computed ── */
-  const totalCount = availabilityMode ? (availPageData?.total ?? 0) : (masters?.length ?? 0)
+  // Герой-счётчик обещает «N мастеров в {город}» — в ярусном режиме tier-3
+  // мастера из ДРУГИХ городов в это число не входят (только tier 1–2).
+  const sameCityCount = useMemo(
+    () => (tieredMode ? rest.filter((m) => normalizeMatchTier(m.matchTier) < 3).length : rest.length),
+    [rest, tieredMode],
+  )
+  const totalCount = availabilityMode ? (availPageData?.total ?? 0) : sameCityCount
   const totalPages = availabilityMode ? Math.ceil((availPageData?.total ?? 0) / AVAIL_PAGE_SIZE) : 1
 
   /* ── Filter content (rendered inside popover sheet) ── */
@@ -357,9 +382,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               )}
 
               {/* ── MAP VIEW ── */}
+              {/* Карта города: tier-3 (другие города) на неё не попадают —
+                  пины были бы вне вьюпорта и портили счётчик региона. */}
               {viewMode === 'map' && !isLoading && (
                 <LazyCatalogMapView
-                  masters={rest}
+                  masters={tieredMode ? rest.filter((m) => normalizeMatchTier(m.matchTier) <= 2) : rest}
                   userLocation={filters.nearbyActive && filters.masterFilters.latitude != null && filters.masterFilters.longitude != null
                     ? { lat: filters.masterFilters.latitude, lng: filters.masterFilters.longitude }
                     : null}
@@ -480,30 +507,53 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                       })}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                      {rest.map((master, i) => {
-                        const globalIdx = featured.length + i
-                        return (
-                          // Wrapping in a <button> nested with the FavoriteButton inside
-                          // MasterCard violates HTML (button-in-button) and causes a React
-                          // hydration error. The card's internal <Link> already provides
-                          // navigation; this outer wrapper is just an analytics click hook,
-                          // so a div with role/tabIndex/keydown is the correct semantic.
-                          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-                          <div
-                            key={master.id}
-                            onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault()
-                                filters.handleSearchResultClick(master.id, globalIdx)
-                              }
-                            }}
-                          >
-                            <MasterCard master={master} index={globalIdx} />
-                          </div>
-                        )
-                      })}
+                    <div className="space-y-6">
+                      {(() => {
+                        const categoryLabel = filters.masterFilters.category
+                          ? getCategoryLabel(filters.masterFilters.category)
+                          : ''
+                        let offset = 0
+                        return tierGroups.map((group, gi) => {
+                          const groupStart = offset
+                          offset += group.items.length
+                          const divider = tieredMode ? tierDividerLabel(group.tier, categoryLabel) : null
+                          return (
+                            <div key={`tier-${group.tier}-${gi}`}>
+                              {divider && (
+                                <div data-testid="tier-divider" className="mb-5 flex items-center gap-3">
+                                  <span className="text-[13px] font-medium text-text-muted">{divider}</span>
+                                  <div aria-hidden className="h-px flex-1 bg-border-rest" />
+                                </div>
+                              )}
+                              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                {group.items.map((master, i) => {
+                                  const globalIdx = featured.length + groupStart + i
+                                  return (
+                                    // Wrapping in a <button> nested with the FavoriteButton inside
+                                    // MasterCard violates HTML (button-in-button) and causes a React
+                                    // hydration error. The card's internal <Link> already provides
+                                    // navigation; this outer wrapper is just an analytics click hook,
+                                    // so a div with role/tabIndex/keydown is the correct semantic.
+                                    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+                                    <div
+                                      key={master.id}
+                                      onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault()
+                                          filters.handleSearchResultClick(master.id, globalIdx)
+                                        }
+                                      }}
+                                    >
+                                      <MasterCard master={master} index={globalIdx} />
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            </div>
+                          )
+                        })
+                      })()}
                     </div>
                   )}
                 </>

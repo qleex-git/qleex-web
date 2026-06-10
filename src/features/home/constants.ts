@@ -66,13 +66,13 @@ export const COLLECTIONS: readonly CollectionData[] = [
   {
     title: 'Лучшие барберы',
     desc: 'Топ мужских мастеров по рейтингу',
-    filter: { category: 'HAIR', q: 'барбер', sort: 'RATING' },
+    filter: { category: 'HAIRCUTS', q: 'барбер', sort: 'RATING' },
     gradient: 'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 60%, var(--raw-violet) 100%)',
   },
   {
     title: 'Премиум-маникюр',
     desc: 'Nail-арт, японский маникюр, покрытие',
-    filter: { category: 'NAILS', sort: 'RATING' },
+    filter: { category: 'MANICURE', sort: 'RATING' },
     gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 50%, #F5D0FE 100%)',
   },
   {
@@ -83,13 +83,8 @@ export const COLLECTIONS: readonly CollectionData[] = [
   },
 ] as const
 
-export const TOP_SERVICES: readonly string[] = [
-  'Маникюр', 'Стрижка женская', 'Окрашивание', 'Наращивание ресниц',
-  'Оформление бровей', 'Массаж', 'Мужская стрижка', 'Педикюр',
-  'Чистка лица', 'Шугаринг', 'Укладка', 'Кератиновое выпрямление',
-  'Ламинирование ресниц', 'Макияж', 'Депиляция воском', 'Наращивание ногтей',
-  'SPA-уход', 'Пилинг', 'Татуаж бровей', 'Стрижка бороды',
-] as const
+/* Чипы «Популярные услуги» — POPULAR_SERVICES в '@/lib/categories'
+   (каждая услуга прибита к категории; ссылки строит categoryHref). */
 
 export const MASTER_GRADIENTS: readonly string[] = [
   'linear-gradient(135deg, var(--raw-violet) 0%, #C084FC 100%)',

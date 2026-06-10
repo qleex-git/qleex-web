@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useDebounce } from '@/hooks/useDebounce'
 import { track } from '@/lib/analytics'
+import { parseCategoryParam } from '@/lib/categories'
 import { resolveCityName } from '@/stores/city'
 import type { MasterFilters } from '@/hooks/useMasters'
 import type { MasterSort, ServiceCategory, MasterProfileSummary } from '@/types/api'
@@ -22,11 +23,15 @@ export function parseFiltersFromParams(params: URLSearchParams): {
   sort: MasterSort; category?: ServiceCategory; specialization?: string; priceMin?: number; priceMax?: number
   minRating?: number; availableToday?: boolean
   latitude?: number; longitude?: number; radiusKm?: number
-  availableDate?: string; timesOfDay: TimeOfDayToken[]
+  availableDate?: string; timesOfDay: TimeOfDayToken[]; tiered: boolean
 } {
   return {
     sort: (params.get('sort') as MasterSort) || 'DEFAULT',
-    category: (params.get('category') as ServiceCategory) || undefined,
+    // Валидация + легаси-алиасы v1 (HAIR → HAIRCUTS): blind-cast отправил бы
+    // несуществующее enum-значение на бэкенд → 400 после гидрации.
+    category: parseCategoryParam(params.get('category')),
+    // Явный opt-in ярусной выдачи — ставят только диплинки чипов главной.
+    tiered: params.get('tiered') === 'true',
     specialization: params.get('specialization') || undefined,
     priceMin: params.get('priceMin') ? Number(params.get('priceMin')) : undefined,
     priceMax: params.get('priceMax') ? Number(params.get('priceMax')) : undefined,
@@ -105,6 +110,10 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     q: debouncedQuery || undefined,
     sort: urlFilters.sort,
     category: urlFilters.category,
+    // Ярусный режим живёт ровно пока запрос совпадает с тем, что принёс
+    // диплинк чипа: первое же редактирование текста выключает его, и
+    // q+category уходят на бэкенд строгим AND (поиск внутри категории).
+    tiered: urlFilters.tiered && !!urlFilters.category && debouncedQuery === urlQuery.trim() || undefined,
     specialization: urlFilters.specialization,
     priceMin: urlFilters.priceMin,
     priceMax: urlFilters.priceMax,
@@ -134,7 +143,9 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
   /* ── Handlers ── */
 
   const handleSearch = useCallback(() => {
-    updateUrl({ q: query.trim() || undefined })
+    // Ручной сабмит поиска выходит из ярусного режима диплинка (tiered) —
+    // дальше работает обычная строгая фильтрация.
+    updateUrl({ q: query.trim() || undefined, tiered: undefined })
   }, [query, updateUrl])
 
   /** Change the catalog city — writes the slug to the URL (the source of truth). */
@@ -161,18 +172,18 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     updateUrl({ tod: ordered.length ? ordered.join(',') : undefined })
   }, [updateUrl])
 
-  // Picking a category clears any overlapping free-text `q`. The home
-  // "top-services" chips push a *service name* into `q` (e.g. «Маникюр»), which
-  // then AND-combines with a category in the backend query — a master whose
-  // NAILS service isn't literally named «маникюр» would silently drop out. A
-  // category tap is a "browse this category" intent, so the leftover text
-  // search is dropped rather than narrowing the result to (often) nothing.
+  // Picking a category MANUALLY clears any overlapping free-text `q` — a tap
+  // is a "browse this category" intent, so the leftover text search is dropped.
+  // NB: arriving via URL with ?category= + ?q= + ?tiered=true (home
+  // popular-service chips) deliberately keeps both — backend then returns the
+  // tiered (avito-style) list with matchTier per item. Any manual interaction
+  // exits tiered mode.
   const handleCategoryChange = useCallback((cat: ServiceCategory | undefined) => {
     if (cat) {
       setQuery('')
-      updateUrl({ category: cat, q: undefined })
+      updateUrl({ category: cat, q: undefined, tiered: undefined })
     } else {
-      updateUrl({ category: undefined })
+      updateUrl({ category: undefined, tiered: undefined })
     }
   }, [updateUrl])
 
@@ -182,6 +193,7 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     if ('specialization' in partial) updates.specialization = partial.specialization
     if ('category' in partial) {
       updates.category = partial.category
+      updates.tiered = undefined
       // Same rationale as handleCategoryChange — a category from the filter
       // sheet also drops the overlapping free-text search.
       if (partial.category) { setQuery(''); updates.q = undefined }
@@ -214,6 +226,16 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     lastSearchKeyRef.current = key
     if (masters.length === 0) {
       track('search_no_results', { query: debouncedQuery })
+    } else if (masterFilters.tiered) {
+      // В ярусном режиме город не фильтр, а ранг: resultCount включает tier-3
+      // из других городов. sameCityCount сохраняет per-city сигнал, а
+      // search_no_local_results — индикатор дефицита предложения в городе,
+      // который city-relaxation иначе бы проглотила.
+      const sameCityCount = masters.filter((m) => (m.matchTier ?? 1) < 3).length
+      track('search_performed', { query: debouncedQuery, resultCount: masters.length, city: cityName, tiered: true, sameCityCount })
+      if (sameCityCount === 0) {
+        track('search_no_local_results', { query: debouncedQuery, city: cityName })
+      }
     } else {
       track('search_performed', { query: debouncedQuery, resultCount: masters.length, city: cityName })
     }

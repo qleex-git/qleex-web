@@ -89,7 +89,7 @@ describe('useCatalogFilters — city is URL-driven', () => {
   })
 
   it('handleFilterReset keeps the city but clears everything else', () => {
-    mockSearchParams = new URLSearchParams('city=spb&q=Анна&category=NAILS&sort=RATING')
+    mockSearchParams = new URLSearchParams('city=spb&q=Анна&category=MANICURE&sort=RATING')
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
     act(() => result.current.handleFilterReset())
     expect(mockReplace).toHaveBeenCalledWith('?city=spb', { scroll: false })
@@ -97,7 +97,7 @@ describe('useCatalogFilters — city is URL-driven', () => {
   })
 
   it('handleFilterReset with no city resets to a bare URL', () => {
-    mockSearchParams = new URLSearchParams('q=Анна&category=NAILS')
+    mockSearchParams = new URLSearchParams('q=Анна&category=MANICURE')
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
     act(() => result.current.handleFilterReset())
     expect(mockReplace).toHaveBeenCalledWith('?', { scroll: false })
@@ -110,18 +110,18 @@ describe('useCatalogFilters — selecting a category clears the overlapping text
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
     expect(result.current.query).toBe('Маникюр')
 
-    act(() => result.current.handleCategoryChange('NAILS'))
+    act(() => result.current.handleCategoryChange('MANICURE'))
 
     // q removed, category set — order-independent assertion on the URL
     const url = mockReplace.mock.calls.at(-1)?.[0] as string
     const params = new URLSearchParams(url.replace(/^\?/, ''))
-    expect(params.get('category')).toBe('NAILS')
+    expect(params.get('category')).toBe('MANICURE')
     expect(params.get('q')).toBeNull()
     expect(result.current.query).toBe('')
   })
 
   it('clearing the category (undefined) keeps any existing q', () => {
-    mockSearchParams = new URLSearchParams('q=Анна&category=NAILS')
+    mockSearchParams = new URLSearchParams('q=Анна&category=MANICURE')
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
 
     act(() => result.current.handleCategoryChange(undefined))
@@ -136,12 +136,68 @@ describe('useCatalogFilters — selecting a category clears the overlapping text
     mockSearchParams = new URLSearchParams('q=Маникюр')
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
 
-    act(() => result.current.handleFilterChange({ category: 'HAIR' }))
+    act(() => result.current.handleFilterChange({ category: 'HAIRCUTS' }))
 
     const url = mockReplace.mock.calls.at(-1)?.[0] as string
     const params = new URLSearchParams(url.replace(/^\?/, ''))
-    expect(params.get('category')).toBe('HAIR')
+    expect(params.get('category')).toBe('HAIRCUTS')
     expect(params.get('q')).toBeNull()
+  })
+
+  it('URL init with BOTH ?category= and ?q= keeps both (tiered mode)', () => {
+    // Home popular-service chips deep-link as /masters?category=X&q=<service>;
+    // the init path must NOT clear either side — only a manual tap clears q.
+    mockSearchParams = new URLSearchParams('category=MANICURE&q=Наращивание ногтей')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    expect(result.current.query).toBe('Наращивание ногтей')
+    expect(result.current.urlFilters.category).toBe('MANICURE')
+    expect(result.current.masterFilters.category).toBe('MANICURE')
+    expect(result.current.masterFilters.q).toBe('Наращивание ногтей')
+    // No URL rewrite happened on init
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
+  it('явный ?tiered=true из чипа главной включает ярусный режим в masterFilters', () => {
+    mockSearchParams = new URLSearchParams('category=COLORING&q=Окрашивание&tiered=true')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    expect(result.current.masterFilters.tiered).toBe(true)
+    expect(result.current.masterFilters.category).toBe('COLORING')
+    expect(result.current.masterFilters.q).toBe('Окрашивание')
+  })
+
+  it('q+category БЕЗ явного флага остаются строгим AND (tiered не выставлен)', () => {
+    mockSearchParams = new URLSearchParams('category=COLORING&q=Окрашивание')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    expect(result.current.masterFilters.tiered).toBeUndefined()
+  })
+
+  it('ручной тап по категории выходит из ярусного режима (tiered удалён из URL)', () => {
+    mockSearchParams = new URLSearchParams('category=COLORING&q=Окрашивание&tiered=true')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    act(() => result.current.handleCategoryChange('MANICURE'))
+
+    const url = mockReplace.mock.calls.at(-1)?.[0] as string
+    const params = new URLSearchParams(url.replace(/^\?/, ''))
+    expect(params.get('tiered')).toBeNull()
+    expect(params.get('category')).toBe('MANICURE')
+    expect(params.get('q')).toBeNull()
+  })
+
+  it('ручной сабмит поиска выходит из ярусного режима', () => {
+    mockSearchParams = new URLSearchParams('category=COLORING&q=Окрашивание&tiered=true')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    act(() => result.current.setQuery('массаж'))
+    act(() => result.current.handleSearch())
+
+    const url = mockReplace.mock.calls.at(-1)?.[0] as string
+    const params = new URLSearchParams(url.replace(/^\?/, ''))
+    expect(params.get('tiered')).toBeNull()
+    expect(params.get('q')).toBe('массаж')
   })
 })
 

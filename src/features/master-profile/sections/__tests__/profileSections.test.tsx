@@ -61,6 +61,27 @@ describe('ServicesSection', () => {
     const { container } = render(<ServicesSection services={[]} />)
     expect(container).toBeTruthy()
   })
+
+  it('labels category groups; OTHER services show name + description below «Другое»', () => {
+    const services = [
+      { id: 's1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true, category: 'HAIRCUTS' },
+      { id: 's2', title: 'Чистка аквариума', description: 'Выезд на дом', price: 3000, durationMinutes: 120, active: true, category: 'OTHER' },
+    ]
+    render(<ServicesSection services={services as never} />)
+    const labels = screen.getAllByTestId('service-category-label')
+    expect(labels.map((l) => l.textContent)).toEqual(['Стрижки', 'Другое'])
+    // Под лейблом «Другое» — название и описание кастомной услуги
+    expect(screen.getByText('Чистка аквариума')).toBeInTheDocument()
+    expect(screen.getByText('Выезд на дом')).toBeInTheDocument()
+  })
+
+  it('renders no category labels when services carry no category', () => {
+    const services = [
+      { id: 's1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true },
+    ]
+    render(<ServicesSection services={services as never} />)
+    expect(screen.queryByTestId('service-category-label')).not.toBeInTheDocument()
+  })
 })
 
 describe('ReviewsSection', () => {

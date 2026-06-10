@@ -1,4 +1,4 @@
-import type { MasterSort, ServiceCategory } from '@/types/api'
+import type { MasterSort } from '@/types/api'
 
 /* ── Sort options ────────────────────────────────────────────────── */
 
@@ -11,18 +11,7 @@ export const SORT_OPTIONS: { value: MasterSort; label: string }[] = [
 
 export const GEO_SORT: { value: MasterSort; label: string } = { value: 'DISTANCE', label: 'Рядом' }
 
-/* ── Category options ────────────────────────────────────────────── */
-
-export const CATEGORY_OPTIONS: { value: ServiceCategory; label: string }[] = [
-  { value: 'HAIR', label: 'Волосы' },
-  { value: 'NAILS', label: 'Ногти' },
-  { value: 'MAKEUP', label: 'Макияж' },
-  { value: 'BROWS_LASHES', label: 'Брови и ресницы' },
-  { value: 'MASSAGE', label: 'Массаж' },
-  { value: 'SKINCARE', label: 'Уход за кожей' },
-  { value: 'HAIR_REMOVAL', label: 'Депиляция' },
-  { value: 'OTHER', label: 'Другое' },
-]
+/* Категории — в едином модуле '@/lib/categories' (CATEGORY_OPTIONS). */
 
 /* ── Card gradient fallbacks ─────────────────────────────────────── */
 

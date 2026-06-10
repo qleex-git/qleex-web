@@ -67,11 +67,11 @@ describe('useMastersList', () => {
   it('passes category and price filters to API', async () => {
     mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
     const { result } = renderHook(() => useMastersList({
-      city: 'ekb', category: 'HAIR', priceMin: 1000, priceMax: 3000,
+      city: 'ekb', category: 'HAIRCUTS', priceMin: 1000, priceMax: 3000,
     }), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockList).toHaveBeenCalledWith({
-      city: 'ekb', category: 'HAIR', priceMin: 1000, priceMax: 3000,
+      city: 'ekb', category: 'HAIRCUTS', priceMin: 1000, priceMax: 3000,
     })
   })
 

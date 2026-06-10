@@ -82,6 +82,36 @@ describe('master onboarding wizard', () => {
     expect(await screen.findByText('Чем вы занимаетесь?')).toBeInTheDocument()
   })
 
+  it('«Другое» is selectable and custom services submit via addService with category=OTHER', async () => {
+    const user = userEvent.setup()
+    api.getMyProfile.mockResolvedValue({ data: { data: null } })
+    api.createProfile.mockResolvedValue({ data: { data: {} } })
+    api.addService.mockResolvedValue({ data: { data: {} } })
+
+    renderPage()
+    await screen.findByText('Кто вы?')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // step 0 → 1
+
+    await user.type(await screen.findByLabelText('Имя или название'), 'Анна')
+    await user.type(screen.getByLabelText('Город'), 'Москва')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // create → step 2
+
+    // Категория «Другое» больше не скрыта — выбираем её.
+    await user.click(await screen.findByRole('button', { name: 'Другое' }))
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // categories → 3
+
+    // OTHER has no templates — a free-text service row renders instead.
+    const titleInput = await screen.findByLabelText('Название услуги')
+    await user.type(titleInput, 'Пирсинг')
+    // The "+ add one more" button appears once the first row is filled.
+    expect(screen.getByRole('button', { name: '+ Добавить ещё услугу' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // submit services
+    await waitFor(() =>
+      expect(api.addService).toHaveBeenCalledWith(expect.objectContaining({ title: 'Пирсинг', category: 'OTHER' })),
+    )
+  })
+
   it('skips through to the photo step then the "you are in the catalog" done screen', async () => {
     const user = userEvent.setup()
     api.getMyProfile.mockResolvedValue({ data: { data: null } })

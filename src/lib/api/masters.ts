@@ -19,6 +19,7 @@ import type {
   RevenueByDay,
   ScheduleException,
   CreateScheduleExceptionRequest,
+  ServiceCategory,
   SetVacationRequest,
   SetVacationResult,
   ServiceVariant,
@@ -44,6 +45,8 @@ export const mastersApi = {
      */
     bbox?: string;
     specialization?: string;
+    /** Явный opt-in ярусной выдачи (чипы «Популярные услуги»); работает только вместе с q+category. */
+    tiered?: boolean;
   } = {}) =>
     api.get<ApiResponse<MasterProfileSummary[]>>('/public/masters', {
       params: cleanParams({
@@ -63,6 +66,7 @@ export const mastersApi = {
         radiusKm: params.radiusKm,
         bbox: params.bbox,
         specialization: params.specialization,
+        tiered: params.tiered || undefined,
       }),
     }),
 
@@ -173,10 +177,10 @@ export const mastersApi = {
       partnerCertConfigured: boolean
     }>>('/app/masters/me/fns/bind'),
 
-  addService: (data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+  addService: (data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
-  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
     api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
 
   deleteService: (id: string, force = false) =>

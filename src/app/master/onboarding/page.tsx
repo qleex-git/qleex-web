@@ -13,7 +13,7 @@ import { ProfileTypeSelector, type ProfileType } from '@/components/master/Profi
 import { AddressInput } from '@/components/master/AddressInput'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useUpload } from '@/hooks/useUpload'
-import { CATEGORY_OPTIONS } from '@/lib/filters'
+import { CATEGORY_OPTIONS } from '@/lib/categories'
 import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding/service-templates'
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
@@ -29,6 +29,8 @@ const TOTAL_STEPS = 7 // steps shown in the progress bar (done screen excluded)
 const MAX_ONBOARDING_PHOTOS = 3
 
 type DraftServices = Record<string, { selected: boolean; price: number; durationMinutes: number }>
+// Своя услуга для «Другое» — без шаблона; уходит через тот же addService с category=OTHER.
+type CustomService = { title: string; price: number; durationMinutes: number }
 
 const SCHEDULE_PRESETS: { label: string; days: string[]; start: string; end: string }[] = [
   { label: 'Пн–Пт, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], start: '10:00', end: '20:00' },
@@ -53,6 +55,7 @@ export default function MasterOnboardingPage() {
   const [categories, setCategories] = useState<ServiceCategory[]>([])
   const [specializations, setSpecializations] = useState<string[]>([])
   const [services, setServices] = useState<DraftServices>({})
+  const [customServices, setCustomServices] = useState<CustomService[]>([])
   const [addedTitles, setAddedTitles] = useState<Set<string>>(new Set())
   const [selectedPreset, setSelectedPreset] = useState<number | null>(0)
   const [address, setAddress] = useState('')
@@ -83,6 +86,7 @@ export default function MasterOnboardingPage() {
         setCategories(draft.categories || [])
         setSpecializations(draft.specializations || [])
         setServices(draft.services || {})
+        setCustomServices(draft.customServices || [])
         setAddress(draft.address || '')
         setPhotos(draft.photos || [])
         setStep(draft.step || 0)
@@ -112,12 +116,13 @@ export default function MasterOnboardingPage() {
       categories,
       specializations,
       services,
+      customServices,
       address,
       photos,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, address, photos])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, photos])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -159,7 +164,7 @@ export default function MasterOnboardingPage() {
       }
       hasProfileRef.current = true
       // Persist synchronously so a tab-close right after create can still resume.
-      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, address, photos, hasProfile: true })
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, customServices, address, photos, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
     } catch {
@@ -221,7 +226,9 @@ export default function MasterOnboardingPage() {
   // ── Step 3: add selected services (skip already-added on retry) ──
   async function saveServicesStep() {
     const selected = Object.entries(services).filter(([, v]) => v.selected)
-    if (selected.length === 0) {
+    // Свои услуги «Другое»: пустые названия игнорируем, шлём тем же addService.
+    const custom = hasOther ? customServices.filter((c) => c.title.trim().length > 0) : []
+    if (selected.length === 0 && custom.length === 0) {
       go(4, 'skip')
       return
     }
@@ -231,7 +238,17 @@ export default function MasterOnboardingPage() {
     for (const [title, v] of selected) {
       if (justAdded.has(title)) continue
       try {
-        await mastersApi.addService({ title, price: v.price, durationMinutes: v.durationMinutes })
+        await mastersApi.addService({ title, price: v.price, durationMinutes: v.durationMinutes, category: templateCategoryByTitle.get(title) })
+        justAdded.add(title)
+      } catch {
+        failed.push(title)
+      }
+    }
+    for (const c of custom) {
+      const title = c.title.trim()
+      if (justAdded.has(title)) continue
+      try {
+        await mastersApi.addService({ title, price: c.price, durationMinutes: c.durationMinutes, category: 'OTHER' })
         justAdded.add(title)
       } catch {
         failed.push(title)
@@ -307,10 +324,21 @@ export default function MasterOnboardingPage() {
     setStep(7)
   }
 
+  const hasOther = categories.includes('OTHER')
+
   const templateServices: { category: ServiceCategory; items: ServiceTemplate[] }[] = useMemo(
     () => categories.map((c) => ({ category: c, items: SERVICE_TEMPLATES[c] ?? [] })).filter((g) => g.items.length > 0),
     [categories],
   )
+
+  // Шаблонная услуга → её категория (уходит в addService вместе с ценой).
+  const templateCategoryByTitle = useMemo(() => {
+    const map = new Map<string, ServiceCategory>()
+    for (const cat of categories) {
+      for (const t of SERVICE_TEMPLATES[cat] ?? []) map.set(t.title, cat)
+    }
+    return map
+  }, [categories])
 
   // Seed the services map when categories change.
   useEffect(() => {
@@ -323,6 +351,8 @@ export default function MasterOnboardingPage() {
       }
       return next
     })
+    // «Другое» без шаблонов — даём пустую строку под свою услугу.
+    setCustomServices((prev) => (categories.includes('OTHER') && prev.length === 0 ? [{ title: '', price: 0, durationMinutes: 60 }] : prev))
   }, [categories])
 
   if (!ready) {
@@ -381,14 +411,24 @@ export default function MasterOnboardingPage() {
 
         {/* ── Step 2: categories ── */}
         {step === 2 && (
-          <Section title="Чем вы занимаетесь?" subtitle="Выберите до 3 — подберём типовые услуги">
+          <Section title="Чем вы занимаетесь?" subtitle="Выберите до 3 направлений — подберём типовые услуги. «Другое» — не в счёт">
             <div className="flex flex-wrap gap-2">
-              {CATEGORY_OPTIONS.filter((opt) => opt.value !== 'OTHER').map((opt) => {
+              {CATEGORY_OPTIONS.map((opt) => {
                 const on = categories.includes(opt.value)
                 return (
                   <button
                     key={opt.value}
-                    onClick={() => setCategories((prev) => (on ? prev.filter((c) => c !== opt.value) : prev.length >= 3 ? prev : [...prev, opt.value]))}
+                    // Кап 3 считает только реальные направления: «Другое» — путь к
+                    // кастомным услугам и не должен конкурировать за слоты
+                    // (таксономия v2 раздробила старые категории — NAILS стал
+                    // Маникюр+Педикюр, и слоты расходуются вдвое быстрее).
+                    onClick={() => setCategories((prev) => (
+                      on
+                        ? prev.filter((c) => c !== opt.value)
+                        : opt.value !== 'OTHER' && prev.filter((c) => c !== 'OTHER').length >= 3
+                          ? prev
+                          : [...prev, opt.value]
+                    ))}
                     className={`rounded-full border px-3.5 py-2 text-[14px] transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
                   >
                     {on && <Check size={13} className="mr-1 inline" />}{opt.label}
@@ -426,7 +466,7 @@ export default function MasterOnboardingPage() {
         {/* ── Step 3: services ── */}
         {step === 3 && (
           <Section title="Ваши услуги" subtitle="Отметьте нужные и поправьте цену. Остальное добавите позже">
-            {templateServices.length === 0 ? (
+            {templateServices.length === 0 && !hasOther ? (
               <p className="text-[14px] text-foreground/50">Выберите категорию на прошлом шаге, чтобы увидеть шаблоны — или пропустите и добавьте услуги позже.</p>
             ) : (
               <div className="space-y-4">
@@ -452,6 +492,39 @@ export default function MasterOnboardingPage() {
                     </div>
                   </div>
                 ))}
+                {/* «Другое» — шаблонов нет, мастер вписывает свои услуги (имя свободным текстом). */}
+                {hasOther && (
+                  <div>
+                    <p className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-foreground/40">Другое</p>
+                    <div className="space-y-2">
+                      {customServices.map((c, i) => (
+                        <div key={i} className="flex items-center gap-3 rounded-xl border border-border-rest p-3">
+                          <input
+                            aria-label="Название услуги"
+                            value={c.title}
+                            onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, title: e.target.value } : row)))}
+                            placeholder="Название услуги"
+                            maxLength={200}
+                            className="min-w-0 flex-1 rounded-lg border border-border-rest bg-white px-2 py-1 text-[14px] outline-none focus:border-primary"
+                          />
+                          <input aria-label="Длительность в минутах" type="number" value={c.durationMinutes} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } : row)))} className="w-14 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                          <span className="text-[12px] text-foreground/40">мин</span>
+                          <input aria-label="Цена в рублях" type="number" value={c.price} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, price: Math.max(0, +e.target.value || 0) } : row)))} className="w-20 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                          <span className="text-[12px] text-foreground/40">₽</span>
+                        </div>
+                      ))}
+                      {(customServices.at(-1)?.title.trim().length ?? 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomServices((p) => [...p, { title: '', price: 0, durationMinutes: 60 }])}
+                          className="text-[13px] font-medium text-primary hover:underline"
+                        >
+                          + Добавить ещё услугу
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             <div className="flex gap-2">

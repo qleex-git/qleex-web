@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import type { City } from '@/stores/city'
 import { FALLBACK_CITIES } from '@/stores/city'
-import { TOP_SERVICES } from '@/features/home/constants'
+import { POPULAR_SERVICES, categoryHref } from '@/lib/categories'
 
 interface CitySearchSectionProps {
   readonly selectedCity: City
@@ -42,15 +42,18 @@ export function CitySearchSection({ selectedCity, onCitySelect }: CitySearchSect
           ))}
         </div>
 
-        {/* Top services for active city */}
+        {/* Популярные услуги активного города. Ссылка = единый формат
+            «категория + услуга» (categoryHref): бэкенд включает ярусную
+            выдачу — сначала точные совпадения по названию услуги в городе,
+            ниже остальные мастера категории, затем другие города. */}
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {TOP_SERVICES.map(service => (
+          {POPULAR_SERVICES.map(service => (
             <Link
-              key={service}
-              href={`/masters?q=${encodeURIComponent(service)}&city=${selectedCity.slug}`}
+              key={service.label}
+              href={categoryHref(service.category, { q: service.label, citySlug: selectedCity.slug })}
               className="rounded-full border border-transparent px-4 py-2 text-[13px] text-text-secondary transition-all hover:border-border-focus hover:text-primary"
             >
-              {service}
+              {service.label}
             </Link>
           ))}
         </div>

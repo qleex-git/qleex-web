@@ -1,13 +1,11 @@
 import { publicFetch } from '@/lib/server/public-api'
 import { MastersCatalogPage, type InitialQuery } from '@/features/masters/MastersCatalogPage'
 import { resolveCityName } from '@/stores/city'
-import type { MasterProfileSummary, MasterSort, ServiceCategory } from '@/types/api'
+import { parseCategoryParam } from '@/lib/categories'
+import type { MasterProfileSummary, MasterSort } from '@/types/api'
 import type { Metadata } from 'next'
 
 const VALID_SORTS = new Set<MasterSort>(['DEFAULT', 'RATING', 'POPULAR', 'NEWEST', 'DISTANCE'])
-const VALID_CATEGORIES = new Set<ServiceCategory>([
-  'HAIR', 'NAILS', 'MAKEUP', 'BROWS_LASHES', 'MASSAGE', 'SKINCARE', 'HAIR_REMOVAL', 'OTHER',
-])
 
 /**
  * Normalize search params from the URL: drop invalid values,
@@ -24,12 +22,14 @@ function normalizeSearchParams(
     ? (rawSort as MasterSort)
     : undefined
 
-  const rawCategory = typeof sp.category === 'string' ? sp.category : undefined
-  const category = rawCategory && VALID_CATEGORIES.has(rawCategory as ServiceCategory)
-    ? (rawCategory as ServiceCategory)
-    : undefined
+  // parseCategoryParam также маппит легаси-значения v1 (HAIR → HAIRCUTS):
+  // старые диплинки продолжают фильтровать, а не падать в unfiltered list.
+  const category = parseCategoryParam(typeof sp.category === 'string' ? sp.category : undefined)
 
-  return { city, q, sort, category }
+  // Ярусная выдача — только при явном opt-in вместе с q+category.
+  const tiered = sp.tiered === 'true' && !!q && !!category ? true : undefined
+
+  return { city, q, sort, category, tiered }
 }
 
 /** Build the query string for the backend /masters endpoint */
@@ -43,6 +43,7 @@ function buildFetchPath(query: InitialQuery): string {
   if (query.q) params.set('q', query.q)
   if (query.sort && query.sort !== 'DEFAULT') params.set('sort', query.sort)
   if (query.category) params.set('category', query.category)
+  if (query.tiered) params.set('tiered', 'true')
   const qs = params.toString()
   return qs ? `/masters?${qs}` : '/masters'
 }

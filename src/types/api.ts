@@ -103,6 +103,9 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   shortAddress?: string
   landmark?: string | null
   confidence?: number | null
+  // Tiered search (category+q): 1 service-name match, 2 same-city category, 3 other city.
+  // Becomes native after the next OpenAPI regen.
+  matchTier?: number | null
 }
 /** Paginated slot-accurate availability catalog (GET /public/masters/availability). */
 export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {
@@ -186,7 +189,11 @@ export type ClientSort = 'LAST_VISIT_DESC' | 'NAME_ASC' | 'SPEND_DESC' | 'RATING
 export type AnyMasterSlot = components['schemas']['AnyMasterSlotDto']
 
 export type MasterSort = 'DEFAULT' | 'RATING' | 'POPULAR' | 'NEWEST' | 'DISTANCE' | 'EARLIEST_AVAILABLE'
-export type ServiceCategory = 'HAIR' | 'NAILS' | 'MAKEUP' | 'BROWS_LASHES' | 'MASSAGE' | 'SKINCARE' | 'HAIR_REMOVAL' | 'OTHER'
+// Taxonomy v2 (2026-06-10) — mirrors backend ServiceCategory.kt. The canonical
+// frontend module (labels/icons/order) is src/lib/categories.tsx.
+export type ServiceCategory =
+  | 'HAIRCUTS' | 'COLORING' | 'MANICURE' | 'PEDICURE' | 'BROWS' | 'LASHES'
+  | 'MAKEUP' | 'MASSAGE' | 'COSMETOLOGY' | 'HAIR_REMOVAL' | 'TATTOO' | 'OTHER'
 
 // ─── Support Tickets (Batch 3) ──────────────────────────────────────────────
 

@@ -22,6 +22,8 @@ export interface MasterFilters {
   availableDate?: string
   /** Time-of-day windows: subset of "morning" | "afternoon" | "evening". */
   timesOfDay?: string[]
+  /** Явный opt-in ярусной (авито-стиль) выдачи — только диплинки чипов главной. */
+  tiered?: boolean
 }
 
 export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
@@ -41,6 +43,7 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   if (f.latitude != null) result.latitude = f.latitude
   if (f.longitude != null) result.longitude = f.longitude
   if (f.radiusKm != null) result.radiusKm = f.radiusKm
+  if (f.tiered) result.tiered = true
   return result
 }
 

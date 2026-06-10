@@ -5,12 +5,11 @@ import { MapPin, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import {
-  CATEGORY_OPTIONS,
   PRICE_PRESETS,
   RATING_OPTIONS,
   formatPriceRange,
-  getCategoryLabel,
 } from '@/lib/filters'
+import { CATEGORY_OPTIONS, getCategoryLabel } from '@/lib/categories'
 import type { MasterFilters, ListingType } from '@/hooks/useMasters'
 import type { ServiceCategory } from '@/types/api'
 

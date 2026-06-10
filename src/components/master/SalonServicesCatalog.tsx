@@ -6,19 +6,10 @@ import { Button } from '@/components/ui/button'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useSalonServices, useCreateSalonService, useUpdateSalonService, useDeleteSalonService } from '@/hooks/useSalonServices'
+import { CATEGORY_OPTIONS, isServiceCategory } from '@/lib/categories'
 
 import type { SalonServiceData } from '@/lib/api'
-
-const CATEGORIES: { value: string; label: string }[] = [
-  { value: 'HAIR', label: 'Волосы' },
-  { value: 'NAILS', label: 'Ногти' },
-  { value: 'BROWS_LASHES', label: 'Брови и ресницы' },
-  { value: 'MASSAGE', label: 'Массаж' },
-  { value: 'SKINCARE', label: 'Уход за кожей' },
-  { value: 'MAKEUP', label: 'Макияж' },
-  { value: 'HAIR_REMOVAL', label: 'Депиляция' },
-  { value: 'OTHER', label: 'Другое' },
-]
+import type { ServiceCategory } from '@/types/api'
 
 export function SalonServicesCatalog() {
   const { data: services = [], isLoading } = useSalonServices()
@@ -94,7 +85,7 @@ export function SalonServicesCatalog() {
 /* ── Service card ──────────────────────────────────────────────────── */
 
 function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: () => void }) {
-  const category = CATEGORIES.find(c => c.value === service.category)
+  const category = CATEGORY_OPTIONS.find(c => c.value === service.category)
 
   return (
     <div className="rounded-xl border border-border-rest bg-white px-4 py-3 flex items-center gap-3">
@@ -143,7 +134,7 @@ function ServiceFormSheet({
   const [title, setTitle] = useState('')
   const [price, setPrice] = useState(0)
   const [duration, setDuration] = useState(60)
-  const [category, setCategory] = useState<string>('')
+  const [category, setCategory] = useState<ServiceCategory | ''>('')
   const [description, setDescription] = useState('')
   const [autoConfirm, setAutoConfirm] = useState(false)
 
@@ -155,7 +146,7 @@ function ServiceFormSheet({
       setTitle(service.title)
       setPrice(service.price)
       setDuration(service.durationMinutes)
-      setCategory(service.category ?? '')
+      setCategory(isServiceCategory(service.category) ? service.category : '')
       setDescription(service.description ?? '')
       setAutoConfirm(service.autoConfirm)
     } else {
@@ -219,11 +210,11 @@ function ServiceFormSheet({
           <select
             id="salon-service-category"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => setCategory(e.target.value as ServiceCategory | '')}
             className="w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm"
           >
             <option value="">Без категории</option>
-            {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+            {CATEGORY_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
         </Field>
 

@@ -2,7 +2,8 @@
 
 import { cn } from '@/lib/utils'
 import { MapPin, X } from 'lucide-react'
-import { SORT_OPTIONS, GEO_SORT, CATEGORY_OPTIONS } from '@/features/masters/constants'
+import { SORT_OPTIONS, GEO_SORT } from '@/features/masters/constants'
+import { CATEGORY_OPTIONS } from '@/lib/categories'
 import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
 import type { MasterFilters } from '@/hooks/useMasters'
 import type { MasterSort } from '@/types/api'
@@ -139,7 +140,7 @@ export function DesktopFilterDrawer({
             <div>
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Категория</p>
               <div className="flex flex-wrap gap-2">
-                {CATEGORY_OPTIONS.filter((c) => c.value !== 'OTHER').map((cat) => {
+                {CATEGORY_OPTIONS.map((cat) => {
                   const isActive = filters.category === cat.value
                   return (
                     <button

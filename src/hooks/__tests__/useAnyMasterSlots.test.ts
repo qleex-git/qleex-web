@@ -28,20 +28,20 @@ describe('useAnyMasterSlots', () => {
   })
 
   it('disabled when date is null', () => {
-    const { result } = renderHook(() => useAnyMasterSlots('HAIR', null), { wrapper })
+    const { result } = renderHook(() => useAnyMasterSlots('HAIRCUTS', null), { wrapper })
     expect(result.current.fetchStatus).toBe('idle')
   })
 
   it('fetches with category, date, city', async () => {
     vi.mocked(mastersApi.getAnyMasterSlots).mockResolvedValue({ data: { data: [{ time: '10:00' }] } } as never)
-    const { result } = renderHook(() => useAnyMasterSlots('HAIR', '2025-06-15', 'Москва'), { wrapper })
+    const { result } = renderHook(() => useAnyMasterSlots('HAIRCUTS', '2025-06-15', 'Москва'), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mastersApi.getAnyMasterSlots).toHaveBeenCalledWith('HAIR', '2025-06-15', 'Москва')
+    expect(mastersApi.getAnyMasterSlots).toHaveBeenCalledWith('HAIRCUTS', '2025-06-15', 'Москва')
   })
 
   it('works without optional city', async () => {
     vi.mocked(mastersApi.getAnyMasterSlots).mockResolvedValue({ data: { data: [] } } as never)
-    renderHook(() => useAnyMasterSlots('HAIR', '2025-06-15'), { wrapper })
-    await waitFor(() => expect(mastersApi.getAnyMasterSlots).toHaveBeenCalledWith('HAIR', '2025-06-15', undefined))
+    renderHook(() => useAnyMasterSlots('HAIRCUTS', '2025-06-15'), { wrapper })
+    await waitFor(() => expect(mastersApi.getAnyMasterSlots).toHaveBeenCalledWith('HAIRCUTS', '2025-06-15', undefined))
   })
 })

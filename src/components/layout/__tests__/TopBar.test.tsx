@@ -229,7 +229,7 @@ describe('TopBar', () => {
 
   it('searching from /masters preserves the active filters (only sets q)', async () => {
     mockPathname = '/masters'
-    mockSearchParams = new URLSearchParams('city=spb&category=NAILS&sort=RATING')
+    mockSearchParams = new URLSearchParams('city=spb&category=MANICURE&sort=RATING')
     renderWithCtx()
 
     const input = screen.getAllByLabelText('Поиск мастеров по каталогу')[0]!
@@ -239,7 +239,7 @@ describe('TopBar', () => {
     const params = new URLSearchParams(url.replace('/masters?', ''))
     expect(params.get('q')).toBe('анна')
     expect(params.get('city')).toBe('spb')
-    expect(params.get('category')).toBe('NAILS')
+    expect(params.get('category')).toBe('MANICURE')
     expect(params.get('sort')).toBe('RATING')
   })
 

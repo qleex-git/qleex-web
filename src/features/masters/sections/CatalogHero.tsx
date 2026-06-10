@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { Search, LayoutGrid, Map } from 'lucide-react'
 import { GradientText } from '@/components/shared/GradientText'
-import { CATEGORY_OPTIONS, pluralMasters } from '@/features/masters/constants'
+import { pluralMasters } from '@/features/masters/constants'
+import { CATEGORY_OPTIONS } from '@/lib/categories'
 import type { ServiceCategory } from '@/types/api'
 
 /* ── Animated counter ─────────────────────────────────────────────── */
@@ -145,7 +146,7 @@ export function CatalogHero({
           >
             Все
           </button>
-          {CATEGORY_OPTIONS.filter(cat => cat.value !== 'OTHER').map(cat => (
+          {CATEGORY_OPTIONS.map(cat => (
             <button
               key={cat.value}
               onClick={() => onCategoryChange(activeCategory === cat.value ? undefined : cat.value)}

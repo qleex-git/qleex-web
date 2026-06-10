@@ -28,17 +28,16 @@ import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { MasterService, MasterProfile, ServiceCategory } from '@/types/api'
-import { CATEGORY_OPTIONS } from '@/features/masters/constants'
-import { CategoryIcon } from '@/lib/category-icons'
-
-const CATEGORY_SCHEMA_VALUES = ['HAIR', 'NAILS', 'MAKEUP', 'BROWS_LASHES', 'MASSAGE', 'SKINCARE', 'HAIR_REMOVAL', 'OTHER'] as const
+import { CATEGORY_OPTIONS, CategoryIcon, SERVICE_CATEGORY_VALUES, isServiceCategory } from '@/lib/categories'
 
 const schema = z.object({
   title: z.string().min(1, 'Введите название'),
   price: z.number().min(0, 'Цена не может быть отрицательной'),
   durationMinutes: z.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
   description: z.string().max(500, 'Максимум 500 символов').optional().or(z.literal('')),
-  category: z.enum(CATEGORY_SCHEMA_VALUES).optional(),
+  // nullish, не optional: бэкенд сериализует category: null для услуг без
+  // категории (большинство существующих) — optional() блокировал бы сабмит.
+  category: z.enum(SERVICE_CATEGORY_VALUES).nullish(),
   autoConfirm: z.boolean().optional(),
   aftercareText: z.string().max(1000, 'Максимум 1000 символов').optional().or(z.literal('')),
 })
@@ -68,7 +67,7 @@ export default function MasterServicesPage() {
 
   function openEdit(s: MasterService) {
     setEditing(s)
-    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: s.category as FormData['category'], autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
+    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: isServiceCategory(s.category) ? s.category : undefined, autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
     setShowForm(true)
   }
 
@@ -262,9 +261,9 @@ function SortableServiceCard({ s, onEdit, onDelete, isDeleting, showHandle }: {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p data-testid="master-service-title" className="font-display text-[14px] font-semibold text-foreground truncate">{s.title}</p>
-          {s.category && (
+          {isServiceCategory(s.category) && (
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-foreground/60">
-              <CategoryIcon category={s.category as ServiceCategory} className="!w-3 !h-3" />
+              <CategoryIcon category={s.category} className="!w-3 !h-3" />
               {CATEGORY_OPTIONS.find(c => c.value === s.category)?.label}
             </span>
           )}

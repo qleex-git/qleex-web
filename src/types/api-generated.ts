@@ -8301,7 +8301,7 @@ export interface components {
         };
         BulkCategoryResultDto: {
             /** @enum {string} */
-            category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             /** Format: int32 */
             matchedCount: number;
             /** Format: int32 */
@@ -8315,7 +8315,7 @@ export interface components {
         };
         BulkSetCategoryDto: {
             /** @enum {string} */
-            category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             onlyIfNull: boolean;
             serviceIds: string[];
         };
@@ -8609,7 +8609,7 @@ export interface components {
             aftercareText?: string;
             autoConfirm: boolean;
             /** @enum {string} */
-            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
@@ -8682,7 +8682,7 @@ export interface components {
             aftercareText?: string;
             autoConfirm: boolean;
             /** @enum {string} */
-            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
@@ -9433,6 +9433,8 @@ export interface components {
             latitude?: number;
             /** Format: double */
             longitude?: number;
+            /** Format: int32 */
+            matchTier?: number;
             /** Format: date-time */
             nextSlotAt?: string;
             onVacation: boolean;
@@ -9493,7 +9495,7 @@ export interface components {
             aftercareText?: string;
             autoConfirm: boolean;
             /** @enum {string} */
-            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
@@ -10531,7 +10533,7 @@ export interface components {
             aftercareText?: string;
             autoConfirm: boolean;
             /** @enum {string} */
-            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             description?: string;
             /** Format: int32 */
             durationMinutes: number;
@@ -10758,9 +10760,9 @@ export interface components {
         };
         SetCategoryResultDto: {
             /** @enum {string} */
-            newCategory: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            newCategory: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             /** @enum {string} */
-            oldCategory?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            oldCategory?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             service: components["schemas"]["MasterServiceDto"];
         };
         SetRoleExpiryDto: {
@@ -10775,7 +10777,7 @@ export interface components {
         };
         SetServiceCategoryDto: {
             /** @enum {string} */
-            category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
         };
         SetStaffPasswordDto: {
             password: string;
@@ -11281,7 +11283,7 @@ export interface components {
             aftercareText?: string;
             autoConfirm?: boolean;
             /** @enum {string} */
-            category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+            category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             description?: string;
             /** Format: int32 */
             durationMinutes?: number;
@@ -20018,7 +20020,7 @@ export interface operations {
                 salonId?: string;
                 q?: string;
                 sort?: "DEFAULT" | "RATING" | "POPULAR" | "NEWEST" | "DISTANCE" | "EARLIEST_AVAILABLE";
-                category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+                category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
                 priceMin?: number;
                 priceMax?: number;
                 minRating?: number;
@@ -20028,6 +20030,7 @@ export interface operations {
                 radiusKm?: number;
                 bbox?: string;
                 specialization?: string;
+                tiered?: boolean;
             };
             header?: never;
             path?: never;
@@ -20053,7 +20056,7 @@ export interface operations {
                 salonId?: string;
                 q?: string;
                 sort?: "DEFAULT" | "RATING" | "POPULAR" | "NEWEST" | "DISTANCE" | "EARLIEST_AVAILABLE";
-                category?: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+                category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
                 priceMin?: number;
                 priceMax?: number;
                 minRating?: number;
@@ -20716,7 +20719,7 @@ export interface operations {
     getAnyMasterSlots: {
         parameters: {
             query: {
-                category: "HAIR" | "NAILS" | "MAKEUP" | "BROWS_LASHES" | "MASSAGE" | "SKINCARE" | "HAIR_REMOVAL" | "OTHER";
+                category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
                 date: string;
                 city?: string;
             };

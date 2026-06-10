@@ -14,7 +14,7 @@ const mockDelete = vi.fn()
 vi.mock('@/hooks/useSalonServices', () => ({
   useSalonServices: vi.fn(() => ({
     data: [
-      { id: 'svc1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true, category: 'HAIR' },
+      { id: 'svc1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true, category: 'HAIRCUTS' },
       { id: 'svc2', title: 'Массаж', price: 2000, durationMinutes: 90, active: true, category: 'MASSAGE' },
       { id: 'svc3', title: 'Старая услуга', price: 500, durationMinutes: 30, active: false, category: null },
     ],
@@ -34,8 +34,13 @@ describe('SalonServicesCatalog', () => {
   it('renders active services', () => {
     render(<SalonServicesCatalog />)
     expect(screen.getByText('Стрижка')).toBeInTheDocument()
-    // 'Массаж' may match both CATEGORIES label and service — use getAllByText
+    // 'Массаж' may match both the category label and the service — use getAllByText
     expect(screen.getAllByText('Массаж').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('shows the taxonomy-v2 category badge for a categorised service', () => {
+    render(<SalonServicesCatalog />)
+    expect(screen.getByText('Стрижки')).toBeInTheDocument() // HAIRCUTS label
   })
 
   it('renders inactive services in archive section', () => {

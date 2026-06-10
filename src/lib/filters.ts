@@ -1,15 +1,5 @@
-import type { ServiceCategory } from '@/types/api'
-
-export const CATEGORY_OPTIONS: { value: ServiceCategory; label: string }[] = [
-  { value: 'HAIR', label: 'Волосы' },
-  { value: 'NAILS', label: 'Ногти' },
-  { value: 'MAKEUP', label: 'Макияж' },
-  { value: 'BROWS_LASHES', label: 'Брови и ресницы' },
-  { value: 'MASSAGE', label: 'Массаж' },
-  { value: 'SKINCARE', label: 'Уход за кожей' },
-  { value: 'HAIR_REMOVAL', label: 'Депиляция' },
-  { value: 'OTHER', label: 'Другое' },
-]
+// Категории переехали в единый модуль: импортируйте CATEGORY_OPTIONS /
+// getCategoryLabel / CategoryIcon из '@/lib/categories'.
 
 export const PRICE_PRESETS: { label: string; min?: number; max?: number }[] = [
   { label: 'До 1 000 ₽', max: 1000 },
@@ -29,8 +19,4 @@ export function formatPriceRange(min?: number, max?: number): string {
   if (min != null) return `От ${min.toLocaleString('ru-RU')} ₽`
   if (max != null) return `До ${max.toLocaleString('ru-RU')} ₽`
   return 'Цена'
-}
-
-export function getCategoryLabel(value: ServiceCategory): string {
-  return CATEGORY_OPTIONS.find((o) => o.value === value)?.label ?? value
 }
