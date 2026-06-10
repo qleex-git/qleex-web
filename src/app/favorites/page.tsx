@@ -60,7 +60,6 @@ export default function FavoritesPage() {
         city: b.master.city ?? '',
         services: [],
         reviewCount: 0,
-        premium: false,
         featured: false,
         badges: b.master.badges ?? [],
         onVacation: false,

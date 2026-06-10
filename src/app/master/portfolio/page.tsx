@@ -87,6 +87,10 @@ export default function MasterPortfolioPage() {
       qc.setQueryData<MasterProfile | undefined>(['master', 'me'], (old) => {
         if (!old?.portfolio) return old
         const map = new Map(old.portfolio.map((p) => [p.id, p]))
+        // If the cache drifted (concurrent delete/reorder) and an id is missing,
+        // skip the optimistic flip rather than spread `undefined` — onSettled
+        // re-fetches the truth anyway.
+        if (!ids.every((id) => map.has(id))) return old
         return { ...old, portfolio: ids.map((id, i) => ({ ...map.get(id)!, sortOrder: i })) }
       })
       return { prev }
@@ -172,7 +176,7 @@ export default function MasterPortfolioPage() {
                     priority={i < 3}
                     showHandle={canReorder}
                     onDelete={() => remove.mutate(photo.id)}
-                    deleting={remove.isPending}
+                    deleting={remove.isPending && remove.variables === photo.id}
                   />
                 ))}
               </div>

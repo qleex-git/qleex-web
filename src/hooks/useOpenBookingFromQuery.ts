@@ -22,13 +22,16 @@ export function useOpenBookingFromQuery(options: {
   // usePathname instead of window.location: SSR-safe (window is undefined during
   // server render) and aligned with the App Router — no hydration mismatch risk.
   const pathname = usePathname()
-  const resolvedRef = useRef(false)
+  // Track the LAST resolved `open` id (not a bare boolean) so a second deep link
+  // to a DIFFERENT booking in the same page session re-opens — a bare boolean
+  // latched true forever and silently ignored every subsequent ?open=.
+  const resolvedIdRef = useRef<string | null>(null)
 
   const openId = searchParams.get('open')
   const wantsReview = searchParams.get('review') === '1'
 
   useEffect(() => {
-    if (!openId || resolvedRef.current || isLoading) return
+    if (!openId || resolvedIdRef.current === openId || isLoading) return
 
     const clearOpenParam = () => {
       const params = new URLSearchParams(searchParams.toString())
@@ -39,7 +42,7 @@ export function useOpenBookingFromQuery(options: {
     }
 
     if (!UUID_REGEX.test(openId)) {
-      resolvedRef.current = true
+      resolvedIdRef.current = openId
       toast.error('Некорректная ссылка на запись')
       clearOpenParam()
       return
@@ -50,7 +53,7 @@ export function useOpenBookingFromQuery(options: {
     // Search in local list
     const found = bookings.find((b) => b.id === openId)
     if (found) {
-      resolvedRef.current = true
+      resolvedIdRef.current = openId
       // Switch tab if needed
       if (setActiveTab && !activeStatuses.includes(found.status)) {
         setActiveTab('history')
@@ -62,7 +65,7 @@ export function useOpenBookingFromQuery(options: {
     }
 
     // Fallback fetch
-    resolvedRef.current = true
+    resolvedIdRef.current = openId
     bookingsApi
       .getById(openId)
       .then((res) => {

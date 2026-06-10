@@ -80,6 +80,7 @@ export function AvatarUpload({
           disabled={isUploading}
           className={cn(
             'group relative flex shrink-0 items-center justify-center overflow-hidden border-2 border-dashed transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
             sizeClass,
             shapeClass,
             displayUrl ? 'border-transparent' : 'border-border hover:border-primary/50 hover:bg-muted/40',

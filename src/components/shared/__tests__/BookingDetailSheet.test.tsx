@@ -174,6 +174,17 @@ describe('BookingDetailSheet', () => {
     expect(await screen.findByText('Отзыв о визите')).toBeInTheDocument()
   })
 
+  it('does NOT auto-open the review form for a stale link when the booking is no longer reviewable', () => {
+    // canReview=false (already reviewed / not completed): a stale review CTA must
+    // not pop an empty form.
+    const notReviewable: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: false, hasReview: true }
+    render(
+      <BookingDetailSheet booking={notReviewable} open autoOpenReview onOpenChange={vi.fn()} />,
+      { wrapper }
+    )
+    expect(screen.queryByText('Отзыв о визите')).not.toBeInTheDocument()
+  })
+
   it('does NOT auto-open the review form when autoOpenReview is false', () => {
     const reviewable: Booking = { ...baseBooking, status: 'COMPLETED', canCancel: false, canReview: true }
     render(
