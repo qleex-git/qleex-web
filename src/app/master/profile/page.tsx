@@ -28,7 +28,10 @@ import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { AddressInput } from '@/components/master/AddressInput'
-import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe } from 'lucide-react'
+import { LocationPicker } from '@/components/location/LocationPicker'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import type { Location } from '@/lib/location/types'
+import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin } from 'lucide-react'
 import { ALL_SPECIALIZATIONS } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
@@ -62,12 +65,28 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>
 
+/** Map the picker's broader geoSource set onto the master form's enum. */
+function normalizeGeoSource(source: Location['geoSource']): FormData['geoSource'] {
+  switch (source) {
+    case 'DADATA':
+    case 'GEOCODER_REVERSE':
+      return 'GEOCODER'
+    case 'BROWSER':
+      return 'BROWSER'
+    case 'IMPORT':
+      return 'IMPORT'
+    default:
+      return 'MANUAL'
+  }
+}
+
 export default function MasterProfilePage() {
   const qc = useQueryClient()
   const { user } = useAuthStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
   const cityNames = cities.map((c) => c.name)
   const [profileType, setProfileType] = useState<ProfileType | null>(null)
+  const [mapOpen, setMapOpen] = useState(false)
 
   const { data: profile, isFetched } = useQuery({
     queryKey: ['master', 'me'],
@@ -240,8 +259,54 @@ export default function MasterProfilePage() {
                 }
               }}
               error={!!errors.address}
+              cityHint={watch('city') || undefined}
             />
+            <button
+              type="button"
+              onClick={() => setMapOpen(true)}
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:underline"
+            >
+              <MapPin size={15} /> Уточнить на карте
+            </button>
+            {watch('latitude') == null && (watch('address')?.length ?? 0) > 0 && (
+              <p className="mt-1.5 text-[12px] text-muted-foreground">
+                Адрес без точки на карте — мы проверим его вручную. Уточните на карте, чтобы он появился у клиентов сразу.
+              </p>
+            )}
           </Field>
+
+          <Dialog open={mapOpen} onOpenChange={setMapOpen}>
+            <DialogContent className="max-w-lg p-0">
+              <DialogHeader className="px-5 pt-5">
+                <DialogTitle>Укажите адрес на карте</DialogTitle>
+              </DialogHeader>
+              {mapOpen && (
+                <LocationPicker
+                  context="master_profile_edit"
+                  arrivalIntent="studio"
+                  initial={{
+                    displayAddress: watch('address') || undefined,
+                    lat: watch('latitude') ?? undefined,
+                    lng: watch('longitude') ?? undefined,
+                  }}
+                  onConfirm={(loc: Location) => {
+                    setValue('address', loc.displayAddress, { shouldDirty: true, shouldValidate: true })
+                    if (loc.lat != null && loc.lng != null) {
+                      setValue('latitude', loc.lat, { shouldDirty: true })
+                      setValue('longitude', loc.lng, { shouldDirty: true })
+                      setValue('geoSource', normalizeGeoSource(loc.geoSource), { shouldDirty: true })
+                    } else {
+                      setValue('latitude', undefined, { shouldDirty: true })
+                      setValue('longitude', undefined, { shouldDirty: true })
+                      setValue('geoSource', undefined, { shouldDirty: true })
+                    }
+                    setMapOpen(false)
+                  }}
+                  onCancel={() => setMapOpen(false)}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
 
           <Field label="О себе" error={errors.bio?.message}>
             <FormTextarea {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
