@@ -111,36 +111,43 @@ describe('resolveHostContext', () => {
 })
 
 describe('matchDenyRule', () => {
+  // Client denyRules are all `action: 'reject'` (strict cross-context 404).
   const rules = getPolicy('client').denyRules
 
-  it('exact match', () => {
+  it('exact match → reject', () => {
     expect(matchDenyRule(rules, '/dashboard')).not.toBeNull()
-    expect(matchDenyRule(rules, '/dashboard')!.target).toBe('master')
+    expect(matchDenyRule(rules, '/dashboard')!.action).toBe('reject')
   })
 
-  it('prefix match', () => {
+  it('prefix match → reject', () => {
     expect(matchDenyRule(rules, '/admin')).not.toBeNull()
-    expect(matchDenyRule(rules, '/admin')!.target).toBe('admin')
+    expect(matchDenyRule(rules, '/admin')!.action).toBe('reject')
   })
 
   it('prefix + subpath', () => {
     expect(matchDenyRule(rules, '/admin/users')).not.toBeNull()
-    expect(matchDenyRule(rules, '/admin/users')!.target).toBe('admin')
+    expect(matchDenyRule(rules, '/admin/users')!.action).toBe('reject')
   })
 
-  it('no match', () => {
+  it('no match (path the client owns)', () => {
     expect(matchDenyRule(rules, '/bookings')).toBeNull()
-  })
-
-  it('order matters — first wins', () => {
-    // /admin matches prefix '/admin' (target: admin), comes before exact rules
-    const rule = matchDenyRule(rules, '/admin')
-    expect(rule!.target).toBe('admin')
   })
 
   it('/masters NOT matched by /master prefix', () => {
     // /master prefix deny exists, but /masters should NOT match it
     expect(matchDenyRule(rules, '/masters')).toBeNull()
+  })
+
+  it('redirect-deny primitive still matches when a policy uses it', () => {
+    // The redirect arm is retained as a capability (no policy currently emits
+    // it, but buildDenyRedirectUrl + the deny branch stay tested). Construct a
+    // redirect rule ad-hoc to prove matchDenyRule handles both arms.
+    const redirectRules = [
+      { match: { type: 'exact' as const, value: '/legacy' }, target: 'master' as const },
+    ]
+    const hit = matchDenyRule(redirectRules, '/legacy')
+    expect(hit).not.toBeNull()
+    expect(hit!.action ?? 'redirect').toBe('redirect')
   })
 })
 
@@ -324,18 +331,18 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/bookings', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/profile', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'allow', kind: 'next' } },
-  // Deny → master
-  { host: 'qleex.com', path: '/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
-  { host: 'qleex.com', path: '/services', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/services' } },
-  { host: 'qleex.com', path: '/schedule', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/schedule' } },
-  { host: 'qleex.com', path: '/portfolio', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/portfolio' } },
-  { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/salon' } },
-  // Deny → master with strip
-  { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
-  { host: 'qleex.com', path: '/master/services', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/services' } },
-  // Deny → admin with strip
-  { host: 'qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/dashboard' } },
-  { host: 'qleex.com', path: '/admin/users', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/users' } },
+  // Deny → reject (strict cross-context 404; master/admin paths are NOT redirected)
+  { host: 'qleex.com', path: '/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/schedule', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/portfolio', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/clients', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Deny → reject (prefix /master, /admin)
+  { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/master/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/admin/users', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
 
   // ── Master host ──────────────────────────────────────────────────
   // Rewrite: 8 short routes
@@ -353,33 +360,41 @@ const ROUTE_MATRIX: RouteCase[] = [
   // Canonical
   { host: 'master.qleex.com', path: '/master/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
   { host: 'master.qleex.com', path: '/master/salon', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/salon' } },
-  // Deny → client
-  { host: 'master.qleex.com', path: '/masters', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/masters' } },
-  { host: 'master.qleex.com', path: '/masters/123', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/masters/123' } },
-  { host: 'master.qleex.com', path: '/salons/5', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/salons/5' } },
-  // Deny → admin
-  { host: 'master.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/dashboard' } },
+  // Deny → reject (strict cross-context 404)
+  { host: 'master.qleex.com', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'master.qleex.com', path: '/masters/123', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'master.qleex.com', path: '/salons/5', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'master.qleex.com', path: '/help-center', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'master.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect
   { host: 'master.qleex.com', path: '/unknown', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
   // ── Admin host ───────────────────────────────────────────────────
   // Rewrite
   { host: 'admin.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin' } },
+  // Admin-owned short paths (sidebar/bottom-nav link to these) → rewrite to /admin/*
+  { host: 'admin.qleex.com', path: '/bookings', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/bookings' } },
+  { host: 'admin.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/portfolio' } },
+  { host: 'admin.qleex.com', path: '/staff', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/staff' } },
+  { host: 'admin.qleex.com', path: '/access-review', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/access-review' } },
+  { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/master-addresses' } },
   // Root redirect
   { host: 'admin.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
   // Allow: /auth → allow next
   { host: 'admin.qleex.com', path: '/auth', expected: { ruleId: 'allow', kind: 'next' } },
-  // Canonical
+  // Canonical (internal /admin/* → short form)
   { host: 'admin.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
-  // Deny → client
-  { host: 'admin.qleex.com', path: '/masters', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/masters' } },
-  { host: 'admin.qleex.com', path: '/bookings', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/bookings' } },
-  { host: 'admin.qleex.com', path: '/profile', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://qleex.com/profile' } },
-  // Deny → master
-  { host: 'admin.qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
-  { host: 'admin.qleex.com', path: '/services', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/services' } },
-  { host: 'admin.qleex.com', path: '/schedule', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/schedule' } },
-  // Fallback redirect
+  { host: 'admin.qleex.com', path: '/admin/bookings', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/bookings' } },
+  { host: 'admin.qleex.com', path: '/admin/portfolio', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/portfolio' } },
+  // Deny → reject (strict cross-context 404 — privileged host never bounces out)
+  { host: 'admin.qleex.com', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/settings/privacy', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/schedule', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Fallback redirect (unknown path with no deny match)
   { host: 'admin.qleex.com', path: '/random', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
   // ── Dev ──────────────────────────────────────────────────────────
@@ -402,9 +417,9 @@ const ROUTE_MATRIX: RouteCase[] = [
 
   // ── Query string ─────────────────────────────────────────────────
   { host: 'master.qleex.com', path: '/master/dashboard', search: '?tab=week', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard?tab=week' } },
-  { host: 'qleex.com', path: '/dashboard', search: '?source=pwa', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard?source=pwa' } },
-  { host: 'qleex.com', path: '/admin/users', search: '?x=1', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/users?x=1' } },
-  { host: 'qleex.com', path: '/admin', search: '?x=1', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/?x=1' } },
+  { host: 'qleex.com', path: '/dashboard', search: '?source=pwa', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/admin/users', search: '?x=1', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/admin', search: '?x=1', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/dashboard', search: '?tab=stats', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/dashboard?tab=stats' } },
   { host: 'www.qleex.com', path: '/masters', search: '?city=ekb', expected: { ruleId: 'www-redirect', kind: 'redirect', status: 308, location: 'https://qleex.com/masters?city=ekb' } },
 
@@ -419,23 +434,23 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/opengraph-image', expected: { ruleId: 'passthrough-path', kind: 'next' } },
 
   // ── Prefix collisions ───────────────────────────────────────────
-  // /master → deny, /masters → allow — DIFFERENT!
-  { host: 'qleex.com', path: '/master', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/' } },
+  // /master → deny-reject (404), /masters → allow — DIFFERENT!
+  { host: 'qleex.com', path: '/master', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
-  // /admin → deny→admin, /admins → fallback (404)
-  { host: 'qleex.com', path: '/admin', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://admin.qleex.com/' } },
+  // /admin → deny-reject (404), /admins → fallback (allow next on client)
+  { host: 'qleex.com', path: '/admin', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/admins', expected: { ruleId: 'fallback', kind: 'next' } },
   // master: /master/bookings/123 → canonical null → fallback redirect
   { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   // master: /masterclass → NOT matchesPrefix '/master' → deny? no → fallback
   { host: 'master.qleex.com', path: '/masterclass', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
-  // /salon → deny→master, /salons/5 → allow — DIFFERENT!
-  { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/salon' } },
+  // /salon → deny-reject (404), /salons/5 → allow — DIFFERENT!
+  { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'allow', kind: 'next' } },
 
   // ── Canonical edge ──────────────────────────────────────────────
-  // client /master/dashboard → deny (not canonical!) → redirect master.qleex.com/dashboard
-  { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny', kind: 'redirect', status: 302, location: 'https://master.qleex.com/dashboard' } },
+  // client /master/dashboard → deny-reject (404, not canonical, not redirect)
+  { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // master /master/bookings/123 → canonical null → fallback
   { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
@@ -517,10 +532,11 @@ describe('rule coverage', () => {
     )
     // Rule coverage source of truth: exported RULE_IDS from routes.ts. Any new
     // rule MUST add a ROUTE_MATRIX case (or be excluded explicitly here with a
-    // reason). 'support-root-rewrite', 'unknown-host', 'unknown-host-observed'
-    // are tested separately in their dedicated describe blocks below — they
-    // run with stubbed env / specific hosts that don't fit the canonical
-    // matrix shape.
+    // reason). 'unknown-host-observed' is tested separately in its dedicated
+    // describe block (stubbed env). 'deny' (the cross-host REDIRECT arm) is a
+    // retained primitive that NO policy currently emits — every cross-context
+    // path now rejects (404) for strict subdomain isolation; the redirect arm
+    // stays covered by the buildDenyRedirectUrl + matchDenyRule unit tests.
     expect(hitRules).toEqual(new Set([
       'passthrough-path',
       'www-redirect',
@@ -531,7 +547,7 @@ describe('rule coverage', () => {
       'root-redirect',
       'rewrite',
       'canonical',
-      'deny',
+      'deny-reject',
       'allow',
       'fallback',
     ]))
@@ -863,6 +879,7 @@ describe('RULE_IDS export', () => {
       'rewrite',
       'canonical',
       'deny',
+      'deny-reject',
       'allow',
       'fallback',
     ])

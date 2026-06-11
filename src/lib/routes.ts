@@ -44,6 +44,7 @@ export const RULE_IDS = [
   'rewrite',
   'canonical',
   'deny',
+  'deny-reject',
   'allow',
   'fallback',
 ] as const
@@ -54,11 +55,26 @@ export interface DecisionDebug {
   ctx: HostContext
 }
 
-export interface DenyRule {
+/**
+ * A path that belongs to a different host context.
+ *
+ * - `redirect` (default) — bounce the user to the owning host (302). Use ONLY
+ *   for canonical-namespace conveniences we deliberately keep.
+ * - `reject` — return a branded 404. Cross-context paths that the current host
+ *   does NOT own must reject, never silently dump the user onto another
+ *   subdomain (a privileged admin must never land on the client app).
+ */
+export type DenyRedirectRule = {
   match: { type: MatchType; value: string }
+  action?: 'redirect'
   target: Exclude<HostContext, 'dev' | 'support' | 'unknown'>
   stripPrefix?: string
 }
+export type DenyRejectRule = {
+  match: { type: MatchType; value: string }
+  action: 'reject'
+}
+export type DenyRule = DenyRedirectRule | DenyRejectRule
 
 export interface AllowRule {
   type: 'exact' | 'prefix'
@@ -329,15 +345,19 @@ const CLIENT_POLICY: HostPolicy = {
     { type: 'exact', value: '/auth/magic' },
   ],
   rewrites: {},
+  // Strict cross-context isolation: paths that belong to master/admin are NOT
+  // bounced to those hosts — they 404 on qleex.com. Client owns only its own
+  // surface; staff/master URLs typed on the client host are a mistake, not a
+  // redirect target.
   denyRules: [
-    { match: { type: 'prefix', value: '/admin' }, target: 'admin', stripPrefix: '/admin' },
-    { match: { type: 'prefix', value: '/master' }, target: 'master', stripPrefix: '/master' },
-    { match: { type: 'exact', value: '/dashboard' }, target: 'master' },
-    { match: { type: 'exact', value: '/services' }, target: 'master' },
-    { match: { type: 'exact', value: '/schedule' }, target: 'master' },
-    { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
-    { match: { type: 'exact', value: '/salon' }, target: 'master' },
-    { match: { type: 'exact', value: '/clients' }, target: 'master' },
+    { match: { type: 'prefix', value: '/admin' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/master' }, action: 'reject' },
+    { match: { type: 'exact', value: '/dashboard' }, action: 'reject' },
+    { match: { type: 'exact', value: '/services' }, action: 'reject' },
+    { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
+    { match: { type: 'exact', value: '/portfolio' }, action: 'reject' },
+    { match: { type: 'exact', value: '/salon' }, action: 'reject' },
+    { match: { type: 'exact', value: '/clients' }, action: 'reject' },
   ],
   rootRedirect: null,
   canonical: null,
@@ -376,15 +396,15 @@ const MASTER_POLICY: HostPolicy = {
     // whitelisted in app/master/layout.tsx).
     '/about': '/master/about',
   },
+  // Strict cross-context isolation: client/admin paths typed on master.qleex.com
+  // 404 rather than redirect. Internal cross-links that legitimately point at
+  // the client app (e.g. /master/about → справочный центр) use absolute
+  // https://qleex.com/... URLs instead of relying on a deny redirect.
   denyRules: [
-    { match: { type: 'prefix', value: '/masters' }, target: 'client' },
-    { match: { type: 'prefix', value: '/salons' }, target: 'client' },
-    // Shared FAQ surface — lives in the client app router only. Cross-link
-    // from /master/about ("Все вопросы — в справочном центре") needs to
-    // bounce to the client subdomain instead of falling through to the
-    // master /dashboard fallback.
-    { match: { type: 'prefix', value: '/help-center' }, target: 'client' },
-    { match: { type: 'prefix', value: '/admin' }, target: 'admin', stripPrefix: '/admin' },
+    { match: { type: 'prefix', value: '/masters' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/help-center' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/admin' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/master', status: 301 },
@@ -425,18 +445,30 @@ const ADMIN_POLICY: HostPolicy = {
     '/audit': '/admin/audit',
     '/email-campaigns': '/admin/email-campaigns',
     '/location-quality': '/admin/location-quality',
+    // Admin OWNS these pages (src/app/admin/{bookings,portfolio,staff,access-review}).
+    // Both AdminSidebar (short paths) and AdminBottomNav (canonical /admin/*)
+    // link to them; without these short-path rewrites the sidebar fell into the
+    // deny rule (→ client) or the /dashboard fallback. NOTE: /bookings and
+    // /portfolio are intentionally REMOVED from denyRules below — a rewrite
+    // (Rule 6) fires before deny (Rule 8), and these are admin's own surfaces.
+    '/bookings': '/admin/bookings',
+    '/portfolio': '/admin/portfolio',
+    '/staff': '/admin/staff',
+    '/access-review': '/admin/access-review',
+    '/master-addresses': '/admin/master-addresses',
   },
+  // Strict cross-context isolation on the privileged host: any path admin does
+  // NOT own 404s — a staff session must never be dumped onto the client or
+  // master app. (/bookings + /portfolio are admin-owned → rewrites above.)
   denyRules: [
-    { match: { type: 'prefix', value: '/master' }, target: 'master', stripPrefix: '/master' },
-    { match: { type: 'prefix', value: '/masters' }, target: 'client' },
-    { match: { type: 'prefix', value: '/salons' }, target: 'client' },
-    { match: { type: 'exact', value: '/bookings' }, target: 'client' },
-    { match: { type: 'exact', value: '/profile' }, target: 'client' },
-    { match: { type: 'exact', value: '/settings/privacy' }, target: 'client' },
-    { match: { type: 'exact', value: '/services' }, target: 'master' },
-    { match: { type: 'exact', value: '/schedule' }, target: 'master' },
-    { match: { type: 'exact', value: '/portfolio' }, target: 'master' },
-    { match: { type: 'exact', value: '/salon' }, target: 'master' },
+    { match: { type: 'prefix', value: '/master' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/masters' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
+    { match: { type: 'exact', value: '/profile' }, action: 'reject' },
+    { match: { type: 'exact', value: '/settings/privacy' }, action: 'reject' },
+    { match: { type: 'exact', value: '/services' }, action: 'reject' },
+    { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
+    { match: { type: 'exact', value: '/salon' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/admin', status: 301 },
@@ -641,7 +673,7 @@ export function buildCanonicalPath(
 }
 
 export function buildDenyRedirectUrl(
-  rule: DenyRule,
+  rule: DenyRedirectRule,
   pathname: string,
   search: string,
   currentHostHeader?: string,
@@ -860,6 +892,15 @@ export function decideDebug(input: DecideInput): DecisionDebug {
   // Rule 8: deny
   const denyRule = matchDenyRule(policy.denyRules, input.pathname)
   if (denyRule) {
+    // reject — cross-context path this host does NOT own → branded 404.
+    // Never bounce to another subdomain (privileged-context isolation).
+    if (denyRule.action === 'reject') {
+      return {
+        decision: { kind: 'reject', status: 404, reason: 'cross-context' },
+        ruleId: 'deny-reject',
+        ctx,
+      }
+    }
     return {
       decision: {
         kind: 'redirect',

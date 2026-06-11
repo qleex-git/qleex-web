@@ -232,7 +232,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
       {slug ? (
         <>
           <a
-            href={`/m/${slug}`}
+            href={fullUrl ?? '#'}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm text-primary underline break-all"

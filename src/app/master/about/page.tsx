@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { toClient } from '@/lib/urls'
 import {
   Calendar,
   Bell,
@@ -186,14 +187,12 @@ export default function MasterAboutPage() {
             after the last FAQ item. */}
         <div className="mt-8 text-center">
           {/* Cross-subdomain link — /help-center lives on the client subdomain
-              only. Use a plain <a> so the browser does a full navigation:
-              middleware sees the master-subdomain hit, matches the
-              MASTER_POLICY denyRule for /help-center, and 302s to the
-              client subdomain. <Link> would attempt a same-domain SPA nav
-              first, falling through to the /dashboard fallback before the
-              middleware can intervene. */}
+              only. Build an ABSOLUTE client-origin URL (toClient) so the browser
+              navigates straight to qleex.com. The old approach relied on a
+              MASTER_POLICY deny redirect for /help-center, but cross-context
+              paths now 404 (strict isolation), so the absolute URL is required. */}
           <a
-            href="/help-center"
+            href={toClient('/help-center')}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-foreground"
           >
             Все вопросы — в&nbsp;справочном центре
