@@ -239,6 +239,11 @@ export function __resetRefreshDedup(): void {
   tokenListeners.clear()
   channel?.close()
   channel = null
+  // Reset the circuit-breaker globals too — otherwise a test that drives >=N
+  // failed refreshes leaves circuitOpenUntil set, short-circuiting refreshSession
+  // (Promise.resolve(null) without hitting the fetch mock) in later cases.
+  consecutiveRefreshFailures = 0
+  circuitOpenUntil = 0
 }
 
 /** Clear RT cookie. Call on logout. */

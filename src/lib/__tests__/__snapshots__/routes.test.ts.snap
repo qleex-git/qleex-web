@@ -325,6 +325,26 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "status": 302,
   },
   {
+    "input": "support.localhost/master/dashboard",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "support.localhost/masters",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "support.localhost/profile",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "support.localhost/services",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
     "input": "localhost:3000/dashboard",
     "kind": "next",
     "ruleId": "dev-passthrough",

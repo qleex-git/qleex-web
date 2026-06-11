@@ -29,6 +29,9 @@ function normalizeGeoSource(source: Location['geoSource']): UpsertMasterProfileD
   switch (source) {
     case 'DADATA':
     case 'GEOCODER_REVERSE':
+    // An admin-fixed point is trusted — map to GEOCODER, not MANUAL (which would
+    // re-flag the address for verification and lose its VERIFIED status).
+    case 'ADMIN_OVERRIDE':
       return 'GEOCODER'
     case 'BROWSER':
       return 'BROWSER'

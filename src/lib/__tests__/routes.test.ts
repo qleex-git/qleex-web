@@ -404,6 +404,12 @@ const ROUTE_MATRIX: RouteCase[] = [
   // Fallback redirect (unknown path with no deny match)
   { host: 'admin.qleex.com', path: '/random', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
+  // ── Support host (strict cross-context isolation, same as admin) ──
+  { host: 'support.localhost', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+
   // ── Dev ──────────────────────────────────────────────────────────
   { host: 'localhost:3000', path: '/dashboard', expected: { ruleId: 'dev-passthrough', kind: 'next' } },
   { host: 'localhost:3000', path: '/master/dashboard', expected: { ruleId: 'dev-passthrough', kind: 'next' } },

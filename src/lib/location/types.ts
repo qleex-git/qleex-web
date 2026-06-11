@@ -26,7 +26,11 @@ export type PlaceLabel =
   | 'MASTER_HOME'
 
 /**
- * Origin of the coordinates — mirror of `com.qleex.masters.enums.GeoSource`.
+ * Origin of the coordinates. This is a SUPERSET of the backend
+ * `com.qleex.masters.enums.GeoSource` ({MANUAL, BROWSER, GEOCODER, IMPORT}) — NOT a
+ * 1:1 mirror. DADATA/GEOCODER_REVERSE must be normalized to GEOCODER and
+ * ADMIN_OVERRIDE to a trusted value BEFORE sending (see normalizeGeoSource); an
+ * unmapped value would be rejected by the backend Jackson deserializer (400).
  * Used for audit trail and quality scoring (Phase 6).
  */
 export type GeoSource =

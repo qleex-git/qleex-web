@@ -519,7 +519,19 @@ const SUPPORT_POLICY: HostPolicy = {
     // (legacy note) Payment-related sub-pages stay on canonical /admin/payouts etc. to
     // keep the Offline Settlement Mode gate consistent.
   },
-  denyRules: [],
+  // Strict cross-context isolation, same as ADMIN: foreign-context paths 404
+  // rather than silently 302 to the support dashboard (which masked typos/probes
+  // and diverged from the documented isolation contract).
+  denyRules: [
+    { match: { type: 'prefix', value: '/master' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/masters' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
+    { match: { type: 'exact', value: '/profile' }, action: 'reject' },
+    { match: { type: 'exact', value: '/settings/privacy' }, action: 'reject' },
+    { match: { type: 'exact', value: '/services' }, action: 'reject' },
+    { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
+    { match: { type: 'exact', value: '/salon' }, action: 'reject' },
+  ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/support', status: 301 },
   fallback: { type: 'redirect', path: '/dashboard' },
@@ -936,9 +948,11 @@ export function decideDebug(input: DecideInput): DecisionDebug {
     }
   }
 
-  // Rule 9: allow-list check (before fallback)
+  // Rule 9: allow-list check (before fallback). Use the boundary-safe matchesPrefix
+  // (not raw startsWith) so a prefix allow like '/m' can't match '/mail'/'/masterz'
+  // — same prefix semantics as the deny/canonical checks.
   const isAllowedPath = policy.allow.some(rule =>
-    rule.type === 'exact' ? input.pathname === rule.value : input.pathname.startsWith(rule.value),
+    rule.type === 'exact' ? input.pathname === rule.value : matchesPrefix(input.pathname, rule.value),
   )
   if (isAllowedPath) {
     return {
