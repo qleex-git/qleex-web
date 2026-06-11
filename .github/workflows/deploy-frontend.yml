@@ -106,6 +106,10 @@ jobs:
             # vars with a hardcoded fallback so CI can never silently disable captcha.
             NEXT_PUBLIC_CAPTCHA_PROVIDER=${{ vars.NEXT_PUBLIC_CAPTCHA_PROVIDER || 'yandex' }}
             NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY=${{ vars.NEXT_PUBLIC_YANDEX_CAPTCHA_CLIENT_KEY || 'ysc1_aeMd1bamHeLR7mre8zidAgCzFwO550hMy3XB2ygede9e4f42' }}
+            # Search-engine ownership verification (meta-tag path). Empty → no tag;
+            # DNS-TXT verification needs no build-arg. See docs/runbooks/seo-go-live.md.
+            NEXT_PUBLIC_YANDEX_VERIFICATION=${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION || '' }}
+            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '' }}
             NEXT_PUBLIC_MAGIC_LINK_ENABLED=${{ secrets.NEXT_PUBLIC_MAGIC_LINK_ENABLED || '' }}
             NEXT_PUBLIC_PHONE_AUTH_ENABLED=${{ secrets.NEXT_PUBLIC_PHONE_AUTH_ENABLED || '' }}
             NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED=${{ secrets.NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED || '' }}
