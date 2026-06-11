@@ -155,7 +155,11 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
     // F3: explicit subdomain list instead of `https://*.qleex.com` wildcard.
     // A wildcard would let an XSS or DNS takeover on ANY subdomain bypass
     // CSP. We list only the four sub-apps that actually serve traffic.
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org https://accounts.google.com https://oauth2.googleapis.com https://appleid.apple.com ${captchaHost}`,
+    // storage.yandexcloud.net: the browser PUTs portfolio photos + avatars
+    // straight to Object Storage via a presigned URL (src/lib/upload-api.ts).
+    // That fetch() is governed by connect-src — without this entry the upload
+    // is blocked by the enforced prod CSP and silently fails in the master LK.
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://storage.yandexcloud.net https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org https://accounts.google.com https://oauth2.googleapis.com https://appleid.apple.com ${captchaHost}`,
     "font-src 'self' data:",
     // Stage 4 — Google One Tap iframe needs frame-src allowance for
     // accounts.google.com. Apple uses popup not iframe; no frame-src needed.
@@ -496,9 +500,16 @@ export async function middleware(request: NextRequest) {
 
   // Reject path short-circuits all downstream side-effects (geo, locale,
   // robots-tag, AB bucket). Apply strict 'unknown' security headers and
-  // return immediately — host is not part of our service surface.
+  // return immediately — the response is a static branded 404 (unknown host
+  // OR cross-context path on a known host).
   if (decision.kind === 'reject') {
     setSecurityHeaders(res, 'unknown', '', host)
+    // Keep route-debug headers consistent with every other decision kind so
+    // cross-context 404s are observable in non-prod (e.g. ruleId 'deny-reject').
+    if (process.env.NODE_ENV !== 'production') {
+      res.headers.set('x-route-rule', ruleId)
+      res.headers.set('x-route-kind', decision.kind)
+    }
     return res
   }
 

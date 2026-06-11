@@ -38,10 +38,14 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "http", hostname: "localhost" },
       { protocol: "http", hostname: "127.0.0.1" },
-      // Yandex Object Storage: path-scoped to the qleex-media bucket so the
-      // Next.js Image Optimizer cannot proxy arbitrary buckets on the same host.
-      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-media/**" },
-      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-media-staging/**" },
+      // Yandex Object Storage: path-scoped to the media bucket so the Next.js
+      // Image Optimizer cannot proxy arbitrary buckets on the same host. Bucket
+      // names follow the terraform `qleex-${env}-${purpose}` convention →
+      // qleex-prod-media / qleex-staging-media (the earlier qleex-media /
+      // qleex-media-staging patterns never matched a real bucket, so every
+      // portfolio photo + avatar 400'd through next/image).
+      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-prod-media/**" },
+      { protocol: "https", hostname: "storage.yandexcloud.net", pathname: "/qleex-staging-media/**" },
       // Own CDN: wildcard acceptable since we control the origin.
       { protocol: "https", hostname: "cdn.qleex.com", pathname: "/**" },
     ],
