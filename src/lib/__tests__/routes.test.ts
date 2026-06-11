@@ -343,6 +343,15 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/master/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/admin/users', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Foreign short-paths (master/admin-owned, no client route) → reject, not allow.
+  { host: 'qleex.com', path: '/analytics', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/payouts', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/staff', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/team-chat', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Real client routes must STILL pass through (not collide with the denylist).
+  { host: 'qleex.com', path: '/about', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'qleex.com', path: '/notifications', expected: { ruleId: 'fallback', kind: 'next' } },
 
   // ── Master host ──────────────────────────────────────────────────
   // Rewrite: 8 short routes

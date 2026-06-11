@@ -17,7 +17,7 @@ import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 import { useFeePromoCelebration } from '@/hooks/useFeePromoCelebration'
 import { useFeeStatus } from '@/hooks/useFeeStatus'
 import Link from 'next/link'
-import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2, BadgeCheck, ShieldAlert } from 'lucide-react'
+import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2, BadgeCheck } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
@@ -98,12 +98,11 @@ export function DashboardIndividual() {
                 <BadgeCheck size={13} /> \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D
               </span>
             ) : (
-              <Link
-                href="/master/profile"
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-1 text-[12px] font-medium text-text-secondary transition-colors hover:bg-border-rest"
-              >
-                <ShieldAlert size={13} /> \u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u043E \u0418\u041D\u041D
-              </Link>
+              // No INN-verification UI exists yet \u2014 the prior CTA linked to
+              // /master/profile, which has no INN flow (dead-end affordance).
+              // Hide it until the verification entry point ships; the verified
+              // badge above still renders once innVerified flips true.
+              null
             )
           )}
         </div>

@@ -358,6 +358,27 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/portfolio' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/clients' }, action: 'reject' },
+    // Explicit denylist of the remaining master/admin/support-owned short-paths
+    // that have NO client route, so they 404 instead of falling through to the
+    // `allow` fallback (defence against denylist drift vs the staff rewrites).
+    // NOTE: deliberately EXCLUDES paths that ARE real client routes —
+    // /about /bookings /profile /reviews /notifications /tickets /help — which
+    // must keep rendering on qleex.com.
+    { match: { type: 'exact', value: '/analytics' }, action: 'reject' },
+    { match: { type: 'exact', value: '/audit' }, action: 'reject' },
+    { match: { type: 'exact', value: '/calendar' }, action: 'reject' },
+    { match: { type: 'exact', value: '/email-campaigns' }, action: 'reject' },
+    { match: { type: 'exact', value: '/fns-partner' }, action: 'reject' },
+    { match: { type: 'exact', value: '/location-quality' }, action: 'reject' },
+    { match: { type: 'exact', value: '/onboarding' }, action: 'reject' },
+    { match: { type: 'exact', value: '/packages' }, action: 'reject' },
+    { match: { type: 'exact', value: '/payments' }, action: 'reject' },
+    { match: { type: 'exact', value: '/payouts' }, action: 'reject' },
+    { match: { type: 'exact', value: '/staff' }, action: 'reject' },
+    { match: { type: 'exact', value: '/access-review' }, action: 'reject' },
+    { match: { type: 'exact', value: '/master-addresses' }, action: 'reject' },
+    { match: { type: 'exact', value: '/team-chat' }, action: 'reject' },
+    { match: { type: 'exact', value: '/users' }, action: 'reject' },
   ],
   rootRedirect: null,
   canonical: null,
@@ -415,6 +436,11 @@ const MASTER_POLICY: HostPolicy = {
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/master', status: 301 },
+  // INTENTIONAL: an unmatched path on a staff/master host redirects to /dashboard
+  // rather than 404ing. This is same-origin (no cross-host leak) but DOES mask
+  // genuine dead links / removed routes from QA — accepted trade so a mistyped
+  // staff URL lands somewhere usable. Foreign-context paths still hard-reject via
+  // denyRules above; only truly-unknown same-context paths hit this masking redirect.
   fallback: { type: 'redirect', path: '/dashboard' },
 }
 

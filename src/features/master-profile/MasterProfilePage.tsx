@@ -498,7 +498,7 @@ export function MasterProfilePage({
         <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
           <DialogContent className="max-h-[80vh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0">
             <DialogHeader className="px-6 pb-2 pt-6">
-              <DialogTitle className="font-display text-lg">Отзывы ({reviews?.length ?? 0})</DialogTitle>
+              <DialogTitle className="font-display text-lg">{master.reviewCount > (reviews?.length ?? 0) ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}` : `Отзывы (${reviews?.length ?? 0})`}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3 px-6 pb-6">
               {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
@@ -509,7 +509,7 @@ export function MasterProfilePage({
         <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
           <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto rounded-t-3xl">
             <SheetHeader>
-              <SheetTitle className="font-display text-lg">Отзывы ({reviews?.length ?? 0})</SheetTitle>
+              <SheetTitle className="font-display text-lg">{master.reviewCount > (reviews?.length ?? 0) ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}` : `Отзывы (${reviews?.length ?? 0})`}</SheetTitle>
             </SheetHeader>
             <div className="space-y-3 px-4 pb-[calc(1rem+var(--sai-bottom))]">
               {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
