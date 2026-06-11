@@ -5,12 +5,12 @@
  * reports "Compilation Skipped" for the affected component — expected, not a bug.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { buildProfileSchema, type ProfileFormData } from './schema'
 import { mastersApi } from '@/lib/api'
 import { SlugEditor } from '@/components/master/SlugEditor'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
@@ -42,28 +42,7 @@ import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
-const schema = z.object({
-  displayName: z.string().min(1, 'Введите имя'),
-  bio: z.string().optional(),
-  city: z.string().min(1, 'Выберите город'),
-  address: z.string().min(1, 'Укажите адрес').max(500),
-  latitude: z.number().min(-90).max(90).optional(),
-  longitude: z.number().min(-180).max(180).optional(),
-  geoSource: z.enum(['MANUAL', 'BROWSER', 'GEOCODER', 'IMPORT']).optional(),
-  avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
-  cancellationWindowHours: z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),
-  socialInstagram: z.string().max(100).optional().or(z.literal('')),
-  socialTiktok: z.string().max(100).optional().or(z.literal('')),
-  socialVk: z.string().max(100).optional().or(z.literal('')),
-  socialTelegram: z.string().max(100).optional().or(z.literal('')),
-  website: z.string().max(500).optional().or(z.literal('')),
-  workingSince: z.union([z.number().int().min(1950).max(new Date().getFullYear()), z.nan().transform(() => undefined)]).optional(),
-  tags: z.array(z.string()).optional(),
-  minAdvanceMinutes: z.union([z.number().int().min(0).max(10080), z.nan().transform(() => undefined)]).optional(),
-  maxAdvanceDays: z.union([z.number().int().min(1).max(365), z.nan().transform(() => undefined)]).optional(),
-})
-
-type FormData = z.infer<typeof schema>
+type FormData = ProfileFormData
 
 /** Map the picker's broader geoSource set onto the master form's enum. */
 function normalizeGeoSource(source: Location['geoSource']): FormData['geoSource'] {
@@ -87,6 +66,10 @@ export default function MasterProfilePage() {
   const cityNames = cities.map((c) => c.name)
   const [profileType, setProfileType] = useState<ProfileType | null>(null)
   const [mapOpen, setMapOpen] = useState(false)
+
+  // displayName must contain the registration name (user.name). Rebuild the
+  // schema when that name changes so the refine has the current value.
+  const schema = useMemo(() => buildProfileSchema(user?.name), [user?.name])
 
   const { data: profile, isFetched } = useQuery({
     queryKey: ['master', 'me'],
@@ -220,7 +203,12 @@ export default function MasterProfilePage() {
 
         {/* ═══ Основное ═══ */}
         <Section title="Основное" description="Имя и описание, которые увидят клиенты">
-          <Field label="Имя / название" error={errors.displayName?.message} required>
+          <Field
+            label="Имя / название"
+            error={errors.displayName?.message}
+            required
+            hint={user?.name ? `Должно содержать ваше имя: «${user.name}»` : undefined}
+          >
             <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
           </Field>
 

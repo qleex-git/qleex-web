@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
+import { displayNameContainsRegistrationName } from '@/app/master/profile/schema'
 import { mastersApi } from '@/lib/api'
 import { useCities } from '@/hooks/useCities'
 import { track } from '@/lib/analytics'
@@ -155,6 +156,10 @@ export default function MasterOnboardingPage() {
   async function saveProfileStep() {
     if (!displayName.trim() || !city.trim()) {
       toast.error('Укажите имя и город')
+      return
+    }
+    if (!displayNameContainsRegistrationName(displayName, user?.name)) {
+      toast.error(`Имя должно содержать ваше имя из регистрации: «${user?.name}»`)
       return
     }
     setBusy(true)
