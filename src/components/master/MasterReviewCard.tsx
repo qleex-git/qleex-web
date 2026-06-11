@@ -21,7 +21,10 @@ export function MasterReviewCard({ review }: { review: Review }) {
     setSaving(true)
     try {
       await reviewsApi.editReply(review.id, { text: editText.trim() })
-      qc.invalidateQueries({ queryKey: ['reviews', 'master'] })
+      // useMyReviews is keyed ['reviews','me',params]; ['reviews','master'] matched
+      // nothing, so the edited reply reverted to the stale cached text. Invalidate
+      // the broad ['reviews'] key (consistent with useReplyToReview).
+      qc.invalidateQueries({ queryKey: ['reviews'] })
       toast.success('Ответ обновлён')
       setEditing(false)
     } catch {

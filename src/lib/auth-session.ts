@@ -131,6 +131,11 @@ let inflightRefresh: Promise<RefreshResult> | null = null
 // logs out cleanly instead of looping. A single success resets it.
 let consecutiveRefreshFailures = 0
 let circuitOpenUntil = 0
+// Set by doRefreshFetch when the last null was a TRANSIENT failure (429/5xx/
+// network/timeout) rather than a definitive auth failure (401/403). Only
+// definitive failures count toward the circuit — a brief backend hiccup must
+// not open the breaker and cascade into a forced logout of a still-valid session.
+let lastRefreshTransient = false
 const REFRESH_FAILURE_THRESHOLD = 4
 const CIRCUIT_COOLDOWN_MS = 20_000
 
@@ -147,6 +152,7 @@ async function doRefreshFetch(): Promise<RefreshResult> {
   // HttpOnly cookie has meanwhile been rotated, so a second attempt sends the fresh
   // RT and succeeds. Bounded to one extra try (~150 ms) so a genuinely expired RT
   // still resolves to logout promptly.
+  lastRefreshTransient = false
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch('/api/auth/refresh', {
@@ -166,8 +172,14 @@ async function doRefreshFetch(): Promise<RefreshResult> {
         await new Promise((r) => setTimeout(r, 150))
         continue
       }
+      // 401/403 = definitive (RT invalid/expired) → count toward circuit.
+      // 429/5xx = transient (deploy restart, BFF rate limit) → RT still valid,
+      // don't trip the breaker.
+      if (res.status === 429 || res.status >= 500) lastRefreshTransient = true
       return null
     } catch {
+      // Network error / timeout → transient.
+      lastRefreshTransient = true
       return null
     }
   }
@@ -200,7 +212,9 @@ export function refreshSession(): Promise<RefreshResult> {
         : await doRefreshFetch()
       if (result?.accessToken) {
         consecutiveRefreshFailures = 0
-      } else {
+      } else if (!lastRefreshTransient) {
+        // Only definitive auth failures (401/403) trip the breaker; a transient
+        // 429/5xx/network blip leaves the counter alone so the session rides it out.
         consecutiveRefreshFailures += 1
         if (consecutiveRefreshFailures >= REFRESH_FAILURE_THRESHOLD) {
           circuitOpenUntil = Date.now() + CIRCUIT_COOLDOWN_MS

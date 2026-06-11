@@ -179,11 +179,15 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
   // tiered (avito-style) list with matchTier per item. Any manual interaction
   // exits tiered mode.
   const handleCategoryChange = useCallback((cat: ServiceCategory | undefined) => {
+    // Always clear specialization: its options are scoped per-category, so a
+    // specialization from the previous category would otherwise persist in the
+    // URL, be forwarded to the backend (→ empty results), and be invisible in
+    // the new category's chip list.
     if (cat) {
       setQuery('')
-      updateUrl({ category: cat, q: undefined, tiered: undefined })
+      updateUrl({ category: cat, q: undefined, tiered: undefined, specialization: undefined })
     } else {
-      updateUrl({ category: undefined, tiered: undefined })
+      updateUrl({ category: undefined, tiered: undefined, specialization: undefined })
     }
   }, [updateUrl])
 
@@ -195,7 +199,10 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
       updates.category = partial.category
       updates.tiered = undefined
       // Same rationale as handleCategoryChange — a category from the filter
-      // sheet also drops the overlapping free-text search.
+      // sheet also drops the overlapping free-text search, and clears any
+      // now-invalid specialization (unless one was explicitly sent in the same
+      // change).
+      if (!('specialization' in partial)) updates.specialization = undefined
       if (partial.category) { setQuery(''); updates.q = undefined }
     }
     if ('priceMin' in partial) updates.priceMin = partial.priceMin?.toString()

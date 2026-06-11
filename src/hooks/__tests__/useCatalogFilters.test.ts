@@ -120,6 +120,18 @@ describe('useCatalogFilters — selecting a category clears the overlapping text
     expect(result.current.query).toBe('')
   })
 
+  it('handleCategoryChange clears a stale specialization param', () => {
+    mockSearchParams = new URLSearchParams('category=HAIR_REMOVAL&specialization=waxing')
+    const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))
+
+    act(() => result.current.handleCategoryChange('HAIRCUTS'))
+
+    const url = mockReplace.mock.calls.at(-1)?.[0] as string
+    const params = new URLSearchParams(url.replace(/^\?/, ''))
+    expect(params.get('category')).toBe('HAIRCUTS')
+    expect(params.get('specialization')).toBeNull()
+  })
+
   it('clearing the category (undefined) keeps any existing q', () => {
     mockSearchParams = new URLSearchParams('q=Анна&category=MANICURE')
     const { result } = renderHook(() => useCatalogFilters({ fallbackCityName: 'Москва' }))

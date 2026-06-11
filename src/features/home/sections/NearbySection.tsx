@@ -77,7 +77,10 @@ export function NearbySection() {
           )}
         </div>
         <Link
-          href={`/masters?sort=DISTANCE&near=${origin.source === 'home' ? 'home' : 'current'}`}
+          // Encode the real origin — the catalog activates nearby mode from
+          // ?latitude/?longitude (the old ?near param was consumed nowhere, so
+          // DISTANCE sort had no origin and degraded to default ordering).
+          href={`/masters?sort=DISTANCE&latitude=${origin.lat.toFixed(4)}&longitude=${origin.lng.toFixed(4)}&radiusKm=10`}
           className="inline-flex items-center gap-0.5 text-[13px] font-medium text-primary"
         >
           Все рядом
