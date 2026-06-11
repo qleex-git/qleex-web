@@ -168,13 +168,13 @@ export default function MasterServicesPage() {
             <div className="grid grid-cols-2 gap-3">
               <Field label="Цена" error={errors.price?.message} required>
                 <div className="relative">
-                  <FormInput data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" min={0} placeholder="1500" error={!!errors.price} className="pr-14" />
+                  <FormInput data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" digitsOnly min={0} placeholder="1500" error={!!errors.price} className="pr-14" />
                   <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
                 </div>
               </Field>
               <Field label="Длительность" error={errors.durationMinutes?.message} required>
                 <div className="relative">
-                  <FormInput data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" min={5} placeholder="60" error={!!errors.durationMinutes} className="pr-16" />
+                  <FormInput data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" digitsOnly min={5} placeholder="60" error={!!errors.durationMinutes} className="pr-16" />
                   <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
                 </div>
               </Field>
@@ -420,11 +420,11 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
           <FormInput value={name} onChange={e => setName(e.target.value)} placeholder="Название варианта" />
           <div className="grid grid-cols-2 gap-2">
             <div className="relative">
-              <FormInput type="number" value={price} onChange={e => setPrice(e.target.value)} placeholder="1500" min={1} className="pr-12" />
+              <FormInput type="number" digitsOnly value={price} onChange={e => setPrice(e.target.value)} placeholder="1500" min={1} className="pr-12" />
               <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">₽</span>
             </div>
             <div className="relative">
-              <FormInput type="number" value={duration} onChange={e => setDuration(e.target.value)} placeholder="60" min={5} className="pr-14" />
+              <FormInput type="number" digitsOnly value={duration} onChange={e => setDuration(e.target.value)} placeholder="60" min={5} className="pr-14" />
               <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">мин</span>
             </div>
           </div>

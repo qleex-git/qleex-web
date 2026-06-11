@@ -53,12 +53,52 @@ export function Field({ label, htmlFor, hint, error, required, children, classNa
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean
+  /**
+   * Restrict input to digits 0-9 only. Blocks the characters a native
+   * `type="number"` still accepts (e, E, +, -, ., ,) on keydown, sanitises
+   * pasted text, and keeps the field RHF-compatible (the paste path dispatches
+   * a native `input` event so react-hook-form's onChange fires). Use for
+   * integer-only fields (hours / minutes / days / year / ₽).
+   */
+  digitsOnly?: boolean
 }
 
-export function FormInput({ error, className, ...props }: InputProps) {
+export function FormInput({ error, className, digitsOnly, onKeyDown, onPaste, ...props }: InputProps) {
+  const handleKeyDown = digitsOnly
+    ? (e: React.KeyboardEvent<HTMLInputElement>) => {
+        onKeyDown?.(e)
+        if (e.defaultPrevented) return
+        // Block a single printable non-digit (e/E/+/-/.,). Leave navigation,
+        // editing and any ctrl/meta shortcut (copy/paste/select-all) alone.
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/[0-9]/.test(e.key)) {
+          e.preventDefault()
+        }
+      }
+    : onKeyDown
+  const handlePaste = digitsOnly
+    ? (e: React.ClipboardEvent<HTMLInputElement>) => {
+        onPaste?.(e)
+        if (e.defaultPrevented) return
+        const text = e.clipboardData.getData('text')
+        if (/^\d*$/.test(text)) return // already clean → native path
+        e.preventDefault()
+        const digits = text.replace(/\D/g, '')
+        const input = e.currentTarget
+        // Set via the native setter + dispatch 'input' so react-hook-form's
+        // change handler picks up the sanitised value (a type="number" input
+        // doesn't support setRangeText).
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set
+        setter?.call(input, digits)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+    : onPaste
   return (
     <input
       {...props}
+      inputMode={digitsOnly ? 'numeric' : props.inputMode}
+      pattern={digitsOnly ? '[0-9]*' : props.pattern}
+      onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
       className={cn(
         'h-11 w-full rounded-xl border bg-surface-base px-4 text-[14px] text-foreground outline-none transition-colors',
         'placeholder:text-muted-foreground/50',

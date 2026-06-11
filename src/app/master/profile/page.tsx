@@ -444,6 +444,7 @@ export default function MasterProfilePage() {
           <Field label="Работаю с (год)" error={errors.workingSince?.message}>
             <FormInput
               type="number"
+              digitsOnly
               {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
               placeholder={`Например, ${new Date().getFullYear() - 5}`}
               className="max-w-[180px]"
@@ -458,6 +459,7 @@ export default function MasterProfilePage() {
               <FormInput
                 type="number"
                 inputMode="numeric"
+                digitsOnly
                 {...register('cancellationWindowHours', { valueAsNumber: true })}
                 min={0} max={168}
                 placeholder="24"
@@ -473,7 +475,7 @@ export default function MasterProfilePage() {
               <div className="relative">
                 <FormInput
                   {...register('minAdvanceMinutes', { valueAsNumber: true })}
-                  type="number" inputMode="numeric"
+                  type="number" inputMode="numeric" digitsOnly
                   min={0} max={10080} placeholder="120"
                   error={!!errors.minAdvanceMinutes}
                   className="pr-16"
@@ -485,7 +487,7 @@ export default function MasterProfilePage() {
               <div className="relative">
                 <FormInput
                   {...register('maxAdvanceDays', { valueAsNumber: true })}
-                  type="number" inputMode="numeric"
+                  type="number" inputMode="numeric" digitsOnly
                   min={1} max={365} placeholder="90"
                   error={!!errors.maxAdvanceDays}
                   className="pr-18"
