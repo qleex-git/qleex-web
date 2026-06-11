@@ -1,6 +1,8 @@
 import { api } from './axios'
 import type { ApiResponse, Booking, SupportTicket, TicketDetail, TicketReply } from '@/types/api'
 import type {
+  AdminMasterAddress,
+  AddressVerificationStatus,
   AdminPortfolioPhoto,
   AdminUser,
   AuditEvent,
@@ -11,6 +13,7 @@ import type {
   GeographicAnalytics,
   MasterAnalytics,
   ModerationStatus,
+  VerifyAddressBody,
   NotificationAnalytics,
   OnboardingFunnel,
   OperationalHealth,
@@ -81,6 +84,15 @@ export const adminApi = {
 
   moderatePhoto: (photoId: string, status: ModerationStatus, reason: string) =>
     api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, { status, reason }),
+
+  // Master address-verification queue.
+  listMasterAddresses: (page = 0, size = 50, status: AddressVerificationStatus = 'NEEDS_VERIFICATION') =>
+    api.get<ApiResponse<AdminMasterAddress[]>>('/admin/masters/addresses', {
+      params: { status, page, size },
+    }),
+
+  verifyMasterAddress: (masterId: string, body: VerifyAddressBody) =>
+    api.patch<ApiResponse<void>>(`/admin/masters/${masterId}/address/verify`, body),
 
   // Stuck payments
   listStuckPayments: (hours = 6) =>

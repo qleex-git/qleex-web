@@ -122,6 +122,9 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   accessNotes?: Record<string, string | null> | null
   landmark?: string | null
   confidence?: number | null
+  // Address moderation grade (Phase 1 BE). Owner/admin view only; public view
+  // is always VERIFIED. OpenAPI regen will subsume this.
+  addressVerification?: 'VERIFIED' | 'NEEDS_VERIFICATION'
   // V41 — tax status declaration. OpenAPI snapshot regen will subsume these
   // once the next gen:schema run lands; manual extension keeps the master-
   // signup wizard typed in the meantime.

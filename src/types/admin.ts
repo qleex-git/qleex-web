@@ -19,6 +19,38 @@ export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 export type ModerationStatus = 'APPROVED' | 'REJECTED'
 export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto']
 
+// ─── Master address verification queue ──────────────────────────────────────────
+// Hand-written until the next `npm run gen:api` regen subsumes them (the BE
+// AdminMasterAddressDto / VerifyAddressDto are not yet in the OpenAPI snapshot).
+
+export type AddressVerificationStatus = 'VERIFIED' | 'NEEDS_VERIFICATION'
+
+export interface AdminMasterAddress {
+  masterId: string
+  masterDisplayName: string
+  city: string | null
+  address: string | null
+  shortAddress: string | null
+  latitude: number | null
+  longitude: number | null
+  geoSource: string | null
+  precisionLevel: string
+  addressVerification: AddressVerificationStatus
+  landmark: string | null
+  updatedAt: string
+}
+
+export type VerifyAddressAction = 'APPROVE' | 'REJECT' | 'SNAP'
+
+export interface VerifyAddressBody {
+  action: VerifyAddressAction
+  reason: string
+  latitude?: number
+  longitude?: number
+  address?: string
+  shortAddress?: string
+}
+
 // ─── Payments / Payouts ───────────────────────────────────────────────────────
 
 export interface StuckPayment {

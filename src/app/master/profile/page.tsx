@@ -261,6 +261,11 @@ export default function MasterProfilePage() {
                 Адрес без точки на карте — мы проверим его вручную. Уточните на карте, чтобы он появился у клиентов сразу.
               </p>
             )}
+            {profile?.addressVerification === 'NEEDS_VERIFICATION' && (
+              <p className="mt-1.5 text-[12px] text-amber-600">
+                Адрес на проверке — мы сверим его вручную, обычно это занимает до 1 дня.
+              </p>
+            )}
           </Field>
 
           <Dialog open={mapOpen} onOpenChange={setMapOpen}>
