@@ -442,16 +442,20 @@ const ADMIN_POLICY: HostPolicy = {
     // (302 /dashboard) and the returnTo signal is lost. With them, the layout
     // effect can preserve the intended destination via buildLocalAuthUrl(ctx).
     //
-    // NOTE: payment-related sub-pages (/payments, /payouts) are deliberately
-    // omitted. They're only accessible via the canonical internal `/admin/...`
-    // form so the Offline Settlement Mode check (PAYMENT_ROUTES_BY_CONTEXT)
-    // catches them consistently. Adding a short-form rewrite would let
-    // requests slip past the early Offline gate.
+    // Payment sub-pages (/payments, /payouts): short rewrites ARE present, but
+    // the short forms are ALSO listed in PAYMENT_ROUTES_BY_CONTEXT.admin so the
+    // pre-decide Offline-Settlement gate (which runs on the incoming pathname
+    // BEFORE any rewrite) still catches them — exactly the master /payouts
+    // pattern. Without the rewrite the canonical /admin/payments fell through to
+    // the /dashboard fallback once payments were enabled (sidebar/bottom-nav
+    // link to both forms).
     '/users': '/admin/users',
     '/analytics': '/admin/analytics',
     '/audit': '/admin/audit',
     '/email-campaigns': '/admin/email-campaigns',
     '/location-quality': '/admin/location-quality',
+    '/payments': '/admin/payments',
+    '/payouts': '/admin/payouts',
     // Admin OWNS these pages (src/app/admin/{bookings,portfolio,staff,access-review}).
     // Both AdminSidebar (short paths) and AdminBottomNav (canonical /admin/*)
     // link to them; without these short-path rewrites the sidebar fell into the
@@ -508,7 +512,11 @@ const SUPPORT_POLICY: HostPolicy = {
     '/users': '/support/users',
     '/bookings': '/support/bookings',
     '/analytics': '/support/analytics',
-    // Payment-related sub-pages stay on canonical /admin/payouts etc. to
+    // Short rewrite for the support payouts page; the short form is also in
+    // PAYMENT_ROUTES_BY_CONTEXT.support so the pre-decide Offline gate catches
+    // it (master /payouts pattern). Without it the sidebar «Выплаты» 404'd.
+    '/payouts': '/support/payouts',
+    // (legacy note) Payment-related sub-pages stay on canonical /admin/payouts etc. to
     // keep the Offline Settlement Mode gate consistent.
   },
   denyRules: [],
@@ -544,11 +552,16 @@ export const PAYMENT_ROUTES_BY_CONTEXT: Record<
     { type: 'prefix', value: '/master/packages' },
   ],
   admin: [
+    // short paths (rewrite sources) + canonical targets — both must be gated so
+    // the pre-decide Offline check catches the incoming path before any rewrite.
+    { type: 'exact', value: '/payments' },
+    { type: 'exact', value: '/payouts' },
     { type: 'prefix', value: '/admin/payments' },
     { type: 'prefix', value: '/admin/payouts' },
     { type: 'prefix', value: '/admin/analytics/revenue' },
   ],
   support: [
+    { type: 'exact', value: '/payouts' },
     { type: 'prefix', value: '/support/payouts' },
   ],
 }

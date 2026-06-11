@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { NextRequest, NextResponse } from 'next/server'
 import { middleware, applyDecision } from '../middleware'
 import type { Decision } from '@/lib/routes'
@@ -168,6 +168,39 @@ describe('middleware integration', () => {
   it('client: /portfolio → 404 (was a redirect to master)', async () => {
     const res = await middleware(createRequest('/portfolio', 'qleex.com'))
     expectReject(res)
+  })
+
+  // The Offline-Settlement gate must catch the SHORT payment paths pre-decide,
+  // BEFORE the new /payments rewrite, so adding the short rewrite can't expose
+  // the payment pages while offline. When payments ARE enabled, the rewrite
+  // serves the page.
+  it('admin: /payments → 302 /dashboard while OFFLINE (gate beats the rewrite)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', '')
+    const res = await middleware(createRequest('/payments', 'admin.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+    vi.unstubAllEnvs()
+  })
+
+  it('admin: /payouts → 302 /dashboard while OFFLINE', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', '')
+    const res = await middleware(createRequest('/payouts', 'admin.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+    vi.unstubAllEnvs()
+  })
+
+  it('support: /payouts → 302 /dashboard while OFFLINE', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', '')
+    const res = await middleware(createRequest('/payouts', 'support.qleex.com'))
+    expectRedirect(res, 302, '/dashboard')
+    vi.unstubAllEnvs()
+  })
+
+  it('admin: /payments → rewrite /admin/payments when payments ENABLED', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
+    const res = await middleware(createRequest('/payments', 'admin.qleex.com'))
+    expectRewrite(res, '/admin/payments')
+    vi.unstubAllEnvs()
   })
 
   // Admin owns /bookings + /portfolio → serve admin's own page, NEVER leak to

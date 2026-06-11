@@ -381,6 +381,10 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/staff', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/staff' } },
   { host: 'admin.qleex.com', path: '/access-review', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/access-review' } },
   { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/master-addresses' } },
+  // Payment short paths rewrite (the Offline gate, tested via isPaymentPath, runs
+  // pre-decide so it still catches these incoming paths).
+  { host: 'admin.qleex.com', path: '/payments', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/payments' } },
+  { host: 'admin.qleex.com', path: '/payouts', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/payouts' } },
   // Root redirect
   { host: 'admin.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
   // Allow: /auth → allow next
@@ -709,6 +713,10 @@ describe('isPaymentPath — host-scoped payment routes', () => {
     ['admin', '/admin/payouts', true],
     ['admin', '/admin/payouts/abc-123', true],
     ['admin', '/admin/analytics/revenue', true],
+    // Short forms must also be gated (pre-decide gate sees the incoming path
+    // before the rewrite to /admin/*).
+    ['admin', '/payments', true],
+    ['admin', '/payouts', true],
     ['admin', '/admin/analytics', false],
     ['admin', '/admin/users', false],
     ['admin', '/dashboard', false],
@@ -719,6 +727,7 @@ describe('isPaymentPath — host-scoped payment routes', () => {
   it.each([
     ['support', '/support/payouts', true],
     ['support', '/support/payouts/abc', true],
+    ['support', '/payouts', true],
     ['support', '/support/tickets', false],
     ['support', '/dashboard', false],
   ] as const)('support %s → %s', (ctx, path, expected) => {

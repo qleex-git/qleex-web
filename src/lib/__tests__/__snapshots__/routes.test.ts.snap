@@ -238,6 +238,18 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "rewrite",
   },
   {
+    "destination": "/admin/payments",
+    "input": "admin.qleex.com/payments",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/admin/payouts",
+    "input": "admin.qleex.com/payouts",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
     "input": "admin.qleex.com/",
     "kind": "redirect",
     "location": "/dashboard",
