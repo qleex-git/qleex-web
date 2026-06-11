@@ -88,6 +88,9 @@ export type Salon                = components['schemas']['SalonDto'] & {
   accessNotes?: Record<string, unknown> | null
 }
 
+/** Карточка салона в публичном каталоге (GET /public/salons). */
+export type SalonListing = components['schemas']['SalonListingDto']
+
 // ─── Master profile ───────────────────────────────────────────────────────────
 
 // Extend generated type with volatile enrichment fields (Springdoc Kotlin nullable gotcha)

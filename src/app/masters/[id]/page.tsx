@@ -4,6 +4,9 @@ import { masterMetadata } from '@/lib/server/metadata'
 import { MasterDetailClient } from './client'
 import type { MasterProfile } from '@/types/api'
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { masterSchema, breadcrumbSchema, masterCanonicalUrl } from '@/lib/seo/schema'
+import { isIndexableHost } from '@/lib/seo/host-gate'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -27,5 +30,27 @@ export default async function MasterProfilePage(
   const sp = await searchParams
   const master = await publicFetch<MasterProfile>(masterPath(id))
   if (!master) notFound()
-  return <MasterDetailClient id={id} initialData={master} initialServiceId={sp.serviceId} />
+
+  const emitSchema = master.active !== false && (await isIndexableHost())
+  // Хлебные крошки ведут на canonical мастера (slug → /m/{slug}, иначе /masters/{id}).
+  const crumbUrl = masterCanonicalUrl(master).replace('https://qleex.com', '')
+
+  return (
+    <>
+      {emitSchema && (
+        <JsonLd
+          id="schema-master"
+          data={[
+            masterSchema(master),
+            breadcrumbSchema([
+              { name: 'Главная', url: '/' },
+              { name: 'Мастера', url: '/masters' },
+              { name: master.displayName, url: crumbUrl },
+            ]),
+          ]}
+        />
+      )}
+      <MasterDetailClient id={id} initialData={master} initialServiceId={sp.serviceId} />
+    </>
+  )
 }

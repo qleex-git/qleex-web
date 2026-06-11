@@ -2,6 +2,9 @@ import { Metadata } from 'next'
 import { redirect, notFound } from 'next/navigation'
 import { MasterProfileClient } from './client'
 import type { MasterProfile } from '@/types/api'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { masterSchema, breadcrumbSchema } from '@/lib/seo/schema'
+import { isIndexableHost } from '@/lib/seo/host-gate'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
@@ -99,5 +102,26 @@ export default async function MasterBySlugPage(
     redirect(query ? `/m/${result._redirect}?${query}` : `/m/${result._redirect}`)
   }
 
-  return <MasterProfileClient initialMaster={result} slug={slug} />
+  // JSON-LD только на индексируемом хосте и только для активного профиля
+  // (зеркалит robots:noindex для master.active === false выше).
+  const emitSchema = result.active !== false && (await isIndexableHost())
+
+  return (
+    <>
+      {emitSchema && (
+        <JsonLd
+          id="schema-master"
+          data={[
+            masterSchema(result),
+            breadcrumbSchema([
+              { name: 'Главная', url: '/' },
+              { name: 'Мастера', url: '/masters' },
+              { name: result.displayName, url: `/m/${slug}` },
+            ]),
+          ]}
+        />
+      )}
+      <MasterProfileClient initialMaster={result} slug={slug} />
+    </>
+  )
 }

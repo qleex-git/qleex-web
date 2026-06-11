@@ -39,6 +39,9 @@ export function FooterSection() {
             <ul className="space-y-2.5">
               {[
                 { label: 'Найти мастера', href: '/masters' },
+                { label: 'Услуги', href: '/categories' },
+                { label: 'Города', href: '/cities' },
+                { label: 'Салоны', href: '/salons' },
                 { label: 'Отзывы', href: '/reviews' },
                 { label: 'Помощь', href: '/help' },
               ].map(link => (

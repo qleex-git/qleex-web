@@ -11,7 +11,9 @@ import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { TopBannerStack } from '@/components/layout/TopBannerStack'
 import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
-import { getHostContext } from '@/lib/urls'
+import { getHostContext, isStagingHost } from '@/lib/urls'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { organizationSchema, websiteSchema } from '@/lib/seo/schema'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -48,6 +50,28 @@ export const metadata: Metadata = {
     title: 'Qleex',
   },
   formatDetection: { telephone: false },
+  openGraph: {
+    type: 'website',
+    siteName: 'Qleex',
+    locale: 'ru_RU',
+    url: 'https://qleex.com',
+    title: 'Qleex — запись к мастеру',
+    description: 'Быстрая запись к бьюти-мастерам',
+    // og:image берётся из app/opengraph-image.tsx (file-based convention) —
+    // генерится один раз и кешируется Next, отдельный бинарный asset не нужен.
+  },
+  // Search-engine ownership verification. Paste the codes from
+  // webmaster.yandex.ru / search.google.com/search-console into the env vars;
+  // Next.js renders <meta name="yandex-verification"> / <meta name="google-site-verification">.
+  // DNS/file-based verification also works and needs no code here.
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_YANDEX_VERIFICATION
+      ? { yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION }
+      : {}),
+  },
 }
 
 export const viewport: Viewport = {
@@ -85,11 +109,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // SEO: prevent indexing on non-client hosts
   const noIndex = hostContext !== 'client' && hostContext !== 'dev'
 
+  // Site-wide JSON-LD (Organization + WebSite) — ТОЛЬКО на индексируемом
+  // клиентском хосте, никогда рядом с noindex (staging/master/admin/support).
+  const emitSiteSchema =
+    (hostContext === 'client' || hostContext === 'dev') && !isStagingHost(h.get('host'))
+
   return (
     <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
+        {emitSiteSchema && (
+          <JsonLd id="schema-org-website" data={[organizationSchema(), websiteSchema()]} />
+        )}
         {/* Stage 4 — Google Identity Services + AppleID JS SDKs loaded
             conditionally on the OAuth-connect sub-flag. Both are needed
             ONLY for the Google/Apple rows inside the Connected accounts

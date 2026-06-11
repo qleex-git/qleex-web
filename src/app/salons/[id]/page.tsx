@@ -5,6 +5,9 @@ import { salonMetadata } from '@/lib/server/metadata'
 import { SalonDetailClient } from './client'
 import type { Salon } from '@/types/api'
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { salonSchema, breadcrumbSchema } from '@/lib/seo/schema'
+import { isIndexableHost } from '@/lib/seo/host-gate'
 
 export async function generateMetadata(
   { params }: { params: Promise<{ id: string }> },
@@ -21,14 +24,32 @@ export default async function SalonPublicPage(
   const { id } = await params
   const salon = await publicFetch<Salon>(`/salons/${id}`)
   if (!salon) notFound()
+
+  const emitSchema = salon.isActive !== false && (await isIndexableHost())
+
   // SalonDetailClient uses useSearchParams(); App Router requires a
   // Suspense boundary around any client component that reads search params.
   // F105: light skeleton fallback so the brief useSearchParams hold does not
   // paint a blank page on slow connections.
   return (
-    <Suspense fallback={<SalonDetailFallback />}>
-      <SalonDetailClient salonId={id} initialSalon={salon} />
-    </Suspense>
+    <>
+      {emitSchema && (
+        <JsonLd
+          id="schema-salon"
+          data={[
+            salonSchema(salon),
+            breadcrumbSchema([
+              { name: 'Главная', url: '/' },
+              { name: 'Салоны', url: '/salons' },
+              { name: salon.name, url: `/salons/${id}` },
+            ]),
+          ]}
+        />
+      )}
+      <Suspense fallback={<SalonDetailFallback />}>
+        <SalonDetailClient salonId={id} initialSalon={salon} />
+      </Suspense>
+    </>
   )
 }
 

@@ -4,6 +4,9 @@ import { resolveCityName } from '@/stores/city'
 import { parseCategoryParam } from '@/lib/categories'
 import type { MasterProfileSummary, MasterSort } from '@/types/api'
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { breadcrumbSchema } from '@/lib/seo/schema'
+import { isIndexableHost } from '@/lib/seo/host-gate'
 
 const VALID_SORTS = new Set<MasterSort>(['DEFAULT', 'RATING', 'POPULAR', 'NEWEST', 'DISTANCE'])
 
@@ -88,5 +91,23 @@ export default async function MastersPage({
     { revalidate: 60 },
   )
 
-  return <MastersCatalogPage initialQuery={query} initialData={masters} />
+  // Breadcrumb только на каноничном (нефильтрованном) каталоге — фильтрованные
+  // виды (q/category/date) помечены robots:noindex в generateMetadata.
+  const isFiltered = !!(query.q || query.category || sp.date)
+  const emitSchema = !isFiltered && (await isIndexableHost())
+
+  return (
+    <>
+      {emitSchema && (
+        <JsonLd
+          id="schema-masters"
+          data={breadcrumbSchema([
+            { name: 'Главная', url: '/' },
+            { name: 'Мастера', url: '/masters' },
+          ])}
+        />
+      )}
+      <MastersCatalogPage initialQuery={query} initialData={masters} />
+    </>
+  )
 }
