@@ -129,6 +129,39 @@ export interface PerMasterAnalytics {
   reviewCount: number
 }
 
+export interface ClientTopMaster {
+  masterId: string
+  displayName: string
+  completedBookings: number
+}
+
+export interface PerClientAnalytics {
+  userId: string
+  name: string | null
+  phoneMasked: string | null
+  emailMasked: string | null
+  role: string
+  status: string
+  // Lifetime (unbounded).
+  memberSince: string
+  lastLoginAt: string | null
+  lastBookingAt: string | null
+  lifetimeBookings: number
+  lifetimeCompleted: number
+  lifetimeSpentKopecks: number
+  uniqueMasters: number
+  // Period-scoped.
+  totalBookings: number
+  completedBookings: number
+  cancelledByClient: number
+  cancelledByMaster: number
+  noShowBookings: number
+  spentInPeriodKopecks: number
+  deltaBookings: number | null
+  bookingTimeline: TimelinePoint[]
+  topMasters: ClientTopMaster[]
+}
+
 export interface RevenueDashboard {
   // Payment-settlement ("по платежам") — real 0 offline.
   gmvKopecks: number

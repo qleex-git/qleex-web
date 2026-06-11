@@ -23,6 +23,7 @@ import {
   hasPermission,
 } from '@/lib/permissions'
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
+import { UserStatisticsSection } from '@/components/admin/UserStatisticsSection'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 
@@ -256,6 +257,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           stepUp.runWithStepUp(() => changeStatus.mutateAsync({ status, reason }))
         }}
       />
+
+      <UserStatisticsSection userId={user.id} />
 
       <StepUpModal
         open={stepUp.modalOpen}

@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/clients/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["perClient"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics/events/quality": {
         parameters: {
             query?: never;
@@ -7363,6 +7379,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePerClientAnalyticsDto: {
+            data?: components["schemas"]["PerClientAnalyticsDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePerMasterAnalyticsDto: {
             data?: components["schemas"]["PerMasterAnalyticsDto"];
             details?: {
@@ -8594,6 +8620,13 @@ export interface components {
             totalSpentKopecks: number;
             /** Format: int64 */
             uniqueMasters: number;
+        };
+        ClientTopMasterDto: {
+            /** Format: int64 */
+            completedBookings: number;
+            displayName: string;
+            /** Format: uuid */
+            masterId: string;
         };
         ClientVisitDto: {
             /** Format: uuid */
@@ -9902,6 +9935,46 @@ export interface components {
             /** Format: int64 */
             expiresInSeconds: number;
             pendingToken: string;
+        };
+        PerClientAnalyticsDto: {
+            bookingTimeline: components["schemas"]["TimelinePoint"][];
+            /** Format: int64 */
+            cancelledByClient: number;
+            /** Format: int64 */
+            cancelledByMaster: number;
+            /** Format: int64 */
+            completedBookings: number;
+            /** Format: double */
+            deltaBookings?: number;
+            emailMasked?: string;
+            /** Format: date-time */
+            lastBookingAt?: string;
+            /** Format: date-time */
+            lastLoginAt?: string;
+            /** Format: int64 */
+            lifetimeBookings: number;
+            /** Format: int64 */
+            lifetimeCompleted: number;
+            /** Format: int64 */
+            lifetimeSpentKopecks: number;
+            /** Format: date-time */
+            memberSince: string;
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            name?: string;
+            /** Format: int64 */
+            noShowBookings: number;
+            phoneMasked?: string;
+            role: string;
+            /** Format: int64 */
+            spentInPeriodKopecks: number;
+            status: string;
+            topMasters: components["schemas"]["ClientTopMasterDto"][];
+            /** Format: int64 */
+            totalBookings: number;
+            /** Format: int64 */
+            uniqueMasters: number;
+            /** Format: uuid */
+            userId: string;
         };
         PerMasterAnalyticsDto: {
             /** Format: double */
@@ -11772,6 +11845,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseClientInsightsDto"];
+                };
+            };
+        };
+    };
+    perClient: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePerClientAnalyticsDto"];
                 };
             };
         };

@@ -61,6 +61,14 @@ export function useAdminMasterDetail(id: string, from: string, to: string) {
   })
 }
 
+export function useAdminClientDetail(id: string, from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'client-detail', id, from, to],
+    queryFn: async () => (await analyticsApi.clientDetail(id, from, to)).data.data!,
+    enabled: !!id,
+  })
+}
+
 export function useAnalyticsRevenue(from: string, to: string) {
   return useQuery({
     queryKey: ['analytics', 'revenue', from, to],

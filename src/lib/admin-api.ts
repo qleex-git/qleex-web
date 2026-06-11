@@ -24,6 +24,7 @@ import type {
   PayoutSettingsDto,
   PayoutStats,
   PerMasterAnalytics,
+  PerClientAnalytics,
   RealtimeAnalytics,
   RevenueDashboard,
   SearchAnalytics,
@@ -230,6 +231,9 @@ export const analyticsApi = {
 
   masterDetail: (id: string, from: string, to: string) =>
     api.get<ApiResponse<PerMasterAnalytics>>(`/admin/analytics/masters/${id}`, { params: { from, to } }),
+
+  clientDetail: (id: string, from: string, to: string) =>
+    api.get<ApiResponse<PerClientAnalytics>>(`/admin/analytics/clients/${id}`, { params: { from, to } }),
 
   revenue: (from: string, to: string) =>
     api.get<ApiResponse<RevenueDashboard>>('/admin/analytics/revenue', { params: { from, to } }),
