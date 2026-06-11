@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { StepUpModal } from '@/components/auth/StepUpModal'
+import { useStepUp } from '@/hooks/useStepUp'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
@@ -36,6 +38,7 @@ export default function AdminUsersPage() {
   const roleFilter = searchParams.get('role') ?? 'all'
   const [query, setQuery] = useState('')
   const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
+  const stepUp = useStepUp()
   const qc = useQueryClient()
 
   function setParams(updates: Record<string, string | undefined>) {
@@ -258,8 +261,23 @@ export default function AdminUsersPage() {
         actionVariant="destructive"
         isPending={changeStatus.isPending}
         onConfirm={(reason) => {
-          if (statusTarget) changeStatus.mutate({ id: statusTarget.id, status: statusTarget.status, reason })
+          // The backend status-change endpoint requires fresh step-up
+          // (AdminController.changeStatus → requireStepUpFromRequest). Without
+          // the step-up flow this 401'd from the main users page while the staff
+          // console worked. Mirror the staff console's runWithStepUp.
+          if (statusTarget) {
+            stepUp.runWithStepUp(() =>
+              changeStatus.mutateAsync({ id: statusTarget.id, status: statusTarget.status, reason }),
+            )
+          }
         }}
+      />
+
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+        actionLabel={statusTarget?.status === 'SUSPENDED' ? 'Блокировка пользователя' : 'Разблокировка пользователя'}
       />
     </div>
   )
