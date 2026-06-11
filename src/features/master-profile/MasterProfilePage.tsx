@@ -388,7 +388,14 @@ export function MasterProfilePage({
             {/* Rebook */}
             {rebookLabel && (
               <button
-                onClick={() => { track('viewer_context_rebook_clicked', { masterId }); setBookingOpen(true) }}
+                onClick={() => {
+                  track('viewer_context_rebook_clicked', { masterId })
+                  // Preselect the previously-booked service so the sheet opens on
+                  // the date step. Without this the flow starts at 'service', which
+                  // BookingSheet doesn't render → a blank sheet.
+                  if (viewerCtx?.lastBookedServiceId) setSelectedServiceId(viewerCtx.lastBookedServiceId)
+                  setBookingOpen(true)
+                }}
                 className="mt-4 w-full rounded-2xl border border-primary/15 bg-surface-tinted px-4 py-3 text-left text-[13px] font-medium text-primary transition-colors hover:bg-surface-tinted/80"
               >
                 {rebookLabel}

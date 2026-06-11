@@ -2,7 +2,7 @@
 
 // F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import { ChevronLeft, ChevronRight, Camera } from 'lucide-react'
@@ -19,7 +19,7 @@ interface PortfolioStripProps {
 
 export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripProps) {
   const [fullscreenOpen, setFullscreenOpen] = useState(false)
-  const [, setFullscreenIndex] = useState(0)
+  const [fullscreenIndex, setFullscreenIndex] = useState(0)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   const [emblaRef] = useEmblaCarousel({
@@ -39,6 +39,12 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
 
   const scrollPrev = useCallback(() => fsApi?.scrollPrev(), [fsApi])
   const scrollNext = useCallback(() => fsApi?.scrollNext(), [fsApi])
+
+  // Jump the fullscreen carousel to the tapped thumbnail. Without this the
+  // viewer always opened on slide 0 regardless of which photo was tapped.
+  useEffect(() => {
+    if (fullscreenOpen && fsApi) fsApi.scrollTo(fullscreenIndex, true)
+  }, [fullscreenOpen, fsApi, fullscreenIndex])
 
   if (photos.length === 0) return null
 
