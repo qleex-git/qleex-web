@@ -31,7 +31,8 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
   const audit = useQuery({
     queryKey: ['admin', 'master-audit', masterId],
     queryFn: () =>
-      adminApi.listAudit({ entityType: 'MASTER', entityId: masterId, page: 0, size: 20 }).then((r) => r.data.data?.items ?? []),
+      // entityType=MASTER_PROFILE matches the whole master audit domain (lifecycle, moderation, view).
+      adminApi.listAudit({ entityType: 'MASTER_PROFILE', entityId: masterId, page: 0, size: 20 }).then((r) => r.data.data?.items ?? []),
     enabled: !!masterId,
   })
 
@@ -39,7 +40,8 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
     <>
       <AnalyticsCard title="Брони мастера">
         {bookings.isLoading && <div className="h-24 rounded-xl motion-shimmer" />}
-        {!bookings.isLoading && (bookings.data?.length ?? 0) === 0 && (
+        {bookings.isError && <p className="text-sm text-red-500">Не удалось загрузить брони</p>}
+        {!bookings.isLoading && !bookings.isError && (bookings.data?.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Записей нет</p>
         )}
         {(bookings.data?.length ?? 0) > 0 && (
@@ -68,7 +70,8 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
 
       <AnalyticsCard title="Лента логов">
         {audit.isLoading && <div className="h-24 rounded-xl motion-shimmer" />}
-        {!audit.isLoading && (audit.data?.length ?? 0) === 0 && (
+        {audit.isError && <p className="text-sm text-red-500">Не удалось загрузить журнал</p>}
+        {!audit.isLoading && !audit.isError && (audit.data?.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Событий нет</p>
         )}
         {(audit.data?.length ?? 0) > 0 && (
@@ -97,7 +100,7 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
         )}
         <div className="mt-3">
           <Link
-            href={`/admin/audit?entityType=MASTER`}
+            href={`/admin/audit?entityType=MASTER_PROFILE&entityId=${masterId}`}
             className="text-xs text-text-muted hover:underline"
           >
             Все события аудита →

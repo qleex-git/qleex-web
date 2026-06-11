@@ -34,12 +34,13 @@ function AdminAuditContent() {
       action: stringCodec(''),
       actorId: stringCodec(''),
       entityType: stringCodec(''),
+      entityId: stringCodec(''),
       from: stringCodec(''),
       to: stringCodec(''),
     },
-    debounceKeys: ['actorId'],
+    debounceKeys: ['actorId', 'entityId'],
   })
-  const { page, size, action, actorId, entityType, from, to } = filters
+  const { page, size, action, actorId, entityType, entityId, from, to } = filters
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null)
 
   const params = {
@@ -47,12 +48,13 @@ function AdminAuditContent() {
     ...(action ? { action } : {}),
     ...(actorId ? { actorId } : {}),
     ...(entityType ? { entityType } : {}),
+    ...(entityId ? { entityId } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
   }
 
   // Exclude size + page from the badge count — they aren't "filters".
-  const activeFilterCount = [action, actorId, entityType, from, to].filter(Boolean).length
+  const activeFilterCount = [action, actorId, entityType, entityId, from, to].filter(Boolean).length
 
   const { data: events, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit', params],
