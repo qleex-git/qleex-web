@@ -260,6 +260,14 @@ export default function MasterOnboardingPage() {
     setBusy(true)
     const failed: string[] = []
     const justAdded = new Set(addedTitles)
+    // Seed from the server's existing services so a reload mid-retry (in-memory
+    // addedTitles lost) doesn't re-insert duplicates — addService has no
+    // server-side title dedup. Best-effort: a fetch failure just falls back to
+    // the in-memory set.
+    try {
+      const existing = (await mastersApi.getMyProfile().then((r) => r.data.data?.services)) ?? []
+      existing.forEach((s) => { if (s.title) justAdded.add(s.title) })
+    } catch { /* best-effort dedup seed */ }
     for (const [title, v] of selected) {
       if (justAdded.has(title)) continue
       try {

@@ -290,12 +290,18 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     if (!isValidEmail(setupEmail)) return
     setLoading(true)
     try {
-      await authApi.requestEmailOtp(setupEmail)
+      // /auth/email/request runs captchaService.verify unconditionally — a
+      // missing token 400s ("Проверка CAPTCHA не пройдена") when the provider is
+      // enabled. Mint one like the main identifier/resend handlers do.
+      const captchaToken = await captcha.resolveToken()
+      await authApi.requestEmailOtp(setupEmail, captchaToken)
+      captcha.setVisibleToken(null)
       setStep('email-otp')
       resendTimer.start(60)
       toast.success('Код отправлен на ' + setupEmail)
     } catch (err) {
-      toast.error(extractError(err, 'Не удалось отправить'))
+      captcha.setVisibleToken(null)
+      toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить'))
     } finally {
       setLoading(false)
     }
@@ -768,9 +774,16 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   {resendTimer.isActive
                     ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
                     : <button onClick={async () => {
-                        await authApi.requestEmailOtp(setupEmail)
-                        resendTimer.start(60)
-                        toast.success('Код отправлен повторно')
+                        try {
+                          const captchaToken = await captcha.resolveToken()
+                          await authApi.requestEmailOtp(setupEmail, captchaToken)
+                          captcha.setVisibleToken(null)
+                          resendTimer.start(60)
+                          toast.success('Код отправлен повторно')
+                        } catch (err) {
+                          captcha.setVisibleToken(null)
+                          toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить'))
+                        }
                       }} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">
                         Отправить заново
                       </button>}
