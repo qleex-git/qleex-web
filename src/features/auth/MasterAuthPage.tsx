@@ -675,6 +675,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     '--q-border-interactive': 'rgba(255,255,255,0.28)',
                     '--q-text-secondary': 'rgba(255,255,255,0.6)',
                     '--q-text-placeholder': 'rgba(255,255,255,0.4)',
+                    // Footer disclosure / status text use text-text-muted and the
+                    // checkbox focus ring uses ring-border-focus — override both for
+                    // the dark glass so they aren't low-contrast grey / an invisible
+                    // light-theme focus ring.
+                    '--q-text-muted': 'rgba(255,255,255,0.5)',
+                    '--q-border-focus': 'rgba(255,255,255,0.55)',
                   } as React.CSSProperties}
                 >
                   <AuthConsentStep

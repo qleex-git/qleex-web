@@ -10,10 +10,17 @@ const PREFIX = 'qleex-onboarding:'
 // discarded on load (default fresh wizard) rather than resumed onto wrong step
 // indices / missing fields. v2 = added the photos step (6→7 step renumber).
 // v3 = taxonomy v2 (12 категорий, старые HAIR/NAILS/… невалидны) + customServices.
-const DRAFT_VERSION = 3
+// v4 = persist geocoded coords/geoSource + savedAt TTL.
+const DRAFT_VERSION = 4
+
+// Drafts older than this are discarded on load — they carry PII (name/city/address)
+// and a stale geocode, and a resume after this long is almost never intended.
+const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface OnboardingDraft {
   version: number
+  // Epoch ms of the last save — used for the TTL discard on load.
+  savedAt: number
   step: number
   profileType: ProfileType | null
   displayName: string
@@ -26,6 +33,11 @@ export interface OnboardingDraft {
   // addService с category=OTHER.
   customServices: { title: string; price: number; durationMinutes: number }[]
   address: string
+  // Geocoded point for the address — persisted so a refresh doesn't drop the
+  // map-pin precision (resuming with null coords would re-grade the address as
+  // MANUAL/NEEDS_VERIFICATION instead of the geocoded EXACT it had).
+  coords?: { lat: number | null; lng: number | null }
+  geoSource?: string
   // Portfolio photos attached during the wizard (already uploaded + attached to
   // the profile — kept here only to render thumbnails on resume, not re-upload).
   photos: { url: string; storageKey: string }[]
@@ -46,15 +58,20 @@ export function loadDraft(userId: string): OnboardingDraft | null {
       localStorage.removeItem(keyFor(userId))
       return null
     }
+    // Discard stale drafts (PII + stale geocode). Treat a missing savedAt as stale.
+    if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > DRAFT_TTL_MS) {
+      localStorage.removeItem(keyFor(userId))
+      return null
+    }
     return { ...parsed, photos: parsed.photos ?? [], customServices: parsed.customServices ?? [] } as OnboardingDraft
   } catch {
     return null
   }
 }
 
-export function saveDraft(userId: string, draft: Omit<OnboardingDraft, 'version'>): void {
+export function saveDraft(userId: string, draft: Omit<OnboardingDraft, 'version' | 'savedAt'>): void {
   try {
-    localStorage.setItem(keyFor(userId), JSON.stringify({ ...draft, version: DRAFT_VERSION }))
+    localStorage.setItem(keyFor(userId), JSON.stringify({ ...draft, version: DRAFT_VERSION, savedAt: Date.now() }))
   } catch {
     // private mode / quota — non-fatal, the wizard still works in-memory
   }

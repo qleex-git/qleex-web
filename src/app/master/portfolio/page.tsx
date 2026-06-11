@@ -115,6 +115,10 @@ export default function MasterPortfolioPage() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (!over || active.id === over.id) return
+    // A delete in flight means the cache (and thus `photos`) may still include a
+    // row the server has already removed — reordering now would PUT a stale id.
+    // Ignore the drag until the delete settles and the list refetches.
+    if (remove.isPending) return
     const oldIndex = photos.findIndex((p) => p.id === active.id)
     const newIndex = photos.findIndex((p) => p.id === over.id)
     if (oldIndex < 0 || newIndex < 0) return

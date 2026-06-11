@@ -98,6 +98,14 @@ api.interceptors.request.use(async (config) => {
     // instead of contributing to the storm. forceLogout() self-defers during
     // bootstrap, so the on-load silent refresh stays the single terminal authority.
     if (!token) {
+      // During bootstrap the silent refresh may still restore the session. A
+      // CanceledError here would be permanently dropped by React Query (isCancel →
+      // no retry), stranding the query even after bootstrap succeeds. Reject with a
+      // RETRYABLE error instead so it re-issues once the token lands. (forceLogout
+      // self-defers during bootstrap anyway, so skip it.)
+      if (useAuthStore.getState().sessionStatus === 'bootstrapping') {
+        return Promise.reject(new Error('bootstrapping: access token not ready'))
+      }
       forceLogout()
       return Promise.reject(
         new axios.CanceledError('session-expired: no token for authed request')

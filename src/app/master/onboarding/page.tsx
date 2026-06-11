@@ -86,6 +86,10 @@ export default function MasterOnboardingPage() {
   const [mapOpen, setMapOpen] = useState(false)
   const [photos, setPhotos] = useState<{ url: string; storageKey: string }[]>([])
   const hasProfileRef = useRef(false)
+  // Count of portfolio photos that already existed on the server when the wizard
+  // started — so a resuming master with a pre-existing portfolio doesn't collide
+  // sortOrder with those rows (session photos are appended after this base).
+  const basePortfolioCountRef = useRef(0)
   const { upload, isUploading, error: uploadError } = useUpload()
 
   // ── Bootstrap: resume draft, or redirect already-onboarded masters away ──
@@ -94,13 +98,14 @@ export default function MasterOnboardingPage() {
     let cancelled = false
     ;(async () => {
       const draft = loadDraft(user.id)
-      let profile: { displayName?: string } | null = null
+      let profile: { displayName?: string; portfolio?: unknown[] } | null = null
       try {
         profile = (await mastersApi.getMyProfile().then((r) => r.data.data)) ?? null
       } catch {
         profile = null
       }
       if (cancelled) return
+      basePortfolioCountRef.current = profile?.portfolio?.length ?? 0
       hasProfileRef.current = !!profile
       if (draft) {
         // Resume in-progress wizard (even if the profile was already created).
@@ -112,6 +117,8 @@ export default function MasterOnboardingPage() {
         setServices(draft.services || {})
         setCustomServices(draft.customServices || [])
         setAddress(draft.address || '')
+        if (draft.coords) setCoords({ lat: draft.coords.lat ?? undefined, lng: draft.coords.lng ?? undefined })
+        if (draft.geoSource) setGeoSource(draft.geoSource as UpsertMasterProfileDto['geoSource'])
         setPhotos(draft.photos || [])
         setStep(draft.step || 0)
       } else if (profile) {
@@ -132,7 +139,7 @@ export default function MasterOnboardingPage() {
   // Persist the draft as the master moves through the wizard.
   useEffect(() => {
     if (!ready || !user?.id) return
-    const draft: Omit<OnboardingDraft, 'version'> = {
+    const draft: Omit<OnboardingDraft, 'version' | 'savedAt'> = {
       step,
       profileType,
       displayName,
@@ -142,11 +149,13 @@ export default function MasterOnboardingPage() {
       services,
       customServices,
       address,
+      coords: { lat: coords.lat ?? null, lng: coords.lng ?? null },
+      geoSource,
       photos,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, photos])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, photos])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -192,7 +201,7 @@ export default function MasterOnboardingPage() {
       }
       hasProfileRef.current = true
       // Persist synchronously so a tab-close right after create can still resume.
-      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, customServices, address, photos, hasProfile: true })
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, customServices, address, coords: { lat: coords.lat ?? null, lng: coords.lng ?? null }, geoSource, photos, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
     } catch {
@@ -342,7 +351,13 @@ export default function MasterOnboardingPage() {
     setBusy(true)
     try {
       const { publicUrl, key } = await upload(file)
-      await mastersApi.addPortfolioPhoto({ url: publicUrl, storageKey: key, sortOrder: photos.length + 1 })
+      await mastersApi.addPortfolioPhoto({
+        url: publicUrl,
+        storageKey: key,
+        // Base on the server portfolio count captured at bootstrap + session offset,
+        // so a resuming master with pre-existing photos doesn't collide sortOrder.
+        sortOrder: basePortfolioCountRef.current + photos.length + 1,
+      })
       // Persisted (transactional) — store for resume thumbnails, never re-upload.
       setPhotos((prev) => [...prev, { url: publicUrl, storageKey: key }])
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })

@@ -35,6 +35,15 @@ export function getDeviceId(): string | undefined {
 
   // 2. Migration seed: promote an existing per-origin id so the current RT
   //    (bound to it) stays valid; otherwise mint a fresh one.
+  //
+  //    KNOWN one-time edge (accepted): pre-rollout each subdomain had its OWN
+  //    localStorage id. Whichever subdomain runs this FIRST seeds the shared
+  //    `.qleex.com` cookie from its id; a second subdomain with a different
+  //    pre-rollout id (and a live RT bound to it) then reads the cookie value,
+  //    mismatches its own RT → one forced re-login on that secondary subdomain.
+  //    Low frequency (concurrent multi-sub sessions only) and self-heals after
+  //    the single re-login, so we accept it rather than add a backend migration
+  //    window. See the session-resilience runbook.
   const id = safeLocalGet() ?? crypto.randomUUID()
 
   // 3. Share it going forward (cookie) + mirror (localStorage).
