@@ -33,7 +33,8 @@ export default async function MasterProfilePage(
 
   const emitSchema = master.active !== false && (await isIndexableHost())
   // Хлебные крошки ведут на canonical мастера (slug → /m/{slug}, иначе /masters/{id}).
-  const crumbUrl = masterCanonicalUrl(master).replace('https://qleex.com', '')
+  // breadcrumbSchema пропускает абсолютные URL как есть — передаём canonical напрямую.
+  const crumbUrl = masterCanonicalUrl(master)
 
   return (
     <>

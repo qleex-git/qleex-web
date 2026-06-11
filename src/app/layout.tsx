@@ -11,8 +11,9 @@ import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { TopBannerStack } from '@/components/layout/TopBannerStack'
 import { CITY_COOKIE, CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
-import { getHostContext, isStagingHost } from '@/lib/urls'
+import { getHostContext } from '@/lib/urls'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { isIndexableHostContext } from '@/lib/seo/host-gate'
 import { organizationSchema, websiteSchema } from '@/lib/seo/schema'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
@@ -111,8 +112,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   // Site-wide JSON-LD (Organization + WebSite) — ТОЛЬКО на индексируемом
   // клиентском хосте, никогда рядом с noindex (staging/master/admin/support).
-  const emitSiteSchema =
-    (hostContext === 'client' || hostContext === 'dev') && !isStagingHost(h.get('host'))
+  const emitSiteSchema = isIndexableHostContext(hostContext, h.get('host'))
 
   return (
     <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
