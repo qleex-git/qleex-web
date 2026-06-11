@@ -17,7 +17,9 @@ const AnalyticsLineChart = dynamic(
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('ru-RU')
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  return d.toLocaleDateString('ru-RU')
 }
 
 /** Per-client analytics block shown on the admin user-detail page. Audited server-side. */
@@ -62,10 +64,11 @@ export function UserStatisticsSection({ userId }: { userId: string }) {
           </AnalyticsCard>
 
           <AnalyticsCard title="Разбивка">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-sm">
               <div><span className="text-text-muted">Завершено:</span> {data.completedBookings}</div>
               <div><span className="text-text-muted">Отмена клиент:</span> {data.cancelledByClient}</div>
               <div><span className="text-text-muted">Отмена мастер:</span> {data.cancelledByMaster}</div>
+              <div><span className="text-text-muted">Отмена система:</span> {data.cancelledBySystem}</div>
               <div><span className="text-text-muted">Неявка:</span> {data.noShowBookings}</div>
             </div>
           </AnalyticsCard>

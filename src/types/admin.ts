@@ -136,6 +136,7 @@ export interface ClientTopMaster {
 }
 
 export interface PerClientAnalytics {
+  meta: AnalyticsResponseMeta
   userId: string
   name: string | null
   phoneMasked: string | null
@@ -155,6 +156,7 @@ export interface PerClientAnalytics {
   completedBookings: number
   cancelledByClient: number
   cancelledByMaster: number
+  cancelledBySystem: number
   noShowBookings: number
   spentInPeriodKopecks: number
   deltaBookings: number | null

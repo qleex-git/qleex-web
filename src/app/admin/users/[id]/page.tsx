@@ -20,6 +20,7 @@ import {
   canChangeUserStatus,
   canChangePlatformFee,
   canToggleFeatured,
+  canViewAnalytics,
   hasPermission,
 } from '@/lib/permissions'
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
@@ -258,7 +259,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         }}
       />
 
-      <UserStatisticsSection userId={user.id} />
+      {canViewAnalytics(actorRole) && <UserStatisticsSection userId={user.id} />}
 
       <StepUpModal
         open={stepUp.modalOpen}

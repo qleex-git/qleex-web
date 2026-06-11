@@ -9943,6 +9943,8 @@ export interface components {
             /** Format: int64 */
             cancelledByMaster: number;
             /** Format: int64 */
+            cancelledBySystem: number;
+            /** Format: int64 */
             completedBookings: number;
             /** Format: double */
             deltaBookings?: number;
