@@ -12222,6 +12222,7 @@ export interface operations {
                 action?: string;
                 actorId?: string;
                 entityType?: string;
+                entityId?: string;
                 from?: string;
                 to?: string;
             };
@@ -12248,6 +12249,7 @@ export interface operations {
                 action?: string;
                 actorId?: string;
                 entityType?: string;
+                entityId?: string;
                 from?: string;
                 to?: string;
             };

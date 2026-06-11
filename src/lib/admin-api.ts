@@ -73,7 +73,10 @@ export const adminApi = {
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { page } }),
 
-  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
+  bookingsByMaster: (masterId: string, page = 0, size = 20) =>
+    api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { masterId, page, size } }),
+
+  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string } = {}) =>
     api.get<ApiResponse<AuditPage>>('/admin/audit', { params }),
 
   exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
