@@ -181,8 +181,8 @@ describe('buildCanonicalPath', () => {
     expect(buildCanonicalPath(masterCanonical, '/master/dashboard', masterRewrites)).toBe('/dashboard')
   })
 
-  it('/master/bookings/123 → null (not in rewrites)', () => {
-    expect(buildCanonicalPath(masterCanonical, '/master/bookings/123', masterRewrites)).toBeNull()
+  it('/master/bookings/123 → /bookings/123 (sub-path of a rewritten section is canonical at its short form)', () => {
+    expect(buildCanonicalPath(masterCanonical, '/master/bookings/123', masterRewrites)).toBe('/bookings/123')
   })
 
   it('/master/unknown → null', () => {
@@ -203,6 +203,21 @@ describe('findRewrite', () => {
 
   it('no match', () => {
     expect(findRewrite(rewrites, '/unknown')).toBeNull()
+  })
+
+  it('prefix sub-path carries the remainder onto the target', () => {
+    expect(findRewrite(rewrites, '/bookings/123')).toBe('/master/bookings/123')
+    expect(findRewrite(getPolicy('admin').rewrites, '/users/abc')).toBe('/admin/users/abc')
+    expect(findRewrite(getPolicy('support').rewrites, '/users/abc')).toBe('/support/users/abc')
+  })
+
+  it('slash boundary — a key does NOT match a longer un-delimited path', () => {
+    expect(findRewrite(rewrites, '/dashboardX')).toBeNull()
+    expect(findRewrite(getPolicy('admin').rewrites, '/usersX')).toBeNull()
+  })
+
+  it('client host (empty rewrites) never matches', () => {
+    expect(findRewrite(getPolicy('client').rewrites, '/users/123')).toBeNull()
   })
 })
 
@@ -390,6 +405,14 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/staff', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/staff' } },
   { host: 'admin.qleex.com', path: '/access-review', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/access-review' } },
   { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/master-addresses' } },
+  // Section SUB-PATHS (detail pages + analytics tabs) — prefix-aware rewrite/canonical.
+  // Short form → rewrite to the internal detail route:
+  { host: 'admin.qleex.com', path: '/users/abc123', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/users/abc123' } },
+  { host: 'admin.qleex.com', path: '/analytics/revenue', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/analytics/revenue' } },
+  { host: 'admin.qleex.com', path: '/email-campaigns/new', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/email-campaigns/new' } },
+  // Full internal form → canonical 301 down to the short form (then re-rewritten):
+  { host: 'admin.qleex.com', path: '/admin/users/abc123', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/users/abc123' } },
+  { host: 'admin.qleex.com', path: '/admin/analytics/revenue', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/analytics/revenue' } },
   // Payment short paths rewrite (the Offline gate, tested via isPaymentPath, runs
   // pre-decide so it still catches these incoming paths).
   { host: 'admin.qleex.com', path: '/payments', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/payments' } },
@@ -463,8 +486,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   // /admin → deny-reject (404), /admins → fallback (allow next on client)
   { host: 'qleex.com', path: '/admin', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/admins', expected: { ruleId: 'fallback', kind: 'next' } },
-  // master: /master/bookings/123 → canonical null → fallback redirect
-  { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  // master: /master/bookings/123 → canonical 301 to short form (sub-path of a rewritten section now routes to the detail page)
+  { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/bookings/123' } },
   // master: /masterclass → NOT matchesPrefix '/master' → deny? no → fallback
   { host: 'master.qleex.com', path: '/masterclass', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   // /salon → deny-reject (404), /salons/5 → allow — DIFFERENT!
@@ -474,8 +497,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   // ── Canonical edge ──────────────────────────────────────────────
   // client /master/dashboard → deny-reject (404, not canonical, not redirect)
   { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
-  // master /master/bookings/123 → canonical null → fallback
-  { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  // master /master/bookings/123 → canonical 301 to short form (sub-path routes to detail)
+  { host: 'master.qleex.com', path: '/master/bookings/123', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/bookings/123' } },
 
   // ── Port strip ──────────────────────────────────────────────────
   { host: 'qleex.com:443', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },

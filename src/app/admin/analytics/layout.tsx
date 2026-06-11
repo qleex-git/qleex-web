@@ -5,18 +5,22 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/layout/PageHeader'
 
+// Short (canonical) hrefs — the admin host shows /analytics/* and the middleware
+// internally rewrites to /admin/analytics/*. Linking the short form gives a soft
+// client-side nav (no canonical-redirect hop). usePathname() returns the short
+// path, so the startsWith active-check below still matches.
 const tabs = [
-  { href: '/admin/analytics', label: 'Обзор' },
-  { href: '/admin/analytics/users', label: 'Пользователи' },
-  { href: '/admin/analytics/bookings', label: 'Записи' },
-  { href: '/admin/analytics/masters', label: 'Мастера' },
-  { href: '/admin/analytics/funnel', label: 'Воронка' },
-  { href: '/admin/analytics/services', label: 'Услуги' },
-  { href: '/admin/analytics/revenue', label: 'Выручка' },
-  { href: '/admin/analytics/clients', label: 'Клиенты' },
-  { href: '/admin/analytics/notifications', label: 'Уведомления' },
-  { href: '/admin/analytics/geographic', label: 'География' },
-  { href: '/admin/analytics/search', label: 'Поиск' },
+  { href: '/analytics', label: 'Обзор' },
+  { href: '/analytics/users', label: 'Пользователи' },
+  { href: '/analytics/bookings', label: 'Записи' },
+  { href: '/analytics/masters', label: 'Мастера' },
+  { href: '/analytics/funnel', label: 'Воронка' },
+  { href: '/analytics/services', label: 'Услуги' },
+  { href: '/analytics/revenue', label: 'Выручка' },
+  { href: '/analytics/clients', label: 'Клиенты' },
+  { href: '/analytics/notifications', label: 'Уведомления' },
+  { href: '/analytics/geographic', label: 'География' },
+  { href: '/analytics/search', label: 'Поиск' },
 ]
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {
@@ -28,7 +32,7 @@ export default function AnalyticsLayout({ children }: { children: React.ReactNod
         <PageHeader title="Аналитика" className="mb-0" />
         <nav className="mt-3 flex gap-1 overflow-x-auto scrollbar-none rounded-xl bg-surface-tinted p-1">
           {tabs.map((tab) => {
-            const active = tab.href === '/admin/analytics'
+            const active = tab.href === '/analytics'
               ? pathname === tab.href
               : pathname.startsWith(tab.href)
             return (

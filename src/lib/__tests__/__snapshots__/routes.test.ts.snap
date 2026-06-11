@@ -273,6 +273,38 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "rewrite",
   },
   {
+    "destination": "/admin/users/abc123",
+    "input": "admin.qleex.com/users/abc123",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/admin/analytics/revenue",
+    "input": "admin.qleex.com/analytics/revenue",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/admin/email-campaigns/new",
+    "input": "admin.qleex.com/email-campaigns/new",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "input": "admin.qleex.com/admin/users/abc123",
+    "kind": "redirect",
+    "location": "/users/abc123",
+    "ruleId": "canonical",
+    "status": 301,
+  },
+  {
+    "input": "admin.qleex.com/admin/analytics/revenue",
+    "kind": "redirect",
+    "location": "/analytics/revenue",
+    "ruleId": "canonical",
+    "status": 301,
+  },
+  {
     "destination": "/admin/payments",
     "input": "admin.qleex.com/payments",
     "kind": "rewrite",
@@ -540,9 +572,9 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "master.qleex.com/master/bookings/123",
     "kind": "redirect",
-    "location": "/dashboard",
-    "ruleId": "fallback",
-    "status": 302,
+    "location": "/bookings/123",
+    "ruleId": "canonical",
+    "status": 301,
   },
   {
     "input": "master.qleex.com/masterclass",
@@ -569,9 +601,9 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "master.qleex.com/master/bookings/123",
     "kind": "redirect",
-    "location": "/dashboard",
-    "ruleId": "fallback",
-    "status": 302,
+    "location": "/bookings/123",
+    "ruleId": "canonical",
+    "status": 301,
   },
   {
     "input": "qleex.com:443/masters",

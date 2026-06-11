@@ -149,7 +149,7 @@ export default function AdminUsersPage() {
             actions={[
               {
                 label: 'Открыть',
-                onClick: () => { router.push(`/admin/users/${u.id}`) },
+                onClick: () => { router.push(`/users/${u.id}`) },
                 icon: ExternalLink,
               },
               ...(canChangeUserStatus(actorRole) && u.status === 'ACTIVE'
@@ -206,7 +206,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex gap-1">
-                        <Link href={`/admin/users/${u.id}`}>
+                        <Link href={`/users/${u.id}`}>
                           <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs">Открыть</Button>
                         </Link>
                         {canChangeUserStatus(actorRole) && u.status === 'ACTIVE' && (

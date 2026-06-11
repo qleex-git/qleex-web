@@ -707,8 +707,18 @@ export function getHostOrigin(
 // ─── Internal matchers ───────────────────────────────────────────────
 
 export function findRewrite(rewrites: RewriteMap, pathname: string): string | null {
-  const dest = rewrites[pathname]
-  return dest ?? null
+  // Exact match wins — preserves every existing rewrite unchanged.
+  const exact = rewrites[pathname]
+  if (exact) return exact
+  // Section sub-paths: a rewrite key `/users` also owns `/users/{id}`,
+  // `/analytics/revenue`, `/email-campaigns/new`, etc. Match on a '/' boundary so
+  // `/users` does NOT match `/usersX`, then carry the remainder onto the target
+  // (`/users/{id}` → `/admin/users/{id}`). Without this, detail/tab routes fell
+  // through to the host fallback → /dashboard.
+  for (const [key, target] of Object.entries(rewrites)) {
+    if (pathname.startsWith(key + '/')) return target + pathname.slice(key.length)
+  }
+  return null
 }
 
 export function matchDenyRule(rules: DenyRule[], pathname: string): DenyRule | null {
@@ -728,6 +738,11 @@ export function buildCanonicalPath(
   if (!matchesPrefix(pathname, canonical.internalPrefix)) return null
   const shortPath = pathname.slice(canonical.internalPrefix.length) || '/'
   if (shortPath in rewrites) return shortPath
+  // A sub-path of a rewritten section is canonical at its short form too
+  // (`/admin/users/{id}` → `/users/{id}`). Mirrors findRewrite's prefix match.
+  for (const key of Object.keys(rewrites)) {
+    if (shortPath.startsWith(key + '/')) return shortPath
+  }
   return null
 }
 
