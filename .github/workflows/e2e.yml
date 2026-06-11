@@ -58,7 +58,7 @@ jobs:
 
     steps:
       - name: Checkout frontend
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup @qleex/email-components auth
         # Configures git for BOTH the frontend `npm ci` below AND the backend
@@ -69,7 +69,7 @@ jobs:
           token: ${{ secrets.EMAIL_COMPONENTS_TOKEN }}
 
       - name: Checkout backend
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: qleex-git/Qleex
           token: ${{ secrets.BACKEND_TOKEN }}
