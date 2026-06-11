@@ -9553,6 +9553,8 @@ export interface components {
             /** Format: uuid */
             masterId: string;
             /** Format: int64 */
+            masterRevenueGrossKopecks: number;
+            /** Format: int64 */
             transactionsCount: number;
         };
         MasterScheduleDto: {
@@ -9906,6 +9908,8 @@ export interface components {
             avgRating?: number;
             /** Format: double */
             avgResponseMinutes?: number;
+            /** Format: int64 */
+            bookedPipelineKopecks: number;
             bookingTimeline: components["schemas"]["TimelinePoint"][];
             /** Format: int64 */
             cancelledByClient: number;
@@ -9927,6 +9931,12 @@ export interface components {
             isActive: boolean;
             /** Format: uuid */
             masterId: string;
+            /** Format: int64 */
+            masterPaidOutKopecks: number;
+            /** Format: int64 */
+            masterPendingPayoutKopecks: number;
+            /** Format: int64 */
+            masterRevenueGrossKopecks: number;
             meta: components["schemas"]["AnalyticsResponseMeta"];
             /** Format: int64 */
             noShowBookings: number;
@@ -10238,14 +10248,38 @@ export interface components {
         RevenueDashboardDto: {
             /** Format: int64 */
             avgTransactionKopecks: number;
+            /** Format: int64 */
+            bookedPipelineKopecks: number;
             /** Format: double */
             deltaGmv?: number;
+            /** Format: double */
+            deltaMasterRevenueGross?: number;
+            /** Format: int64 */
+            discountsKopecks: number;
+            /** Format: int64 */
+            giftCardsKopecks: number;
             /** Format: int64 */
             gmvKopecks: number;
+            /** Format: int64 */
+            masterNetKopecks: number;
+            /** Format: int64 */
+            masterPaidOutKopecks: number;
+            /** Format: int64 */
+            masterPendingPayoutKopecks: number;
+            /** Format: int64 */
+            masterRevenueGrossKopecks: number;
             meta: components["schemas"]["AnalyticsResponseMeta"];
             /** Format: int64 */
+            netBookedKopecks: number;
+            /** Format: int64 */
             netRevenueKopecks: number;
+            /** Format: int64 */
+            noShowCount: number;
+            /** Format: int64 */
+            noShowLostGrossKopecks: number;
             paymentMethodBreakdown: components["schemas"]["PaymentMethodBreakdown"][];
+            /** Format: int64 */
+            platformCommissionKopecks: number;
             /** Format: int64 */
             platformFeesKopecks: number;
             /** Format: int64 */
@@ -10260,6 +10294,8 @@ export interface components {
             date: string;
             /** Format: int64 */
             gmvKopecks: number;
+            /** Format: int64 */
+            masterRevenueGrossKopecks: number;
         };
         ReviewDto: {
             /** Format: uuid */

@@ -118,6 +118,11 @@ export interface PerMasterAnalytics {
   avgResponseMinutes: number | null
   uniqueClients: number
   gmvKopecks: number
+  // Booking-derived ("по броням") — optional so a pre-deploy backend payload still type-checks.
+  masterRevenueGrossKopecks?: number
+  bookedPipelineKopecks?: number
+  masterPaidOutKopecks?: number
+  masterPendingPayoutKopecks?: number
   bookingTimeline: TimelinePoint[]
   deltaBookings: number | null
   avgRating: number | null
@@ -125,6 +130,7 @@ export interface PerMasterAnalytics {
 }
 
 export interface RevenueDashboard {
+  // Payment-settlement ("по платежам") — real 0 offline.
   gmvKopecks: number
   platformFeesKopecks: number
   refundsKopecks: number
@@ -132,7 +138,21 @@ export interface RevenueDashboard {
   transactionCount: number
   avgTransactionKopecks: number
   deltaGmv: number | null
-  revenueTimeline: { date: string; gmvKopecks: number }[]
+  // Booking-derived realized revenue ("по броням") — optional for BE-before-FE deploy safety.
+  masterRevenueGrossKopecks?: number
+  discountsKopecks?: number
+  giftCardsKopecks?: number
+  netBookedKopecks?: number
+  platformCommissionKopecks?: number
+  masterNetKopecks?: number
+  bookedPipelineKopecks?: number
+  noShowLostGrossKopecks?: number
+  noShowCount?: number
+  // Payout settlement — only source of paid/unpaid.
+  masterPaidOutKopecks?: number
+  masterPendingPayoutKopecks?: number
+  deltaMasterRevenueGross?: number | null
+  revenueTimeline: { date: string; gmvKopecks: number; masterRevenueGrossKopecks?: number }[]
   paymentMethodBreakdown: { method: string; count: number; amountKopecks: number }[]
   topMastersByRevenue: MasterRevenue[]
 }
@@ -144,6 +164,7 @@ export interface MasterRevenue {
   gmvKopecks: number
   feesKopecks: number
   transactionsCount: number
+  masterRevenueGrossKopecks?: number
 }
 
 export interface OnboardingFunnel {

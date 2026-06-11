@@ -54,8 +54,18 @@ export default function PerMasterDetailPage() {
           value={data.completionRate != null ? `${data.completionRate.toFixed(0)}%` : 'Мало данных'}
         />
         <KPICard title="Рейтинг" value={data.avgRating != null ? data.avgRating.toFixed(1) : '—'} />
-        {showCommissionUi() && <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} />}
+        {/* Booking-derived realized revenue — always shown, real numbers offline. */}
+        <MoneyKPICard title="Выручка (броней)" kopecks={data.masterRevenueGrossKopecks ?? 0} />
+        {showCommissionUi() && <MoneyKPICard title="GMV (платежи)" kopecks={data.gmvKopecks} />}
       </div>
+
+      <AnalyticsCard title="Выплаты и будущая выручка">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+          <MoneyKPICard title="Будущая выручка" kopecks={data.bookedPipelineKopecks ?? 0} />
+          <MoneyKPICard title="Выплачено" kopecks={data.masterPaidOutKopecks ?? 0} />
+          <MoneyKPICard title="Не выплачено" kopecks={data.masterPendingPayoutKopecks ?? 0} />
+        </div>
+      </AnalyticsCard>
 
       <AnalyticsCard title="Разбивка бронирований">
         <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 text-sm">

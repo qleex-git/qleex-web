@@ -29,23 +29,55 @@ export default function RevenuePage() {
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
   if (!data) return <p className="text-text-muted">Нет данных</p>
 
+  // Booking-derived ("по броням") — real numbers even in Offline Settlement Mode.
+  // Optional chaining + ?? 0 so a pre-deploy backend payload still renders.
+  const grossRevenue = data.masterRevenueGrossKopecks ?? 0
+  const commission = data.platformCommissionKopecks ?? 0
+  const masterNet = data.masterNetKopecks ?? grossRevenue
+  const paidOut = data.masterPaidOutKopecks ?? 0
+  const pendingPayout = data.masterPendingPayoutKopecks ?? 0
+  const bookedPipeline = data.bookedPipelineKopecks ?? 0
+  const noShowLost = data.noShowLostGrossKopecks ?? 0
+  const noShowCount = data.noShowCount ?? 0
+
   return (
     <div className="space-y-6">
       <DateRangePicker {...range} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} delta={data.deltaGmv} />
-        <MoneyKPICard title="Net Captured" kopecks={data.gmvKopecks - data.refundsKopecks} />
-        <MoneyKPICard title="Platform Fees" kopecks={data.platformFeesKopecks} />
-        <MoneyKPICard title="Refunds" kopecks={data.refundsKopecks} />
-        <MoneyKPICard title="Avg Check" kopecks={data.avgTransactionKopecks} />
-      </div>
+      {/* Realized revenue from completed bookings — present with or without payments. */}
+      <AnalyticsCard title="Выручка по бронированиям (реальные суммы)">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <MoneyKPICard
+            title="Выручка мастеров"
+            kopecks={grossRevenue}
+            delta={data.deltaMasterRevenueGross}
+          />
+          <MoneyKPICard title="Наша комиссия" kopecks={commission} />
+          <MoneyKPICard title="Чистая мастерам" kopecks={masterNet} />
+          <MoneyKPICard title="Выплачено" kopecks={paidOut} />
+          <MoneyKPICard title="Не выплачено" kopecks={pendingPayout} />
+        </div>
+      </AnalyticsCard>
+
+      {/* Payment settlement + operational money signals. GMV is real 0 offline. */}
+      <AnalyticsCard title="Платежи и операции">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <MoneyKPICard title="GMV (по платежам)" kopecks={data.gmvKopecks} delta={data.deltaGmv} />
+          <MoneyKPICard title="Возвраты" kopecks={data.refundsKopecks} />
+          <MoneyKPICard title="Средний чек" kopecks={data.avgTransactionKopecks} />
+          <MoneyKPICard title="Будущая выручка" kopecks={bookedPipeline} />
+          <MoneyKPICard title="Потери (неявки)" kopecks={noShowLost} />
+        </div>
+      </AnalyticsCard>
 
       <AnalyticsCard title="Выручка по дням">
         <AnalyticsLineChart
           data={data.revenueTimeline}
           xKey="date"
-          lines={[{ dataKey: 'gmvKopecks', color: '#10b981', name: 'GMV' }]}
+          lines={[
+            { dataKey: 'masterRevenueGrossKopecks', color: '#6366f1', name: 'Выручка (броней)' },
+            { dataKey: 'gmvKopecks', color: '#10b981', name: 'GMV (платежи)' },
+          ]}
         />
       </AnalyticsCard>
 
@@ -66,8 +98,8 @@ export default function RevenuePage() {
                   <th className="text-left py-2 pr-3 font-medium">#</th>
                   <th className="text-left py-2 pr-3 font-medium">Мастер</th>
                   <th className="text-left py-2 pr-3 font-medium">Город</th>
-                  <th className="text-right py-2 px-2 font-medium">GMV</th>
-                  <th className="text-right py-2 px-2 font-medium">Fees</th>
+                  <th className="text-right py-2 px-2 font-medium">Выручка (броней)</th>
+                  <th className="text-right py-2 px-2 font-medium">GMV (платежи)</th>
                   <th className="text-right py-2 pl-2 font-medium">Транзакций</th>
                 </tr>
               </thead>
@@ -81,8 +113,8 @@ export default function RevenuePage() {
                       </Link>
                     </td>
                     <td className="py-2.5 pr-3 text-text-muted">{m.city}</td>
+                    <td className="py-2.5 px-2 text-right">{formatKopecks(m.masterRevenueGrossKopecks ?? 0)}</td>
                     <td className="py-2.5 px-2 text-right">{formatKopecks(m.gmvKopecks)}</td>
-                    <td className="py-2.5 px-2 text-right">{formatKopecks(m.feesKopecks)}</td>
                     <td className="py-2.5 pl-2 text-right">{m.transactionsCount}</td>
                   </tr>
                 ))}
@@ -92,7 +124,10 @@ export default function RevenuePage() {
         </AnalyticsCard>
       )}
 
-      <KPICard title="Транзакций" value={data.transactionCount} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <KPICard title="Транзакций" value={data.transactionCount} />
+        <KPICard title="Неявок" value={noShowCount} />
+      </div>
     </div>
   )
 }
