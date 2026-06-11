@@ -13,6 +13,7 @@ import type {
   GeographicAnalytics,
   MasterAnalytics,
   ModerationStatus,
+  ModerationStatusFilter,
   VerifyAddressBody,
   NotificationAnalytics,
   OnboardingFunnel,
@@ -77,7 +78,7 @@ export const adminApi = {
   exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
     api.get('/admin/audit/export', { params, responseType: 'blob' }),
 
-  listPortfolio: (page = 0, size = 50, status?: ModerationStatus) =>
+  listPortfolio: (page = 0, size = 50, status?: ModerationStatusFilter) =>
     api.get<ApiResponse<AdminPortfolioPhoto[]>>('/admin/portfolio', {
       params: { page, size, ...(status ? { status } : {}) },
     }),

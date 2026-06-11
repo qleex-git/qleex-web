@@ -13,20 +13,25 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModeratePortfolio } from '@/lib/permissions'
-import type { ModerationStatus } from '@/types/admin'
+import type { ModerationStatus, ModerationStatusFilter } from '@/types/admin'
 
 const STATUS_COLORS: Record<string, string> = {
   APPROVED: 'bg-green-100 text-green-700',
   REJECTED: 'bg-red-100 text-red-700',
+  PENDING: 'bg-amber-100 text-amber-700',
 }
 
-type StatusFilter = 'all' | ModerationStatus
+const FILTER_LABELS: Record<string, string> = {
+  all: 'Все', PENDING: 'На проверке', APPROVED: 'Одобрено', REJECTED: 'Отклонено',
+}
+
+type StatusFilter = 'all' | ModerationStatusFilter
 
 function AdminPortfolioContent() {
   // Status filter + pagination live in the URL (survive back / reload, shareable).
   const { filters, setFilter } = useFilterParams({
     codecs: {
-      status: enumCodec(['all', 'APPROVED', 'REJECTED'] as const, 'all'),
+      status: enumCodec(['all', 'PENDING', 'APPROVED', 'REJECTED'] as const, 'all'),
       page: numberCodec(0),
     },
   })
@@ -70,7 +75,7 @@ function AdminPortfolioContent() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-1">
-        {(['all', 'APPROVED', 'REJECTED'] as const).map((f) => (
+        {(['all', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
           <Button
             key={f}
             variant={statusFilter === f ? 'default' : 'outline'}
@@ -78,7 +83,7 @@ function AdminPortfolioContent() {
             className="rounded-xl h-9"
             onClick={() => handleFilterChange(f)}
           >
-            {f === 'all' ? 'Все' : f === 'APPROVED' ? 'Одобрено' : 'Отклонено'}
+            {FILTER_LABELS[f]}
           </Button>
         ))}
       </div>
@@ -136,7 +141,7 @@ function AdminPortfolioContent() {
                       onClick={() => setModerateTarget({ photoId: photo.id, status: 'APPROVED' })}
                       disabled={moderate.isPending}
                     >
-                      Восстановить
+                      {photo.moderationStatus === 'PENDING' ? 'Одобрить' : 'Восстановить'}
                     </Button>
                   )}
                 </div>

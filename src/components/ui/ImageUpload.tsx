@@ -185,7 +185,7 @@ export function ImageUpload({
               <p className="text-sm font-medium">
                 {multiple ? 'Нажмите или перетащите фото (можно несколько)' : 'Нажмите или перетащите файл'}
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, WebP, GIF · до 5 МБ</p>
+              <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, WebP · до 5 МБ</p>
             </div>
           </>
         )}

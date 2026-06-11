@@ -16,7 +16,11 @@ export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 
 // ─── Portfolio moderation ───────────────────────────────────────────────────────
 
+// The two ACTION targets a moderator can set.
 export type ModerationStatus = 'APPROVED' | 'REJECTED'
+// A photo's DISPLAY status also includes PENDING (re-review queue from
+// ImageProcessingHandler) — used for listing/filtering, never as an action target.
+export type ModerationStatusFilter = ModerationStatus | 'PENDING'
 export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto']
 
 // ─── Master address verification queue ──────────────────────────────────────────
