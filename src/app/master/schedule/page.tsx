@@ -86,16 +86,10 @@ export default function MasterSchedulePage() {
       if (bufferTimer.current) clearTimeout(bufferTimer.current)
       bufferTimer.current = setTimeout(() => {
         if (!profile) return
+        // Targeted buffer-only update — updateProfile is FULL-REPLACE and would
+        // wipe address/geo/socials/specialization when sent a partial payload.
         mastersApi
-          .updateProfile({
-            displayName: profile.displayName,
-            city: profile.city,
-            bio: profile.bio ?? undefined,
-            avatarUrl: profile.avatarUrl ?? undefined,
-            cancellationWindowHours: profile.cancellationWindowHours,
-            timezone: profile.timezone,
-            bufferMinutes: val,
-          })
+          .updateBuffer(val)
           .then(() => {
             qc.invalidateQueries({ queryKey: ['master', 'me'] })
             toast.success('Перерыв сохранён')

@@ -134,6 +134,14 @@ export const mastersApi = {
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   /**
+   * Targeted buffer-only update. updateProfile is FULL-REPLACE, so the schedule
+   * page MUST NOT route a partial payload through it (it wiped address/geo/
+   * socials/specialization). This endpoint mutates only bufferMinutes.
+   */
+  updateBuffer: (bufferMinutes: number) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/buffer', { bufferMinutes }),
+
+  /**
    * V41 — Master signup wizard step «выбор формы регистрации». Sets
    * tax_status (NPD/IP/OOO) and ИНН after checksum validation.
    * Idempotent rejection if already declared (must use admin endpoint
