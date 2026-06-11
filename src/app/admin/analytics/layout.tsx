@@ -21,6 +21,7 @@ const tabs = [
   { href: '/analytics/notifications', label: 'Уведомления' },
   { href: '/analytics/geographic', label: 'География' },
   { href: '/analytics/search', label: 'Поиск' },
+  { href: '/analytics/support', label: 'Поддержка' },
 ]
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {

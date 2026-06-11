@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { analyticsApi } from '@/lib/admin-api'
+import { analyticsApi, supportAnalyticsApi } from '@/lib/admin-api'
 
 export function useAnalyticsOverview(from: string, to: string) {
   return useQuery({
@@ -116,5 +116,12 @@ export function useSearchAnalytics(from: string, to: string) {
   return useQuery({
     queryKey: ['analytics', 'search', from, to],
     queryFn: async () => (await analyticsApi.search(from, to)).data.data!,
+  })
+}
+
+export function useSupportAnalytics(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'support', from, to],
+    queryFn: () => supportAnalyticsApi.getOverview(from, to),
   })
 }

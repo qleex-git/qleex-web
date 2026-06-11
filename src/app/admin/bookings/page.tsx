@@ -8,6 +8,7 @@ import { useFilterParams, enumCodec, stringCodec, numberCodec } from '@/hooks/us
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { BookingChatViewer } from '@/components/admin/BookingChatViewer'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
@@ -210,6 +211,8 @@ function AdminBookingsContent() {
         <p className="font-mono select-all">ID: {selectedBooking.id}</p>
         <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU', { timeZone: 'UTC' })} UTC</p>
       </div>
+
+      <BookingChatViewer bookingId={selectedBooking.id} />
     </div>
   ) : null
 

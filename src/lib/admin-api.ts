@@ -6,6 +6,7 @@ import type {
   AdminPortfolioPhoto,
   AdminUser,
   AuditPage,
+  AdminChatMessage,
   BookingAnalytics,
   ClientInsights,
   FeaturedMasterDto,
@@ -75,6 +76,9 @@ export const adminApi = {
 
   bookingsByMaster: (masterId: string, page = 0, size = 20) =>
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { masterId, page, size } }),
+
+  bookingChat: (bookingId: string) =>
+    api.get<ApiResponse<AdminChatMessage[]>>(`/admin/bookings/${bookingId}/chat`),
 
   listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string } = {}) =>
     api.get<ApiResponse<AuditPage>>('/admin/audit', { params }),

@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings/{bookingId}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBookingChat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bookings/{bookingId}/complete": {
         parameters: {
             query?: never;
@@ -5830,6 +5846,18 @@ export interface components {
             paymentOutcome?: string;
             promoOutcome?: string;
         };
+        AdminBookingChatMessageDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            message: string;
+            messageType: string;
+            /** Format: uuid */
+            senderId: string;
+            senderName?: string;
+            senderRole: string;
+        };
         AdminBookingDetailDto: {
             booking: components["schemas"]["BookingDto"];
             cancelledBy?: string;
@@ -6496,6 +6524,16 @@ export interface components {
         };
         ApiResponseIntakeResponseDto: {
             data?: components["schemas"]["IntakeResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListAdminBookingChatMessageDto: {
+            data?: components["schemas"]["AdminBookingChatMessageDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -12366,6 +12404,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminBookingActionResult"];
+                };
+            };
+        };
+    };
+    getBookingChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminBookingChatMessageDto"];
                 };
             };
         };
