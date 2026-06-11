@@ -212,7 +212,7 @@ function AdminBookingsContent() {
         <p className="mt-1">Создана: {new Date(selectedBooking.createdAt).toLocaleString('ru-RU', { timeZone: 'UTC' })} UTC</p>
       </div>
 
-      <BookingChatViewer bookingId={selectedBooking.id} />
+      <BookingChatViewer key={selectedBooking.id} bookingId={selectedBooking.id} />
     </div>
   ) : null
 

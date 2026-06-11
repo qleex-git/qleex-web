@@ -288,7 +288,7 @@ export interface SupportAnalytics {
   timeline: Array<{ date: string; value: number }>
   backlog: SupportBacklog
   agentWorkload: AgentWorkload[]
-  backfilledDataIncluded: boolean
+  isBackfilledDataIncluded: boolean
 }
 
 export interface SupportBacklog {

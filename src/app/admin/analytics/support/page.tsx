@@ -104,7 +104,7 @@ export default function SupportAnalyticsPage() {
         </AnalyticsCard>
       )}
 
-      {data.backfilledDataIncluded && (
+      {data.isBackfilledDataIncluded && (
         <p className="text-xs text-text-muted">* включены исторические (backfilled) данные</p>
       )}
     </div>
