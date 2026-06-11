@@ -33,7 +33,9 @@ export default function RevenuePage() {
   // Optional chaining + ?? 0 so a pre-deploy backend payload still renders.
   const grossRevenue = data.masterRevenueGrossKopecks ?? 0
   const commission = data.platformCommissionKopecks ?? 0
-  const masterNet = data.masterNetKopecks ?? grossRevenue
+  // Derive from gross−commission when the field is absent (pre-deploy payload) so net never
+  // silently overstates: it tracks whatever commission we actually show, not an assumed 0.
+  const masterNet = data.masterNetKopecks ?? grossRevenue - commission
   const paidOut = data.masterPaidOutKopecks ?? 0
   const pendingPayout = data.masterPendingPayoutKopecks ?? 0
   const bookedPipeline = data.bookedPipelineKopecks ?? 0
