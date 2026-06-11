@@ -1,10 +1,13 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Area } from 'react-easy-crop'
 import { Camera, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { validateImageFile } from '@/lib/upload-api'
+import { getCroppedBlob } from '@/lib/image-crop'
 import { useUpload } from '@/hooks/useUpload'
+import { ImageCropDialog } from '@/components/ui/ImageCropDialog'
 
 interface AvatarUploadProps {
   currentUrl?: string | null
@@ -27,6 +30,9 @@ export function AvatarUpload({
   const { upload, isUploading, error } = useUpload()
   const [preview, setPreview] = useState<string | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
+  // Crop step: hold the picked file + its object URL until the user confirms.
+  const [cropSrc, setCropSrc] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
 
   const displayUrl = preview ?? currentUrl
   const displayError = localError ?? error
@@ -34,35 +40,43 @@ export function AvatarUpload({
   const sizeClass = size === 'sm' ? 'h-16 w-16' : 'h-20 w-20'
   const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-2xl'
 
-  const handleFile = useCallback(
-    async (file: File) => {
-      const err = validateImageFile(file)
-      if (err) {
-        setLocalError(err)
-        return
-      }
-      setLocalError(null)
+  // Release the object URL when the crop dialog closes / the component unmounts.
+  useEffect(() => () => { if (cropSrc) URL.revokeObjectURL(cropSrc) }, [cropSrc])
 
-      // Show instant preview. F19: typeof-check before cast — readAsDataURL
-      // is supposed to populate result as string, but a failure path leaves
-      // result null and the previous `as string` cast slid that null into
-      // setPreview, breaking the <img src=null> render. Defensive check.
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const result = e.target?.result
-        if (typeof result === 'string') setPreview(result)
-      }
-      reader.readAsDataURL(file)
+  const handleFile = useCallback((file: File) => {
+    const err = validateImageFile(file)
+    if (err) {
+      setLocalError(err)
+      return
+    }
+    setLocalError(null)
+    setPendingFile(file)
+    setCropSrc(URL.createObjectURL(file))
+  }, [])
 
-      try {
-        const { publicUrl } = await upload(file)
-        onUploaded(publicUrl)
-      } catch {
-        setPreview(null)
-      }
-    },
-    [upload, onUploaded],
-  )
+  const closeCrop = useCallback(() => {
+    setCropSrc((prev) => { if (prev) URL.revokeObjectURL(prev); return null })
+    setPendingFile(null)
+  }, [])
+
+  const handleCropConfirm = useCallback(async (area: Area) => {
+    if (!cropSrc || !pendingFile) return
+    try {
+      const blob = await getCroppedBlob(cropSrc, area, pendingFile.type)
+      const cropped = new File([blob], pendingFile.name, { type: pendingFile.type })
+      // Re-validate (a re-encode could push a near-limit PNG over 5 MB).
+      const err = validateImageFile(cropped)
+      if (err) { setLocalError(err); closeCrop(); return }
+      setPreview(URL.createObjectURL(blob))
+      closeCrop()
+      const { publicUrl } = await upload(cropped)
+      onUploaded(publicUrl)
+    } catch {
+      setPreview(null)
+      closeCrop()
+      setLocalError('Не удалось обработать изображение')
+    }
+  }, [cropSrc, pendingFile, upload, onUploaded, closeCrop])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -136,6 +150,15 @@ export function AvatarUpload({
       {displayError && <p className="text-[11px] text-destructive">{displayError}</p>}
 
       <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить фото профиля" className="hidden" onChange={handleChange} />
+
+      <ImageCropDialog
+        src={cropSrc}
+        aspect={1}
+        round={shape === 'circle'}
+        isBusy={isUploading}
+        onConfirm={handleCropConfirm}
+        onCancel={closeCrop}
+      />
     </div>
   )
 }
