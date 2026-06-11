@@ -557,6 +557,7 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/services' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
+    { match: { type: 'exact', value: '/clients' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/support', status: 301 },

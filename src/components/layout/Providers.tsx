@@ -152,6 +152,21 @@ export function Providers({
     prevAuth.current = isAuthenticated
   }, [isAuthenticated, queryClient])
 
+  // Revalidate once the bootstrap finishes authenticated. An authed query fired
+  // during the tokenless bootstrap window is rejected by the axios request-gate
+  // with a retryable error; React Query gives it a single retry (~1s), which a
+  // slow bootstrap (refresh + whoami) can outlast — leaving the query stale on a
+  // page that doesn't remount. Invalidating on the bootstrapPending true→false
+  // edge (with a token present) re-fires those queries exactly once.
+  const bootstrapPendingForRevalidate = useAuthStore((s) => s.bootstrapPending)
+  const prevBootstrapPending = useRef(bootstrapPendingForRevalidate)
+  useEffect(() => {
+    if (prevBootstrapPending.current && !bootstrapPendingForRevalidate && useAuthStore.getState().accessToken) {
+      void queryClient.invalidateQueries()
+    }
+    prevBootstrapPending.current = bootstrapPendingForRevalidate
+  }, [bootstrapPendingForRevalidate, queryClient])
+
   return (
     <TMAProvider>
       <HostContextProvider value={hostContext}>

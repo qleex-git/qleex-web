@@ -418,6 +418,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'support.localhost', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/clients', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
 
   // ── Dev ──────────────────────────────────────────────────────────
   { host: 'localhost:3000', path: '/dashboard', expected: { ruleId: 'dev-passthrough', kind: 'next' } },

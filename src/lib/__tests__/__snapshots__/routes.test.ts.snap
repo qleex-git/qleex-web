@@ -380,6 +380,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "deny-reject",
   },
   {
+    "input": "support.localhost/clients",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
     "input": "localhost:3000/dashboard",
     "kind": "next",
     "ruleId": "dev-passthrough",
