@@ -12,6 +12,7 @@ import type { components } from './api-generated'
 export type AdminUser           = components['schemas']['AdminUserDto']
 export type Stats               = components['schemas']['StatsDto']
 export type AuditEvent          = components['schemas']['AuditEventDto']
+export type AuditPage           = components['schemas']['AuditPageDto']
 export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 
 // ─── Portfolio moderation ───────────────────────────────────────────────────────

@@ -5,7 +5,7 @@ import type {
   AddressVerificationStatus,
   AdminPortfolioPhoto,
   AdminUser,
-  AuditEvent,
+  AuditPage,
   BookingAnalytics,
   ClientInsights,
   FeaturedMasterDto,
@@ -74,7 +74,7 @@ export const adminApi = {
     api.get<ApiResponse<Booking[]>>('/admin/bookings', { params: { page } }),
 
   listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
-    api.get<ApiResponse<AuditEvent[]>>('/admin/audit', { params }),
+    api.get<ApiResponse<AuditPage>>('/admin/audit', { params }),
 
   exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
     api.get('/admin/audit/export', { params, responseType: 'blob' }),

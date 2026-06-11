@@ -20,22 +20,21 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => vi.clearAllMocks())
 
 describe('AdminAuditPage', () => {
+  const page = (items: unknown[]) => ({
+    data: { success: true, data: { items, totalElements: items.length, page: 0, size: 50 } },
+  })
+
   it('renders heading', async () => {
-    mockListAudit.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    mockListAudit.mockResolvedValue(page([]) as never)
     render(<AdminAuditPage />, { wrapper })
     expect(screen.getByText('Аудит')).toBeInTheDocument()
   })
 
   it('renders events in both card and table views', async () => {
-    mockListAudit.mockResolvedValue({
-      data: {
-        success: true,
-        data: [{
-          id: 'e1', action: 'USER_LOGIN', entityType: 'User', entityId: '12345678-abcd',
-          actorId: 'abcdef12-3456', ipAddress: '127.0.0.1', createdAt: '2024-01-15T10:30:00Z',
-        }],
-      },
-    } as never)
+    mockListAudit.mockResolvedValue(page([{
+      id: 'e1', action: 'USER_LOGIN', entityType: 'User', entityId: '12345678-abcd',
+      actorId: 'abcdef12-3456', ipAddress: '127.0.0.1', createdAt: '2024-01-15T10:30:00Z',
+    }]) as never)
     render(<AdminAuditPage />, { wrapper })
     await waitFor(() => {
       // DataSurface renders both mobile cards and desktop table
@@ -44,9 +43,7 @@ describe('AdminAuditPage', () => {
   })
 
   it('renders column headers when events exist', async () => {
-    mockListAudit.mockResolvedValue({
-      data: { success: true, data: [{ id: 'e1', action: 'TEST', createdAt: '2024-01-15T10:00:00Z' }] },
-    } as never)
+    mockListAudit.mockResolvedValue(page([{ id: 'e1', action: 'TEST', createdAt: '2024-01-15T10:00:00Z' }]) as never)
     render(<AdminAuditPage />, { wrapper })
     await waitFor(() => {
       expect(screen.getAllByText('Действие').length).toBeGreaterThanOrEqual(1)
@@ -54,7 +51,7 @@ describe('AdminAuditPage', () => {
   })
 
   it('renders empty state', async () => {
-    mockListAudit.mockResolvedValue({ data: { success: true, data: [] } } as never)
+    mockListAudit.mockResolvedValue(page([]) as never)
     render(<AdminAuditPage />, { wrapper })
     await waitFor(() => {
       expect(screen.getByText('Событий пока нет')).toBeInTheDocument()

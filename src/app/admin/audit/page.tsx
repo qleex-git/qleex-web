@@ -56,7 +56,8 @@ function AdminAuditContent() {
 
   const { data: events, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit', params],
-    queryFn: () => adminApi.listAudit(params).then((r) => r.data.data ?? []),
+    // Backend returns a paged AuditPageDto { items, totalElements, ... } — unwrap items.
+    queryFn: () => adminApi.listAudit(params).then((r) => r.data.data?.items ?? []),
   })
 
   const handleExport = async () => {
