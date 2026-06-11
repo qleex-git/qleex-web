@@ -392,6 +392,13 @@ const MASTER_POLICY: HostPolicy = {
     '/notifications': '/master/notifications',
     '/tickets': '/master/tickets',
     '/help': '/master/help',
+    // Master LK pages that the sidebar links to. Without these short→/master/*
+    // rewrites the nav entry fell through to the /dashboard fallback:
+    //   - /team-chat  (SALON_NAV, always visible) → was a hard broken-nav bug
+    //   - /fns-partner ("Мой налог", gated by showPayoutUi) → broke when the
+    //     payouts flag is on. Visibility flags gate the chrome, not routability.
+    '/team-chat': '/master/team-chat',
+    '/fns-partner': '/master/fns-partner',
     // Public landing for prospective masters (no auth required —
     // whitelisted in app/master/layout.tsx).
     '/about': '/master/about',

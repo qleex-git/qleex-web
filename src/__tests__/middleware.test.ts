@@ -17,6 +17,13 @@ function expectRedirect(res: NextResponse, status: number, locationContains: str
   expect(location).toContain(locationContains)
 }
 
+function expectReject(res: NextResponse) {
+  // Branded cross-context / unknown-host 404 — a real HTML body, NOT a redirect.
+  expect(res.status).toBe(404)
+  expect(res.headers.get('location')).toBeNull()
+  expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+}
+
 function expectRewrite(res: NextResponse, destinationContains: string) {
   const rewrite = res.headers.get('x-middleware-rewrite')
   expect(rewrite).not.toBeNull()
@@ -147,15 +154,32 @@ describe('middleware integration', () => {
     expectRedirect(res, 301, '/dashboard')
   })
 
-  // Cross-domain deny
-  it('client: /dashboard → 302 https://master.qleex.com/dashboard', async () => {
+  // Cross-domain deny → now strict 404 (no cross-host redirect, no leak)
+  it('client: /dashboard → 404 (master path does not redirect)', async () => {
     const res = await middleware(createRequest('/dashboard', 'qleex.com'))
-    expectRedirect(res, 302, 'master.qleex.com/dashboard')
+    expectReject(res)
   })
 
-  it('client: /admin/users → 302 https://admin.qleex.com/users', async () => {
+  it('client: /admin/users → 404 (admin path does not redirect)', async () => {
     const res = await middleware(createRequest('/admin/users', 'qleex.com'))
-    expectRedirect(res, 302, 'admin.qleex.com/users')
+    expectReject(res)
+  })
+
+  it('client: /portfolio → 404 (was a redirect to master)', async () => {
+    const res = await middleware(createRequest('/portfolio', 'qleex.com'))
+    expectReject(res)
+  })
+
+  // Admin owns /bookings + /portfolio → serve admin's own page, NEVER leak to
+  // the client/master host (this was the critical cross-context-leak bug).
+  it('admin: /bookings → rewrite /admin/bookings (no leak to client)', async () => {
+    const res = await middleware(createRequest('/bookings', 'admin.qleex.com'))
+    expectRewrite(res, '/admin/bookings')
+  })
+
+  it('admin: /portfolio → rewrite /admin/portfolio (no leak to master)', async () => {
+    const res = await middleware(createRequest('/portfolio', 'admin.qleex.com'))
+    expectRewrite(res, '/admin/portfolio')
   })
 
   // Fallback
@@ -188,9 +212,16 @@ describe('debug headers (non-production)', () => {
   })
 
   it('redirect response also has debug headers', async () => {
-    const res = await middleware(createRequest('/dashboard', 'qleex.com'))
-    expect(res.headers.get('x-route-rule')).toBe('deny')
+    // master root → 302 /dashboard (root-redirect) is a genuine redirect path.
+    const res = await middleware(createRequest('/', 'master.qleex.com'))
+    expect(res.headers.get('x-route-rule')).toBe('root-redirect')
     expect(res.headers.get('x-route-kind')).toBe('redirect')
+  })
+
+  it('reject (cross-context 404) response also has debug headers', async () => {
+    const res = await middleware(createRequest('/dashboard', 'qleex.com'))
+    expect(res.headers.get('x-route-rule')).toBe('deny-reject')
+    expect(res.headers.get('x-route-kind')).toBe('reject')
   })
 
   it('rewrite response has debug headers', async () => {

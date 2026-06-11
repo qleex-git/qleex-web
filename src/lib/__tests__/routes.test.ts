@@ -353,6 +353,9 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/portfolio' } },
   { host: 'master.qleex.com', path: '/profile', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/profile' } },
   { host: 'master.qleex.com', path: '/salon', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/salon' } },
+  // Sidebar pages that previously fell through to the /dashboard fallback.
+  { host: 'master.qleex.com', path: '/team-chat', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/team-chat' } },
+  { host: 'master.qleex.com', path: '/fns-partner', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/fns-partner' } },
   // Root redirect
   { host: 'master.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
   // Allow: /auth → allow next

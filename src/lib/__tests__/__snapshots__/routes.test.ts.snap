@@ -132,6 +132,18 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "rewrite",
   },
   {
+    "destination": "/master/team-chat",
+    "input": "master.qleex.com/team-chat",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/master/fns-partner",
+    "input": "master.qleex.com/fns-partner",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
     "input": "master.qleex.com/",
     "kind": "redirect",
     "location": "/dashboard",
