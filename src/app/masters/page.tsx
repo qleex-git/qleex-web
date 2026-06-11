@@ -71,9 +71,17 @@ export async function generateMetadata(
     ? `Запись к мастерам красоты в ${cityName}. Маникюр, причёски, макияж и другие услуги.`
     : 'Мгновенная запись к мастерам красоты. Маникюр, причёски, макияж, брови и ресницы.'
 
+  // Canonical: фильтрованные виды (noindex) консолидируем на голый каталог;
+  // city-вид — самостоятельный canonical (легитимный индексируемый вариант).
+  const canonical =
+    !isFiltered && query.city
+      ? `https://qleex.com/masters?city=${query.city}`
+      : 'https://qleex.com/masters'
+
   return {
     title,
     description,
+    alternates: { canonical },
     ...(isFiltered && { robots: 'noindex' }),
   }
 }

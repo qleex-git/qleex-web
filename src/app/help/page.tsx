@@ -7,6 +7,7 @@ import { isIndexableHost } from '@/lib/seo/host-gate'
 export const metadata = {
   title: 'Помощь — Qleex',
   description: 'Помощь клиентам Qleex: частые вопросы, контакты поддержки, создание обращения.',
+  alternates: { canonical: 'https://qleex.com/help' },
 }
 
 // `master-cta` — sentinel-ответ, который FaqSection рендерит как кнопку. Для

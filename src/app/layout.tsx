@@ -35,8 +35,11 @@ const lora = Lora({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://qleex.com'),
-  title: 'Qleex — запись к мастеру',
-  description: 'Быстрая запись к бьюти-мастерам',
+  title: 'Qleex — онлайн-запись к бьюти-мастерам',
+  description:
+    'Онлайн-запись к проверенным бьюти-мастерам и в салоны красоты: маникюр, ' +
+    'причёски, окрашивание, брови, ресницы, косметология и массаж. Реальные ' +
+    'отзывы, портфолио и свободное время — без звонков.',
   applicationName: 'Qleex',
   icons: {
     icon: [
@@ -56,8 +59,10 @@ export const metadata: Metadata = {
     siteName: 'Qleex',
     locale: 'ru_RU',
     url: 'https://qleex.com',
-    title: 'Qleex — запись к мастеру',
-    description: 'Быстрая запись к бьюти-мастерам',
+    title: 'Qleex — онлайн-запись к бьюти-мастерам',
+    description:
+      'Онлайн-запись к проверенным бьюти-мастерам и в салоны красоты: маникюр, ' +
+      'причёски, окрашивание, брови, ресницы, косметология и массаж. Без звонков.',
     // og:image берётся из app/opengraph-image.tsx (file-based convention) —
     // генерится один раз и кешируется Next, отдельный бинарный asset не нужен.
   },

@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
 import HomePage from '@/features/home/HomePage'
+
+// Canonical главной — корень. Title/description наследуются из layout default
+// (брендовый заголовок + богатое описание для сниппета выдачи).
+export const metadata: Metadata = {
+  alternates: { canonical: 'https://qleex.com/' },
+}
 
 /**
  * Серверная обёртка над клиентским HomePage. Добавляет crawlable H1 + intro в
