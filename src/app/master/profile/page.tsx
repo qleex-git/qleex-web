@@ -32,7 +32,7 @@ import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Location } from '@/lib/location/types'
 import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin } from 'lucide-react'
-import { ALL_SPECIALIZATIONS } from '@/lib/master-specializations'
+import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
   AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
@@ -81,6 +81,17 @@ export default function MasterProfilePage() {
   const { register, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
+
+  // Specialization chips are scoped to the categories the master actually
+  // offers (derived from their services), matching the onboarding picker — a
+  // hair master shouldn't be able to self-tag "Лазерная эпиляция" and pollute
+  // the HAIR_REMOVAL catalog filter. Fall back to the full list when the master
+  // has no services yet (they aren't catalog-filterable until they add one).
+  const specOptions = useMemo(() => {
+    const cats = new Set((profile?.services ?? []).map((s) => s.category).filter(Boolean))
+    if (cats.size === 0) return ALL_SPECIALIZATIONS
+    return [...cats].flatMap((c) => SPECIALIZATIONS_BY_CATEGORY[c as keyof typeof SPECIALIZATIONS_BY_CATEGORY] ?? [])
+  }, [profile?.services])
 
   useEffect(() => {
     if (profile) {
@@ -425,7 +436,15 @@ export default function MasterProfilePage() {
         <Section title="О себе" description="Специализация и опыт повышают доверие и помогают клиентам вас найти">
           <Field label="Специализация">
             <div className="flex flex-wrap gap-2">
-              {ALL_SPECIALIZATIONS.map((opt) => {
+              {(() => {
+                // Show the scoped options + any already-selected tag that's
+                // outside the current categories, so legacy cross-category tags
+                // stay visible and removable.
+                const selected = watch('tags') ?? []
+                const keys = new Set(specOptions.map((o) => o.key))
+                const extras = ALL_SPECIALIZATIONS.filter((o) => selected.includes(o.key) && !keys.has(o.key))
+                return [...specOptions, ...extras]
+              })().map((opt) => {
                 const on = (watch('tags') ?? []).includes(opt.key)
                 return (
                   <button
