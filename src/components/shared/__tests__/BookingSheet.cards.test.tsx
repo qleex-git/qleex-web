@@ -101,6 +101,7 @@ import { BookingSheet } from '../BookingSheet'
 const master: MasterProfile = {
   id: 'm1',
   userId: 'u1',
+  addressVerification: 'VERIFIED',
   displayName: 'Анна',
   city: 'Москва',
   timezone: 'Europe/Moscow',

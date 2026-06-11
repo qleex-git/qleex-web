@@ -772,6 +772,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/masters/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMasterAddresses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/address/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["verifyMasterAddress"];
+        trace?: never;
+    };
     "/api/v1/admin/masters/{masterId}/featured": {
         parameters: {
             query?: never;
@@ -2429,6 +2461,22 @@ export interface paths {
         };
         get: operations["getResponse"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/buffer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateBuffer"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5778,6 +5826,24 @@ export interface components {
             /** Format: int32 */
             rescheduleCount: number;
         };
+        AdminMasterAddressDto: {
+            address?: string;
+            addressVerification: string;
+            city?: string;
+            geoSource?: string;
+            landmark?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            masterDisplayName: string;
+            /** Format: uuid */
+            masterId: string;
+            precisionLevel: string;
+            shortAddress?: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         AdminPortfolioPhotoDto: {
             /** Format: date-time */
             createdAt: string;
@@ -6414,6 +6480,16 @@ export interface components {
         };
         ApiResponseIntakeResponseDto: {
             data?: components["schemas"]["IntakeResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListAdminMasterAddressDto: {
+            data?: components["schemas"]["AdminMasterAddressDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -9334,6 +9410,7 @@ export interface components {
             };
             active: boolean;
             address?: string;
+            addressVerification: string;
             avatarUrl?: string;
             /** Format: double */
             averageRating?: number;
@@ -11490,6 +11567,17 @@ export interface components {
         VapidPublicKeyDto: {
             publicKey: string;
         };
+        VerifyAddressDto: {
+            /** @enum {string} */
+            action: "APPROVE" | "REJECT" | "SNAP";
+            address?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            reason: string;
+            shortAddress?: string;
+        };
         ViewerContextDto: {
             canBookAgain: boolean;
             /** Format: int32 */
@@ -12748,6 +12836,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseLocationQualityPageDto"];
+                };
+            };
+        };
+    };
+    listMasterAddresses: {
+        parameters: {
+            query?: {
+                status?: "VERIFIED" | "NEEDS_VERIFICATION";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminMasterAddressDto"];
+                };
+            };
+        };
+    };
+    verifyMasterAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyAddressDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -15444,6 +15582,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseIntakeResponseDto"];
+                };
+            };
+        };
+    };
+    updateBuffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBufferDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
                 };
             };
         };

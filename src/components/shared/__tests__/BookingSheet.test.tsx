@@ -91,6 +91,7 @@ import { toast } from 'sonner'
 const master: MasterProfile = {
   id: 'm1',
   userId: 'u1',
+  addressVerification: 'VERIFIED',
   displayName: 'Анна',
   city: 'Екатеринбург',
   active: true,

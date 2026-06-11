@@ -13,6 +13,7 @@ const mockTrack = vi.mocked(track)
 const fullProfile: MasterProfile = {
   id: 'm1',
   userId: 'u1',
+  addressVerification: 'VERIFIED',
   displayName: 'Анна',
   bio: 'Мастер маникюра',
   avatarUrl: 'https://example.com/avatar.jpg',
