@@ -43,9 +43,13 @@ export function NearbySection() {
   }, [permission, geoCoords, request])
 
   const origin = useMemo<{ lat: number; lng: number; source: 'geo' | 'home' } | null>(() => {
-    if (geoCoords) return { lat: geoCoords.lat, lng: geoCoords.lng, source: 'geo' }
+    // Guard against non-finite / (0,0) coords — they'd produce a nonsensical
+    // DISTANCE query (and 'NaN'/'Infinity' in the URL) rather than a no-op.
+    const valid = (lat: number, lng: number) =>
+      Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)
+    if (geoCoords && valid(geoCoords.lat, geoCoords.lng)) return { lat: geoCoords.lat, lng: geoCoords.lng, source: 'geo' }
     const home = savedAddresses.data?.find((a) => a.label === 'HOME')
-    if (home) return { lat: home.latitude, lng: home.longitude, source: 'home' }
+    if (home && valid(home.latitude, home.longitude)) return { lat: home.latitude, lng: home.longitude, source: 'home' }
     return null
   }, [geoCoords, savedAddresses.data])
 

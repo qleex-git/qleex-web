@@ -57,6 +57,13 @@ export default function ProfileAddressesPage() {
   const close = () => setEditor({ kind: 'closed' })
 
   const handleConfirm = async (location: Location) => {
+    // Reject a coordinate-less save instead of defaulting to (0,0) (Gulf of
+    // Guinea), which would poison nearby search (a HOME row drives the catalog
+    // DISTANCE origin).
+    if (location.lat == null || location.lng == null) {
+      toast.error('Не удалось определить координаты адреса. Уточните адрес на карте.')
+      return
+    }
     // The picker doesn't know which label we're saving — editor state
     // carries that. HOME/WORK rows are unique per user at the DB level,
     // so a duplicate triggers a BusinessRuleException surfaced as 409.
@@ -70,8 +77,8 @@ export default function ProfileAddressesPage() {
       title: location.placeLabel === 'OTHER' ? location.shortAddress : undefined,
       address: location.displayAddress,
       shortAddress: location.shortAddress,
-      latitude: location.lat ?? 0,
-      longitude: location.lng ?? 0,
+      latitude: location.lat,
+      longitude: location.lng,
       precisionLevel: location.precisionLevel,
       geoSource: normalizeSource(location.geoSource),
       accessNotes: location.accessNotes as Record<string, string> | undefined,

@@ -40,8 +40,10 @@ export function AvatarUpload({
   const sizeClass = size === 'sm' ? 'h-16 w-16' : 'h-20 w-20'
   const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-2xl'
 
-  // Release the object URL when the crop dialog closes / the component unmounts.
+  // Release object URLs when they change / on unmount (no leak, no double-revoke):
+  // the crop-picker URL and the cropped-preview blob URL each get one owner.
   useEffect(() => () => { if (cropSrc) URL.revokeObjectURL(cropSrc) }, [cropSrc])
+  useEffect(() => () => { if (preview?.startsWith('blob:')) URL.revokeObjectURL(preview) }, [preview])
 
   const handleFile = useCallback((file: File) => {
     const err = validateImageFile(file)

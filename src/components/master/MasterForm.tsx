@@ -88,7 +88,11 @@ export function FormInput({ error, className, digitsOnly, onKeyDown, onPaste, ..
         // change handler picks up the sanitised value (a type="number" input
         // doesn't support setRangeText).
         const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set
-        setter?.call(input, digits)
+        // Prefer the prototype setter (defeats React's value-tracker dedup); fall
+        // back to direct assignment so the digits are never silently dropped if
+        // the descriptor is unavailable.
+        if (setter) setter.call(input, digits)
+        else input.value = digits
         input.dispatchEvent(new Event('input', { bubbles: true }))
       }
     : onPaste

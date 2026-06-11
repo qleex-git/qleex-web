@@ -125,6 +125,9 @@ function AdminMasterAddressesContent() {
       />
 
       <SnapDialog
+        // key remounts the dialog per master → fresh state seeded from props,
+        // no render-phase setState.
+        key={snapTarget?.masterId ?? 'none'}
         target={snapTarget}
         isPending={verify.isPending}
         onClose={() => setSnapTarget(null)}
@@ -142,18 +145,11 @@ function SnapDialog({
   onClose: () => void
   onConfirm: (body: VerifyAddressBody) => void
 }) {
-  const [lat, setLat] = useState('')
-  const [lng, setLng] = useState('')
+  // Seeded from props at mount; the parent passes key={masterId} so a new target
+  // remounts with fresh state (idiomatic alternative to render-phase setState).
+  const [lat, setLat] = useState(target?.latitude != null ? String(target.latitude) : '')
+  const [lng, setLng] = useState(target?.longitude != null ? String(target.longitude) : '')
   const [reason, setReason] = useState('')
-
-  // Re-seed from the row each time the dialog opens for a new master.
-  const [seededFor, setSeededFor] = useState<string | null>(null)
-  if (target && seededFor !== target.masterId) {
-    setSeededFor(target.masterId)
-    setLat(target.latitude != null ? String(target.latitude) : '')
-    setLng(target.longitude != null ? String(target.longitude) : '')
-    setReason('')
-  }
 
   const latN = Number(lat)
   const lngN = Number(lng)

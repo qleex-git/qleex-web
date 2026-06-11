@@ -267,7 +267,11 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
     setLoading(true)
     try {
       const res = await authApi.updateMe({ name: nameValue.trim() })
-      const user = res.data.data!
+      // Tokens were set on the OTP step — a 2xx envelope with absent data here
+      // would commit an authenticated-but-userless shell. Clear the session and
+      // rethrow so the catch surfaces the error (mirrors AdminAuthPage.checkRole).
+      const user = res.data.data
+      if (!user) { logout(); throw new Error('updateMe returned empty data') }
       setUser(user)
       // New user — suggest email setup if they signed up with phone.
       // When phone-auth is OFF, mode is always 'email' so this branch self-skips

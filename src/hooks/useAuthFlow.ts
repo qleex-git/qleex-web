@@ -489,7 +489,12 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         gender: demographics.gender,
         birthDate: demographics.birthDate ?? undefined,
       })
-      setUser(res.data.data!)
+      // Guard the non-null cast: a 2xx envelope with absent data would install a
+      // userless-but-authenticated shell. Throw → handled by the catch (toast +
+      // stay on the name step) rather than committing a broken session.
+      const me = res.data.data
+      if (!me) throw new Error('whoami returned empty data')
+      setUser(me)
       completeAuth()
     } catch (err) {
       toast.error(extractError(err, 'Не удалось сохранить имя'))
@@ -571,7 +576,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         setStep('name')
       } else {
         const meRes = await authApi.whoami()
-        setUser(meRes.data.data!)
+        const me = meRes.data.data
+        if (!me) throw new Error('whoami returned empty data')
+        setUser(me)
         completeAuth()
       }
       // 38-ФЗ ст.18 — legacy marketing path for deeplink (always-fire because

@@ -119,11 +119,12 @@ export interface RecentAddress {
 //
 // These are computed by the backend on read and optionally recomputed on
 // the client for optimistic previews in LocationPicker / admin dashboard.
-// Keep the shape in lockstep with:
+// Keep the shape in lockstep with (all in com.qleex.location.LocationModels):
 //   * com.qleex.location.ArrivalReadiness (enum)
 //   * com.qleex.location.ListingConsistency (data class)
 //   * com.qleex.location.LocationQualityScore (data class)
-//   * com.qleex.location.DegradedMode (sealed class)
+// `DegradedMode` (below) is FE-only — map/routing failure modes with no
+// backend counterpart; do not look for a Kotlin type to sync it against.
 // ────────────────────────────────────────────────────────────────────────
 
 /**
