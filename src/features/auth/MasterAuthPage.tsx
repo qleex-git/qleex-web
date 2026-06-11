@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { ChevronLeft, LogOut, UserPlus, ShieldX, Loader2, Mail, Phone, AlertTriangle } from 'lucide-react'
 import { authApi } from '@/lib/api'
+import { extractErrorCode } from '@/lib/api-error'
 import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { cn } from '@/lib/utils'
@@ -248,7 +249,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
       toast.error(extractError(err, 'Не удалось завершить регистрацию'))
       // Stale/expired pending token → bounce back so the user re-requests an OTP
       // (which invalidates the old pending and issues a fresh one server-side).
-      const code = (err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code ?? null
+      const code = extractErrorCode(err) ?? null
       if (code === 'REGISTRATION_PENDING_INVALID' || code === 'REGISTRATION_PENDING_EXPIRED') {
         setPendingToken(null)
         setStep('identifier')

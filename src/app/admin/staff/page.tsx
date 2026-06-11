@@ -482,7 +482,7 @@ function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | '
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusButtons userId={u.id} status={u.status} disabled={u.id === actorId} invalidate={invalidate} />
-                  <Link href={`/users/${u.id}`}>
+                  <Link href={`/admin/users/${u.id}`}>
                     <Button variant="outline" size="sm">Открыть</Button>
                   </Link>
                 </div>

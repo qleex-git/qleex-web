@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { authApi } from '@/lib/api'
+import { extractErrorCode } from '@/lib/api-error'
 import type { RegistrationData } from '@/lib/api/auth'
 import { consentApi } from '@/lib/consent-api'
 import type { AccountContext } from '@/lib/account-context'
@@ -451,7 +452,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       track('auth_failed', { mode, via: 'consent' })
       // Backend signals stale pending → kick user back to identifier so they
       // can re-request OTP and get a fresh pending.
-      const code = ((err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code) ?? null
+      const code = extractErrorCode(err) ?? null
       if (code === 'REGISTRATION_PENDING_INVALID' || code === 'REGISTRATION_PENDING_EXPIRED') {
         setPendingToken(null)
         setStep('identifier')

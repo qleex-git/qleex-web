@@ -200,8 +200,9 @@ describe('useAuthFlow — split-consent flow', () => {
   it('submitConsent on REGISTRATION_PENDING_EXPIRED → reset pendingToken + bounce to identifier', async () => {
     vi.mocked(authApi.requestEmailOtp).mockResolvedValue({ data: {} } as unknown as Awaited<ReturnType<typeof authApi.requestEmailOtp>>)
     vi.mocked(authApi.verifyEmailOtp).mockResolvedValue(pendingResponse() as unknown as Awaited<ReturnType<typeof authApi.verifyEmailOtp>>)
+    // Real ApiResponse envelope: flat `errorCode` (string) + `error` (message).
     vi.mocked(authApi.completeRegistration).mockRejectedValue({
-      response: { data: { error: { code: 'REGISTRATION_PENDING_EXPIRED' } } },
+      response: { data: { errorCode: 'REGISTRATION_PENDING_EXPIRED', error: 'Срок действия истёк' } },
     })
 
     const { result } = renderHook(() => useAuthFlow())
