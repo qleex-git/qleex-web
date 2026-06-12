@@ -1,5 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+
+/** Channel attribution from the ?source= query param (search/favorite/rebook). Default → backend DIRECT. */
+function resolveBookingSource(): 'SEARCH' | 'FAVORITE' | 'REBOOK' | undefined {
+  if (typeof window === 'undefined') return undefined
+  const s = new URLSearchParams(window.location.search).get('source')?.toLowerCase()
+  if (s === 'search') return 'SEARCH'
+  if (s === 'favorite') return 'FAVORITE'
+  if (s === 'rebook') return 'REBOOK'
+  return undefined
+}
 import { extractErrorCode, extractErrorDetails } from '@/lib/api-error'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useMasterSlots } from '@/hooks/useMasters'
@@ -228,6 +238,7 @@ export function useBookingFlow({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
+        ...(resolveBookingSource() ? { source: resolveBookingSource() } : {}),
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
         // Payment-specific fields — omitted in Offline Settlement Mode so the

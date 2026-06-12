@@ -404,7 +404,7 @@ export function CatalogMapView({
                   selectedId === master.id && 'ring-2 ring-primary rounded-2xl',
                 )}
               >
-                <MasterCard master={master} index={i} compact />
+                <MasterCard master={master} index={i} compact linkSource="search" />
               </div>
             ))}
           </div>

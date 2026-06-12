@@ -498,7 +498,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                               return (
                                 // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                           <div key={master.id} onClick={() => filters.handleSearchResultClick(master.id, globalIdx)}>
-                                  <MasterCard master={master} index={globalIdx} />
+                                  <MasterCard master={master} index={globalIdx} linkSource="search" />
                                 </div>
                               )
                             })}
@@ -545,7 +545,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                                         }
                                       }}
                                     >
-                                      <MasterCard master={master} index={globalIdx} />
+                                      <MasterCard master={master} index={globalIdx} linkSource="search" />
                                     </div>
                                   )
                                 })}

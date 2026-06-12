@@ -52,7 +52,7 @@ function experienceYears(workingSince?: number): string | null {
   return `опыт ${n} ${unit}`
 }
 
-export function MasterCard({ master, featured, index, compact }: { master: MasterProfileSummary; featured?: boolean; index?: number; compact?: boolean }) {
+export function MasterCard({ master, featured, index, compact, linkSource }: { master: MasterProfileSummary; featured?: boolean; index?: number; compact?: boolean; linkSource?: string }) {
   const router = useRouter()
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
@@ -68,7 +68,9 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
     .sort((a, b) => a - b)[0]
 
   const gradientIdx = master.id ? master.id.charCodeAt(0) % GRADIENTS.length : 0
-  const href = master.slug ? `/m/${master.slug}` : `/masters/${master.id}`
+  const baseHref = master.slug ? `/m/${master.slug}` : `/masters/${master.id}`
+  // Channel attribution: the booking flow reads ?source= from the URL (see useBookingFlow).
+  const href = linkSource ? `${baseHref}?source=${linkSource}` : baseHref
 
   return (
     <div
@@ -244,7 +246,8 @@ export function MasterCard({ master, featured, index, compact }: { master: Maste
                 year: 'numeric', month: '2-digit', day: '2-digit',
                 timeZone: master.timezone ?? 'UTC',
               }).format(new Date(iso))
-              const goToSlot = () => router.push(`${href}?date=${dateParam}&slot=${encodeURIComponent(iso)}`)
+              const sep = href.includes('?') ? '&' : '?'
+              const goToSlot = () => router.push(`${href}${sep}date=${dateParam}&slot=${encodeURIComponent(iso)}`)
               return (
                 <button
                   key={iso}

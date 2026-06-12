@@ -126,7 +126,7 @@ export default function FavoritesPage() {
                 </h2>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {recentMasters.map((master) => (
-                    <MasterCard key={master.id} master={master} />
+                    <MasterCard key={master.id} master={master} linkSource="favorite" />
                   ))}
                 </div>
               </div>

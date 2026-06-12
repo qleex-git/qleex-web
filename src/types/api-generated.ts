@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/bookings-by-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bookingsBySource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics/clients": {
         parameters: {
             query?: never;
@@ -6354,6 +6370,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseBookingSourceBreakdownDto: {
+            data?: components["schemas"]["BookingSourceBreakdownDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseBulkCategoryResultDto: {
             data?: components["schemas"]["BulkCategoryResultDto"];
             details?: {
@@ -8581,6 +8607,10 @@ export interface components {
             variantId?: string;
             variantName?: string;
         };
+        BookingSourceBreakdownDto: {
+            bySource: components["schemas"]["SourceCount"][];
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+        };
         BookingTimelinePoint: {
             /** Format: int64 */
             cancelled: number;
@@ -8887,6 +8917,8 @@ export interface components {
             savedPaymentMethodId?: string;
             /** Format: uuid */
             serviceId: string;
+            /** @enum {string} */
+            source?: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING";
             /** Format: date-time */
             startsAt: string;
             /** Format: uuid */
@@ -11243,6 +11275,15 @@ export interface components {
             sorted?: boolean;
             unsorted?: boolean;
         };
+        SourceCount: {
+            /** Format: int64 */
+            bookings: number;
+            /** Format: int64 */
+            completed: number;
+            /** Format: int64 */
+            revenueKopecks: number;
+            source: string;
+        };
         StaffAccessReviewDto: {
             /** Format: date-time */
             createdAt: string;
@@ -12096,6 +12137,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseBookingAnalyticsDto"];
+                };
+            };
+        };
+    };
+    bookingsBySource: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingSourceBreakdownDto"];
                 };
             };
         };

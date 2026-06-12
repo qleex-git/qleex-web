@@ -17,6 +17,7 @@ export type AdminChatMessage    = components['schemas']['AdminBookingChatMessage
 export type ModerationQueue     = components['schemas']['ModerationQueueDto']
 export type CohortRetention     = components['schemas']['CohortRetentionDto']
 export type TrustSafety         = components['schemas']['TrustSafetyDto']
+export type BookingSourceBreakdown = components['schemas']['BookingSourceBreakdownDto']
 export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 
 // ─── Portfolio moderation ───────────────────────────────────────────────────────

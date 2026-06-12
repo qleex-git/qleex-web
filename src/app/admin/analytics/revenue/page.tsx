@@ -9,6 +9,7 @@ import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsRevenue, useAnalyticsOverview } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
+import { BookingSourceCard } from '@/components/admin/BookingSourceCard'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 
@@ -90,6 +91,8 @@ export default function RevenuePage() {
           <MoneyKPICard title="Потери (неявки)" kopecks={noShowLost} />
         </div>
       </AnalyticsCard>
+
+      <BookingSourceCard from={range.from} to={range.to} />
 
       <AnalyticsCard title="Выручка по дням">
         <AnalyticsLineChart

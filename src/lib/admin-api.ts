@@ -10,6 +10,7 @@ import type {
   ModerationQueue,
   CohortRetention,
   TrustSafety,
+  BookingSourceBreakdown,
   BookingAnalytics,
   ClientInsights,
   FeaturedMasterDto,
@@ -243,6 +244,9 @@ export const analyticsApi = {
 
   bookingFunnel: (from: string, to: string) =>
     api.get<ApiResponse<FunnelAnalytics>>('/admin/analytics/booking-funnel', { params: { from, to } }),
+
+  bookingsBySource: (from: string, to: string) =>
+    api.get<ApiResponse<BookingSourceBreakdown>>('/admin/analytics/bookings-by-source', { params: { from, to } }),
 
   services: (from: string, to: string) =>
     api.get<ApiResponse<ServiceAnalytics>>('/admin/analytics/services', { params: { from, to } }),
