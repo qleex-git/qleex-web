@@ -12,7 +12,7 @@ const AnalyticsBarChart = dynamic(
 )
 
 const SOURCE_LABEL: Record<string, string> = {
-  DIRECT: 'Прямой', SEARCH: 'Поиск', FAVORITE: 'Избранное', REBOOK: 'Повтор', GIFT_CARD: 'Сертификат', RECURRING: 'Регулярный',
+  DIRECT: 'Прямой', SEARCH: 'Поиск', FAVORITE: 'Избранное', REBOOK: 'Повтор', GIFT_CARD: 'Сертификат', RECURRING: 'Регулярный', SALON: 'Салон',
 }
 
 /** Booking channel attribution breakdown (bookings.source). */

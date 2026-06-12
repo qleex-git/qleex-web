@@ -8934,7 +8934,7 @@ export interface components {
             /** Format: uuid */
             serviceId: string;
             /** @enum {string} */
-            source?: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING";
+            source?: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING" | "SALON";
             /** Format: date-time */
             startsAt: string;
             /** Format: uuid */
