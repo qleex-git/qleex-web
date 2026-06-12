@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import { isAllowedUploadUrl } from '@/lib/upload-api'
+import { isAllowedUploadUrl, normalizeImageType, validateImageFile } from '@/lib/upload-api'
 import { toast } from 'sonner'
 
 export const VISIT_PHOTOS_KEY = (clientId: string) => ['visit-photos', clientId] as const
@@ -22,11 +22,17 @@ export function useUploadVisitPhoto() {
       type: 'BEFORE' | 'AFTER'
       file: File
     }) => {
-      // Step 1: Request presigned URL
+      // Validate up front (size + type) and canonicalize image/jpg → image/jpeg so the backend
+      // (jpeg/png/webp only) accepts it and the S3 signature matches the PUT header.
+      const validationError = validateImageFile(file)
+      if (validationError) throw new Error(validationError)
+      const contentType = normalizeImageType(file.type)
+
+      // Step 1: Request presigned URL (signed for contentType)
       const res = await mastersApi.requestPhotoUpload(clientId, {
         bookingId,
         type,
-        contentType: file.type,
+        contentType,
       })
       const { uploadUrl, photoId } = res.data.data!
 
@@ -36,7 +42,7 @@ export function useUploadVisitPhoto() {
       }
       const putRes = await fetch(uploadUrl, {
         method: 'PUT',
-        headers: { 'Content-Type': file.type },
+        headers: { 'Content-Type': contentType },
         body: file,
       })
       if (!putRes.ok) throw new Error('Не удалось загрузить файл')
@@ -49,8 +55,12 @@ export function useUploadVisitPhoto() {
       qc.invalidateQueries({ queryKey: VISIT_PHOTOS_KEY(vars.clientId) })
       toast.success('Фото загружено')
     },
-    onError: () => {
-      toast.error('Не удалось загрузить фото. Попробуйте ещё раз')
+    onError: (err) => {
+      // Surface validation messages (size/format) verbatim; fall back to a generic message otherwise.
+      const msg = err instanceof Error && /МБ|формат/i.test(err.message)
+        ? err.message
+        : 'Не удалось загрузить фото. Попробуйте ещё раз'
+      toast.error(msg)
     },
   })
 }

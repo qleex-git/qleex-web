@@ -23,7 +23,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
       <div data-testid="detail-master-section" className="space-y-3">
         <div className="flex items-center gap-3">
           <Avatar className="h-12 w-12 shrink-0">
-            <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />
+            {booking.master.avatarUrl && <AvatarImage src={booking.master.avatarUrl} alt={booking.masterName} />}
             <AvatarFallback className="bg-primary/10 text-primary font-semibold">
               {initials(booking.masterName)}
             </AvatarFallback>

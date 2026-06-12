@@ -46,9 +46,22 @@ export function validateImageFile(file: File): string | null {
   return null
 }
 
+/**
+ * Canonicalize a browser-reported image MIME for the wire. `image/jpg` is a common but
+ * INVALID alias some pickers emit for `.jpg` files; the backend (MediaUploadPolicy /
+ * VisitPhotoService / review) only accepts `image/jpeg`, and S3 signs the exact Content-Type,
+ * so the presign request AND the PUT header must both use the canonical form. Use this anywhere
+ * a File's type is sent to the backend or S3.
+ */
+export function normalizeImageType(type: string): string {
+  return type === 'image/jpg' ? 'image/jpeg' : type
+}
+
 export async function uploadImageToS3(file: File): Promise<{ publicUrl: string; key: string }> {
-  // 1. Get presigned URL from backend
-  const { data: resp } = await mastersApi.getPresignedUploadUrl(file.type, file.size)
+  const contentType = normalizeImageType(file.type)
+
+  // 1. Get presigned URL from backend (signed for `contentType`)
+  const { data: resp } = await mastersApi.getPresignedUploadUrl(contentType, file.size)
   const { uploadUrl, publicUrl, key } = resp.data!
 
   // 2. Validate upload URL before sending file data
@@ -56,11 +69,12 @@ export async function uploadImageToS3(file: File): Promise<{ publicUrl: string; 
     throw new Error('Upload blocked: disallowed host')
   }
 
-  // 3. Upload directly to S3/MinIO — no auth headers, raw binary PUT
+  // 3. Upload directly to S3/MinIO — no auth headers, raw binary PUT. Content-Type MUST match
+  //    what the backend signed (contentType), else S3 returns 403 SignatureDoesNotMatch.
   const uploadResp = await fetch(uploadUrl, {
     method: 'PUT',
     body: file,
-    headers: { 'Content-Type': file.type },
+    headers: { 'Content-Type': contentType },
   })
 
   if (!uploadResp.ok) {

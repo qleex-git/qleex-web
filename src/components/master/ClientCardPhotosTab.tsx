@@ -146,7 +146,7 @@ function PhotoSlot({
           )}
         </button>
       )}
-      <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить фото" className="hidden" onChange={handleFileSelect} />
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Загрузить фото" className="hidden" onChange={handleFileSelect} />
     </div>
   )
 }
