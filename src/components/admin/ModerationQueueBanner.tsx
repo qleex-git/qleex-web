@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
+import { useAuthStore } from '@/stores/auth'
+import { hasPermission } from '@/lib/permissions'
 
 function ageDays(iso: string | null | undefined): number | null {
   if (!iso) return null
@@ -13,10 +15,13 @@ function ageDays(iso: string | null | undefined): number | null {
 
 /** Compact moderation-backlog summary (portfolio + reviews) for the moderation surfaces. */
 export function ModerationQueueBanner() {
+  const role = useAuthStore((s) => s.user?.role ?? '')
+  const allowed = hasPermission(role, 'VIEW_USERS')
   const { data } = useQuery({
     queryKey: ['admin', 'moderation-queue'],
     queryFn: () => adminApi.moderationQueue().then((r) => r.data.data),
     staleTime: 60_000,
+    enabled: allowed,
   })
 
   if (!data) return null

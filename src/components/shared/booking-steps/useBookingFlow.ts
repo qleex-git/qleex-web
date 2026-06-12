@@ -234,11 +234,12 @@ export function useBookingFlow({
       if (paymentsOn) {
         track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
       }
+      const bookingSource = resolveBookingSource()
       const result = await createBooking.mutateAsync({
         masterId: master.id,
         serviceId: service.id,
         startsAt: slot.startsAt,
-        ...(resolveBookingSource() ? { source: resolveBookingSource() } : {}),
+        ...(bookingSource ? { source: bookingSource } : {}),
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
         // Payment-specific fields — omitted in Offline Settlement Mode so the
