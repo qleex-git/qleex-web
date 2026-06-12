@@ -7,6 +7,7 @@ import type {
   AdminUser,
   AuditPage,
   AdminChatMessage,
+  ModerationQueue,
   BookingAnalytics,
   ClientInsights,
   FeaturedMasterDto,
@@ -52,6 +53,8 @@ export function handleStaffError(err: unknown) {
 
 export const adminApi = {
   stats: () => api.get<ApiResponse<Stats>>('/admin/stats'),
+
+  moderationQueue: () => api.get<ApiResponse<ModerationQueue>>('/admin/moderation/queue'),
 
   listUsers: (page = 0, role?: string) =>
     api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page, ...(role ? { role } : {}) } }),

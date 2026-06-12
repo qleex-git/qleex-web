@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ModerationQueueBanner } from '@/components/admin/ModerationQueueBanner'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModeratePortfolio } from '@/lib/permissions'
@@ -72,6 +73,7 @@ function AdminPortfolioContent() {
   return (
     <div className="space-y-4">
       <PageHeader title="Портфолио" description="Просмотр и модерация портфолио мастеров" />
+      <ModerationQueueBanner />
 
       {/* Filters */}
       <div className="flex flex-wrap gap-1">

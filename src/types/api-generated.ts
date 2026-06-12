@@ -884,6 +884,22 @@ export interface paths {
         patch: operations["toggleFeatured"];
         trace?: never;
     };
+    "/api/v1/admin/moderation/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payments/stuck": {
         parameters: {
             query?: never;
@@ -7299,6 +7315,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseModerationQueueDto: {
+            data?: components["schemas"]["ModerationQueueDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseNotificationAnalyticsDto: {
             data?: components["schemas"]["NotificationAnalyticsDto"];
             details?: {
@@ -9735,6 +9761,18 @@ export interface components {
             reason?: string;
             /** @enum {string} */
             status: "APPROVED" | "REJECTED" | "PENDING_REVIEW";
+        };
+        ModerationQueueDto: {
+            /** Format: date-time */
+            portfolioOldestPendingAt?: string;
+            /** Format: int64 */
+            portfolioPending: number;
+            /** Format: int64 */
+            portfolioRejected: number;
+            /** Format: date-time */
+            reviewsOldestPendingAt?: string;
+            /** Format: int64 */
+            reviewsPending: number;
         };
         NotificationAnalyticsDto: {
             byChannel: components["schemas"]["ChannelBreakdown"][];
@@ -13192,6 +13230,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseFeaturedMasterDto"];
+                };
+            };
+        };
+    };
+    queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseModerationQueueDto"];
                 };
             };
         };
