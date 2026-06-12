@@ -99,7 +99,9 @@ export default function MasterProfilePage() {
   useEffect(() => {
     if (profile) {
       reset({
-        displayName: profile.displayName, bio: profile.bio ?? '', city: profile.city,
+        // The display name must contain the registration name (schema refine), so a saved profile
+        // should already carry it — but fall back to user.name if it's ever empty.
+        displayName: profile.displayName || user?.name || '', bio: profile.bio ?? '', city: profile.city,
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
@@ -107,8 +109,15 @@ export default function MasterProfilePage() {
         workingSince: profile.workingSince ?? undefined, tags: profile.specializationTags ?? [],
         minAdvanceMinutes: profile.minAdvanceMinutes ?? 120, maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
+    } else if (isFetched) {
+      // No profile yet (master creating it from this page rather than onboarding) — prefill the
+      // name from registration so the field isn't empty, with sensible booking-window defaults.
+      reset({
+        displayName: user?.name ?? '',
+        cancellationWindowHours: 24, minAdvanceMinutes: 120, maxAdvanceDays: 90, tags: [],
+      })
     }
-  }, [profile, reset])
+  }, [profile, isFetched, user?.name, reset])
 
   const save = useMutation({
     mutationFn: (data: FormData) => {

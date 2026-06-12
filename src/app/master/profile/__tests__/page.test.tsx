@@ -111,6 +111,19 @@ describe('Master Profile Page', () => {
     expect(screen.getByDisplayValue('Мастер')).toBeInTheDocument()
   })
 
+  it('prefills displayName with the registration name when no profile exists yet', async () => {
+    // New master opening the edit page before creating a profile: the name field must carry over
+    // the registration name (shown in the sidebar), not start empty.
+    mockUseAuthStore.mockReturnValue({ user: { status: 'ACTIVE', name: 'Иван Петров' }, setUser: vi.fn() } as never)
+    mockGetMyProfile.mockRejectedValue(new Error('404'))
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Иван Петров')).toBeInTheDocument()
+    })
+  })
+
   it('shows "Удалить аккаунт" button when user status is ACTIVE', async () => {
     mockUseAuthStore.mockReturnValue({ user: { status: 'ACTIVE' }, setUser: vi.fn() } as never)
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
