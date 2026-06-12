@@ -7,6 +7,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsClients } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import { CohortRetentionCard } from '@/components/admin/CohortRetentionCard'
 import dynamic from 'next/dynamic'
 
 const AnalyticsLineChart = dynamic(
@@ -65,6 +66,8 @@ export default function ClientInsightsPage() {
           </div>
         </AnalyticsCard>
       )}
+
+      <CohortRetentionCard from={range.from} to={range.to} />
     </div>
   )
 }

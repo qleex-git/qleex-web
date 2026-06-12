@@ -22,6 +22,7 @@ const tabs = [
   { href: '/analytics/geographic', label: 'География' },
   { href: '/analytics/search', label: 'Поиск' },
   { href: '/analytics/support', label: 'Поддержка' },
+  { href: '/analytics/trust-safety', label: 'Безопасность' },
 ]
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {

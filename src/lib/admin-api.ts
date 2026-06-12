@@ -8,6 +8,8 @@ import type {
   AuditPage,
   AdminChatMessage,
   ModerationQueue,
+  CohortRetention,
+  TrustSafety,
   BookingAnalytics,
   ClientInsights,
   FeaturedMasterDto,
@@ -232,6 +234,15 @@ export const analyticsApi = {
 
   funnel: (from: string, to: string) =>
     api.get<ApiResponse<FunnelAnalytics>>('/admin/analytics/funnel', { params: { from, to } }),
+
+  cohorts: (from: string, to: string) =>
+    api.get<ApiResponse<CohortRetention>>('/admin/analytics/cohorts', { params: { from, to } }),
+
+  trustSafety: () =>
+    api.get<ApiResponse<TrustSafety>>('/admin/analytics/trust-safety'),
+
+  bookingFunnel: (from: string, to: string) =>
+    api.get<ApiResponse<FunnelAnalytics>>('/admin/analytics/booking-funnel', { params: { from, to } }),
 
   services: (from: string, to: string) =>
     api.get<ApiResponse<ServiceAnalytics>>('/admin/analytics/services', { params: { from, to } }),

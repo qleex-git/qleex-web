@@ -7,6 +7,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsFunnel } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import { BookingFunnelCard } from '@/components/admin/BookingFunnelCard'
 
 export default function FunnelAnalyticsPage() {
   const range = useDateRange('30d')
@@ -56,6 +57,7 @@ export default function FunnelAnalyticsPage() {
           </div>
         </AnalyticsCard>
       )}
+    <BookingFunnelCard from={range.from} to={range.to} />
     </div>
   )
 }

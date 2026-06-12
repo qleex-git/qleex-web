@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/booking-funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bookingFunnel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics/bookings": {
         parameters: {
             query?: never;
@@ -92,6 +108,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["perClient"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/cohorts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cohorts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -364,6 +396,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["supportAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/trust-safety": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["trustSafety"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6396,6 +6444,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseCohortRetentionDto: {
+            data?: components["schemas"]["CohortRetentionDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseConnectNonceDto: {
             data?: components["schemas"]["ConnectNonceDto"];
             details?: {
@@ -8141,6 +8199,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseTrustSafetyDto: {
+            data?: components["schemas"]["TrustSafetyDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseUncategorizedReportDto: {
             data?: components["schemas"]["UncategorizedReportDto"];
             details?: {
@@ -8763,6 +8831,18 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             status: string;
+        };
+        CohortRetentionDto: {
+            cohorts: components["schemas"]["CohortRow"][];
+            /** Format: int32 */
+            maxOffset: number;
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+        };
+        CohortRow: {
+            cohortMonth: string;
+            retention: number[];
+            /** Format: int64 */
+            size: number;
         };
         ConnectNonceDto: {
             /** Format: int64 */
@@ -11501,6 +11581,22 @@ export interface components {
         TrackEventsDto: {
             events: components["schemas"]["TrackEventDto"][];
         };
+        TrustSafetyDto: {
+            /** Format: int64 */
+            deletedLast30d: number;
+            /** Format: int64 */
+            highRiskDevices: number;
+            /** Format: int64 */
+            legalWithdrawals: number;
+            /** Format: int64 */
+            otpBruteForceSignals: number;
+            /** Format: int64 */
+            pendingDeletion: number;
+            /** Format: int64 */
+            revokedDevices: number;
+            /** Format: int64 */
+            trustedDevices: number;
+        };
         TrustedDeviceDto: {
             /** Format: date-time */
             createdAt: string;
@@ -11958,6 +12054,29 @@ export interface operations {
             };
         };
     };
+    bookingFunnel: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFunnelDto"];
+                };
+            };
+        };
+    };
     bookings: {
         parameters: {
             query?: {
@@ -12025,6 +12144,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePerClientAnalyticsDto"];
+                };
+            };
+        };
+    };
+    cohorts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCohortRetentionDto"];
                 };
             };
         };
@@ -12415,6 +12557,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSupportAnalyticsDto"];
+                };
+            };
+        };
+    };
+    trustSafety: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTrustSafetyDto"];
                 };
             };
         };

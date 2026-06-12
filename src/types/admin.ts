@@ -15,6 +15,8 @@ export type AuditEvent          = components['schemas']['AuditEventDto']
 export type AuditPage           = components['schemas']['AuditPageDto']
 export type AdminChatMessage    = components['schemas']['AdminBookingChatMessageDto']
 export type ModerationQueue     = components['schemas']['ModerationQueueDto']
+export type CohortRetention     = components['schemas']['CohortRetentionDto']
+export type TrustSafety         = components['schemas']['TrustSafetyDto']
 export type FeaturedMasterDto   = components['schemas']['FeaturedMasterDto']
 
 // ─── Portfolio moderation ───────────────────────────────────────────────────────

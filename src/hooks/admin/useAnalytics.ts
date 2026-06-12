@@ -125,3 +125,24 @@ export function useSupportAnalytics(from: string, to: string) {
     queryFn: () => supportAnalyticsApi.getOverview(from, to),
   })
 }
+
+export function useCohorts(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'cohorts', from, to],
+    queryFn: async () => (await analyticsApi.cohorts(from, to)).data.data!,
+  })
+}
+
+export function useTrustSafety() {
+  return useQuery({
+    queryKey: ['analytics', 'trust-safety'],
+    queryFn: async () => (await analyticsApi.trustSafety()).data.data!,
+  })
+}
+
+export function useBookingFunnel(from: string, to: string) {
+  return useQuery({
+    queryKey: ['analytics', 'booking-funnel', from, to],
+    queryFn: async () => (await analyticsApi.bookingFunnel(from, to)).data.data!,
+  })
+}
