@@ -63,20 +63,31 @@ export function AvatarUpload({
 
   const handleCropConfirm = useCallback(async (area: Area) => {
     if (!cropSrc || !pendingFile) return
+    // Stage 1 — crop/encode on the canvas (local, no network).
+    let blob: Blob
     try {
-      const blob = await getCroppedBlob(cropSrc, area, pendingFile.type)
-      const cropped = new File([blob], pendingFile.name, { type: pendingFile.type })
-      // Re-validate (a re-encode could push a near-limit PNG over 5 MB).
-      const err = validateImageFile(cropped)
-      if (err) { setLocalError(err); closeCrop(); return }
-      setPreview(URL.createObjectURL(blob))
-      closeCrop()
-      const { publicUrl } = await upload(cropped)
-      onUploaded(publicUrl)
+      blob = await getCroppedBlob(cropSrc, area, pendingFile.type)
     } catch {
       setPreview(null)
       closeCrop()
       setLocalError('Не удалось обработать изображение')
+      return
+    }
+    // Build the File from blob.type — a toBlob encoder fallback can change the format,
+    // and the Content-Type sent to S3 must match the actual bytes (backend magic-byte check).
+    const cropped = new File([blob], pendingFile.name, { type: blob.type })
+    // Re-validate (a re-encode could push a near-limit PNG over 5 MB).
+    const err = validateImageFile(cropped)
+    if (err) { setLocalError(err); closeCrop(); return }
+    setPreview(URL.createObjectURL(blob))
+    closeCrop()
+    // Stage 2 — presigned upload (network); a distinct message so the failing stage is clear.
+    try {
+      const { publicUrl } = await upload(cropped)
+      onUploaded(publicUrl)
+    } catch {
+      setPreview(null)
+      setLocalError('Не удалось загрузить фото')
     }
   }, [cropSrc, pendingFile, upload, onUploaded, closeCrop])
 
