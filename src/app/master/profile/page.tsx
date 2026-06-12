@@ -1,10 +1,5 @@
 'use client'
 
-/* eslint-disable react-hooks/incompatible-library --
- * react-hook-form uses ref patterns the React Compiler can't analyze. Warning
- * reports "Compilation Skipped" for the affected component — expected, not a bug.
- */
-
 import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -96,11 +91,16 @@ export default function MasterProfilePage() {
     return [...cats].flatMap((c) => SPECIALIZATIONS_BY_CATEGORY[c as keyof typeof SPECIALIZATIONS_BY_CATEGORY] ?? [])
   }, [profile?.services])
 
+  // Initialize the form from server data (or registration name when no profile yet). Reacts ONLY to
+  // the data-load signals (profile / isFetched) — NOT to user?.name or isDirty, which are read as
+  // current values: making them deps would re-run reset() after setUser/edits and clobber the form
+  // (or flicker the stale cached profile). The isDirty guard protects an in-progress edit from a
+  // background refetch.
   useEffect(() => {
+    if (isDirty) return
     if (profile) {
       reset({
-        // The display name must contain the registration name (schema refine), so a saved profile
-        // should already carry it — but fall back to user.name if it's ever empty.
+        // displayName is the master's single source of truth; fall back to the registration name if empty.
         displayName: profile.displayName || user?.name || '', bio: profile.bio ?? '', city: profile.city,
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
@@ -110,14 +110,17 @@ export default function MasterProfilePage() {
         minAdvanceMinutes: profile.minAdvanceMinutes ?? 120, maxAdvanceDays: profile.maxAdvanceDays ?? 90,
       })
     } else if (isFetched) {
-      // No profile yet (master creating it from this page rather than onboarding) — prefill the
-      // name from registration so the field isn't empty, with sensible booking-window defaults.
+      // No profile yet (master creating it from this page rather than onboarding) — prefill the name
+      // from registration. Keep every controlled field present (empty) so RHF owns them all and the
+      // city <select> / inputs don't go uncontrolled → controlled.
       reset({
-        displayName: user?.name ?? '',
+        displayName: user?.name ?? '', bio: '', city: '', address: '', avatarUrl: '',
+        socialInstagram: '', socialTiktok: '', socialVk: '', socialTelegram: '', website: '',
         cancellationWindowHours: 24, minAdvanceMinutes: 120, maxAdvanceDays: 90, tags: [],
       })
     }
-  }, [profile, isFetched, user?.name, reset])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- user?.name/isDirty intentionally read, not tracked (see comment above)
+  }, [profile, isFetched, reset])
 
   const save = useMutation({
     mutationFn: (data: FormData) => {
@@ -141,12 +144,14 @@ export default function MasterProfilePage() {
     },
     onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      // The display name is the single source of truth for the master's name; the backend
-      // mirrors it onto the account name, so refresh the cached store too — that updates the
-      // left sidebar / TopBar immediately without a re-login.
+      // displayName is the master's single source of truth; the backend mirrors it onto the account
+      // name, so refresh the cached store too — updates the left sidebar / TopBar without a re-login.
       if (user && vars.displayName && vars.displayName !== user.name) {
         setUser({ ...user, name: vars.displayName })
       }
+      // Mark the form pristine at the just-saved values so the Save button disables and a later
+      // background refetch doesn't re-reset over the same data.
+      reset(vars)
       toast.success('Профиль сохранён')
     },
     onError: (err) => handleMutationError(err),

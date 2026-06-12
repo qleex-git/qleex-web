@@ -195,8 +195,8 @@ export default function MasterOnboardingPage() {
         }
       }
       hasProfileRef.current = true
-      // The display name is the master's single source of truth — the backend mirrors it onto
-      // the account name, so refresh the cached store too (updates the sidebar name immediately).
+      // The display name is the master's single source of truth — the backend mirrors it onto the
+      // account name, so refresh the cached store too (updates the sidebar name immediately).
       if (user && displayName.trim() && displayName.trim() !== user.name) {
         setUser({ ...user, name: displayName.trim() })
       }
