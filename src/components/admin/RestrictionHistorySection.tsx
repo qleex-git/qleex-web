@@ -32,7 +32,7 @@ export function RestrictionHistorySection({ userId }: { userId: string }) {
               <span className="text-text-muted text-xs">{formatDate(r.createdAt)}</span>
               {r.liftedAt && <span className="text-emerald-600 text-xs">снято {formatDate(r.liftedAt)}</span>}
             </div>
-            <p className="mt-1 text-text-muted">{r.reason}</p>
+            <p className="mt-1 whitespace-pre-wrap text-text-muted">{r.reason}</p>
           </li>
         ))}
       </ul>

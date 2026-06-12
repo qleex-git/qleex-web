@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
 
@@ -37,9 +38,9 @@ export function ModerationQueueBanner() {
         {reviewsAge != null && reviewsAge > 0 && <span className="text-amber-600"> · старейшее {reviewsAge} дн.</span>}
       </span>
       {data.abuseReportsOpen > 0 && (
-        <a href="/admin/abuse-reports" className="font-medium text-red-600 hover:underline dark:text-red-400">
+        <Link href="/admin/abuse-reports" className="font-medium text-red-600 hover:underline dark:text-red-400">
           Жалобы: {data.abuseReportsOpen}
-        </a>
+        </Link>
       )}
       {data.portfolioRejected > 0 && (
         <span className="text-amber-600 dark:text-amber-400">Отклонено фото: {data.portfolioRejected}</span>

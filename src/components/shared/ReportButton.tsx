@@ -29,6 +29,7 @@ interface ReportButtonProps {
  * Hidden for unauthenticated viewers (the endpoint requires a session).
  */
 export function ReportButton({ targetType, contextId, className }: ReportButtonProps) {
+  const hydrated = useAuthStore((s) => s.hydrated)
   const isAuthed = useAuthStore((s) => !!s.user)
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -42,14 +43,19 @@ export function ReportButton({ targetType, contextId, className }: ReportButtonP
     },
   })
 
-  if (!isAuthed) return null
+  // Wait for persisted auth to rehydrate before deciding visibility — avoids a flash/layout
+  // shift where the button pops in after the store loads from localStorage.
+  if (!hydrated || !isAuthed) return null
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (next) setDone(false)
+        if (next) {
+          setDone(false)
+          mutation.reset()
+        }
       }}
     >
       <DialogTrigger asChild>
