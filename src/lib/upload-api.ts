@@ -3,7 +3,7 @@ import { mastersApi } from './api'
 // Kept in sync with backend MediaUploadPolicy.ALLOWED_IMAGE_TYPES.
 // GIF intentionally excluded — image processing pipeline does not handle animated formats.
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
-const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
+const MAX_FILE_SIZE = 20 * 1024 * 1024 // 20 MB — keep in sync with backend MediaUploadPolicy.MAX_FILE_SIZE
 
 // Allowed upload hosts:
 //   - prod: ONLY Yandex Object Storage. A misconfigured backend that issues presigned
@@ -41,7 +41,7 @@ export function validateImageFile(file: File): string | null {
     return 'Допустимые форматы: JPEG, PNG, WebP'
   }
   if (file.size > MAX_FILE_SIZE) {
-    return 'Файл не должен превышать 5 МБ'
+    return 'Файл не должен превышать 20 МБ'
   }
   return null
 }

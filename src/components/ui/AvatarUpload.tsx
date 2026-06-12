@@ -159,7 +159,7 @@ export function AvatarUpload({
           >
             {displayUrl ? 'Заменить фото' : 'Загрузить фото'}
           </button>
-          <p className="text-[11px] text-muted-foreground mt-0.5">JPEG, PNG, WebP · до 5 МБ</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">JPEG, PNG, WebP · до 20 МБ</p>
         </div>
       </div>
 

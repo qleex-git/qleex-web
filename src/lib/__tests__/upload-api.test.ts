@@ -28,13 +28,13 @@ describe('validateImageFile', () => {
     expect(validateImageFile(makeFile('a.gif', 'image/gif'))).toContain('форматы')
   })
 
-  it('rejects files larger than 5 MB', () => {
-    const tooBig = makeFile('big.jpg', 'image/jpeg', 6 * 1024 * 1024)
-    expect(validateImageFile(tooBig)).toContain('5 МБ')
+  it('rejects files larger than 20 MB', () => {
+    const tooBig = makeFile('big.jpg', 'image/jpeg', 21 * 1024 * 1024)
+    expect(validateImageFile(tooBig)).toContain('20 МБ')
   })
 
-  it('accepts files exactly at 5 MB', () => {
-    const atLimit = makeFile('limit.jpg', 'image/jpeg', 5 * 1024 * 1024)
+  it('accepts files exactly at 20 MB', () => {
+    const atLimit = makeFile('limit.jpg', 'image/jpeg', 20 * 1024 * 1024)
     expect(validateImageFile(atLimit)).toBeNull()
   })
 })
