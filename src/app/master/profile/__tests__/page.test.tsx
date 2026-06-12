@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -86,11 +86,17 @@ describe('Master Profile Page', () => {
     })
   })
 
-  it('shows "Сохранить изменения" button when profile exists', async () => {
+  it('shows "Сохранить изменения" button in the sticky bar once there are edits', async () => {
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
 
     await act(async () => {
       render(<ProfilePage />, { wrapper })
+    })
+
+    // The save bar only appears when the form is dirty — make an edit first.
+    const nameInput = await screen.findByDisplayValue('Анна')
+    await act(async () => {
+      fireEvent.change(nameInput, { target: { value: 'Анна Б' } })
     })
 
     await waitFor(() => {

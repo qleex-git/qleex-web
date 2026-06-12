@@ -19,6 +19,7 @@ import { DeleteProfileDialog } from '@/components/shared/DeleteProfileDialog'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { PendingProfileDeletionBanner } from '@/components/shared/PendingProfileDeletionBanner'
 import { DataExportButton } from '@/components/shared/DataExportButton'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
@@ -26,7 +27,7 @@ import { AddressInput } from '@/components/master/AddressInput'
 import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Location } from '@/lib/location/types'
-import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin } from 'lucide-react'
+import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
@@ -38,6 +39,8 @@ import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 type FormData = ProfileFormData
+
+const FORM_ID = 'master-profile-form'
 
 /** Map the picker's broader geoSource set onto the master form's enum. */
 function normalizeGeoSource(source: Location['geoSource']): FormData['geoSource'] {
@@ -149,7 +152,7 @@ export default function MasterProfilePage() {
       if (user && vars.displayName && vars.displayName !== user.name) {
         setUser({ ...user, name: vars.displayName })
       }
-      // Mark the form pristine at the just-saved values so the Save button disables and a later
+      // Mark the form pristine at the just-saved values so the save bar hides and a later
       // background refetch doesn't re-reset over the same data.
       reset(vars)
       toast.success('Профиль сохранён')
@@ -214,22 +217,39 @@ export default function MasterProfilePage() {
     )
   }
 
+  const showSaveBar = isDirty || (!profile && !!profileType)
+  const saveDisabled = save.isPending || (!isDirty && !!profile) || (!profile && !profileType)
+  const publicSlug = profile?.slug ?? profile?.id
+
   return (
-    <div className="space-y-5 max-w-3xl">
+    // pb-28 keeps the sticky save bar from covering the last section.
+    <div className="space-y-5 max-w-3xl pb-28">
       {user && <PendingDeletionBanner user={user} />}
 
-      <div>
-        <h1 className="font-display text-[24px] font-bold text-foreground">Мой профиль</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          {profile ? 'Редактирование профиля мастера' : 'Создайте профиль, чтобы принимать записи'}
-        </p>
+      {/* ═══ Header ═══ */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[24px] font-bold text-foreground">Мой профиль</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {profile ? 'Так вас увидят клиенты — здесь можно всё изменить' : 'Создайте профиль, чтобы принимать записи'}
+          </p>
+        </div>
+        {profile && publicSlug && (
+          <CrossDomainLink
+            targetCtx="client"
+            path={`/masters/${publicSlug}`}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+          >
+            <ExternalLink size={15} /> Открыть профиль
+          </CrossDomainLink>
+        )}
       </div>
 
       {profile && profile.profileCompleteness != null && profile.profileCompleteness < 100 && (
         <ProfileCompleteness completeness={profile.profileCompleteness} profile={profile} />
       )}
 
-      <form onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-5">
+      <form id={FORM_ID} onSubmit={handleSubmit((d) => save.mutate(d))} className="space-y-5">
 
         {/* ═══ Тип профиля (только при создании) ═══ */}
         {!profile && (
@@ -238,17 +258,35 @@ export default function MasterProfilePage() {
           </Section>
         )}
 
-        {/* ═══ Основное ═══ */}
-        <Section title="Основное" description="Имя и описание, которые увидят клиенты">
-          <Field
-            label="Имя / название"
-            error={errors.displayName?.message}
-            required
-            hint="Это имя увидят клиенты — оно же отображается в меню слева"
-          >
-            <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
-          </Field>
+        {/* ═══ Основное — фото + имя + описание (то, что увидят клиенты) ═══ */}
+        <Section title="Основное" description="Фото, имя и описание — то, что клиенты видят первым">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <AvatarUpload
+              currentUrl={watch('avatarUrl')}
+              onUploaded={(url) => setValue('avatarUrl', url, { shouldDirty: true })}
+              label="Фото профиля"
+              size="md"
+              className="shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <Field
+                label="Имя / название"
+                error={errors.displayName?.message}
+                required
+                hint="Это имя увидят клиенты — оно же отображается в меню слева"
+              >
+                <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
+              </Field>
+            </div>
+          </div>
 
+          <Field label="О себе" error={errors.bio?.message} hint="Опыт, специализация, чем вы отличаетесь">
+            <FormTextarea {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
+          </Field>
+        </Section>
+
+        {/* ═══ Местоположение ═══ */}
+        <Section title="Местоположение" description="Город и адрес — клиенты увидят их в профиле и на карте">
           <Field label="Город" error={errors.city?.message} required>
             <div className="relative">
               <select
@@ -337,19 +375,143 @@ export default function MasterProfilePage() {
               )}
             </DialogContent>
           </Dialog>
-
-          <Field label="О себе" error={errors.bio?.message}>
-            <FormTextarea {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
-          </Field>
-
-          <AvatarUpload
-            currentUrl={watch('avatarUrl')}
-            onUploaded={(url) => setValue('avatarUrl', url, { shouldDirty: true })}
-            label="Фото профиля"
-          />
         </Section>
 
-        {/* ═══ Тип профиля (только при редактировании) ═══ */}
+        {/* ═══ Специализация и опыт ═══ */}
+        <Section title="Специализация и опыт" description="Повышают доверие и помогают клиентам вас найти">
+          <Field label="Специализация">
+            <div className="flex flex-wrap gap-2">
+              {(() => {
+                // Show the scoped options + any already-selected tag that's
+                // outside the current categories, so legacy cross-category tags
+                // stay visible and removable.
+                const selected = watch('tags') ?? []
+                const keys = new Set(specOptions.map((o) => o.key))
+                const extras = ALL_SPECIALIZATIONS.filter((o) => selected.includes(o.key) && !keys.has(o.key))
+                return [...specOptions, ...extras]
+              })().map((opt) => {
+                const on = (watch('tags') ?? []).includes(opt.key)
+                return (
+                  <button
+                    type="button"
+                    key={opt.key}
+                    onClick={() => {
+                      const cur = watch('tags') ?? []
+                      setValue('tags', on ? cur.filter((k) => k !== opt.key) : (cur.length >= 12 ? cur : [...cur, opt.key]), { shouldDirty: true })
+                    }}
+                    className={cn(
+                      'rounded-full border px-3 py-1.5 text-[13px] transition-colors',
+                      on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </Field>
+          <Field label="Работаю с (год)" error={errors.workingSince?.message}>
+            <FormInput
+              type="number"
+              digitsOnly
+              {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
+              placeholder={`Например, ${new Date().getFullYear() - 5}`}
+              className="max-w-[180px]"
+            />
+          </Field>
+        </Section>
+
+        {/* ═══ Социальные сети ═══ */}
+        <Section title="Социальные сети" description="Клиенты смогут перейти в ваши соцсети">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Instagram" error={errors.socialInstagram?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Instagram size={16} />
+                </div>
+                <FormInput {...register('socialInstagram')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="TikTok" error={errors.socialTiktok?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Music2 size={16} />
+                </div>
+                <FormInput {...register('socialTiktok')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="VK" error={errors.socialVk?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted-foreground">VK</div>
+                <FormInput {...register('socialVk')} placeholder="username или id" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="Telegram" error={errors.socialTelegram?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Send size={16} />
+                </div>
+                <FormInput {...register('socialTelegram')} placeholder="username" className="pl-10" />
+              </div>
+            </Field>
+            <Field label="Сайт" error={errors.website?.message}>
+              <div className="relative">
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Globe size={16} />
+                </div>
+                <FormInput {...register('website')} placeholder="example.com" className="pl-10" />
+              </div>
+            </Field>
+          </div>
+        </Section>
+
+        {/* ═══ Параметры записи ═══ */}
+        <Section title="Параметры записи" description="Настройки бронирования и отмены">
+          <Field label="Окно бесплатной отмены" error={errors.cancellationWindowHours?.message} hint="0 — клиент может отменить в любое время">
+            <div className="relative">
+              <FormInput
+                type="number"
+                inputMode="numeric"
+                digitsOnly
+                {...register('cancellationWindowHours', { valueAsNumber: true })}
+                min={0} max={168}
+                placeholder="24"
+                error={!!errors.cancellationWindowHours}
+                className="pr-20"
+              />
+              <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">часов</span>
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Мин. время до записи" error={errors.minAdvanceMinutes?.message} hint="Клиенты не смогут записаться менее чем за это время">
+              <div className="relative">
+                <FormInput
+                  {...register('minAdvanceMinutes', { valueAsNumber: true })}
+                  type="number" inputMode="numeric" digitsOnly
+                  min={0} max={10080} placeholder="120"
+                  error={!!errors.minAdvanceMinutes}
+                  className="pr-16"
+                />
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
+              </div>
+            </Field>
+            <Field label="Макс. горизонт записи" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
+              <div className="relative">
+                <FormInput
+                  {...register('maxAdvanceDays', { valueAsNumber: true })}
+                  type="number" inputMode="numeric" digitsOnly
+                  min={1} max={365} placeholder="90"
+                  error={!!errors.maxAdvanceDays}
+                  className="pr-18"
+                />
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">дней</span>
+              </div>
+            </Field>
+          </div>
+        </Section>
+
+        {/* ═══ Тип профиля (при редактировании — структурная настройка, ниже) ═══ */}
         {profile && (
           <Section title="Тип профиля" description="Определяет как вы работаете на платформе">
             <div className="flex items-center justify-between rounded-xl border border-border-rest bg-surface-tinted/50 px-4 py-3">
@@ -413,192 +575,48 @@ export default function MasterProfilePage() {
             </div>
           </Section>
         )}
-
-        {/* ═══ Социальные сети ═══ */}
-        <Section title="Социальные сети" description="Клиенты смогут перейти в ваши соцсети">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Instagram" error={errors.socialInstagram?.message}>
-              <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Instagram size={16} />
-                </div>
-                <FormInput {...register('socialInstagram')} placeholder="username" className="pl-10" />
-              </div>
-            </Field>
-            <Field label="TikTok" error={errors.socialTiktok?.message}>
-              <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Music2 size={16} />
-                </div>
-                <FormInput {...register('socialTiktok')} placeholder="username" className="pl-10" />
-              </div>
-            </Field>
-            <Field label="VK" error={errors.socialVk?.message}>
-              <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted-foreground">VK</div>
-                <FormInput {...register('socialVk')} placeholder="username или id" className="pl-10" />
-              </div>
-            </Field>
-            <Field label="Telegram" error={errors.socialTelegram?.message}>
-              <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Send size={16} />
-                </div>
-                <FormInput {...register('socialTelegram')} placeholder="username" className="pl-10" />
-              </div>
-            </Field>
-            <Field label="Сайт" error={errors.website?.message}>
-              <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Globe size={16} />
-                </div>
-                <FormInput {...register('website')} placeholder="example.com" className="pl-10" />
-              </div>
-            </Field>
-          </div>
-        </Section>
-
-        {/* ═══ О себе: специализация + опыт ═══ */}
-        <Section title="О себе" description="Специализация и опыт повышают доверие и помогают клиентам вас найти">
-          <Field label="Специализация">
-            <div className="flex flex-wrap gap-2">
-              {(() => {
-                // Show the scoped options + any already-selected tag that's
-                // outside the current categories, so legacy cross-category tags
-                // stay visible and removable.
-                const selected = watch('tags') ?? []
-                const keys = new Set(specOptions.map((o) => o.key))
-                const extras = ALL_SPECIALIZATIONS.filter((o) => selected.includes(o.key) && !keys.has(o.key))
-                return [...specOptions, ...extras]
-              })().map((opt) => {
-                const on = (watch('tags') ?? []).includes(opt.key)
-                return (
-                  <button
-                    type="button"
-                    key={opt.key}
-                    onClick={() => {
-                      const cur = watch('tags') ?? []
-                      setValue('tags', on ? cur.filter((k) => k !== opt.key) : (cur.length >= 12 ? cur : [...cur, opt.key]), { shouldDirty: true })
-                    }}
-                    className={cn(
-                      'rounded-full border px-3 py-1.5 text-[13px] transition-colors',
-                      on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                )
-              })}
-            </div>
-          </Field>
-          <Field label="Работаю с (год)" error={errors.workingSince?.message}>
-            <FormInput
-              type="number"
-              digitsOnly
-              {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
-              placeholder={`Например, ${new Date().getFullYear() - 5}`}
-              className="max-w-[180px]"
-            />
-          </Field>
-        </Section>
-
-        {/* ═══ Параметры записи ═══ */}
-        <Section title="Параметры записи" description="Настройки бронирования и отмены">
-          <Field label="Окно бесплатной отмены" error={errors.cancellationWindowHours?.message} hint="0 — клиент может отменить в любое время">
-            <div className="relative">
-              <FormInput
-                type="number"
-                inputMode="numeric"
-                digitsOnly
-                {...register('cancellationWindowHours', { valueAsNumber: true })}
-                min={0} max={168}
-                placeholder="24"
-                error={!!errors.cancellationWindowHours}
-                className="pr-20"
-              />
-              <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">часов</span>
-            </div>
-          </Field>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Мин. время до записи" error={errors.minAdvanceMinutes?.message} hint="Клиенты не смогут записаться менее чем за это время">
-              <div className="relative">
-                <FormInput
-                  {...register('minAdvanceMinutes', { valueAsNumber: true })}
-                  type="number" inputMode="numeric" digitsOnly
-                  min={0} max={10080} placeholder="120"
-                  error={!!errors.minAdvanceMinutes}
-                  className="pr-16"
-                />
-                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
-              </div>
-            </Field>
-            <Field label="Макс. горизонт записи" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
-              <div className="relative">
-                <FormInput
-                  {...register('maxAdvanceDays', { valueAsNumber: true })}
-                  type="number" inputMode="numeric" digitsOnly
-                  min={1} max={365} placeholder="90"
-                  error={!!errors.maxAdvanceDays}
-                  className="pr-18"
-                />
-                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">дней</span>
-              </div>
-            </Field>
-          </div>
-        </Section>
-
-        {/* ═══ Save ═══ */}
-        <button
-          type="submit"
-          disabled={save.isPending || (!isDirty && !!profile) || (!profile && !profileType)}
-          className="w-full rounded-xl bg-primary py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
-        </button>
       </form>
 
-      {/* ═══ QR-код ═══ */}
+      {/* ═══ Поделиться профилем: QR + короткая ссылка ═══ */}
       {profile && (
-        <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
-          <div className="flex items-center gap-5">
-            {/* F22 — QR routed through the BFF proxy `/api/masters/[id]/qr`
-                (see src/app/api/masters/[id]/qr/route.ts). Decouples the
-                frontend bundle from the backend host (re-domain / firewall
-                change is a server-side flip, not a frontend redeploy),
-                avoids cross-origin CORS preflight on every cache miss, and
-                stays compatible with the narrower `img-src 'self'` CSP
-                that Wave 7 F12 is observing toward. `unoptimized` retained
-                so next/image's loading/error semantics still apply
-                without the Image Optimizer round-trip. */}
-            <Image
-              src={`/api/masters/${profile.id}/qr`}
-              alt="QR-код профиля"
-              width={112}
-              height={112}
-              unoptimized
-              className="size-28 rounded-xl border border-border-rest bg-white"
-            />
-            <div className="space-y-2">
-              <a
-                href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
-                download="qleex-qr.png"
-                className="inline-flex items-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
-              >
-                <Download size={16} /> Скачать PNG
-              </a>
-              <p className="text-[12px] text-muted-foreground">Клиенты смогут отсканировать и перейти к записи</p>
+        <>
+          <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
+            <div className="flex items-center gap-5">
+              {/* F22 — QR routed through the BFF proxy `/api/masters/[id]/qr`
+                  (see src/app/api/masters/[id]/qr/route.ts). Decouples the
+                  frontend bundle from the backend host (re-domain / firewall
+                  change is a server-side flip, not a frontend redeploy),
+                  avoids cross-origin CORS preflight on every cache miss, and
+                  stays compatible with the narrower `img-src 'self'` CSP
+                  that Wave 7 F12 is observing toward. `unoptimized` retained
+                  so next/image's loading/error semantics still apply
+                  without the Image Optimizer round-trip. */}
+              <Image
+                src={`/api/masters/${profile.id}/qr`}
+                alt="QR-код профиля"
+                width={112}
+                height={112}
+                unoptimized
+                className="size-28 rounded-xl border border-border-rest bg-white"
+              />
+              <div className="space-y-2">
+                <a
+                  href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
+                  download="qleex-qr.png"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+                >
+                  <Download size={16} /> Скачать PNG
+                </a>
+                <p className="text-[12px] text-muted-foreground">Клиенты смогут отсканировать и перейти к записи</p>
+              </div>
             </div>
-          </div>
-        </Section>
+          </Section>
+
+          <SlugEditor slug={profile.slug ?? null} onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })} />
+        </>
       )}
 
-      {/* ═══ Vanity URL ═══ */}
-      {profile && (
-        <SlugEditor slug={profile.slug ?? null} onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })} />
-      )}
-
-      {/* ═══ Помощь + Data + Delete ═══ */}
+      {/* ═══ Управление: помощь, экспорт, статус и удаление ═══ */}
       <div className="space-y-3 pt-2">
         <Link href="/master/tickets">
           <div className="rounded-2xl border border-border-rest bg-white px-5 py-4 flex items-center justify-between transition-colors hover:bg-surface-tinted/50 cursor-pointer">
@@ -633,6 +651,39 @@ export default function MasterProfilePage() {
           />
         )}
       </div>
+
+      {/* ═══ Sticky save bar — appears only when there are unsaved changes ═══
+          Offset under the 208px desktop sidebar; sits above the mobile bottom nav. Inner content
+          matches the layout's max-w-6xl / px so it lines up with the page. */}
+      {showSaveBar && (
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h)+var(--sai-bottom))] z-40 border-t border-border-rest bg-white/95 backdrop-blur-sm md:bottom-0 md:left-[208px]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+            <p className="hidden text-[13px] text-muted-foreground sm:block">
+              {profile ? 'Есть несохранённые изменения' : 'Заполните профиль и сохраните'}
+            </p>
+            <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+              {profile && isDirty && (
+                <button
+                  type="button"
+                  onClick={() => reset()}
+                  disabled={save.isPending}
+                  className="rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                >
+                  Отменить
+                </button>
+              )}
+              <button
+                type="submit"
+                form={FORM_ID}
+                disabled={saveDisabled}
+                className="rounded-xl bg-primary px-6 py-2.5 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
