@@ -6,7 +6,7 @@ import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
-import { useAnalyticsRevenue } from '@/hooks/admin/useAnalytics'
+import { useAnalyticsRevenue, useAnalyticsOverview } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
 import dynamic from 'next/dynamic'
@@ -24,6 +24,7 @@ const AnalyticsPieChart = dynamic(
 export default function RevenuePage() {
   const range = useDateRange('30d')
   const { data, isLoading, isError, refetch } = useAnalyticsRevenue(range.from, range.to)
+  const overview = useAnalyticsOverview(range.from, range.to).data
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
@@ -45,6 +46,24 @@ export default function RevenuePage() {
   return (
     <div className="space-y-6">
       <DateRangePicker {...range} />
+
+      {/* Exec strip — cross-cutting top-line KPIs (Fresha/Booksy style) with period deltas. */}
+      <AnalyticsCard title="Сводка">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          <MoneyKPICard title="Выручка" kopecks={grossRevenue} delta={data.deltaMasterRevenueGross} />
+          <MoneyKPICard title="GMV" kopecks={data.gmvKopecks} delta={data.deltaGmv} />
+          <MoneyKPICard title="Будущая выручка" kopecks={bookedPipeline} />
+          <KPICard title="Активных мастеров" value={overview?.activeMasters ?? 0} delta={overview?.deltaMasters} />
+          <KPICard title="Новых клиентов" value={overview?.newUsersInPeriod ?? 0} delta={overview?.deltaUsers} />
+          <KPICard title="Записей" value={overview?.bookingsInPeriod ?? 0} delta={overview?.deltaBookings} />
+          <KPICard
+            title="Completion"
+            value={overview?.completionRate != null ? `${overview.completionRate.toFixed(0)}%` : '—'}
+            delta={overview?.deltaCompletionRate}
+          />
+          <MoneyKPICard title="Потери (неявки)" kopecks={noShowLost} />
+        </div>
+      </AnalyticsCard>
 
       {/* Realized revenue from completed bookings — present with or without payments. */}
       <AnalyticsCard title="Выручка по бронированиям (реальные суммы)">
