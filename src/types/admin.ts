@@ -280,6 +280,8 @@ export interface SupportAnalytics {
   meta: AnalyticsResponseMeta
   totalTickets: number
   openTickets: number
+  avgCsat: number | null
+  csatCount: number
   avgFirstReplyMinutes: number | null
   medianFirstReplyMinutes: number | null
   p95FirstReplyMinutes: number | null

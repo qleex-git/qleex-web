@@ -43,6 +43,9 @@ export const ticketsApi = {
 
   addReply: (id: string, message: string) =>
     api.post<ApiResponse<TicketReply>>(`/app/tickets/${id}/replies`, { message }),
+
+  rate: (id: string, score: number, comment?: string) =>
+    api.post<ApiResponse<void>>(`/app/tickets/${id}/rating`, { score, ...(comment ? { comment } : {}) }),
 }
 
 // ─── Favorites ──────────────────────────────────────────────────────────────

@@ -45,7 +45,10 @@ export default function SupportAnalyticsPage() {
         <KPICard title="Первый ответ (медиана)" value={fmtMin(data.medianFirstReplyMinutes)} />
         <KPICard title="Первый ответ (p95)" value={fmtMin(data.p95FirstReplyMinutes)} />
         <KPICard title="Решение (медиана)" value={fmtMin(data.medianResolutionMinutes)} />
-        <KPICard title="Не назначено" value={data.backlog.unassigned} />
+        <KPICard
+          title="CSAT"
+          value={data.avgCsat != null ? `${data.avgCsat.toFixed(2)} / 5 (${data.csatCount})` : '—'}
+        />
       </div>
 
       <AnalyticsCard title="Бэклог по возрасту">

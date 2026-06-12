@@ -4804,6 +4804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/tickets/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rateTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/tickets/{id}/replies": {
         parameters: {
             query?: never;
@@ -10418,6 +10434,11 @@ export interface components {
             start: string;
             timezone: string;
         };
+        RateTicketDto: {
+            comment?: string;
+            /** Format: int32 */
+            score: number;
+        };
         RatingCount: {
             /** Format: int64 */
             count: number;
@@ -11396,6 +11417,8 @@ export interface components {
         SupportAnalyticsDto: {
             agentWorkload: components["schemas"]["AgentWorkloadDto"][];
             /** Format: double */
+            avgCsat?: number;
+            /** Format: double */
             avgFirstReplyMinutes?: number;
             /** Format: double */
             avgResolutionMinutes?: number;
@@ -11412,6 +11435,8 @@ export interface components {
             byType: {
                 [key: string]: number;
             };
+            /** Format: int64 */
+            csatCount: number;
             isBackfilledDataIncluded: boolean;
             /** Format: double */
             medianFirstReplyMinutes?: number;
@@ -20016,6 +20041,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTicketDetailDto"];
+                };
+            };
+        };
+    };
+    rateTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateTicketDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
