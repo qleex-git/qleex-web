@@ -75,7 +75,10 @@ export function AvatarUpload({
     }
     // Build the File from blob.type — a toBlob encoder fallback can change the format,
     // and the Content-Type sent to S3 must match the actual bytes (backend magic-byte check).
-    const cropped = new File([blob], pendingFile.name, { type: blob.type })
+    // Keep the filename extension consistent with the actual format too.
+    const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg'
+    const name = `${pendingFile.name.replace(/\.[^./\\]+$/, '')}.${ext}`
+    const cropped = new File([blob], name, { type: blob.type })
     // Re-validate (a re-encode could push a near-limit PNG over 5 MB).
     const err = validateImageFile(cropped)
     if (err) { setLocalError(err); closeCrop(); return }

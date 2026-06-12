@@ -3,6 +3,8 @@ import { getCroppedBlob } from '../image-crop'
 
 // jsdom has no real canvas — stub the 2D context + toBlob and Image load.
 let lastImage: { crossOrigin: string; src: string } | null = null
+// drawImage args: (image, sx, sy, sw, sh, dx, dy, dw, dh) — index 7/8 are dest w/h.
+let lastDraw: number[] | null = null
 
 beforeEach(() => {
   vi.restoreAllMocks()
@@ -19,7 +21,8 @@ beforeEach(() => {
   }
   vi.stubGlobal('Image', MockImage)
 
-  const drawImage = vi.fn()
+  lastDraw = null
+  const drawImage = vi.fn((...args: number[]) => { lastDraw = args })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D)
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, cb: BlobCallback, type?: string) {
     cb(new Blob(['x'], { type: type || 'image/png' }))
@@ -63,6 +66,19 @@ describe('getCroppedBlob', () => {
     })
     const blob = await getCroppedBlob('blob:fake', area, 'image/webp')
     expect(blob.type).toBe('image/png')
+  })
+
+  it('caps the output to 1024px on the long side for an oversized crop (iOS toBlob-null guard)', async () => {
+    await getCroppedBlob('blob:fake', { x: 0, y: 0, width: 4000, height: 3000 }, 'image/jpeg')
+    // dest width/height are drawImage args [7] and [8].
+    expect(lastDraw?.[7]).toBe(1024)        // 4000 * (1024/4000) = 1024
+    expect(lastDraw?.[8]).toBe(768)         // 3000 * (1024/4000) = 768
+  })
+
+  it('does not upscale a small crop', async () => {
+    await getCroppedBlob('blob:fake', { x: 0, y: 0, width: 200, height: 200 }, 'image/jpeg')
+    expect(lastDraw?.[7]).toBe(200)
+    expect(lastDraw?.[8]).toBe(200)
   })
 
   it('rejects when every encoder yields null', async () => {

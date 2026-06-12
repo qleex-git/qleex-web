@@ -9,14 +9,24 @@ import type { Area } from 'react-easy-crop'
  * from `blob.type` (not the source file's type), because a `toBlob` encoder
  * fallback (below) can change the format.
  */
+/** Longest-side cap for the output canvas. An avatar renders at ~80px (≤160px retina), so 1024
+ *  is plenty — and capping avoids Safari/iOS `toBlob` returning null when the crop rect (in the
+ *  source's natural pixels — a 48 MP phone photo) exceeds the device canvas-area limit, while also
+ *  keeping the upload small. */
+const MAX_OUTPUT_PX = 1024
+
 export async function getCroppedBlob(src: string, area: Area, mime: string): Promise<Blob> {
   const image = await loadImage(src)
   const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(area.width))
-  canvas.height = Math.max(1, Math.round(area.height))
+  // Downscale proportionally if the crop rect is larger than the cap (never upscale).
+  const scale = Math.min(1, MAX_OUTPUT_PX / Math.max(area.width, area.height))
+  canvas.width = Math.max(1, Math.round(area.width * scale))
+  canvas.height = Math.max(1, Math.round(area.height * scale))
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context unavailable')
 
+  // EXIF orientation: modern browsers apply `image-orientation: from-image` by default, so the
+  // <img> (and thus drawImage) is already upright; no manual rotation needed on supported targets.
   ctx.drawImage(
     image,
     area.x, area.y, area.width, area.height,
