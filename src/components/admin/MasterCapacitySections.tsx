@@ -11,25 +11,28 @@ const AnalyticsBarChart = dynamic(
   { ssr: false },
 )
 
+const shimmer = <div className="h-24 rounded-xl motion-shimmer" />
+
 /** Reused master-self ready-metrics (service mix + peak times) surfaced on the admin detail. */
 export function MasterCapacitySections({ masterId, from, to }: { masterId: string; from: string; to: string }) {
   const services = useQuery({
     queryKey: ['admin', 'master-services', masterId, from, to],
-    queryFn: () => analyticsApi.masterServices(masterId, from, to).then((r) => r.data.data),
+    queryFn: () => analyticsApi.masterServices(masterId, from, to).then((r) => r.data.data!),
     enabled: !!masterId,
   })
 
   const peak = useQuery({
     queryKey: ['admin', 'master-peak', masterId, from, to],
-    queryFn: () => analyticsApi.masterPeakTimes(masterId, from, to).then((r) => r.data.data),
+    queryFn: () => analyticsApi.masterPeakTimes(masterId, from, to).then((r) => r.data.data!),
     enabled: !!masterId,
   })
 
   return (
     <>
       <AnalyticsCard title="Услуги мастера">
+        {services.isLoading && shimmer}
         {services.isError && <p className="text-sm text-red-500">Не удалось загрузить услуги</p>}
-        {!services.isError && (services.data?.services.length ?? 0) === 0 && (
+        {!services.isLoading && !services.isError && (services.data?.services.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Нет данных</p>
         )}
         {(services.data?.services.length ?? 0) > 0 && (
@@ -59,15 +62,17 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
       </AnalyticsCard>
 
       <AnalyticsCard title="Пиковые часы">
+        {peak.isLoading && shimmer}
         {peak.isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
-        {(peak.data?.peakHours.length ?? 0) > 0 ? (
+        {!peak.isLoading && !peak.isError && (peak.data?.peakHours.length ?? 0) === 0 && (
+          <p className="text-sm text-text-muted">Нет данных</p>
+        )}
+        {(peak.data?.peakHours.length ?? 0) > 0 && (
           <AnalyticsBarChart
             data={(peak.data?.peakHours ?? []).map((h) => ({ name: `${h.hour}:00`, value: h.count }))}
             xKey="name"
             bars={[{ dataKey: 'value', color: '#6366f1', name: 'Записей' }]}
           />
-        ) : (
-          !peak.isError && <p className="text-sm text-text-muted">Нет данных</p>
         )}
       </AnalyticsCard>
 
