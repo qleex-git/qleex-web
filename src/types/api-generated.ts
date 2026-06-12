@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/masters/{masterId}/ops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["perMasterOps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics/masters/{masterId}/peak-times": {
         parameters: {
             query?: never;
@@ -7265,6 +7281,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseMasterOpsDto: {
+            data?: components["schemas"]["MasterOpsDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseMasterPeakTimesDto: {
             data?: components["schemas"]["MasterPeakTimesDto"];
             details?: {
@@ -9527,6 +9553,25 @@ export interface components {
             salonMasterId: string;
             /** @enum {string} */
             workloadState: "UNDERUTILIZED" | "BALANCED" | "HIGH_LOAD";
+        };
+        MasterOpsDto: {
+            /** Format: double */
+            cancellationRate?: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: double */
+            leadTimeMedianHours?: number;
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: double */
+            noShowRate?: number;
+            /** Format: double */
+            rebookingRate?: number;
+            /** Format: double */
+            responseP50Minutes?: number;
+            /** Format: double */
+            responseP75Minutes?: number;
+            /** Format: int64 */
+            totalBookings: number;
         };
         MasterPeakTimesDto: {
             meta: components["schemas"]["AnalyticsResponseMeta"];
@@ -12114,6 +12159,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePerMasterAnalyticsDto"];
+                };
+            };
+        };
+    };
+    perMasterOps: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterOpsDto"];
                 };
             };
         };

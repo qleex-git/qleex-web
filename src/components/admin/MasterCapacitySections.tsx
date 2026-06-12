@@ -4,7 +4,12 @@ import dynamic from 'next/dynamic'
 import { useQuery } from '@tanstack/react-query'
 import { analyticsApi } from '@/lib/admin-api'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
+import { KPICard } from '@/components/admin/analytics/KPICard'
 import { formatKopecks } from '@/lib/format'
+
+const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(0)}%`)
+const mins = (v: number | null | undefined) => (v == null ? '—' : v < 60 ? `${v.toFixed(0)} мин` : `${(v / 60).toFixed(1)} ч`)
+const hours = (v: number | null | undefined) => (v == null ? '—' : v < 24 ? `${v.toFixed(0)} ч` : `${(v / 24).toFixed(1)} дн`)
 
 const AnalyticsBarChart = dynamic(
   () => import('@/components/admin/analytics/AnalyticsBarChart').then((m) => m.AnalyticsBarChart),
@@ -27,8 +32,30 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
     enabled: !!masterId,
   })
 
+  const ops = useQuery({
+    queryKey: ['admin', 'master-ops', masterId, from, to],
+    queryFn: () => analyticsApi.masterOps(masterId, from, to).then((r) => r.data.data!),
+    enabled: !!masterId,
+  })
+
   return (
     <>
+      <AnalyticsCard title="Качество работы">
+        {ops.isLoading && shimmer}
+        {ops.isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+        {ops.data && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <KPICard title="Completion" value={pct(ops.data.completionRate)} />
+            <KPICard title="No-show" value={pct(ops.data.noShowRate)} />
+            <KPICard title="Отмены" value={pct(ops.data.cancellationRate)} />
+            <KPICard title="Ответ (медиана)" value={mins(ops.data.responseP50Minutes)} />
+            <KPICard title="Ответ p75" value={mins(ops.data.responseP75Minutes)} />
+            <KPICard title="Lead-time" value={hours(ops.data.leadTimeMedianHours)} />
+            <KPICard title="Rebooking" value={pct(ops.data.rebookingRate)} />
+          </div>
+        )}
+      </AnalyticsCard>
+
       <AnalyticsCard title="Услуги мастера">
         {services.isLoading && shimmer}
         {services.isError && <p className="text-sm text-red-500">Не удалось загрузить услуги</p>}

@@ -1,5 +1,5 @@
 import { api } from './axios'
-import type { ApiResponse, Booking, MasterServiceBreakdown, MasterPeakTimes, SupportTicket, TicketDetail, TicketReply } from '@/types/api'
+import type { ApiResponse, Booking, MasterServiceBreakdown, MasterPeakTimes, MasterOps, SupportTicket, TicketDetail, TicketReply } from '@/types/api'
 import type {
   AdminMasterAddress,
   AddressVerificationStatus,
@@ -250,6 +250,9 @@ export const analyticsApi = {
 
   masterPeakTimes: (id: string, from: string, to: string) =>
     api.get<ApiResponse<MasterPeakTimes>>(`/admin/analytics/masters/${id}/peak-times`, { params: { from, to } }),
+
+  masterOps: (id: string, from: string, to: string) =>
+    api.get<ApiResponse<MasterOps>>(`/admin/analytics/masters/${id}/ops`, { params: { from, to } }),
 
   revenue: (from: string, to: string) =>
     api.get<ApiResponse<RevenueDashboard>>('/admin/analytics/revenue', { params: { from, to } }),

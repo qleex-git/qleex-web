@@ -508,6 +508,8 @@ export interface MasterPeakTimes {
   peakDays: Array<{ day: string; count: number }>
 }
 
+export type MasterOps = components['schemas']['MasterOpsDto']
+
 // ─── Salon Dashboard ────────────────────────────────────────────────────────
 
 export interface SalonDashboardStats {
