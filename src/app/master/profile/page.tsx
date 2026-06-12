@@ -64,15 +64,15 @@ function normalizeGeoSource(source: Location['geoSource']): FormData['geoSource'
 
 export default function MasterProfilePage() {
   const qc = useQueryClient()
-  const { user } = useAuthStore()
+  const { user, setUser } = useAuthStore()
   const { data: cities = FALLBACK_CITIES } = useCities()
   const cityNames = cities.map((c) => c.name)
   const [profileType, setProfileType] = useState<ProfileType | null>(null)
   const [mapOpen, setMapOpen] = useState(false)
 
-  // displayName must contain the registration name (user.name). Rebuild the
-  // schema when that name changes so the refine has the current value.
-  const schema = useMemo(() => buildProfileSchema(user?.name), [user?.name])
+  // displayName is the single source of truth for the master's name (mirrored
+  // onto the account name on save); freely editable, no containment rule.
+  const schema = useMemo(() => buildProfileSchema(), [])
 
   const { data: profile, isFetched } = useQuery({
     queryKey: ['master', 'me'],
@@ -139,7 +139,16 @@ export default function MasterProfilePage() {
         ? mastersApi.updateProfile(payload)
         : mastersApi.createProfile({ ...payload, profileType: profileType ?? undefined })
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль сохранён') },
+    onSuccess: (_res, vars) => {
+      qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      // The display name is the single source of truth for the master's name; the backend
+      // mirrors it onto the account name, so refresh the cached store too — that updates the
+      // left sidebar / TopBar immediately without a re-login.
+      if (user && vars.displayName && vars.displayName !== user.name) {
+        setUser({ ...user, name: vars.displayName })
+      }
+      toast.success('Профиль сохранён')
+    },
     onError: (err) => handleMutationError(err),
   })
 
@@ -230,7 +239,7 @@ export default function MasterProfilePage() {
             label="Имя / название"
             error={errors.displayName?.message}
             required
-            hint={user?.name ? `Должно содержать ваше имя: «${user.name}»` : undefined}
+            hint="Это имя увидят клиенты — оно же отображается в меню слева"
           >
             <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
           </Field>

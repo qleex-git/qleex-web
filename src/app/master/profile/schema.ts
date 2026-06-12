@@ -1,50 +1,14 @@
 import { z } from 'zod'
 
-/** Lowercase + collapse internal whitespace so "  Анна   Иванова " matches "анна иванова". */
-function normalizeForNameMatch(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, ' ')
-}
-
 /**
- * True if `displayName` contains `registrationName` (case-insensitive,
- * whitespace-normalised). Always true when there is no registration name —
- * nothing to require. Shared by the form schema and the onboarding wizard so
- * both surfaces enforce the rule identically (and it mirrors the backend).
+ * Master profile form schema. The display name is the SINGLE SOURCE OF TRUTH for
+ * the master's name — saving the profile mirrors it onto the account name
+ * (user.name) on the backend, so the sidebar / TopBar all follow it. It is freely
+ * editable (no "must contain the registration name" coupling anymore).
  */
-export function displayNameContainsRegistrationName(
-  displayName: string,
-  registrationName?: string | null,
-): boolean {
-  const regName = registrationName?.trim()
-  if (!regName) return true
-  return normalizeForNameMatch(displayName).includes(normalizeForNameMatch(regName))
-}
-
-/**
- * Master profile form schema. The display name must CONTAIN the user's
- * registration name (the one shown in the app header) — mirrors the backend
- * rule in MasterProfileService.validateDisplayNameContainsRegistrationName.
- * Case-insensitive, whitespace-normalised. Skipped when there is no
- * registration name (phone/email-only accounts) — nothing to require.
- *
- * Built as a function so the registration name (from the auth store) can be
- * injected per-render; the refine attaches its issue to the `displayName`
- * field path.
- */
-export function buildProfileSchema(registrationName?: string | null) {
-  const regName = registrationName?.trim()
+export function buildProfileSchema() {
   return z.object({
-    displayName: z
-      .string()
-      .min(1, 'Введите имя')
-      .superRefine((val, ctx) => {
-        if (!displayNameContainsRegistrationName(val, regName)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `Имя должно содержать ваше имя из регистрации: «${regName}»`,
-          })
-        }
-      }),
+    displayName: z.string().min(1, 'Введите имя'),
     bio: z.string().optional(),
     city: z.string().min(1, 'Выберите город'),
     address: z.string().min(1, 'Укажите адрес').max(500),

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
-import { displayNameContainsRegistrationName } from '@/app/master/profile/schema'
 import { mastersApi } from '@/lib/api'
 import { useCities } from '@/hooks/useCities'
 import { track } from '@/lib/analytics'
@@ -63,7 +62,7 @@ const SCHEDULE_PRESETS: { label: string; days: string[]; start: string; end: str
 export default function MasterOnboardingPage() {
   const router = useRouter()
   const qc = useQueryClient()
-  const { user } = useAuthStore()
+  const { user, setUser } = useAuthStore()
   const { data: cities } = useCities()
 
   const [step, setStep] = useState(0)
@@ -170,10 +169,6 @@ export default function MasterOnboardingPage() {
       toast.error('Укажите имя и город')
       return
     }
-    if (!displayNameContainsRegistrationName(displayName, user?.name)) {
-      toast.error(`Имя должно содержать ваше имя из регистрации: «${user?.name}»`)
-      return
-    }
     setBusy(true)
     try {
       const matched = (cities ?? []).find((c) => c.name === city)
@@ -200,6 +195,11 @@ export default function MasterOnboardingPage() {
         }
       }
       hasProfileRef.current = true
+      // The display name is the master's single source of truth — the backend mirrors it onto
+      // the account name, so refresh the cached store too (updates the sidebar name immediately).
+      if (user && displayName.trim() && displayName.trim() !== user.name) {
+        setUser({ ...user, name: displayName.trim() })
+      }
       // Persist synchronously so a tab-close right after create can still resume.
       if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, customServices, address, coords: { lat: coords.lat ?? null, lng: coords.lng ?? null }, geoSource, photos, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
