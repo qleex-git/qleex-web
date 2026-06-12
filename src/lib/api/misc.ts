@@ -48,6 +48,11 @@ export const ticketsApi = {
     api.post<ApiResponse<void>>(`/app/tickets/${id}/rating`, { score, ...(comment ? { comment } : {}) }),
 }
 
+export const abuseApi = {
+  report: (body: { targetType: 'USER' | 'MASTER' | 'BOOKING_CHAT' | 'REVIEW'; targetUserId?: string; contextId?: string; reason: string }) =>
+    api.post<ApiResponse<unknown>>('/app/abuse-reports', body),
+}
+
 // ─── Favorites ──────────────────────────────────────────────────────────────
 
 export const favoritesApi = {

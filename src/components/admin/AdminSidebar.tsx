@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ScrollText,
   ShieldCheck,
+  Flag,
   BarChart3,
   ImageIcon,
   HeadphonesIcon,
@@ -53,6 +54,7 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/location-quality', icon: MapPinned,       label: 'Качество адресов', permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
     { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
+    { shortPath: '/abuse-reports',    icon: Flag,            label: 'Жалобы',       permission: 'VIEW_USERS' },
     { shortPath: '/staff',            icon: ShieldCheck,     label: 'Сотрудники',   permission: 'MANAGE_STAFF' },
     { shortPath: '/access-review',    icon: ClipboardCheck,  label: 'Сверка доступа', permission: 'CHANGE_USER_ROLE' },
   ]

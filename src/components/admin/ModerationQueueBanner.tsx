@@ -22,7 +22,7 @@ export function ModerationQueueBanner() {
 
   const portfolioAge = ageDays(data.portfolioOldestPendingAt)
   const reviewsAge = ageDays(data.reviewsOldestPendingAt)
-  const nothing = data.portfolioPending === 0 && data.reviewsPending === 0
+  const nothing = data.portfolioPending === 0 && data.reviewsPending === 0 && data.abuseReportsOpen === 0
   if (nothing) return null
 
   return (
@@ -36,6 +36,11 @@ export function ModerationQueueBanner() {
         Отзывы на проверке: <b>{data.reviewsPending}</b>
         {reviewsAge != null && reviewsAge > 0 && <span className="text-amber-600"> · старейшее {reviewsAge} дн.</span>}
       </span>
+      {data.abuseReportsOpen > 0 && (
+        <a href="/admin/abuse-reports" className="font-medium text-red-600 hover:underline dark:text-red-400">
+          Жалобы: {data.abuseReportsOpen}
+        </a>
+      )}
       {data.portfolioRejected > 0 && (
         <span className="text-amber-600 dark:text-amber-400">Отклонено фото: {data.portfolioRejected}</span>
       )}

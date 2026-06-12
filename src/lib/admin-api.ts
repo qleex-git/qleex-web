@@ -8,6 +8,9 @@ import type {
   AuditPage,
   AdminChatMessage,
   ModerationQueue,
+  AbuseReport,
+  AbuseReportPage,
+  UserRestriction,
   CohortRetention,
   TrustSafety,
   BookingSourceBreakdown,
@@ -58,6 +61,13 @@ export const adminApi = {
   stats: () => api.get<ApiResponse<Stats>>('/admin/stats'),
 
   moderationQueue: () => api.get<ApiResponse<ModerationQueue>>('/admin/moderation/queue'),
+
+  listAbuseReports: (params: { status?: string; page?: number; size?: number } = {}) =>
+    api.get<ApiResponse<AbuseReportPage>>('/admin/abuse-reports', { params }),
+  actionAbuseReport: (id: string, status: string) =>
+    api.post<ApiResponse<AbuseReport>>(`/admin/abuse-reports/${id}/action`, { status }),
+  userRestrictions: (userId: string) =>
+    api.get<ApiResponse<UserRestriction[]>>(`/admin/users/${userId}/restrictions`),
 
   listUsers: (page = 0, role?: string) =>
     api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page, ...(role ? { role } : {}) } }),

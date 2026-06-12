@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/admin/abuse-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/abuse-reports/{id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["actionReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics/alerts": {
         parameters: {
             query?: never;
@@ -1826,6 +1858,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["changeStatus"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["restrictionHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/abuse-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submit_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/app/booking-intents": {
@@ -5960,6 +6024,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbuseReportActionDto: {
+            /** @enum {string} */
+            status: "OPEN" | "REVIEWED" | "ACTIONED" | "DISMISSED";
+        };
+        AbuseReportDto: {
+            /** Format: uuid */
+            contextId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            reason: string;
+            /** Format: uuid */
+            reporterId: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            status: string;
+            targetType: string;
+            /** Format: uuid */
+            targetUserId?: string;
+        };
+        AbuseReportPageDto: {
+            items: components["schemas"]["AbuseReportDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+        };
         AddPortfolioPhotoDto: {
             /** Format: uuid */
             serviceId?: string;
@@ -6238,6 +6332,26 @@ export interface components {
         };
         ApiResponse: {
             data?: unknown;
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseAbuseReportDto: {
+            data?: components["schemas"]["AbuseReportDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseAbuseReportPageDto: {
+            data?: components["schemas"]["AbuseReportPageDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7280,6 +7394,16 @@ export interface components {
         };
         ApiResponseListUserPromoCodeDto: {
             data?: components["schemas"]["UserPromoCodeDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListUserRestrictionDto: {
+            data?: components["schemas"]["UserRestrictionDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -8912,6 +9036,15 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        CreateAbuseReportDto: {
+            /** Format: uuid */
+            contextId?: string;
+            reason: string;
+            /** @enum {string} */
+            targetType: "USER" | "MASTER" | "BOOKING_CHAT" | "REVIEW";
+            /** Format: uuid */
+            targetUserId?: string;
+        };
         CreateBookingDto: {
             additionalServiceIds?: string[];
             additionalVariantIds?: string[];
@@ -9936,6 +10069,8 @@ export interface components {
             status: "APPROVED" | "REJECTED" | "PENDING_REVIEW";
         };
         ModerationQueueDto: {
+            /** Format: int64 */
+            abuseReportsOpen: number;
             /** Format: date-time */
             portfolioOldestPendingAt?: string;
             /** Format: int64 */
@@ -11980,6 +12115,20 @@ export interface components {
             /** Format: date-time */
             validUntil?: string;
         };
+        UserRestrictionDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdById: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            liftedAt?: string;
+            reason: string;
+            type: string;
+        };
         ValidatePromoCodeDto: {
             additionalServiceIds?: string[];
             code: string;
@@ -12055,6 +12204,56 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listReports: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "REVIEWED" | "ACTIONED" | "DISMISSED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAbuseReportPageDto"];
+                };
+            };
+        };
+    };
+    actionReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbuseReportActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAbuseReportDto"];
+                };
+            };
+        };
+    };
     alerts: {
         parameters: {
             query?: never;
@@ -14877,6 +15076,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    restrictionHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserRestrictionDto"];
+                };
+            };
+        };
+    };
+    submit_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAbuseReportDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAbuseReportDto"];
                 };
             };
         };

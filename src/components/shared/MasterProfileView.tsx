@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { track } from '@/lib/analytics'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { ReportButton } from '@/components/shared/ReportButton'
 import { useViewerContext } from '@/hooks/useViewerContext'
 import { useToday } from '@/hooks/useToday'
 import { MasterProfileHeader } from '@/components/shared/master-profile/MasterProfileHeader'
@@ -153,6 +154,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
             <ChevronLeft size={18} />
           </Link>
           <FavoriteButton masterId={masterId} size="md" source="profile" />
+          <ReportButton targetType="MASTER" contextId={masterId} />
         </div>
 
         {/* ═══ HERO HEADER ═══ */}

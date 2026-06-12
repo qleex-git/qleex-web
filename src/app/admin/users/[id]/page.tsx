@@ -25,6 +25,7 @@ import {
 } from '@/lib/permissions'
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
 import { UserStatisticsSection } from '@/components/admin/UserStatisticsSection'
+import { RestrictionHistorySection } from '@/components/admin/RestrictionHistorySection'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 
@@ -258,6 +259,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           stepUp.runWithStepUp(() => changeStatus.mutateAsync({ status, reason }))
         }}
       />
+
+      <RestrictionHistorySection userId={user.id} />
 
       {canViewAnalytics(actorRole) && <UserStatisticsSection userId={user.id} />}
 
