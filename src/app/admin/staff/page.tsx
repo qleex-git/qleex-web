@@ -26,7 +26,7 @@ import { isSuperAdmin } from '@/lib/staff'
 import { getUserStatusMeta } from '@/lib/userStatusMeta'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban } from 'lucide-react'
+import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban, ScrollText } from 'lucide-react'
 
 type Tab = 'admins' | 'supports' | 'users' | 'masters'
 
@@ -393,6 +393,13 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         <div className="truncate text-[13px] text-text-muted">{s.email}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href={`/admin/audit?actorId=${s.id}`}
+          title="Журнал действий сотрудника"
+          className="inline-flex items-center justify-center rounded-md border border-border-rest px-2 py-1.5 text-text-muted hover:text-foreground"
+        >
+          <ScrollText size={14} />
+        </Link>
         {s.invitePending && (
           <Button variant="outline" size="sm"
             onClick={() => {
