@@ -14,6 +14,8 @@ function formatDate(iso: string): string {
  * Reuses the per-booking RequestReviewButton (same locked backend trigger). Shows the 5 most recent.
  */
 export function CollectReviewsCard() {
+  // Progressive-enhancement card: on error `bookings` is undefined → renders nothing (same as the
+  // empty state). Intentional — the hub stays usable; this is never the only path to request a review.
   const { data: bookings } = useBookings('COMPLETED')
   const unreviewed = (bookings ?? [])
     .filter((b) => !b.hasReview)

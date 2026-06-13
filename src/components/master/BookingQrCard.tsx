@@ -12,9 +12,15 @@ import { track } from '@/lib/analytics'
  * opens a formatted card in the browser's print dialog (every browser offers "Save as PDF" there,
  * so we get PDF export with zero dependencies — and it doubles as a real printout).
  */
+// Minimal HTML-attribute/text escape — defence-in-depth before splicing any value into the
+// print window's document.write() string. Inputs are a UUID + an own-origin URL (not attacker-
+// controlled today), but encoding makes a future bad slug/host inert rather than breaking out.
+const escHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
 export function BookingQrCard({ masterId, slug }: { masterId: string; slug?: string | null }) {
-  const qrSrc = `/api/masters/${masterId}/qr`
-  const qrAbsolute = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${masterId}/qr`
+  const qrSrc = `/api/masters/${encodeURIComponent(masterId)}/qr`
+  const qrAbsolute = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${encodeURIComponent(masterId)}/qr`
   const bookingUrl = slug ? toClient(`/m/${encodeURIComponent(slug)}`) : null
 
   const print = useCallback(() => {
@@ -22,18 +28,22 @@ export function BookingQrCard({ masterId, slug }: { masterId: string; slug?: str
     if (!w) return
     track('share_tapped', { source: 'promote', method: 'qr_print', slug })
     const linkLine = bookingUrl
-      ? `<p style="margin:16px 0 0;font-size:15px;color:#111;word-break:break-all">${bookingUrl}</p>`
+      ? `<p style="margin:16px 0 0;font-size:15px;color:#111;word-break:break-all">${escHtml(bookingUrl)}</p>`
       : ''
+    // Trigger print from the window's own load event (after parse), then wait for the QR image —
+    // calling window.print() mid-parse (before document.close) is silently dropped by some browsers.
     w.document.write(
       `<!doctype html><html><head><meta charset="utf-8"><title>QR Qleex</title>` +
         `<style>@page{margin:24mm}body{font-family:system-ui,-apple-system,sans-serif;text-align:center;color:#111}` +
         `img{width:280px;height:280px}h1{font-size:22px;margin:0 0 4px}p{margin:0}` +
         `.hint{margin-top:8px;font-size:14px;color:#666}</style></head><body>` +
         `<h1>Запись онлайн</h1><p class="hint">Наведите камеру — запишитесь за 30 секунд</p>` +
-        `<div style="margin-top:24px"><img src="${qrAbsolute}" alt="QR"/></div>` +
+        `<div style="margin-top:24px"><img src="${escHtml(qrAbsolute)}" alt="QR"/></div>` +
         linkLine +
-        `<script>const i=document.images[0];function go(){window.focus();window.print()}` +
-        `i.complete?go():(i.onload=go,i.onerror=go)</script></body></html>`,
+        `<script>window.addEventListener('load',function(){var i=document.images[0];` +
+        `function go(){setTimeout(function(){window.focus();window.print()},0)}` +
+        `if(i&&!i.complete){i.addEventListener('load',go);i.addEventListener('error',go)}else{go()}})</script>` +
+        `</body></html>`,
     )
     w.document.close()
   }, [qrAbsolute, bookingUrl, slug])

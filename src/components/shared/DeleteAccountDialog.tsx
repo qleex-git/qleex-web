@@ -37,6 +37,9 @@ export function DeleteAccountDialog({ trigger, withExitSurvey }: Props) {
   const mutation = useMutation({
     mutationFn: authApi.deleteAccount,
     onSuccess: (res) => {
+      // Record the churn reason only once the deletion actually succeeded — firing on click would
+      // log a reason for deletions that were rate-limited / errored, polluting the funnel.
+      if (withExitSurvey) track('account_delete_reason', { reason: reason ?? 'не указано' })
       const updatedUser = res.data.data
       if (updatedUser) setUser(updatedUser)
       setOpen(false)
@@ -112,10 +115,7 @@ export function DeleteAccountDialog({ trigger, withExitSurvey }: Props) {
           <Button
             variant="destructive"
             disabled={inputValue !== 'DELETE' || mutation.isPending}
-            onClick={() => {
-              if (withExitSurvey) track('account_delete_reason', { reason: reason ?? 'не указано' })
-              mutation.mutate()
-            }}
+            onClick={() => mutation.mutate()}
             data-testid="delete-confirm-button"
           >
             {mutation.isPending ? 'Удаляем...' : 'Удалить аккаунт'}
