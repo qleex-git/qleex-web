@@ -1,0 +1,87 @@
+'use client'
+
+import { useCallback } from 'react'
+import { Copy, Share2, Send, MessageCircle } from 'lucide-react'
+import { toClient } from '@/lib/urls'
+import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
+
+const SHARE_TEXT = 'Запишитесь ко мне онлайн на Qleex 💅'
+
+/**
+ * "Поделиться профилем" — the master's #1 self-marketing tool: the public booking link
+ * `qleex.com/m/{slug}`. Copy + native share + one-tap Telegram/WhatsApp. Reused on the
+ * dashboard and the Продвижение hub. `source` tags the analytics so we can see where shares
+ * come from. Renders nothing until the master has a slug (vanity URL).
+ */
+export function ShareProfileCard({ slug, source }: { slug?: string | null; source: string }) {
+  const url = slug ? toClient(`/m/${encodeURIComponent(slug)}`) : null
+
+  const copy = useCallback(async () => {
+    if (!url) return
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Ссылка скопирована')
+      track('share_tapped', { source, method: 'copy', slug })
+    } catch {
+      toast.error('Не удалось скопировать')
+    }
+  }, [url, source, slug])
+
+  const nativeShare = useCallback(async () => {
+    if (!url || !navigator.share) return copy()
+    try {
+      await navigator.share({ title: 'Запись онлайн', text: SHARE_TEXT, url })
+      track('share_tapped', { source, method: 'native', slug })
+    } catch {
+      /* user dismissed — not an error */
+    }
+  }, [url, source, slug, copy])
+
+  if (!url) return null
+
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(SHARE_TEXT)}`
+  const wa = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`
+
+  return (
+    <div className="rounded-2xl border border-border-rest bg-white p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold text-foreground">Поделитесь профилем</p>
+          <p className="mt-0.5 text-[12px] text-muted-foreground">
+            Отправьте ссылку клиентам — записи приходят прямо из неё
+          </p>
+        </div>
+        {typeof navigator !== 'undefined' && 'share' in navigator && (
+          <button type="button" onClick={nativeShare} aria-label="Поделиться"
+            className="shrink-0 rounded-xl border border-border-rest p-2 text-foreground transition-colors hover:bg-surface-tinted">
+            <Share2 size={16} />
+          </button>
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center gap-2 overflow-hidden">
+        <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-[12px] text-foreground/80">
+          {url.replace(/^https?:\/\//, '')}
+        </code>
+        <button type="button" onClick={copy} aria-label="Скопировать ссылку"
+          className="shrink-0 rounded-xl border border-border-rest p-2 text-foreground transition-colors hover:bg-surface-tinted">
+          <Copy size={16} />
+        </button>
+      </div>
+
+      <div className="mt-2 flex gap-2">
+        <a href={tg} target="_blank" rel="noopener noreferrer"
+          onClick={() => track('share_tapped', { source, method: 'telegram', slug })}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted">
+          <Send size={14} /> Telegram
+        </a>
+        <a href={wa} target="_blank" rel="noopener noreferrer"
+          onClick={() => track('share_tapped', { source, method: 'whatsapp', slug })}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted">
+          <MessageCircle size={14} /> WhatsApp
+        </a>
+      </div>
+    </div>
+  )
+}

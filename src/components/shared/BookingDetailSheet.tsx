@@ -31,6 +31,7 @@ const ChatSheet = dynamic(
   { ssr: false }
 )
 
+import { RequestReviewButton } from '@/components/master/RequestReviewButton'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
@@ -176,6 +177,11 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
 
           {/* Master note autosave */}
           {userRole === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
+
+          {/* Master growth action — ask the client for a review on a completed visit. */}
+          {userRole === 'MASTER' && (
+            <RequestReviewButton bookingId={booking.id} status={booking.status} hasReview={!!booking.review} />
+          )}
 
           <BookingActionsSection
             actionsModel={actionsModel}

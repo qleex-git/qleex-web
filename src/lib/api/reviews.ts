@@ -17,6 +17,10 @@ export const reviewsApi = {
   getMyReviews: (params?: { page?: number; size?: number }) =>
     api.get<ApiResponse<Review[]>>('/app/masters/me/reviews', { params }),
 
+  // Master-initiated "Запросить отзыв" on a completed booking → fires the Telegram review prompt.
+  requestReview: (bookingId: string) =>
+    api.post<ApiResponse<{ status: string; message: string }>>(`/app/masters/me/bookings/${bookingId}/review-request`, {}),
+
   getUploadUrl: (contentType: string) =>
     api.post<ApiResponse<{ uploadUrl: string; storageKey: string }>>('/app/reviews/upload-url', { contentType }),
 }

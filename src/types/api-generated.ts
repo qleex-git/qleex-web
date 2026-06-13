@@ -2692,6 +2692,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/bookings/{bookingId}/review-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/buffer": {
         parameters: {
             query?: never;
@@ -7905,6 +7921,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseReviewRequestResultDto: {
+            data?: components["schemas"]["ReviewRequestResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseReviewSummaryDto: {
             data?: components["schemas"]["ReviewSummaryDto"];
             details?: {
@@ -10831,6 +10857,10 @@ export interface components {
         ReviewPhotoUploadResult: {
             storageKey: string;
             uploadUrl: string;
+        };
+        ReviewRequestResultDto: {
+            message: string;
+            status: string;
         };
         ReviewSummaryDto: {
             /** Format: double */
@@ -16486,6 +16516,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseIntakeResponseDto"];
+                };
+            };
+        };
+    };
+    requestReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewRequestResultDto"];
                 };
             };
         };

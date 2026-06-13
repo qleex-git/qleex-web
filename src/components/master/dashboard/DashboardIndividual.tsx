@@ -10,6 +10,7 @@ import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ShareProfileCard } from '@/components/master/ShareProfileCard'
 import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
 import { MasterPromoCelebration } from '@/components/master/MasterPromoCelebration'
 import { FeePromotionBanner } from '@/components/master/dashboard/FeePromotionBanner'
@@ -162,6 +163,9 @@ export function DashboardIndividual() {
 
       {/* ═══ EARNINGS ═══ */}
       <EarningsSection />
+
+      {/* ═══ GROWTH — share link lives where masters look daily, not behind settings ═══ */}
+      {myProfile?.slug && <ShareProfileCard slug={myProfile.slug} source="dashboard" />}
 
       {/* ═══ QUICK ACTIONS ═══ */}
       <div data-testid="master-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
