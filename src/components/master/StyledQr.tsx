@@ -21,7 +21,15 @@ export function StyledQr({
   idSuffix?: string
   className?: string
 }) {
-  const svg = useMemo(() => buildStyledQrSvg(data, { size, quiet, idSuffix }), [data, size, quiet, idSuffix])
+  // qrcode-generator throws (a string) if data overflows capacity. Slug URLs never do, but guard
+  // the render path anyway — a thrown value here would crash the tree (no error boundary above).
+  const svg = useMemo(() => {
+    try {
+      return buildStyledQrSvg(data, { size, quiet, idSuffix })
+    } catch {
+      return ''
+    }
+  }, [data, size, quiet, idSuffix])
   // The SVG carries explicit px dimensions (for PNG raster); scale it to the container inline.
   return (
     <div

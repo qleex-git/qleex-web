@@ -25,6 +25,8 @@ function triggerDownload(href: string, filename: string) {
   document.body.appendChild(a)
   a.click()
   a.remove()
+  // Revoke after a tick — iOS Safari may not have started the download synchronously.
+  setTimeout(() => URL.revokeObjectURL(href), 200)
 }
 
 /** Wrap a string to <= maxChars-per-line. */
@@ -115,7 +117,6 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       if (!blob) throw new Error('toBlob failed')
       const url = URL.createObjectURL(blob)
       triggerDownload(url, `qleex-story-${profile.slug ?? profile.id}.png`)
-      URL.revokeObjectURL(url)
       track('share_image_generated', { source: 'promote', format: 'story', slug: profile.slug })
     } catch {
       toast.error('Не удалось создать изображение')
@@ -131,7 +132,6 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       const blob = await svgToPngBlob(buildStyledQrSvg(qrData, { size: 1024, quiet: 4 }), 1024)
       const url = URL.createObjectURL(blob)
       triggerDownload(url, `qleex-qr-${profile.slug ?? profile.id}.png`)
-      URL.revokeObjectURL(url)
       track('share_tapped', { source: 'promote', method: 'qr', slug: profile.slug })
     } catch {
       toast.error('Не удалось скачать QR')
