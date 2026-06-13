@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -23,7 +22,7 @@ import { AddressInput } from '@/components/master/AddressInput'
 import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Location } from '@/lib/location/types'
-import { Download, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
+import { ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
@@ -567,43 +566,10 @@ export default function MasterProfilePage() {
         )}
       </form>
 
-      {/* ═══ Поделиться профилем: QR + короткая ссылка ═══ */}
+      {/* Короткая ссылка профиля. The QR + share assets live on the Продвижение hub (/promote);
+          here we keep only the vanity-URL editor, which is a profile-identity concern. */}
       {profile && (
-        <>
-          <Section title="QR-код" description="Распечатайте для визитки или разместите в салоне">
-            <div className="flex items-center gap-5">
-              {/* F22 — QR routed through the BFF proxy `/api/masters/[id]/qr`
-                  (see src/app/api/masters/[id]/qr/route.ts). Decouples the
-                  frontend bundle from the backend host (re-domain / firewall
-                  change is a server-side flip, not a frontend redeploy),
-                  avoids cross-origin CORS preflight on every cache miss, and
-                  stays compatible with the narrower `img-src 'self'` CSP
-                  that Wave 7 F12 is observing toward. `unoptimized` retained
-                  so next/image's loading/error semantics still apply
-                  without the Image Optimizer round-trip. */}
-              <Image
-                src={`/api/masters/${profile.id}/qr`}
-                alt="QR-код профиля"
-                width={112}
-                height={112}
-                unoptimized
-                className="size-28 rounded-xl border border-border-rest bg-white"
-              />
-              <div className="space-y-2">
-                <a
-                  href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
-                  download="qleex-qr.png"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
-                >
-                  <Download size={16} /> Скачать PNG
-                </a>
-                <p className="text-[12px] text-muted-foreground">Клиенты смогут отсканировать и перейти к записи</p>
-              </div>
-            </div>
-          </Section>
-
-          <SlugEditor slug={profile.slug ?? null} onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })} />
-        </>
+        <SlugEditor slug={profile.slug ?? null} onUpdated={() => qc.invalidateQueries({ queryKey: ['master', 'me'] })} />
       )}
 
       {/* Account management (help / export / pause / delete) now lives in the Приватность tab. */}
