@@ -68,8 +68,10 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
       </div>
 
       <div className="mt-3 flex items-center gap-2 overflow-hidden">
+        {/* Show the SAME url that's copied/shared (with ?source=shared) so a master who copies the
+            visible text manually still gets their bookings attributed. */}
         <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-[12px] text-foreground/80">
-          {url.replace(/^https?:\/\//, '')}
+          {shareUrl.replace(/^https?:\/\//, '')}
         </code>
         <button type="button" onClick={copy} aria-label="Скопировать ссылку"
           className="shrink-0 rounded-xl border border-border-rest p-2 text-foreground transition-colors hover:bg-surface-tinted">
