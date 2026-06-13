@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { useAuthStore } from '@/stores/auth'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { track } from '@/lib/analytics'
 import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
@@ -550,9 +551,11 @@ export default function MasterProfilePage() {
                   <AlertDialogFooter>
                     <AlertDialogCancel>Отмена</AlertDialogCancel>
                     <AlertDialogAction
-                      onClick={() => switchType.mutate(
-                        profile.profileType === 'SALON_OWNER' ? 'INDIVIDUAL' : 'SALON_OWNER'
-                      )}
+                      onClick={() => {
+                        const to = profile.profileType === 'SALON_OWNER' ? 'INDIVIDUAL' : 'SALON_OWNER'
+                        track('mode_switch', { to })
+                        switchType.mutate(to)
+                      }}
                     >
                       {profile.profileType === 'SALON_OWNER' ? 'Переключить' : 'Создать салон'}
                     </AlertDialogAction>
