@@ -92,8 +92,10 @@ export function buildStyledQrSvg(data: string, opts: StyledQrOptions = {}): stri
   const grad = `<linearGradient id="g${idn}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${px}" y2="${px}">${STOPS.map((s) => `<stop offset="${s.o}" stop-color="${s.c}"/>`).join('')}</linearGradient>`
   const qGrad = `<linearGradient id="q${idn}" x1="0.2" y1="0.18" x2="0.78" y2="0.82"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#B8902A"/></linearGradient>`
 
+  // Explicit px width/height (not 100%) so the SVG has an intrinsic size when loaded into an
+  // <img> for PNG rasterisation. Inline (StyledQr) overrides w/h to 100% via CSS to scale down.
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 ${px} ${px}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">` +
     `<defs>${grad}${qGrad}</defs><rect width="${px}" height="${px}" fill="#fff"/>${rects}${eyes}${logo}</svg>`
   )
 }

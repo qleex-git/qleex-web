@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { cn } from '@/lib/utils'
 import { buildStyledQrSvg } from '@/lib/qr/styledQr'
 
 /**
@@ -21,5 +22,13 @@ export function StyledQr({
   className?: string
 }) {
   const svg = useMemo(() => buildStyledQrSvg(data, { size, quiet, idSuffix }), [data, size, quiet, idSuffix])
-  return <div className={className} role="img" aria-label="QR-код для записи" dangerouslySetInnerHTML={{ __html: svg }} />
+  // The SVG carries explicit px dimensions (for PNG raster); scale it to the container inline.
+  return (
+    <div
+      className={cn('[&>svg]:block [&>svg]:h-full [&>svg]:w-full', className)}
+      role="img"
+      aria-label="QR-код для записи"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  )
 }
