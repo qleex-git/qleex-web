@@ -175,8 +175,9 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
 
           {userRole === 'CLIENT' && booking.review && <BookingReviewSection booking={booking} />}
 
-          {/* Master note autosave */}
-          {userRole === 'MASTER' && <MasterNoteField bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
+          {/* Master note autosave. key=booking.id forces a fresh instance per booking so switching
+              bookings (without closing the sheet) never shows another booking's note text. */}
+          {userRole === 'MASTER' && <MasterNoteField key={booking.id} bookingId={booking.id} initialValue={booking.masterNote ?? ''} />}
 
           {/* Master growth action — ask the client for a review on a completed visit. */}
           {userRole === 'MASTER' && (
@@ -320,21 +321,34 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const updateNote = useUpdateBookingNote()
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const savingRef = useRef(false)
+  // Single-flight drain loop: `latestRef` always holds the newest text; `flush` persists it and
+  // keeps going while newer text arrives mid-request — so the last keystrokes are never dropped,
+  // and there's only ever one in-flight PUT (last-write-wins, ordered).
+  const latestRef = useRef<string | null>(null)
+  const runningRef = useRef(false)
 
-  const save = useCallback((text: string) => {
-    if (savingRef.current) return
-    savingRef.current = true
-    setSaveState('saving')
-    updateNote.mutate({ bookingId, note: text || null }, {
-      onSuccess: () => {
-        setSaveState('saved')
-        setTimeout(() => setSaveState('idle'), 2000)
-      },
-      onError: () => setSaveState('error'),
-      onSettled: () => { savingRef.current = false },
-    })
+  const flush = useCallback(async () => {
+    if (runningRef.current) return
+    runningRef.current = true
+    try {
+      while (latestRef.current != null) {
+        const text = latestRef.current
+        latestRef.current = null
+        setSaveState('saving')
+        try {
+          await updateNote.mutateAsync({ bookingId, note: text || null })
+          setSaveState('saved')
+          setTimeout(() => setSaveState('idle'), 2000)
+        } catch {
+          setSaveState('error')
+        }
+      }
+    } finally {
+      runningRef.current = false
+    }
   }, [bookingId, updateNote])
+
+  const save = useCallback((text: string) => { latestRef.current = text; void flush() }, [flush])
 
   const debouncedSave = useCallback((text: string) => {
     if (timerRef.current) clearTimeout(timerRef.current)
