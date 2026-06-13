@@ -75,8 +75,8 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
             </div>
 
             <ul className="mt-5 space-y-3 px-6">
-              {copy.points.map((p, i) => (
-                <li key={i} className="flex items-start gap-3">
+              {copy.points.map((p) => (
+                <li key={p.text} className="flex items-start gap-3">
                   <span
                     className={
                       p.muted

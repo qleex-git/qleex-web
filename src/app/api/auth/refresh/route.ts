@@ -46,7 +46,9 @@ export async function POST(req: NextRequest) {
   // refresh-created session row shows the Docker-internal IP (172.18.0.0/24) and a generic
   // "Браузер" device. The backend trusts this container's IP as a proxy and reads
   // X-Forwarded-For (right-to-left, first non-trusted entry) → the real client IP.
-  const clientUa = req.headers.get('user-agent')
+  // Strip CR/LF + length-cap before forwarding — the UA is attacker-controlled and lands in
+  // session storage; never forward a raw header that could carry injection or unbounded length.
+  const clientUa = req.headers.get('user-agent')?.replace(/[\r\n]/g, '').slice(0, 512)
   const backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
     method: 'POST',
     headers: {
