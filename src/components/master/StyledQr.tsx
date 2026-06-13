@@ -1,0 +1,25 @@
+'use client'
+
+import { useMemo } from 'react'
+import { buildStyledQrSvg } from '@/lib/qr/styledQr'
+
+/**
+ * Inline branded QR (the locked Qleex design — see lib/qr/styledQr). Renders the generated SVG;
+ * `data` is the URL encoded into the code. The URL lives only in the QR matrix, not in markup.
+ */
+export function StyledQr({
+  data,
+  size = 520,
+  quiet = 4,
+  idSuffix = 'qr',
+  className,
+}: {
+  data: string
+  size?: number
+  quiet?: number
+  idSuffix?: string
+  className?: string
+}) {
+  const svg = useMemo(() => buildStyledQrSvg(data, { size, quiet, idSuffix }), [data, size, quiet, idSuffix])
+  return <div className={className} role="img" aria-label="QR-код для записи" dangerouslySetInnerHTML={{ __html: svg }} />
+}

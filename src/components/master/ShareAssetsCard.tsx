@@ -1,11 +1,13 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { ImageDown } from 'lucide-react'
+import { ImageDown, QrCode } from 'lucide-react'
 import type { MasterProfile } from '@/types/api'
 import { toClient } from '@/lib/urls'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
+import { buildStyledQrSvg, svgToPngBlob } from '@/lib/qr/styledQr'
+import { StyledQr } from './StyledQr'
 
 const BRAND_VIOLET = '#7C3AED'
 const BRAND_GOLD = '#D4AF37'
@@ -25,7 +27,7 @@ function triggerDownload(href: string, filename: string) {
   a.remove()
 }
 
-/** Wrap a string to <= maxChars-per-line, centered draw. Returns the lines. */
+/** Wrap a string to <= maxChars-per-line. */
 function wrap(text: string, maxChars: number): string[] {
   const words = text.split(/\s+/)
   const lines: string[] = []
@@ -43,19 +45,19 @@ function wrap(text: string, maxChars: number): string[] {
 }
 
 /**
- * Story-image share asset for the Продвижение hub — visuals beat plain links on social CTR.
- * Renders a 1080×1920 branded story (name + ★rating + booking QR + link) on a canvas and downloads
- * it as PNG. The QR is loaded from the same-origin BFF proxy, so the canvas is never tainted
- * (toBlob stays allowed). (vCard "Save contact" was removed — we don't expose a master phone number,
- * so a contact card added no value over the story image + link.)
+ * Unified visual-assets card for the Продвижение hub — the branded QR + a one-tap story image,
+ * the two share materials that beat a plain link. Compact: the QR doubles as the preview and as a
+ * downloadable PNG (for a salon stand / business card); the story is a ready 1080×1920 social image.
+ * Both encode the booking link with `?source=shared` so scans/visits are attributed to the master.
  */
 export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
   const bookingUrl = profile.slug ? toClient(`/m/${encodeURIComponent(profile.slug)}`) : null
+  const qrData = bookingUrl ? `${bookingUrl}?source=shared` : null
 
   const makeStory = useCallback(async () => {
-    if (busyRef.current) return
+    if (busyRef.current || !qrData) return
     busyRef.current = true
     setBusy(true)
     try {
@@ -78,7 +80,6 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
 
       ctx.textAlign = 'center'
       ctx.fillStyle = '#FFFFFF'
-
       ctx.font = '600 56px system-ui, -apple-system, sans-serif'
       ctx.fillText('Запишитесь онлайн', W / 2, 260)
 
@@ -91,25 +92,21 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
         ctx.fillText(`★ ${profile.averageRating.toFixed(1)}  ·  ${profile.reviewCount} отзывов`, W / 2, 690)
       }
 
-      // QR — same-origin BFF proxy → no canvas taint.
+      // Branded QR — rasterise the styled SVG (self-contained, no taint).
       await new Promise<void>((resolve) => {
         const qr = new Image()
         qr.onload = () => {
-          const box = 520
-          const x = (W - box) / 2
-          const y = 800
-          ctx.fillStyle = '#FFFFFF'
-          ctx.fillRect(x - 28, y - 28, box + 56, box + 56)
-          ctx.drawImage(qr, x, y, box, box)
+          const box = 540
+          ctx.drawImage(qr, (W - box) / 2, 820, box, box)
           resolve()
         }
         qr.onerror = () => resolve()
-        qr.src = `/api/masters/${encodeURIComponent(profile.id)}/qr`
+        qr.src = 'data:image/svg+xml,' + encodeURIComponent(buildStyledQrSvg(qrData, { size: 540, quiet: 3 }))
       })
 
       ctx.fillStyle = '#FFFFFF'
       ctx.font = '500 44px system-ui, -apple-system, sans-serif'
-      if (bookingUrl) ctx.fillText(bookingUrl.replace(/^https?:\/\//, ''), W / 2, 1480)
+      if (bookingUrl) ctx.fillText(bookingUrl.replace(/^https?:\/\//, ''), W / 2, 1490)
 
       ctx.font = '800 60px system-ui, -apple-system, sans-serif'
       ctx.fillText('Qleex', W / 2, 1740)
@@ -126,25 +123,55 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       busyRef.current = false
       setBusy(false)
     }
-  }, [profile.id, profile.slug, profile.displayName, profile.averageRating, profile.reviewCount, bookingUrl])
+  }, [profile.id, profile.slug, profile.displayName, profile.averageRating, profile.reviewCount, bookingUrl, qrData])
 
-  if (!bookingUrl) return null
+  const downloadQr = useCallback(async () => {
+    if (!qrData) return
+    try {
+      const blob = await svgToPngBlob(buildStyledQrSvg(qrData, { size: 1024, quiet: 4 }), 1024)
+      const url = URL.createObjectURL(blob)
+      triggerDownload(url, `qleex-qr-${profile.slug ?? profile.id}.png`)
+      URL.revokeObjectURL(url)
+      track('share_tapped', { source: 'promote', method: 'qr', slug: profile.slug })
+    } catch {
+      toast.error('Не удалось скачать QR')
+    }
+  }, [qrData, profile.slug, profile.id])
+
+  if (!qrData) return null
 
   return (
     <div className="rounded-2xl border border-border-rest bg-white p-4">
-      <p className="text-[14px] font-semibold text-foreground">Сторис для соцсетей</p>
+      <p className="text-[14px] font-semibold text-foreground">Материалы для записи</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">
-        Готовая картинка с вашим QR и ссылкой — выложите в сторис, чтобы получать записи
+        QR-код и готовая сторис — делитесь, чтобы клиенты записывались
       </p>
-      <div className="mt-3">
-        <button
-          type="button"
-          onClick={makeStory}
-          disabled={busy}
-          className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-        >
-          <ImageDown size={15} /> {busy ? 'Создаём…' : 'Скачать сторис'}
-        </button>
+
+      <div className="mt-4 flex items-center gap-4">
+        <StyledQr
+          data={qrData}
+          size={320}
+          idSuffix={`assets-${profile.id.slice(0, 8)}`}
+          className="h-[128px] w-[128px] shrink-0 overflow-hidden rounded-2xl border border-border-rest [&>svg]:block"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <button
+            type="button"
+            onClick={makeStory}
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
+          >
+            <ImageDown size={16} /> {busy ? 'Создаём…' : 'Сторис для соцсетей'}
+          </button>
+          <button
+            type="button"
+            onClick={downloadQr}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+          >
+            <QrCode size={16} /> Скачать QR-код
+          </button>
+          <p className="text-[11px] text-muted-foreground">QR — для визитки или стойки в салоне</p>
+        </div>
       </div>
     </div>
   )

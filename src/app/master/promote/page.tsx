@@ -8,7 +8,6 @@ import { ShareProfileCard } from '@/components/master/ShareProfileCard'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { MasterPublicPreview } from '@/components/master/MasterPublicPreview'
 import { CollectReviewsCard } from '@/components/master/CollectReviewsCard'
-import { BookingQrCard } from '@/components/master/BookingQrCard'
 import { MasterBehavioralBadges } from '@/components/master/MasterBehavioralBadges'
 import { SharedLinkStatsCard } from '@/components/master/SharedLinkStatsCard'
 import { ShareAssetsCard } from '@/components/master/ShareAssetsCard'
@@ -90,11 +89,8 @@ export default function PromotePage() {
 
       {profile?.slug && <ShareProfileCard slug={profile.slug} source="promote" />}
 
-      {/* Visual share assets — story image + vCard. */}
+      {/* Visual share assets — branded QR + one-tap story image (unified card). */}
       {profile && <ShareAssetsCard profile={profile} />}
-
-      {/* Booking QR — for a salon stand / business card. PNG download + print-to-PDF. */}
-      {profile && <BookingQrCard masterId={profile.id} slug={profile.slug} />}
 
       {isFetched && profile && completeness != null && completeness < 100 && (
         <ProfileCompleteness completeness={completeness} profile={profile} source="promote" />
