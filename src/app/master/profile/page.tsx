@@ -18,17 +18,13 @@ import { track } from '@/lib/analytics'
 import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
+import { ProfileTypeSwitchDialog } from '@/components/master/ProfileTypeSwitchDialog'
 import { AddressInput } from '@/components/master/AddressInput'
 import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Location } from '@/lib/location/types'
-import { ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
+import { ChevronDown, Instagram, Music2, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
-import {
-  AlertDialog, AlertDialogTrigger, AlertDialogContent,
-  AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
-} from '@/components/ui/alert-dialog'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { cn } from '@/lib/utils'
 
@@ -154,6 +150,9 @@ export default function MasterProfilePage() {
     onError: (err) => handleMutationError(err),
   })
 
+  // Profile-type switch (edit mode): selecting the inactive card opens a centered confirm dialog.
+  const [switchTarget, setSwitchTarget] = useState<ProfileType | null>(null)
+
   const switchType = useMutation({
     mutationFn: (newType: 'INDIVIDUAL' | 'SALON_OWNER') => {
       if (!profile) return Promise.reject()
@@ -190,6 +189,7 @@ export default function MasterProfilePage() {
       // useMasters.ts. The earlier ['masters-list'] key matched nothing,
       // so the catalog cache stayed stale after a profile-type change.
       qc.invalidateQueries({ queryKey: ['masters'] })
+      setSwitchTarget(null)
       toast.success('Тип профиля изменён')
     },
     onError: (err) => handleMutationError(err),
@@ -498,73 +498,28 @@ export default function MasterProfilePage() {
           </div>
         </Section>
 
-        {/* ═══ Тип профиля (при редактировании — структурная настройка, ниже) ═══ */}
+        {/* ═══ Тип профиля (редактирование — выбор другой карточки открывает подтверждение) ═══ */}
         {profile && (
           <Section title="Тип профиля" description="Определяет как вы работаете на платформе">
-            <div className="flex items-center justify-between rounded-xl border border-border-rest bg-surface-tinted/50 px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className={cn(
-                  'flex h-9 w-9 items-center justify-center rounded-xl',
-                  profile.profileType === 'SALON_OWNER'
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-surface-tinted text-muted-foreground',
-                )}>
-                  {profile.profileType === 'SALON_OWNER' ? <Building2 size={18} /> : <UserIcon size={18} />}
-                </div>
-                <div>
-                  <p className="text-[14px] font-semibold text-foreground">
-                    {profile.profileType === 'SALON_OWNER' ? 'Владелец салона' : 'Индивидуальный мастер'}
-                  </p>
-                  <p className="text-[12px] text-muted-foreground">
-                    {profile.profileType === 'SALON_OWNER'
-                      ? 'Управляете салоном и командой мастеров'
-                      : 'Принимаете записи самостоятельно'}
-                  </p>
-                </div>
-              </div>
-
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <button
-                    type="button"
-                    disabled={switchType.isPending}
-                    className="flex items-center gap-1.5 rounded-xl border border-border-rest px-3 py-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-white hover:text-foreground disabled:opacity-50"
-                  >
-                    <ArrowRightLeft size={13} />
-                    Сменить
-                  </button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      {profile.profileType === 'SALON_OWNER'
-                        ? 'Переключиться на индивидуальный профиль?'
-                        : 'Стать владельцем салона?'}
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {profile.profileType === 'SALON_OWNER'
-                        ? 'Салон будет деактивирован. Данные сохранятся и смогут быть восстановлены позже.'
-                        : 'Будет создан салон для вашего профиля. В салоне вы сможете управлять мастерами и расписанием.'}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Отмена</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => {
-                        const to = profile.profileType === 'SALON_OWNER' ? 'INDIVIDUAL' : 'SALON_OWNER'
-                        track('mode_switch', { to })
-                        switchType.mutate(to)
-                      }}
-                    >
-                      {profile.profileType === 'SALON_OWNER' ? 'Переключить' : 'Создать салон'}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
+            <ProfileTypeSelector
+              value={profile.profileType}
+              onChange={(to) => { if (to !== profile.profileType) setSwitchTarget(to) }}
+            />
           </Section>
         )}
       </form>
+
+      {/* Centered confirmation for the structural profile-type switch. */}
+      <ProfileTypeSwitchDialog
+        target={switchTarget}
+        isPending={switchType.isPending}
+        onCancel={() => setSwitchTarget(null)}
+        onConfirm={() => {
+          if (!switchTarget) return
+          track('mode_switch', { to: switchTarget })
+          switchType.mutate(switchTarget)
+        }}
+      />
 
       {/* Короткая ссылка профиля. The QR + share assets live on the Продвижение hub (/promote);
           here we keep only the vanity-URL editor, which is a profile-identity concern. */}
