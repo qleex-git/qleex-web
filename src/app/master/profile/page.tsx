@@ -14,11 +14,6 @@ import { useCities } from '@/hooks/useCities'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { useAuthStore } from '@/stores/auth'
-import { DeleteAccountDialog } from '@/components/shared/DeleteAccountDialog'
-import { DeleteProfileDialog } from '@/components/shared/DeleteProfileDialog'
-import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
-import { PendingProfileDeletionBanner } from '@/components/shared/PendingProfileDeletionBanner'
-import { DataExportButton } from '@/components/shared/DataExportButton'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
@@ -27,7 +22,7 @@ import { AddressInput } from '@/components/master/AddressInput'
 import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Location } from '@/lib/location/types'
-import { Download, Trash2, HelpCircle, ChevronRight, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
+import { Download, ChevronDown, Instagram, Music2, Building2, User as UserIcon, ArrowRightLeft, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import {
   AlertDialog, AlertDialogTrigger, AlertDialogContent,
@@ -36,7 +31,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { cn } from '@/lib/utils'
-import Link from 'next/link'
 
 type FormData = ProfileFormData
 
@@ -223,27 +217,20 @@ export default function MasterProfilePage() {
 
   return (
     // pb-28 keeps the sticky save bar from covering the last section.
+    // Профиль tab content (the cabinet layout owns the title + tab nav + deletion banner).
+    // pb-28 keeps the sticky save bar from covering the last section.
     <div className="space-y-5 max-w-3xl pb-28">
-      {user && <PendingDeletionBanner user={user} />}
-
-      {/* ═══ Header ═══ */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-[24px] font-bold text-foreground">Мой профиль</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            {profile ? 'Так вас увидят клиенты — здесь можно всё изменить' : 'Создайте профиль, чтобы принимать записи'}
-          </p>
-        </div>
-        {profile && publicSlug && (
+      {profile && publicSlug && (
+        <div className="flex justify-end">
           <CrossDomainLink
             targetCtx="client"
             path={`/masters/${publicSlug}`}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <ExternalLink size={15} /> Открыть профиль
           </CrossDomainLink>
-        )}
-      </div>
+        </div>
+      )}
 
       {profile && profile.profileCompleteness != null && profile.profileCompleteness < 100 && (
         <ProfileCompleteness completeness={profile.profileCompleteness} profile={profile} />
@@ -616,41 +603,7 @@ export default function MasterProfilePage() {
         </>
       )}
 
-      {/* ═══ Управление: помощь, экспорт, статус и удаление ═══ */}
-      <div className="space-y-3 pt-2">
-        <Link href="/master/tickets">
-          <div className="rounded-2xl border border-border-rest bg-white px-5 py-4 flex items-center justify-between transition-colors hover:bg-surface-tinted/50 cursor-pointer">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/8">
-                <HelpCircle size={18} className="text-primary" />
-              </div>
-              <div>
-                <p className="text-[14px] font-medium text-foreground">Помощь</p>
-                <p className="text-[12px] text-muted-foreground">Обращения в поддержку</p>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-muted-foreground" />
-          </div>
-        </Link>
-
-        <DataExportButton />
-
-        {/* ═══ MASTER PROFILE LIFECYCLE ═══ */}
-        <MasterProfileLifecycleSection />
-
-        {user?.status === 'ACTIVE' && (
-          <DeleteAccountDialog
-            trigger={
-              <button
-                data-testid="delete-account-trigger"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
-              >
-                <Trash2 size={16} /> Удалить аккаунт
-              </button>
-            }
-          />
-        )}
-      </div>
+      {/* Account management (help / export / pause / delete) now lives in the Приватность tab. */}
 
       {/* ═══ Sticky save bar — appears only when there are unsaved changes ═══
           Offset under the 208px desktop sidebar; sits above the mobile bottom nav. Inner content
@@ -688,87 +641,3 @@ export default function MasterProfilePage() {
   )
 }
 
-function MasterProfileLifecycleSection() {
-  const qc = useQueryClient()
-  const { data: profile } = useQuery({
-    queryKey: ['master', 'me'],
-    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
-    staleTime: 30_000,
-  })
-
-  const deactivate = useMutation({
-    mutationFn: mastersApi.deactivateProfile,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль приостановлен') },
-    onError: (err: unknown) => { toast.error((err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Ошибка') },
-  })
-
-  const activate = useMutation({
-    mutationFn: mastersApi.activateProfile,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Профиль возобновлён') },
-    onError: (err: unknown) => { toast.error((err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Ошибка') },
-  })
-
-  if (!profile) return null
-
-  const hasDeletionPending = profile.deletionRequestedAt != null && profile.deletionFinalizedAt == null
-  const deletionScheduledAt = hasDeletionPending && profile.deletionRequestedAt
-    ? new Date(new Date(profile.deletionRequestedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
-    : null
-
-  return (
-    <div className="space-y-3">
-      {/* Pending deletion banner */}
-      {hasDeletionPending && deletionScheduledAt && (
-        <PendingProfileDeletionBanner
-          scheduledAt={deletionScheduledAt}
-          entityLabel="профиль мастера"
-          restoreFn={mastersApi.restoreProfile}
-          queryKeysToInvalidate={[['master', 'me']]}
-        />
-      )}
-
-      {/* Pause toggle */}
-      {!hasDeletionPending && (
-        <div className="rounded-2xl border border-border-rest bg-white p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[14px] font-medium text-foreground">
-              {profile.isActive ? 'Профиль активен' : 'Профиль приостановлен'}
-            </p>
-            <p className="text-[12px] text-foreground/50">
-              {profile.isActive
-                ? 'Профиль виден в каталоге, слоты доступны для записи'
-                : 'Профиль скрыт из каталога, новые записи недоступны'}
-            </p>
-          </div>
-          <button
-            onClick={() => profile.isActive ? deactivate.mutate() : activate.mutate()}
-            disabled={deactivate.isPending || activate.isPending}
-            className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-50 ${
-              profile.isActive
-                ? 'border border-border-rest text-foreground/60 hover:bg-surface-tinted'
-                : 'bg-primary text-white hover:bg-primary/90'
-            }`}
-          >
-            {profile.isActive ? 'Приостановить' : 'Возобновить'}
-          </button>
-        </div>
-      )}
-
-      {/* Delete profile */}
-      {!hasDeletionPending && (
-        <DeleteProfileDialog
-          trigger={
-            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[13px] font-medium text-state-error/60 transition-colors hover:bg-state-error/5">
-              Удалить профиль мастера
-            </button>
-          }
-          title="Удалить профиль мастера"
-          description="Профиль будет удалён через 30 дней. За это время можно отменить удаление. Все данные профиля, портфолио и расписание будут удалены безвозвратно."
-          mutationFn={mastersApi.requestProfileDeletion}
-          queryKeysToInvalidate={[['master', 'me']]}
-          successMessage="Удаление профиля запланировано. Можно отменить в течение 30 дней."
-        />
-      )}
-    </div>
-  )
-}

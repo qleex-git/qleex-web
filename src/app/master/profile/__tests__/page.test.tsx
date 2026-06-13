@@ -42,6 +42,7 @@ vi.mock('@/components/shared/DataExportButton', () => ({
 }))
 
 import ProfilePage from '../page'
+import PrivacyTab from '../privacy/page'
 import { mastersApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 
@@ -74,17 +75,9 @@ const profileData = {
 beforeEach(() => vi.clearAllMocks())
 
 describe('Master Profile Page', () => {
-  it('renders "Мой профиль" heading when profile loaded', async () => {
-    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
-
-    await act(async () => {
-      render(<ProfilePage />, { wrapper })
-    })
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Мой профиль' })).toBeInTheDocument()
-    })
-  })
+  // Note: the "Мой профиль" heading + pending-deletion banner now live in the cabinet layout
+  // (master/profile/layout.tsx), and "Удалить аккаунт" moved to the Приватность tab — those are
+  // tested with their own surfaces, not this Профиль-tab page.
 
   it('shows "Сохранить изменения" button in the sticky bar once there are edits', async () => {
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
@@ -130,25 +123,17 @@ describe('Master Profile Page', () => {
     })
   })
 
+})
+
+describe('Master Privacy tab', () => {
   it('shows "Удалить аккаунт" button when user status is ACTIVE', async () => {
     mockUseAuthStore.mockReturnValue({ user: { status: 'ACTIVE' }, setUser: vi.fn() } as never)
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
 
-    await act(async () => { render(<ProfilePage />, { wrapper }) })
+    await act(async () => { render(<PrivacyTab />, { wrapper }) })
 
     await waitFor(() => {
       expect(screen.getByTestId('delete-account-trigger')).toBeInTheDocument()
-    })
-  })
-
-  it('shows pending deletion banner when user status is PENDING_DELETION', async () => {
-    mockUseAuthStore.mockReturnValue({ user: { status: 'PENDING_DELETION' }, setUser: vi.fn() } as never)
-    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
-
-    await act(async () => { render(<ProfilePage />, { wrapper }) })
-
-    await waitFor(() => {
-      expect(screen.getByTestId('pending-deletion-banner')).toBeInTheDocument()
     })
   })
 })
