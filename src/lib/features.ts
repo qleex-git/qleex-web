@@ -118,6 +118,25 @@ export function isTelegramAuthEnabled(): boolean {
   return process.env.NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED === 'true'
 }
 
+/**
+ * Telegram notification CHANNEL visibility (the row in the Уведомления tab).
+ * Separate subsystem from [isTelegramAuthEnabled] (login/attach) — kept off until
+ * the Telegram bot delivery is live. Default OFF → the Telegram channel row is hidden.
+ * Build-time only (NEXT_PUBLIC_*).
+ */
+export function isTelegramNotificationsEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_TELEGRAM_NOTIFICATIONS_ENABLED === 'true'
+}
+
+/**
+ * Browser/web-push notification channel visibility. Hidden temporarily until the
+ * mobile app ships (push is only meaningful with the installed app). Default OFF →
+ * the Push channel row is hidden. Build-time only (NEXT_PUBLIC_*).
+ */
+export function isPushEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PUSH_ENABLED === 'true'
+}
+
 /** Google OAuth client ID for Google Identity Services SDK. */
 export function getGoogleClientId(): string | undefined {
   return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID

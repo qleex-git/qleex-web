@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Send, Mail, MessageSquare, Bell, CalendarPlus, Moon, AlertCircle } from 'lucide-react'
+import { Send, Mail, Bell, CalendarPlus, Moon, AlertCircle } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '@/hooks/useNotificationPreferences'
 import { usePushSubscription } from '@/hooks/usePushSubscription'
+import { isTelegramNotificationsEnabled, isPushEnabled } from '@/lib/features'
 import type { ChannelPreference, SuppressionCategory } from '@/types/api'
 
 interface ChannelRowProps {
@@ -185,13 +186,16 @@ export function NotificationPreferencesCard() {
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border bg-white divide-y">
-        <ChannelRow
-          icon={<Send size={16} className="text-text-muted" />}
-          label="Telegram"
-          preference={prefs.telegram}
-          onToggle={() => {}}
-          disabled
-        />
+        {/* Telegram channel hidden behind a flag until Telegram delivery is live. */}
+        {isTelegramNotificationsEnabled() && (
+          <ChannelRow
+            icon={<Send size={16} className="text-text-muted" />}
+            label="Telegram"
+            preference={prefs.telegram}
+            onToggle={() => {}}
+            disabled
+          />
+        )}
         <ChannelRow
           icon={<Mail size={16} className="text-text-muted" />}
           label="Email"
@@ -199,22 +203,18 @@ export function NotificationPreferencesCard() {
           preference={prefs.email}
           onToggle={(v) => updatePrefs({ email: v })}
         />
-        <ChannelRow
-          icon={<MessageSquare size={16} className="text-text-muted" />}
-          label="SMS"
-          detail={prefs.sms.contactMasked}
-          preference={prefs.sms}
-          onToggle={(v) => updatePrefs({ sms: v })}
-        />
-        <ChannelRow
-          icon={<Bell size={16} className="text-text-muted" />}
-          label="Push"
-          detail={pushDetail}
-          preference={prefs.push}
-          onToggle={handlePushToggle}
-          disabled={permission === 'denied'}
-          tooltip={pushTooltip}
-        />
+        {/* SMS removed entirely. Push hidden temporarily until the mobile app ships. */}
+        {isPushEnabled() && (
+          <ChannelRow
+            icon={<Bell size={16} className="text-text-muted" />}
+            label="Push"
+            detail={pushDetail}
+            preference={prefs.push}
+            onToggle={handlePushToggle}
+            disabled={permission === 'denied'}
+            tooltip={pushTooltip}
+          />
+        )}
       </div>
 
       {/* Stage 5 — Тихие часы */}

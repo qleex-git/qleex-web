@@ -76,23 +76,41 @@ beforeEach(() => {
 })
 
 describe('NotificationPreferencesCard', () => {
-  it('renders 4 channel rows', () => {
+  it('renders only Email by default — Telegram/Push gated, SMS removed', () => {
     render(<NotificationPreferencesCard />, { wrapper: Wrapper })
-    expect(screen.getByText('Telegram')).toBeInTheDocument()
     expect(screen.getByText('Email')).toBeInTheDocument()
-    expect(screen.getByText('SMS')).toBeInTheDocument()
-    expect(screen.getByText('Push')).toBeInTheDocument()
+    expect(screen.queryByText('Telegram')).not.toBeInTheDocument()
+    expect(screen.queryByText('Push')).not.toBeInTheDocument()
+    expect(screen.queryByText('SMS')).not.toBeInTheDocument()
   })
 
-  it('shows masked contact info', () => {
+  it('shows Telegram + Push when their flags are on; SMS never appears', () => {
+    process.env.NEXT_PUBLIC_TELEGRAM_NOTIFICATIONS_ENABLED = 'true'
+    process.env.NEXT_PUBLIC_PUSH_ENABLED = 'true'
+    try {
+      render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+      expect(screen.getByText('Telegram')).toBeInTheDocument()
+      expect(screen.getByText('Push')).toBeInTheDocument()
+      expect(screen.queryByText('SMS')).not.toBeInTheDocument()
+    } finally {
+      delete process.env.NEXT_PUBLIC_TELEGRAM_NOTIFICATIONS_ENABLED
+      delete process.env.NEXT_PUBLIC_PUSH_ENABLED
+    }
+  })
+
+  it('shows masked email', () => {
     render(<NotificationPreferencesCard />, { wrapper: Wrapper })
     expect(screen.getByText('u***@example.com')).toBeInTheDocument()
-    expect(screen.getByText('+7***4567')).toBeInTheDocument()
   })
 
-  it('shows "Не включены" for push when not subscribed', () => {
-    render(<NotificationPreferencesCard />, { wrapper: Wrapper })
-    expect(screen.getByText('Не включены')).toBeInTheDocument()
+  it('shows "Не включены" for push when not subscribed (push flag on)', () => {
+    process.env.NEXT_PUBLIC_PUSH_ENABLED = 'true'
+    try {
+      render(<NotificationPreferencesCard />, { wrapper: Wrapper })
+      expect(screen.getByText('Не включены')).toBeInTheDocument()
+    } finally {
+      delete process.env.NEXT_PUBLIC_PUSH_ENABLED
+    }
   })
 
   it('renders loading skeletons when isLoading', () => {
