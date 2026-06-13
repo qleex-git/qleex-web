@@ -36,6 +36,22 @@ describe('TicketList', () => {
     expect(screen.getByText('У вас пока нет обращений')).toBeInTheDocument()
   })
 
+  it('shows centered "Создать обращение" in empty state when onCreate given', () => {
+    const onCreate = vi.fn()
+    render(<TicketList tickets={[]} onSelect={vi.fn()} onCreate={onCreate} />)
+    fireEvent.click(screen.getByText('Создать обращение'))
+    expect(onCreate).toHaveBeenCalled()
+  })
+
+  it('hides author by default, shows role badge + name when showAuthor (support inbox)', () => {
+    const t = makeTicket({ authorRole: 'MASTER', authorName: 'Анна' })
+    const { rerender } = render(<TicketList tickets={[t]} onSelect={vi.fn()} />)
+    expect(screen.queryByText('Мастер')).not.toBeInTheDocument()
+    rerender(<TicketList tickets={[t]} onSelect={vi.fn()} showAuthor />)
+    expect(screen.getByText('Мастер')).toBeInTheDocument()
+    expect(screen.getByText('Анна')).toBeInTheDocument()
+  })
+
   it('shows waiting state for waitingFor=SUPPORT', () => {
     render(<TicketList tickets={[makeTicket({ waitingFor: 'SUPPORT' })]} onSelect={vi.fn()} />)
     expect(screen.getByText('Ждём ответ поддержки')).toBeInTheDocument()

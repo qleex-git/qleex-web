@@ -115,10 +115,10 @@ function SupportTicketsContent() {
         density="compact"
         ariaLabel="Тикеты"
         renderCard={(ticket) => (
-          <TicketList key={ticket.id} tickets={[ticket]} onSelect={selectTicket} />
+          <TicketList key={ticket.id} tickets={[ticket]} onSelect={selectTicket} showAuthor />
         )}
         renderTable={() => (
-          <TicketList tickets={tickets ?? []} onSelect={selectTicket} />
+          <TicketList tickets={tickets ?? []} onSelect={selectTicket} showAuthor />
         )}
       />
     </div>

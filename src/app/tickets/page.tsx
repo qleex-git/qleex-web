@@ -37,6 +37,7 @@ export default function TicketsPage() {
         <TicketList
           tickets={tickets ?? []}
           onSelect={(id) => router.push(`/tickets/${id}`)}
+          onCreate={() => router.push('/tickets/new')}
         />
       )}
     </div>
