@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { ImageDown, Contact } from 'lucide-react'
 import type { MasterProfile } from '@/types/api'
 import { toClient } from '@/lib/urls'
@@ -49,12 +49,18 @@ function wrap(text: string, maxChars: number): string[] {
  *   never tainted (toBlob stays allowed).
  * - "Сохранить контакт" — a vCard (.vcf) carrying the booking link, for a phone contact / NFC card.
  */
+// vCard values must not contain CR/LF — a newline in displayName/url would inject arbitrary
+// properties into the .vcf. Collapse line breaks defensively at the construction point.
+const vcardSafe = (s: string) => s.replace(/[\r\n]+/g, ' ').trim()
+
 export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
   const bookingUrl = profile.slug ? toClient(`/m/${encodeURIComponent(profile.slug)}`) : null
 
   const makeStory = useCallback(async () => {
-    if (busy) return
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     try {
       const W = 1080
@@ -121,17 +127,18 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
     } catch {
       toast.error('Не удалось создать изображение')
     } finally {
+      busyRef.current = false
       setBusy(false)
     }
-  }, [busy, profile.id, profile.slug, profile.displayName, profile.averageRating, profile.reviewCount, bookingUrl])
+  }, [profile.id, profile.slug, profile.displayName, profile.averageRating, profile.reviewCount, bookingUrl])
 
   const saveVCard = useCallback(() => {
     const vcard = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${profile.displayName}`,
+      `FN:${vcardSafe(profile.displayName)}`,
       'ORG:Qleex',
-      ...(bookingUrl ? [`URL:${bookingUrl}`] : []),
+      ...(bookingUrl ? [`URL:${vcardSafe(bookingUrl)}`] : []),
       'NOTE:Запись онлайн на Qleex',
       'END:VCARD',
       '',

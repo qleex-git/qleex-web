@@ -15,6 +15,13 @@ export interface PromoSlotContent {
   href?: string
 }
 
+// Only same-origin relative paths or explicit http(s) links — never javascript:/data: (a CI
+// typo in the env var would otherwise render an executable href on an authenticated page).
+function safeHref(raw: string | undefined): string | undefined {
+  if (!raw) return undefined
+  return /^\/(?!\/)/.test(raw) || /^https?:\/\//i.test(raw) ? raw : undefined
+}
+
 export function getPromoSlot(): PromoSlotContent | null {
   if (process.env.NEXT_PUBLIC_PROMO_SLOT_ENABLED !== 'true') return null
   const title = process.env.NEXT_PUBLIC_PROMO_SLOT_TITLE
@@ -25,6 +32,6 @@ export function getPromoSlot(): PromoSlotContent | null {
     title,
     body,
     cta: process.env.NEXT_PUBLIC_PROMO_SLOT_CTA || undefined,
-    href: process.env.NEXT_PUBLIC_PROMO_SLOT_HREF || undefined,
+    href: safeHref(process.env.NEXT_PUBLIC_PROMO_SLOT_HREF),
   }
 }
