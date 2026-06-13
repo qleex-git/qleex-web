@@ -111,12 +111,21 @@ export function ProfileCompleteness({ completeness, profile, source }: ProfileCo
         />
       </div>
 
+      {/* Money-framed nudge — ties profile completion to the outcome that matters (bookings). */}
+      <p className="text-[11px] font-medium text-primary">
+        Полный профиль заметнее в каталоге — это до 30% больше записей
+      </p>
+
       {nextAction && (
         <div className="space-y-2">
           <p className="text-xs text-foreground/50">{nextAction.hint}</p>
           <Link
             href={nextAction.href}
-            onClick={() => track('onboarding_step_clicked', { source, step: nextAction.key, completeness })}
+            onClick={() => {
+              // Plan-canonical event name + the original (kept for funnel continuity).
+              track('completeness_item_clicked', { source, step: nextAction.key, completeness })
+              track('onboarding_step_clicked', { source, step: nextAction.key, completeness })
+            }}
           >
             <Button
               size="sm"

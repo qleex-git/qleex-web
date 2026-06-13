@@ -10052,6 +10052,9 @@ export interface components {
         MasterStatsDto: {
             /** Format: double */
             averageRating?: number;
+            behavioralBadges: string[];
+            /** Format: int64 */
+            bookingsLast7d: number;
             /** Format: int64 */
             cancelledByClient: number;
             /** Format: int64 */
@@ -10070,6 +10073,10 @@ export interface components {
             profileCompleteness: number;
             /** Format: int64 */
             reviewCount: number;
+            /** Format: int64 */
+            reviewsLast7d: number;
+            /** Format: int64 */
+            sharedBookings: number;
             /** Format: int64 */
             totalBookings: number;
         };

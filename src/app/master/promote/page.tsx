@@ -9,6 +9,11 @@ import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
 import { MasterPublicPreview } from '@/components/master/MasterPublicPreview'
 import { CollectReviewsCard } from '@/components/master/CollectReviewsCard'
 import { BookingQrCard } from '@/components/master/BookingQrCard'
+import { MasterBehavioralBadges } from '@/components/master/MasterBehavioralBadges'
+import { SharedLinkStatsCard } from '@/components/master/SharedLinkStatsCard'
+import { ShareAssetsCard } from '@/components/master/ShareAssetsCard'
+import { PromoSlotCard } from '@/components/master/PromoSlotCard'
+import { useMilestoneToasts } from '@/hooks/useMilestoneToasts'
 import { track } from '@/lib/analytics'
 import { Star, MessageSquare, CheckCircle2, Heart, Clock } from 'lucide-react'
 
@@ -28,14 +33,16 @@ export default function PromotePage() {
   const { data: stats } = useMasterStats()
 
   useEffect(() => { track('promote_opened') }, [])
+  useMilestoneToasts(stats, profile)
 
   const completeness = profile?.profileCompleteness
   const months = stats ? Math.max(1, Math.floor(stats.memberSinceDays / 30)) : null
 
-  const proof: { icon: React.ElementType; value: string; label: string }[] = stats ? [
+  // delta = trailing-7d momentum ("+N за неделю"), the dynamic signal next to the static total.
+  const proof: { icon: React.ElementType; value: string; label: string; delta?: number }[] = stats ? [
     { icon: Star, value: stats.averageRating ? stats.averageRating.toFixed(1) : '—', label: 'рейтинг' },
-    { icon: MessageSquare, value: String(stats.reviewCount), label: 'отзывов' },
-    { icon: CheckCircle2, value: String(stats.completedBookings), label: 'визитов' },
+    { icon: MessageSquare, value: String(stats.reviewCount), label: 'отзывов', delta: stats.reviewsLast7d },
+    { icon: CheckCircle2, value: String(stats.completedBookings), label: 'визитов', delta: stats.bookingsLast7d },
     { icon: Heart, value: String(stats.favoritesCount), label: 'в избранном' },
     { icon: Clock, value: `${months} мес.`, label: 'на Qleex' },
   ] : []
@@ -52,8 +59,13 @@ export default function PromotePage() {
       {/* Social-proof strip — pride + value, from the master's own stats. */}
       {proof.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {proof.map(({ icon: Icon, value, label }) => (
-            <div key={label} className="rounded-2xl border border-border-rest bg-white p-3 text-center">
+          {proof.map(({ icon: Icon, value, label, delta }) => (
+            <div key={label} className="relative rounded-2xl border border-border-rest bg-white p-3 text-center">
+              {delta != null && delta > 0 && (
+                <span className="absolute right-1.5 top-1.5 rounded-full bg-state-success/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-state-success">
+                  +{delta}
+                </span>
+              )}
               <Icon size={16} className="mx-auto text-primary" />
               <p className="mt-1 text-[16px] font-bold text-foreground leading-none">{value}</p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">{label}</p>
@@ -62,12 +74,24 @@ export default function PromotePage() {
         </div>
       )}
 
+      {/* Marketing-controlled promo (flagged, dismissable). */}
+      <PromoSlotCard />
+
+      {/* Behavioral badges — earned-by-activity signals (responds_fast / frequently_booked / top_of_week). */}
+      <MasterBehavioralBadges badges={stats?.behavioralBadges} />
+
+      {/* Attribution payoff — "N записей с вашей ссылки" closes the share loop. */}
+      <SharedLinkStatsCard sharedBookings={stats?.sharedBookings} />
+
       {/* #1 growth lever — reviews → catalog ranking → bookings. */}
       <CollectReviewsCard />
 
       {profile && <MasterPublicPreview profile={profile} />}
 
       {profile?.slug && <ShareProfileCard slug={profile.slug} source="promote" />}
+
+      {/* Visual share assets — story image + vCard. */}
+      {profile && <ShareAssetsCard profile={profile} />}
 
       {/* Booking QR — for a salon stand / business card. PNG download + print-to-PDF. */}
       {profile && <BookingQrCard masterId={profile.id} slug={profile.slug} />}
