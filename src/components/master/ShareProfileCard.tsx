@@ -16,22 +16,26 @@ const SHARE_TEXT = 'Запишитесь ко мне онлайн на Qleex �
  */
 export function ShareProfileCard({ slug, source }: { slug?: string | null; source: string }) {
   const url = slug ? toClient(`/m/${encodeURIComponent(slug)}`) : null
+  // The shared URL carries ?source=shared so a booking made from it is attributed to the master's
+  // own link (BookingSource.SHARED) — that's how "N записей с вашей ссылки" is measured. The
+  // displayed link stays clean.
+  const shareUrl = url ? `${url}?source=shared` : null
 
   const copy = useCallback(async () => {
-    if (!url) return
+    if (!shareUrl) return
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(shareUrl)
       toast.success('Ссылка скопирована')
       track('share_tapped', { source, method: 'copy', slug })
     } catch {
       toast.error('Не удалось скопировать')
     }
-  }, [url, source, slug])
+  }, [shareUrl, source, slug])
 
   const nativeShare = useCallback(async () => {
-    if (!url || !navigator.share) return copy()
+    if (!shareUrl || !navigator.share) return copy()
     try {
-      await navigator.share({ title: 'Запись онлайн', text: SHARE_TEXT, url })
+      await navigator.share({ title: 'Запись онлайн', text: SHARE_TEXT, url: shareUrl })
       track('share_tapped', { source, method: 'native', slug })
     } catch (err) {
       // AbortError = the user dismissed the share sheet (expected). Surface anything else.
@@ -39,12 +43,12 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
         toast.error('Не удалось поделиться')
       }
     }
-  }, [url, source, slug, copy])
+  }, [shareUrl, source, slug, copy])
 
-  if (!url) return null
+  if (!url || !shareUrl) return null
 
-  const tg = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(SHARE_TEXT)}`
-  const wa = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(SHARE_TEXT)}`
+  const wa = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${shareUrl}`)}`
 
   return (
     <div className="rounded-2xl border border-border-rest bg-white p-4">

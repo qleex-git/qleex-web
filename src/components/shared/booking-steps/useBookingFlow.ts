@@ -2,12 +2,13 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 /** Channel attribution from the ?source= query param (search/favorite/rebook). Default → backend DIRECT. */
-function resolveBookingSource(): 'SEARCH' | 'FAVORITE' | 'REBOOK' | undefined {
+function resolveBookingSource(): 'SEARCH' | 'FAVORITE' | 'REBOOK' | 'SHARED' | undefined {
   if (typeof window === 'undefined') return undefined
   const s = new URLSearchParams(window.location.search).get('source')?.toLowerCase()
   if (s === 'search') return 'SEARCH'
   if (s === 'favorite') return 'FAVORITE'
   if (s === 'rebook') return 'REBOOK'
+  if (s === 'shared') return 'SHARED' // booking arrived via a link the master shared
   return undefined
 }
 import { extractErrorCode, extractErrorDetails } from '@/lib/api-error'
