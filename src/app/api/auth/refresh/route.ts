@@ -41,9 +41,19 @@ export async function POST(req: NextRequest) {
     // No body is fine — deviceId is optional
   }
 
+  // Forward the real client IP + User-Agent so the backend records accurate session
+  // metadata. Without this, the BFF→backend hop is all the backend sees → every
+  // refresh-created session row shows the Docker-internal IP (172.18.0.0/24) and a generic
+  // "Браузер" device. The backend trusts this container's IP as a proxy and reads
+  // X-Forwarded-For (right-to-left, first non-trusted entry) → the real client IP.
+  const clientUa = req.headers.get('user-agent')
   const backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Forwarded-For': ip,
+      ...(clientUa ? { 'User-Agent': clientUa } : {}),
+    },
     body: JSON.stringify({ refreshToken, deviceId }),
   })
 
