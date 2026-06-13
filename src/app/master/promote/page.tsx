@@ -1,14 +1,16 @@
 'use client'
 
 import { useEffect } from 'react'
-import Image from 'next/image'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ShareProfileCard } from '@/components/master/ShareProfileCard'
 import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { MasterPublicPreview } from '@/components/master/MasterPublicPreview'
+import { CollectReviewsCard } from '@/components/master/CollectReviewsCard'
+import { BookingQrCard } from '@/components/master/BookingQrCard'
 import { track } from '@/lib/analytics'
-import { Star, MessageSquare, CheckCircle2, Heart, Clock, Download } from 'lucide-react'
+import { Star, MessageSquare, CheckCircle2, Heart, Clock } from 'lucide-react'
 
 /**
  * Продвижение — the master's growth hub. A top-level nav entry (not behind the gear) because the
@@ -60,35 +62,15 @@ export default function PromotePage() {
         </div>
       )}
 
+      {/* #1 growth lever — reviews → catalog ranking → bookings. */}
+      <CollectReviewsCard />
+
+      {profile && <MasterPublicPreview profile={profile} />}
+
       {profile?.slug && <ShareProfileCard slug={profile.slug} source="promote" />}
 
-      {/* Booking QR — for a salon stand / business card. */}
-      {profile && (
-        <div className="rounded-2xl border border-border-rest bg-white p-4">
-          <div className="flex items-center gap-5">
-            <Image
-              src={`/api/masters/${profile.id}/qr`}
-              alt="QR-код для записи"
-              width={104}
-              height={104}
-              unoptimized
-              className="h-[104px] w-[104px] rounded-xl border border-border-rest bg-white"
-            />
-            <div className="space-y-1.5">
-              <p className="text-[14px] font-semibold text-foreground">QR-код для записи</p>
-              <p className="text-[12px] text-muted-foreground">Распечатайте для визитки или стойки в салоне</p>
-              <a
-                href={`${process.env.NEXT_PUBLIC_API_URL}/api/v1/public/masters/${profile.id}/qr`}
-                download="qleex-qr.png"
-                onClick={() => track('share_tapped', { source: 'promote', method: 'qr', slug: profile.slug })}
-                className="inline-flex items-center gap-2 rounded-xl border border-border-rest px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
-              >
-                <Download size={15} /> Скачать PNG
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Booking QR — for a salon stand / business card. PNG download + print-to-PDF. */}
+      {profile && <BookingQrCard masterId={profile.id} slug={profile.slug} />}
 
       {isFetched && profile && completeness != null && completeness < 100 && (
         <ProfileCompleteness completeness={completeness} profile={profile} source="promote" />

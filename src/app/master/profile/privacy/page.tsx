@@ -50,6 +50,7 @@ export default function MasterPrivacyTab() {
 
       {user?.status === 'ACTIVE' && (
         <DeleteAccountDialog
+          withExitSurvey
           trigger={
             <button
               data-testid="delete-account-trigger"

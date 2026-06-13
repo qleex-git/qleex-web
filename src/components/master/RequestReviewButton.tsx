@@ -13,10 +13,12 @@ import { toast } from 'sonner'
  * dispatch + idempotency). Only shown for COMPLETED bookings that don't yet have a review.
  * Reviews drive catalog ranking → the highest-leverage growth action for a master.
  */
-export function RequestReviewButton({ bookingId, status, hasReview }: {
+export function RequestReviewButton({ bookingId, status, hasReview, compact }: {
   bookingId: string
   status?: string
   hasReview?: boolean
+  /** Inline, auto-width variant for list rows (the default is a full-width block). */
+  compact?: boolean
 }) {
   const requestReview = useMutation({
     mutationFn: () => reviewsApi.requestReview(bookingId).then((r) => r.data.data),
@@ -35,10 +37,14 @@ export function RequestReviewButton({ bookingId, status, hasReview }: {
       type="button"
       onClick={() => requestReview.mutate()}
       disabled={requestReview.isPending}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+      className={
+        compact
+          ? 'inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
+          : 'flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
+      }
     >
-      <Star size={15} />
-      {requestReview.isPending ? 'Отправляем…' : 'Запросить отзыв'}
+      <Star size={compact ? 13 : 15} />
+      {requestReview.isPending ? 'Отправляем…' : compact ? 'Запросить' : 'Запросить отзыв'}
     </button>
   )
 }

@@ -17,14 +17,21 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { track } from '@/lib/analytics'
+import { cn } from '@/lib/utils'
+
+const EXIT_REASONS = ['Не пользуюсь', 'Перешёл на другой сервис', 'Не хватает функций', 'Дорого', 'Другое']
 
 interface Props {
   trigger: React.ReactNode
+  /** Show a 1-question "почему уходите?" exit-survey before confirm (free churn analytics). */
+  withExitSurvey?: boolean
 }
 
-export function DeleteAccountDialog({ trigger }: Props) {
+export function DeleteAccountDialog({ trigger, withExitSurvey }: Props) {
   const [open, setOpen] = useState(false)
   const [inputValue, setInputValue] = useState('')
+  const [reason, setReason] = useState<string | null>(null)
   const { setUser } = useAuthStore()
 
   const mutation = useMutation({
@@ -54,7 +61,7 @@ export function DeleteAccountDialog({ trigger }: Props) {
   })
 
   return (
-    <AlertDialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setInputValue('') }}>
+    <AlertDialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setInputValue(''); setReason(null) } }}>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -65,6 +72,28 @@ export function DeleteAccountDialog({ trigger }: Props) {
                 Аккаунт будет деактивирован и удалён через 30 дней. Вы можете восстановить его
                 до этой даты.
               </p>
+              {withExitSurvey && (
+                <div className="space-y-2">
+                  <p className="text-sm">Почему вы уходите? (необязательно)</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {EXIT_REASONS.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setReason((cur) => (cur === r ? null : r))}
+                        className={cn(
+                          'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                          reason === r
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',
+                        )}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p className="text-sm">
                 Для подтверждения введите <strong>DELETE</strong>:
               </p>
@@ -83,7 +112,10 @@ export function DeleteAccountDialog({ trigger }: Props) {
           <Button
             variant="destructive"
             disabled={inputValue !== 'DELETE' || mutation.isPending}
-            onClick={() => mutation.mutate()}
+            onClick={() => {
+              if (withExitSurvey) track('account_delete_reason', { reason: reason ?? 'не указано' })
+              mutation.mutate()
+            }}
             data-testid="delete-confirm-button"
           >
             {mutation.isPending ? 'Удаляем...' : 'Удалить аккаунт'}
