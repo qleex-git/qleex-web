@@ -201,6 +201,20 @@ describe('findRewrite', () => {
     expect(findRewrite(rewrites, '/dashboard')).toBe('/master/dashboard')
   })
 
+  it('Продвижение hub + cabinet sub-tabs rewrite on the master subdomain', () => {
+    expect(findRewrite(rewrites, '/promote')).toBe('/master/promote')
+    // /profile rewrite is a prefix → nested cabinet tabs carry through.
+    expect(findRewrite(rewrites, '/profile/security')).toBe('/master/profile/security')
+    expect(findRewrite(rewrites, '/profile/notifications')).toBe('/master/profile/notifications')
+    expect(findRewrite(rewrites, '/profile/privacy')).toBe('/master/profile/privacy')
+  })
+
+  it('/promote is rejected (404) on every non-master host — no denylist drift', () => {
+    for (const ctx of ['client', 'admin', 'support'] as const) {
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/promote')?.action).toBe('reject')
+    }
+  })
+
   it('no match', () => {
     expect(findRewrite(rewrites, '/unknown')).toBeNull()
   })
