@@ -180,7 +180,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
 
           {/* Master growth action — ask the client for a review on a completed visit. */}
           {userRole === 'MASTER' && (
-            <RequestReviewButton bookingId={booking.id} status={booking.status} hasReview={!!booking.review} />
+            <RequestReviewButton bookingId={booking.id} status={booking.status} hasReview={booking.hasReview} />
           )}
 
           <BookingActionsSection

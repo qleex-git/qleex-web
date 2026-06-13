@@ -22,7 +22,8 @@ export function RequestReviewButton({ bookingId, status, hasReview }: {
     mutationFn: () => reviewsApi.requestReview(bookingId).then((r) => r.data.data),
     onSuccess: (res) => {
       toast.success(res?.message ?? 'Запрос на отзыв отправлен')
-      track('review_request_sent', { bookingId, result: res?.status })
+      // No bookingId in analytics — a booking UUID is pseudonymous personal-data context (152-ФЗ).
+      track('review_request_sent', { result: res?.status })
     },
     onError: (err) => handleMutationError(err),
   })

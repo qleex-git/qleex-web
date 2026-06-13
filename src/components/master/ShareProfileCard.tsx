@@ -33,8 +33,11 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
     try {
       await navigator.share({ title: 'Запись онлайн', text: SHARE_TEXT, url })
       track('share_tapped', { source, method: 'native', slug })
-    } catch {
-      /* user dismissed — not an error */
+    } catch (err) {
+      // AbortError = the user dismissed the share sheet (expected). Surface anything else.
+      if (!(err instanceof DOMException && err.name === 'AbortError')) {
+        toast.error('Не удалось поделиться')
+      }
     }
   }, [url, source, slug, copy])
 
@@ -52,12 +55,12 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
             Отправьте ссылку клиентам — записи приходят прямо из неё
           </p>
         </div>
-        {typeof navigator !== 'undefined' && 'share' in navigator && (
-          <button type="button" onClick={nativeShare} aria-label="Поделиться"
-            className="shrink-0 rounded-xl border border-border-rest p-2 text-foreground transition-colors hover:bg-surface-tinted">
-            <Share2 size={16} />
-          </button>
-        )}
+        {/* Always rendered (no SSR/client divergence). Uses the native share sheet when available,
+            otherwise nativeShare() falls back to copying the link. */}
+        <button type="button" onClick={nativeShare} aria-label="Поделиться"
+          className="shrink-0 rounded-xl border border-border-rest p-2 text-foreground transition-colors hover:bg-surface-tinted">
+          <Share2 size={16} />
+        </button>
       </div>
 
       <div className="mt-3 flex items-center gap-2 overflow-hidden">
