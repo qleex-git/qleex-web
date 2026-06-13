@@ -420,6 +420,7 @@ const MASTER_POLICY: HostPolicy = {
     //     payouts flag is on. Visibility flags gate the chrome, not routability.
     '/team-chat': '/master/team-chat',
     '/fns-partner': '/master/fns-partner',
+    '/promote': '/master/promote',
     // Public landing for prospective masters (no auth required —
     // whitelisted in app/master/layout.tsx).
     '/about': '/master/about',

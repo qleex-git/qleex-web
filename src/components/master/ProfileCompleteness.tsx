@@ -77,7 +77,7 @@ function getProgressColor(completeness: number): string {
 interface ProfileCompletenessProps {
   completeness: number
   profile: MasterProfile
-  source?: 'dashboard' | 'profile'
+  source?: 'dashboard' | 'profile' | 'promote'
 }
 
 export function ProfileCompleteness({ completeness, profile, source }: ProfileCompletenessProps) {

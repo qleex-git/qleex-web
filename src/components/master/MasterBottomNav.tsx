@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { showPayoutUi } from '@/lib/payment-visibility'
+import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 import {
   LayoutDashboard,
   Calendar,
@@ -15,10 +15,14 @@ import {
   TrendingUp,
   UsersRound,
   Wallet,
+  Sparkles,
+  Package,
+  FileText,
+  MessageSquare,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
+import { BottomNavShell, type NavItem, type MoreSection } from '@/components/shared/BottomNavShell'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
@@ -32,14 +36,46 @@ const INDIVIDUAL_PRIMARY = [
   { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
-const INDIVIDUAL_MORE = [
-  { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
-  { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
-  { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
-  { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
-  { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+type MoreDef = { shortPath: string; icon: typeof Bell; label: string; visible?: boolean }
+type MoreSectionDef = { label: string; items: MoreDef[] }
+
+// "Ещё" sheet grouped by the same categories as the desktop sidebar.
+const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
+  { label: 'Продвижение', items: [{ shortPath: '/promote', icon: Sparkles, label: 'Продвижение' }] },
+  { label: 'Работа', items: [
+    { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+    { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+  ] },
+  { label: 'Витрина', items: [
+    { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
+    { shortPath: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi() },
+    { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
+  ] },
+  { label: 'Аналитика и финансы', items: [
+    { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
+    { shortPath: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi() },
+  ] },
+  { label: 'Аккаунт', items: [{ shortPath: '/notifications', icon: Bell, label: 'Уведомления' }] },
+]
+
+const SALON_MORE_SECTIONS: MoreSectionDef[] = [
+  { label: 'Продвижение', items: [{ shortPath: '/promote', icon: Sparkles, label: 'Продвижение' }] },
+  { label: 'Работа', items: [
+    { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+    { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  ] },
+  { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
+  { label: 'Витрина', items: [
+    { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
+    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
+  ] },
+  { label: 'Аналитика и финансы', items: [
+    { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
+  ] },
+  { label: 'Аккаунт', items: [{ shortPath: '/notifications', icon: Bell, label: 'Уведомления' }] },
 ]
 
 // ── Salon Owner ──
@@ -49,18 +85,6 @@ const SALON_PRIMARY = [
   { shortPath: '/clients', icon: User, label: 'Клиенты' },
   { shortPath: '/salon', icon: UsersRound, label: 'Мастера' },
   { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
-]
-
-type MoreItem = { shortPath: string; icon: typeof Bell; label: string; visible: boolean }
-
-const SALON_MORE_DEFS: MoreItem[] = [
-  { shortPath: '/notifications', icon: Bell, label: 'Уведомления',     visible: true },
-  { shortPath: '/dashboard',     icon: LayoutDashboard, label: 'Дашборд', visible: true },
-  { shortPath: '/bookings',      icon: CalendarDays, label: 'Записи',   visible: true },
-  { shortPath: '/services',      icon: Briefcase, label: 'Услуги',      visible: true },
-  { shortPath: '/reviews',       icon: Star, label: 'Отзывы',           visible: true },
-  { shortPath: '/analytics',     icon: TrendingUp, label: 'Аналитика',  visible: true },
-  { shortPath: '/payouts',       icon: Wallet, label: 'Выплаты',        visible: showPayoutUi() },
 ]
 
 function isActive(pathname: string, href: string) {
@@ -78,9 +102,7 @@ export function MasterBottomNav() {
   const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
 
   const primaryDef = isSalonOwner ? SALON_PRIMARY : INDIVIDUAL_PRIMARY
-  const moreDef = isSalonOwner
-    ? SALON_MORE_DEFS.filter(i => i.visible)
-    : INDIVIDUAL_MORE
+  const moreSectionDefs = isSalonOwner ? SALON_MORE_SECTIONS : INDIVIDUAL_MORE_SECTIONS
 
   const primaryTabs: NavItem[] = primaryDef.map(({ shortPath, icon, label }) => ({
     href: toCtxPath('master', shortPath, ctx),
@@ -88,18 +110,22 @@ export function MasterBottomNav() {
     label,
   }))
 
-  const moreItems: NavItem[] = useMemo(() =>
-    moreDef.map(({ shortPath, icon, label }) => ({
-      href: toCtxPath('master', shortPath, ctx),
-      icon,
-      label,
-    })),
-  [ctx, moreDef])
+  // Resolve hrefs, drop flag-hidden items, then drop any section left empty.
+  const moreSections: MoreSection[] = useMemo(() =>
+    moreSectionDefs
+      .map((s) => ({
+        label: s.label,
+        items: s.items
+          .filter((it) => it.visible !== false)
+          .map(({ shortPath, icon, label }) => ({ href: toCtxPath('master', shortPath, ctx), icon, label })),
+      }))
+      .filter((s) => s.items.length > 0),
+  [ctx, moreSectionDefs])
 
   return (
     <BottomNavShell
       items={primaryTabs}
-      moreItems={moreItems}
+      moreSections={moreSections}
       moreBadge={unread ?? 0}
       ariaLabel="Кабинет мастера"
       isActive={isActive}

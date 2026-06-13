@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText,
+  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -18,39 +18,98 @@ import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
+interface NavGroup { section: string | null; items: NavItem[] }
 
-const INDIVIDUAL_NAV: NavItem[] = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/calendar', icon: Calendar, label: 'Календарь' },
-  { href: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/clients', icon: Users, label: 'Клиенты' },
-  { href: '/services', icon: Briefcase, label: 'Услуги' },
-  { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
-  { href: '/schedule', icon: Clock, label: 'Расписание' },
-  { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
-  { href: '/reviews', icon: Star, label: 'Отзывы' },
-  { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { href: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi },
-  { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
+// Grouped by mental model (mirrors Booksy/Fresha): operations · catalog · growth · analytics · money.
+const INDIVIDUAL_GROUPS: NavGroup[] = [
+  // Top (no header): home + the growth hub, which stands out by its Sparkles icon.
+  { section: null, items: [
+    { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+    { href: '/promote', icon: Sparkles, label: 'Продвижение' },
+  ] },
+  { section: 'Работа', items: [
+    { href: '/calendar', icon: Calendar, label: 'Календарь' },
+    { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/schedule', icon: Clock, label: 'Расписание' },
+    { href: '/clients', icon: Users, label: 'Клиенты' },
+  ] },
+  { section: 'Витрина', items: [
+    { href: '/services', icon: Briefcase, label: 'Услуги' },
+    { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
+    { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+    { href: '/reviews', icon: Star, label: 'Отзывы' },
+  ] },
+  { section: 'Аналитика и финансы', items: [
+    { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { href: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi },
+    { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
+  ] },
 ]
 
-const SALON_NAV: NavItem[] = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/calendar', icon: Calendar, label: 'Календарь' },
-  { href: '/clients', icon: Users, label: 'Клиенты' },
-  { href: '/salon', icon: UsersRound, label: 'Мастера' },
-  { href: '/bookings', icon: CalendarDays, label: 'Записи' },
-  { href: '/services', icon: Briefcase, label: 'Услуги' },
-  { href: '/reviews', icon: Star, label: 'Отзывы' },
-  { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
-  { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
-  { href: '/team-chat', icon: MessageSquare, label: 'Чат команды' },
+const SALON_GROUPS: NavGroup[] = [
+  { section: null, items: [
+    { href: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+    { href: '/promote', icon: Sparkles, label: 'Продвижение' },
+  ] },
+  { section: 'Работа', items: [
+    { href: '/calendar', icon: Calendar, label: 'Календарь' },
+    { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/clients', icon: Users, label: 'Клиенты' },
+  ] },
+  { section: 'Команда', items: [
+    { href: '/salon', icon: UsersRound, label: 'Мастера' },
+    { href: '/team-chat', icon: MessageSquare, label: 'Чат команды' },
+  ] },
+  { section: 'Витрина', items: [
+    { href: '/services', icon: Briefcase, label: 'Услуги' },
+    { href: '/reviews', icon: Star, label: 'Отзывы' },
+  ] },
+  { section: 'Аналитика и финансы', items: [
+    { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
+  ] },
 ]
 
 const BOTTOM: NavItem[] = [
   { href: '/notifications', icon: Bell, label: 'Уведомления' },
   { href: '/profile', icon: User, label: 'Профиль' },
 ]
+
+/** One sidebar link. The unread badge is keyed by href (bookings/team-chat/notifications). */
+function renderNavLink(
+  { href, icon: Icon, label }: NavItem,
+  active: boolean,
+  resolvedHref: string,
+  unread?: number,
+  teamUnread?: number,
+) {
+  const badge = href === '/bookings' || href === '/notifications' ? unread
+    : href === '/team-chat' ? teamUnread
+      : undefined
+  return (
+    <Link
+      key={href}
+      href={resolvedHref}
+      className={cn(
+        'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150',
+        active
+          ? 'bg-primary text-white shadow-sm shadow-primary/20'
+          : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
+      )}
+    >
+      <Icon size={16} className="shrink-0" />
+      {label}
+      {badge != null && badge > 0 && (
+        <span className={cn(
+          'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
+          active ? 'bg-white/25 text-white' : 'bg-primary text-white',
+        )}>
+          {badge > 99 ? '99+' : badge}
+        </span>
+      )}
+    </Link>
+  )
+}
 
 export function MasterSidebar() {
   const pathname = usePathname()
@@ -99,74 +158,27 @@ export function MasterSidebar() {
         </div>
       </div>
 
-      {/* Main nav */}
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-1">
-        {(isSalonOwner ? SALON_NAV : INDIVIDUAL_NAV)
-          .filter(item => item.visible == null || item.visible())
-          .map(({ href, icon: Icon, label }) => {
-          const active = isActive(href)
+      {/* Main nav — grouped into labelled sections */}
+      <nav className="flex-1 space-y-2 overflow-y-auto px-2 py-1">
+        {(isSalonOwner ? SALON_GROUPS : INDIVIDUAL_GROUPS).map((group) => {
+          const items = group.items.filter((it) => it.visible == null || it.visible())
+          if (items.length === 0) return null
           return (
-            <Link
-              key={href}
-              href={resolve(href)}
-              className={cn(
-                'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150',
-                active
-                  ? 'bg-primary text-white shadow-sm shadow-primary/20'
-                  : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
+            <div key={group.section ?? '_top'} className="space-y-0.5">
+              {group.section && (
+                <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                  {group.section}
+                </p>
               )}
-            >
-              <Icon size={16} className="shrink-0" />
-              {label}
-              {href === '/bookings' && unread != null && unread > 0 && (
-                <span className={cn(
-                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
-                  active ? 'bg-white/25 text-white' : 'bg-primary text-white',
-                )}>
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-              {href === '/team-chat' && teamUnread != null && teamUnread > 0 && (
-                <span className={cn(
-                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
-                  active ? 'bg-white/25 text-white' : 'bg-primary text-white',
-                )}>
-                  {teamUnread > 99 ? '99+' : teamUnread}
-                </span>
-              )}
-            </Link>
+              {items.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread))}
+            </div>
           )
         })}
       </nav>
 
-      {/* Bottom section */}
+      {/* Bottom section — account/settings + logout */}
       <div className="border-t border-border-rest px-2 py-2 space-y-0.5">
-        {BOTTOM.map(({ href, icon: Icon, label }) => {
-          const active = isActive(href)
-          return (
-            <Link
-              key={href}
-              href={resolve(href)}
-              className={cn(
-                'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150',
-                active
-                  ? 'bg-primary text-white shadow-sm shadow-primary/20'
-                  : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
-              )}
-            >
-              <Icon size={16} className="shrink-0" />
-              {label}
-              {href === '/notifications' && unread != null && unread > 0 && (
-                <span className={cn(
-                  'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
-                  active ? 'bg-white/25 text-white' : 'bg-primary text-white',
-                )}>
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-            </Link>
-          )
-        })}
+        {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread))}
 
         <button
           onClick={() => { logout(); router.replace('/auth') }}

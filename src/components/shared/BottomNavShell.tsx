@@ -21,9 +21,13 @@ export interface NavItem {
   badge?: number
 }
 
+/** Optional labelled grouping for the "Ещё" sheet. When provided it replaces the flat `moreItems`. */
+export interface MoreSection { label: string; items: NavItem[] }
+
 interface BottomNavShellProps {
   items: NavItem[]
   moreItems?: NavItem[]
+  moreSections?: MoreSection[]
   moreExtra?: React.ReactNode
   moreBadge?: number
   ariaLabel: string
@@ -35,6 +39,7 @@ interface BottomNavShellProps {
 export function BottomNavShell({
   items,
   moreItems,
+  moreSections,
   moreExtra,
   moreBadge,
   ariaLabel,
@@ -45,8 +50,10 @@ export function BottomNavShell({
   const pathname = usePathname()
   const [moreOpen, setMoreOpen] = useState(false)
 
-  const hasMore = moreItems && moreItems.length > 0
-  const moreActive = hasMore && moreItems.some((item) => isActive(pathname, item.href))
+  // Grouped sections take precedence; otherwise fall back to the flat list.
+  const flatMore = moreSections ? moreSections.flatMap((s) => s.items) : (moreItems ?? [])
+  const hasMore = flatMore.length > 0
+  const moreActive = hasMore && flatMore.some((item) => isActive(pathname, item.href))
 
   return (
     <>
@@ -106,25 +113,34 @@ export function BottomNavShell({
               <SheetTitle>Ещё</SheetTitle>
             </SheetHeader>
             <div className="space-y-1 py-2">
-              {moreItems.map(({ href, icon: Icon, label }) => {
-                const active = isActive(pathname, href)
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => setMoreOpen(false)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors',
-                      active
-                        ? 'bg-surface-tinted text-primary'
-                        : 'text-foreground hover:bg-surface-tinted'
-                    )}
-                  >
-                    <Icon size={18} />
-                    {label}
-                  </Link>
-                )
-              })}
+              {(moreSections ?? [{ label: '', items: moreItems ?? [] }]).map((section) => (
+                <div key={section.label || '_'} className="space-y-1">
+                  {section.label && (
+                    <p className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                      {section.label}
+                    </p>
+                  )}
+                  {section.items.map(({ href, icon: Icon, label }) => {
+                    const active = isActive(pathname, href)
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setMoreOpen(false)}
+                        className={cn(
+                          'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors',
+                          active
+                            ? 'bg-surface-tinted text-primary'
+                            : 'text-foreground hover:bg-surface-tinted'
+                        )}
+                      >
+                        <Icon size={18} />
+                        {label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              ))}
               {moreExtra}
             </div>
           </SheetContent>
