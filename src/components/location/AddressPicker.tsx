@@ -258,6 +258,9 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           <p className="text-[12px] text-amber-600">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
           <input
             type="text"
+            // Remount on a new no-address point so the uncontrolled value doesn't
+            // carry a name forward from the previous bad-geocode pin.
+            key={`manual-${preview.coords?.lat.toFixed(4)},${preview.coords?.lng.toFixed(4)}`}
             aria-label="Название места или ориентир"
             defaultValue={preview.address}
             onChange={(e) => setManualName(e.target.value)}

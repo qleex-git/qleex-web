@@ -113,7 +113,7 @@ export interface Location {
 export interface SavedAddress extends Location {
   id: string
   label: Exclude<PlaceLabel, 'SALON' | 'MASTER_STUDIO' | 'MASTER_HOME'>
-  title?: string   // user-set nickname, e.g. "Дача"
+  // `title` (user-set nickname, e.g. "Дача") is inherited from Location.
   createdAt: string
   updatedAt: string
 }
