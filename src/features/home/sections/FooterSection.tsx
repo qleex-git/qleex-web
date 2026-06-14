@@ -57,6 +57,12 @@ export function FooterSection() {
             <h4 className="mb-4 text-sm font-bold text-foreground">Мастерам</h4>
             <ul className="space-y-2.5">
               <li>
+                {/* Публичный лендинг (тот же хост) — crawlable, ведёт на /business */}
+                <Link href="/business" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                  Для мастеров
+                </Link>
+              </li>
+              <li>
                 <CrossDomainLink targetCtx="master" path="/auth" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
                   Стать мастером
                 </CrossDomainLink>

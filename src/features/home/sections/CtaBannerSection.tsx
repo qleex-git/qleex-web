@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useHostContext } from '@/hooks/useHostContext'
 
@@ -42,13 +43,15 @@ export function CtaBannerSection() {
               >
                 Войти как мастер
               </CrossDomainLink>
-              <CrossDomainLink
-                targetCtx="master"
-                path="/about"
+              {/* Публичный индексируемый лендинг для мастеров (тот же клиентский
+                  хост) — crawlable внутренняя ссылка. «Войти как мастер» выше
+                  по-прежнему ведёт прямо в кабинет (master /auth). */}
+              <Link
+                href="/business"
                 className="rounded-full border border-[#D4D0E0] bg-white px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
               >
                 Узнать больше
-              </CrossDomainLink>
+              </Link>
             </div>
           </div>
         </section>

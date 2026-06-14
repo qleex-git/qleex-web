@@ -23,6 +23,7 @@ type ChangeFreq = Entry['changeFrequency']
 const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: ChangeFreq }> = [
   { path: '', priority: 1.0, changeFrequency: 'weekly' },
   { path: '/masters', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/business', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/categories', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/cities', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/salons', priority: 0.7, changeFrequency: 'daily' },

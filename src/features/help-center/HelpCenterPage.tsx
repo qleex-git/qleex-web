@@ -188,20 +188,17 @@ export function HelpCenterPage() {
                   /master/about: don't compete with future explicit CTAs. */}
               {section.title === 'Для мастеров' && (
                 <div className="mt-5 text-right">
-                  {/* Cross-subdomain — /master/about is canonically served
-                      from the master subdomain. Use a plain <a> so the
-                      CLIENT_POLICY denyRule for /master/* triggers a full
-                      navigation that crosses to master.qleex.com/about
-                      instead of attempting an in-app SPA route. */}
-                  <a
-                    href="/master/about"
+                  {/* Публичный лендинг для мастеров теперь на клиентском хосте
+                      (qleex.com/business) — внутренняя SPA-ссылка, индексируема. */}
+                  <Link
+                    href="/business"
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-foreground"
                   >
                     Подробнее о&nbsp;Qleex для мастеров
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path d="M3 7h8m0 0L8 4m3 3L8 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  </a>
+                  </Link>
                 </div>
               )}
             </div>
