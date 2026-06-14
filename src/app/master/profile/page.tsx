@@ -79,6 +79,7 @@ export default function MasterProfilePage() {
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
         fiasId: profile.fiasId ?? undefined, kladrId: profile.kladrId ?? undefined,
+        serviceRadiusKm: profile.serviceRadiusKm ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
         socialVk: profile.socialVk ?? '', socialTelegram: profile.socialTelegram ?? '', website: profile.website ?? '',
         workingSince: profile.workingSince ?? undefined, tags: profile.specializationTags ?? [],
@@ -105,6 +106,9 @@ export default function MasterProfilePage() {
         address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
         latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
         fiasId: data.fiasId ?? undefined, kladrId: data.kladrId ?? undefined,
+        // Send explicit 0 (not undefined) so the master can turn off at-home; the
+        // backend maps 0 → NULL. undefined would be omitted and preserve the old value.
+        serviceRadiusKm: data.serviceRadiusKm ?? 0,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
         socialVk: normalizeSocialHandle(data.socialVk) || undefined,
@@ -290,6 +294,7 @@ export default function MasterProfilePage() {
               cityHint={watch('city') || undefined}
               error={!!errors.address}
               needsVerification={profile?.addressVerification === 'NEEDS_VERIFICATION'}
+              radiusKm={watch('serviceRadiusKm')}
               onChange={(r) => {
                 setValue('address', r.address, { shouldDirty: true, shouldValidate: true })
                 if (r.lat != null && r.lng != null) {
@@ -306,6 +311,21 @@ export default function MasterProfilePage() {
                   setValue('kladrId', undefined, { shouldDirty: true })
                 }
               }}
+            />
+          </Field>
+
+          <Field
+            label="Выезд к клиенту"
+            hint="Радиус выезда от вашего адреса в км. 0 — не выезжаю. Зона показывается на карте и в профиле."
+          >
+            <input
+              type="number"
+              min={0}
+              max={200}
+              step={1}
+              placeholder="0"
+              {...register('serviceRadiusKm', { valueAsNumber: true })}
+              className="w-32 rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary"
             />
           </Field>
         </Section>

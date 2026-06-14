@@ -17,6 +17,11 @@ export function buildProfileSchema() {
     geoSource: z.enum(['MANUAL', 'BROWSER', 'GEOCODER', 'IMPORT']).optional(),
     fiasId: z.string().max(64).optional(),
     kladrId: z.string().max(32).optional(),
+    // At-home travel radius (km). 0 = no at-home service (turn off).
+    serviceRadiusKm: z.union([
+      z.number().int().min(0, 'Минимум 0').max(200, 'Максимум 200 км'),
+      z.nan().transform(() => undefined),
+    ]).optional(),
     avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
     cancellationWindowHours: z.union([
       z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),

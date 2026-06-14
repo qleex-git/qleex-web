@@ -28,6 +28,8 @@ interface MasterAddressPickerProps {
   cityHint?: string
   error?: boolean
   needsVerification?: boolean
+  /** At-home travel radius (km) — draws a service-zone circle around the point. */
+  radiusKm?: number
   /** Fired ONLY when the user confirms — panning alone never commits. */
   onChange: (result: MasterAddressResult) => void
 }
@@ -45,6 +47,7 @@ export function MasterAddressPicker({
   cityHint,
   error,
   needsVerification,
+  radiusKm,
   onChange,
 }: MasterAddressPickerProps) {
   const {
@@ -75,6 +78,8 @@ export function MasterAddressPicker({
   }, [onChange, preview])
 
   const hasPoint = preview.coords != null
+  const serviceCircle =
+    preview.coords && radiusKm && radiusKm > 0 ? { center: preview.coords, radiusKm } : undefined
 
   return (
     <div className="space-y-2">
@@ -95,6 +100,7 @@ export function MasterAddressPicker({
           cooperativeGestures
           centerPin
           centerPinLifted={ui.lifted}
+          radiusCircle={serviceCircle}
           onLoad={handleMapLoad}
           onMoveStart={handleMoveStart}
           onMoveEnd={handleMoveEnd}

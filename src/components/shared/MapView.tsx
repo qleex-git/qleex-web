@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import Map, { Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
+import Map, { Marker, Popup, NavigationControl, Source, Layer, type MapRef } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './MapView.css'
 import { cn } from '@/lib/utils'
 import { MAP_STYLE_URL } from '@/lib/location/tile-config'
+import { circlePolygon } from '@/lib/location/geo-circle'
 
 // Default: Ekaterinburg (app default city)
 const DEFAULT_CENTER = { lat: 56.8389, lng: 60.6057 }
@@ -46,6 +47,8 @@ interface MapViewProps {
   onLoad?: () => void
   /** Fires on a maplibre error (e.g. tile/style host unreachable). */
   onError?: () => void
+  /** Translucent service-zone circle (e.g. a master's at-home travel radius). */
+  radiusCircle?: { center: { lat: number; lng: number }; radiusKm: number }
 }
 
 export function MapView({
@@ -69,6 +72,7 @@ export function MapView({
   cooperativeGestures = false,
   onLoad,
   onError,
+  radiusCircle,
 }: MapViewProps) {
   const [popupMarker, setPopupMarker] = useState<MapMarker | null>(null)
 
@@ -114,6 +118,13 @@ export function MapView({
       onClick={(e) => handleMapClick(e.lngLat.lat, e.lngLat.lng)}
     >
       {interactive && <NavigationControl position="top-right" showCompass={false} />}
+
+      {radiusCircle && radiusCircle.radiusKm > 0 && (
+        <Source id="service-radius" type="geojson" data={circlePolygon(radiusCircle.center, radiusCircle.radiusKm)}>
+          <Layer id="service-radius-fill" type="fill" paint={{ 'fill-color': '#7c3aed', 'fill-opacity': 0.1 }} />
+          <Layer id="service-radius-line" type="line" paint={{ 'line-color': '#7c3aed', 'line-width': 1.5, 'line-opacity': 0.5 }} />
+        </Source>
+      )}
 
       {markers.map((marker) => {
         const isSelected = marker.id === selectedMarkerId

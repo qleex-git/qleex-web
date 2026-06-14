@@ -20,7 +20,7 @@ import {
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { ReviewCard } from '@/components/shared/ReviewCard'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
-import { ChevronLeft, MapPin, Clock, ShieldCheck, ChevronDown, Sparkles, Share2 } from 'lucide-react'
+import { ChevronLeft, MapPin, Clock, ShieldCheck, ChevronDown, Sparkles, Share2, Navigation2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useViewerContext } from '@/hooks/useViewerContext'
@@ -297,6 +297,11 @@ export function MasterProfilePage({
                   {master.address}
                 </span>
               )}
+              {master.serviceRadiusKm ? (
+                <span className="flex items-center gap-1.5 font-medium text-primary">
+                  <Navigation2 size={13} />Выезжаю в радиусе {master.serviceRadiusKm} км
+                </span>
+              ) : null}
               {isOnline && (
                 <span className="flex items-center gap-1.5 font-medium text-state-success">
                   <span className="h-2 w-2 rounded-full bg-state-success" />Онлайн

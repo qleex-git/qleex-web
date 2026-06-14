@@ -57,6 +57,10 @@ const EXCEPTION_FILES = new Set([
   // stops can't reference CSS custom properties). Same category as chart colors.
   'src/components/master/ShareAssetsCard.tsx',
   'src/lib/qr/styledQr.ts',
+  // MapView paints the service-radius circle via a maplibre Layer `paint` spec,
+  // which takes a literal colour string — maplibre cannot resolve CSS custom
+  // properties. Same category as the canvas/QR literal-hex exceptions above.
+  'src/components/shared/MapView.tsx',
 ])
 
 function collectTsxFiles(dir: string): string[] {

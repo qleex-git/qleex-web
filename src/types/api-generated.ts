@@ -9918,6 +9918,8 @@ export interface components {
             /** Format: int64 */
             reviewCount: number;
             schedule: components["schemas"]["MasterScheduleDto"][];
+            /** Format: int32 */
+            serviceRadiusKm?: number;
             services: components["schemas"]["MasterServiceDto"][];
             shortAddress?: string;
             slug?: string;
@@ -12048,6 +12050,8 @@ export interface components {
             precisionLevel?: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
             /** @enum {string} */
             profileType?: "INDIVIDUAL" | "SALON_OWNER";
+            /** Format: int32 */
+            serviceRadiusKm?: number;
             shortAddress?: string;
             socialInstagram?: string;
             socialTelegram?: string;
