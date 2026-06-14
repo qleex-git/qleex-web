@@ -20,7 +20,7 @@ const MAX_COUNT = 10
 
 /** Allowed DaData API params for suggest beyond query/count (whitelist). */
 const ALLOWED_SUGGEST_PARAMS = new Set([
-  'from_bound', 'to_bound', 'locations', 'locations_boost',
+  'from_bound', 'to_bound', 'locations', 'locations_boost', 'locations_geo',
   'restrict_value', 'language',
 ])
 

@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/stores/auth'
-import type { LatLng } from './types'
+import type { LatLng, PrecisionLevel } from './types'
 
 /**
  * Client-side wrappers around the server DaData proxy.
@@ -33,10 +33,16 @@ export interface AddressSuggestion {
     area_with_type?: string
     street?: string
     street_with_type?: string
+    street_fias_id?: string  // for house drill-down (locations:[{street_fias_id}])
     house?: string
     house_type?: string
     block?: string
     block_type?: string
+    flat?: string
+    flat_type?: string
+    fias_id?: string         // ГАР/ФИАС id of the most granular resolved part
+    fias_level?: string      // "7"=house, "8"=flat, "3"=street, "1"=city …
+    kladr_id?: string
     metro?: Array<{ name: string; line?: string; distance?: number }>
     qc_geo?: string          // DaData geocoding confidence: "0" exact, "1" near, "2" street, "3" city
   }
@@ -49,16 +55,20 @@ export async function searchAddress(
   query: string,
   opts: {
     count?: number
-    locations?: Array<{ city?: string; kladr_id?: string }>
+    locations?: Array<{ city?: string; kladr_id?: string; street_fias_id?: string }>
     /** DaData granularity bounds — e.g. street→house keeps city/region noise out. */
     fromBound?: string
     toBound?: string
     /** Restrict results strictly to `locations` (no out-of-city fallback). */
     restrictValue?: boolean
+    /** Prefer results inside a radius of these points (DaData `locations_geo`). */
+    locationsGeo?: Array<{ lat: number; lon: number; radius_meters?: number }>
+    /** Boost (don't restrict) ranking towards these regions (DaData `locations_boost`). */
+    locationsBoost?: Array<{ kladr_id?: string; city?: string }>
     signal?: AbortSignal
   } = {},
 ): Promise<AddressSuggestion[]> {
-  const { count = 7, locations, fromBound, toBound, restrictValue, signal } = opts
+  const { count = 7, locations, fromBound, toBound, restrictValue, locationsGeo, locationsBoost, signal } = opts
   if (!query || query.trim().length < ADDRESS_MIN_CHARS) return []
   try {
     const res = await fetch(DADATA_ROUTE, {
@@ -71,6 +81,8 @@ export async function searchAddress(
         ...(fromBound ? { from_bound: { value: fromBound } } : {}),
         ...(toBound ? { to_bound: { value: toBound } } : {}),
         ...(restrictValue ? { restrict_value: true } : {}),
+        ...(locationsGeo ? { locations_geo: locationsGeo } : {}),
+        ...(locationsBoost ? { locations_boost: locationsBoost } : {}),
       }),
       signal,
     })
@@ -79,6 +91,58 @@ export async function searchAddress(
     return (data.suggestions ?? []) as AddressSuggestion[]
   } catch {
     return []
+  }
+}
+
+/** Is this suggestion a street (not yet a house)? Drives the house drill-down. */
+export function isStreetLevel(s: AddressSuggestion): boolean {
+  const d = s.data
+  if (!d) return false
+  return !d.house && (d.fias_level === '3' || !!d.street_with_type)
+}
+
+/**
+ * House-level drill-down for a selected STREET suggestion (Я-style «выбрал улицу →
+ * список домов»). Scopes DaData to that street via its fias id and forces
+ * house→flat granularity. Falls back to a text drill-down when DaData omits the
+ * street fias id, so the feature never silently no-ops.
+ */
+export async function searchHouses(
+  street: AddressSuggestion,
+  opts: { count?: number; signal?: AbortSignal } = {},
+): Promise<AddressSuggestion[]> {
+  const { count = 7, signal } = opts
+  const streetFias = street.data?.street_fias_id ?? (street.data?.fias_level === '3' ? street.data?.fias_id : undefined)
+  const base = street.unrestricted_value || street.value
+  if (!streetFias) {
+    // No fias → prime DaData with "<street>, " at house granularity.
+    return searchAddress(`${base}, `, { count, fromBound: 'house', toBound: 'flat', signal })
+  }
+  return searchAddress(base, {
+    count,
+    locations: [{ street_fias_id: streetFias }],
+    fromBound: 'house',
+    toBound: 'flat',
+    restrictValue: true,
+    signal,
+  })
+}
+
+/**
+ * DaData `qc_geo` → our `PrecisionLevel` (deterministic). qc_geo: 0 exact house,
+ * 1 nearest house, 2 street, 3 settlement, 4 city, 5 undefined. GENERALIZED is a
+ * backend-only privacy level (snap-to-grid for anon viewers) — never assigned here.
+ */
+export function precisionFromQc(qc?: string): PrecisionLevel {
+  switch (qc) {
+    case '0':
+    case '1':
+      return 'EXACT'
+    case '2':
+    case '3':
+      return 'AREA'
+    default: // '4', '5', undefined, anything unexpected
+      return 'NONE'
   }
 }
 
@@ -156,7 +220,7 @@ export function abortPendingReverseGeocodes(): void {
 
 export async function reverseGeocode(
   point: LatLng,
-  opts: { signal?: AbortSignal } = {},
+  opts: { signal?: AbortSignal; radiusMeters?: number } = {},
 ): Promise<AddressSuggestion | null> {
   const key = reverseKey(point)
   if (reverseCache.has(key)) return reverseCache.get(key) ?? null
@@ -176,7 +240,12 @@ export async function reverseGeocode(
     const res = await fetch(`${DADATA_ROUTE}?op=reverse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ lat: point.lat, lon: point.lng, count: 1 }),
+      body: JSON.stringify({
+        lat: point.lat,
+        lon: point.lng,
+        count: 1,
+        ...(opts.radiusMeters ? { radius_meters: opts.radiusMeters } : {}),
+      }),
       signal,
     })
     if (!res.ok) {

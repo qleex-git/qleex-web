@@ -5,8 +5,73 @@ import {
   landmarkFromSuggestion,
   isHighConfidence,
   formatShortAddress,
+  searchAddress,
+  searchHouses,
+  precisionFromQc,
+  isStreetLevel,
   type AddressSuggestion,
 } from '../geocoding'
+
+describe('precisionFromQc — deterministic qc_geo → PrecisionLevel', () => {
+  it.each([
+    ['0', 'EXACT'], ['1', 'EXACT'], ['2', 'AREA'], ['3', 'AREA'],
+    ['4', 'NONE'], ['5', 'NONE'], [undefined, 'NONE'], ['garbage', 'NONE'],
+  ] as const)('qc_geo %s → %s', (qc, expected) => {
+    expect(precisionFromQc(qc as string | undefined)).toBe(expected)
+  })
+})
+
+describe('isStreetLevel', () => {
+  it('true for a street suggestion without a house', () => {
+    expect(isStreetLevel({ value: 'ул Ленина', data: { street_with_type: 'ул Ленина', fias_level: '3' } })).toBe(true)
+  })
+  it('false once a house is present', () => {
+    expect(isStreetLevel({ value: 'ул Ленина, 5', data: { street_with_type: 'ул Ленина', house: '5' } })).toBe(false)
+  })
+})
+
+describe('DaData request params (locations_geo / boost / drill-down / radius)', () => {
+  const originalFetch = global.fetch
+  let lastBody: Record<string, unknown> = {}
+  beforeEach(() => {
+    lastBody = {}
+    global.fetch = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      lastBody = JSON.parse((init?.body as string) ?? '{}')
+      return new Response(JSON.stringify({ suggestions: [] }), { status: 200 })
+    }) as typeof fetch
+  })
+  afterEach(() => { global.fetch = originalFetch })
+
+  it('searchAddress forwards locations_geo + locations_boost', async () => {
+    await searchAddress('Ленина', {
+      locationsGeo: [{ lat: 55.7, lon: 37.6, radius_meters: 300 }],
+      locationsBoost: [{ kladr_id: '77' }],
+    })
+    expect(lastBody.locations_geo).toEqual([{ lat: 55.7, lon: 37.6, radius_meters: 300 }])
+    expect(lastBody.locations_boost).toEqual([{ kladr_id: '77' }])
+  })
+
+  it('searchHouses with street_fias_id scopes to the street at house→flat granularity', async () => {
+    await searchHouses({ value: 'ул Ленина', data: { street_fias_id: 'abc-fias', street_with_type: 'ул Ленина', fias_level: '3' } })
+    expect(lastBody.locations).toEqual([{ street_fias_id: 'abc-fias' }])
+    expect(lastBody.from_bound).toEqual({ value: 'house' })
+    expect(lastBody.to_bound).toEqual({ value: 'flat' })
+    expect(lastBody.restrict_value).toBe(true)
+  })
+
+  it('searchHouses without fias falls back to a text drill-down (no silent no-op)', async () => {
+    await searchHouses({ value: 'ул Ленина', unrestricted_value: 'г Москва, ул Ленина', data: { street_with_type: 'ул Ленина' } })
+    expect(lastBody.query).toBe('г Москва, ул Ленина, ')
+    expect(lastBody.from_bound).toEqual({ value: 'house' })
+    expect(lastBody.locations).toBeUndefined()
+  })
+
+  it('reverseGeocode forwards radius_meters', async () => {
+    abortPendingReverseGeocodes()
+    await reverseGeocode({ lat: 55.71, lng: 37.61 }, { radiusMeters: 500 })
+    expect(lastBody.radius_meters).toBe(500)
+  })
+})
 
 describe('formatShortAddress — city-less, pretty address', () => {
   const sugg = (data: AddressSuggestion['data'], value = ''): AddressSuggestion => ({ value, data })
