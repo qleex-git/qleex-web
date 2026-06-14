@@ -15,6 +15,7 @@ vi.mock('@/lib/location/useMapReverse', () => ({
     handleMoveEnd: vi.fn(),
     handleMapTap: vi.fn(),
     handleGeolocate: vi.fn(),
+    handleMapLoad: vi.fn(),
   }),
 }))
 vi.mock('@/components/shared/LazyMapView', () => ({ LazyMapView: () => <div data-testid="map" /> }))

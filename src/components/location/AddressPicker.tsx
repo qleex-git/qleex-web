@@ -70,8 +70,8 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
 
   const {
     mapRef, initialCenter, preview, ui, isRequesting,
-    handleSearchChange, handleMoveStart, handleMoveEnd, handleMapTap, handleGeolocate,
-  } = useMapReverse({ initialAddress: initial?.displayAddress ?? '', initialCoords, cityHint })
+    handleSearchChange, handleMoveStart, handleMoveEnd, handleMapTap, handleGeolocate, handleMapLoad,
+  } = useMapReverse({ initialAddress: initial?.displayAddress ?? '', initialCoords, cityHint, autoLocate: true })
 
   const [accessNotes, setAccessNotes] = useState<AccessNotes>(initial?.accessNotes ?? {})
 
@@ -204,6 +204,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           cooperativeGestures
           centerPin
           centerPinLifted={ui.lifted}
+          onLoad={handleMapLoad}
           onMoveStart={handleMoveStart}
           onMoveEnd={handleMoveEnd}
           onMapClick={handleMapTap}

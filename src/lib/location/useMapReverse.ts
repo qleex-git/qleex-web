@@ -34,7 +34,12 @@ const SESSION_REVERSE_CAP = 60 // soft per-mount guard against quota burn
  * ignored. Remount via a React `key` to reset on async load (e.g. profile fetch).
  */
 export function useMapReverse(
-  { initialAddress, initialCoords, cityHint }: { initialAddress?: string; initialCoords?: LatLng | null; cityHint?: string },
+  {
+    initialAddress,
+    initialCoords,
+    cityHint,
+    autoLocate = false,
+  }: { initialAddress?: string; initialCoords?: LatLng | null; cityHint?: string; autoLocate?: boolean },
 ) {
   const { request, isRequesting } = useCurrentLocation()
   const mapRef = useRef<MapRef | null>(null)
@@ -172,6 +177,18 @@ export function useMapReverse(
     }
   }, [request, flyTo, runReverse])
 
+  // Auto-locate on open (delivery-app pattern): once the map is loaded, prompt
+  // for geolocation and centre on the user — but only for a NEW address (editing
+  // an existing point must not jump away from it). Fires once per mount; the
+  // browser permission banner surfaces here. Denied/unsupported degrade silently
+  // (request() short-circuits), so the manual search/drag flow is unaffected.
+  const autoLocatedRef = useRef(false)
+  const handleMapLoad = useCallback(() => {
+    if (!autoLocate || initialCoords || autoLocatedRef.current) return
+    autoLocatedRef.current = true
+    handleGeolocate()
+  }, [autoLocate, initialCoords, handleGeolocate])
+
   useEffect(() => () => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
     abortRef.current?.abort()
@@ -199,5 +216,6 @@ export function useMapReverse(
     handleMoveEnd,
     handleMapTap,
     handleGeolocate,
+    handleMapLoad,
   }
 }

@@ -42,6 +42,8 @@ interface MapViewProps {
   centerPinLifted?: boolean
   /** maplibre cooperativeGestures — require two-finger/ctrl to zoom (no scroll-steal). */
   cooperativeGestures?: boolean
+  /** Fires once the map instance is fully loaded (mapRef is now usable for flyTo). */
+  onLoad?: () => void
 }
 
 export function MapView({
@@ -63,6 +65,7 @@ export function MapView({
   centerPin = false,
   centerPinLifted = false,
   cooperativeGestures = false,
+  onLoad,
 }: MapViewProps) {
   const [popupMarker, setPopupMarker] = useState<MapMarker | null>(null)
 
@@ -97,6 +100,7 @@ export function MapView({
       touchPitch={false}
       pitchWithRotate={false}
       cooperativeGestures={cooperativeGestures}
+      onLoad={onLoad ? () => onLoad() : undefined}
       onMoveStart={onMoveStart}
       onMoveEnd={(e) => {
         if (!onMoveEnd) return

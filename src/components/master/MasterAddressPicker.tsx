@@ -58,7 +58,8 @@ export function MasterAddressPicker({
     handleMoveEnd,
     handleMapTap,
     handleGeolocate,
-  } = useMapReverse({ initialAddress: value, initialCoords, cityHint })
+    handleMapLoad,
+  } = useMapReverse({ initialAddress: value, initialCoords, cityHint, autoLocate: true })
 
   const confirm = useCallback(() => {
     onChange({
@@ -94,6 +95,7 @@ export function MasterAddressPicker({
           cooperativeGestures
           centerPin
           centerPinLifted={ui.lifted}
+          onLoad={handleMapLoad}
           onMoveStart={handleMoveStart}
           onMoveEnd={handleMoveEnd}
           onMapClick={handleMapTap}
