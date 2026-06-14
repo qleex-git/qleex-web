@@ -42,7 +42,6 @@ export function FooterSection() {
                 { label: 'Услуги', href: '/categories' },
                 { label: 'Города', href: '/cities' },
                 { label: 'Салоны', href: '/salons' },
-                { label: 'Отзывы', href: '/reviews' },
                 { label: 'Помощь', href: '/help' },
               ].map(link => (
                 <li key={link.label}>
@@ -57,15 +56,12 @@ export function FooterSection() {
             <h4 className="mb-4 text-sm font-bold text-foreground">Мастерам</h4>
             <ul className="space-y-2.5">
               <li>
-                {/* Публичный лендинг (тот же хост) — crawlable, ведёт на /business */}
+                {/* Public crawlable landing — how it works + how to register.
+                    Both "learn" and "join" route through the explainer so a
+                    prospective master never lands on a bare /auth form. */}
                 <Link href="/business" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
-                  Для мастеров
+                  Как стать мастером
                 </Link>
-              </li>
-              <li>
-                <CrossDomainLink targetCtx="master" path="/auth" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
-                  Стать мастером
-                </CrossDomainLink>
               </li>
               <li>
                 <CrossDomainLink targetCtx="master" path="/dashboard" className="text-[13px] text-text-secondary transition-colors hover:text-primary">

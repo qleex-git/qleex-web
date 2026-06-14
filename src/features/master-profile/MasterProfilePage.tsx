@@ -183,30 +183,55 @@ export function MasterProfilePage({
             >
               <ChevronLeft size={20} />
             </button>
-            <div
-              className="grid overflow-hidden rounded-2xl bg-surface-tinted lg:grid-cols-2 lg:gap-2"
-              style={{ height: 480, aspectRatio: undefined }}
-            >
-              <div className="relative h-full min-h-0 overflow-hidden bg-surface-tinted">
+            {master.portfolio.length === 1 ? (
+              // Single photo → full-bleed hero (a half-empty 2-col grid looks unfinished).
+              <div className="relative overflow-hidden rounded-2xl bg-surface-tinted" style={{ height: 480 }}>
                 <Image
-                  // Wave 11a — outer `portfolio.length > 0` guard at line 189
-                  // proves [0] exists.
                   src={master.portfolio[0]!.url}
                   alt={master.displayName}
                   fill
-                  sizes="(min-width: 1024px) 600px, 100vw"
+                  sizes="(min-width: 1024px) 1200px, 100vw"
                   priority
                   className="object-cover"
                 />
               </div>
-              <div className="hidden grid-cols-2 grid-rows-2 gap-2 lg:grid">
-                {master.portfolio.slice(1, 5).map((photo) => (
-                  <div key={photo.id} className="relative overflow-hidden bg-surface-tinted">
-                    <Image src={photo.url} alt={master.displayName} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
-                  </div>
-                ))}
+            ) : (
+              <div
+                className="grid overflow-hidden rounded-2xl bg-surface-tinted lg:grid-cols-2 lg:gap-2"
+                style={{ height: 480 }}
+              >
+                <div className="relative h-full min-h-0 overflow-hidden bg-surface-tinted">
+                  <Image
+                    src={master.portfolio[0]!.url}
+                    alt={master.displayName}
+                    fill
+                    sizes="(min-width: 1024px) 600px, 100vw"
+                    priority
+                    className="object-cover"
+                  />
+                </div>
+                {/* Right column adapts to how many photos remain so there are NO
+                    empty tiles: 1→full, 2→stacked, 3→stacked, 4+→2×2 mosaic. */}
+                <div
+                  className={cn(
+                    'hidden gap-2 lg:grid',
+                    (() => {
+                      const remaining = Math.min(master.portfolio.length - 1, 4)
+                      if (remaining >= 4) return 'grid-cols-2 grid-rows-2'
+                      if (remaining === 3) return 'grid-cols-1 grid-rows-3'
+                      if (remaining === 2) return 'grid-cols-1 grid-rows-2'
+                      return 'grid-cols-1 grid-rows-1'
+                    })(),
+                  )}
+                >
+                  {master.portfolio.slice(1, 5).map((photo) => (
+                    <div key={photo.id} className="relative overflow-hidden bg-surface-tinted">
+                      <Image src={photo.url} alt={master.displayName} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             {master.portfolio.length > 1 && (
               <div className="mt-2 lg:hidden">
                 <PortfolioStrip photos={master.portfolio} masterName={master.displayName} masterId={masterId} />

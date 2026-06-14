@@ -46,7 +46,7 @@ describe('MasterSidebar', () => {
     expect(screen.getByText('Услуги')).toBeInTheDocument()
     expect(screen.getByText('Расписание')).toBeInTheDocument()
     expect(screen.getByText('Портфолио')).toBeInTheDocument()
-    expect(screen.getByText('Отзывы')).toBeInTheDocument()
+    // «Отзывы» temporarily removed from nav (see reviews-tab-hidden-2026-06-15).
     expect(screen.getByText('Клиенты')).toBeInTheDocument()
     expect(screen.getByText('Аналитика')).toBeInTheDocument()
   })

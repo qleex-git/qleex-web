@@ -11,7 +11,6 @@ import {
   Bell,
   Clock,
   ImageIcon,
-  Star,
   TrendingUp,
   UsersRound,
   Wallet,
@@ -50,7 +49,6 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
     { shortPath: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi() },
     { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
-    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -69,7 +67,6 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
-    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },

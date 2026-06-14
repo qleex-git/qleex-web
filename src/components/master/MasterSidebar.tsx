@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, Star, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -37,7 +37,6 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
-    { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -62,7 +61,6 @@ const SALON_GROUPS: NavGroup[] = [
   ] },
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
-    { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },

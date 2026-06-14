@@ -27,7 +27,8 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: Cha
   { path: '/categories', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/cities', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/salons', priority: 0.7, changeFrequency: 'daily' },
-  { path: '/reviews', priority: 0.5, changeFrequency: 'weekly' },
+  // '/reviews' temporarily hidden from the site (nav + sitemap) — see memory
+  // reviews-tab-hidden-2026-06-15. Route still resolves; restore when re-enabled.
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/help', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/legal', priority: 0.3, changeFrequency: 'yearly' },

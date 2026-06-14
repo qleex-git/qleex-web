@@ -405,8 +405,10 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/masters/123', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/salons/5', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
-  { host: 'master.qleex.com', path: '/help-center', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // /help-center is SHARED (articles "для клиентов и мастеров"); allowed on master
+  // so the master help page + topic cards resolve instead of 404.
+  { host: 'master.qleex.com', path: '/help-center', expected: { ruleId: 'allow', kind: 'next' } },
   // Retired landing — /about 404s (moved to qleex.com/business), NOT masked to /dashboard.
   { host: 'master.qleex.com', path: '/about', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect

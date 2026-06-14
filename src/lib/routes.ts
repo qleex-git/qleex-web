@@ -393,6 +393,10 @@ const MASTER_POLICY: HostPolicy = {
     { type: 'exact', value: '/auth' },
     { type: 'exact', value: '/auth/magic' },
     { type: 'exact', value: '/settings/privacy' },
+    // Shared help-center (articles "для клиентов и мастеров") — the master help
+    // page + its topic cards link here, so it must resolve on master.qleex.com,
+    // not 404. Same page as qleex.com/help-center.
+    { type: 'prefix', value: '/help-center' },
   ],
   rewrites: {
     '/dashboard': '/master/dashboard',
@@ -433,7 +437,6 @@ const MASTER_POLICY: HostPolicy = {
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, action: 'reject' },
     { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
-    { match: { type: 'prefix', value: '/help-center' }, action: 'reject' },
     { match: { type: 'prefix', value: '/admin' }, action: 'reject' },
     // /about retired — the prospective-master landing moved to the public
     // qleex.com/business. Explicit reject so the old URL 404s instead of
