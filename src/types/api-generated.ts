@@ -9892,10 +9892,12 @@ export interface components {
             displayName: string;
             /** Format: int32 */
             favoritesCount: number;
+            fiasId?: string;
             /** Format: uuid */
             id: string;
             innMasked: string;
             innVerified: boolean;
+            kladrId?: string;
             landmark?: string;
             /** Format: date-time */
             lastActiveAt?: string;
@@ -11002,11 +11004,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             description?: string;
+            fiasId?: string;
             geoSource?: string;
             /** Format: date-time */
             geoUpdatedAt?: string;
             /** Format: uuid */
             id: string;
+            kladrId?: string;
             landmark?: string;
             /** Format: double */
             latitude?: number;
@@ -11213,8 +11217,10 @@ export interface components {
             confidence?: number;
             /** Format: date-time */
             createdAt: string;
+            fiasId?: string;
             /** Format: uuid */
             id: string;
+            kladrId?: string;
             /** @enum {string} */
             label: "HOME" | "WORK" | "OTHER";
             landmark?: string;
@@ -11935,8 +11941,10 @@ export interface components {
             /** Format: double */
             confidence?: number;
             description?: string;
+            fiasId?: string;
             /** @enum {string} */
             geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            kladrId?: string;
             landmark?: string;
             /** Format: double */
             latitude?: number;
@@ -12023,8 +12031,10 @@ export interface components {
             /** Format: double */
             confidence?: number;
             displayName: string;
+            fiasId?: string;
             /** @enum {string} */
             geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            kladrId?: string;
             landmark?: string;
             /** Format: double */
             latitude?: number;
@@ -12056,8 +12066,10 @@ export interface components {
             address: string;
             /** Format: double */
             confidence?: number;
+            fiasId?: string;
             /** @enum {string} */
             geoSource?: "MANUAL" | "BROWSER" | "GEOCODER" | "IMPORT";
+            kladrId?: string;
             /** @enum {string} */
             label: "HOME" | "WORK" | "OTHER";
             landmark?: string;
