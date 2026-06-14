@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import type { LatLng } from '@/lib/location/types'
 import type { LocationContext } from '@/lib/location/analytics'
 import { trackDirectionsOpened } from '@/lib/location/analytics'
+import { buildRouteUrl } from '@/lib/location/route-links'
 import { RouteChoiceSheet, getPreferredRouteProvider } from './RouteChoiceSheet'
 
 interface DirectionsButtonProps {
@@ -20,14 +21,6 @@ interface DirectionsButtonProps {
   className?: string
   label?: string
   variant?: 'default' | 'compact'
-}
-
-const PROVIDER_URLS: Record<string, (d: LatLng, addr?: string) => string> = {
-  yandex_maps: (d) => `https://yandex.ru/maps/?rtext=~${d.lat}%2C${d.lng}&rtt=auto`,
-  yandex_go: (d) => `yandextaxi://route?end-lat=${d.lat}&end-lon=${d.lng}`,
-  two_gis: (d) => `https://2gis.ru/routeSearch/rsType/car/to/${d.lng},${d.lat}`,
-  apple_maps: (d, addr) => `https://maps.apple.com/?daddr=${d.lat},${d.lng}${addr ? `&q=${encodeURIComponent(addr)}` : ''}`,
-  google_maps: (d) => `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}`,
 }
 
 /**
@@ -52,9 +45,9 @@ export function DirectionsButton({
   const handleClick = useCallback(() => {
     if (!destination) return
     const pref = getPreferredRouteProvider()
-    const builder = pref ? PROVIDER_URLS[pref] : null
-    if (pref && builder) {
-      const url = builder(destination, displayAddress)
+    // Quick-open the remembered provider (origin = device-current, car mode).
+    const url = pref ? buildRouteUrl(pref, { dst: destination, address: displayAddress }) : null
+    if (pref && url) {
       trackDirectionsOpened({ provider: pref, context, entityType, entityId })
       if (typeof window !== 'undefined') {
         window.open(url, '_blank', 'noopener,noreferrer')

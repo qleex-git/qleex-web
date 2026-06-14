@@ -5,6 +5,7 @@ import { Navigation2, Car, Bus, Footprints, Landmark, Home, Briefcase, CircleDot
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import type { LatLng } from '@/lib/location/types'
 import { trackDirectionsOpened, type LocationContext, type RouteProvider } from '@/lib/location/analytics'
+import { buildRouteUrl, type TransportMode } from '@/lib/location/route-links'
 import { useSavedAddresses } from '@/hooks/useSavedAddresses'
 import { useUiState, useUpdateUiState, type UiState } from '@/hooks/useUiState'
 import { cn } from '@/lib/utils'
@@ -41,8 +42,6 @@ interface RouteChoiceSheetProps {
 
 type Platform = 'ios' | 'android' | 'desktop'
 
-type TransportMode = 'car' | 'public' | 'walk' | 'taxi'
-
 interface FromOption {
   id: 'current' | 'home' | 'work' | 'none'
   label: string
@@ -60,8 +59,6 @@ interface Provider {
   visibleOn: (p: Platform) => boolean
   /** Which transport modes this provider supports. */
   supports: (m: TransportMode) => boolean
-  /** Build the open URL given mode + optional origin. */
-  buildUrl: (args: { dst: LatLng; src: LatLng | null; mode: TransportMode; address?: string }) => string
   emoji?: string
 }
 
@@ -81,89 +78,16 @@ function detectPlatform(): Platform {
   return 'desktop'
 }
 
-/**
- * Yandex Maps route-type codes. When the mode is TAXI we fall through
- * to AUTO — Yandex Maps' web UI doesn't expose a taxi routing type;
- * the dedicated Яндекс Go provider (below) handles that case.
- */
-const YANDEX_RTT: Record<TransportMode, string> = {
-  car: 'auto',
-  public: 'mt',
-  walk: 'pd',
-  taxi: 'auto',
-}
-
-/**
- * 2GIS route-search path segment. 2GIS web only supports car + public +
- * pedestrian; when the user picks taxi we hide the 2GIS entry.
- */
-const TWO_GIS_TYPE: Record<TransportMode, string> = {
-  car: 'car',
-  public: 'bus',
-  walk: 'pedestrian',
-  taxi: 'car',
-}
-
+// URL building (incl. per-provider coordinate order) lives in lib/location/route-links.ts
+// — one tested source of truth shared with DirectionsButton. Here we only carry the
+// presentation metadata + mode/platform filtering.
 const PROVIDERS: Provider[] = [
-  {
-    id: 'yandex_maps',
-    label: 'Яндекс Карты',
-    emoji: '🗺️',
-    visibleOn: () => true,
-    supports: () => true,
-    buildUrl: ({ dst, src, mode }) => {
-      const rtt = YANDEX_RTT[mode]
-      // `rtext` accepts `from~to` or just `~to` (means "from current").
-      const from = src ? `${src.lat}%2C${src.lng}` : ''
-      return `https://yandex.ru/maps/?rtext=${from}~${dst.lat}%2C${dst.lng}&rtt=${rtt}`
-    },
-  },
-  {
-    id: 'yandex_go',
-    label: 'Яндекс Go',
-    emoji: '🚕',
-    visibleOn: (p) => p === 'ios' || p === 'android',
-    supports: (m) => m === 'taxi' || m === 'car',
-    buildUrl: ({ dst, src }) => {
-      const fromParams = src ? `&start-lat=${src.lat}&start-lon=${src.lng}` : ''
-      return `yandextaxi://route?end-lat=${dst.lat}&end-lon=${dst.lng}${fromParams}`
-    },
-  },
-  {
-    id: 'two_gis',
-    label: '2ГИС',
-    emoji: '📍',
-    visibleOn: () => true,
-    // 2GIS web does not have a taxi mode; skip it for that selection.
-    supports: (m) => m !== 'taxi',
-    buildUrl: ({ dst, src, mode }) => {
-      const type = TWO_GIS_TYPE[mode]
-      // 2GIS expects `from/<lng>,<lat>/to/<lng>,<lat>`; when no origin
-      // we give just the destination and let the app ask for the start.
-      const prefix = src ? `from/${src.lng},${src.lat}/` : ''
-      return `https://2gis.ru/routeSearch/rsType/${type}/${prefix}to/${dst.lng},${dst.lat}`
-    },
-  },
-  {
-    id: 'apple_maps',
-    label: 'Apple Maps',
-    visibleOn: (p) => p === 'ios' || p === 'desktop',
-    supports: () => true,
-    buildUrl: ({ dst, address }) =>
-      `https://maps.apple.com/?daddr=${dst.lat},${dst.lng}${address ? `&q=${encodeURIComponent(address)}` : ''}`,
-  },
-  {
-    id: 'google_maps',
-    label: 'Google Maps',
-    visibleOn: () => true,
-    supports: () => true,
-    buildUrl: ({ dst, src, mode }) => {
-      const travelmode =
-        mode === 'public' ? 'transit' : mode === 'walk' ? 'walking' : 'driving'
-      const origin = src ? `&origin=${src.lat},${src.lng}` : ''
-      return `https://www.google.com/maps/dir/?api=1&destination=${dst.lat},${dst.lng}${origin}&travelmode=${travelmode}`
-    },
-  },
+  { id: 'yandex_maps', label: 'Яндекс Карты', emoji: '🗺️', visibleOn: () => true, supports: () => true },
+  { id: 'yandex_go', label: 'Яндекс Go', emoji: '🚕', visibleOn: (p) => p === 'ios' || p === 'android', supports: (m) => m === 'taxi' || m === 'car' },
+  // 2GIS web has no taxi mode; hide it for that selection.
+  { id: 'two_gis', label: '2ГИС', emoji: '📍', visibleOn: () => true, supports: (m) => m !== 'taxi' },
+  { id: 'apple_maps', label: 'Apple Maps', visibleOn: (p) => p === 'ios' || p === 'desktop', supports: () => true },
+  { id: 'google_maps', label: 'Google Maps', visibleOn: () => true, supports: () => true },
 ]
 
 const MODES: Array<{ id: TransportMode; label: string; icon: typeof Car }> = [
@@ -250,12 +174,13 @@ export function RouteChoiceSheet({
 
   const openProvider = useCallback(
     (provider: Provider, rememberChoice: boolean) => {
-      const url = provider.buildUrl({
+      const url = buildRouteUrl(provider.id, {
         dst: destination,
         src: selectedFrom.coords,
         mode,
         address: displayAddress,
       })
+      if (!url) return
       trackDirectionsOpened({ provider: provider.id, context, entityType, entityId })
       // Persist per-account to ui_state (server-side). Fire-and-forget: if the
       // PATCH fails the optimistic update rolls back, but the user has already
