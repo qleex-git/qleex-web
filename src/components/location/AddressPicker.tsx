@@ -69,7 +69,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
       geoSource: preview.coords ? preview.geoSource : 'MANUAL',
       accessNotes: showAccessNotes ? accessNotes : undefined,
       landmarkFallback: preview.landmark,
-      isRouteSafeToOpen: true,
+      isRouteSafeToOpen: preview.coords != null, // no point → no map route link
       isPubliclyVisible: mode !== 'client', // client addresses never leave the session
     }
     // Recents is a client-only LRU (localStorage). Never seed it from a
@@ -168,9 +168,14 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
         <button
           type="button"
           onClick={confirm}
+          // Mirror the legacy picker's `disabled={!pin || resolving}`: block confirm
+          // with no address yet, or while a reverse-geocode is still in flight (else
+          // the click commits the previous drag position and drops the pending result).
+          disabled={!preview.address || ui.reverseBusy}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
             'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',
+            'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary',
           )}
         >
           <MapPin size={16} /> Подтвердить адрес

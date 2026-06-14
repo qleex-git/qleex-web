@@ -9,20 +9,32 @@ import { getRedis } from './redis'
 const DAILY_CAP = 9500
 const TTL_MS = 26 * 60 * 60 * 1000 // ~26h — survives the day boundary
 
-/** UTC day bucket. DaData resets at MSK midnight; the buffer absorbs the offset. */
+/**
+ * MSK (UTC+3) day bucket — DaData resets its daily counter at MSK midnight, so
+ * keying on the MSK date keeps our Redis bucket aligned with theirs (a UTC key
+ * would roll 3h late, undercounting the first 3h of each MSK day). `en-CA`
+ * formats as YYYY-MM-DD.
+ */
 function dayKey(): string {
-  return new Date().toISOString().slice(0, 10)
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Moscow' })
 }
 
-// Per-instance one-shot warn flags (Loki aggregates across instances).
+// Per-instance one-shot warn flags (each instance warns once per threshold per
+// day; Loki aggregates lines across instances).
 let warnedDay = ''
 let warned70 = false
 let warned90 = false
+let warnedExhausted = false
 function maybeWarn(count: number): void {
   const day = dayKey()
-  if (day !== warnedDay) { warnedDay = day; warned70 = false; warned90 = false }
+  if (day !== warnedDay) { warnedDay = day; warned70 = false; warned90 = false; warnedExhausted = false }
   if (count > DAILY_CAP) {
-    console.warn(JSON.stringify({ event: 'dadata.quota', level: 'exhausted', count, cap: DAILY_CAP }))
+    // Once per process per day — without the guard every blocked request after
+    // exhaustion would emit a line (O(req/min × instances) log storm).
+    if (!warnedExhausted) {
+      warnedExhausted = true
+      console.warn(JSON.stringify({ event: 'dadata.quota', level: 'exhausted', count, cap: DAILY_CAP }))
+    }
   } else if (count > DAILY_CAP * 0.9 && !warned90) {
     warned90 = true
     console.warn(JSON.stringify({ event: 'dadata.quota', level: '90', count, cap: DAILY_CAP }))
