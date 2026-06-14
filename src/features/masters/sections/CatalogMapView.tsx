@@ -211,7 +211,7 @@ export function CatalogMapView({
       // page scroll. Desktop (split view) keeps direct drag — no scroll conflict.
       cooperativeGestures={!isDesktop}
       locale={{
-        'CooperativeGesturesHandler.MobileText': 'Проведите по карте двумя пальцами',
+        'CooperativeGesturesHandler.MobileHelpText': 'Проведите по карте двумя пальцами',
         'CooperativeGesturesHandler.WindowsHelpText': 'Используйте Ctrl + прокрутку для масштабирования',
         'CooperativeGesturesHandler.MacHelpText': 'Используйте ⌘ + прокрутку для масштабирования',
       }}
