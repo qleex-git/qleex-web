@@ -26,6 +26,7 @@ import type { Location } from '@/lib/location/types'
 import { ChevronDown, Instagram, Music2, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
+import { revalidatePublicProfile } from '@/lib/revalidate-profile'
 import { cn } from '@/lib/utils'
 
 type FormData = ProfileFormData
@@ -137,6 +138,10 @@ export default function MasterProfilePage() {
     },
     onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      // Flush the public /m/[slug] ISR cache so avatar/profile edits are visible
+      // immediately instead of after the 5-min window. Prefer the slug from the
+      // fresh response (covers first-time profile creation) over the loaded one.
+      revalidatePublicProfile(_res?.data?.data?.slug ?? profile?.slug)
       // displayName is the master's single source of truth; the backend mirrors it onto the account
       // name, so refresh the cached store too — updates the left sidebar / TopBar without a re-login.
       if (user && vars.displayName && vars.displayName !== user.name) {

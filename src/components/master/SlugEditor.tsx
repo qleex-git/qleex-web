@@ -10,6 +10,7 @@ import { toClient } from '@/lib/urls'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { Copy, Share2, Pencil } from 'lucide-react'
+import { revalidatePublicProfile } from '@/lib/revalidate-profile'
 import type { SlugCheck } from '@/types/api'
 
 interface SlugEditorProps {
@@ -129,12 +130,16 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
     if (!value || saving) return
     setSaving(true)
     try {
-      await mastersApi.updateSlug(value)
+      const res = await mastersApi.updateSlug(value)
       track('slug_change_success', { oldSlug: slug, newSlug: value })
       toast.success('Ссылка обновлена')
       setEditing(false)
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       qc.invalidateQueries({ queryKey: ['master', 'slug'] })
+      // Warm the new public path's cache; the old slug 301-redirects to it.
+      // The backend normalizes the slug (lowercases / collapses dashes), so
+      // revalidate the canonical slug from the response — not the raw `value`.
+      revalidatePublicProfile(res.data?.data?.slug ?? value)
       onUpdated()
     } catch (err) {
       const errorCode = extractErrorCode(err)

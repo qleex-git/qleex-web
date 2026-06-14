@@ -10,6 +10,7 @@ import { handleMutationError } from '@/lib/handle-mutation-error'
 import { Trash2, ImageIcon, ShieldX, GripVertical } from 'lucide-react'
 import Image from 'next/image'
 import { useUpload } from '@/hooks/useUpload'
+import { revalidatePublicProfile } from '@/lib/revalidate-profile'
 import {
   DndContext, closestCenter, DragEndEvent, PointerSensor, KeyboardSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
@@ -30,6 +31,11 @@ export default function MasterPortfolioPage() {
     staleTime: 30_000,
   })
 
+  // Read the slug from the live cache at call time rather than the render-time
+  // `profile` closure — keeps revalidation correct even if the slug changed
+  // since this page rendered.
+  const revalidateMine = () => revalidatePublicProfile(qc.getQueryData<MasterProfile>(['master', 'me'])?.slug)
+
   const add = useMutation({
     mutationFn: async (file: File) => {
       const { publicUrl, key } = await upload(file)
@@ -37,7 +43,7 @@ export default function MasterPortfolioPage() {
         url: publicUrl, storageKey: key, sortOrder: (profile?.portfolio.length ?? 0) + 1,
       })
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Фото добавлено — обработка займёт несколько секунд') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); revalidateMine(); toast.success('Фото добавлено — обработка займёт несколько секунд') },
     onError: (err) => handleMutationError(err),
   })
 
@@ -68,12 +74,12 @@ export default function MasterPortfolioPage() {
     }
     setBatch(null)
     qc.invalidateQueries({ queryKey: ['master', 'me'] })
-    if (ok > 0) toast.success(`Добавлено фото: ${ok} — обработка займёт несколько секунд`)
+    if (ok > 0) { revalidateMine(); toast.success(`Добавлено фото: ${ok} — обработка займёт несколько секунд`) }
   }
 
   const remove = useMutation({
     mutationFn: (id: string) => mastersApi.deletePortfolioPhoto(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Фото удалено') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); revalidateMine(); toast.success('Фото удалено') },
     onError: (err) => handleMutationError(err),
   })
 
@@ -100,6 +106,7 @@ export default function MasterPortfolioPage() {
       toast.error('Не удалось изменить порядок')
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['master', 'me'] }),
+    onSuccess: () => revalidateMine(),
   })
 
   const sensors = useSensors(
