@@ -11,6 +11,7 @@ import { QualityScoreBar } from './QualityScoreBar'
 import { ArrivalReadinessBadge } from './ArrivalReadinessBadge'
 import { useSavedAddresses } from '@/hooks/useSavedAddresses'
 import { useRecentAddresses } from '@/stores/useRecentAddresses'
+import { useBuildingEntrances } from '@/lib/location/entrances'
 import { computeLocationQualityScore } from '@/lib/location/quality'
 import {
   trackLocationPickerOpened,
@@ -153,6 +154,12 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
 
   const hasPoint = preview.coords != null
 
+  // A1 — OSM building entrances near a resolved house. Only NUMBERED entrances
+  // become one-tap chips (unnumbered подъезды aren't actionable). Best-effort:
+  // empty (the common case outside big cities) renders nothing.
+  const entrancePoint = showAccessNotes && hasPoint && preview.precision === 'EXACT' ? preview.coords : null
+  const numberedEntrances = useBuildingEntrances(entrancePoint, showAccessNotes).filter((e) => e.ref)
+
   // In-picker quality + arrival-readiness feedback (parity with the legacy
   // ConfirmStep) — recomputes as the user edits access notes so they see the
   // score rise before confirming. Especially load-bearing for client addresses,
@@ -272,6 +279,30 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         <p className="text-[12px] text-amber-600">
           Это примерная точка (улица без дома). Перетащите точку на нужный дом, чтобы мастер не искал вас.
         </p>
+      )}
+
+      {numberedEntrances.length > 0 && (
+        <div className="space-y-1.5">
+          <span className="text-[12px] font-medium text-text-muted">Подъезды рядом — нажмите, чтобы подставить:</span>
+          <div className="flex flex-wrap gap-1.5">
+            {numberedEntrances.map((e, i) => (
+              <button
+                key={`${e.ref}-${i}`}
+                type="button"
+                onClick={() => setAccessNotes((prev) => ({ ...prev, entrance: e.ref }))}
+                aria-pressed={accessNotes.entrance === e.ref}
+                className={cn(
+                  'rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
+                  accessNotes.entrance === e.ref
+                    ? 'border-primary bg-primary/5 text-primary'
+                    : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',
+                )}
+              >
+                Подъезд {e.ref}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {showAccessNotes && (

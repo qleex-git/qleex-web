@@ -23,6 +23,7 @@ vi.mock('@/components/shared/LazyMapView', () => ({ LazyMapView: () => <div data
 vi.mock('@/components/master/AddressInput', () => ({ AddressInput: () => <input aria-label="search" /> }))
 vi.mock('@/components/location/picker/ArrivalDetailsForm', () => ({ ArrivalDetailsForm: () => <div data-testid="arrival" /> }))
 vi.mock('@/components/location/SavedAddressChip', () => ({ SavedAddressChip: (p: { address?: string }) => <button data-testid="chip">{p.address}</button> }))
+vi.mock('@/lib/location/entrances', () => ({ useBuildingEntrances: () => [] }))
 vi.mock('@/hooks/useSavedAddresses', () => ({ useSavedAddresses: () => ({ data: [] }) }))
 vi.mock('@/stores/useRecentAddresses', () => ({
   useRecentAddresses: (sel: (s: { recents: unknown[]; add: () => void }) => unknown) => sel({ recents: [], add: vi.fn() }),
