@@ -435,6 +435,10 @@ const MASTER_POLICY: HostPolicy = {
     { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
     { match: { type: 'prefix', value: '/help-center' }, action: 'reject' },
     { match: { type: 'prefix', value: '/admin' }, action: 'reject' },
+    // /about retired — the prospective-master landing moved to the public
+    // qleex.com/business. Explicit reject so the old URL 404s instead of
+    // masking to /dashboard (→ login bounce) via the fallback below.
+    { match: { type: 'exact', value: '/about' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/master', status: 301 },

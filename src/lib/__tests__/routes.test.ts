@@ -407,6 +407,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/salons/5', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/help-center', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Retired landing — /about 404s (moved to qleex.com/business), NOT masked to /dashboard.
+  { host: 'master.qleex.com', path: '/about', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect
   { host: 'master.qleex.com', path: '/unknown', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
