@@ -34,8 +34,9 @@ export function normalizeGeoSourceForBackend(source: GeoSource | undefined): Bac
   }
 }
 
-/** Backend→FE on read. GEOCODER is lossy (backend lost DADATA vs reverse) → DADATA. */
-export function denormalizeGeoSourceFromBackend(source: BackendGeoSource | undefined): GeoSource {
+/** Backend→FE on read. GEOCODER is lossy (backend lost DADATA vs reverse) → DADATA.
+ *  Accepts null — backend `Salon.geoSource` is nullable; null → MANUAL. */
+export function denormalizeGeoSourceFromBackend(source: BackendGeoSource | null | undefined): GeoSource {
   switch (source) {
     case 'GEOCODER':
       return 'DADATA'

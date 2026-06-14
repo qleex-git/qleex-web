@@ -18,6 +18,7 @@ import { LocationPicker } from '@/components/location/LocationPicker'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { Location } from '@/lib/location/types'
+import { normalizeGeoSourceForBackend as normalizeSource } from '@/lib/location/geo-source'
 
 /**
  * `/profile/addresses` — CRUD for the client's saved Home/Work/Other
@@ -330,8 +331,6 @@ function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
     isPubliclyVisible: false,
   }
 }
-
-import { normalizeGeoSourceForBackend as normalizeSource } from '@/lib/location/geo-source'
 
 function extractMessage(err: unknown): string | undefined {
   if (typeof err !== 'object' || err === null) return undefined

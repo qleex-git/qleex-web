@@ -13,6 +13,10 @@ import { QualityScoreBar } from '@/components/location/QualityScoreBar'
 import { SalonExternalMapLinks } from './SalonExternalMapLinks'
 import { readinessForLocation } from '@/lib/location/arrival-readiness'
 import { computeLocationQualityScore } from '@/lib/location/quality'
+import {
+  denormalizeGeoSourceFromBackend as mapGeoSourceFromBackend,
+  normalizeGeoSourceForBackend as mapGeoSource,
+} from '@/lib/location/geo-source'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 
@@ -159,8 +163,3 @@ function salonToLocation(salon: Salon): Location | null {
     isPubliclyVisible: true,
   }
 }
-
-import {
-  denormalizeGeoSourceFromBackend as mapGeoSourceFromBackend,
-  normalizeGeoSourceForBackend as mapGeoSource,
-} from '@/lib/location/geo-source'

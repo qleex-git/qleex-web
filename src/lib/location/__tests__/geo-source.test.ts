@@ -24,6 +24,7 @@ describe('denormalizeGeoSourceFromBackend', () => {
     ['IMPORT', 'IMPORT'],
     ['MANUAL', 'MANUAL'],
     [undefined, 'MANUAL'],
+    [null, 'MANUAL'], // Salon.geoSource is nullable
   ] as const)('%s → %s', (input, expected) => {
     expect(denormalizeGeoSourceFromBackend(input)).toBe(expected)
   })
