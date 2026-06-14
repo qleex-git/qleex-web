@@ -78,6 +78,7 @@ export default function MasterProfilePage() {
         displayName: profile.displayName || user?.name || '', bio: profile.bio ?? '', city: profile.city,
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
+        fiasId: profile.fiasId ?? undefined, kladrId: profile.kladrId ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
         socialVk: profile.socialVk ?? '', socialTelegram: profile.socialTelegram ?? '', website: profile.website ?? '',
         workingSince: profile.workingSince ?? undefined, tags: profile.specializationTags ?? [],
@@ -103,6 +104,7 @@ export default function MasterProfilePage() {
         displayName: data.displayName, bio: data.bio || undefined, city: data.city, cityId: matchedCity?.id,
         address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
         latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
+        fiasId: data.fiasId ?? undefined, kladrId: data.kladrId ?? undefined,
         socialInstagram: normalizeSocialHandle(data.socialInstagram) || undefined,
         socialTiktok: normalizeSocialHandle(data.socialTiktok) || undefined,
         socialVk: normalizeSocialHandle(data.socialVk) || undefined,
@@ -294,10 +296,14 @@ export default function MasterProfilePage() {
                   setValue('latitude', r.lat, { shouldDirty: true })
                   setValue('longitude', r.lng, { shouldDirty: true })
                   setValue('geoSource', normalizeGeoSource(r.geoSource), { shouldDirty: true })
+                  setValue('fiasId', r.fiasId, { shouldDirty: true })
+                  setValue('kladrId', r.kladrId, { shouldDirty: true })
                 } else {
                   setValue('latitude', undefined, { shouldDirty: true })
                   setValue('longitude', undefined, { shouldDirty: true })
                   setValue('geoSource', undefined, { shouldDirty: true })
+                  setValue('fiasId', undefined, { shouldDirty: true })
+                  setValue('kladrId', undefined, { shouldDirty: true })
                 }
               }}
             />

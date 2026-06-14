@@ -75,6 +75,8 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
       geoSource: mapGeoSource(loc.geoSource),
       accessNotes: loc.accessNotes as Record<string, unknown> | undefined,
       landmark: loc.landmarkFallback,
+      fiasId: loc.fiasId,
+      kladrId: loc.kladrId,
     })
   }
   // Optimistic quality score + suggestions — same helper as the

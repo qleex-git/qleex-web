@@ -38,6 +38,10 @@ export interface OnboardingDraft {
   // MANUAL/NEEDS_VERIFICATION instead of the geocoded EXACT it had).
   coords?: { lat: number | null; lng: number | null }
   geoSource?: string
+  // Canonical address ids — additive optional (no version bump; older v4 drafts
+  // simply lack them and re-capture on re-pick).
+  fiasId?: string
+  kladrId?: string
   // Portfolio photos attached during the wizard (already uploaded + attached to
   // the profile — kept here only to render thumbnails on resume, not re-upload).
   photos: { url: string; storageKey: string }[]

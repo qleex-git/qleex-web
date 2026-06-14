@@ -63,6 +63,8 @@ export default function MasterOnboardingPage() {
   const [address, setAddress] = useState('')
   const [coords, setCoords] = useState<{ lat?: number; lng?: number }>({})
   const [geoSource, setGeoSource] = useState<UpsertMasterProfileDto['geoSource']>(undefined)
+  const [fiasId, setFiasId] = useState<string | undefined>(undefined)
+  const [kladrId, setKladrId] = useState<string | undefined>(undefined)
   const [photos, setPhotos] = useState<{ url: string; storageKey: string }[]>([])
   const hasProfileRef = useRef(false)
   // Count of portfolio photos that already existed on the server when the wizard
@@ -98,6 +100,8 @@ export default function MasterOnboardingPage() {
         setAddress(draft.address || '')
         if (draft.coords) setCoords({ lat: draft.coords.lat ?? undefined, lng: draft.coords.lng ?? undefined })
         if (draft.geoSource) setGeoSource(draft.geoSource as UpsertMasterProfileDto['geoSource'])
+        setFiasId(draft.fiasId)
+        setKladrId(draft.kladrId)
         setPhotos(draft.photos || [])
         setStep(draft.step || 0)
       } else if (profile) {
@@ -130,11 +134,13 @@ export default function MasterOnboardingPage() {
       address,
       coords: { lat: coords.lat ?? null, lng: coords.lng ?? null },
       geoSource,
+      fiasId,
+      kladrId,
       photos,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, photos])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, fiasId, kladrId, photos])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -316,7 +322,7 @@ export default function MasterOnboardingPage() {
     }
     setBusy(true)
     try {
-      await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng, geoSource })
+      await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng, geoSource, fiasId, kladrId })
       go(6, 'next')
     } catch {
       toast.error('Не удалось сохранить адрес. Попробуйте ещё раз')
@@ -599,6 +605,8 @@ export default function MasterOnboardingPage() {
                   setAddress(r.address)
                   setCoords({ lat: r.lat, lng: r.lng })
                   setGeoSource(r.lat != null && r.lng != null ? normalizeGeoSource(r.geoSource) : undefined)
+                  setFiasId(r.lat != null && r.lng != null ? r.fiasId : undefined)
+                  setKladrId(r.lat != null && r.lng != null ? r.kladrId : undefined)
                 }}
               />
             </Field>

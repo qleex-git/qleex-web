@@ -51,8 +51,8 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
   const addRecent = useRecentAddresses((s) => s.add)
 
   const pickPrefilled = useCallback(
-    (address: string, lat?: number, lng?: number, notes?: AccessNotes) => {
-      handleSearchChange(address, lat, lng) // seeds preview + flies the map
+    (address: string, lat?: number, lng?: number, notes?: AccessNotes, meta?: { fiasId?: string; kladrId?: string }) => {
+      handleSearchChange(address, lat, lng, meta) // seeds preview (+ canonical ids) + flies the map
       if (notes) setAccessNotes(notes)
     },
     [handleSearchChange],
@@ -77,6 +77,8 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
       geoSource: preview.coords ? preview.geoSource : 'MANUAL',
       accessNotes: showAccessNotes ? accessNotes : undefined,
       landmarkFallback: preview.landmark,
+      fiasId: preview.coords ? preview.fiasId : undefined,
+      kladrId: preview.coords ? preview.kladrId : undefined,
       isRouteSafeToOpen: preview.coords != null, // no point → no map route link
       isPubliclyVisible: mode !== 'client', // client addresses never leave the session
     }
@@ -99,7 +101,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
               label={a.label}
               title={a.title ?? undefined}
               address={a.shortAddress ?? a.address}
-              onClick={() => pickPrefilled(a.shortAddress ?? a.address, a.latitude, a.longitude, (a.accessNotes ?? undefined) as AccessNotes | undefined)}
+              onClick={() => pickPrefilled(a.shortAddress ?? a.address, a.latitude, a.longitude, (a.accessNotes ?? undefined) as AccessNotes | undefined, { fiasId: a.fiasId ?? undefined, kladrId: a.kladrId ?? undefined })}
             />
           ))}
           {recents.map((r) => (
@@ -110,6 +112,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
               onClick={() => pickPrefilled(
                 r.location.shortAddress ?? r.location.displayAddress,
                 r.location.lat, r.location.lng, r.location.accessNotes,
+                { fiasId: r.location.fiasId, kladrId: r.location.kladrId },
               )}
             />
           ))}

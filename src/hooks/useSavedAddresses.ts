@@ -20,6 +20,9 @@ export interface SavedAddressApi {
   landmark?: string | null
   /** Geocoder self-reported confidence 0..1 — drives LOW_CONFIDENCE badge. */
   confidence?: number | null
+  /** Canonical DaData/ГАР ids — stable de-dup key. */
+  fiasId?: string | null
+  kladrId?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -38,6 +41,8 @@ export interface UpsertSavedAddressInput {
   geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'
   accessNotes?: Record<string, string>
   landmark?: string
+  fiasId?: string
+  kladrId?: string
   confidence?: number
 }
 

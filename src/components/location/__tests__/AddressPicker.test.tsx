@@ -7,7 +7,7 @@ vi.mock('@/lib/location/useMapReverse', () => ({
   useMapReverse: () => ({
     mapRef: { current: null },
     initialCenter: { lat: 55, lng: 37 },
-    preview: { address: 'ул. Тверская, д. 5', coords: { lat: 55.76, lng: 37.6 }, precision: 'EXACT', geoSource: 'DADATA', landmark: 'м. Тверская' },
+    preview: { address: 'ул. Тверская, д. 5', coords: { lat: 55.76, lng: 37.6 }, precision: 'EXACT', geoSource: 'DADATA', landmark: 'м. Тверская', fiasId: 'fias-1', kladrId: 'kladr-1' },
     ui: { lifted: false, zoomTooFar: false, reverseBusy: false, reverseFailed: false },
     isRequesting: false,
     handleSearchChange: vi.fn(),
@@ -45,6 +45,8 @@ describe('AddressPicker — unified', () => {
       isPubliclyVisible: true,
       accessNotes: undefined,
       landmarkFallback: 'м. Тверская',
+      fiasId: 'fias-1',   // canonical ids forwarded to the upsert
+      kladrId: 'kladr-1',
     }))
   })
 

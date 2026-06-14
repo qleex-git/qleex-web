@@ -15,6 +15,8 @@ export function buildProfileSchema() {
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
     geoSource: z.enum(['MANUAL', 'BROWSER', 'GEOCODER', 'IMPORT']).optional(),
+    fiasId: z.string().max(64).optional(),
+    kladrId: z.string().max(32).optional(),
     avatarUrl: z.string().url('Некорректный URL').optional().or(z.literal('')),
     cancellationWindowHours: z.union([
       z.number().int().min(0, 'Минимум 0').max(168, 'Максимум 168'),

@@ -6,7 +6,7 @@ import { searchAddress, searchHouses, isStreetLevel, formatShortAddress, ADDRESS
 
 interface AddressInputProps {
   value: string
-  onChange: (value: string, lat?: number, lng?: number) => void
+  onChange: (value: string, lat?: number, lng?: number, meta?: { fiasId?: string; kladrId?: string }) => void
   placeholder?: string
   error?: boolean
   disabled?: boolean
@@ -140,6 +140,7 @@ export function AddressInput({
         short,
         lat !== undefined && Number.isFinite(lat) ? lat : undefined,
         lng !== undefined && Number.isFinite(lng) ? lng : undefined,
+        { fiasId: s.data?.fias_id, kladrId: s.data?.kladr_id },
       )
     },
     [onChange, cityHint],

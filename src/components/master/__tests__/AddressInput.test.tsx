@@ -17,7 +17,8 @@ const { AddressInput } = await import('../AddressInput')
 
 const TVERSKAYA = {
   value: 'г Москва, ул Тверская, д 1',
-  data: { geo_lat: '55.7558', geo_lon: '37.6173', house: '1' }, // house-level → commits
+  // house-level → commits, with canonical ids forwarded to the upsert
+  data: { geo_lat: '55.7558', geo_lon: '37.6173', house: '1', fias_id: 'fias-123', kladr_id: 'kladr-456' },
 }
 
 describe('AddressInput', () => {
@@ -62,7 +63,7 @@ describe('AddressInput', () => {
     // The suggestion renders as a listbox option; selecting it forwards coords.
     const option = await screen.findByRole('option', { name: TVERSKAYA.value })
     await user.click(option)
-    expect(onChange).toHaveBeenLastCalledWith(TVERSKAYA.value, 55.7558, 37.6173)
+    expect(onChange).toHaveBeenLastCalledWith(TVERSKAYA.value, 55.7558, 37.6173, { fiasId: 'fias-123', kladrId: 'kladr-456' })
   })
 
   it('forwards free text with NO coordinates (manual entry → needs verification)', async () => {

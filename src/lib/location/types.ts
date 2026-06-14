@@ -95,6 +95,10 @@ export interface Location {
    *  or when precisionLevel is AREA. Client prefers this over a vague
    *  displayAddress in UI. */
   landmarkFallback?: string
+  /** Canonical DaData/ГАР ids of the resolved address — stable de-dup key,
+   *  provider-independent. Present only for a geocoder-resolved point. */
+  fiasId?: string
+  kladrId?: string
   /** True when route apps can be opened with (lat,lng) or with the address. */
   isRouteSafeToOpen: boolean
   /** True when the full coordinates are allowed to leave this viewer's

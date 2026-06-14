@@ -54,6 +54,8 @@ export const salonsApi = {
     geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT'
     accessNotes?: Record<string, unknown>
     landmark?: string
+    fiasId?: string
+    kladrId?: string
     confidence?: number
   }) =>
     api.put<ApiResponse<Salon>>('/app/salons/me', data),

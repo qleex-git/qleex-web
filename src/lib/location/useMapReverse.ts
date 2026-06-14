@@ -45,6 +45,10 @@ export function useMapReverse(
   const [precision, setPrecision] = useState<PrecisionLevel>(initialCoords ? 'EXACT' : 'NONE')
   const [geoSource, setGeoSource] = useState<GeoLocation['geoSource']>(initialCoords ? 'DADATA' : 'MANUAL')
   const [landmark, setLandmark] = useState<string | undefined>(undefined)
+  // Canonical address ids — captured from the picked suggestion / reverse result,
+  // forwarded to the upsert so saves carry a stable de-dup key.
+  const [fiasId, setFiasId] = useState<string | undefined>(undefined)
+  const [kladrId, setKladrId] = useState<string | undefined>(undefined)
 
   const [initialCenter] = useState<LatLng>(initialCoords ?? DEFAULT_MAP_CENTER)
   const [lifted, setLifted] = useState(false)
@@ -87,23 +91,30 @@ export function useMapReverse(
   }, [])
 
   /** Search-field change: a suggestion with coords flies there; free text drops coords. */
-  const handleSearchChange = useCallback((text: string, lat?: number, lng?: number) => {
-    setReverseFailed(false)
-    if (lat != null && lng != null) {
-      setPreviewAddress(text)
-      setPreviewCoords({ lat, lng })
-      setPrecision('EXACT')
-      setGeoSource('DADATA')
-      setLandmark(undefined)
-      flyTo(lat, lng)
-    } else {
-      setPreviewAddress(text)
-      setPreviewCoords(null)
-      setPrecision('NONE')
-      setGeoSource('MANUAL')
-      setLandmark(undefined) // drop a stale landmark from a prior reverse/suggestion
-    }
-  }, [flyTo])
+  const handleSearchChange = useCallback(
+    (text: string, lat?: number, lng?: number, meta?: { fiasId?: string; kladrId?: string }) => {
+      setReverseFailed(false)
+      if (lat != null && lng != null) {
+        setPreviewAddress(text)
+        setPreviewCoords({ lat, lng })
+        setPrecision('EXACT')
+        setGeoSource('DADATA')
+        setLandmark(undefined)
+        setFiasId(meta?.fiasId)
+        setKladrId(meta?.kladrId)
+        flyTo(lat, lng)
+      } else {
+        setPreviewAddress(text)
+        setPreviewCoords(null)
+        setPrecision('NONE')
+        setGeoSource('MANUAL')
+        setLandmark(undefined) // drop a stale landmark from a prior reverse/suggestion
+        setFiasId(undefined)
+        setKladrId(undefined)
+      }
+    },
+    [flyTo],
+  )
 
   // sourceOverride: the geolocate path resolves the address by reverse-geocoding
   // a BROWSER-GPS point — the provenance is BROWSER, not GEOCODER_REVERSE.
@@ -125,6 +136,8 @@ export function useMapReverse(
         setPrecision(high ? 'EXACT' : 'AREA')
         setGeoSource(sourceOverride ?? 'GEOCODER_REVERSE')
         setLandmark(landmarkFromSuggestion(s))
+        setFiasId(s.data?.fias_id)
+        setKladrId(s.data?.kladr_id)
       })
       .catch(() => { if (!ctrl.signal.aborted) setReverseFailed(true) })
       .finally(() => { if (!ctrl.signal.aborted) setReverseBusy(false) })
@@ -166,8 +179,8 @@ export function useMapReverse(
   // Stable object identities — so consumers that pass these (or derive callbacks
   // from them) to memoised children don't churn on every unrelated render.
   const preview = useMemo(
-    () => ({ address: previewAddress, coords: previewCoords, precision, geoSource, landmark }),
-    [previewAddress, previewCoords, precision, geoSource, landmark],
+    () => ({ address: previewAddress, coords: previewCoords, precision, geoSource, landmark, fiasId, kladrId }),
+    [previewAddress, previewCoords, precision, geoSource, landmark, fiasId, kladrId],
   )
   const ui = useMemo(
     () => ({ lifted, zoomTooFar, reverseBusy, reverseFailed }),

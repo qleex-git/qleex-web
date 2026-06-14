@@ -15,6 +15,8 @@ export interface MasterAddressResult {
   precisionLevel: PrecisionLevel
   geoSource: GeoLocation['geoSource']
   landmark?: string
+  fiasId?: string
+  kladrId?: string
 }
 
 interface MasterAddressPickerProps {
@@ -66,6 +68,8 @@ export function MasterAddressPicker({
       precisionLevel: preview.coords ? preview.precision : 'NONE',
       geoSource: preview.coords ? preview.geoSource : 'MANUAL',
       landmark: preview.landmark,
+      fiasId: preview.coords ? preview.fiasId : undefined,
+      kladrId: preview.coords ? preview.kladrId : undefined,
     })
   }, [onChange, preview])
 

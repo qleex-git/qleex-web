@@ -85,6 +85,8 @@ export default function ProfileAddressesPage() {
       precisionLevel: location.precisionLevel,
       geoSource: normalizeSource(location.geoSource),
       accessNotes: location.accessNotes as Record<string, string> | undefined,
+      fiasId: location.fiasId,
+      kladrId: location.kladrId,
     }
 
     try {
@@ -341,6 +343,8 @@ function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
     // through so the picker's Step 3 preview can show the "Рядом с
     // м. Тверская" fallback when confidence is low.
     landmarkFallback: row.landmark ?? undefined,
+    fiasId: row.fiasId ?? undefined,
+    kladrId: row.kladrId ?? undefined,
     isRouteSafeToOpen: true,
     isPubliclyVisible: false,
   }
