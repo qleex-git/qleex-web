@@ -48,7 +48,7 @@ export default async function CitiesPage() {
               <li key={city.id}>
                 <Link
                   href={`/masters?city=${city.slug}`}
-                  className="inline-flex rounded-full border border-border-interactive bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-border-focus hover:text-primary"
+                  className="inline-flex min-h-[var(--tap)] items-center rounded-full border border-border-interactive bg-white px-4 py-2 text-sm font-medium transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.97]"
                 >
                   {city.name}
                 </Link>
@@ -66,7 +66,7 @@ export default async function CitiesPage() {
               <li key={city.id}>
                 <Link
                   href={`/masters?city=${city.slug}`}
-                  className="inline-flex rounded-full border border-border-interactive bg-white px-4 py-2 text-sm text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
+                  className="inline-flex min-h-[var(--tap)] items-center rounded-full border border-border-interactive bg-white px-4 py-2 text-sm text-text-secondary transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.97]"
                 >
                   {city.name}
                 </Link>

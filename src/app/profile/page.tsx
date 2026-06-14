@@ -173,7 +173,7 @@ export default function ProfilePage() {
           href="/profile/edit"
           aria-label="Редактировать профиль"
           data-testid="profile-edit-link"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-primary"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary transition-[color,background-color,transform] hover:bg-surface-tinted hover:text-primary active:scale-[0.95]"
         >
           <Pencil size={16} />
         </Link>

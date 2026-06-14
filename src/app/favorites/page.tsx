@@ -141,7 +141,7 @@ export default function FavoritesPage() {
               <button
                 onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
                 className={cn(
-                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'added'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',
@@ -152,7 +152,7 @@ export default function FavoritesPage() {
               <button
                 onClick={() => { setSortBy('visited'); track('favorites_sort_changed', { sortBy: 'visited' }) }}
                 className={cn(
-                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'visited'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',

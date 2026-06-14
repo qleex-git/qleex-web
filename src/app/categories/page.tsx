@@ -40,10 +40,10 @@ export default async function CategoriesPage() {
           <li key={c.value}>
             <Link
               href={categoryHref(c.value)}
-              className="flex items-center gap-3 rounded-2xl border border-border-interactive bg-white px-4 py-4 transition-colors hover:border-border-focus hover:text-primary"
+              className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-interactive bg-white px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
             >
               <CategoryIcon category={c.value} size={22} className="shrink-0 text-primary" />
-              <span className="text-sm font-medium">{c.label}</span>
+              <span className="min-w-0 truncate text-sm font-medium">{c.label}</span>
             </Link>
           </li>
         ))}

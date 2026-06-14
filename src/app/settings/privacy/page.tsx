@@ -42,7 +42,7 @@ export default function PrivacySettingsPage() {
       {/* Back link */}
       <Link
         href="/profile"
-        className="inline-flex items-center gap-2 text-[14px] text-text-muted hover:text-foreground transition-colors"
+        className="-ml-2 inline-flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-2 text-[14px] text-text-muted transition-colors hover:text-foreground"
       >
         <ArrowLeft size={16} />
         К профилю
