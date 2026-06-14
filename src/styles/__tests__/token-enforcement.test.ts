@@ -52,6 +52,11 @@ const EXCEPTION_FILES = new Set([
   'src/features/auth/MasterAuthPage.tsx',
   // Profile stats uses inline hex for chart colors
   'src/app/profile/stats/page.tsx',
+  // ShareAssetsCard paints the master story image on a <canvas> and styledQr
+  // builds an SVG QR — both need literal hex (canvas pixels / SVG gradient
+  // stops can't reference CSS custom properties). Same category as chart colors.
+  'src/components/master/ShareAssetsCard.tsx',
+  'src/lib/qr/styledQr.ts',
 ])
 
 function collectTsxFiles(dir: string): string[] {

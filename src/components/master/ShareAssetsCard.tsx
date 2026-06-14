@@ -8,6 +8,7 @@ import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { buildStyledQrSvg, svgToPngBlob } from '@/lib/qr/styledQr'
 import { StyledQr } from './StyledQr'
+import { storyDisplay, storyBody, storyBrand, primaryFamily } from '@/lib/story-fonts'
 
 const BRAND_VIOLET = '#7C3AED'
 const BRAND_GOLD = '#D4AF37'
@@ -74,44 +75,133 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       const violet = brandColor('--raw-violet', BRAND_VIOLET)
       const gold = brandColor('--raw-gold', BRAND_GOLD)
 
-      const grad = ctx.createLinearGradient(0, 0, W, H)
-      grad.addColorStop(0, violet)
-      grad.addColorStop(1, '#4C1D95')
-      ctx.fillStyle = grad
-      ctx.fillRect(0, 0, W, H)
+      // Fonts must be loaded before any fillText, otherwise the canvas silently
+      // falls back to a system font. Resolve the next/font families + the exact
+      // weights we draw. Degrade gracefully if loading fails.
+      const famDisplay = primaryFamily(storyDisplay.style.fontFamily)
+      const famBody = primaryFamily(storyBody.style.fontFamily)
+      const famBrand = primaryFamily(storyBrand.style.fontFamily)
+      await Promise.all([
+        document.fonts.load(`800 122px "${famDisplay}"`),
+        document.fonts.load(`700 28px "${famBody}"`),
+        document.fonts.load(`600 40px "${famBody}"`),
+        document.fonts.load(`700 90px "${famBrand}"`),
+      ]).catch(() => { /* fall back to system font */ })
 
-      ctx.textAlign = 'center'
-      ctx.fillStyle = '#FFFFFF'
-      ctx.font = '600 56px system-ui, -apple-system, sans-serif'
-      ctx.fillText('Запишитесь онлайн', W / 2, 260)
-
-      ctx.font = '800 84px system-ui, -apple-system, sans-serif'
-      wrap(profile.displayName, 16).forEach((ln, i) => ctx.fillText(ln, W / 2, 400 + i * 96))
-
-      if (profile.averageRating != null && profile.reviewCount > 0) {
-        ctx.fillStyle = gold
-        ctx.font = '600 52px system-ui, -apple-system, sans-serif'
-        ctx.fillText(`★ ${profile.averageRating.toFixed(1)}  ·  ${profile.reviewCount} отзывов`, W / 2, 690)
+      // letterSpacing on Canvas2D is recent — set via a guarded cast so older
+      // engines (and the TS DOM lib if it lags) don't break the render.
+      const setTracking = (v: string) => {
+        try { (ctx as unknown as { letterSpacing: string }).letterSpacing = v } catch { /* unsupported */ }
       }
 
-      // Branded QR — rasterise the styled SVG (self-contained, no taint).
+      // ── Background: «Космос-туманность» (b4) — near-black base + purple
+      //    nebula radials + violet/gold glow overlay (ports the gallery CSS). ──
+      ctx.fillStyle = '#0a0612'
+      ctx.fillRect(0, 0, W, H)
+      const nebula = (cx: number, cy: number, r: number, color: string) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+        g.addColorStop(0, color)
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = g
+        ctx.fillRect(0, 0, W, H)
+      }
+      nebula(W * 0.28, H * 0.14, W * 1.05, '#3a1466')
+      nebula(W * 0.82, H * 0.86, W * 1.05, '#5b1f7a')
+      nebula(W * 0.5, H * 0.22, W * 0.78, 'rgba(139,92,246,0.55)')
+      nebula(W * 0.8, H * 0.9, W * 0.62, 'rgba(212,175,55,0.30)')
+
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'alphabetic'
+
+      // ── Brand «Qleex» — Lora, violet→gold gradient, soft glow ──
+      ctx.font = `700 90px "${famBrand}", Georgia, serif`
+      const brandGrad = ctx.createLinearGradient(W / 2 - 160, 0, W / 2 + 160, 0)
+      brandGrad.addColorStop(0, violet)
+      brandGrad.addColorStop(1, gold)
+      ctx.save()
+      ctx.shadowColor = 'rgba(139,92,246,0.7)'
+      ctx.shadowBlur = 40
+      ctx.fillStyle = brandGrad
+      ctx.fillText('Qleex', W / 2, 232)
+      ctx.restore()
+
+      // ── Kicker «ЗАПИШИТЕСЬ ОНЛАЙН» — Manrope 700, wide tracking ──
+      ctx.font = `700 28px "${famBody}", system-ui, sans-serif`
+      ctx.fillStyle = '#c4b5fd'
+      setTracking('11px')
+      ctx.fillText('ЗАПИШИТЕСЬ ОНЛАЙН', W / 2, 332)
+      setTracking('0px')
+
+      // ── Name — Unbounded 800, glow, auto-shrink to fit width ──
+      const nameLines = wrap(profile.displayName, 13)
+      const avail = W - 200
+      let nameSize = 122
+      ctx.font = `800 ${nameSize}px "${famDisplay}", system-ui, sans-serif`
+      const widest = Math.max(...nameLines.map((l) => ctx.measureText(l).width))
+      if (widest > avail) nameSize = Math.max(64, Math.floor(nameSize * (avail / widest)))
+      const lineH = nameSize * 1.02
+      ctx.font = `800 ${nameSize}px "${famDisplay}", system-ui, sans-serif`
+      ctx.fillStyle = '#FFFFFF'
+      ctx.save()
+      ctx.shadowColor = 'rgba(139,92,246,0.6)'
+      ctx.shadowBlur = 40
+      const nameTop = 470
+      nameLines.forEach((ln, i) => ctx.fillText(ln, W / 2, nameTop + i * lineH))
+      ctx.restore()
+
+      // ── Rating — Manrope 600, the score in gold ──
+      if (profile.averageRating != null && profile.reviewCount > 0) {
+        const ratingY = nameTop + (nameLines.length - 1) * lineH + 96
+        ctx.font = `600 40px "${famBody}", system-ui, sans-serif`
+        const star = '★ '
+        const num = profile.averageRating.toFixed(1)
+        const tail = `  ·  ${profile.reviewCount} отзывов`
+        ctx.textAlign = 'left'
+        const wStar = ctx.measureText(star).width
+        const wNum = ctx.measureText(num).width
+        const wTail = ctx.measureText(tail).width
+        let x = W / 2 - (wStar + wNum + wTail) / 2
+        ctx.fillStyle = '#d8ccff'; ctx.fillText(star, x, ratingY); x += wStar
+        ctx.fillStyle = gold; ctx.fillText(num, x, ratingY); x += wNum
+        ctx.fillStyle = '#d8ccff'; ctx.fillText(tail, x, ratingY)
+        ctx.textAlign = 'center'
+      }
+
+      // ── QR — custom styled QR inside a white rounded plate with violet glow ──
+      const qrBox = 560
+      const qrX = (W - qrBox) / 2
+      const qrY = 1146
+      ctx.save()
+      ctx.shadowColor = 'rgba(139,92,246,0.5)'
+      ctx.shadowBlur = 60
+      ctx.fillStyle = '#FFFFFF'
+      ctx.beginPath()
+      ctx.roundRect(qrX, qrY, qrBox, qrBox, 34)
+      ctx.fill()
+      ctx.restore()
       await new Promise<void>((resolve) => {
         const qr = new Image()
         qr.onload = () => {
-          const box = 540
-          ctx.drawImage(qr, (W - box) / 2, 820, box, box)
+          ctx.save()
+          ctx.beginPath()
+          ctx.roundRect(qrX, qrY, qrBox, qrBox, 34)
+          ctx.clip()
+          ctx.drawImage(qr, qrX, qrY, qrBox, qrBox)
+          ctx.restore()
           resolve()
         }
         qr.onerror = () => resolve()
-        qr.src = 'data:image/svg+xml,' + encodeURIComponent(buildStyledQrSvg(qrData, { size: 540, quiet: 3 }))
+        qr.src = 'data:image/svg+xml,' + encodeURIComponent(buildStyledQrSvg(qrData, { size: qrBox, quiet: 3 }))
       })
 
-      ctx.fillStyle = '#FFFFFF'
-      ctx.font = '500 44px system-ui, -apple-system, sans-serif'
-      if (bookingUrl) ctx.fillText(bookingUrl.replace(/^https?:\/\//, ''), W / 2, 1490)
-
-      ctx.font = '800 60px system-ui, -apple-system, sans-serif'
-      ctx.fillText('Qleex', W / 2, 1740)
+      // ── URL ──
+      if (bookingUrl) {
+        ctx.font = `600 40px "${famBody}", system-ui, sans-serif`
+        ctx.fillStyle = '#efe9ff'
+        setTracking('2px')
+        ctx.fillText(bookingUrl.replace(/^https?:\/\//, ''), W / 2, qrY + qrBox + 84)
+        setTracking('0px')
+      }
 
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'))
       if (!blob) throw new Error('toBlob failed')
@@ -141,7 +231,9 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
   if (!qrData) return null
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4">
+    // Story-font .variable classes only register the @font-face (no visible
+    // font change here) so makeStory's canvas can load them via document.fonts.
+    <div className={`${storyDisplay.variable} ${storyBody.variable} ${storyBrand.variable} rounded-2xl border border-border-rest bg-white p-4`}>
       <p className="text-[14px] font-semibold text-foreground">Материалы для записи</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">
         QR-код и готовая сторис — делитесь, чтобы клиенты записывались
