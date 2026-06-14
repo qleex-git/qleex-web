@@ -233,6 +233,18 @@ describe('middleware integration', () => {
     expectNext(res)
     expect(res.headers.get('x-host-context')).toBeNull()
   })
+
+  // Guard: the CSP connect-src must allow BOTH Object Storage addressing styles, or
+  // presigned-PUT uploads are silently blocked by CSP (the prod "Failed to fetch" bug).
+  it('CSP connect-src allows both path-style and virtual-hosted Object Storage', async () => {
+    const res = await middleware(createRequest('/portfolio', 'master.qleex.com'))
+    const csp =
+      res.headers.get('content-security-policy') ??
+      res.headers.get('content-security-policy-report-only') ??
+      ''
+    expect(csp).toContain('https://storage.yandexcloud.net')
+    expect(csp).toContain('https://*.storage.yandexcloud.net')
+  })
 })
 
 // ─── Debug headers ───────────────────────────────────────────────────

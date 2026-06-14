@@ -159,7 +159,12 @@ function buildCsp(ctx: HostContext, nonce: string, host: string, narrowImgSrc = 
     // straight to Object Storage via a presigned URL (src/lib/upload-api.ts).
     // That fetch() is governed by connect-src — without this entry the upload
     // is blocked by the enforced prod CSP and silently fails in the master LK.
-    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://storage.yandexcloud.net https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org https://accounts.google.com https://oauth2.googleapis.com https://appleid.apple.com ${captchaHost}`,
+    // BOTH addressing styles are allowed: path-style `storage.yandexcloud.net`
+    // AND virtual-hosted `<bucket>.storage.yandexcloud.net` (`*.storage…`) — the
+    // presigned host depends on the backend's S3_PATH_STYLE, so cover both or a
+    // config flip silently breaks uploads (a CSP host-source does NOT match
+    // subdomains without the `*.` wildcard).
+    `connect-src 'self' ${apiOrigin} https://qleex.com https://master.qleex.com https://admin.qleex.com https://support.qleex.com https://api.qleex.com https://storage.yandexcloud.net https://*.storage.yandexcloud.net https://*.sentry.io https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://tiles.openfreemap.org https://accounts.google.com https://oauth2.googleapis.com https://appleid.apple.com ${captchaHost}`,
     "font-src 'self' data:",
     // Stage 4 — Google One Tap iframe needs frame-src allowance for
     // accounts.google.com. Apple uses popup not iframe; no frame-src needed.
