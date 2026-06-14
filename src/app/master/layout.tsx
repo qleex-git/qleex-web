@@ -19,16 +19,14 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const searchParams = useSearchParams()
 
   // Public master pages — skip auth, render without chrome.
-  // We check BOTH the internal rewrite target (/master/help, /master/about)
-  // AND the public-facing path (/help, /about) because Next.js'
-  // usePathname() returns the URL the user actually visited; under our
-  // host-based rewrite it's /help, /about, while server-side files live
-  // under /master/help, /master/about. Either form is valid.
+  // We check BOTH the internal rewrite target (/master/help) AND the
+  // public-facing path (/help) because Next.js' usePathname() returns the URL
+  // the user actually visited; under our host-based rewrite it's /help, while
+  // server-side files live under /master/help. Either form is valid.
+  // (/about retired — the master landing moved to qleex.com/business.)
   const isPublicPage =
     pathname === '/help' ||
-    pathname === '/about' ||
-    pathname === '/master/help' ||
-    pathname === '/master/about'
+    pathname === '/master/help'
 
   // Onboarding is a focused full-screen wizard: requires auth (so the gate below
   // still applies) but renders WITHOUT the sidebar/bottom-nav chrome.

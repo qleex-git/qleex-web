@@ -183,9 +183,9 @@ export function HelpCenterPage() {
                 ))}
               </div>
               {/* Contextual cross-link: at the foot of the master section we
-                  point readers who decided "I want to do this" to the master
-                  landing page. Tertiary text style — same logic as on
-                  /master/about: don't compete with future explicit CTAs. */}
+                  point readers who decided "I want to do this" to the public
+                  master landing (/business). Tertiary text style — don't
+                  compete with future explicit CTAs. */}
               {section.title === 'Для мастеров' && (
                 <div className="mt-5 text-right">
                   {/* Публичный лендинг для мастеров теперь на клиентском хосте

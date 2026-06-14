@@ -422,14 +422,14 @@ const MASTER_POLICY: HostPolicy = {
     '/team-chat': '/master/team-chat',
     '/fns-partner': '/master/fns-partner',
     '/promote': '/master/promote',
-    // Public landing for prospective masters (no auth required —
-    // whitelisted in app/master/layout.tsx).
-    '/about': '/master/about',
+    // The prospective-master landing moved to the public client host
+    // (qleex.com/business). master.qleex.com/about is retired → no rewrite,
+    // so it 404s via strict isolation.
   },
   // Strict cross-context isolation: client/admin paths typed on master.qleex.com
   // 404 rather than redirect. Internal cross-links that legitimately point at
-  // the client app (e.g. /master/about → справочный центр) use absolute
-  // https://qleex.com/... URLs instead of relying on a deny redirect.
+  // the client app use absolute https://qleex.com/... URLs instead of relying
+  // on a deny redirect.
   denyRules: [
     { match: { type: 'prefix', value: '/masters' }, action: 'reject' },
     { match: { type: 'prefix', value: '/salons' }, action: 'reject' },
