@@ -48,6 +48,19 @@ describe('AddressPicker — unified', () => {
     }))
   })
 
+  it('re-attaches cityHint to displayAddress while keeping shortAddress city-less', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="salon" cityHint="Москва" onConfirm={onConfirm} />)
+
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
+      displayAddress: 'Москва, ул. Тверская, д. 5', // canonical (public listing / de-dup)
+      shortAddress: 'ул. Тверская, д. 5',           // city-less for chips
+    }))
+  })
+
   it('client mode shows arrival details and commits a PRIVATE Location with accessNotes', async () => {
     const onConfirm = vi.fn()
     const user = userEvent.setup({ delay: null })

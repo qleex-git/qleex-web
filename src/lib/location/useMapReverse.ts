@@ -52,7 +52,14 @@ export function useMapReverse(
   const [reverseBusy, setReverseBusy] = useState(false)
   const [reverseFailed, setReverseFailed] = useState(false)
 
-  const justFlewRef = useRef(false)
+  // Count of programmatic flyTo's whose settle (moveEnd) must NOT trigger a
+  // reverse. A counter, not a boolean: maplibre fires `movestart` synchronously
+  // inside flyTo, so a flag cleared in handleMoveStart would be dead before the
+  // moveEnd 600ms later — that defeated suppression and let the moveEnd reverse
+  // overwrite a freshly-picked suggestion (EXACT/DADATA → AREA/GEOCODER_REVERSE).
+  // Each flyTo bumps this; each settle consumes one. User drags (no flyTo) leave
+  // it at 0 and reverse normally.
+  const flyingRef = useRef(0)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const reverseCountRef = useRef(0)
@@ -74,7 +81,7 @@ export function useMapReverse(
   }, [cityHint, initialCoords])
 
   const flyTo = useCallback((lat: number, lng: number, zoom = HOUSE_ZOOM) => {
-    justFlewRef.current = true
+    flyingRef.current += 1
     setZoomTooFar(false) // flyTo always lands at a usable zoom → drop a stale «приблизьте карту»
     mapRef.current?.flyTo({ center: [lng, lat], zoom, duration: 600 })
   }, [])
@@ -94,10 +101,13 @@ export function useMapReverse(
       setPreviewCoords(null)
       setPrecision('NONE')
       setGeoSource('MANUAL')
+      setLandmark(undefined) // drop a stale landmark from a prior reverse/suggestion
     }
   }, [flyTo])
 
-  const runReverse = useCallback((lat: number, lng: number) => {
+  // sourceOverride: the geolocate path resolves the address by reverse-geocoding
+  // a BROWSER-GPS point — the provenance is BROWSER, not GEOCODER_REVERSE.
+  const runReverse = useCallback((lat: number, lng: number, sourceOverride?: GeoLocation['geoSource']) => {
     if (reverseCountRef.current >= SESSION_REVERSE_CAP) return
     abortRef.current?.abort()
     const ctrl = new AbortController()
@@ -113,7 +123,7 @@ export function useMapReverse(
         setPreviewAddress(formatShortAddress(s, cityHint) || s.value)
         setPreviewCoords({ lat, lng })
         setPrecision(high ? 'EXACT' : 'AREA')
-        setGeoSource('GEOCODER_REVERSE')
+        setGeoSource(sourceOverride ?? 'GEOCODER_REVERSE')
         setLandmark(landmarkFromSuggestion(s))
       })
       .catch(() => { if (!ctrl.signal.aborted) setReverseFailed(true) })
@@ -122,12 +132,13 @@ export function useMapReverse(
 
   const handleMoveStart = useCallback(() => {
     setLifted(true)
-    justFlewRef.current = false // a user drag after a flyTo must re-enable reverse
+    // Do NOT touch flyingRef here — maplibre fires movestart for programmatic
+    // flyTo too, so clearing it would defeat the moveEnd suppression below.
   }, [])
 
   const handleMoveEnd = useCallback((center: LatLng, zoom: number) => {
     setLifted(false)
-    if (justFlewRef.current) { justFlewRef.current = false; return }
+    if (flyingRef.current > 0) { flyingRef.current -= 1; return } // settle of a programmatic fly
     if (zoom < MIN_REVERSE_ZOOM) { setZoomTooFar(true); return }
     setZoomTooFar(false)
     if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -142,9 +153,8 @@ export function useMapReverse(
   const handleGeolocate = useCallback(async () => {
     const coords = await request({ highAccuracy: true })
     if (coords) {
-      setGeoSource('BROWSER')
       flyTo(coords.lat, coords.lng)
-      runReverse(coords.lat, coords.lng)
+      runReverse(coords.lat, coords.lng, 'BROWSER') // provenance stays BROWSER through the reverse
     }
   }, [request, flyTo, runReverse])
 

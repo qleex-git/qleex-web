@@ -186,8 +186,11 @@ export function formatShortAddress(s: AddressSuggestion, city?: string): string 
   const parts = [head, house, block].filter(Boolean)
   if (parts.length) return parts.join(', ')
   // Area-only / unusual shapes: drop everything up to and including the city.
+  // Escape the city — names can contain regex metachars and the raw value would
+  // either throw or mis-strip.
   if (city) {
-    const stripped = s.value.replace(new RegExp(`^.*?${city}[,\\s]+`, 'i'), '').trim()
+    const escaped = city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const stripped = s.value.replace(new RegExp(`^.*?${escaped}[,\\s]+`, 'i'), '').trim()
     if (stripped) return stripped
   }
   return s.value

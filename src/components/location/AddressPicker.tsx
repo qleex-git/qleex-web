@@ -59,8 +59,16 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
   )
 
   const confirm = useCallback(() => {
+    // The dropdown + shortAddress are city-less by design (city is a separate
+    // field), but the canonical displayAddress — what public salon/master
+    // listings store + what map/2GIS de-dup keys on — should carry the city.
+    // Re-attach cityHint unless the text already includes it (manual entry).
+    const full =
+      cityHint && !preview.address.toLowerCase().includes(cityHint.toLowerCase())
+        ? `${cityHint}, ${preview.address}`
+        : preview.address
     const loc: GeoLocation = {
-      displayAddress: preview.address,
+      displayAddress: full,
       shortAddress: preview.address,
       lat: preview.coords?.lat,
       lng: preview.coords?.lng,
@@ -77,7 +85,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
     // leak into the client's "недавние" chips on the next visit.
     if (preview.coords && mode === 'client') addRecent(loc)
     onConfirm(loc)
-  }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, addRecent, onConfirm])
+  }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, cityHint, addRecent, onConfirm])
 
   const hasPoint = preview.coords != null
 

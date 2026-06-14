@@ -128,9 +128,12 @@ export function MasterAddressPicker({
       <button
         type="button"
         onClick={confirm}
+        // Block a blank confirm + confirm-while-resolving (mirrors the unified picker).
+        disabled={!preview.address || ui.reverseBusy}
         className={cn(
           'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
           'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',
+          'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary',
         )}
       >
         <MapPin size={16} /> Подтвердить адрес
