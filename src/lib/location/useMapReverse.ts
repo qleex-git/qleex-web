@@ -129,7 +129,8 @@ export function useMapReverse(
     reverseGeocode({ lat, lng }, { signal: ctrl.signal })
       .then((s) => {
         if (ctrl.signal.aborted) return
-        if (!s) { setReverseFailed(true); return }
+        // Unresolvable point — drop stale ids so they can't pair with a later manual edit.
+        if (!s) { setReverseFailed(true); setFiasId(undefined); setKladrId(undefined); return }
         const high = isHighConfidence(s)
         setPreviewAddress(formatShortAddress(s, cityHint) || s.value)
         setPreviewCoords({ lat, lng })
