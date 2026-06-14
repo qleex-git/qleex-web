@@ -123,14 +123,21 @@ export function DashboardIndividual() {
       )}
 
       {/* ═══ FEE PROMO ═══ */}
-      {/* One-time welcome modal first — only on the very first dashboard visit
-          while a promo is active. After dismissal the persistent banner takes over. */}
-      <MasterPromoCelebration
-        visible={showPromoCelebration}
-        feePromotionEndsAt={feeStatus?.feePromotionEndsAt}
-        onDismiss={dismissPromoCelebration}
-      />
-      {!showPromoCelebration && <FeePromotionBanner status={feeStatus} />}
+      {/* The 0%-commission promo only makes sense when payments (and thus a
+          commission) actually exist. Gate on showCommissionUi() so it stays
+          hidden while payments are off — same flag that hides every other
+          commission surface. One-time welcome modal first (very first dashboard
+          visit while a promo is active); the persistent banner takes over after. */}
+      {showCommissionUi() && (
+        <>
+          <MasterPromoCelebration
+            visible={showPromoCelebration}
+            feePromotionEndsAt={feeStatus?.feePromotionEndsAt}
+            onDismiss={dismissPromoCelebration}
+          />
+          {!showPromoCelebration && <FeePromotionBanner status={feeStatus} />}
+        </>
+      )}
 
       {/* ═══ STATS GRID ═══ */}
       <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
