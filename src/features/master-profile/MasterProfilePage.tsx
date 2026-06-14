@@ -177,7 +177,7 @@ export function MasterProfilePage({
           <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
             <button
               onClick={handleBack}
-              className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
+              className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
               style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >
@@ -242,7 +242,7 @@ export function MasterProfilePage({
           <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
             <button
               onClick={handleBack}
-              className="fixed z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
+              className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted"
               style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
               aria-label="Назад"
             >
@@ -526,7 +526,7 @@ export function MasterProfilePage({
       {/* ═══ ALL REVIEWS — Dialog / Sheet ═══ */}
       {isDesktop ? (
         <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <DialogContent className="max-h-[80vh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0">
+          <DialogContent className="max-h-[80svh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0">
             <DialogHeader className="px-6 pb-2 pt-6">
               <DialogTitle className="font-display text-lg">{master.reviewCount > (reviews?.length ?? 0) ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}` : `Отзывы (${reviews?.length ?? 0})`}</DialogTitle>
             </DialogHeader>

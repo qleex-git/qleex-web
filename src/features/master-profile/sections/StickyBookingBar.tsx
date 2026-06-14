@@ -26,6 +26,7 @@ export function StickyBookingBar({ visible, minPrice, label, disabled, onBook }:
       style={{ bottom: 'calc(var(--bottom-nav-h) + var(--sai-bottom) + 0.75rem)' }}
     >
       <button
+        data-testid="sticky-booking-btn"
         onClick={onBook}
         disabled={disabled}
         className={cn(

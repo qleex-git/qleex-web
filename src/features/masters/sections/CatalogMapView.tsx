@@ -431,7 +431,7 @@ export function CatalogMapView({
 
   // Mobile: fullscreen map with bottom card on selection
   return (
-    <div className="relative" style={{ height: 'calc(100vh - 200px)', minHeight: 400 }}>
+    <div className="relative" style={{ height: 'calc(100dvh - 200px)', minHeight: 400 }}>
       <div
         role="region"
         aria-label={mapRegionLabel}

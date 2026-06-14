@@ -17,5 +17,5 @@ export const LazyMapView = dynamic(
 
 export const LazyMapViewFull = dynamic(
   () => import('./MapView').then((m) => ({ default: m.MapView })),
-  { ssr: false, loading: () => <MapSkeleton className="h-[70vh]" /> },
+  { ssr: false, loading: () => <MapSkeleton className="h-[70dvh]" /> },
 )

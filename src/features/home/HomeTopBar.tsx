@@ -89,7 +89,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
   return (
     <header
       ref={headerRef}
-      className="fixed left-0 right-0 top-0 z-50"
+      className="fixed left-0 right-0 top-0 z-40"
       style={{
         background: `rgba(255, 255, 255, ${bgOpacity})`,
         borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${borderOpacity})`,
@@ -135,7 +135,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
           ) : isAuthenticated ? (
             <Popover open={avatarOpen} onOpenChange={setAvatarOpen}>
               <PopoverTrigger asChild>
-                <button className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                <button className="flex h-11 w-11 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                   <Avatar className="h-10 w-10 cursor-pointer transition-opacity hover:opacity-75">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                     <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">
@@ -148,7 +148,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80vh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
               >
                 {/* User card header */}
                 <div className="p-4 pb-3">
@@ -250,8 +250,10 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
 
           {/* Mobile hamburger */}
           <button
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
             onClick={toggleMenu}
+            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? (
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

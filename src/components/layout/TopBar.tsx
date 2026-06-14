@@ -15,7 +15,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { CityPicker } from '@/components/shared/CitySheet'
+import { CityPicker, CityListBody } from '@/components/shared/CitySheet'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
 import { cn } from '@/lib/utils'
@@ -50,6 +51,9 @@ export function TopBar() {
   const searchParams = useSearchParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
+  // Mobile-only city control. Desktop keeps the anchored CityPicker popover;
+  // on phones the same city list opens as a bottom Drawer via ResponsiveSheet.
+  const [mobileCityOpen, setMobileCityOpen] = useState(false)
 
   // Keep the search box in sync with the catalog's `q` param so the TopBar and
   // the /masters hero never show contradictory values: the hero (or back/
@@ -151,7 +155,7 @@ export function TopBar() {
     <>
     <header
       ref={headerRef}
-      className="fixed left-0 right-0 top-0 z-50 border-b border-border-rest/60 bg-white pt-[var(--sai-top)]"
+      className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-white pt-[var(--sai-top)]"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
 
@@ -217,7 +221,7 @@ export function TopBar() {
         {/* Right side */}
         <div className="flex items-center gap-3">
 
-          {/* City */}
+          {/* City — desktop: anchored popover */}
           <CityPicker
             open={cityOpen}
             onOpenChange={setCityOpen}
@@ -232,6 +236,17 @@ export function TopBar() {
             </button>
           </CityPicker>
 
+          {/* City — mobile: icon button opening a bottom Drawer */}
+          <button
+            type="button"
+            onClick={() => setMobileCityOpen(true)}
+            aria-label={`Город: ${selectedCity.name}. Сменить город`}
+            data-testid="topbar-city-btn-mobile"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4F2F7] text-primary transition-colors hover:bg-[#EEEAF4] active:scale-[0.97] sm:hidden"
+          >
+            <MapPin size={18} />
+          </button>
+
           {/* Auth: Avatar popover / Login button */}
           {authResolving ? (
             // Same shape as the "Войти" button — invisible reserves the slot
@@ -239,7 +254,7 @@ export function TopBar() {
             // "Войти" flash for returning users on F5.
             <div
               aria-hidden
-              className="ml-1 rounded-full border border-transparent px-10 py-2.5 text-sm font-bold invisible"
+              className="ml-1 rounded-full border border-transparent px-7 py-2.5 text-sm font-bold invisible sm:px-10"
             >
               Войти
             </div>
@@ -259,7 +274,7 @@ export function TopBar() {
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80vh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
               >
                 {/* User card header */}
                 <div className="p-4 pb-3">
@@ -288,7 +303,8 @@ export function TopBar() {
                     </Link>
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="shrink-0 rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
+                      aria-label="Закрыть меню"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-1.5 text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
                     >
                       <X size={20} strokeWidth={2.5} />
                     </button>
@@ -372,22 +388,11 @@ export function TopBar() {
           ) : (
             <button
               onClick={() => openAuth()}
-              className="rounded-full border border-primary/20 bg-primary/10 px-10 py-2.5 text-sm font-bold text-foreground backdrop-blur-md transition-all duration-200 hover:bg-primary/20 hover:scale-[1.03] active:scale-[0.98]"
+              className="rounded-full border border-primary/20 bg-primary/10 px-7 py-2.5 text-sm font-bold text-foreground backdrop-blur-md transition-all duration-200 hover:bg-primary/20 hover:scale-[1.03] active:scale-[0.98] sm:px-10"
             >
               Войти
             </button>
           )}
-
-          {/* Mobile menu toggle */}
-          <button
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
         </div>
       </div>
 
@@ -410,6 +415,23 @@ export function TopBar() {
         </form>
       </div>
     </header>
+    {/* Mobile city control — bottom Drawer (desktop uses the anchored popover above) */}
+    <ResponsiveSheet
+      open={mobileCityOpen}
+      onOpenChange={setMobileCityOpen}
+      title="Выберите город"
+      context="topbar_city"
+    >
+      <CityListBody
+        selected={selectedCity}
+        cities={cities}
+        listMaxHeightClass="max-h-[55svh]"
+        onSelect={(city) => {
+          handleCitySelect(city)
+          setMobileCityOpen(false)
+        }}
+      />
+    </ResponsiveSheet>
     {/* Spacer for fixed header */}
     <div className="h-[var(--topbar-h)]" />
     </>

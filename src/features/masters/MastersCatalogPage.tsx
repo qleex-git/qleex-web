@@ -31,7 +31,7 @@ import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/
 
 const LazyCatalogMapView = dynamic(
   () => import('./sections/CatalogMapView').then((m) => ({ default: m.CatalogMapView })),
-  { ssr: false, loading: () => <div className="h-[70vh] animate-pulse rounded-2xl bg-surface-tinted" /> },
+  { ssr: false, loading: () => <div className="h-[70dvh] animate-pulse rounded-2xl bg-surface-tinted" /> },
 )
 
 /* ── Types (keep — SSR page.tsx depends on these exports) ──────── */

@@ -211,6 +211,59 @@ test.describe('Mobile regression — M3', () => {
     }
   })
 
+  // ── Phase 1 chrome fixes (non-home client TopBar) ──────────────────────
+  // Guards for: dead hamburger removed, working mobile city control, chrome
+  // tap targets, sticky booking bar never overlapping the bottom nav.
+
+  test('non-home TopBar: no dead hamburger, working city control (logged-out)', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    await seedTestData()
+
+    await page.goto('/masters')
+    await expect(page.getByTestId('masters-heading')).toBeVisible({ timeout: 10_000 })
+
+    // The old dead hamburger (aria-label "Открыть меню") must NOT exist on a
+    // non-home client page — navigation lives in the bottom nav now.
+    await expect(page.getByRole('button', { name: 'Открыть меню' })).toHaveCount(0)
+
+    // The mobile city control must be present, >=44px, and open the picker.
+    const cityBtn = page.getByTestId('topbar-city-btn-mobile')
+    await expect(cityBtn).toBeVisible()
+    const box = await cityBtn.boundingBox()
+    expect(box).toBeTruthy()
+    expect(box!.height).toBeGreaterThanOrEqual(44 - 2)
+    expect(box!.width).toBeGreaterThanOrEqual(44 - 2)
+
+    await cityBtn.click()
+    await expect(page.getByTestId('city-search-input')).toBeVisible({ timeout: 5_000 })
+  })
+
+  test('master profile: sticky booking bar clears the bottom nav (no overlap)', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    const seed = await seedTestData()
+
+    await page.goto(`/masters/${seed.masterId}`)
+    await expect(page.getByTestId('master-profile-name')).toBeVisible({ timeout: 10_000 })
+
+    // The client bottom nav must be present on a mobile master profile.
+    const bottomNav = page.locator('nav[aria-label="Навигация"]')
+    await expect(bottomNav).toBeVisible()
+
+    // Scroll down so the main book button leaves the viewport — that is what
+    // reveals the sticky booking bar (visible = showStickyBtn && services > 0).
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+
+    const stickyBtn = page.getByTestId('sticky-booking-btn')
+    await expect(stickyBtn).toBeVisible({ timeout: 5_000 })
+
+    // The whole point of E1: the bar's bottom edge must clear the nav's top edge.
+    const barBox = await stickyBtn.boundingBox()
+    const navBox = await bottomNav.boundingBox()
+    expect(barBox).toBeTruthy()
+    expect(navBox).toBeTruthy()
+    expect(barBox!.y + barBox!.height).toBeLessThanOrEqual(navBox!.y + 2)
+  })
+
   test('all buttons >= 44px height (spot check)', async ({ page }) => {
     await setMobileViewport(page, IPHONE_15)
     const seed = await seedTestData()

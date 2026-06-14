@@ -37,6 +37,14 @@ export default defineConfig({
       use: { ...devices['iPhone 14'] },
     },
     {
+      // 375px viewport (iPhone 13 mini is exactly 375×812; Playwright's
+      // `iPhone SE` device is the old 320×568 form factor, not what we test).
+      // Enforces the no-horizontal-scroll-@375 invariant (RESPONSIVE_CONTRACTS §10).
+      name: 'mobile-se',
+      testIgnore: ['visual.spec.ts', 'visual-responsive.spec.ts'],
+      use: { ...devices['iPhone 13 mini'] },
+    },
+    {
       name: 'visual',
       testMatch: ['visual.spec.ts', 'visual-responsive.spec.ts'],
       retries: 0,
