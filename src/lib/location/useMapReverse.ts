@@ -149,6 +149,17 @@ export function useMapReverse(
       .finally(() => { if (!ctrl.signal.aborted) setReverseBusy(false) })
   }, [cityHint])
 
+  // A4 — name the CURRENT pin manually when the geocoder has no address for it
+  // (новостройки lag DaData). The dropped pin's coords stay the source of truth
+  // (routable → navigate deep links work); only the address text is user-supplied.
+  const setManualName = useCallback((text: string) => {
+    setPreviewAddress(text)
+    setPrecision('EXACT') // the pin itself is a precise routable point
+    setGeoSource('MANUAL')
+    setFiasId(undefined)
+    setKladrId(undefined)
+  }, [])
+
   const handleMoveStart = useCallback(() => {
     setLifted(true)
     // Do NOT touch flyingRef here — maplibre fires movestart for programmatic
@@ -217,5 +228,6 @@ export function useMapReverse(
     handleMapTap,
     handleGeolocate,
     handleMapLoad,
+    setManualName,
   }
 }

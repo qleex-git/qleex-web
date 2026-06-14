@@ -16,6 +16,7 @@ vi.mock('@/lib/location/useMapReverse', () => ({
     handleMapTap: vi.fn(),
     handleGeolocate: vi.fn(),
     handleMapLoad: vi.fn(),
+    setManualName: vi.fn(),
   }),
 }))
 vi.mock('@/components/shared/LazyMapView', () => ({ LazyMapView: () => <div data-testid="map" /> }))
@@ -70,6 +71,26 @@ describe('AddressPicker — unified', () => {
     expect(trackConfirmed).toHaveBeenCalledWith(expect.objectContaining({
       context: 'client_saved_addresses', method: 'dadata', precisionLevel: 'EXACT',
     }))
+  })
+
+  it('client mode forwards a typed nickname (title) on confirm', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="client" onConfirm={onConfirm} />)
+
+    await user.type(screen.getByLabelText('Название адреса'), 'Дача')
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Дача' }))
+  })
+
+  it('master mode never sets a title (nickname is client-only)', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="master" onConfirm={onConfirm} />)
+    expect(screen.queryByLabelText('Название адреса')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: undefined }))
   })
 
   it('re-attaches cityHint to displayAddress while keeping shortAddress city-less', async () => {

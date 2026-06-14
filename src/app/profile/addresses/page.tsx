@@ -75,7 +75,8 @@ export default function ProfileAddressesPage() {
           : editor.kind === 'edit'
             ? editor.row.label
             : 'OTHER',
-      title: location.placeLabel === 'OTHER' ? location.shortAddress : undefined,
+      // User-typed nickname wins; fall back to the short address for OTHER rows.
+      title: location.title ?? (location.placeLabel === 'OTHER' ? location.shortAddress : undefined),
       address: location.displayAddress,
       shortAddress: location.shortAddress,
       latitude: location.lat,
@@ -319,6 +320,7 @@ function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
     lng: row.longitude,
     precisionLevel: row.precisionLevel,
     placeLabel: row.label,
+    title: row.title ?? undefined,
     // The picker doesn't round-trip geoSource; we re-mark edits as
     // DADATA when the user re-picks from DaData (saved via
     // `normalizeSource` above), so the default here is MANUAL.

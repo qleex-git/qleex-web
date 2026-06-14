@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Crosshair, MapPin, Loader2 } from 'lucide-react'
 import { AddressInput } from '@/components/master/AddressInput'
 import { LazyMapView } from '@/components/shared/LazyMapView'
@@ -71,9 +71,19 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
   const {
     mapRef, initialCenter, preview, ui, isRequesting,
     handleSearchChange, handleMoveStart, handleMoveEnd, handleMapTap, handleGeolocate, handleMapLoad,
+    setManualName,
   } = useMapReverse({ initialAddress: initial?.displayAddress ?? '', initialCoords, cityHint, autoLocate: true })
 
   const [accessNotes, setAccessNotes] = useState<AccessNotes>(initial?.accessNotes ?? {})
+  // A2 — optional nickname for a client saved address ("Дача").
+  const [title, setTitle] = useState(initial?.title ?? '')
+  // A5 — tile/style host unreachable → degrade to search-only (no map).
+  const [tilesFailed, setTilesFailed] = useState(false)
+  const mapLoadedRef = useRef(false)
+  const handleLoad = useCallback(() => { mapLoadedRef.current = true; handleMapLoad() }, [handleMapLoad])
+  // Only treat an error as fatal if the map never loaded (host down) — ignore
+  // transient post-load tile hiccups so we don't blank a working map.
+  const handleError = useCallback(() => { if (!mapLoadedRef.current) setTilesFailed(true) }, [])
 
   // Saved/recent — client only. Hooks are always called (Rules of Hooks); the
   // query just isn't rendered for other modes.
@@ -117,6 +127,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
       lng: preview.coords?.lng,
       precisionLevel: preview.coords ? preview.precision : 'NONE',
       placeLabel: initial?.placeLabel,
+      title: showSaved ? title.trim() || undefined : undefined,
       geoSource: preview.coords ? preview.geoSource : 'MANUAL',
       accessNotes: showAccessNotes ? accessNotes : undefined,
       landmarkFallback: preview.landmark,
@@ -138,7 +149,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
       })
     }
     onConfirm(loc)
-  }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, cityHint, context, addRecent, onConfirm])
+  }, [preview, accessNotes, showAccessNotes, showSaved, title, mode, initial?.placeLabel, cityHint, context, addRecent, onConfirm])
 
   const hasPoint = preview.coords != null
 
@@ -195,36 +206,62 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         placeholder="Начните вводить улицу и дом…"
       />
 
-      <div className="relative overflow-hidden rounded-xl border border-border-rest">
-        <LazyMapView
-          mapRef={mapRef}
-          center={initialCenter}
-          zoom={initialCoords ? HOUSE_ZOOM : 12}
-          interactive
-          cooperativeGestures
-          centerPin
-          centerPinLifted={ui.lifted}
-          onLoad={handleMapLoad}
-          onMoveStart={handleMoveStart}
-          onMoveEnd={handleMoveEnd}
-          onMapClick={handleMapTap}
-          className="h-[300px]"
-        />
-        <button
-          type="button"
-          onClick={handleGeolocate}
-          aria-label="Моя геопозиция"
-          className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-surface-tinted active:scale-95"
-        >
-          {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
-        </button>
-        <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-[12px] font-medium text-white">
-          {ui.zoomTooFar ? 'Приблизьте карту, чтобы выбрать дом' : ui.reverseBusy ? 'Определяем адрес…' : 'Двигайте карту, чтобы выбрать точку'}
+      {tilesFailed ? (
+        // A5 — tile host unreachable: keep the picker usable in search-only mode
+        // (DaData suggestions still give coordinates), don't blank the flow.
+        <div className="flex h-[120px] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border-rest bg-surface-tinted/50 px-4 text-center">
+          <p className="text-[13px] font-medium text-foreground">Карта временно недоступна</p>
+          <p className="text-[12px] text-muted-foreground">Выберите адрес из подсказок выше — он сохранится с координатами.</p>
         </div>
-      </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-xl border border-border-rest">
+          <LazyMapView
+            mapRef={mapRef}
+            center={initialCenter}
+            zoom={initialCoords ? HOUSE_ZOOM : 12}
+            interactive
+            cooperativeGestures
+            centerPin
+            centerPinLifted={ui.lifted}
+            onLoad={handleLoad}
+            onError={handleError}
+            onMoveStart={handleMoveStart}
+            onMoveEnd={handleMoveEnd}
+            onMapClick={handleMapTap}
+            className="h-[300px]"
+          />
+          <button
+            type="button"
+            onClick={handleGeolocate}
+            aria-label="Моя геопозиция"
+            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-surface-tinted active:scale-95"
+          >
+            {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
+          </button>
+          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-[12px] font-medium text-white">
+            {ui.zoomTooFar ? 'Приблизьте карту, чтобы выбрать дом' : ui.reverseBusy ? 'Определяем адрес…' : 'Двигайте карту, чтобы выбрать точку'}
+          </div>
+        </div>
+      )}
 
-      {ui.reverseFailed && (
-        <p className="text-[12px] text-amber-600">Не удалось определить адрес по точке — введите его вручную.</p>
+      {ui.reverseFailed && hasPoint && (
+        // A4 — новостройки: the pin is valid but the geocoder has no address.
+        // Let the user name the place; the dropped coords stay routable.
+        <div className="space-y-1">
+          <p className="text-[12px] text-amber-600">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
+          <input
+            type="text"
+            aria-label="Название места или ориентир"
+            defaultValue={preview.address}
+            onChange={(e) => setManualName(e.target.value)}
+            placeholder="Например, ЖК «Звёздный», корпус 3, вход со двора"
+            maxLength={200}
+            className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+          />
+        </div>
+      )}
+      {ui.reverseFailed && !hasPoint && (
+        <p className="text-[12px] text-amber-600">Не удалось определить адрес по точке — поставьте точку на карте.</p>
       )}
       {!hasPoint && (preview.address?.length ?? 0) > 0 && (
         <p className="text-[12px] text-muted-foreground">
@@ -239,6 +276,22 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
 
       {showAccessNotes && (
         <ArrivalDetailsForm value={accessNotes} onChange={setAccessNotes} intent={arrivalIntent} defaultOpen={!!initial?.accessNotes} />
+      )}
+
+      {showSaved && (
+        <div>
+          {/* A2 — optional nickname so saved addresses read «Дача» not «ул. …». */}
+          <span className="mb-1 block text-[12px] font-medium text-text-muted">Название (необязательно)</span>
+          <input
+            type="text"
+            aria-label="Название адреса"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Например, Дача"
+            maxLength={100}
+            className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+          />
+        </div>
       )}
 
       {quality && (

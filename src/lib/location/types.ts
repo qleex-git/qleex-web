@@ -89,6 +89,9 @@ export interface Location {
   lng?: number
   precisionLevel: PrecisionLevel
   placeLabel?: PlaceLabel
+  /** User-set nickname for a saved client address ("Дача"). Only meaningful for
+   *  client saved addresses; ignored for master/salon. */
+  title?: string
   geoSource: GeoSource
   accessNotes?: AccessNotes
   /** "Рядом с метро Тверская" — used when reverse geocode confidence is low

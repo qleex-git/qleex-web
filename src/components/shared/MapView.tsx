@@ -44,6 +44,8 @@ interface MapViewProps {
   cooperativeGestures?: boolean
   /** Fires once the map instance is fully loaded (mapRef is now usable for flyTo). */
   onLoad?: () => void
+  /** Fires on a maplibre error (e.g. tile/style host unreachable). */
+  onError?: () => void
 }
 
 export function MapView({
@@ -66,6 +68,7 @@ export function MapView({
   centerPinLifted = false,
   cooperativeGestures = false,
   onLoad,
+  onError,
 }: MapViewProps) {
   const [popupMarker, setPopupMarker] = useState<MapMarker | null>(null)
 
@@ -101,6 +104,7 @@ export function MapView({
       pitchWithRotate={false}
       cooperativeGestures={cooperativeGestures}
       onLoad={onLoad ? () => onLoad() : undefined}
+      onError={onError ? () => onError() : undefined}
       onMoveStart={onMoveStart}
       onMoveEnd={(e) => {
         if (!onMoveEnd) return
