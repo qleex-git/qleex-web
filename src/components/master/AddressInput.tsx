@@ -2,7 +2,7 @@
 
 import { useId, useCallback, useRef, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { searchAddress, formatShortAddress, ADDRESS_MIN_CHARS, type AddressSuggestion } from '@/lib/location/geocoding'
+import { searchAddress, searchHouses, isStreetLevel, formatShortAddress, ADDRESS_MIN_CHARS, type AddressSuggestion } from '@/lib/location/geocoding'
 
 interface AddressInputProps {
   value: string
@@ -48,6 +48,8 @@ export function AddressInput({
   const [highlighted, setHighlighted] = useState(-1)
   // Suppresses the next debounced fetch right after a programmatic select.
   const justSelectedRef = useRef(false)
+  // Aborts an in-flight house drill-down if the user acts again.
+  const drillAbortRef = useRef<AbortController | null>(null)
 
   // Keep the visible text in sync if the parent resets `value` (e.g. form reset).
   useEffect(() => {
@@ -101,10 +103,31 @@ export function AddressInput({
 
   const select = useCallback(
     (s: AddressSuggestion) => {
-      justSelectedRef.current = true
-      // Store the city-less, pretty-printed address — the city lives in its own
-      // field, so we don't repeat «г Чебоксары, …» in the address value.
+      // City-less, pretty-printed address — the city lives in its own field.
       const short = formatShortAddress(s, cityHint)
+
+      // Street picked → drill down to its houses (Я-style «улица → дома»), keep
+      // the dropdown open. Not a final address, so forward text only (no coords);
+      // typing a number afterwards narrows the houses via the normal debounce.
+      if (isStreetLevel(s)) {
+        justSelectedRef.current = true // suppress the debounce the setQuery triggers
+        setQuery(`${short}, `)
+        setHighlighted(-1)
+        setOpen(true)
+        const ctrl = new AbortController()
+        drillAbortRef.current?.abort()
+        drillAbortRef.current = ctrl
+        searchHouses(s, { count: MAX_SUGGESTIONS, signal: ctrl.signal }).then((houses) => {
+          if (ctrl.signal.aborted) return
+          setSuggestions(houses)
+          setOpen(houses.length > 0)
+        }).catch(() => { /* drill-down is best-effort; typing still works */ })
+        onChange(short)
+        return
+      }
+
+      // House/flat-level → commit with coordinates.
+      justSelectedRef.current = true
       setQuery(short)
       setSuggestions([])
       setOpen(false)
