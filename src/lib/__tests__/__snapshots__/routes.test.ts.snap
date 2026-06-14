@@ -220,14 +220,14 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "deny-reject",
   },
   {
-    "input": "master.qleex.com/help-center",
+    "input": "master.qleex.com/admin/dashboard",
     "kind": "reject",
     "ruleId": "deny-reject",
   },
   {
-    "input": "master.qleex.com/admin/dashboard",
-    "kind": "reject",
-    "ruleId": "deny-reject",
+    "input": "master.qleex.com/help-center",
+    "kind": "next",
+    "ruleId": "allow",
   },
   {
     "input": "master.qleex.com/about",
@@ -391,6 +391,20 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "admin.qleex.com/random",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
+  },
+  {
+    "input": "admin.qleex.com/help-center",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
+  },
+  {
+    "input": "support.qleex.com/help-center",
     "kind": "redirect",
     "location": "/dashboard",
     "ruleId": "fallback",

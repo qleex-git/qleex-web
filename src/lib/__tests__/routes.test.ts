@@ -453,6 +453,10 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect (unknown path with no deny match)
   { host: 'admin.qleex.com', path: '/random', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  // /help-center is shared only on master (which has a help surface). Staff hosts
+  // have no help link to it → the fallback masks unknown paths to /dashboard.
+  { host: 'admin.qleex.com', path: '/help-center', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  { host: 'support.qleex.com', path: '/help-center', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
   // ── Support host (strict cross-context isolation, same as admin) ──
   { host: 'support.localhost', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },

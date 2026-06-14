@@ -190,7 +190,7 @@ export function MasterProfilePage({
                   src={master.portfolio[0]!.url}
                   alt={master.displayName}
                   fill
-                  sizes="(min-width: 1024px) 1200px, 100vw"
+                  sizes="(min-width: 1024px) 1160px, 100vw"
                   priority
                   className="object-cover"
                 />
