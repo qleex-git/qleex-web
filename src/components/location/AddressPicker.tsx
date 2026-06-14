@@ -1,22 +1,47 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Crosshair, MapPin, Loader2 } from 'lucide-react'
 import { AddressInput } from '@/components/master/AddressInput'
 import { LazyMapView } from '@/components/shared/LazyMapView'
 import { useMapReverse, HOUSE_ZOOM } from '@/lib/location/useMapReverse'
 import { ArrivalDetailsForm } from './picker/ArrivalDetailsForm'
 import { SavedAddressChip } from './SavedAddressChip'
+import { QualityScoreBar } from './QualityScoreBar'
+import { ArrivalReadinessBadge } from './ArrivalReadinessBadge'
 import { useSavedAddresses } from '@/hooks/useSavedAddresses'
 import { useRecentAddresses } from '@/stores/useRecentAddresses'
-import type { Location as GeoLocation, AccessNotes } from '@/lib/location/types'
+import { computeLocationQualityScore } from '@/lib/location/quality'
+import {
+  trackLocationPickerOpened,
+  trackLocationPickerMethod,
+  trackLocationPickerConfirmed,
+  trackSavedAddressUsed,
+  type LocationContext,
+  type PickerMethod,
+} from '@/lib/location/analytics'
+import type { Location as GeoLocation, AccessNotes, PlaceLabel } from '@/lib/location/types'
 import { cn } from '@/lib/utils'
 
+/** geoSource → the funnel `PickerMethod` it implies (best-effort at confirm time). */
+function methodFromGeoSource(gs: GeoLocation['geoSource']): PickerMethod {
+  switch (gs) {
+    case 'DADATA': return 'dadata'
+    case 'BROWSER': return 'geolocate'
+    case 'GEOCODER_REVERSE': return 'drag'
+    default: return 'manual'
+  }
+}
+
 interface AddressPickerProps {
-  /** master = business studio · client = saved/recent + private · salon = studio + notes. */
+  /** master = business studio · client = saved/recent + private · salon = studio + notes.
+   *  Only 'client' and 'salon' are wired in production; master surfaces use
+   *  MasterAddressPicker. 'master' is kept for symmetry/tests. */
   mode: 'master' | 'client' | 'salon'
   initial?: Partial<GeoLocation>
   cityHint?: string
+  /** Analytics context for the funnel events; omit to disable tracking (tests). */
+  context?: LocationContext
   onConfirm: (loc: GeoLocation) => void
   onCancel?: () => void
 }
@@ -30,10 +55,15 @@ interface AddressPickerProps {
  * addresses (replaced the legacy LocationPicker in the 2026-06 cutover). Master
  * profile/onboarding use the sibling MasterAddressPicker on the same engine.
  */
-export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: AddressPickerProps) {
+export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onCancel }: AddressPickerProps) {
   const showSaved = mode === 'client'
   const showAccessNotes = mode === 'client' || mode === 'salon'
   const arrivalIntent: 'at_home' | 'studio' = mode === 'client' ? 'at_home' : 'studio'
+
+  // Funnel: one open event per picker mount (parity with the legacy LocationPicker).
+  useEffect(() => {
+    if (context) trackLocationPickerOpened({ context })
+  }, [context])
 
   const initialCoords =
     initial?.lat != null && initial?.lng != null ? { lat: initial.lat, lng: initial.lng } : null
@@ -52,11 +82,23 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
   const addRecent = useRecentAddresses((s) => s.add)
 
   const pickPrefilled = useCallback(
-    (address: string, lat?: number, lng?: number, notes?: AccessNotes, meta?: { fiasId?: string; kladrId?: string }) => {
+    (
+      source: PickerMethod & ('saved' | 'recent'),
+      label: PlaceLabel,
+      address: string,
+      lat?: number,
+      lng?: number,
+      notes?: AccessNotes,
+      meta?: { fiasId?: string; kladrId?: string },
+    ) => {
       handleSearchChange(address, lat, lng, meta) // seeds preview (+ canonical ids) + flies the map
       if (notes) setAccessNotes(notes)
+      if (context) {
+        trackLocationPickerMethod({ method: source, context })
+        if (source === 'saved') trackSavedAddressUsed({ label, context })
+      }
     },
-    [handleSearchChange],
+    [handleSearchChange, context],
   )
 
   const confirm = useCallback(() => {
@@ -87,10 +129,35 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
     // master/salon confirm — those are public business addresses and would
     // leak into the client's "недавние" chips on the next visit.
     if (preview.coords && mode === 'client') addRecent(loc)
+    if (context) {
+      trackLocationPickerConfirmed({
+        precisionLevel: loc.precisionLevel,
+        hasAccessNotes: showAccessNotes && Object.values(accessNotes).some((v) => !!v),
+        context,
+        method: methodFromGeoSource(loc.geoSource),
+      })
+    }
     onConfirm(loc)
-  }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, cityHint, addRecent, onConfirm])
+  }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, cityHint, context, addRecent, onConfirm])
 
   const hasPoint = preview.coords != null
+
+  // In-picker quality + arrival-readiness feedback (parity with the legacy
+  // ConfirmStep) — recomputes as the user edits access notes so they see the
+  // score rise before confirming. Especially load-bearing for client addresses,
+  // which otherwise have no quality signal anywhere.
+  const quality = useMemo(
+    () =>
+      hasPoint
+        ? computeLocationQualityScore({
+            precisionLevel: preview.precision,
+            geoSource: preview.geoSource,
+            accessNotes: showAccessNotes ? accessNotes : null,
+            landmark: preview.landmark,
+          })
+        : null,
+    [hasPoint, preview.precision, preview.geoSource, preview.landmark, showAccessNotes, accessNotes],
+  )
 
   return (
     <div className="space-y-3">
@@ -102,7 +169,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
               label={a.label}
               title={a.title ?? undefined}
               address={a.shortAddress ?? a.address}
-              onClick={() => pickPrefilled(a.shortAddress ?? a.address, a.latitude, a.longitude, (a.accessNotes ?? undefined) as AccessNotes | undefined, { fiasId: a.fiasId ?? undefined, kladrId: a.kladrId ?? undefined })}
+              onClick={() => pickPrefilled('saved', a.label, a.shortAddress ?? a.address, a.latitude, a.longitude, (a.accessNotes ?? undefined) as AccessNotes | undefined, { fiasId: a.fiasId ?? undefined, kladrId: a.kladrId ?? undefined })}
             />
           ))}
           {recents.map((r) => (
@@ -111,6 +178,7 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
               label="OTHER"
               address={r.location.shortAddress ?? r.location.displayAddress}
               onClick={() => pickPrefilled(
+                'recent', 'OTHER',
                 r.location.shortAddress ?? r.location.displayAddress,
                 r.location.lat, r.location.lng, r.location.accessNotes,
                 { fiasId: r.location.fiasId, kladrId: r.location.kladrId },
@@ -159,12 +227,19 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
       )}
       {!hasPoint && (preview.address?.length ?? 0) > 0 && (
         <p className="text-[12px] text-muted-foreground">
-          Адрес без точки на карте — проверим вручную. Поставьте точку, чтобы он появился сразу.
+          Поставьте точку на карте (двигайте карту или нажмите на дом), чтобы подтвердить адрес.
         </p>
       )}
 
       {showAccessNotes && (
         <ArrivalDetailsForm value={accessNotes} onChange={setAccessNotes} intent={arrivalIntent} defaultOpen={!!initial?.accessNotes} />
+      )}
+
+      {quality && (
+        <div className="space-y-2">
+          <ArrivalReadinessBadge state={quality.arrivalReadiness} compact />
+          <QualityScoreBar score={quality} />
+        </div>
       )}
 
       <div className="flex gap-2">
@@ -181,9 +256,10 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
           type="button"
           onClick={confirm}
           // Mirror the legacy picker's `disabled={!pin || resolving}`: block confirm
-          // with no address yet, or while a reverse-geocode is still in flight (else
-          // the click commits the previous drag position and drops the pending result).
-          disabled={!preview.address || ui.reverseBusy}
+          // with no address yet, while a reverse-geocode is still in flight (else the
+          // click commits the previous drag position), or with no map point — salon +
+          // client saved addresses both require coordinates (backend rejects coord-less).
+          disabled={!preview.address || ui.reverseBusy || !hasPoint}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
             'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',

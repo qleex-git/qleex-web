@@ -25,6 +25,14 @@ vi.mock('@/hooks/useSavedAddresses', () => ({ useSavedAddresses: () => ({ data: 
 vi.mock('@/stores/useRecentAddresses', () => ({
   useRecentAddresses: (sel: (s: { recents: unknown[]; add: () => void }) => unknown) => sel({ recents: [], add: vi.fn() }),
 }))
+const trackOpened = vi.fn()
+const trackConfirmed = vi.fn()
+vi.mock('@/lib/location/analytics', () => ({
+  trackLocationPickerOpened: (a: unknown) => trackOpened(a),
+  trackLocationPickerMethod: vi.fn(),
+  trackLocationPickerConfirmed: (a: unknown) => trackConfirmed(a),
+  trackSavedAddressUsed: vi.fn(),
+}))
 
 const { AddressPicker } = await import('../AddressPicker')
 
@@ -50,6 +58,19 @@ describe('AddressPicker — unified', () => {
     }))
   })
 
+  it('fires funnel analytics (opened on mount, confirmed on confirm) when context is set', async () => {
+    trackOpened.mockClear()
+    trackConfirmed.mockClear()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="client" context="client_saved_addresses" onConfirm={vi.fn()} />)
+
+    expect(trackOpened).toHaveBeenCalledWith({ context: 'client_saved_addresses' })
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+    expect(trackConfirmed).toHaveBeenCalledWith(expect.objectContaining({
+      context: 'client_saved_addresses', method: 'dadata', precisionLevel: 'EXACT',
+    }))
+  })
+
   it('re-attaches cityHint to displayAddress while keeping shortAddress city-less', async () => {
     const onConfirm = vi.fn()
     const user = userEvent.setup({ delay: null })
@@ -60,6 +81,8 @@ describe('AddressPicker — unified', () => {
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
       displayAddress: 'Москва, ул. Тверская, д. 5', // canonical (public listing / de-dup)
       shortAddress: 'ул. Тверская, д. 5',           // city-less for chips
+      isPubliclyVisible: true,                       // salon = public business
+      accessNotes: {},                               // salon has the arrival-notes form
     }))
   })
 

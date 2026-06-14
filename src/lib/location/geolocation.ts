@@ -6,12 +6,12 @@ import type { LatLng } from './types'
 
 /**
  * Generic geolocation primitive — reusable across catalog, booking flow,
- * client profile "Мои адреса", and LocationPicker. Keeps catalog-specific
+ * client profile "Мои адреса", and AddressPicker. Keeps catalog-specific
  * URL/sort logic out of the hook.
  *
  * Consumers:
  * - `useCatalogGeo` (thin wrapper in src/hooks) — orchestrates URL + sort
- * - `LocationPicker` — uses directly via "Моя геолокация" method
+ * - `AddressPicker`/`MasterAddressPicker` — used directly via the geolocate button
  * - `Home "рядом с вами"` section — one-shot geolocate for initial sort
  */
 

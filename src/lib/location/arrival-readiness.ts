@@ -8,7 +8,7 @@ import type {
 /**
  * Optimistic client-side mirror of
  * `com.qleex.location.ArrivalReadinessService.compute(...)` — same rules,
- * same priority order, so the LocationPicker Step 3 preview can show the
+ * same priority order, so the AddressPicker preview can show the
  * badge *before* the payload round-trips to the server.
  *
  * Priority (first match wins, critical for consistency with backend):

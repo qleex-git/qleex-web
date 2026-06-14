@@ -13,7 +13,7 @@ interface QualityScoreBarProps {
 
 /**
  * Optimistic 0–100 quality bar + actionable suggestions. Shown in
- * LocationPicker Step 3 and master/salon edit so the owner sees the
+ * AddressPicker and master/salon edit so the owner sees the
  * impact of adding entrance / landmark / using DaData without waiting
  * for a round-trip.
  *

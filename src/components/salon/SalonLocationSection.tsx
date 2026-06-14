@@ -26,7 +26,7 @@ interface SalonLocationSectionProps {
 
 /**
  * Location block for `/master/salon` — shows the current address via
- * LocationCard with an inline edit button. Opens LocationPicker in a
+ * LocationCard with an inline edit button. Opens AddressPicker in a
  * dialog; on confirm, issues `PUT /app/salons/me` through `salonsApi`
  * and invalidates the `['salon', 'me']` query.
  *
@@ -75,7 +75,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
     })
   }
   // Optimistic quality score + suggestions — same helper as the
-  // LocationPicker Step 3, so the owner sees a matching number here and
+  // AddressPicker, so the owner sees a matching number here and
   // in the edit dialog. listingConsistency stays null on the client (we
   // don't know phone/hours); the full Yandex-ready grade appears in
   // `/admin/location-quality`.
@@ -138,6 +138,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
           </DialogHeader>
           <AddressPicker
             mode="salon"
+            context="salon_profile_edit"
             initial={location ?? { precisionLevel: 'EXACT', placeLabel: 'SALON' }}
             cityHint={salon.city ?? undefined}
             onConfirm={handleConfirm}

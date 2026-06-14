@@ -15,7 +15,7 @@ interface ArrivalDetailsFormProps {
 }
 
 /**
- * Collapsible arrival details form. Used by LocationPicker confirm step
+ * Collapsible arrival details form. Used by AddressPicker
  * and in booking at-home flows. Mirror of DaData-style copy so users
  * recognize the pattern from taxi/food delivery apps.
  */

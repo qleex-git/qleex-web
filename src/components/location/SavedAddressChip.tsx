@@ -29,7 +29,7 @@ const LABEL_TEXT: Record<string, string> = {
 
 /**
  * Quick-pick chip for saved Home / Work / Other addresses. Used in:
- * - LocationPicker step 1 (method chooser) — one row of chips above
+ * - AddressPicker (client mode) — one row of chips above
  *   search/geolocate buttons.
  * - Client profile "Мои адреса" section — each chip has a delete X.
  * - Booking at-home flow — Home chip sits above the address input.

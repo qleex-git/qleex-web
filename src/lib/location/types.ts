@@ -126,7 +126,7 @@ export interface RecentAddress {
 // Derived states (mirror of com.qleex.location.*)
 //
 // These are computed by the backend on read and optionally recomputed on
-// the client for optimistic previews in LocationPicker / admin dashboard.
+// the client for optimistic previews in AddressPicker / admin dashboard.
 // Keep the shape in lockstep with (all in com.qleex.location.LocationModels):
 //   * com.qleex.location.ArrivalReadiness (enum)
 //   * com.qleex.location.ListingConsistency (data class)

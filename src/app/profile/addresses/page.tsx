@@ -23,7 +23,7 @@ import { normalizeGeoSourceForBackend as normalizeSource } from '@/lib/location/
 /**
  * `/profile/addresses` — CRUD for the client's saved Home/Work/Other
  * addresses. API + hooks pre-existed (Phase 0); this page finally wires
- * them to UI. Uses `LocationPicker` for add + edit so the picker's
+ * them to UI. Uses `AddressPicker` for add + edit so the picker's
  * DaData/drag/geolocate flow is consistent with every other address
  * surface.
  *
@@ -193,6 +193,7 @@ export default function ProfileAddressesPage() {
           {editor.kind !== 'closed' && (
             <AddressPicker
               mode="client"
+              context="client_saved_addresses"
               initial={
                 editor.kind === 'edit'
                   ? apiRowToLocation(editor.row)

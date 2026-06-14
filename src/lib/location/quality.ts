@@ -19,7 +19,7 @@ import type {
  *   landmark     10
  *   confidence   10
  *
- * Used by LocationPicker Step 3 to render the QualityScoreBar + nudges
+ * Used by AddressPicker + salon/master edit to render the QualityScoreBar + nudges
  * before the payload persists — lets the user see the impact of adding
  * `entrance` or picking a DaData suggestion over typing manually.
  *

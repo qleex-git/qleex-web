@@ -54,7 +54,7 @@ export function useSavedAddresses() {
   // the query fires before the auth store rehydrates from localStorage —
   // the request goes out without a Bearer header, gets 401, and triggers
   // a single-flight refresh. Two simultaneous mounts (e.g. NearbySection
-  // + LocationPicker) doubled the burst into 2× 401 + 2× /api/auth/refresh.
+  // + the address picker) doubled the burst into 2× 401 + 2× /api/auth/refresh.
   const hydrated = useAuthStore((s) => s.hydrated)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   return useQuery({
