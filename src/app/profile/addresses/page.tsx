@@ -331,30 +331,7 @@ function apiRowToLocation(row: SavedAddressApi): Partial<Location> {
   }
 }
 
-/**
- * Normalise the picker's frontend GeoSource to the 4-value backend enum
- * (`MANUAL | BROWSER | GEOCODER | IMPORT`). The picker emits a broader
- * set (including `DADATA` and `GEOCODER_REVERSE`); both DaData variants
- * map to `GEOCODER` so the server accepts them without a 400. Without
- * this mapping, saving a DaData-picked address from the picker returns
- * HTTP 400 with "Cannot deserialize value of type GeoSource".
- */
-function normalizeSource(
-  source: Location['geoSource'],
-): UpsertSavedAddressInput['geoSource'] {
-  switch (source) {
-    case 'DADATA':
-    case 'GEOCODER_REVERSE':
-      return 'GEOCODER'
-    case 'BROWSER':
-      return 'BROWSER'
-    case 'IMPORT':
-    case 'ADMIN_OVERRIDE':
-    case 'MANUAL':
-    default:
-      return 'MANUAL'
-  }
-}
+import { normalizeGeoSourceForBackend as normalizeSource } from '@/lib/location/geo-source'
 
 function extractMessage(err: unknown): string | undefined {
   if (typeof err !== 'object' || err === null) return undefined

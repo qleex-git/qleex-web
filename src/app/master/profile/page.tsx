@@ -20,7 +20,6 @@ import { Section, Field, FormInput, FormTextarea } from '@/components/master/Mas
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { ProfileTypeSwitchDialog } from '@/components/master/ProfileTypeSwitchDialog'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
-import type { Location } from '@/lib/location/types'
 import { ChevronDown, Instagram, Music2, Send, Globe, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
@@ -31,23 +30,7 @@ type FormData = ProfileFormData
 
 const FORM_ID = 'master-profile-form'
 
-/** Map the picker's broader geoSource set onto the master form's enum. */
-function normalizeGeoSource(source: Location['geoSource']): FormData['geoSource'] {
-  switch (source) {
-    case 'DADATA':
-    case 'GEOCODER_REVERSE':
-    // An admin-fixed point is trusted — map to GEOCODER, not MANUAL (which would
-    // re-flag the address for verification and lose its VERIFIED status).
-    case 'ADMIN_OVERRIDE':
-      return 'GEOCODER'
-    case 'BROWSER':
-      return 'BROWSER'
-    case 'IMPORT':
-      return 'IMPORT'
-    default:
-      return 'MANUAL'
-  }
-}
+import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/location/geo-source'
 
 export default function MasterProfilePage() {
   const qc = useQueryClient()

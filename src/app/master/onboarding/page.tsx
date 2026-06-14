@@ -11,7 +11,6 @@ import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
-import type { Location } from '@/lib/location/types'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useUpload } from '@/hooks/useUpload'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
@@ -21,23 +20,7 @@ import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/ma
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
 import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
 
-/** Map the picker's broader geoSource set onto the profile DTO enum. */
-function normalizeGeoSource(source: Location['geoSource']): UpsertMasterProfileDto['geoSource'] {
-  switch (source) {
-    case 'DADATA':
-    case 'GEOCODER_REVERSE':
-    // An admin-fixed point is trusted — map to GEOCODER, not MANUAL (which would
-    // re-flag the address for verification and lose its VERIFIED status).
-    case 'ADMIN_OVERRIDE':
-      return 'GEOCODER'
-    case 'BROWSER':
-      return 'BROWSER'
-    case 'IMPORT':
-      return 'IMPORT'
-    default:
-      return 'MANUAL'
-  }
-}
+import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/location/geo-source'
 import Image from 'next/image'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'

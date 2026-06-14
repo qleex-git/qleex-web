@@ -160,37 +160,7 @@ function salonToLocation(salon: Salon): Location | null {
   }
 }
 
-/**
- * Backend enum → frontend GeoSource. The backend's `GeoSource` is a
- * narrower set (MANUAL/BROWSER/GEOCODER/IMPORT) than the frontend's;
- * we lossy-map to the closest match.
- */
-function mapGeoSourceFromBackend(source: Salon['geoSource']): Location['geoSource'] {
-  switch (source) {
-    case 'GEOCODER':
-      return 'DADATA'
-    case 'BROWSER':
-      return 'BROWSER'
-    case 'IMPORT':
-      return 'IMPORT'
-    case 'MANUAL':
-    default:
-      return 'MANUAL'
-  }
-}
-
-function mapGeoSource(source: Location['geoSource']): 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT' {
-  switch (source) {
-    case 'DADATA':
-    case 'GEOCODER_REVERSE':
-      return 'GEOCODER'
-    case 'BROWSER':
-      return 'BROWSER'
-    case 'IMPORT':
-      return 'IMPORT'
-    case 'ADMIN_OVERRIDE':
-    case 'MANUAL':
-    default:
-      return 'MANUAL'
-  }
-}
+import {
+  denormalizeGeoSourceFromBackend as mapGeoSourceFromBackend,
+  normalizeGeoSourceForBackend as mapGeoSource,
+} from '@/lib/location/geo-source'
