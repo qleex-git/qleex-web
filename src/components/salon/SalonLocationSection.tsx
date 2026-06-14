@@ -8,9 +8,7 @@ import { salonsApi } from '@/lib/api'
 import type { Salon } from '@/types/api'
 import type { AccessNotes, Location } from '@/lib/location/types'
 import { LocationCard } from '@/components/location/LocationCard'
-import { LocationPicker } from '@/components/location/LocationPicker'
 import { AddressPicker } from '@/components/location/AddressPicker'
-import { isUnifiedAddressPickerEnabled } from '@/lib/features'
 import { QualityScoreBar } from '@/components/location/QualityScoreBar'
 import { SalonExternalMapLinks } from './SalonExternalMapLinks'
 import { readinessForLocation } from '@/lib/location/arrival-readiness'
@@ -56,10 +54,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
 
   const location = salonToLocation(salon)
   const readiness = location ? readinessForLocation(location, true) : undefined
-  const unified = isUnifiedAddressPickerEnabled()
 
-  // Shared confirm handler — both the legacy LocationPicker and the unified
-  // <AddressPicker> emit the same `Location`, so the persist path is identical.
   const handleConfirm = (loc: Location) => {
     if (loc.lat == null || loc.lng == null || !loc.displayAddress) {
       toast.error('Сначала выберите адрес с координатами')
@@ -141,24 +136,13 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
           <DialogHeader>
             <DialogTitle>Адрес салона</DialogTitle>
           </DialogHeader>
-          {unified ? (
-            <AddressPicker
-              mode="salon"
-              initial={location ?? { precisionLevel: 'EXACT', placeLabel: 'SALON' }}
-              cityHint={salon.city ?? undefined}
-              onConfirm={handleConfirm}
-              onCancel={() => setEditing(false)}
-            />
-          ) : (
-            <LocationPicker
-              context="salon_onboarding"
-              askArrivalNotes
-              arrivalIntent="studio"
-              initial={location ?? { precisionLevel: 'EXACT', placeLabel: 'SALON' }}
-              onConfirm={handleConfirm}
-              onCancel={() => setEditing(false)}
-            />
-          )}
+          <AddressPicker
+            mode="salon"
+            initial={location ?? { precisionLevel: 'EXACT', placeLabel: 'SALON' }}
+            cityHint={salon.city ?? undefined}
+            onConfirm={handleConfirm}
+            onCancel={() => setEditing(false)}
+          />
         </DialogContent>
       </Dialog>
     </div>

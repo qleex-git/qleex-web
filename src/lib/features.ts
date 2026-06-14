@@ -174,7 +174,3 @@ export function getDefaultPaymentMode(): PaymentMode {
   return isFullCardEnabled() ? 'FULL_CARD' : 'DEPOSIT_PLUS_CASH'
 }
 
-/** Roll out the unified <AddressPicker> per surface; off → legacy pickers. */
-export function isUnifiedAddressPickerEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_UNIFIED_ADDRESS_PICKER === 'true'
-}

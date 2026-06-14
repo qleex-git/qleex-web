@@ -26,8 +26,9 @@ interface AddressPickerProps {
  * Composition over branching: the map + search + confirm core is always present;
  * saved/recent chips (client) and the arrival-details form (client/salon) are
  * optional sections gated by `mode`. Built on the shared `useMapReverse` engine
- * and the drill-down `AddressInput`. Replaces MasterAddressPicker + LocationPicker
- * (behind NEXT_PUBLIC_UNIFIED_ADDRESS_PICKER during rollout).
+ * and the drill-down `AddressInput`. The live picker for salon + client-saved
+ * addresses (replaced the legacy LocationPicker in the 2026-06 cutover). Master
+ * profile/onboarding use the sibling MasterAddressPicker on the same engine.
  */
 export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: AddressPickerProps) {
   const showSaved = mode === 'client'

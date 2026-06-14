@@ -14,9 +14,7 @@ import {
   type UpsertSavedAddressInput,
 } from '@/hooks/useSavedAddresses'
 import { SavedAddressChip } from '@/components/location/SavedAddressChip'
-import { LocationPicker } from '@/components/location/LocationPicker'
 import { AddressPicker } from '@/components/location/AddressPicker'
-import { isUnifiedAddressPickerEnabled } from '@/lib/features'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import type { Location } from '@/lib/location/types'
@@ -192,32 +190,18 @@ export default function ProfileAddressesPage() {
                 : 'Новый адрес'}
             </DialogTitle>
           </DialogHeader>
-          {editor.kind !== 'closed' &&
-            (isUnifiedAddressPickerEnabled() ? (
-              <AddressPicker
-                mode="client"
-                initial={
-                  editor.kind === 'edit'
-                    ? apiRowToLocation(editor.row)
-                    : { placeLabel: editor.initialLabel === 'HOME' ? 'HOME' : editor.initialLabel === 'WORK' ? 'WORK' : 'OTHER' }
-                }
-                onConfirm={handleConfirm}
-                onCancel={close}
-              />
-            ) : (
-              <LocationPicker
-                context="client_saved_addresses"
-                askArrivalNotes
-                arrivalIntent="at_home"
-                initial={
-                  editor.kind === 'edit'
-                    ? apiRowToLocation(editor.row)
-                    : { placeLabel: editor.initialLabel === 'HOME' ? 'HOME' : editor.initialLabel === 'WORK' ? 'WORK' : 'OTHER' }
-                }
-                onConfirm={handleConfirm}
-                onCancel={close}
-              />
-            ))}
+          {editor.kind !== 'closed' && (
+            <AddressPicker
+              mode="client"
+              initial={
+                editor.kind === 'edit'
+                  ? apiRowToLocation(editor.row)
+                  : { placeLabel: editor.initialLabel === 'HOME' ? 'HOME' : editor.initialLabel === 'WORK' ? 'WORK' : 'OTHER' }
+              }
+              onConfirm={handleConfirm}
+              onCancel={close}
+            />
+          )}
         </DialogContent>
       </Dialog>
       <ConfirmDestructiveDialog
