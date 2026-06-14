@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
+import Map, { Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './MapView.css'
 import { cn } from '@/lib/utils'
@@ -29,6 +29,19 @@ interface MapViewProps {
   renderMarker?: (marker: MapMarker, isSelected: boolean, isHovered: boolean) => React.ReactNode
   renderPopup?: (marker: MapMarker) => React.ReactNode
   children?: React.ReactNode
+  // ── Address-picker extensions (additive; markers/popup contract unchanged) ──
+  /** Forwarded to react-map-gl `<Map ref>` so callers can imperatively flyTo. */
+  mapRef?: React.Ref<MapRef>
+  onMoveStart?: () => void
+  onMoveEnd?: (center: { lat: number; lng: number }, zoom: number) => void
+  /** Tap on the map surface → coordinates (e.g. tap-to-place a pin). */
+  onMapClick?: (lat: number, lng: number) => void
+  /** Fixed CSS pin pinned to the map centre (the map moves under it). */
+  centerPin?: boolean
+  /** Whether the centre pin is "lifted" (while the map is being dragged). */
+  centerPinLifted?: boolean
+  /** maplibre cooperativeGestures — require two-finger/ctrl to zoom (no scroll-steal). */
+  cooperativeGestures?: boolean
 }
 
 export function MapView({
@@ -43,6 +56,13 @@ export function MapView({
   renderMarker,
   renderPopup,
   children,
+  mapRef,
+  onMoveStart,
+  onMoveEnd,
+  onMapClick,
+  centerPin = false,
+  centerPinLifted = false,
+  cooperativeGestures = false,
 }: MapViewProps) {
   const [popupMarker, setPopupMarker] = useState<MapMarker | null>(null)
 
@@ -53,13 +73,15 @@ export function MapView({
     }
   }, [onMarkerClick, renderPopup])
 
-  const handleMapClick = useCallback(() => {
+  const handleMapClick = useCallback((lat?: number, lng?: number) => {
     setPopupMarker(null)
-  }, [])
+    if (lat !== undefined && lng !== undefined) onMapClick?.(lat, lng)
+  }, [onMapClick])
 
   return (
-    <div className={cn('overflow-hidden', className)} style={{ width: '100%', height: '100%' }}>
+    <div className={cn('relative overflow-hidden', className)} style={{ width: '100%', height: '100%' }}>
     <Map
+      ref={mapRef}
       initialViewState={{
         longitude: center.lng,
         latitude: center.lat,
@@ -69,12 +91,19 @@ export function MapView({
       mapStyle={MAP_STYLE_URL}
       attributionControl={false}
       dragPan={interactive}
-      scrollZoom={interactive}
+      scrollZoom={interactive && !cooperativeGestures}
       doubleClickZoom={interactive}
       touchZoomRotate={interactive}
       touchPitch={false}
       pitchWithRotate={false}
-      onClick={handleMapClick}
+      cooperativeGestures={cooperativeGestures}
+      onMoveStart={onMoveStart}
+      onMoveEnd={(e) => {
+        if (!onMoveEnd) return
+        const c = e.target.getCenter()
+        onMoveEnd({ lat: c.lat, lng: c.lng }, e.target.getZoom())
+      }}
+      onClick={(e) => handleMapClick(e.lngLat.lat, e.lngLat.lng)}
     >
       {interactive && <NavigationControl position="top-right" showCompass={false} />}
 
@@ -118,6 +147,33 @@ export function MapView({
 
       {children}
     </Map>
+    {centerPin && (
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 z-10"
+        style={{ transform: `translate(-50%, ${centerPinLifted ? '-100%' : '-90%'})`, transition: 'transform 160ms ease' }}
+      >
+        <CenterPin lifted={centerPinLifted} />
+      </div>
+    )}
+    </div>
+  )
+}
+
+/** Fixed centre pin for the map-centric address picker (the map moves under it). */
+function CenterPin({ lifted }: { lifted: boolean }) {
+  return (
+    <div className="flex flex-col items-center">
+      <svg width="32" height="42" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg"
+        style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.3))' }}>
+        <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.268 21.732 0 14 0z" fill="var(--q-primary)" />
+        <circle cx="14" cy="14" r="5" fill="white" />
+      </svg>
+      {/* Ground shadow shrinks as the pin lifts — signals "the map moves, not the pin". */}
+      <div
+        className="rounded-full bg-black/25"
+        style={{ width: lifted ? 6 : 10, height: lifted ? 2 : 3, marginTop: lifted ? 6 : 1, transition: 'all 160ms ease' }}
+      />
     </div>
   )
 }

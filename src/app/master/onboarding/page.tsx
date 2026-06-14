@@ -10,9 +10,7 @@ import { useCities } from '@/hooks/useCities'
 import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
-import { AddressInput } from '@/components/master/AddressInput'
-import { LocationPicker } from '@/components/location/LocationPicker'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
 import type { Location } from '@/lib/location/types'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useUpload } from '@/hooks/useUpload'
@@ -21,7 +19,7 @@ import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
-import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard, MapPin } from 'lucide-react'
+import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
 
 /** Map the picker's broader geoSource set onto the profile DTO enum. */
 function normalizeGeoSource(source: Location['geoSource']): UpsertMasterProfileDto['geoSource'] {
@@ -82,7 +80,6 @@ export default function MasterOnboardingPage() {
   const [address, setAddress] = useState('')
   const [coords, setCoords] = useState<{ lat?: number; lng?: number }>({})
   const [geoSource, setGeoSource] = useState<UpsertMasterProfileDto['geoSource']>(undefined)
-  const [mapOpen, setMapOpen] = useState(false)
   const [photos, setPhotos] = useState<{ url: string; storageKey: string }[]>([])
   const hasProfileRef = useRef(false)
   // Count of portfolio photos that already existed on the server when the wizard
@@ -611,48 +608,17 @@ export default function MasterOnboardingPage() {
         {step === 5 && (
           <Section title="Где вы принимаете?" subtitle="Можно указать адрес или пропустить, если выезжаете к клиенту">
             <Field label="Адрес (необязательно)">
-              <AddressInput
+              <MasterAddressPicker
                 value={address}
+                initialCoords={coords.lat != null && coords.lng != null ? { lat: coords.lat, lng: coords.lng } : null}
                 cityHint={city || undefined}
-                onChange={(v, lat, lng) => {
-                  setAddress(v)
-                  setCoords({ lat, lng })
-                  setGeoSource(lat != null && lng != null ? 'GEOCODER' : undefined)
+                onChange={(r) => {
+                  setAddress(r.address)
+                  setCoords({ lat: r.lat, lng: r.lng })
+                  setGeoSource(r.lat != null && r.lng != null ? normalizeGeoSource(r.geoSource) : undefined)
                 }}
               />
-              <button
-                type="button"
-                onClick={() => setMapOpen(true)}
-                className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:underline"
-              >
-                <MapPin size={15} /> Уточнить на карте
-              </button>
             </Field>
-            <Dialog open={mapOpen} onOpenChange={setMapOpen}>
-              <DialogContent className="max-w-lg p-0">
-                <DialogHeader className="px-5 pt-5">
-                  <DialogTitle>Укажите адрес на карте</DialogTitle>
-                </DialogHeader>
-                {mapOpen && (
-                  <LocationPicker
-                    context="master_onboarding"
-                    arrivalIntent="studio"
-                    initial={{
-                      displayAddress: address || undefined,
-                      lat: coords.lat,
-                      lng: coords.lng,
-                    }}
-                    onConfirm={(loc: Location) => {
-                      setAddress(loc.displayAddress)
-                      setCoords({ lat: loc.lat, lng: loc.lng })
-                      setGeoSource(loc.lat != null && loc.lng != null ? normalizeGeoSource(loc.geoSource) : undefined)
-                      setMapOpen(false)
-                    }}
-                    onCancel={() => setMapOpen(false)}
-                  />
-                )}
-              </DialogContent>
-            </Dialog>
             <div className="flex gap-2">
               <GhostButton onClick={() => go(6, 'skip')}>Заполнить позже</GhostButton>
               <PrimaryButton onClick={saveLocationStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>

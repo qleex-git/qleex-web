@@ -19,11 +19,9 @@ import { normalizeSocialHandle } from '@/lib/social'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { ProfileTypeSwitchDialog } from '@/components/master/ProfileTypeSwitchDialog'
-import { AddressInput } from '@/components/master/AddressInput'
-import { LocationPicker } from '@/components/location/LocationPicker'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
 import type { Location } from '@/lib/location/types'
-import { ChevronDown, Instagram, Music2, Send, Globe, MapPin, ExternalLink } from 'lucide-react'
+import { ChevronDown, Instagram, Music2, Send, Globe, ExternalLink } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { revalidatePublicProfile } from '@/lib/revalidate-profile'
@@ -57,7 +55,6 @@ export default function MasterProfilePage() {
   const { data: cities = FALLBACK_CITIES } = useCities()
   const cityNames = cities.map((c) => c.name)
   const [profileType, setProfileType] = useState<ProfileType | null>(null)
-  const [mapOpen, setMapOpen] = useState(false)
 
   // displayName is the single source of truth for the master's name (mirrored
   // onto the account name on save); freely editable, no containment rule.
@@ -297,76 +294,31 @@ export default function MasterProfilePage() {
           </Field>
 
           <Field label="Адрес" error={errors.address?.message} required hint="Клиенты увидят адрес в вашем профиле">
-            <AddressInput
+            <MasterAddressPicker
               key={profile?.id ?? 'new'}
               value={watch('address') ?? ''}
-              onChange={(val, lat, lng) => {
-                setValue('address', val, { shouldDirty: true, shouldValidate: true })
-                if (lat != null && lng != null) {
-                  setValue('latitude', lat, { shouldDirty: true })
-                  setValue('longitude', lng, { shouldDirty: true })
-                  setValue('geoSource', 'GEOCODER', { shouldDirty: true })
+              initialCoords={
+                watch('latitude') != null && watch('longitude') != null
+                  ? { lat: watch('latitude')!, lng: watch('longitude')! }
+                  : null
+              }
+              cityHint={watch('city') || undefined}
+              error={!!errors.address}
+              needsVerification={profile?.addressVerification === 'NEEDS_VERIFICATION'}
+              onChange={(r) => {
+                setValue('address', r.address, { shouldDirty: true, shouldValidate: true })
+                if (r.lat != null && r.lng != null) {
+                  setValue('latitude', r.lat, { shouldDirty: true })
+                  setValue('longitude', r.lng, { shouldDirty: true })
+                  setValue('geoSource', normalizeGeoSource(r.geoSource), { shouldDirty: true })
                 } else {
-                  // Free-form typing — clear stale coordinates
                   setValue('latitude', undefined, { shouldDirty: true })
                   setValue('longitude', undefined, { shouldDirty: true })
                   setValue('geoSource', undefined, { shouldDirty: true })
                 }
               }}
-              error={!!errors.address}
-              cityHint={watch('city') || undefined}
             />
-            <button
-              type="button"
-              onClick={() => setMapOpen(true)}
-              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:underline"
-            >
-              <MapPin size={15} /> Уточнить на карте
-            </button>
-            {watch('latitude') == null && (watch('address')?.length ?? 0) > 0 && (
-              <p className="mt-1.5 text-[12px] text-muted-foreground">
-                Адрес без точки на карте — мы проверим его вручную. Уточните на карте, чтобы он появился у клиентов сразу.
-              </p>
-            )}
-            {profile?.addressVerification === 'NEEDS_VERIFICATION' && (
-              <p className="mt-1.5 text-[12px] text-amber-600">
-                Адрес на проверке — мы сверим его вручную, обычно это занимает до 1 дня.
-              </p>
-            )}
           </Field>
-
-          <Dialog open={mapOpen} onOpenChange={setMapOpen}>
-            <DialogContent className="max-w-lg p-0">
-              <DialogHeader className="px-5 pt-5">
-                <DialogTitle>Укажите адрес на карте</DialogTitle>
-              </DialogHeader>
-              {mapOpen && (
-                <LocationPicker
-                  context="master_profile_edit"
-                  arrivalIntent="studio"
-                  initial={{
-                    displayAddress: watch('address') || undefined,
-                    lat: watch('latitude') ?? undefined,
-                    lng: watch('longitude') ?? undefined,
-                  }}
-                  onConfirm={(loc: Location) => {
-                    setValue('address', loc.displayAddress, { shouldDirty: true, shouldValidate: true })
-                    if (loc.lat != null && loc.lng != null) {
-                      setValue('latitude', loc.lat, { shouldDirty: true })
-                      setValue('longitude', loc.lng, { shouldDirty: true })
-                      setValue('geoSource', normalizeGeoSource(loc.geoSource), { shouldDirty: true })
-                    } else {
-                      setValue('latitude', undefined, { shouldDirty: true })
-                      setValue('longitude', undefined, { shouldDirty: true })
-                      setValue('geoSource', undefined, { shouldDirty: true })
-                    }
-                    setMapOpen(false)
-                  }}
-                  onCancel={() => setMapOpen(false)}
-                />
-              )}
-            </DialogContent>
-          </Dialog>
         </Section>
 
         {/* ═══ Специализация и опыт ═══ */}
