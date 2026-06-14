@@ -29,24 +29,49 @@ export interface AddressSuggestion {
     geo_lon?: string
     city?: string
     settlement?: string
+    settlement_with_type?: string
+    area_with_type?: string
     street?: string
+    street_with_type?: string
     house?: string
+    house_type?: string
+    block?: string
+    block_type?: string
     metro?: Array<{ name: string; line?: string; distance?: number }>
     qc_geo?: string          // DaData geocoding confidence: "0" exact, "1" near, "2" street, "3" city
   }
 }
 
+/** Minimum chars before we hit DaData — 1 so the list opens on the first letter. */
+export const ADDRESS_MIN_CHARS = 1
+
 export async function searchAddress(
   query: string,
-  opts: { count?: number; locations?: Array<{ city?: string; kladr_id?: string }>; signal?: AbortSignal } = {},
+  opts: {
+    count?: number
+    locations?: Array<{ city?: string; kladr_id?: string }>
+    /** DaData granularity bounds — e.g. street→house keeps city/region noise out. */
+    fromBound?: string
+    toBound?: string
+    /** Restrict results strictly to `locations` (no out-of-city fallback). */
+    restrictValue?: boolean
+    signal?: AbortSignal
+  } = {},
 ): Promise<AddressSuggestion[]> {
-  const { count = 7, locations, signal } = opts
-  if (!query || query.trim().length < 3) return []
+  const { count = 7, locations, fromBound, toBound, restrictValue, signal } = opts
+  if (!query || query.trim().length < ADDRESS_MIN_CHARS) return []
   try {
     const res = await fetch(DADATA_ROUTE, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ query, count, ...(locations ? { locations } : {}) }),
+      body: JSON.stringify({
+        query,
+        count,
+        ...(locations ? { locations } : {}),
+        ...(fromBound ? { from_bound: { value: fromBound } } : {}),
+        ...(toBound ? { to_bound: { value: toBound } } : {}),
+        ...(restrictValue ? { restrict_value: true } : {}),
+      }),
       signal,
     })
     if (!res.ok) return []
@@ -55,6 +80,45 @@ export async function searchAddress(
   } catch {
     return []
   }
+}
+
+/** Abbreviations DaData ships without a trailing dot — add one for readability. */
+const STREET_TYPE_PRETTY: Record<string, string> = {
+  'ул': 'ул.', 'пер': 'пер.', 'пр-кт': 'просп.', 'пр-т': 'просп.', 'ш': 'ш.',
+  'б-р': 'бул.', 'наб': 'наб.', 'пл': 'пл.', 'туп': 'туп.', 'мкр': 'мкр.',
+  'проезд': 'проезд', 'аллея': 'аллея', 'тракт': 'тракт', 'линия': 'линия',
+}
+
+function prettyType(withType?: string): string | undefined {
+  if (!withType) return undefined
+  const m = withType.match(/^(\S+)\s+(.+)$/)
+  if (!m) return withType
+  const [, type, name] = m
+  return `${STREET_TYPE_PRETTY[type!] ?? type} ${name}`
+}
+
+/**
+ * The address WITHOUT the city — the city is chosen in a separate field, so the
+ * dropdown and the stored value shouldn't repeat it. Built from DaData's
+ * structured parts (street → house), pretty-printed with dots/commas; falls
+ * back to stripping the city prefix off `value` for area-only results.
+ */
+export function formatShortAddress(s: AddressSuggestion, city?: string): string {
+  const d = s.data ?? {}
+  const street = prettyType(d.street_with_type)
+  const settlement =
+    d.settlement_with_type && d.settlement && d.settlement !== city ? d.settlement_with_type : undefined
+  const house = d.house ? `${d.house_type ? `${d.house_type}.` : 'д.'} ${d.house}` : undefined
+  const block = d.block ? `${d.block_type ? `${d.block_type}.` : 'к.'} ${d.block}` : undefined
+  const head = street ?? settlement ?? prettyType(d.area_with_type)
+  const parts = [head, house, block].filter(Boolean)
+  if (parts.length) return parts.join(', ')
+  // Area-only / unusual shapes: drop everything up to and including the city.
+  if (city) {
+    const stripped = s.value.replace(new RegExp(`^.*?${city}[,\\s]+`, 'i'), '').trim()
+    if (stripped) return stripped
+  }
+  return s.value
 }
 
 // ─── Reverse geocode with in-memory dedup ──────────────────────────────

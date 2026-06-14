@@ -171,9 +171,9 @@ describe('/api/dadata POST — hardened proxy', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('returns empty suggestions for query shorter than 3 chars', async () => {
+  it('returns empty suggestions for a blank query (suggest opens from 1 char)', async () => {
     vi.stubEnv('DADATA_TOKEN', 'fake-token')
-    const req = makeReq({ body: { query: 'мо' } })
+    const req = makeReq({ body: { query: '   ' } })
     const res = await POST(req)
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ suggestions: [] })

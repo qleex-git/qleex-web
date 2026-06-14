@@ -6,6 +6,8 @@ import userEvent from '@testing-library/user-event'
 const mockSearchAddress = vi.fn()
 vi.mock('@/lib/location/geocoding', () => ({
   searchAddress: (...args: unknown[]) => mockSearchAddress(...args),
+  ADDRESS_MIN_CHARS: 1,
+  formatShortAddress: (s: { value: string }) => s.value,
 }))
 
 const { AddressInput } = await import('../AddressInput')

@@ -4,8 +4,33 @@ import {
   abortPendingReverseGeocodes,
   landmarkFromSuggestion,
   isHighConfidence,
+  formatShortAddress,
   type AddressSuggestion,
 } from '../geocoding'
+
+describe('formatShortAddress — city-less, pretty address', () => {
+  const sugg = (data: AddressSuggestion['data'], value = ''): AddressSuggestion => ({ value, data })
+
+  it('drops the city and pretty-prints street + house', () => {
+    expect(formatShortAddress(sugg({ street_with_type: 'ул Ленина', house: '5', house_type: 'д', city: 'Чебоксары' }), 'Чебоксары'))
+      .toBe('ул. Ленина, д. 5')
+  })
+
+  it('street only when no house yet', () => {
+    expect(formatShortAddress(sugg({ street_with_type: 'пр-кт Ленина', city: 'Чебоксары' }), 'Чебоксары'))
+      .toBe('просп. Ленина')
+  })
+
+  it('falls back to area for district-level results', () => {
+    expect(formatShortAddress(sugg({ area_with_type: 'Ленинский р-н', city: 'Чебоксары' }), 'Чебоксары'))
+      .toBe('Ленинский р-н')
+  })
+
+  it('strips the city prefix off value when structured parts are absent', () => {
+    expect(formatShortAddress(sugg({ city: 'Чебоксары' }, 'г Чебоксары, мкр Радужный'), 'Чебоксары'))
+      .toBe('мкр Радужный')
+  })
+})
 
 /**
  * Regression tests for the AbortController dedup + LRU cache on

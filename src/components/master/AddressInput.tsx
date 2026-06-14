@@ -2,7 +2,7 @@
 
 import { useId, useCallback, useRef, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { searchAddress, type AddressSuggestion } from '@/lib/location/geocoding'
+import { searchAddress, formatShortAddress, ADDRESS_MIN_CHARS, type AddressSuggestion } from '@/lib/location/geocoding'
 
 interface AddressInputProps {
   value: string
@@ -14,8 +14,8 @@ interface AddressInputProps {
   cityHint?: string
 }
 
-const DEBOUNCE_MS = 300
-const MIN_CHARS = 3
+const DEBOUNCE_MS = 150
+const MIN_CHARS = ADDRESS_MIN_CHARS // 1 — list opens on the first letter
 const MAX_SUGGESTIONS = 7
 
 /**
@@ -68,8 +68,17 @@ export function AddressInput({
     }
     const ctrl = new AbortController()
     const t = setTimeout(async () => {
-      const locations = cityHint ? [{ city: cityHint }] : undefined
-      const results = await searchAddress(q, { count: MAX_SUGGESTIONS, locations, signal: ctrl.signal })
+      const results = await searchAddress(q, {
+        count: MAX_SUGGESTIONS,
+        // Bias + hard-restrict to the chosen city so even one letter yields
+        // relevant in-city streets (no cross-region noise). street→house bounds
+        // keep the list at address granularity (streets, then houses as the
+        // number is typed) instead of cities/regions.
+        ...(cityHint ? { locations: [{ city: cityHint }], restrictValue: true } : {}),
+        fromBound: 'street',
+        toBound: 'house',
+        signal: ctrl.signal,
+      })
       setSuggestions(results)
       setHighlighted(-1)
       setOpen(results.length > 0)
@@ -93,19 +102,22 @@ export function AddressInput({
   const select = useCallback(
     (s: AddressSuggestion) => {
       justSelectedRef.current = true
-      setQuery(s.value)
+      // Store the city-less, pretty-printed address — the city lives in its own
+      // field, so we don't repeat «г Чебоксары, …» in the address value.
+      const short = formatShortAddress(s, cityHint)
+      setQuery(short)
       setSuggestions([])
       setOpen(false)
       setHighlighted(-1)
       const lat = s.data?.geo_lat ? parseFloat(s.data.geo_lat) : undefined
       const lng = s.data?.geo_lon ? parseFloat(s.data.geo_lon) : undefined
       onChange(
-        s.value,
+        short,
         lat !== undefined && Number.isFinite(lat) ? lat : undefined,
         lng !== undefined && Number.isFinite(lng) ? lng : undefined,
       )
     },
-    [onChange],
+    [onChange, cityHint],
   )
 
   const handleInput = useCallback(
@@ -196,7 +208,7 @@ export function AddressInput({
                 i === highlighted ? 'bg-primary/10' : 'hover:bg-surface-muted',
               )}
             >
-              {s.value}
+              {formatShortAddress(s, cityHint)}
             </div>
           ))}
         </div>

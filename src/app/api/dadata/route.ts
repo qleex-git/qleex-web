@@ -173,7 +173,9 @@ export async function POST(req: NextRequest) {
 
 async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>): Promise<NextResponse> {
   const query = typeof body.query === 'string' ? body.query.slice(0, MAX_QUERY_LENGTH) : ''
-  if (query.length < 3) {
+  // Open suggestions from the first character — with a city restriction even one
+  // letter yields useful in-city streets. Empty query still short-circuits.
+  if (query.trim().length < 1) {
     return NextResponse.json({ suggestions: [] }, { headers: rateHeaders })
   }
 
