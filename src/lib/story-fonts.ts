@@ -13,14 +13,14 @@ import { Unbounded, Manrope, Lora } from 'next/font/google'
  */
 export const storyDisplay = Unbounded({
   subsets: ['cyrillic', 'latin'],
-  weight: ['600', '800'],
+  weight: ['800'], // name only
   display: 'swap',
   variable: '--font-story-display',
 })
 
 export const storyBody = Manrope({
   subsets: ['cyrillic', 'latin'],
-  weight: ['500', '600', '700'],
+  weight: ['600', '700'], // kicker 700, rating/url 600
   display: 'swap',
   variable: '--font-story-body',
 })

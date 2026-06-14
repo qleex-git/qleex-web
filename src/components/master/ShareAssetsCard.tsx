@@ -94,6 +94,21 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
         try { (ctx as unknown as { letterSpacing: string }).letterSpacing = v } catch { /* unsupported */ }
       }
 
+      // ctx.roundRect is Chrome 99 / Safari 15.4+; many masters share from
+      // older mobile Safari. Build the path manually when it's missing so the
+      // whole story doesn't fail (the outer catch would just toast an error).
+      const roundRectPath = (x: number, y: number, w: number, h: number, r: number) => {
+        ctx.beginPath()
+        const rr = ctx as unknown as { roundRect?: (x: number, y: number, w: number, h: number, r: number) => void }
+        if (typeof rr.roundRect === 'function') { rr.roundRect(x, y, w, h, r); return }
+        ctx.moveTo(x + r, y)
+        ctx.arcTo(x + w, y, x + w, y + h, r)
+        ctx.arcTo(x + w, y + h, x, y + h, r)
+        ctx.arcTo(x, y + h, x, y, r)
+        ctx.arcTo(x, y, x + w, y, r)
+        ctx.closePath()
+      }
+
       // ── Background: «Космос-туманность» (b4) — near-black base + purple
       //    nebula radials + violet/gold glow overlay (ports the gallery CSS). ──
       ctx.fillStyle = '#0a0612'
@@ -126,18 +141,20 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       ctx.restore()
 
       // ── Kicker «ЗАПИШИТЕСЬ ОНЛАЙН» — Manrope 700, wide tracking ──
+      ctx.save()
       ctx.font = `700 28px "${famBody}", system-ui, sans-serif`
       ctx.fillStyle = '#c4b5fd'
       setTracking('11px')
       ctx.fillText('ЗАПИШИТЕСЬ ОНЛАЙН', W / 2, 332)
       setTracking('0px')
+      ctx.restore()
 
       // ── Name — Unbounded 800, glow, auto-shrink to fit width ──
       const nameLines = wrap(profile.displayName, 13)
       const avail = W - 200
       let nameSize = 122
       ctx.font = `800 ${nameSize}px "${famDisplay}", system-ui, sans-serif`
-      const widest = Math.max(...nameLines.map((l) => ctx.measureText(l).width))
+      const widest = nameLines.length ? Math.max(...nameLines.map((l) => ctx.measureText(l).width)) : 0
       if (widest > avail) nameSize = Math.max(64, Math.floor(nameSize * (avail / widest)))
       const lineH = nameSize * 1.02
       ctx.font = `800 ${nameSize}px "${famDisplay}", system-ui, sans-serif`
@@ -146,7 +163,8 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       ctx.shadowColor = 'rgba(139,92,246,0.6)'
       ctx.shadowBlur = 40
       const nameTop = 470
-      nameLines.forEach((ln, i) => ctx.fillText(ln, W / 2, nameTop + i * lineH))
+      // maxWidth hard-clamps a single ultra-long word that wrap() can't split.
+      nameLines.forEach((ln, i) => ctx.fillText(ln, W / 2, nameTop + i * lineH, avail))
       ctx.restore()
 
       // ── Rating — Manrope 600, the score in gold ──
@@ -175,16 +193,14 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
       ctx.shadowColor = 'rgba(139,92,246,0.5)'
       ctx.shadowBlur = 60
       ctx.fillStyle = '#FFFFFF'
-      ctx.beginPath()
-      ctx.roundRect(qrX, qrY, qrBox, qrBox, 34)
+      roundRectPath(qrX, qrY, qrBox, qrBox, 34)
       ctx.fill()
       ctx.restore()
       await new Promise<void>((resolve) => {
         const qr = new Image()
         qr.onload = () => {
           ctx.save()
-          ctx.beginPath()
-          ctx.roundRect(qrX, qrY, qrBox, qrBox, 34)
+          roundRectPath(qrX, qrY, qrBox, qrBox, 34)
           ctx.clip()
           ctx.drawImage(qr, qrX, qrY, qrBox, qrBox)
           ctx.restore()
