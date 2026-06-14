@@ -94,11 +94,16 @@ export async function searchAddress(
   }
 }
 
-/** Is this suggestion a street (not yet a house)? Drives the house drill-down. */
+/**
+ * Is this suggestion a street (not yet a house)? Drives the house drill-down.
+ * fias_level is authoritative ('3' = street); street_with_type is only a fallback
+ * when DaData omits fias_level — on its own it's present on house/flat results too,
+ * so using it as a peer would mis-fire drill-down on already-complete addresses.
+ */
 export function isStreetLevel(s: AddressSuggestion): boolean {
   const d = s.data
-  if (!d) return false
-  return !d.house && (d.fias_level === '3' || !!d.street_with_type)
+  if (!d || d.house) return false
+  return d.fias_level === '3' || (!d.fias_level && !!d.street_with_type)
 }
 
 /**
@@ -115,8 +120,9 @@ export async function searchHouses(
   const streetFias = street.data?.street_fias_id ?? (street.data?.fias_level === '3' ? street.data?.fias_id : undefined)
   const base = street.unrestricted_value || street.value
   if (!streetFias) {
-    // No fias → prime DaData with "<street>, " at house granularity.
-    return searchAddress(`${base}, `, { count, fromBound: 'house', toBound: 'flat', signal })
+    // No fias → prime DaData with "<street>, " at house granularity. restrict_value
+    // keeps houses inside the street's city (base usually carries the city prefix).
+    return searchAddress(`${base}, `, { count, fromBound: 'house', toBound: 'flat', restrictValue: true, signal })
   }
   return searchAddress(base, {
     count,
@@ -129,9 +135,11 @@ export async function searchHouses(
 }
 
 /**
- * DaData `qc_geo` → our `PrecisionLevel` (deterministic). qc_geo: 0 exact house,
- * 1 nearest house, 2 street, 3 settlement, 4 city, 5 undefined. GENERALIZED is a
- * backend-only privacy level (snap-to-grid for anon viewers) — never assigned here.
+ * DaData `qc_geo` → our `PrecisionLevel` (deterministic). qc_geo (per DaData docs):
+ * 0 exact, 1 nearest house, 2 street, 3 locality, 4 city, 5 undefined. 2–4 keep
+ * coarse coords but aren't house-precise → AREA (caller prompts «уточните дом»);
+ * 4/5/missing → NONE. GENERALIZED is a backend-only privacy level (snap-to-grid
+ * for anon viewers) — never assigned here.
  */
 export function precisionFromQc(qc?: string): PrecisionLevel {
   switch (qc) {
@@ -205,8 +213,10 @@ const reverseInflight = new Map<string, AbortController>()
 /** `AbortController` error name we want to swallow silently. */
 const ABORT_ERROR_NAME = 'AbortError'
 
-function reverseKey(p: LatLng): string {
-  return `${p.lat.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}|${p.lng.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}`
+function reverseKey(p: LatLng, radiusMeters?: number): string {
+  // radiusMeters is part of the key — otherwise a tight-radius lookup would hit
+  // a cached wide-radius result (or vice-versa) and silently ignore the radius.
+  return `${p.lat.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}|${p.lng.toFixed(REVERSE_DEDUP_KEY_DECIMALS)}|${radiusMeters ?? 0}`
 }
 
 /**
@@ -222,7 +232,7 @@ export async function reverseGeocode(
   point: LatLng,
   opts: { signal?: AbortSignal; radiusMeters?: number } = {},
 ): Promise<AddressSuggestion | null> {
-  const key = reverseKey(point)
+  const key = reverseKey(point, opts.radiusMeters)
   if (reverseCache.has(key)) return reverseCache.get(key) ?? null
 
   // Drag-and-release patterns fire reverseGeocode for intermediate pin

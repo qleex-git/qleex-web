@@ -28,6 +28,10 @@ describe('isStreetLevel', () => {
   it('false once a house is present', () => {
     expect(isStreetLevel({ value: 'ул Ленина, 5', data: { street_with_type: 'ул Ленина', house: '5' } })).toBe(false)
   })
+  it('false for a flat-level suggestion even though street_with_type is present', () => {
+    // fias_level '8' = flat — street_with_type must NOT be a peer of fias_level
+    expect(isStreetLevel({ value: 'ул Ленина, 5, кв 3', data: { street_with_type: 'ул Ленина', fias_level: '8' } })).toBe(false)
+  })
 })
 
 describe('DaData request params (locations_geo / boost / drill-down / radius)', () => {
