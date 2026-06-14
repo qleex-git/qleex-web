@@ -6,7 +6,11 @@ import { useHostContext } from '@/hooks/useHostContext'
 
 export function CtaBannerSection() {
   const hostCtx = useHostContext()
-  const showMasterCta = hostCtx !== 'master' && hostCtx !== 'admin'
+  // Acquisition banner belongs only on the public client home. Show on
+  // client/dev (mirrors layout's showClientChrome) — NOT on master/admin/
+  // support: the "Узнать больше" link points to the client-host /business, a
+  // cross-context path that 404s on staff hosts.
+  const showMasterCta = hostCtx === 'client' || hostCtx === 'dev'
 
   return (
     <>
