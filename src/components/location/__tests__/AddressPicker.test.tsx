@@ -1,0 +1,64 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+vi.mock('@/lib/location/useMapReverse', () => ({
+  HOUSE_ZOOM: 17,
+  useMapReverse: () => ({
+    mapRef: { current: null },
+    initialCenter: { lat: 55, lng: 37 },
+    preview: { address: 'ул. Тверская, д. 5', coords: { lat: 55.76, lng: 37.6 }, precision: 'EXACT', geoSource: 'DADATA', landmark: 'м. Тверская' },
+    ui: { lifted: false, zoomTooFar: false, reverseBusy: false, reverseFailed: false },
+    isRequesting: false,
+    handleSearchChange: vi.fn(),
+    handleMoveStart: vi.fn(),
+    handleMoveEnd: vi.fn(),
+    handleMapTap: vi.fn(),
+    handleGeolocate: vi.fn(),
+  }),
+}))
+vi.mock('@/components/shared/LazyMapView', () => ({ LazyMapView: () => <div data-testid="map" /> }))
+vi.mock('@/components/master/AddressInput', () => ({ AddressInput: () => <input aria-label="search" /> }))
+vi.mock('@/components/location/picker/ArrivalDetailsForm', () => ({ ArrivalDetailsForm: () => <div data-testid="arrival" /> }))
+vi.mock('@/components/location/SavedAddressChip', () => ({ SavedAddressChip: (p: { address?: string }) => <button data-testid="chip">{p.address}</button> }))
+vi.mock('@/hooks/useSavedAddresses', () => ({ useSavedAddresses: () => ({ data: [] }) }))
+vi.mock('@/stores/useRecentAddresses', () => ({
+  useRecentAddresses: (sel: (s: { recents: unknown[]; add: () => void }) => unknown) => sel({ recents: [], add: vi.fn() }),
+}))
+
+const { AddressPicker } = await import('../AddressPicker')
+
+describe('AddressPicker — unified', () => {
+  it('master mode commits a public Location with coords, no access notes', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="master" onConfirm={onConfirm} />)
+
+    expect(screen.queryByTestId('arrival')).not.toBeInTheDocument() // no notes for master
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
+      displayAddress: 'ул. Тверская, д. 5',
+      lat: 55.76, lng: 37.6,
+      precisionLevel: 'EXACT',
+      geoSource: 'DADATA',
+      isPubliclyVisible: true,
+      accessNotes: undefined,
+      landmarkFallback: 'м. Тверская',
+    }))
+  })
+
+  it('client mode shows arrival details and commits a PRIVATE Location with accessNotes', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup({ delay: null })
+    render(<AddressPicker mode="client" onConfirm={onConfirm} />)
+
+    expect(screen.getByTestId('arrival')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
+
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
+      isPubliclyVisible: false, // client addresses never leave the session
+      accessNotes: {},
+    }))
+  })
+})
