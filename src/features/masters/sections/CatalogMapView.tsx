@@ -205,6 +205,16 @@ export function CatalogMapView({
       attributionControl={false}
       touchPitch={false}
       pitchWithRotate={false}
+      // On mobile the map is an inline block inside a scrolling page; without
+      // cooperative gestures a one-finger drag is captured by the map and the
+      // page can't be scrolled past it. Requiring two fingers frees one-finger
+      // page scroll. Desktop (split view) keeps direct drag — no scroll conflict.
+      cooperativeGestures={!isDesktop}
+      locale={{
+        'CooperativeGesturesHandler.MobileText': 'Проведите по карте двумя пальцами',
+        'CooperativeGesturesHandler.WindowsHelpText': 'Используйте Ctrl + прокрутку для масштабирования',
+        'CooperativeGesturesHandler.MacHelpText': 'Используйте ⌘ + прокрутку для масштабирования',
+      }}
       onClick={() => setSelectedId(null)}
       onMove={(e) => {
         // F107: maplibre fires `move` dozens of times per second during
@@ -443,7 +453,7 @@ export function CatalogMapView({
 
       {/* Mobile: compact card slides up on pin tap */}
       {selectedMaster && (
-        <div className="absolute inset-x-3 bottom-3 z-20 motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-200">
+        <div className="absolute inset-x-3 bottom-[calc(0.75rem+var(--sai-bottom))] z-20 motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-200">
           <button
             type="button"
             onClick={() => handleNavigate(selectedMaster.id)}
@@ -494,7 +504,7 @@ export function CatalogMapView({
       )}
 
       {noGeoCount > 0 && !selectedMaster && (
-        <div className="absolute inset-x-3 bottom-3 z-10 rounded-xl bg-white/90 px-3 py-2 text-center text-[12px] text-muted-foreground shadow-sm backdrop-blur">
+        <div className="absolute inset-x-3 bottom-[calc(0.75rem+var(--sai-bottom))] z-10 rounded-xl bg-white/90 px-3 py-2 text-center text-[12px] text-muted-foreground shadow-sm backdrop-blur">
           Ещё {noGeoCount} {noGeoCount === 1 ? 'мастер' : 'мастеров'} без указания адреса
         </div>
       )}
