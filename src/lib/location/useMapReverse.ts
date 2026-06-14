@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MapRef } from 'react-map-gl/maplibre'
 import {
   searchAddress,
@@ -29,6 +29,9 @@ const SESSION_REVERSE_CAP = 60 // soft per-mount guard against quota burn
  * Extracted verbatim from MasterAddressPicker so MasterAddressPicker and the
  * unified <AddressPicker> share one battle-tested engine. The owner reads
  * `preview` for its confirm/output mapping; panning never commits.
+ *
+ * Note: `initialAddress`/`initialCoords` seed state ONCE — later prop changes are
+ * ignored. Remount via a React `key` to reset on async load (e.g. profile fetch).
  */
 export function useMapReverse(
   { initialAddress, initialCoords, cityHint }: { initialAddress?: string; initialCoords?: LatLng | null; cityHint?: string },
@@ -72,6 +75,7 @@ export function useMapReverse(
 
   const flyTo = useCallback((lat: number, lng: number, zoom = HOUSE_ZOOM) => {
     justFlewRef.current = true
+    setZoomTooFar(false) // flyTo always lands at a usable zoom → drop a stale «приблизьте карту»
     mapRef.current?.flyTo({ center: [lng, lat], zoom, duration: 600 })
   }, [])
 
@@ -149,11 +153,22 @@ export function useMapReverse(
     abortRef.current?.abort()
   }, [])
 
+  // Stable object identities — so consumers that pass these (or derive callbacks
+  // from them) to memoised children don't churn on every unrelated render.
+  const preview = useMemo(
+    () => ({ address: previewAddress, coords: previewCoords, precision, geoSource, landmark }),
+    [previewAddress, previewCoords, precision, geoSource, landmark],
+  )
+  const ui = useMemo(
+    () => ({ lifted, zoomTooFar, reverseBusy, reverseFailed }),
+    [lifted, zoomTooFar, reverseBusy, reverseFailed],
+  )
+
   return {
     mapRef,
     initialCenter,
-    preview: { address: previewAddress, coords: previewCoords, precision, geoSource, landmark },
-    ui: { lifted, zoomTooFar, reverseBusy, reverseFailed },
+    preview,
+    ui,
     isRequesting,
     handleSearchChange,
     handleMoveStart,
