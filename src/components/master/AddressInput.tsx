@@ -184,6 +184,9 @@ export function AddressInput({
           break
         }
         case 'Escape':
+          // Also abort any in-flight house drill-down so its late .then() can't
+          // re-open the dropdown the user just dismissed.
+          drillAbortRef.current?.abort()
           setOpen(false)
           break
       }

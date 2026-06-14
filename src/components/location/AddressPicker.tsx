@@ -231,6 +231,11 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           Поставьте точку на карте (двигайте карту или нажмите на дом), чтобы подтвердить адрес.
         </p>
       )}
+      {hasPoint && preview.precision === 'AREA' && (
+        <p className="text-[12px] text-amber-600">
+          Это примерная точка (улица без дома). Перетащите точку на нужный дом, чтобы мастер не искал вас.
+        </p>
+      )}
 
       {showAccessNotes && (
         <ArrivalDetailsForm value={accessNotes} onChange={setAccessNotes} intent={arrivalIntent} defaultOpen={!!initial?.accessNotes} />

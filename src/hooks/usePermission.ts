@@ -25,11 +25,13 @@ export function usePermission(name: BrowserPermission): UsePermissionReturn {
     if (typeof navigator === 'undefined' || !navigator.permissions) return
 
     let cancelled = false
+    let statusRef: PermissionStatus | null = null
 
     navigator.permissions
       .query({ name: name as PermissionName })
       .then((status) => {
         if (cancelled) return
+        statusRef = status
         setState(status.state as PermissionUXState)
 
         status.onchange = () => {
@@ -45,6 +47,9 @@ export function usePermission(name: BrowserPermission): UsePermissionReturn {
 
     return () => {
       cancelled = true
+      // Detach the live listener — otherwise each mount/unmount cycle (every
+      // dialog open/close) leaks a closure on the platform PermissionStatus.
+      if (statusRef) statusRef.onchange = null
     }
   }, [name])
 
