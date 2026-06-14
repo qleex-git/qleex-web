@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveClientIp, sameOrigin } from '@/lib/server/bff-security'
 import { extractBearerToken, validateJwtShape } from '@/lib/server/jwt-shape'
 import { checkRateLimit } from '@/lib/server/rate-limit'
+import { recordDadataCall } from '@/lib/server/dadata-quota'
 
 /**
  * DaData proxy. Two operations:
@@ -166,18 +167,32 @@ export async function POST(req: NextRequest) {
 
   const op = req.nextUrl.searchParams.get('op')
   if (op === 'reverse') {
-    return handleReverse(body, token, rateHeaders)
+    return handleReverse(body, token, rateHeaders, ip)
   }
-  return handleSuggest(body, token, rateHeaders)
+  return handleSuggest(body, token, rateHeaders, ip)
 }
 
-async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>): Promise<NextResponse> {
+/** Daily-quota gate: degrade to empty (FE → manual entry) once the cap is hit. */
+async function quotaExhausted(ip: string, rateHeaders: Record<string, string>): Promise<NextResponse | null> {
+  const quota = await recordDadataCall(ip)
+  if (!quota.exhausted) return null
+  return NextResponse.json(
+    { suggestions: [] },
+    { headers: { ...rateHeaders, 'X-Dadata-Quota': 'exhausted' } },
+  )
+}
+
+async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string): Promise<NextResponse> {
   const query = typeof body.query === 'string' ? body.query.slice(0, MAX_QUERY_LENGTH) : ''
   // Open suggestions from the first character — with a city restriction even one
-  // letter yields useful in-city streets. Empty query still short-circuits.
+  // letter yields useful in-city streets. Empty query still short-circuits (no
+  // quota spent on a blank).
   if (query.trim().length < 1) {
     return NextResponse.json({ suggestions: [] }, { headers: rateHeaders })
   }
+
+  const exhausted = await quotaExhausted(ip, rateHeaders)
+  if (exhausted) return exhausted
 
   const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 7
 
@@ -214,12 +229,16 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
   return NextResponse.json({ suggestions: data.suggestions ?? [] }, { headers: rateHeaders })
 }
 
-async function handleReverse(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>): Promise<NextResponse> {
+async function handleReverse(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string): Promise<NextResponse> {
   const lat = typeof body.lat === 'number' ? body.lat : NaN
   const lon = typeof body.lon === 'number' ? body.lon : NaN
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
     return NextResponse.json({ error: 'Invalid coordinates' }, { status: 400, headers: rateHeaders })
   }
+
+  const exhausted = await quotaExhausted(ip, rateHeaders)
+  if (exhausted) return exhausted
+
   const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 1
 
   const extra: Record<string, unknown> = {}
