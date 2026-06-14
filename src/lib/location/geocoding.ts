@@ -136,9 +136,9 @@ export async function searchHouses(
 
 /**
  * DaData `qc_geo` → our `PrecisionLevel` (deterministic). qc_geo (per DaData docs):
- * 0 exact, 1 nearest house, 2 street, 3 locality, 4 city, 5 undefined. 2–4 keep
+ * 0 exact, 1 nearest house, 2 street, 3 locality, 4 city, 5 undefined. 2–3 keep
  * coarse coords but aren't house-precise → AREA (caller prompts «уточните дом»);
- * 4/5/missing → NONE. GENERALIZED is a backend-only privacy level (snap-to-grid
+ * 4/5/missing are too coarse to route to → NONE. GENERALIZED is a backend-only privacy level (snap-to-grid
  * for anon viewers) — never assigned here.
  */
 export function precisionFromQc(qc?: string): PrecisionLevel {

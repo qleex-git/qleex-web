@@ -50,6 +50,8 @@ export function AddressInput({
   const justSelectedRef = useRef(false)
   // Aborts an in-flight house drill-down if the user acts again.
   const drillAbortRef = useRef<AbortController | null>(null)
+  // Abort any pending drill-down on unmount (no setState after teardown).
+  useEffect(() => () => drillAbortRef.current?.abort(), [])
 
   // Keep the visible text in sync if the parent resets `value` (e.g. form reset).
   useEffect(() => {
@@ -147,6 +149,10 @@ export function AddressInput({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const text = e.target.value
       setQuery(text)
+      // A keystroke supersedes any in-flight house drill-down — otherwise a slow
+      // searchHouses could resolve after the debounced search and clobber the
+      // freshly-typed suggestions (latest-action-wins).
+      drillAbortRef.current?.abort()
       // Free-text edit drops any previously-attached coordinates (manual entry).
       onChange(text)
     },

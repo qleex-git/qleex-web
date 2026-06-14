@@ -72,7 +72,10 @@ export function AddressPicker({ mode, initial, cityHint, onConfirm, onCancel }: 
       isRouteSafeToOpen: true,
       isPubliclyVisible: mode !== 'client', // client addresses never leave the session
     }
-    if (preview.coords) addRecent(loc)
+    // Recents is a client-only LRU (localStorage). Never seed it from a
+    // master/salon confirm — those are public business addresses and would
+    // leak into the client's "недавние" chips on the next visit.
+    if (preview.coords && mode === 'client') addRecent(loc)
     onConfirm(loc)
   }, [preview, accessNotes, showAccessNotes, mode, initial?.placeLabel, addRecent, onConfirm])
 
