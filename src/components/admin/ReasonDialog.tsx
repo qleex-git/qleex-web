@@ -12,6 +12,11 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
+interface ReasonCategory {
+  value: string
+  label: string
+}
+
 interface ReasonDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -20,7 +25,14 @@ interface ReasonDialogProps {
   actionLabel: string
   actionVariant?: 'default' | 'destructive'
   isPending?: boolean
-  onConfirm: (reason: string) => void
+  /**
+   * Optional closed-enum category select rendered above the textarea. When
+   * provided, BOTH a selected category and a non-blank note are required, and
+   * the picked category is passed as the 2nd argument to onConfirm. Omit for
+   * the legacy free-text-only callers (backward compatible).
+   */
+  categories?: ReasonCategory[]
+  onConfirm: (reason: string, category?: string) => void
 }
 
 export function ReasonDialog({
@@ -31,22 +43,33 @@ export function ReasonDialog({
   actionLabel,
   actionVariant = 'default',
   isPending = false,
+  categories,
   onConfirm,
 }: ReasonDialogProps) {
   const [reason, setReason] = useState('')
+  const [category, setCategory] = useState('')
 
   const trimmed = reason.trim()
-  const canSubmit = trimmed.length >= 5 && !isPending
+  const hasCategories = !!categories && categories.length > 0
+  const categoryOk = !hasCategories || category.length > 0
+  const canSubmit = trimmed.length >= 5 && categoryOk && !isPending
+
+  function reset() {
+    setReason('')
+    setCategory('')
+  }
 
   function handleOpenChange(value: boolean) {
-    if (!value) setReason('')
+    if (!value) reset()
     onOpenChange(value)
   }
 
   function handleConfirm() {
     if (!canSubmit) return
-    onConfirm(trimmed)
-    setReason('')
+    // Single-arg for legacy free-text callers; 2nd arg only when a category was picked.
+    if (hasCategories) onConfirm(trimmed, category)
+    else onConfirm(trimmed)
+    reset()
   }
 
   return (
@@ -57,6 +80,20 @@ export function ReasonDialog({
           <AlertDialogDescription asChild>
             <div className="space-y-3">
               <p>{description}</p>
+              {hasCategories && (
+                <select
+                  aria-label="Категория"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  data-testid="reason-category-select"
+                >
+                  <option value="">Выберите причину…</option>
+                  {categories!.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
+              )}
               <textarea
                 aria-label="Причина"
                 value={reason}

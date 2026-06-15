@@ -377,6 +377,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/payouts', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/staff', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/team-chat', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/moderation', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Real client routes must STILL pass through (not collide with the denylist).
   { host: 'qleex.com', path: '/about', expected: { ruleId: 'fallback', kind: 'next' } },
   { host: 'qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'next' } },
@@ -411,6 +412,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/help-center', expected: { ruleId: 'allow', kind: 'next' } },
   // Retired landing — /about 404s (moved to qleex.com/business), NOT masked to /dashboard.
   { host: 'master.qleex.com', path: '/about', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // Admin-only master-moderation queue 404s on the master host.
+  { host: 'master.qleex.com', path: '/moderation', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect
   { host: 'master.qleex.com', path: '/unknown', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
@@ -423,6 +426,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/staff', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/staff' } },
   { host: 'admin.qleex.com', path: '/access-review', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/access-review' } },
   { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/master-addresses' } },
+  { host: 'admin.qleex.com', path: '/moderation', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/moderation' } },
   // Section SUB-PATHS (detail pages + analytics tabs) — prefix-aware rewrite/canonical.
   // Short form → rewrite to the internal detail route:
   { host: 'admin.qleex.com', path: '/users/abc123', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/users/abc123' } },
@@ -464,6 +468,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'support.localhost', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/clients', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/moderation', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
 
   // ── Dev ──────────────────────────────────────────────────────────
   { host: 'localhost:3000', path: '/dashboard', expected: { ruleId: 'dev-passthrough', kind: 'next' } },

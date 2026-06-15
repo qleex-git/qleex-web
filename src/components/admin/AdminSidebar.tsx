@@ -49,6 +49,7 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/tickets',   icon: MessageSquare,   label: 'Тикеты',       permission: 'VIEW_TICKETS' },
     { shortPath: '/payments',         icon: CreditCard,      label: 'Платежи',      permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
     { shortPath: '/payouts',          icon: Banknote,        label: 'Выплаты',      permission: 'VIEW_PAYOUTS',  visible: showPayoutUi },
+    { shortPath: '/moderation',       icon: ShieldCheck,     label: 'Модерация',    permission: 'MODERATE_MASTERS' },
     { shortPath: '/portfolio',        icon: ImageIcon,       label: 'Портфолио',    permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/master-addresses', icon: MapPin,          label: 'Адреса',       permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/location-quality', icon: MapPinned,       label: 'Качество адресов', permission: 'MODERATE_PORTFOLIO' },

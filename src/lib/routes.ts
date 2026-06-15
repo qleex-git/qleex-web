@@ -380,6 +380,7 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/master-addresses' }, action: 'reject' },
     { match: { type: 'exact', value: '/team-chat' }, action: 'reject' },
     { match: { type: 'exact', value: '/users' }, action: 'reject' },
+    { match: { type: 'prefix', value: '/moderation' }, action: 'reject' },
   ],
   rootRedirect: null,
   canonical: null,
@@ -442,6 +443,8 @@ const MASTER_POLICY: HostPolicy = {
     // qleex.com/business. Explicit reject so the old URL 404s instead of
     // masking to /dashboard (→ login bounce) via the fallback below.
     { match: { type: 'exact', value: '/about' }, action: 'reject' },
+    // Admin-only master-moderation queue → 404 on the master host.
+    { match: { type: 'prefix', value: '/moderation' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/master', status: 301 },
@@ -502,6 +505,7 @@ const ADMIN_POLICY: HostPolicy = {
     '/staff': '/admin/staff',
     '/access-review': '/admin/access-review',
     '/master-addresses': '/admin/master-addresses',
+    '/moderation': '/admin/moderation',
   },
   // Strict cross-context isolation on the privileged host: any path admin does
   // NOT own 404s — a staff session must never be dumped onto the client or
@@ -569,6 +573,8 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/clients' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    // Admin-only master-moderation queue → 404 on the support host.
+    { match: { type: 'prefix', value: '/moderation' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/support', status: 301 },

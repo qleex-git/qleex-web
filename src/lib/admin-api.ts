@@ -2,6 +2,7 @@ import { api } from './axios'
 import type { ApiResponse, Booking, MasterServiceBreakdown, MasterPeakTimes, MasterOps, SupportTicket, TicketDetail, TicketReply } from '@/types/api'
 import type {
   AdminMasterAddress,
+  AdminMasterModerationDto,
   AddressVerificationStatus,
   AdminPortfolioPhoto,
   AdminUser,
@@ -118,6 +119,18 @@ export const adminApi = {
 
   verifyMasterAddress: (masterId: string, body: VerifyAddressBody) =>
     api.patch<ApiResponse<void>>(`/admin/masters/${masterId}/address/verify`, body),
+
+  // --- Master profile moderation (approval before public) ---
+  listModerationQueue: (status = 'PENDING', page = 0, size = 50) =>
+    api.get<ApiResponse<AdminMasterModerationDto[]>>('/admin/masters/moderation', {
+      params: { status, page, size },
+    }),
+  approveMaster: (id: string) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/approve`),
+  rejectMaster: (id: string, body: { category: string; note: string }) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/reject`, body),
+  blockMaster: (id: string, body: { category: string; note: string }) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/block`, body),
 
   // Stuck payments
   listStuckPayments: (hours = 6) =>

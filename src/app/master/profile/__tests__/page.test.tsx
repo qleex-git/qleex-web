@@ -110,6 +110,69 @@ describe('Master Profile Page', () => {
     expect(screen.getByDisplayValue('Мастер')).toBeInTheDocument()
   })
 
+  it('shows the "на проверке" banner when moderationStatus is PENDING', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { ...profileData, moderationStatus: 'PENDING' } },
+    } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moderation-banner-pending')).toBeInTheDocument()
+    })
+    expect(screen.getByText(/Профиль на проверке/i)).toBeInTheDocument()
+  })
+
+  it('shows the rejected banner with category + note when moderationStatus is REJECTED', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          ...profileData,
+          moderationStatus: 'REJECTED',
+          moderationReasonCategory: 'PHOTO_QUALITY',
+          moderationReasonNote: 'Фото слишком тёмное',
+        },
+      },
+    } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moderation-banner-rejected')).toBeInTheDocument()
+    })
+    expect(screen.getByText(/Качество фото/)).toBeInTheDocument()
+    expect(screen.getByText(/Фото слишком тёмное/)).toBeInTheDocument()
+  })
+
+  it('shows the terminal blocked banner when moderationStatus is BLOCKED', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { ...profileData, moderationStatus: 'BLOCKED' } },
+    } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('moderation-banner-blocked')).toBeInTheDocument()
+    })
+    expect(screen.getByText(/Профиль заблокирован/i)).toBeInTheDocument()
+  })
+
+  it('renders NO moderation banner when status is APPROVED', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: { success: true, data: { ...profileData, moderationStatus: 'APPROVED' } },
+    } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Анна')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('moderation-banner-pending')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('moderation-banner-rejected')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('moderation-banner-blocked')).not.toBeInTheDocument()
+  })
+
   it('prefills displayName with the registration name when no profile exists yet', async () => {
     // New master opening the edit page before creating a profile: the name field must carry over
     // the registration name (shown in the sidebar), not start empty.
