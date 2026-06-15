@@ -73,6 +73,9 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-placeholder" />
           <Input
             data-testid="city-search-input"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
             placeholder="Поиск города..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}

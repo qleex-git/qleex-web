@@ -174,6 +174,10 @@ export function TopBar() {
             <Search size={16} className="shrink-0 text-text-muted" />
             <input
               type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
               aria-label="Поиск мастеров по каталогу"
               placeholder="Услуга, мастер..."
               value={searchQuery}
@@ -406,6 +410,10 @@ export function TopBar() {
           <Search size={16} className="shrink-0 text-text-muted" />
           <input
             type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
             aria-label="Поиск мастеров по каталогу"
             placeholder="Услуга, мастер, салон..."
             value={searchQuery}
