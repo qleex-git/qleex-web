@@ -6,6 +6,7 @@ import {
   Users,
   CalendarDays,
   ScrollText,
+  ShieldCheck,
   ImageIcon,
   HeadphonesIcon,
   LogOut,
@@ -33,6 +34,7 @@ const adminAllPrimary: PermNavItem[] = [
 ]
 
 const adminAllMore: PermNavItem[] = [
+  { href: '/admin/moderation', icon: ShieldCheck, label: 'Модерация', permission: 'MODERATE_MASTERS' },
   { href: '/admin/payments', icon: CreditCard, label: 'Платежи', permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
   { href: '/admin/payouts', icon: Banknote, label: 'Выплаты', permission: 'VIEW_PAYOUTS', visible: showPayoutUi },
   { href: '/admin/portfolio', icon: ImageIcon, label: 'Портфолио', permission: 'MODERATE_PORTFOLIO' },

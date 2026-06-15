@@ -128,6 +128,12 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   // Address moderation grade (Phase 1 BE). Owner/admin view only; public view
   // is always VERIFIED. OpenAPI regen will subsume this.
   addressVerification?: 'VERIFIED' | 'NEEDS_VERIFICATION'
+  // Profile moderation (admin approval before public). Populated ONLY on the
+  // master's own private endpoint (GET /app/masters/me); nulled on the public
+  // path. OpenAPI regen will subsume these.
+  moderationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
+  moderationReasonCategory?: string | null
+  moderationReasonNote?: string | null
   // V41 — tax status declaration. OpenAPI snapshot regen will subsume these
   // once the next gen:schema run lands; manual extension keeps the master-
   // signup wizard typed in the meantime.

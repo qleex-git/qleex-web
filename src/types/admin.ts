@@ -53,6 +53,29 @@ export interface AdminMasterAddress {
   updatedAt: string
 }
 
+// ─── Master profile moderation queue ─────────────────────────────────────────
+// Hand-written until the next `npm run gen:api` regen subsumes the BE
+// AdminMasterModerationDto into the OpenAPI snapshot.
+
+export type MasterModerationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
+
+export interface AdminMasterModerationDto {
+  id: string
+  userId: string
+  displayName: string
+  city: string | null
+  avatarUrl: string | null
+  bio: string | null
+  slug: string | null
+  moderationStatus: MasterModerationStatus
+  moderationReasonCategory: string | null
+  moderationReasonNote: string | null
+  submittedAt: string | null
+  moderatedAt: string | null
+  profileCompleteness: number
+  createdAt: string
+}
+
 export type VerifyAddressAction = 'APPROVE' | 'REJECT' | 'SNAP'
 
 export interface VerifyAddressBody {
