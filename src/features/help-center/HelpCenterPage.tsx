@@ -1,5 +1,7 @@
 'use client'
 
+import { useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
 import { showPaymentProcessingUi } from '@/lib/payment-visibility'
@@ -74,7 +76,7 @@ const SECTIONS: { title: string; icon: React.ReactNode; items: FaqItem[] }[] = [
   },
 ]
 
-function Accordion({ item }: { item: FaqItem }) {
+function Accordion({ item, defaultOpen }: { item: FaqItem; defaultOpen?: boolean }) {
   // Mirrors the home-page FaqSection visual: each question is its own
   // self-contained card; hover and open states tint THIS row only, never
   // the surrounding section. The previous version put a section-wide
@@ -83,6 +85,10 @@ function Accordion({ item }: { item: FaqItem }) {
   const openAuth = useAuthSheetStore((s) => s.openAuth)
   return (
     <details
+      // While a search is active, matches start expanded so the answer is
+      // visible without an extra tap. `key` (set by the parent) remounts the
+      // element when the search toggles so native open-state stays in sync.
+      open={defaultOpen || undefined}
       className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors hover:border-border-interactive open:border-border-interactive open:shadow-sm"
     >
       <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
@@ -122,10 +128,21 @@ function Accordion({ item }: { item: FaqItem }) {
 
 export function HelpCenterPage() {
   const paymentsOn = showPaymentProcessingUi()
-  const sections = SECTIONS.map(s => ({
+  const [query, setQuery] = useState('')
+  const sections = useMemo(() => SECTIONS.map(s => ({
     ...s,
     items: s.items.filter(i => paymentsOn || !i.requiresPayments),
-  }))
+  })), [paymentsOn])
+
+  // Search filters questions + answers and drops sections that end up empty.
+  const q = query.trim().toLowerCase()
+  const filteredSections = useMemo(() => {
+    if (!q) return sections
+    return sections
+      .map(s => ({ ...s, items: s.items.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)) }))
+      .filter(s => s.items.length > 0)
+  }, [sections, q])
+
   return (
     <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
@@ -163,13 +180,34 @@ export function HelpCenterPage() {
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
             Ответы на частые вопросы для клиентов и мастеров.
           </p>
+          <div className="mx-auto mt-7 flex max-w-md items-center gap-2.5 rounded-full border border-border-interactive bg-white px-4 py-3 text-left shadow-sm focus-within:border-border-focus">
+            <Search size={18} className="shrink-0 text-text-muted" />
+            <input
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-label="Поиск по справочному центру"
+              placeholder="Поиск по вопросам..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-placeholder"
+            />
+          </div>
         </div>
       </section>
 
       {/* FAQ sections — each question is its own card, no section-wide hover tint. */}
       <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-24">
+        {q && filteredSections.length === 0 && (
+          <p className="text-center text-sm text-text-muted">
+            Ничего не найдено по запросу «{query.trim()}». Попробуйте другой запрос или{' '}
+            <Link href="/tickets" className="font-medium text-primary hover:underline">напишите нам</Link>.
+          </p>
+        )}
         <div className="space-y-12">
-          {sections.map((section) => (
+          {filteredSections.map((section) => (
             <div key={section.title}>
               <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
@@ -179,7 +217,7 @@ export function HelpCenterPage() {
               </div>
               <div className="flex flex-col gap-3">
                 {section.items.map((item) => (
-                  <Accordion key={item.q} item={item} />
+                  <Accordion key={`${item.q}:${q ? 'q' : ''}`} item={item} defaultOpen={!!q} />
                 ))}
               </div>
               {/* Contextual cross-link: at the foot of the master section we
