@@ -262,8 +262,12 @@ export async function reverseGeocode(
       signal,
     })
     if (!res.ok) {
-      // Cache negative result briefly so a dragging user doesn't retry every frame.
-      rememberReverse(key, null)
+      // Transient failure (5xx / 429 / BFF down). Do NOT cache: the reverse
+      // cache has no TTL, so a cached null would stick until the 32-entry LRU
+      // evicts it — leaving the point permanently on "адрес не найден" even
+      // after the service recovers. Returning uncached lets the next gesture
+      // retry (rapid drags are already deduped by `reverseInflight`). Only the
+      // definitive 200-but-empty result below is a real negative worth caching.
       return null
     }
     const data = await res.json()

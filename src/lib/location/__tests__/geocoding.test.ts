@@ -178,22 +178,43 @@ describe('reverseGeocode dedup + abort', () => {
     expect(calls).toBe(1) // no new fetch
   })
 
-  it('cached negative result prevents retry on the same rounded key', async () => {
+  it('transient error (5xx) is NOT cached — the next call retries', async () => {
     let calls = 0
     global.fetch = signalAwareFetch(() => {
       calls += 1
       return new Response('', { status: 503 })
     })
 
-    // Distinct rounded-to-4-decimals key from prior test; the shared
-    // reverseCache lives at module scope and can't be cleared.
-    const p = { lat: 55.12345, lng: 37.45678 }
-    const r1 = await reverseGeocode(p)
-    expect(r1).toBeNull()
+    // Distinct rounded-to-4-decimals key; the shared reverseCache lives at
+    // module scope and can't be cleared between tests.
+    const p = { lat: 50.5005, lng: 30.3003 }
+    expect(await reverseGeocode(p)).toBeNull()
     expect(calls).toBe(1)
 
-    const r2 = await reverseGeocode(p)
-    expect(r2).toBeNull()
+    // A 503 must NOT be cached: the cache has no TTL, so a cached null would
+    // stick until LRU eviction, leaving the point permanently "not found" even
+    // after the service recovers. The second call therefore retries.
+    expect(await reverseGeocode(p)).toBeNull()
+    expect(calls).toBe(2)
+  })
+
+  it('definitive empty result (200, no suggestions) IS cached — no retry', async () => {
+    let calls = 0
+    global.fetch = signalAwareFetch(() => {
+      calls += 1
+      return new Response(JSON.stringify({ suggestions: [] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    })
+
+    const p = { lat: 51.6006, lng: 31.4004 }
+    expect(await reverseGeocode(p)).toBeNull()
+    expect(calls).toBe(1)
+
+    // A genuine "no address here" (200 OK, empty) is a real negative — cached,
+    // so dragging over the same empty cell doesn't re-query every frame.
+    expect(await reverseGeocode(p)).toBeNull()
     expect(calls).toBe(1)
   })
 
