@@ -98,6 +98,28 @@
   `BusinessLanding` `min-h-screen` — convert to `dvh`/`svh` where they are real overlays;
   leave pure centering wrappers. Low priority, non-funnel.
 
+## 6. Backlog status (updated after Phase 3C/3D)
+
+| Item | Status |
+|---|---|
+| ClientMobileHeader (contextual header) | ✅ Shipped flag-gated default-off (`NEXT_PUBLIC_CONTEXTUAL_HEADER`) |
+| Motion layer / press feedback | ✅ Global reduced-motion reset + `active:` states |
+| Carousel a11y (FeaturedSection) | ✅ Shipped (Phase 3A) |
+| Tap-target & consistency sweep | ✅ Shipped (Phase 3A) |
+| Popover/dropdown overflow | ✅ Shipped at primitive level (Phase 3B) |
+| Map mobile (cooperative gestures, safe-area) | ✅ Shipped (Phase 3B) |
+| Catalog filter FAB scroll-away | ✅ Shipped (Phase 3D) |
+| FAQ search (/help-center) | ✅ Shipped (Phase 3D) |
+| Favorites name search | ✅ Shipped (Phase 3D) |
+| Home search shortcut | ✅ Already exists (hero search + bottom-nav Masters tab) |
+| `focus-visible` rings on sticky book / back buttons | ☐ Remaining (LOW) |
+| CTA hierarchy (/help, /about) | ☐ Remaining (LOW) |
+| In-page anchors (/legal) | ☐ Remaining (LOW) |
+| Non-client `vh` (auth/error pages) → dvh/svh | ☐ Remaining (LOW, deferred from P1) |
+
+The contextual header awaits a device-validation window (375/390px) before ramping
+the flag — code is complete and default-off.
+
 ---
 *Method: static analysis at `qleex-web@53cf1a6`. CRITICAL/HIGH re-verified against code;
 MED/LOW cite agent findings to confirm at implementation. No runtime metrics captured.*
