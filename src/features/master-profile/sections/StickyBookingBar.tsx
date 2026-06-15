@@ -34,6 +34,9 @@ export function StickyBookingBar({ visible, minPrice, label, disabled, onBook }:
           'transition-all duration-300',
           'hover:scale-[1.02] hover:shadow-[var(--shadow-glow-violet)]',
           'active:scale-[0.98]',
+          // White ring + primary offset reads crisply on the violet button
+          // (a violet ring-ring would be low-contrast here).
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary',
           'disabled:cursor-not-allowed disabled:opacity-50',
         )}
         style={{

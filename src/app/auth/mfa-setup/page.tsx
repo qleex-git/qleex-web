@@ -98,7 +98,7 @@ export default function MfaSetupPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4 py-10">
       <div className="rounded-2xl border border-border-rest bg-white p-7 shadow-sm">
         <div className="mb-1 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" />
@@ -167,7 +167,7 @@ export default function MfaSetupPage() {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
+    <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       {children}
     </main>
   )

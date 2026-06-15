@@ -60,7 +60,7 @@ export const BUSINESS_FAQ: { q: string; a: string }[] = [
 
 export function BusinessLanding() {
   return (
-    <div className="min-h-screen bg-surface-base">
+    <div className="min-h-dvh bg-surface-base">
       {/* ─── Hero ────────────────────────────────────────────────────── */}
       <section
         className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-24"

@@ -135,7 +135,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
           ) : isAuthenticated ? (
             <Popover open={avatarOpen} onOpenChange={setAvatarOpen}>
               <PopoverTrigger asChild>
-                <button className="flex h-11 w-11 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                <button className="flex h-11 w-11 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar className="h-10 w-10 cursor-pointer transition-opacity hover:opacity-75">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                     <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">

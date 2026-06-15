@@ -265,7 +265,7 @@ export function TopBar() {
           ) : isAuthenticated ? (
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
-                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                <button className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar className="h-11 w-11 cursor-pointer transition-opacity hover:opacity-75">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                     <AvatarFallback className="bg-surface-tinted text-primary text-sm font-semibold">

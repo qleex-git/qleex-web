@@ -89,7 +89,7 @@ export default function PaymentReturnPage() {
   // No pendingPayment in sessionStorage (expired, different browser, or direct navigation)
   if (state === 'idle') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
         <AlertCircle size={48} className="text-text-muted" />
         <h1 className="text-xl font-semibold">Не удалось определить платёж</h1>
         <p className="text-text-muted text-sm">Проверьте статус в разделе «Мои записи»</p>
@@ -100,7 +100,7 @@ export default function PaymentReturnPage() {
 
   if (state === 'polling') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
         <Clock size={48} className="text-text-muted animate-pulse" />
         <h1 className="text-xl font-semibold">Проверяем оплату...</h1>
         <p className="text-text-muted text-sm">Это займёт несколько секунд</p>
@@ -110,7 +110,7 @@ export default function PaymentReturnPage() {
 
   if (state === 'success') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
         <CheckCircle2 size={48} className="text-green-500" />
         <h1 className="text-xl font-semibold">Оплата прошла!</h1>
         <p className="text-text-muted text-sm">Запись подтверждена</p>
@@ -121,7 +121,7 @@ export default function PaymentReturnPage() {
 
   if (state === 'failed') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
         <XCircle size={48} className="text-state-error" />
         <h1 className="text-xl font-semibold">Ошибка оплаты</h1>
         <p className="text-text-muted text-sm">Платёж не прошёл</p>
@@ -148,7 +148,7 @@ export default function PaymentReturnPage() {
 
   // timeout
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+    <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
       <AlertCircle size={48} className="text-text-muted" />
       <h1 className="text-xl font-semibold">Не удалось проверить</h1>
       <p className="text-text-muted text-sm">Проверьте статус в разделе «Мои записи»</p>

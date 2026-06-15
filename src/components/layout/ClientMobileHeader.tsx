@@ -118,7 +118,7 @@ export function ClientMobileHeader() {
               onClick={handleBack}
               aria-label="Назад"
               data-testid="mobile-header-back"
-              className="-ml-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-surface-tinted active:scale-[0.95]"
+              className="-ml-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-surface-tinted active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ArrowLeft size={22} />
             </button>

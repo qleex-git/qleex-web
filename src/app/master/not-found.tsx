@@ -6,7 +6,7 @@ import { Compass } from 'lucide-react'
 
 export default function MasterNotFound() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+    <div className="flex min-h-[60dvh] flex-col items-center justify-center px-5 text-center">
       <Compass size={56} className="mb-4 text-text-muted" aria-hidden="true" />
       <span className="font-display text-[80px] font-bold leading-none tracking-tight" style={{ background: 'linear-gradient(135deg, var(--raw-violet), var(--raw-gold))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
         404
