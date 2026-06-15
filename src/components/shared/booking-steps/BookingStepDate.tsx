@@ -122,7 +122,7 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
         <button
           onClick={prevMonth}
           disabled={!canGoPrev}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-30"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-30"
           aria-label="Предыдущий месяц"
         >
           <ChevronLeft size={18} />
@@ -132,7 +132,7 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
         </h3>
         <button
           onClick={nextMonth}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
           aria-label="Следующий месяц"
         >
           <ChevronRight size={18} />

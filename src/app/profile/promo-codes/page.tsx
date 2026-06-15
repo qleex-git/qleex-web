@@ -84,7 +84,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
         <button
           data-testid={`promo-copy-${code.id}`}
           onClick={handleCopy}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border hover:bg-surface-tinted transition-colors shrink-0"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border hover:bg-surface-tinted transition-colors shrink-0"
           aria-label="Скопировать код"
         >
           {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}

@@ -138,7 +138,7 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
                 type="button"
                 onClick={() => setStep('phone')}
                 aria-label="Назад"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
               >
                 <ChevronLeft size={16} />
               </button>

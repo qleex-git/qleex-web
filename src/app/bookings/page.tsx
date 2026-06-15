@@ -136,7 +136,7 @@ function BookingsPageInner() {
               onClick={() => handleTabChange(tab.value)}
               className={cn(
                 'flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-all',
-                'rounded-full px-5 py-2.5 lg:rounded-none lg:px-6 lg:py-3',
+                'min-h-[var(--tap)] rounded-full px-5 py-2.5 lg:min-h-0 lg:rounded-none lg:px-6 lg:py-3',
                 activeTab === tab.value
                   ? 'bg-primary text-white lg:bg-transparent lg:text-primary lg:border-b-2 lg:border-primary lg:-mb-px'
                   : 'text-text-secondary hover:bg-surface-tinted lg:hover:bg-transparent lg:hover:text-foreground',
