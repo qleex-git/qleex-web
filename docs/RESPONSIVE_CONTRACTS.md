@@ -188,7 +188,7 @@ Built into primitives. NOT patched after migration.
 |---------|-------|---------|
 | 10 | Data toolbar, sticky headers | DataSurface toolbar, page section headers |
 | 20 | Sticky action bar | StickyActionBar (mobile fixed CTA) |
-| 40 | App chrome | TopBar, ScrollToTopButton |
+| 40 | App chrome | TopBar, ClientMobileHeader (flag-gated), ScrollToTopButton |
 | 50 | Navigation + overlays | BottomNav, Sheet, Drawer, Dialog |
 
 **Rule**: No component may exceed z-50 except portal-based overlays. Sticky elements within scrollable regions use z-10.
