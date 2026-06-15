@@ -87,12 +87,15 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
   }
 
   return (
+    <>
     <header
       ref={headerRef}
       className="fixed left-0 right-0 top-0 z-40"
       style={{
-        background: `rgba(255, 255, 255, ${bgOpacity})`,
-        borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${borderOpacity})`,
+        // When the mobile menu is open, force a solid white bar so it doesn't
+        // sit transparently over the hero (which looked disjointed).
+        background: menuOpen ? '#ffffff' : `rgba(255, 255, 255, ${bgOpacity})`,
+        borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${menuOpen ? 0.12 : borderOpacity})`,
         backdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
         WebkitBackdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
         transition: 'background 0.3s, border-bottom 0.3s, backdrop-filter 0.3s',
@@ -268,9 +271,10 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu — solid panel with a backdrop scrim so the hero behind it
+          is dimmed and tapping outside closes it. */}
       {menuOpen && (
-        <div className="border-t border-border-interactive bg-white px-5 pb-6 pt-4 md:hidden">
+        <div className="border-t border-border-interactive bg-white px-5 pb-6 pt-4 shadow-[0_12px_24px_rgba(0,0,0,0.08)] md:hidden">
           <nav className="flex flex-col gap-1">
             {([
               { label: 'Мастера', href: '/masters' },
@@ -280,7 +284,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
               <Link
                 key={item.label}
                 href={item.href}
-                className="rounded-xl px-4 py-3 text-base font-medium text-text-deep hover:bg-surface-tinted"
+                className="rounded-xl px-4 py-3 text-base font-medium text-text-deep transition-colors hover:bg-surface-tinted active:bg-surface-tinted"
                 onClick={toggleMenu}
               >
                 {item.label}
@@ -290,5 +294,16 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
         </div>
       )}
     </header>
+    {/* Backdrop — sits below the header (z-30) so the bar + menu (z-40) stay
+        above it; dims the hero and closes the menu on tap. */}
+    {menuOpen && (
+      <button
+        type="button"
+        aria-label="Закрыть меню"
+        onClick={toggleMenu}
+        className="fixed inset-0 top-[var(--topbar-h,4rem)] z-30 cursor-default bg-black/20 md:hidden"
+      />
+    )}
+    </>
   )
 }
