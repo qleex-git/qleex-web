@@ -6,7 +6,7 @@ import Link from 'next/link'
 
 export default function OfflinePage() {
   return (
-    <div data-testid="offline-page" className="flex flex-col items-center justify-center px-4 py-16 text-center gap-4 min-h-[60vh]">
+    <div data-testid="offline-page" className="flex flex-col items-center justify-center px-4 py-16 text-center gap-4 min-h-[60dvh]">
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-tinted">
         <WifiOff size={32} className="text-text-muted" />
       </div>

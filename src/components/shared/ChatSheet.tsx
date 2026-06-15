@@ -98,7 +98,7 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
       title={booking ? booking.masterName : 'Чат'}
       context="chat"
     >
-      <div className="flex flex-col h-[70vh] max-h-[600px]">
+      <div className="flex flex-col h-[70svh] max-h-[600px]">
         {/* Deadline banner */}
         {chatWritable && deadlineLabel && (
           <div className="text-xs text-center text-text-muted bg-surface-tinted py-1.5 px-3 rounded-lg mb-2" data-testid="chat-deadline-banner">

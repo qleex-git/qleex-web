@@ -379,7 +379,7 @@ function PricePicker({
           className="flex-1"
           min={0}
         />
-        <span className="text-muted">—</span>
+        <span className="text-text-muted">—</span>
         <Input
           data-testid="price-max-input"
           type="number" inputMode="numeric"

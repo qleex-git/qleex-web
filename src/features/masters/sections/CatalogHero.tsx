@@ -74,7 +74,7 @@ export function CatalogHero({
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-text-muted">
               Каталог мастеров
             </p>
-            <h1 className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
+            <h1 data-testid="masters-heading" className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
               Найдите своего{' '}<GradientText>мастера</GradientText>
             </h1>
 
@@ -116,6 +116,10 @@ export function CatalogHero({
           />
           <input
             type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
             aria-label="Поиск мастеров"
             placeholder="Стрижка, маникюр, массаж..."
             value={searchQuery}

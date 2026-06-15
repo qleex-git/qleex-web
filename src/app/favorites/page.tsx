@@ -40,10 +40,20 @@ export default function FavoritesPage() {
     }
   }, [favorites])
 
+  const [query, setQuery] = useState('')
+
   const sorted = useMemo(
     () => favorites ? sortCards(favorites, sortBy) : [],
     [favorites, sortBy],
   )
+
+  // Name search — surfaced only once the list is long enough to warrant it.
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return sorted
+    return sorted.filter((c) => c.master.displayName.toLowerCase().includes(q))
+  }, [sorted, query])
+  const showSearch = (favorites?.length ?? 0) >= 5
 
   const recentMasters = useMemo(() => {
     if (!bookings || (favorites && favorites.length > 0)) return []
@@ -137,11 +147,28 @@ export default function FavoritesPage() {
         {/* Content */}
         {!isLoading && favorites && favorites.length > 0 && (
           <>
-            <div className="mt-6 flex gap-1 rounded-xl border border-border-rest bg-white p-1">
+            {showSearch && (
+              <div className="mt-6 flex items-center gap-2.5 rounded-full border border-border-interactive bg-white px-4 py-2.5 focus-within:border-border-focus">
+                <Search size={16} className="shrink-0 text-text-muted" />
+                <input
+                  type="text"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  aria-label="Поиск по избранному"
+                  placeholder="Поиск по имени мастера..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="w-full bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-text-placeholder"
+                />
+              </div>
+            )}
+            <div className="mt-4 flex gap-1 rounded-xl border border-border-rest bg-white p-1">
               <button
                 onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
                 className={cn(
-                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'added'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',
@@ -152,7 +179,7 @@ export default function FavoritesPage() {
               <button
                 onClick={() => { setSortBy('visited'); track('favorites_sort_changed', { sortBy: 'visited' }) }}
                 className={cn(
-                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-200',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'visited'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',
@@ -162,11 +189,17 @@ export default function FavoritesPage() {
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {sorted.map((card, i) => (
-                <FavoriteMasterCard key={card.master.id} card={card} index={i} />
-              ))}
-            </div>
+            {filtered.length === 0 ? (
+              <p className="mt-8 text-center text-sm text-text-muted">
+                Ничего не найдено по запросу «{query.trim()}»
+              </p>
+            ) : (
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((card, i) => (
+                  <FavoriteMasterCard key={card.master.id} card={card} index={i} />
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

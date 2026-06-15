@@ -25,7 +25,7 @@ export default function GlobalError({
       <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: colors.warmWhite }}>
         <div style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          minHeight: '100vh', padding: '24px', textAlign: 'center', gap: '8px',
+          minHeight: '100dvh', padding: '24px', textAlign: 'center', gap: '8px',
         }}>
           {/* Icon — keeps inline danger-red hexes (no brand-token equivalent;
               red icon is intentionally distinct from brand violet/gold). */}

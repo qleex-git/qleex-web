@@ -75,7 +75,7 @@ export default function DevicesPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-state-error hover:text-state-error"
+                className="h-11 w-11 text-state-error hover:text-state-error"
                 onClick={() => handleRevoke(device.id)}
                 disabled={revokeDevice.isPending}
               >

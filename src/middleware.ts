@@ -364,7 +364,7 @@ function buildUnknownHostReject(request: NextRequest, status: 404): NextResponse
     `:root{--bg:#FAFAF8;--fg:#1A1625;--muted:#6E6188;--card:#FFFFFF;--violet:#7C3AED;--gold:#D4AF37;--shadow:0 12px 40px rgba(124,58,237,0.08)}` +
     `@media (prefers-color-scheme:dark){:root{--bg:#0F1014;--fg:#FAFAF8;--muted:#B8B9C4;--card:#16171C;--shadow:0 12px 50px rgba(124,58,237,0.20)}}` +
     `*{box-sizing:border-box;margin:0;padding:0}` +
-    `body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;line-height:1.5}` +
+    `body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--fg);min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:1rem;line-height:1.5}` +
     `.card{max-width:440px;width:100%;text-align:center;padding:48px 32px;background:var(--card);border-radius:28px;box-shadow:var(--shadow)}` +
     // Mirror not-found.tsx font-display + gradient text.
     `.code{font-family:"Lora",Georgia,serif;font-size:100px;font-weight:700;line-height:1;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--violet) 0%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:12px}` +

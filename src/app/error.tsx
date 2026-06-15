@@ -21,7 +21,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error])
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+    <div className="flex min-h-[60dvh] flex-col items-center justify-center px-5 text-center">
       <div className="relative mb-6">
         <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#FEF2F2]">
           <AlertTriangle size={36} className="text-red-400" />

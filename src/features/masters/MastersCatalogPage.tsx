@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { SlidersHorizontal, MapPin } from 'lucide-react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useScrollDirection } from '@/hooks/useScrollDirection'
 
 import { CatalogHero } from './sections/CatalogHero'
 import { CatalogFilters } from './sections/CatalogFilters'
@@ -31,7 +32,7 @@ import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/
 
 const LazyCatalogMapView = dynamic(
   () => import('./sections/CatalogMapView').then((m) => ({ default: m.CatalogMapView })),
-  { ssr: false, loading: () => <div className="h-[70vh] animate-pulse rounded-2xl bg-surface-tinted" /> },
+  { ssr: false, loading: () => <div className="h-[70dvh] animate-pulse rounded-2xl bg-surface-tinted" /> },
 )
 
 /* ── Types (keep — SSR page.tsx depends on these exports) ──────── */
@@ -57,6 +58,9 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const { selectedCity, setCity } = useCityStore()
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
+  // Mobile: drop the filter FAB away while scrolling down, restore on scroll up.
+  const scrollDir = useScrollDirection(140)
+  const fabHidden = !isDesktop && scrollDir === 'down'
 
   /* ── Filters hook ── */
   // City: the URL `?city=` (set by home links / the TopBar picker) wins;
@@ -303,7 +307,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 'bg-primary text-sm font-bold text-white',
                 'shadow-[0_8px_32px_rgba(var(--raw-violet-rgb),0.35)]',
                 'transition-all duration-300 active:scale-[0.95]',
+                // Hide-on-scroll-down (mobile); -translate-x-1/2 stays for centering.
+                fabHidden && 'pointer-events-none translate-y-[180%] opacity-0',
               )}
+              aria-hidden={fabHidden || undefined}
+              tabIndex={fabHidden ? -1 : undefined}
               style={{ bottom: 'calc(var(--bottom-nav-h, 3.5rem) + var(--sai-bottom, 0px) + 0.75rem)' }}
             >
               <SlidersHorizontal size={16} />

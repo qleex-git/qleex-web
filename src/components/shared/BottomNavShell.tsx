@@ -74,7 +74,10 @@ export function BottomNavShell({
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors min-w-0',
-                  active ? 'text-primary' : 'text-muted'
+                  // Non-colour active cue (WCAG 1.4.1): filled pill + heavier icon
+                  // stroke, not hue alone. Inactive uses a readable text token
+                  // (text-muted = --muted ≈ oklch 0.96 = near-white, unreadable).
+                  active ? 'text-primary bg-surface-tinted' : 'text-text-secondary'
                 )}
               >
                 <div className="relative">
@@ -93,7 +96,7 @@ export function BottomNavShell({
               aria-current={moreActive ? 'page' : undefined}
               className={cn(
                 'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors min-w-0',
-                moreActive ? 'text-primary' : 'text-muted'
+                moreActive ? 'text-primary bg-surface-tinted' : 'text-text-secondary'
               )}
             >
               <div className="relative">

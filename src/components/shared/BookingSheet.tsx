@@ -81,7 +81,7 @@ export function BookingSheet({
         context="booking"
         triggerRef={triggerRef}
         headerLeft={currentStep !== 'done' && currentStep !== 'service' ? (
-          <button onClick={handleBack} aria-label="Назад" className="flex size-9 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface-tinted transition-colors">
+          <button onClick={handleBack} aria-label="Назад" className="flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <ChevronLeft size={18} />
           </button>
         ) : undefined}

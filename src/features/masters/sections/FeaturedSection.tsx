@@ -78,7 +78,11 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
   const showArrows = isDesktop && totalPages > 1
 
   return (
-    <section className="py-8 sm:py-10">
+    <section
+      className="py-8 sm:py-10"
+      aria-roledescription="карусель"
+      aria-label="Рекомендуемые мастера"
+    >
       {/* ── Heading with gold accent + page dots ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -91,21 +95,27 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
           />
         </div>
 
-        {/* Page dots */}
+        {/* Page dots — -my-3 cancels the 44px hit target back to the 20px
+            heading row (44 - 2*12 = 20px = the h2's leading-none height). */}
         {totalPages > 1 && (
-          <div className="flex items-center gap-1.5">
+          <div className="-my-3 flex items-center" role="tablist" aria-label="Страницы карусели">
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i}
+                role="tab"
                 onClick={() => { setPage(i); setIsAnimating(true); setTimeout(() => setIsAnimating(false), 900) }}
-                className={cn(
-                  'rounded-full transition-all duration-300',
-                  i === page
-                    ? 'h-2 w-5 bg-primary'
-                    : 'h-2 w-2 bg-border-interactive hover:bg-primary/40',
-                )}
+                // 44px-tall hit target (WCAG 2.5.8); the visual dot stays small.
+                className="group flex h-11 w-5 items-center justify-center"
                 aria-label={`Страница ${i + 1}`}
-              />
+                aria-selected={i === page}
+              >
+                <span
+                  className={cn(
+                    'block h-2 rounded-full transition-all duration-300',
+                    i === page ? 'w-5 bg-primary' : 'w-2 bg-border-interactive group-hover:bg-primary/40',
+                  )}
+                />
+              </button>
             ))}
           </div>
         )}

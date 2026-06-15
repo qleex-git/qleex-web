@@ -211,6 +211,61 @@ test.describe('Mobile regression — M3', () => {
     }
   })
 
+  // ── Phase 1 chrome fixes (non-home client TopBar) ──────────────────────
+  // Guards for: dead hamburger removed, working mobile city control, chrome
+  // tap targets, sticky booking bar never overlapping the bottom nav.
+
+  test('non-home TopBar: no dead hamburger, working city control (logged-out)', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    await seedTestData()
+
+    await page.goto('/masters')
+    await expect(page.getByTestId('masters-heading')).toBeVisible({ timeout: 10_000 })
+
+    // The old dead hamburger (aria-label "Открыть меню") must NOT exist on a
+    // non-home client page — navigation lives in the bottom nav now.
+    await expect(page.getByRole('button', { name: 'Открыть меню' })).toHaveCount(0)
+
+    // The mobile city control must be present, >=44px, and open the picker.
+    const cityBtn = page.getByTestId('topbar-city-btn-mobile')
+    await expect(cityBtn).toBeVisible()
+    const box = await cityBtn.boundingBox()
+    expect(box).toBeTruthy()
+    expect(box!.height).toBeGreaterThanOrEqual(44 - 2)
+    expect(box!.width).toBeGreaterThanOrEqual(44 - 2)
+
+    await cityBtn.click()
+    await expect(page.getByTestId('city-search-input')).toBeVisible({ timeout: 5_000 })
+  })
+
+  test('master profile: sticky booking bar clears the bottom nav (no overlap)', async ({ page }) => {
+    await setMobileViewport(page, IPHONE_SE)
+    const seed = await seedTestData()
+
+    await page.goto(`/masters/${seed.masterId}`)
+
+    // Readiness signal: the client bottom nav renders with the page chrome on a
+    // mobile master profile (don't depend on profile-body testids, which drift).
+    const bottomNav = page.locator('nav[aria-label="Навигация"]')
+    await expect(bottomNav).toBeVisible({ timeout: 10_000 })
+
+    // E1 is a CSS contract, not a runtime one: the sticky bar wrapper is always
+    // in the DOM (its visibility is opacity/translate), and its `bottom` offset
+    // is calc(--bottom-nav-h + --sai-bottom + 0.75rem) — i.e. it sits a clear
+    // gap ABOVE the nav whenever shown. Assert that offset directly so the check
+    // is data-independent (the seed master has no portfolio → short page → the
+    // bar legitimately never reveals, which would make a scroll-reveal flaky).
+    const stickyBottomPx = await page.evaluate(() => {
+      const btn = document.querySelector('[data-testid="sticky-booking-btn"]')
+      const wrapper = btn?.parentElement
+      return wrapper ? parseFloat(getComputedStyle(wrapper).bottom) : null
+    })
+    const navHeight = await bottomNav.evaluate((el) => el.getBoundingClientRect().height)
+    expect(stickyBottomPx).not.toBeNull()
+    // Bar's bottom offset must be at least the nav's height → it clears the nav.
+    expect(stickyBottomPx!).toBeGreaterThanOrEqual(navHeight)
+  })
+
   test('all buttons >= 44px height (spot check)', async ({ page }) => {
     await setMobileViewport(page, IPHONE_15)
     const seed = await seedTestData()

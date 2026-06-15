@@ -4,6 +4,8 @@ import { Inter, Lora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/layout/Providers'
 import { TopBar } from '@/components/layout/TopBar'
+import { ClientMobileHeader } from '@/components/layout/ClientMobileHeader'
+import { isContextualHeaderEnabled } from '@/lib/contextual-header-enabled'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { ClientFooter } from '@/components/layout/ClientFooter'
 import { CityProvider } from '@/components/layout/CityProvider'
@@ -92,6 +94,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const hostContext = getHostContext(h)
   const nonce = h.get('x-qleex-nonce') ?? undefined
   const showClientChrome = hostContext === 'client' || hostContext === 'dev'
+  // Phase 3 dark-launch: mobile contextual header (default-off). Desktop keeps TopBar.
+  const contextualHeader = isContextualHeaderEnabled()
 
   // Resolve the initial city for the Zustand store BEFORE the first paint.
   // Priority: persisted cookie (returning visitor) → middleware-set header
@@ -158,7 +162,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
               <DevChromeGate>
-                <TopBar />
+                {contextualHeader ? (
+                  <>
+                    {/* Mobile: slim contextual header. Desktop: full TopBar. */}
+                    <ClientMobileHeader />
+                    <div className="hidden md:block">
+                      <TopBar />
+                    </div>
+                  </>
+                ) : (
+                  <TopBar />
+                )}
               </DevChromeGate>
             )}
             <TopBannerStack showClientChrome={showClientChrome} />

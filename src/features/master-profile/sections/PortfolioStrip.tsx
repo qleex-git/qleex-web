@@ -114,7 +114,7 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
                     width={1200}
                     height={1600}
                     sizes="100vw"
-                    className="mx-auto max-h-[70vh] w-full object-contain"
+                    className="mx-auto max-h-[70svh] w-full object-contain"
                   />
                 </div>
               ))}

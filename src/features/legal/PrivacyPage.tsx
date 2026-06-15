@@ -405,7 +405,7 @@ export function PrivacyPage() {
                 still kicks in and the list stays scrollable when it
                 otherwise would have fit exactly */}
         <aside className="hidden w-64 shrink-0 md:block">
-          <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto pr-3 [scrollbar-gutter:stable]">
+          <div className="sticky top-24 max-h-[calc(100dvh-6rem)] overflow-y-auto pr-3 [scrollbar-gutter:stable]">
             <TableOfContents sections={sections} activeId={activeId} />
           </div>
         </aside>

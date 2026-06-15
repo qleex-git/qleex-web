@@ -412,7 +412,7 @@ export function MasterProfileSkeleton() {
 
 export function MasterNotFound() {
   return (
-    <div data-testid="master-profile-not-found" className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+    <div data-testid="master-profile-not-found" className="flex min-h-[60dvh] flex-col items-center justify-center px-5 text-center">
       <p className="font-display text-lg text-foreground">Мастер не найден</p>
       <p className="mt-2 text-sm text-text-muted">Возможно, профиль был удалён или перемещён</p>
       <Link

@@ -20,7 +20,25 @@ interface CityPickerProps {
   children: React.ReactNode
 }
 
-export function CityPicker({ open, onOpenChange, selected, onSelect, cities, children }: CityPickerProps) {
+interface CityListBodyProps {
+  selected: City
+  /** Called with the chosen city. The caller is responsible for closing its container. */
+  onSelect: (city: City) => void
+  cities: City[]
+  /**
+   * Scroll cap for the list region. The anchored desktop popover keeps the
+   * compact `max-h-72`; the mobile Drawer passes a taller cap so it doesn't
+   * waste the available sheet height (the Drawer's own height bounds it).
+   */
+  listMaxHeightClass?: string
+}
+
+/**
+ * Search field + city list, container-agnostic. Rendered inside the desktop
+ * Popover (`CityPicker`) and the mobile Drawer (`ResponsiveSheet`) alike so the
+ * filtering/sorting logic lives in exactly one place.
+ */
+export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 'max-h-72' }: CityListBodyProps) {
   const [query, setQuery] = useState('')
 
   const searched = query.trim()
@@ -44,22 +62,82 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
     ? sorted
     : [selected, ...sorted.filter((c) => c.id !== selected.id)]
 
-  function handleSelect(city: City) {
-    onSelect(city)
-    onOpenChange(false)
-    setQuery('')
-  }
-
-  function handleOpenChange(v: boolean) {
-    onOpenChange(v)
-    if (!v) setQuery('')
-  }
-
   const showPopularDivider = !query.trim() && filtered.some((c) => c.isPopular) && filtered.some((c) => !c.isPopular)
   const popularEndIdx = showPopularDivider ? filtered.findIndex((c) => !c.isPopular && c.id !== selected.id) : -1
 
   return (
-    <Popover open={open} onOpenChange={handleOpenChange}>
+    <>
+      {/* Search */}
+      <div className="p-3 pb-2">
+        <div className="relative">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-placeholder" />
+          <Input
+            data-testid="city-search-input"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            placeholder="Поиск города..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-10 rounded-xl border-none bg-[#F4F2F7] pl-9 text-sm shadow-none placeholder:text-text-muted/60 focus-visible:bg-[#EEEAF4] focus-visible:ring-0 transition-all duration-200"
+          />
+        </div>
+      </div>
+
+      {/* City list */}
+      <div className={cn('overflow-y-auto px-2 pb-2', listMaxHeightClass)}>
+        {filtered.length === 0 ? (
+          <div data-testid="city-empty-state" className="flex flex-col items-center justify-center py-10 text-text-muted">
+            <MapPin size={28} className="mb-2 opacity-30" />
+            <p className="text-sm font-medium">Город не найден</p>
+          </div>
+        ) : (
+          <div className="space-y-0.5">
+            {filtered.map((city, idx) => {
+              const isSelected = selected.id === city.id
+              const showDivider = showPopularDivider && idx === popularEndIdx
+              return (
+                <div key={city.id}>
+                  {showDivider && (
+                    <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+                      Все города
+                    </p>
+                  )}
+                  <button
+                    data-testid={`city-option-${city.id}`}
+                    onClick={() => {
+                      onSelect(city)
+                      setQuery('')
+                    }}
+                    className={cn(
+                      'group flex min-h-[var(--tap)] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150',
+                      isSelected
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-foreground hover:bg-surface-tinted active:scale-[0.98]',
+                    )}
+                  >
+                    <span className={cn('flex-1 text-sm', isSelected ? 'font-semibold' : 'font-medium')}>
+                      {cityLabel(city)}
+                    </span>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+export function CityPicker({ open, onOpenChange, selected, onSelect, cities, children }: CityPickerProps) {
+  function handleSelect(city: City) {
+    onSelect(city)
+    onOpenChange(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         {children}
       </PopoverTrigger>
@@ -69,59 +147,7 @@ export function CityPicker({ open, onOpenChange, selected, onSelect, cities, chi
         sideOffset={8}
         className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl p-0 shadow-2xl border border-border-rest overflow-hidden"
       >
-        {/* Search */}
-        <div className="p-3 pb-2">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-placeholder" />
-            <Input
-              data-testid="city-search-input"
-              placeholder="Поиск города..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="h-10 rounded-xl border-none bg-[#F4F2F7] pl-9 text-sm shadow-none placeholder:text-text-muted/60 focus-visible:bg-[#EEEAF4] focus-visible:ring-0 transition-all duration-200"
-            />
-          </div>
-        </div>
-
-        {/* City list */}
-        <div className="max-h-72 overflow-y-auto px-2 pb-2">
-          {filtered.length === 0 ? (
-            <div data-testid="city-empty-state" className="flex flex-col items-center justify-center py-10 text-text-muted">
-              <MapPin size={28} className="mb-2 opacity-30" />
-              <p className="text-sm font-medium">Город не найден</p>
-            </div>
-          ) : (
-            <div className="space-y-0.5">
-              {filtered.map((city, idx) => {
-                const isSelected = selected.id === city.id
-                const showDivider = showPopularDivider && idx === popularEndIdx
-                return (
-                  <div key={city.id}>
-                    {showDivider && (
-                      <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
-                        Все города
-                      </p>
-                    )}
-                    <button
-                      data-testid={`city-option-${city.id}`}
-                      onClick={() => handleSelect(city)}
-                      className={cn(
-                        'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150',
-                        isSelected
-                          ? 'bg-primary text-white shadow-sm'
-                          : 'text-foreground hover:bg-surface-tinted active:scale-[0.98]',
-                      )}
-                    >
-                      <span className={cn('flex-1 text-sm', isSelected ? 'font-semibold' : 'font-medium')}>
-                        {cityLabel(city)}
-                      </span>
-                    </button>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+        <CityListBody selected={selected} onSelect={handleSelect} cities={cities} />
       </PopoverContent>
     </Popover>
   )

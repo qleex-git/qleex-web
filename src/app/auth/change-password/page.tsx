@@ -58,7 +58,7 @@ export default function StaffChangePasswordPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
+      <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="text-xl font-semibold">Сессия не найдена</h1>
         <p className="text-muted-foreground">Войдите, чтобы сменить пароль.</p>
         <Button onClick={() => router.replace('/auth')}>Ко входу</Button>
@@ -67,7 +67,7 @@ export default function StaffChangePasswordPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4">
+    <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4">
       <div className="rounded-2xl border border-border-rest bg-white p-7 shadow-sm">
         <h1 className="text-xl font-semibold text-foreground">Смена пароля</h1>
         <p className="mt-1.5 text-[14px] text-text-muted">
