@@ -16,11 +16,14 @@ import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
+import { canAccessAdmin } from '@/lib/permissions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
-const ALLOWED_ROLES = ['ADMIN', 'SUPER_ADMIN']
+// Single source of truth: the surface's role set lives in lib/permissions
+// (canAccessAdmin = ADMIN/FINANCE/SUPER_ADMIN). Keeping a local list here drifted
+// from AdminLayout's guard and locked FINANCE out of every surface.
 
 interface AdminAuthPageProps { returnTo: string }
 
@@ -80,7 +83,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       throw e
     }
     setStep('role-check')
-    if (ALLOWED_ROLES.includes(user.role)) {
+    if (canAccessAdmin(user.role)) {
       setUser(user)
       setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
     } else {

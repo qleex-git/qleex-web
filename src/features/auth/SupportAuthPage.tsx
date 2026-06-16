@@ -16,11 +16,14 @@ import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
+import { canAccessSupport } from '@/lib/permissions'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
 
-const ALLOWED_ROLES = ['SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN']
+// Single source of truth: canAccessSupport = SUPPORT/SUPER_ADMIN. The old local
+// list also admitted ADMIN/FINANCE, who then got bounced by SupportLayout —
+// login succeeded then immediately failed. Align to the layout guard.
 
 interface SupportAuthPageProps { returnTo: string }
 
@@ -72,7 +75,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
       throw e
     }
     setStep('role-check')
-    if (ALLOWED_ROLES.includes(user.role)) {
+    if (canAccessSupport(user.role)) {
       setUser(user)
       setRoleResult('allowed'); router.replace(returnTo); toast.success('Вы вошли!')
     } else {

@@ -30,7 +30,9 @@ vi.mock('@/lib/urls', () => ({
 }))
 
 vi.mock('@/lib/permissions', () => ({
-  canAccessAdmin: (role: string) => role === 'ADMIN' || role === 'SUPER_ADMIN',
+  // Mirror the real canAccessAdmin (ADMIN/FINANCE/SUPER_ADMIN) so the guard
+  // coverage doesn't drift from lib/permissions.
+  canAccessAdmin: (role: string) => role === 'ADMIN' || role === 'FINANCE' || role === 'SUPER_ADMIN',
 }))
 
 vi.mock('@/components/admin/AdminSidebar', () => ({ AdminSidebar: () => <div data-testid="sidebar" /> }))

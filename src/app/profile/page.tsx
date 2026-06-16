@@ -124,9 +124,10 @@ export default function ProfilePage() {
     .toUpperCase() || 'Q'
 
   const isClient = user.role === 'CLIENT'
-  // «Кабинет мастера» is master-only — staff (SUPPORT/FINANCE/ADMIN) get their
-  // own surfaces. ADMIN/SUPER_ADMIN кеep MASTER privileges so they also see it.
-  const isMaster = user.role === 'MASTER' || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+  // «Кабинет мастера» is MASTER-only. Under strict surface isolation the master
+  // cabinet admits only MASTER (MasterLayout/canAccessMaster), so showing this
+  // link to ADMIN/SUPER_ADMIN would dead-end (the master layout bounces them).
+  const isMaster = user.role === 'MASTER'
   const showPayments = showPaymentProcessingUi()
   const showPromos = showPromoCodesUi()
   // «Стать мастером» CTA only for plain CLIENT; «Кабинет мастера» for masters.

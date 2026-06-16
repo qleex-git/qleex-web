@@ -70,7 +70,11 @@ function clearLegacySharedCookie(): void {
   legacyCleared = true
   const host = location.hostname.toLowerCase()
   if (host !== 'qleex.com' && !host.endsWith('.qleex.com')) return
-  document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.qleex.com`
+  // Match the original `; Secure` (writeCookie added it on https) — some browsers
+  // refuse to delete a Secure cookie unless the deletion directive is also Secure,
+  // which would leave the legacy `.qleex.com` did shadowing the host-only one.
+  const secure = location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.qleex.com${secure}`
 }
 
 function safeLocalGet(): string | null {
