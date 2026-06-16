@@ -38,4 +38,11 @@ describe('HomeMasterCard', () => {
     render(<HomeMasterCard master={master as never} />)
     expect(screen.getByText(/4.8/)).toBeInTheDocument()
   })
+
+  it('renders the portfolio carousel when portfolioPreview exists', () => {
+    const withPhotos = { ...master, portfolioPreview: ['https://cdn/p1.jpg', 'https://cdn/p2.jpg'] }
+    render(<HomeMasterCard master={withPhotos as never} />)
+    expect(screen.getByAltText('Анна Иванова — фото 1')).toBeInTheDocument()
+    expect(screen.getByAltText('Анна Иванова — фото 2')).toBeInTheDocument()
+  })
 })

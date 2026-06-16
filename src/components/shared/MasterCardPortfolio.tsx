@@ -15,12 +15,32 @@ import { cn } from '@/lib/utils'
 interface MasterCardPortfolioProps {
   readonly photos: string[]
   readonly alt: string
+  // `next/image` sizes hint. Defaults to the catalog card's footprint; override
+  // when the card occupies a different fraction of the viewport (e.g. the home
+  // page's 4-up "Новые мастера" grid).
+  readonly sizes?: string
+  // Opt-in only. Set when this carousel is nested INSIDE another horizontal
+  // embla (the home page `MobileCarousel`). embla 8.6 has no nested-carousel
+  // detection — touchstart/mousedown bubble from the inner viewport to the
+  // outer one, so a swipe on a photo would also scroll the section. We stop
+  // those two events (natively — React synthetic stopPropagation can't reach
+  // embla's native listeners) at the wrapper, AFTER the inner embla on the
+  // descendant viewport has already seen them. Vertical page scroll is
+  // untouched (we don't stop touchmove). Default false → the catalog card,
+  // which is not nested, behaves exactly as before.
+  readonly isolateDrag?: boolean
 }
 
-export function MasterCardPortfolio({ photos, alt }: MasterCardPortfolioProps) {
+export function MasterCardPortfolio({
+  photos,
+  alt,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  isolateDrag = false,
+}: MasterCardPortfolioProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: 'start', containScroll: 'trimSnaps' })
   const [selected, setSelected] = useState(0)
   const downRef = useRef<{ x: number; y: number } | null>(null)
+  const wrapperRef = useRef<HTMLDivElement | null>(null)
 
   const onSelect = useCallback(() => {
     if (emblaApi) setSelected(emblaApi.selectedScrollSnap())
@@ -88,10 +108,30 @@ export function MasterCardPortfolio({ photos, alt }: MasterCardPortfolioProps) {
     }
   }
 
+  // Nested-carousel isolation (see `isolateDrag` doc). Native listeners on the
+  // wrapper: they fire after the inner embla (which listens on the descendant
+  // viewport) and stop the gesture before it bubbles to the outer embla.
+  useEffect(() => {
+    if (!isolateDrag) return
+    const node = wrapperRef.current
+    if (!node) return
+    const stop = (e: Event) => e.stopPropagation()
+    // `passive` is an add-time hint only; listener removal matches on
+    // (type, fn, capture) and capture defaults to false on both calls, so the
+    // plain remove below correctly unbinds these.
+    node.addEventListener('touchstart', stop, { passive: true })
+    node.addEventListener('mousedown', stop)
+    return () => {
+      node.removeEventListener('touchstart', stop)
+      node.removeEventListener('mousedown', stop)
+    }
+  }, [isolateDrag])
+
   const multiple = photos.length > 1
 
   return (
     <div
+      ref={wrapperRef}
       className="group/carousel relative h-full w-full"
       onPointerDownCapture={onPointerDown}
       onPointerCancelCapture={onPointerCancel}
@@ -105,7 +145,7 @@ export function MasterCardPortfolio({ photos, alt }: MasterCardPortfolioProps) {
                 src={url}
                 alt={`${alt} — фото ${i + 1}`}
                 fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes={sizes}
                 className="object-cover"
               />
             </div>

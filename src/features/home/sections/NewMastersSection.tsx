@@ -5,6 +5,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { MASTER_GRADIENTS } from '@/features/home/constants'
+import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
 import { nbsp } from '@/lib/format'
@@ -127,12 +128,22 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
       style={{ border: '1px solid var(--q-border-rest)' }}
     >
       <div className="relative h-36 overflow-hidden sm:h-40">
-        {m.avatarUrl ? (
-          <Image src={m.avatarUrl} alt={m.displayName} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+        {/* Portfolio carousel (like the catalog card) → avatar → gradient. The
+         * carousel is nested inside the section's MobileCarousel on mobile, so
+         * isolateDrag keeps a photo swipe from also scrolling the section. */}
+        {m.portfolioPreview && m.portfolioPreview.length > 0 ? (
+          <MasterCardPortfolio
+            photos={m.portfolioPreview}
+            alt={m.displayName}
+            isolateDrag
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 90vw"
+          />
+        ) : m.avatarUrl ? (
+          <Image src={m.avatarUrl} alt={m.displayName} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 90vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
           <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" style={{ background: MASTER_GRADIENTS[i % MASTER_GRADIENTS.length] }} />
         )}
-        <span className="absolute right-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
+        <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">NEW</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">

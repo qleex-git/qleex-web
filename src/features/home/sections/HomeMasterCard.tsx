@@ -5,6 +5,7 @@
 import { useEffect } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
 import { useToday } from '@/hooks/useToday'
@@ -40,7 +41,18 @@ function isNewMaster(today: Date | null, createdAt?: string): boolean {
   return diffDays <= 30
 }
 
-export function HomeMasterCard({ master, index }: { master: MasterProfileSummary; index?: number }) {
+export function HomeMasterCard({
+  master,
+  index,
+  // `next/image` sizes hint. Default fits the MobileCarousel layout
+  // (RecommendedSection): full-card swipe < md, 2-up then 3-up grid ≥ md.
+  // NearbySection renders fixed-width cards and passes an exact px value.
+  imageSizes = '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 90vw',
+}: {
+  master: MasterProfileSummary
+  index?: number
+  imageSizes?: string
+}) {
   const router = useRouter()
   const { motionOK, slowConnection } = useMotion()
   const { isSeen, markSeen } = useSeenIds('masters')
@@ -60,7 +72,9 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
       role="button"
       tabIndex={0}
       onClick={() => router.push(href)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(href) } }}
+      // Only navigate when the card itself is focused — not when Enter/Space is
+      // pressed on a nested carousel dot/arrow <button> (keydown bubbles up).
+      onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(href) } }}
       onAnimationEnd={() => markSeen(master.id)}
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
@@ -74,12 +88,22 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
     >
       {/* ═══ IMAGE ═══ */}
       <div className="relative h-40 overflow-hidden sm:h-44">
-        {master.avatarUrl ? (
+        {/* Portfolio carousel (like the catalog card) → avatar → gradient with
+         * initials. isolateDrag because this card may be nested inside the
+         * section's MobileCarousel / a horizontal scroller. */}
+        {master.portfolioPreview && master.portfolioPreview.length > 0 ? (
+          <MasterCardPortfolio
+            photos={master.portfolioPreview}
+            alt={master.displayName}
+            isolateDrag
+            sizes={imageSizes}
+          />
+        ) : master.avatarUrl ? (
           <Image
             src={master.avatarUrl}
             alt={master.displayName}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            sizes={imageSizes}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
@@ -93,14 +117,14 @@ export function HomeMasterCard({ master, index }: { master: MasterProfileSummary
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="pointer-events-none z-10 absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
             В отпуске
           </div>
         ) : newBadge && (
-          <span className="absolute right-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
+          <span className="pointer-events-none z-10 absolute right-3 top-3 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">NEW</span>
         )}
       </div>
 

@@ -78,4 +78,28 @@ describe('NewMastersSection', () => {
     const link = screen.getByText('Ольга').closest('a')
     expect(link).toHaveAttribute('href', '/masters/1')
   })
+
+  it('renders the portfolio carousel (not the avatar) when portfolioPreview exists', () => {
+    const master = {
+      ...makeMaster('1', 'Ольга'),
+      avatarUrl: 'https://cdn/avatar.jpg',
+      portfolioPreview: ['https://cdn/p1.jpg', 'https://cdn/p2.jpg'],
+    } as unknown as MasterProfileSummary
+    render(<NewMastersSection masters={[master]} mastersLoading={false} />)
+    // One <img> per portfolio slide, alt derived from the master name.
+    expect(screen.getByAltText('Ольга — фото 1')).toBeInTheDocument()
+    expect(screen.getByAltText('Ольга — фото 2')).toBeInTheDocument()
+    // The avatar image must NOT render when portfolio photos are present.
+    expect(screen.queryByAltText('Ольга')).not.toBeInTheDocument()
+  })
+
+  it('falls back to the avatar when there are no portfolio photos', () => {
+    const master = {
+      ...makeMaster('1', 'Ольга'),
+      avatarUrl: 'https://cdn/avatar.jpg',
+    } as unknown as MasterProfileSummary
+    render(<NewMastersSection masters={[master]} mastersLoading={false} />)
+    expect(screen.getByAltText('Ольга')).toBeInTheDocument()
+    expect(screen.queryByAltText('Ольга — фото 1')).not.toBeInTheDocument()
+  })
 })

@@ -98,7 +98,7 @@ export function NearbySection() {
         <div className="flex gap-3 overflow-x-auto scrollbar-none pb-2">
           {visible.map((master) => (
             <div key={master.id} className="w-[220px] shrink-0">
-              <HomeMasterCard master={master} />
+              <HomeMasterCard master={master} imageSizes="220px" />
             </div>
           ))}
         </div>
