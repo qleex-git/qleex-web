@@ -33,6 +33,7 @@ function AuthInner() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const hydrated = useAuthStore((s) => s.hydrated)
   const refreshing = useAuthStore((s) => s.refreshing)
+  const sessionStatus = useAuthStore((s) => s.sessionStatus)
 
   // Compute the sanitized returnTo even for client/dev (cheap useMemo) so
   // hook order stays stable across ctx values per Rules of Hooks.
@@ -57,11 +58,14 @@ function AuthInner() {
   // Already-authenticated staff hitting /auth → send them straight to their
   // cabinet instead of re-showing the login form. Wait for hydration + the
   // silent refresh to settle so a returning user isn't bounced mid-rehydrate.
+  // Skip while `degraded` (transient refresh failure, recovery pending): the
+  // target cabinet's layout would render blank until the AT lands — keep the
+  // user on /auth until recovery succeeds (→ authenticated) or fails (→ anonymous).
   useEffect(() => {
-    if (hydrated && !refreshing && isAuthenticated && ctx !== 'client' && ctx !== 'dev') {
+    if (hydrated && !refreshing && sessionStatus !== 'degraded' && isAuthenticated && ctx !== 'client' && ctx !== 'dev') {
       router.replace(returnTo)
     }
-  }, [hydrated, refreshing, isAuthenticated, ctx, returnTo, router])
+  }, [hydrated, refreshing, sessionStatus, isAuthenticated, ctx, returnTo, router])
 
   if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
   if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />

@@ -12,13 +12,15 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 export default function SupportLayout({ children }: { children: React.ReactNode }) {
   // See AdminLayout note: must wait for `refreshing` to settle before deciding
   // to bounce to /auth, or every F5 logs returning support users out.
-  const { user, accessToken, hydrated, refreshing } = useAuthStore()
+  const { user, accessToken, hydrated, refreshing, sessionStatus } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    if (!hydrated || refreshing) return
+    // `degraded` = a transient refresh failure the recovery loop is still
+    // retrying; treat it like `refreshing` (wait, don't bounce a valid session).
+    if (!hydrated || refreshing || sessionStatus === 'degraded') return
     if (!accessToken) {
       // See AdminLayout: child effects run before Providers flips `refreshing`,
       // so a persisted `user` with no AT means the silent refresh is pending —
@@ -31,9 +33,9 @@ export default function SupportLayout({ children }: { children: React.ReactNode 
       return
     }
     if (user && !canAccessSupport(user.role)) { router.replace('/'); return }
-  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams])
+  }, [hydrated, refreshing, sessionStatus, accessToken, user, router, pathname, searchParams])
 
-  if (!hydrated || refreshing || !accessToken) return null
+  if (!hydrated || refreshing || sessionStatus === 'degraded' || !accessToken) return null
   if (user && !canAccessSupport(user.role)) return <AccessDenied />
 
   return (

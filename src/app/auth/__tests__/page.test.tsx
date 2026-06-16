@@ -128,6 +128,29 @@ describe('AuthPage — staff ctx routing', () => {
   })
 })
 
+describe('AuthPage — already-authenticated staff redirect', () => {
+  it('authenticated staff → redirects to returnTo', async () => {
+    useAuthStore.setState({
+      hydrated: true, refreshing: false, isAuthenticated: true,
+      sessionStatus: 'authenticated', accessToken: 'AT',
+    })
+    renderWithCtx('master')
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled())
+  })
+
+  it('degraded staff (transient refresh failure) → stays on /auth, NO redirect', async () => {
+    // Redirecting now would land them on a cabinet whose layout renders blank
+    // until recovery; keep them on /auth until the session resolves.
+    useAuthStore.setState({
+      hydrated: true, refreshing: false, isAuthenticated: true,
+      sessionStatus: 'degraded', accessToken: null,
+    })
+    renderWithCtx('master')
+    await new Promise((r) => setTimeout(r, 0)) // let the redirect effect (not) fire
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+})
+
 describe('AuthPage — client/dev defence redirect', () => {
   it('client ctx → router.replace("/") fires (middleware retires /auth for client)', async () => {
     renderWithCtx('client')

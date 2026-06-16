@@ -25,11 +25,13 @@ export function useRequireAuth() {
     if (!hydrated) return
     if (accessToken) return
     // Reload race: the on-load silent refresh (RT cookie → AT) is async. While the
-    // session is `bootstrapping` (persisted user, AT not yet restored), wait —
-    // don't bounce to login. Providers is the terminal authority: on success the
-    // AT is set (caught above); on failure it calls logout() → sessionStatus
-    // 'anonymous' and this effect re-runs to fall through to the prompt below.
-    if (sessionStatus === 'bootstrapping') return
+    // session is `bootstrapping` (persisted user, AT not yet restored) OR `degraded`
+    // (a transient refresh failure that the recovery loop is still retrying), wait —
+    // don't bounce to login. Providers is the terminal authority: on success the AT
+    // is set (caught above); on a DEFINITIVE failure it calls logout() →
+    // sessionStatus 'anonymous' and this effect re-runs to fall through to the
+    // prompt below. A transient outage keeps the user optimistically signed in.
+    if (sessionStatus === 'bootstrapping' || sessionStatus === 'degraded') return
     if (isTMA === null) return
 
     if (isTMA && rawInitData && !attemptedRef.current) {

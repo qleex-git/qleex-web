@@ -49,50 +49,61 @@ export async function POST(req: NextRequest) {
   // Strip CR/LF + length-cap before forwarding — the UA is attacker-controlled and lands in
   // session storage; never forward a raw header that could carry injection or unbounded length.
   const clientUa = req.headers.get('user-agent')?.replace(/[\r\n]/g, '').slice(0, 512)
-  const backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Forwarded-For': ip,
-      ...(clientUa ? { 'User-Agent': clientUa } : {}),
-    },
-    body: JSON.stringify({ refreshToken, deviceId }),
-  })
+  let backendRes: Response
+  try {
+    backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': ip,
+        ...(clientUa ? { 'User-Agent': clientUa } : {}),
+      },
+      body: JSON.stringify({ refreshToken, deviceId }),
+    })
+  } catch {
+    // Backend unreachable (cold start, restart, network) — TRANSIENT, NOT a dead
+    // session. KEEP the cookie so the client can retry; never log the user out.
+    return NextResponse.json({ error: 'Upstream unavailable' }, { status: 503 })
+  }
 
   if (!backendRes.ok) {
-    // Tell a benign rotation race apart from a dead session. The backend's
-    // reuse-leeway grace (a just-rotated RT replayed by the SAME device within
-    // the window) returns 409 + errorCode REFRESH_GRACE_RETRY — NOT a terminal
-    // failure. In that case the cookie has ALREADY been rotated to a fresh RT by
-    // the winning request; deleting it here would destroy that valid cookie and
-    // the client's retry-once (auth-session.ts doRefreshFetch) would have nothing
-    // to send → spurious logout. So on a grace race we KEEP the cookie and let the
-    // client retry; only genuinely terminal failures (expired / device-mismatch /
-    // family-revoked → 401) clear it.
+    // Three classes, from the verified backend contract (RefreshTokenService +
+    // GlobalExceptionHandler). The cookie is deleted ONLY for a terminal RT death:
+    //  - 409 REFRESH_GRACE_RETRY: benign same-device rotation race. The cookie has
+    //    ALREADY been rotated to a fresh RT by the winning request; KEEP it and let
+    //    the client retry-once. Surface as 401 (the client keys its retry on 401;
+    //    the 409 is an internal backend↔BFF signal only).
+    //  - 5xx (500 INTERNAL_ERROR): backend is up but erroring — RT still valid →
+    //    TRANSIENT. Return 503 + KEEP the cookie so the client backs off and retries.
+    //    Deleting it here (the old behaviour) was the reload-logout bug.
+    //  - everything else (401 UNAUTHORIZED — expired / reuse / device-mismatch /
+    //    blocked — or any other terminal status): RT is dead → 401 + DELETE cookie.
     let backendErrorCode: string | undefined
     try {
       backendErrorCode = (await backendRes.clone().json())?.errorCode
     } catch {
-      // Non-JSON / empty body → treat as terminal (clear the cookie below).
+      // Non-JSON / empty body — fall through to status-based classification.
     }
-    const isGraceRetry =
-      backendRes.status === 409 && backendErrorCode === 'REFRESH_GRACE_RETRY'
 
-    // Always 401 to the CLIENT (its retry + axios interceptor key on 401); the
-    // 409 is an internal backend↔BFF signal only.
-    const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
-    if (!isGraceRetry) {
-      errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
+    if (backendRes.status === 409 && backendErrorCode === 'REFRESH_GRACE_RETRY') {
+      return NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
     }
+
+    if (backendRes.status >= 500) {
+      return NextResponse.json({ error: 'Upstream error' }, { status: 503 })
+    }
+
+    const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
+    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
     return errRes
   }
 
   const data = await backendRes.json()
   const payload = data?.data
   if (!payload?.accessToken || !payload?.refreshToken) {
-    const errRes = NextResponse.json({ error: 'Invalid refresh response' }, { status: 502 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
-    return errRes
+    // 200 from the backend but a malformed body = OUR bug, not a dead session.
+    // TRANSIENT — KEEP the cookie, don't log the user out over a backend defect.
+    return NextResponse.json({ error: 'Invalid refresh response' }, { status: 503 })
   }
 
   // Rotate RT cookie with new token. RT is deliberately omitted from the JSON

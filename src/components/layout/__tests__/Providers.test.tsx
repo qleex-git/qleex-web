@@ -48,13 +48,19 @@ vi.mock('next-themes', () => ({
 
 import { Providers } from '../Providers'
 import { useAuthStore } from '@/stores/auth'
-import { refreshSession } from '@/lib/auth-session'
+import { refreshSession, destroySession } from '@/lib/auth-session'
 import { authApi } from '@/lib/api/auth'
 import * as Sentry from '@sentry/nextjs'
 
 const mockedRefresh = vi.mocked(refreshSession)
 const mockedWhoami = vi.mocked(authApi.whoami)
 const mockedCapture = vi.mocked(Sentry.captureException)
+const mockedDestroy = vi.mocked(destroySession)
+
+// RefreshOutcome builders — the discriminated union refreshSession now returns.
+const ok = (accessToken: string) => ({ status: 'ok' as const, accessToken })
+const TRANSIENT = { status: 'transient' as const }
+const DEFINITIVE = { status: 'definitive' as const }
 
 describe('Providers', () => {
   it('renders children', () => {
@@ -107,6 +113,7 @@ describe('Providers — on-load silent refresh', () => {
     mockedRefresh.mockReset()
     mockedWhoami.mockReset()
     mockedCapture.mockReset()
+    mockedDestroy.mockClear() // clear call history; keep the Promise.resolve impl logout() needs
     // Persisted user, no AT in memory, bootstrapPending — the reload state that
     // triggers the silent refresh bootstrap.
     useAuthStore.setState({
@@ -134,7 +141,7 @@ describe('Providers — on-load silent refresh', () => {
   })
 
   it('restores the AT and revalidates the user via whoami', async () => {
-    mockedRefresh.mockResolvedValue({ accessToken: 'AT-restored' })
+    mockedRefresh.mockResolvedValue(ok('AT-restored'))
     const freshUser = { id: 'u1', name: 'Fresh' } as unknown as typeof fakeUser
     mockedWhoami.mockResolvedValue({ data: { data: freshUser } } as never)
 
@@ -164,7 +171,7 @@ describe('Providers — on-load silent refresh', () => {
   })
 
   it('respects a logout that fires while the bootstrap refresh is in flight', async () => {
-    let resolveRefresh: (r: { accessToken: string } | null) => void = () => {}
+    let resolveRefresh: (r: ReturnType<typeof ok>) => void = () => {}
     mockedRefresh.mockReturnValue(new Promise((resolve) => { resolveRefresh = resolve }))
     mockedWhoami.mockResolvedValue({ data: { data: fakeUser } } as never)
 
@@ -176,7 +183,7 @@ describe('Providers — on-load silent refresh', () => {
     expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
 
     // Refresh resolves AFTER the logout — must NOT resurrect the session.
-    resolveRefresh({ accessToken: 'AT-late' })
+    resolveRefresh(ok('AT-late'))
     await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
     expect(useAuthStore.getState().accessToken).toBeNull()
     expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
@@ -185,7 +192,7 @@ describe('Providers — on-load silent refresh', () => {
   })
 
   it('flips refreshing true during the bootstrap and false after it settles', async () => {
-    let resolveRefresh: (r: { accessToken: string } | null) => void = () => {}
+    let resolveRefresh: (r: ReturnType<typeof ok>) => void = () => {}
     mockedRefresh.mockReturnValue(
       new Promise((resolve) => {
         resolveRefresh = resolve
@@ -196,42 +203,133 @@ describe('Providers — on-load silent refresh', () => {
     renderProviders()
 
     await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(true))
-    resolveRefresh({ accessToken: 'AT' })
+    resolveRefresh(ok('AT'))
     await waitFor(() => expect(useAuthStore.getState().refreshing).toBe(false))
   })
 
-  it('logs out when the silent refresh returns null (RT expired)', async () => {
-    mockedRefresh.mockResolvedValue(null)
+  it('logs out on a DEFINITIVE refresh failure (RT dead)', async () => {
+    mockedRefresh.mockResolvedValue(DEFINITIVE)
     renderProviders()
     await waitFor(() => expect(useAuthStore.getState().user).toBeNull())
+    expect(useAuthStore.getState().sessionStatus).toBe('anonymous')
     expect(useAuthStore.getState().accessToken).toBeNull()
     expect(useAuthStore.getState().refreshing).toBe(false)
     expect(mockedWhoami).not.toHaveBeenCalled()
   })
 
-  it('logs out (and reports) when whoami throws after a successful refresh', async () => {
-    mockedRefresh.mockResolvedValue({ accessToken: 'AT' })
+  it('enters DEGRADED (no logout, keeps cookie) on a TRANSIENT refresh failure', async () => {
+    mockedRefresh.mockResolvedValue(TRANSIENT)
+    renderProviders()
+    await waitFor(() => expect(useAuthStore.getState().sessionStatus).toBe('degraded'))
+    // Session preserved: user kept, optimistic auth, RT cookie NOT deleted.
+    expect(useAuthStore.getState().user).toEqual(fakeUser)
+    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+    expect(useAuthStore.getState().refreshing).toBe(false)
+    expect(mockedDestroy).not.toHaveBeenCalled()
+    expect(mockedWhoami).not.toHaveBeenCalled()
+  })
+
+  it('keeps the session authenticated when whoami fails transiently after a good refresh', async () => {
+    // We already hold a fresh AT — a whoami blip is revalidation noise, NOT a
+    // reason to destroy the session (the old behaviour logged out here).
+    mockedRefresh.mockResolvedValue(ok('AT'))
     mockedWhoami.mockRejectedValue(new Error('network'))
     renderProviders()
-    // Poll for the fully-settled logged-out state — logout() sets all three
-    // atomically, so once isAuthenticated is false the rest holds too.
-    await waitFor(() => {
-      expect(useAuthStore.getState().isAuthenticated).toBe(false)
-      expect(useAuthStore.getState().user).toBeNull()
-      expect(useAuthStore.getState().accessToken).toBeNull()
-      expect(useAuthStore.getState().refreshing).toBe(false)
-    })
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBe('AT'))
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+    expect(useAuthStore.getState().user).toEqual(fakeUser) // persisted user kept
+    expect(mockedDestroy).not.toHaveBeenCalled()
     expect(mockedCapture).toHaveBeenCalled()
   })
 
-  it('logs out when whoami returns no user after a successful refresh', async () => {
-    mockedRefresh.mockResolvedValue({ accessToken: 'AT' })
+  it('keeps the persisted user when whoami returns no user after a good refresh', async () => {
+    mockedRefresh.mockResolvedValue(ok('AT'))
     mockedWhoami.mockResolvedValue({ data: { data: null } } as never)
     renderProviders()
-    await waitFor(() => {
-      expect(useAuthStore.getState().isAuthenticated).toBe(false)
-      expect(useAuthStore.getState().user).toBeNull()
-      expect(useAuthStore.getState().refreshing).toBe(false)
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBe('AT'))
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+    expect(useAuthStore.getState().user).toEqual(fakeUser)
+    expect(mockedDestroy).not.toHaveBeenCalled()
+  })
+})
+
+describe('Providers — degraded recovery', () => {
+  const fakeUser = { id: 'u1' } as unknown as NonNullable<
+    ReturnType<typeof useAuthStore.getState>['user']
+  >
+  let unmountCurrent: (() => void) | null = null
+  const renderProviders = () => {
+    const result = render(<Providers hostContext="dev">Content</Providers>)
+    unmountCurrent = result.unmount
+    return result
+  }
+
+  beforeEach(() => {
+    mockedRefresh.mockReset()
+    mockedWhoami.mockReset()
+    mockedDestroy.mockClear() // clear history; keep the Promise.resolve impl logout() needs
+    // Start already in the degraded end-state (bootstrap not pending) so only the
+    // recovery effect is exercised.
+    useAuthStore.setState({
+      user: fakeUser,
+      accessToken: null,
+      hydrated: true,
+      refreshing: false,
+      isAuthenticated: true,
+      sessionStatus: 'degraded',
+      bootstrapPending: false,
     })
+  })
+
+  afterEach(() => {
+    unmountCurrent?.()
+    unmountCurrent = null
+    vi.useRealTimers()
+    useAuthStore.setState({
+      user: null,
+      accessToken: null,
+      refreshing: false,
+      isAuthenticated: false,
+      sessionStatus: 'anonymous',
+      bootstrapPending: false,
+    })
+  })
+
+  it('heals on a backoff tick: transient persists, then ok restores the AT', async () => {
+    vi.useFakeTimers()
+    mockedRefresh.mockResolvedValue(ok('AT-healed'))
+    mockedWhoami.mockResolvedValue({ data: { data: fakeUser } } as never)
+    renderProviders()
+    // First attempt is scheduled after the initial 1s backoff.
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(useAuthStore.getState().accessToken).toBe('AT-healed')
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+  })
+
+  it('retries immediately on the `online` event', async () => {
+    mockedRefresh.mockResolvedValue(ok('AT-online'))
+    mockedWhoami.mockResolvedValue({ data: { data: fakeUser } } as never)
+    renderProviders()
+    window.dispatchEvent(new Event('online'))
+    await waitFor(() => expect(useAuthStore.getState().accessToken).toBe('AT-online'))
+    expect(useAuthStore.getState().sessionStatus).toBe('authenticated')
+  })
+
+  it('logs out if recovery gets a DEFINITIVE failure (RT died during the outage)', async () => {
+    mockedRefresh.mockResolvedValue(DEFINITIVE)
+    renderProviders()
+    window.dispatchEvent(new Event('online'))
+    await waitFor(() => expect(useAuthStore.getState().sessionStatus).toBe('anonymous'))
+    expect(useAuthStore.getState().user).toBeNull()
+  })
+
+  it('skips the rotation if the AT already landed (gate/broadcast healed first)', async () => {
+    mockedRefresh.mockResolvedValue(ok('should-not-be-used'))
+    // Simulate the gate/broadcast restoring the token before the recovery tick.
+    useAuthStore.setState({ accessToken: 'gate-at' })
+    renderProviders()
+    window.dispatchEvent(new Event('online'))
+    await Promise.resolve()
+    expect(mockedRefresh).not.toHaveBeenCalled()
   })
 })

@@ -2,7 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { toast } from 'sonner'
 import { track } from './analytics'
 import { getDeviceId } from './device-id'
-import { refreshSession } from './auth-session'
+import { refreshSession, type RefreshOutcome } from './auth-session'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from './api-error'
 
@@ -43,6 +43,10 @@ function forceLogout() {
   // that decides authenticated-vs-anonymous. A transient 401 from a request that
   // raced the refresh must NOT pre-empt it (that's the double-logout race), so
   // defer — Providers will logout if the bootstrap itself fails.
+  // NOTE: `degraded` is intentionally NOT deferred here — forceLogout is only
+  // reached on a DEFINITIVE refresh outcome (the RT is dead), which legitimately
+  // ends the session even mid-recovery. (The recovery loop itself calls logout()
+  // directly on definitive, not forceLogout.)
   if (useAuthStore.getState().sessionStatus === 'bootstrapping') return
   track('auth_force_logout', {}) // SLI: should be ~0 once the F5 race is fixed
   useAuthStore.getState().logout() // logout() calls destroySession() internally
@@ -75,36 +79,33 @@ api.interceptors.request.use(async (config) => {
   const store = useAuthStore.getState()
   let token = store.accessToken
   if (!token && store.user && isAuthedPath(config.url)) {
+    let outcome: RefreshOutcome | null = null
     try {
-      const result = await refreshSession()
-      if (result) {
-        useAuthStore.getState().setAccessToken(result.accessToken)
-        token = result.accessToken
+      outcome = await refreshSession()
+      if (outcome.status === 'ok') {
+        useAuthStore.getState().setAccessToken(outcome.accessToken)
+        token = outcome.accessToken
       } else {
         token = useAuthStore.getState().accessToken
       }
     } catch {
-      // refreshSession is contracted to resolve null (never throw). If a future
-      // regression throws, don't reject the request from the interceptor — let it
-      // proceed; a 401 is then handled by the response interceptor.
+      // refreshSession is contracted not to throw. If a future regression throws,
+      // treat it as transient — don't force a logout from here; let the request
+      // proceed and a 401 is then handled by the response interceptor.
       token = useAuthStore.getState().accessToken
     }
-    // Still no token for an authed path → the session is dead (refresh returned
-    // null, or the circuit breaker is open). Firing the request TOKENLESS yields
-    // a 401 — or, under the master dashboard's 5-query fan-out, a 429 storm
-    // (RATE_LIMITED). 429 does NOT trigger forceLogout (only the 401 branch does),
-    // so the page keeps remounting and re-firing the tokenless queries forever
-    // (~21 req/s observed in a prod HAR). Abort this request and log out ONCE
-    // instead of contributing to the storm. forceLogout() self-defers during
-    // bootstrap, so the on-load silent refresh stays the single terminal authority.
+    // Still no token for an authed path. Only a DEFINITIVE refresh failure (the
+    // backend says the RT is dead) may log out. A TRANSIENT failure (backend 5xx /
+    // network / timeout / rate-limit / circuit-open), or the `bootstrapping` /
+    // `degraded` states, reject with a RETRYABLE error so React Query re-issues
+    // once the session self-heals — firing tokenless or forcing a logout here was
+    // the reload/transient logout bug. A CanceledError (isCancel → no retry) is
+    // used ONLY for a definitive death so the dead query isn't retried.
     if (!token) {
-      // During bootstrap the silent refresh may still restore the session. A
-      // CanceledError here would be permanently dropped by React Query (isCancel →
-      // no retry), stranding the query even after bootstrap succeeds. Reject with a
-      // RETRYABLE error instead so it re-issues once the token lands. (forceLogout
-      // self-defers during bootstrap anyway, so skip it.)
-      if (useAuthStore.getState().sessionStatus === 'bootstrapping') {
-        return Promise.reject(new Error('bootstrapping: access token not ready'))
+      const status = useAuthStore.getState().sessionStatus
+      const isTransient = outcome?.status === 'transient'
+      if (status === 'bootstrapping' || status === 'degraded' || isTransient) {
+        return Promise.reject(new Error('session not ready: access token pending'))
       }
       forceLogout()
       return Promise.reject(
@@ -181,21 +182,22 @@ api.interceptors.response.use(
       try {
         // Refresh via server-side route — RT is in HttpOnly cookie
         const result = await refreshSession()
-        if (!result) {
-          processQueue(error, null)
-          forceLogout()
-          return Promise.reject(error)
+        if (result.status === 'ok') {
+          useAuthStore.getState().setAccessToken(result.accessToken)
+          processQueue(null, result.accessToken)
+          original.headers = original.headers ?? {}
+          original.headers.Authorization = `Bearer ${result.accessToken}`
+          return api(original)
         }
-
-        useAuthStore.getState().setAccessToken(result.accessToken)
-
-        processQueue(null, result.accessToken)
-        original.headers = original.headers ?? {}
-        original.headers.Authorization = `Bearer ${result.accessToken}`
-        return api(original)
+        // Not ok. A DEFINITIVE failure (RT dead) logs out; a TRANSIENT one keeps
+        // the session — reject so React Query retries once it self-heals, but do
+        // NOT forceLogout (that would delete the still-valid RT cookie).
+        processQueue(error, null)
+        if (result.status === 'definitive') forceLogout()
+        return Promise.reject(error)
       } catch (refreshError) {
+        // Contracted not to throw; if it does, treat as transient (no logout).
         processQueue(refreshError, null)
-        forceLogout()
         return Promise.reject(refreshError)
       } finally {
         isRefreshing = false

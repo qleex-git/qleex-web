@@ -14,7 +14,17 @@ export async function createSession(refreshToken: string): Promise<void> {
   })
 }
 
-type RefreshResult = { accessToken: string } | null
+/**
+ * Outcome of a refresh attempt. The transient/definitive split is the heart of
+ * the reload-logout fix: only a DEFINITIVE failure (the backend says the RT is
+ * dead) may log the user out / delete the cookie. A TRANSIENT failure (backend
+ * 5xx / unreachable / network / timeout / rate-limit / circuit-open) keeps the
+ * session intact and is recovered by callers (backoff + on online/visible).
+ */
+export type RefreshOutcome =
+  | { status: 'ok'; accessToken: string }
+  | { status: 'transient' }
+  | { status: 'definitive' }
 
 // --- Cross-tab refresh coordination -----------------------------------------
 //
@@ -121,38 +131,33 @@ function broadcastToken(accessToken: string): void {
  * RT rotates ONCE, no race. The Web Lock above extends the same guarantee
  * ACROSS tabs.
  */
-let inflightRefresh: Promise<RefreshResult> | null = null
+let inflightRefresh: Promise<RefreshOutcome> | null = null
 
-// Circuit breaker — without it, a transient backend blip (deploy restart, rate
-// limit) can start a self-sustaining storm: queries 401 → refresh → fails →
-// forceLogout → redirect → remount → queries 401 → … hammering /api/auth/refresh
-// many times/sec. After N consecutive failed refreshes we OPEN the circuit for a
-// cooldown: refreshSession returns null WITHOUT hitting the network, so the caller
-// logs out cleanly instead of looping. A single success resets it.
+// Circuit breaker — without it, a backend blip can start a self-sustaining storm:
+// queries 401 → refresh → fails → forceLogout → redirect → remount → queries 401
+// → … hammering /api/auth/refresh many times/sec. After N consecutive DEFINITIVE
+// failures we OPEN the circuit for a cooldown: refreshSession returns `transient`
+// WITHOUT hitting the network, so the caller backs off instead of looping. A
+// single success resets it. ONLY definitive failures count — a transient blip
+// must never trip the breaker into logging out a still-valid session.
 let consecutiveRefreshFailures = 0
 let circuitOpenUntil = 0
-// Set by doRefreshFetch when the last null was a TRANSIENT failure (429/5xx/
-// network/timeout) rather than a definitive auth failure (401/403). Only
-// definitive failures count toward the circuit — a brief backend hiccup must
-// not open the breaker and cascade into a forced logout of a still-valid session.
-let lastRefreshTransient = false
 const REFRESH_FAILURE_THRESHOLD = 4
 const CIRCUIT_COOLDOWN_MS = 20_000
 
-async function doRefreshFetch(): Promise<RefreshResult> {
+async function doRefreshFetch(): Promise<RefreshOutcome> {
   // A sibling tab may have refreshed microseconds ago and broadcast its AT.
   // Reuse it instead of replaying the (now-rotated) RT, which would trip the
   // backend's reuse-detection and revoke the whole session family.
   if (lastBroadcast && Date.now() - lastBroadcast.at < BROADCAST_FRESH_MS) {
-    return { accessToken: lastBroadcast.accessToken }
+    return { status: 'ok', accessToken: lastBroadcast.accessToken }
   }
   // Retry ONCE on a 401. A benign same-device rotation race (multi-tab / network
   // retry) can present an RT the backend just rotated — it's inside the backend's
-  // reuse-GRACE window, so the family is NOT revoked, it's a plain 401. The shared
-  // HttpOnly cookie has meanwhile been rotated, so a second attempt sends the fresh
-  // RT and succeeds. Bounded to one extra try (~150 ms) so a genuinely expired RT
-  // still resolves to logout promptly.
-  lastRefreshTransient = false
+  // reuse-GRACE window, so the family is NOT revoked; the BFF keeps the cookie and
+  // returns 401. The shared HttpOnly cookie has meanwhile been rotated, so a second
+  // attempt sends the fresh RT and succeeds. Bounded to one extra try (~150 ms) so
+  // a genuinely expired RT still resolves to logout promptly.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch('/api/auth/refresh', {
@@ -164,31 +169,34 @@ async function doRefreshFetch(): Promise<RefreshResult> {
       })
       if (res.ok) {
         const data = await res.json()
-        if (!data.accessToken) return null
+        // 200 without a token = our own BFF/backend bug, NOT a dead session →
+        // transient (don't nuke a valid session on a malformed success).
+        if (!data.accessToken) return { status: 'transient' }
         broadcastToken(data.accessToken)
-        return { accessToken: data.accessToken }
+        return { status: 'ok', accessToken: data.accessToken }
       }
       if (res.status === 401 && attempt === 0) {
         await new Promise((r) => setTimeout(r, 150))
         continue
       }
-      // 401/403 = definitive (RT invalid/expired) → count toward circuit.
-      // 429/5xx = transient (deploy restart, BFF rate limit) → RT still valid,
-      // don't trip the breaker.
-      if (res.status === 429 || res.status >= 500) lastRefreshTransient = true
-      return null
+      // 401 (after the grace retry) / 403 = RT invalid/expired/revoked → definitive.
+      if (res.status === 401 || res.status === 403) return { status: 'definitive' }
+      // 429 (BFF rate limit) / 503 (backend 5xx or unreachable, mapped by the BFF)
+      // / any other 5xx = RT still valid → transient, keep the session.
+      return { status: 'transient' }
     } catch {
-      // Network error / timeout → transient.
-      lastRefreshTransient = true
-      return null
+      // Network error / AbortSignal timeout → transient.
+      return { status: 'transient' }
     }
   }
-  return null
+  // Unreachable (attempt 1 never `continue`s) but TS needs a terminal return.
+  return { status: 'definitive' }
 }
 
-/** Exchange RT cookie for a new access token. Returns null if no session.
- *  The rotated refresh token lives only in the HttpOnly cookie — the server
- *  deliberately omits it from the JSON body, so the client never holds it.
+/** Exchange RT cookie for a new access token. Returns a {@link RefreshOutcome}:
+ *  `ok` with the AT, `transient` (keep the session, retry), or `definitive`
+ *  (RT is dead, log out). The rotated refresh token lives only in the HttpOnly
+ *  cookie — the server deliberately omits it from the JSON body.
  *
  *  Concurrent callers share the same in-flight request — see `inflightRefresh`.
  *  Across tabs, the Web Lock serialises so only one tab refreshes at a time.
@@ -199,10 +207,11 @@ async function doRefreshFetch(): Promise<RefreshResult> {
  *  identity so `Promise.all([refreshSession(), refreshSession()])` resolves
  *  off a single fetch.
  */
-export function refreshSession(): Promise<RefreshResult> {
+export function refreshSession(): Promise<RefreshOutcome> {
   if (inflightRefresh) return inflightRefresh
-  // Circuit open → fail fast (no network) so a failing session can't spin a storm.
-  if (Date.now() < circuitOpenUntil) return Promise.resolve(null)
+  // Circuit open → fail fast as TRANSIENT (no network, no logout) so a failing
+  // session backs off instead of spinning a storm.
+  if (Date.now() < circuitOpenUntil) return Promise.resolve({ status: 'transient' })
   inflightRefresh = (async () => {
     try {
       const result = locksAvailable()
@@ -210,9 +219,9 @@ export function refreshSession(): Promise<RefreshResult> {
         ? await navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
         // Fallback (e.g. Safari < 15.4 without Web Locks): per-tab dedup only.
         : await doRefreshFetch()
-      if (result?.accessToken) {
+      if (result.status === 'ok') {
         consecutiveRefreshFailures = 0
-      } else if (!lastRefreshTransient) {
+      } else if (result.status === 'definitive') {
         // Only definitive auth failures (401/403) trip the breaker; a transient
         // 429/5xx/network blip leaves the counter alone so the session rides it out.
         consecutiveRefreshFailures += 1

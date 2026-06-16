@@ -3,6 +3,9 @@ import { refreshSession, subscribeToTokenBroadcast, __resetRefreshDedup } from '
 
 vi.mock('../device-id', () => ({ getDeviceId: () => 'test-device' }))
 
+// refreshSession now resolves a discriminated union; `ok` builds the success arm.
+const ok = (accessToken: string) => ({ status: 'ok', accessToken })
+
 // Controllable BroadcastChannel stand-in: `emit` simulates a message arriving
 // from ANOTHER tab (a real channel never delivers a tab its own posts).
 class FakeBroadcastChannel {
@@ -63,8 +66,8 @@ describe('refreshSession — singleton in-flight dedup', () => {
     resolveFetch(new Response(JSON.stringify({ accessToken: 'AT-1' }), { status: 200 }))
     const [resA, resB] = await Promise.all([a, b])
 
-    expect(resA).toEqual({ accessToken: 'AT-1' })
-    expect(resB).toEqual({ accessToken: 'AT-1' })
+    expect(resA).toEqual(ok('AT-1'))
+    expect(resB).toEqual(ok('AT-1'))
   })
 
   it('after settle, a new caller can start a fresh refresh', async () => {
@@ -73,26 +76,47 @@ describe('refreshSession — singleton in-flight dedup', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 'AT-2' }), { status: 200 }))
 
     const r1 = await refreshSession()
-    expect(r1).toEqual({ accessToken: 'AT-1' })
+    expect(r1).toEqual(ok('AT-1'))
 
     const r2 = await refreshSession()
-    expect(r2).toEqual({ accessToken: 'AT-2' })
+    expect(r2).toEqual(ok('AT-2'))
 
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('returns null on non-OK response (RT expired/invalid) — both attempts fail', async () => {
-    // The single grace-retry also 401s (genuinely expired RT, not a race) → null.
+  it('returns DEFINITIVE on 401 (RT expired/invalid) — both attempts fail', async () => {
+    // The single grace-retry also 401s (genuinely expired RT, not a race) → definitive.
     fetchSpy
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
-    expect(await refreshSession()).toBeNull()
+    expect(await refreshSession()).toEqual({ status: 'definitive' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('returns null on network error (no throw)', async () => {
+  it('returns DEFINITIVE on 403', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response('Forbidden', { status: 403 }))
+    expect(await refreshSession()).toEqual({ status: 'definitive' })
+    expect(fetchSpy).toHaveBeenCalledTimes(1) // no grace retry on 403
+  })
+
+  it('returns TRANSIENT on a network error (no throw, session preserved)', async () => {
     fetchSpy.mockRejectedValueOnce(new Error('network down'))
-    expect(await refreshSession()).toBeNull()
+    expect(await refreshSession()).toEqual({ status: 'transient' })
+  })
+
+  it('returns TRANSIENT on 503 (backend 5xx/unreachable, mapped by the BFF)', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response('Upstream error', { status: 503 }))
+    expect(await refreshSession()).toEqual({ status: 'transient' })
+  })
+
+  it('returns TRANSIENT on 429 (BFF rate limit)', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response('Too many', { status: 429 }))
+    expect(await refreshSession()).toEqual({ status: 'transient' })
+  })
+
+  it('returns TRANSIENT on a 200 with no accessToken (backend/BFF defect)', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
+    expect(await refreshSession()).toEqual({ status: 'transient' })
   })
 
   it('retries once on a 401 (grace race) and recovers when the cookie has rotated', async () => {
@@ -104,7 +128,7 @@ describe('refreshSession — singleton in-flight dedup', () => {
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 'AT-recovered' }), { status: 200 }))
 
-    expect(await refreshSession()).toEqual({ accessToken: 'AT-recovered' })
+    expect(await refreshSession()).toEqual(ok('AT-recovered'))
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
@@ -162,7 +186,7 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
     )
     const res = await refreshSession()
     expect(locksRequest).toHaveBeenCalledWith('qleex-auth-refresh', expect.any(Function))
-    expect(res).toEqual({ accessToken: 'AT-locked' })
+    expect(res).toEqual(ok('AT-locked'))
   })
 
   it('broadcasts the rotated AT to sibling tabs', async () => {
@@ -182,7 +206,7 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
     expect(seen).toEqual(['AT-from-sibling'])
 
     const res = await refreshSession()
-    expect(res).toEqual({ accessToken: 'AT-from-sibling' })
+    expect(res).toEqual(ok('AT-from-sibling'))
     // Short-circuited — no network refresh, so no chance to replay the rotated
     // RT and trip the backend's reuse-detection.
     expect(fetchSpy).not.toHaveBeenCalled()

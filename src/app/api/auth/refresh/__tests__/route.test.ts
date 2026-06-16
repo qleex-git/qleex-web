@@ -59,11 +59,27 @@ describe('/api/auth/refresh POST — cookie lifecycle', () => {
     expect(res.cookies.get('qleex_rt')?.value).toBe('') // delete marker
   })
 
-  it('malformed 2xx (missing tokens) → 502 AND deletes the cookie', async () => {
+  it('malformed 2xx (missing tokens) → 503 AND keeps the cookie (our bug, not a dead session)', async () => {
     fetchSpy.mockResolvedValue(backendJson(200, { success: true, data: {} }))
     const res = await POST(makeReq())
-    expect(res.status).toBe(502)
-    expect(res.cookies.get('qleex_rt')?.value).toBe('')
+    expect(res.status).toBe(503)
+    expect(res.cookies.get('qleex_rt')).toBeUndefined() // no Set-Cookie → cookie preserved
+  })
+
+  it('backend 500 (INTERNAL_ERROR) → 503 to client AND keeps the cookie (transient)', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(500, { success: false, error: 'boom', errorCode: 'INTERNAL_ERROR' })
+    )
+    const res = await POST(makeReq())
+    expect(res.status).toBe(503)
+    expect(res.cookies.get('qleex_rt')).toBeUndefined()
+  })
+
+  it('backend unreachable (fetch throws) → 503 AND keeps the cookie (transient)', async () => {
+    fetchSpy.mockRejectedValue(new Error('ECONNREFUSED'))
+    const res = await POST(makeReq())
+    expect(res.status).toBe(503)
+    expect(res.cookies.get('qleex_rt')).toBeUndefined()
   })
 
   it('happy path → 200, rotates the cookie to the new RT', async () => {

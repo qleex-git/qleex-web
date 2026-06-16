@@ -27,9 +27,16 @@ import type { User } from '@/types/api'
  *                       AT) is in flight. NOT yet safe to treat as logged-in for
  *                       data fetching, but chrome may render optimistically.
  *  - `authenticated`  — a live access token is present.
+ *  - `degraded`       — a persisted user exists but the silent refresh hit a
+ *                       TRANSIENT failure (backend 5xx / network / timeout), so
+ *                       the AT is not yet restored. The session is NOT dead — the
+ *                       RT cookie is intact — so we do NOT log out or prompt; we
+ *                       render optimistically and self-heal (backoff + on
+ *                       online/visible). Guards treat this exactly like
+ *                       `bootstrapping`. Only a DEFINITIVE failure → `anonymous`.
  *  - `anonymous`      — no session (never logged in, or refresh failed / logout).
  */
-export type SessionStatus = 'unknown' | 'bootstrapping' | 'authenticated' | 'anonymous'
+export type SessionStatus = 'unknown' | 'bootstrapping' | 'authenticated' | 'degraded' | 'anonymous'
 
 interface AuthState {
   user: User | null
@@ -54,6 +61,10 @@ interface AuthState {
   setUser: (user: User) => void
   setRefreshing: (refreshing: boolean) => void
   setBootstrapPending: (pending: boolean) => void
+  // Enter the `degraded` end-state after a TRANSIENT silent-refresh failure:
+  // keep the persisted user + RT cookie, stop the spinner, and let the recovery
+  // routine (backoff + online/visible) restore the AT. Never deletes the cookie.
+  setSessionDegraded: () => void
   logout: () => void
   // OPTIMISTIC: true when a persisted user exists (post-hydration). Kept loose
   // ON PURPOSE so chrome (top-bar avatar etc.) doesn't flash logged-out during
@@ -85,6 +96,12 @@ export const useAuthStore = create<AuthState>()(
       setUser: (user) => set({ user }),
       setRefreshing: (refreshing) => set({ refreshing }),
       setBootstrapPending: (bootstrapPending) => set({ bootstrapPending }),
+      setSessionDegraded: () =>
+        // Keep `user` + the optimistic `isAuthenticated` so chrome doesn't flash
+        // logged-out; leave `accessToken` null (the gate/recovery will restore
+        // it). bootstrapPending is cleared so Providers' one-shot bootstrap won't
+        // re-run — the recovery routine owns restoration from here.
+        set({ sessionStatus: 'degraded', refreshing: false, bootstrapPending: false, isAuthenticated: true }),
       logout: () => {
         // Clear HttpOnly RT cookie. If the server call fails the local state is
         // still wiped so the tab cannot act as an authenticated client, but we

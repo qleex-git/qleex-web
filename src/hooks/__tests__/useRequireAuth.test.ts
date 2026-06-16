@@ -82,6 +82,15 @@ describe('useRequireAuth', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
+  it('does not open auth while the session is degraded (transient refresh failure, recovery pending)', () => {
+    // A transient outage leaves a persisted user optimistically signed in while the
+    // recovery loop retries — the guard must wait, exactly like bootstrapping.
+    useAuthStore.setState({ user: fakeUser, accessToken: null, sessionStatus: 'degraded' })
+    renderHook(() => useRequireAuth())
+    expect(useAuthSheetStore.getState().open).toBe(false)
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
   it('opens auth after a failed refresh (sessionStatus anonymous, no AT)', () => {
     // Mirrors the state Providers leaves after refreshSession() → null → logout():
     // sessionStatus 'anonymous'. The guard must then prompt.

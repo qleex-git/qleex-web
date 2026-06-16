@@ -17,13 +17,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // useRequireAuth guard was hardened against in 4b1fc19 — apply the same
   // wait here, otherwise admin/support/master subdomains log everyone out
   // on every reload.
-  const { user, accessToken, hydrated, refreshing } = useAuthStore()
+  const { user, accessToken, hydrated, refreshing, sessionStatus } = useAuthStore()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    if (!hydrated || refreshing) return
+    // `degraded` = a transient refresh failure the recovery loop is still
+    // retrying; treat it like `refreshing` (wait, don't bounce a valid session).
+    if (!hydrated || refreshing || sessionStatus === 'degraded') return
     if (!accessToken) {
       // `refreshing` alone is not enough: child effects run before the parent
       // Providers effect that flips `refreshing` true, so on the post-hydration
@@ -42,9 +44,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       return
     }
     if (user && !canAccessAdmin(user.role)) { router.replace('/'); return }
-  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams])
+  }, [hydrated, refreshing, sessionStatus, accessToken, user, router, pathname, searchParams])
 
-  if (!hydrated || refreshing || !accessToken) return null
+  if (!hydrated || refreshing || sessionStatus === 'degraded' || !accessToken) return null
   if (user && !canAccessAdmin(user.role)) return <AccessDenied />
 
   return (

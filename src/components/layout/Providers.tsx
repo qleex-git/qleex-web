@@ -22,6 +22,39 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import type { HostContext } from '@/lib/routes'
 
+// Backoff schedule for the degraded-state recovery loop (ms). Capped at 30s so a
+// long outage doesn't hammer the BFF; the last value repeats. Mirrors the
+// Supabase gotrue-js token-refresh recovery model.
+const RECOVERY_BACKOFF_MS = [1_000, 2_000, 4_000, 8_000, 16_000, 30_000]
+
+// Revalidate the persisted user after a successful (re)fresh. We already hold a
+// live AT, so a whoami failure is revalidation noise — keep the persisted user
+// and stay authenticated UNLESS the axios interceptor already determined the
+// session is dead and logged us out (sessionStatus → 'anonymous').
+async function revalidateUser(): Promise<void> {
+  try {
+    const me = (await authApi.whoami()).data.data
+    // A logout (explicit / sibling-tab broadcast / forceLogout) may have raced
+    // the whoami round-trip. Only apply the user if we're STILL authenticated —
+    // never resurrect a session that ended while whoami was in flight.
+    if (me && useAuthStore.getState().sessionStatus === 'authenticated') {
+      useAuthStore.getState().setUser(me)
+    }
+  } catch (e: unknown) {
+    if (useAuthStore.getState().sessionStatus !== 'anonymous') {
+      Sentry.captureException(e)
+    }
+  }
+}
+
+// Apply a freshly refreshed access token, then revalidate the user. setAccessToken
+// flips sessionStatus → 'authenticated' and makes the token available to the
+// axios request-gate, so it must run before whoami.
+async function applyRefreshedSession(accessToken: string): Promise<void> {
+  useAuthStore.getState().setAccessToken(accessToken)
+  await revalidateUser()
+}
+
 export function Providers({
   children,
   hostContext = 'dev',
@@ -40,88 +73,6 @@ export function Providers({
     // Auto-recover the blank-page-after-deploy case (stale code-split chunk →
     // ChunkLoadError) with a one-shot hard reload.
     installChunkReloadGuard()
-  }, [])
-
-  // Silent refresh: on page load, if user is persisted but no AT in memory,
-  // exchange the HttpOnly RT cookie for a fresh access token.
-  //
-  // `refreshing` is set for the whole bootstrap (refresh + whoami) so the
-  // `useRequireAuth` guard waits instead of bouncing to login before the AT is
-  // restored — the reload race that logged users out on F5.
-  const hydrated = useAuthStore((s) => s.hydrated)
-  // Key the one-shot bootstrap off `bootstrapPending` (set at rehydration for a
-  // persisted user), NOT off `accessToken`: the axios request-gate runs from
-  // child effects (which fire before this parent effect) and may have already
-  // restored the AT — keying off the token would then SKIP the whoami
-  // revalidation on F5. The gate never touches `bootstrapPending`, so this still
-  // fires exactly once per reload; a fresh login doesn't set the flag, so no
-  // redundant post-login refresh.
-  const bootstrapPending = useAuthStore((s) => s.bootstrapPending)
-  const refreshedRef = useRef(false)
-  useEffect(() => {
-    if (!hydrated || !bootstrapPending || refreshedRef.current) return
-    refreshedRef.current = true
-    const store = useAuthStore.getState()
-    store.setRefreshing(true)
-    // Reuse the AT if the gate already restored it (no redundant rotation);
-    // otherwise perform the silent refresh ourselves. Either way, revalidate.
-    const existing = useAuthStore.getState().accessToken
-    const tokenP: Promise<{ accessToken: string } | null> = existing
-      ? Promise.resolve({ accessToken: existing })
-      : refreshSession()
-    tokenP
-      .then(async (result) => {
-        // Respect a logout that fired WHILE the refresh was in flight — it clears
-        // bootstrapPending. Without this guard, setAccessToken/setUser below would
-        // silently resurrect the session the user just ended.
-        if (!useAuthStore.getState().bootstrapPending) return
-        if (!result) {
-          // RT cookie expired or missing — logout clears cookie + state.
-          store.logout()
-          return
-        }
-        store.setAccessToken(result.accessToken)
-        // Re-validate the persisted user against the backend (fresh role /
-        // status / profile) — mirrors the explicit-login path in useAuthFlow.
-        try {
-          const me = (await authApi.whoami()).data.data
-          if (!me) throw new Error('whoami returned no user after refresh')
-          store.setUser(me)
-        } catch (e: unknown) {
-          // whoami failing (or returning no user) after a successful refresh
-          // means the session is no longer usable — drop it rather than run on
-          // a stale user.
-          Sentry.captureException(e)
-          store.logout()
-        }
-      })
-      .catch((e: unknown) => {
-        // F1 — refreshSession is supposed to swallow errors and return null,
-        // but a throw before its internal try (or a future bug regressing
-        // that contract) was previously an unhandled rejection in the root
-        // provider. Treat as session-loss + report to Sentry so the
-        // regression surfaces.
-        Sentry.captureException(e)
-        store.logout()
-      })
-      .finally(() => {
-        const s = useAuthStore.getState()
-        s.setRefreshing(false)
-        s.setBootstrapPending(false) // bootstrap done — don't re-run
-        // SLI: ~1 bootstrap refresh per load for returning users; outcome should
-        // be overwhelmingly 'authenticated'. A spike in 'anonymous' = sessions
-        // failing to restore (regression / RT-cookie / backend issue).
-        track('auth_bootstrap', { outcome: s.sessionStatus })
-      })
-  }, [hydrated, bootstrapPending])
-
-  // Keep this tab's in-memory AT in sync when ANOTHER tab refreshes (the Web-
-  // Lock leader broadcasts the rotated AT). Avoids a redundant refresh here and
-  // prevents the reload-race redirect when a sibling tab already restored auth.
-  useEffect(() => {
-    return subscribeToTokenBroadcast((accessToken) => {
-      useAuthStore.getState().setAccessToken(accessToken)
-    })
   }, [])
 
   const [queryClient] = useState(
@@ -147,6 +98,142 @@ export function Providers({
         },
       })
   )
+
+  // Silent refresh: on page load, if user is persisted but no AT in memory,
+  // exchange the HttpOnly RT cookie for a fresh access token.
+  //
+  // `refreshing` is set for the whole bootstrap (refresh + whoami) so the
+  // `useRequireAuth` guard waits instead of bouncing to login before the AT is
+  // restored — the reload race that logged users out on F5.
+  const hydrated = useAuthStore((s) => s.hydrated)
+  // Key the one-shot bootstrap off `bootstrapPending` (set at rehydration for a
+  // persisted user), NOT off `accessToken`: the axios request-gate runs from
+  // child effects (which fire before this parent effect) and may have already
+  // restored the AT — keying off the token would then SKIP the whoami
+  // revalidation on F5. The gate never touches `bootstrapPending`, so this still
+  // fires exactly once per reload; a fresh login doesn't set the flag, so no
+  // redundant post-login refresh.
+  const bootstrapPending = useAuthStore((s) => s.bootstrapPending)
+  const refreshedRef = useRef(false)
+  useEffect(() => {
+    if (!hydrated || !bootstrapPending || refreshedRef.current) return
+    refreshedRef.current = true
+    const store = useAuthStore.getState()
+    store.setRefreshing(true)
+    ;(async () => {
+      try {
+        // Reuse the AT if the gate already restored it (no redundant rotation);
+        // otherwise perform the silent refresh ourselves. Either way, revalidate.
+        const existing = useAuthStore.getState().accessToken
+        const outcome = existing
+          ? ({ status: 'ok', accessToken: existing } as const)
+          : await refreshSession()
+        // Respect a logout that fired WHILE the refresh was in flight — it clears
+        // bootstrapPending. Without this guard, the branches below could silently
+        // resurrect the session the user just ended.
+        if (!useAuthStore.getState().bootstrapPending) return
+        if (outcome.status === 'ok') {
+          await applyRefreshedSession(outcome.accessToken)
+        } else if (outcome.status === 'definitive') {
+          // RT genuinely dead (expired / reuse / device-mismatch) — logout clears
+          // the cookie + state.
+          store.logout()
+        } else {
+          // Transient (backend 5xx / network / timeout / rate-limit / circuit-open).
+          // The RT is intact — do NOT logout or delete the cookie. Enter `degraded`;
+          // the recovery effect below restores the AT when the backend recovers.
+          store.setSessionDegraded()
+        }
+      } catch (e: unknown) {
+        // refreshSession is contracted not to throw; a throw here is a regression.
+        // Fall back to `degraded` (keep the session, let recovery retry) rather
+        // than the old logout — never destroy a valid session over a client bug.
+        Sentry.captureException(e)
+        if (useAuthStore.getState().bootstrapPending) useAuthStore.getState().setSessionDegraded()
+      } finally {
+        const s = useAuthStore.getState()
+        s.setRefreshing(false)
+        s.setBootstrapPending(false) // bootstrap done — don't re-run
+        // SLI: ~1 bootstrap refresh per load for returning users; outcome should
+        // be overwhelmingly 'authenticated'. A spike in 'anonymous' = dead sessions;
+        // a spike in 'degraded' = backend/RT transient failures.
+        track('auth_bootstrap', { outcome: s.sessionStatus })
+      }
+    })()
+  }, [hydrated, bootstrapPending])
+
+  // Recovery loop for the `degraded` end-state (transient bootstrap failure):
+  // bounded exponential backoff + immediate retry on `online`/`visibilitychange`.
+  // Each attempt is short-circuited if the gate/broadcast already restored the AT,
+  // and goes through refreshSession's Web Lock so rotations never overlap (which
+  // would trip the backend's reuse-detection → whole-family revoke). Industry
+  // pattern: Supabase gotrue-js PR #278.
+  const sessionStatus = useAuthStore((s) => s.sessionStatus)
+  useEffect(() => {
+    if (sessionStatus !== 'degraded') return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let attempt = 0
+
+    const attemptRecovery = async () => {
+      if (cancelled) return
+      const s = useAuthStore.getState()
+      if (s.accessToken || s.sessionStatus !== 'degraded') return // already healed
+      const outcome = await refreshSession()
+      if (cancelled) return
+      if (outcome.status === 'ok') {
+        // Stale queries that errored during the outage are re-fired by the
+        // degraded→authenticated transition effect below (covers this timer-driven
+        // heal AND a sibling-tab broadcast heal).
+        await applyRefreshedSession(outcome.accessToken)
+      } else if (outcome.status === 'definitive') {
+        useAuthStore.getState().logout()
+      } else {
+        scheduleNext() // still transient — back off and retry
+      }
+    }
+
+    const scheduleNext = () => {
+      if (cancelled) return
+      const delay = RECOVERY_BACKOFF_MS[Math.min(attempt, RECOVERY_BACKOFF_MS.length - 1)]
+      attempt += 1
+      timer = setTimeout(() => { void attemptRecovery() }, delay)
+    }
+
+    const onOnline = () => { void attemptRecovery() }
+    const onVisible = () => { if (document.visibilityState === 'visible') void attemptRecovery() }
+    window.addEventListener('online', onOnline)
+    document.addEventListener('visibilitychange', onVisible)
+    scheduleNext() // first attempt after the initial backoff
+
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+      window.removeEventListener('online', onOnline)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [sessionStatus])
+
+  // Re-fire queries that errored during a `degraded` outage once the session
+  // heals. Fires on the degraded→authenticated edge — covers both the recovery
+  // loop and a sibling-tab broadcast heal (which the bootstrapPending invalidate
+  // effect, keyed on a different edge, doesn't).
+  const prevSessionStatus = useRef(sessionStatus)
+  useEffect(() => {
+    if (prevSessionStatus.current === 'degraded' && sessionStatus === 'authenticated') {
+      void queryClient.invalidateQueries()
+    }
+    prevSessionStatus.current = sessionStatus
+  }, [sessionStatus, queryClient])
+
+  // Keep this tab's in-memory AT in sync when ANOTHER tab refreshes (the Web-
+  // Lock leader broadcasts the rotated AT). Avoids a redundant refresh here and
+  // prevents the reload-race redirect when a sibling tab already restored auth.
+  useEffect(() => {
+    return subscribeToTokenBroadcast((accessToken) => {
+      useAuthStore.getState().setAccessToken(accessToken)
+    })
+  }, [])
 
   // Clear React Query cache on logout to prevent PII leakage on shared devices
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)

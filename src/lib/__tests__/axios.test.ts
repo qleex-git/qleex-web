@@ -16,6 +16,11 @@ vi.mock('../auth-session', () => ({
   destroySession: vi.fn(() => Promise.resolve()),
 }))
 
+// RefreshOutcome builders — refreshSession now resolves a discriminated union.
+const ok = (accessToken: string) => ({ status: 'ok' as const, accessToken })
+const TRANSIENT = { status: 'transient' as const }
+const DEFINITIVE = { status: 'definitive' as const }
+
 const API_BASE = 'http://localhost:8080/api/v1'
 
 const server = setupServer()
@@ -80,7 +85,7 @@ describe('axios instance', () => {
 
   it('retries with new token on 401 + successful refresh', async () => {
     useAuthStore.getState().setTokens('old-token', '')
-    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
+    mockRefreshSession.mockResolvedValue(ok('new-token'))
     let callCount = 0
 
     server.use(
@@ -102,7 +107,7 @@ describe('axios instance', () => {
 
   it('calls refreshSession on 401', async () => {
     useAuthStore.getState().setTokens('expired', '')
-    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
+    mockRefreshSession.mockResolvedValue(ok('new-token'))
 
     server.use(
       http.get(`${API_BASE}/protected`, ({ request }) => {
@@ -116,22 +121,43 @@ describe('axios instance', () => {
     expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
 
-  it('clears tokens when refresh fails on 401', async () => {
+  it('clears tokens on a DEFINITIVE refresh failure after 401', async () => {
     useAuthStore.getState().setTokens('expired', 'bad-refresh')
+    mockRefreshSession.mockResolvedValue(DEFINITIVE)
 
     server.use(
       http.get(`${API_BASE}/protected`, () => {
         return HttpResponse.json({ error: 'unauthorized' }, { status: 401 })
       }),
-      http.post(`${API_BASE}/auth/refresh`, () => {
-        return HttpResponse.json({ error: 'invalid' }, { status: 401 })
-      })
     )
 
     await api.get('/protected').catch(() => {})
-    // Tokens should be cleared after failed refresh — only AT now, RT lives
-    // exclusively in HttpOnly cookie (cleared by destroySession in logout).
+    // Tokens cleared after a definitive failure — RT cookie cleared by
+    // destroySession in logout().
     expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+  })
+
+  it('keeps the session on a TRANSIENT refresh failure after 401 (no logout)', async () => {
+    useAuthStore.setState({
+      user: { id: 'u1', role: 'CLIENT' } as never,
+      accessToken: 'expired',
+      isAuthenticated: true,
+      sessionStatus: 'authenticated',
+      hydrated: true,
+    })
+    mockRefreshSession.mockResolvedValue(TRANSIENT)
+
+    server.use(
+      http.get(`${API_BASE}/protected`, () => {
+        return HttpResponse.json({ error: 'unauthorized' }, { status: 401 })
+      }),
+    )
+
+    await api.get('/protected').catch(() => {})
+    // Transient → do NOT log out (RT still valid); the query rejects and retries.
+    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+    expect(useAuthStore.getState().user).not.toBeNull()
   })
 
   it('shows toast and rejects on 429 rate limit', async () => {
@@ -162,7 +188,7 @@ describe('axios instance', () => {
       sessionStatus: 'authenticated',
       hydrated: true,
     })
-    mockRefreshSession.mockResolvedValue(null)
+    mockRefreshSession.mockResolvedValue(DEFINITIVE)
 
     let hit = false
     server.use(
@@ -178,6 +204,33 @@ describe('axios instance', () => {
     expect(axios.isCancel(err)).toBe(true)
     // Logged out exactly once → React Query clears + components unmount → storm dies.
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
+  })
+
+  it('gate: a TRANSIENT refresh rejects RETRYABLY and does NOT log out', async () => {
+    // Same tokenless-authed situation, but the refresh blips transiently — the
+    // session must survive (no logout) and the rejection must be retryable (not a
+    // CanceledError, which React Query would drop permanently).
+    useAuthStore.setState({
+      user: { id: 'u1', role: 'MASTER' } as never,
+      accessToken: null,
+      isAuthenticated: true,
+      sessionStatus: 'authenticated',
+      hydrated: true,
+    })
+    mockRefreshSession.mockResolvedValue(TRANSIENT)
+
+    let hit = false
+    server.use(
+      http.get(`${API_BASE}/app/masters/me`, () => {
+        hit = true
+        return HttpResponse.json({ success: true })
+      })
+    )
+
+    const err = await api.get('/app/masters/me').catch((e) => e)
+    expect(hit).toBe(false)
+    expect(axios.isCancel(err)).toBe(false) // retryable, not cancelled
+    expect(useAuthStore.getState().isAuthenticated).toBe(true) // session preserved
   })
 
   it('tracks api errors via analytics', async () => {
@@ -196,7 +249,7 @@ describe('axios instance', () => {
   it('single-flight: 3 parallel 401s trigger only 1 refresh', async () => {
     useAuthStore.getState().setTokens('expired', '')
     mockRefreshSession.mockImplementation(
-      () => new Promise((r) => setTimeout(() => r({ accessToken: 'new-token', refreshToken: 'new-rt' }), 50))
+      () => new Promise((r) => setTimeout(() => r(ok('new-token')), 50))
     )
 
     server.use(
@@ -229,10 +282,10 @@ describe('axios instance', () => {
     expect(mockRefreshSession).toHaveBeenCalledTimes(1)
   })
 
-  it('single-flight: refresh fails → entire queue rejects + logout', async () => {
+  it('single-flight: DEFINITIVE refresh → entire queue rejects + logout', async () => {
     useAuthStore.getState().setTokens('expired', '')
     mockRefreshSession.mockImplementation(
-      () => new Promise((r) => setTimeout(() => r(null), 50))
+      () => new Promise((r) => setTimeout(() => r(DEFINITIVE), 50))
     )
 
     server.use(
@@ -251,9 +304,34 @@ describe('axios instance', () => {
     expect(useAuthStore.getState().accessToken).toBeNull()
   })
 
-  it('single-flight: refreshSession returns null → logout', async () => {
+  it('single-flight: TRANSIENT refresh → queue rejects but session is preserved', async () => {
+    useAuthStore.setState({
+      user: { id: 'u1', role: 'CLIENT' } as never,
+      accessToken: 'expired',
+      isAuthenticated: true,
+      sessionStatus: 'authenticated',
+      hydrated: true,
+    })
+    mockRefreshSession.mockImplementation(
+      () => new Promise((r) => setTimeout(() => r(TRANSIENT), 50))
+    )
+
+    server.use(
+      http.get(`${API_BASE}/a`, () => HttpResponse.json({}, { status: 401 })),
+      http.get(`${API_BASE}/b`, () => HttpResponse.json({}, { status: 401 })),
+    )
+
+    const results = await Promise.allSettled([api.get('/a'), api.get('/b')])
+
+    expect(results[0].status).toBe('rejected')
+    expect(results[1].status).toBe('rejected')
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1)
+    expect(useAuthStore.getState().isAuthenticated).toBe(true) // NOT logged out
+  })
+
+  it('single-flight: DEFINITIVE refresh → logout', async () => {
     useAuthStore.getState().setTokens('expired', '')
-    mockRefreshSession.mockResolvedValue(null)
+    mockRefreshSession.mockResolvedValue(DEFINITIVE)
 
     server.use(
       http.get(`${API_BASE}/protected`, () => HttpResponse.json({}, { status: 401 })),
@@ -266,7 +344,7 @@ describe('axios instance', () => {
 
   it('single-flight: does not loop on 401 after retry', async () => {
     useAuthStore.getState().setTokens('expired', '')
-    mockRefreshSession.mockResolvedValue({ accessToken: 'new-token', refreshToken: 'new-rt' })
+    mockRefreshSession.mockResolvedValue(ok('new-token'))
     let endpointCalls = 0
 
     server.use(
@@ -284,7 +362,7 @@ describe('axios instance', () => {
   it('request during in-flight refresh joins queue', async () => {
     useAuthStore.getState().setTokens('expired', '')
     mockRefreshSession.mockImplementation(
-      () => new Promise((r) => setTimeout(() => r({ accessToken: 'new-token', refreshToken: 'new-rt' }), 50))
+      () => new Promise((r) => setTimeout(() => r(ok('new-token')), 50))
     )
 
     server.use(
@@ -325,7 +403,7 @@ describe('axios instance', () => {
     )
     // F5 window: optimistic user, no AT, refresh in flight.
     useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: null, sessionStatus: 'bootstrapping' })
-    mockRefreshSession.mockResolvedValue({ accessToken: 'recovered-at' })
+    mockRefreshSession.mockResolvedValue(ok('recovered-at'))
 
     await api.get('/app/me')
 
@@ -352,7 +430,7 @@ describe('axios instance', () => {
     )
     // A stale AT present so the gate passes the request straight through to a 401.
     useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: 'stale-at', sessionStatus: 'bootstrapping' })
-    mockRefreshSession.mockResolvedValue(null) // refresh also fails
+    mockRefreshSession.mockResolvedValue(DEFINITIVE) // even a definitive failure must defer during bootstrap
 
     await api.get('/app/me').catch(() => { /* expected reject */ })
 

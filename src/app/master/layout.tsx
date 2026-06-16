@@ -12,7 +12,7 @@ import { useTMA } from '@/hooks/useTelegramApp'
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
   // See AdminLayout note: must wait for `refreshing` to settle before deciding
   // to bounce to /auth, or every F5 logs returning master users out.
-  const { user, accessToken, hydrated, refreshing } = useAuthStore()
+  const { user, accessToken, hydrated, refreshing, sessionStatus } = useAuthStore()
   const { isTMA } = useTMA()
   const router = useRouter()
   const pathname = usePathname()
@@ -34,7 +34,9 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
     pathname === '/onboarding' || pathname === '/master/onboarding'
 
   useEffect(() => {
-    if (isPublicPage || !hydrated || refreshing) return
+    // `degraded` = a transient refresh failure the recovery loop is still
+    // retrying; treat it like `refreshing` (wait, don't bounce a valid session).
+    if (isPublicPage || !hydrated || refreshing || sessionStatus === 'degraded') return
     if (!accessToken) {
       // See AdminLayout: child effects run before Providers flips `refreshing`,
       // so a persisted `user` with no AT means the silent refresh is pending —
@@ -49,11 +51,11 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
     if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       router.replace('/')
     }
-  }, [hydrated, refreshing, accessToken, user, router, pathname, searchParams, isPublicPage])
+  }, [hydrated, refreshing, sessionStatus, accessToken, user, router, pathname, searchParams, isPublicPage])
 
   if (isPublicPage) return <>{children}</>
 
-  if (!hydrated || refreshing || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
+  if (!hydrated || refreshing || sessionStatus === 'degraded' || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
 
   // Authed but chromeless — the onboarding wizard owns the full screen.
   if (isFocusPage) return <>{children}</>
