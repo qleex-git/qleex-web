@@ -58,7 +58,10 @@ interface AddressPickerProps {
  */
 export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onCancel }: AddressPickerProps) {
   const showSaved = mode === 'client'
-  const showAccessNotes = mode === 'client' || mode === 'salon'
+  // Arrival details (apartment / entrance / floor / intercom) are a SALON-only
+  // concern now — clients store just the address, no personal access data
+  // (152-ФЗ data-minimisation). Master mode never collected them.
+  const showAccessNotes = mode === 'salon'
   const arrivalIntent: 'at_home' | 'studio' = mode === 'client' ? 'at_home' : 'studio'
 
   // Funnel: one open event per picker mount (parity with the legacy LocationPicker).
@@ -284,7 +287,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         </p>
       )}
 
-      {numberedEntrances.length > 0 && (
+      {showAccessNotes && numberedEntrances.length > 0 && (
         <div className="space-y-1.5">
           <span className="text-[12px] font-medium text-text-muted">Подъезды рядом — нажмите, чтобы подставить:</span>
           <div className="flex flex-wrap gap-1.5">

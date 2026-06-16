@@ -184,7 +184,7 @@ export default function ProfilePage() {
       <SectionHeader>Аккаунт</SectionHeader>
       <div className="space-y-3">
         <NavCard href="/profile/edit" icon={UserIcon} title="Профиль" subtitle="Имя, пол, дата рождения, аватар" />
-        <NavCard href="/profile/addresses" icon={MapPin} title="Адреса" subtitle="Дом, работа, недавние" />
+        <NavCard href="/profile/addresses" icon={MapPin} title="Адреса" subtitle="Сохранённые адреса для записи" />
         {showPayments && (
           <NavCard href="/profile/cards" icon={CreditCard} title="Способы оплаты" subtitle="Карты и сертификаты" />
         )}

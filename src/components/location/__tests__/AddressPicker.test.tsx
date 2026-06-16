@@ -109,17 +109,18 @@ describe('AddressPicker — unified', () => {
     }))
   })
 
-  it('client mode shows arrival details and commits a PRIVATE Location with accessNotes', async () => {
+  it('client mode commits a PRIVATE Location WITHOUT arrival details (address only)', async () => {
     const onConfirm = vi.fn()
     const user = userEvent.setup({ delay: null })
     render(<AddressPicker mode="client" onConfirm={onConfirm} />)
 
-    expect(screen.getByTestId('arrival')).toBeInTheDocument()
+    // Clients store only the address — no arrival-details form, no accessNotes.
+    expect(screen.queryByTestId('arrival')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
 
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
       isPubliclyVisible: false, // client addresses never leave the session
-      accessNotes: {},
+      accessNotes: undefined,
     }))
   })
 })

@@ -147,9 +147,20 @@ export function MasterSidebar() {
 
       {/* User card */}
       <div className="mx-2 mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 px-3 py-3 ring-1 ring-primary/10">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-[11px] font-bold text-white shadow-sm shadow-primary/25">
-          {initials}
-        </div>
+        {myProfile?.avatarUrl ? (
+          // Small decorative avatar from the master's profile photo (same
+          // ['master','me'] query the profile form writes to → updates live on save).
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={myProfile.avatarUrl}
+            alt={displayName}
+            className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm shadow-primary/25"
+          />
+        ) : (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-[11px] font-bold text-white shadow-sm shadow-primary/25">
+            {initials}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[12px] font-semibold text-foreground leading-tight">{displayName}</p>
           <p className="truncate text-[10px] text-muted-foreground mt-0.5">{user?.phone ?? user?.email ?? ''}</p>

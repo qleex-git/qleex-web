@@ -47,8 +47,6 @@ export default function ProfileAddressesPage() {
   const [deleteTarget, setDeleteTarget] = useState<SavedAddressApi | null>(null)
 
   const addresses = list.data ?? []
-  const hasHome = addresses.some((a) => a.label === 'HOME')
-  const hasWork = addresses.some((a) => a.label === 'WORK')
 
   const openAdd = (label: SavedAddressApi['label']) =>
     setEditor({ kind: 'create', initialLabel: label })
@@ -83,7 +81,8 @@ export default function ProfileAddressesPage() {
       longitude: location.lng,
       precisionLevel: location.precisionLevel,
       geoSource: normalizeSource(location.geoSource),
-      accessNotes: location.accessNotes as Record<string, string> | undefined,
+      // Client addresses store only the address — no arrival/access details
+      // (apartment, entrance, intercom…). 152-ФЗ data-minimisation.
       fiasId: location.fiasId,
       kladrId: location.kladrId,
     }
@@ -136,8 +135,8 @@ export default function ProfileAddressesPage() {
         <h1 className="text-lg font-semibold">Мои адреса</h1>
       </header>
 
-      {!hasHome && !hasWork && addresses.length === 0 && !list.isLoading && (
-        <EmptyState onAddHome={() => openAdd('HOME')} />
+      {addresses.length === 0 && !list.isLoading && (
+        <EmptyState onAdd={() => openAdd('OTHER')} />
       )}
 
       <div className="space-y-2">
@@ -153,30 +152,12 @@ export default function ProfileAddressesPage() {
       </div>
 
       <div className="mt-6 grid gap-2">
-        {!hasHome && (
-          <button
-            type="button"
-            onClick={() => openAdd('HOME')}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
-          >
-            <Plus size={16} /> Добавить дом
-          </button>
-        )}
-        {!hasWork && (
-          <button
-            type="button"
-            onClick={() => openAdd('WORK')}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
-          >
-            <Plus size={16} /> Добавить работу
-          </button>
-        )}
         <button
           type="button"
           onClick={() => openAdd('OTHER')}
           className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
         >
-          <Plus size={16} /> Другой адрес
+          <Plus size={16} /> Добавить адрес
         </button>
       </div>
 
@@ -227,19 +208,19 @@ export default function ProfileAddressesPage() {
 
 /** ─── Pieces ───────────────────────────────────────────────────────── */
 
-function EmptyState({ onAddHome }: { onAddHome: () => void }) {
+function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="mt-8 rounded-2xl border border-border-rest bg-white p-6 text-center">
       <h2 className="text-base font-semibold">Сохраните часто используемые адреса</h2>
       <p className="mt-2 text-sm text-text-muted">
-        Дом, работа и любимые студии — быстрый доступ в каталоге и при записи.
+        Быстрый доступ к нужным адресам в каталоге и при записи.
       </p>
       <button
         type="button"
-        onClick={onAddHome}
+        onClick={onAdd}
         className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
       >
-        <Plus size={16} /> Добавить дом
+        <Plus size={16} /> Добавить адрес
       </button>
     </div>
   )
@@ -292,8 +273,9 @@ function AddressRow({
 function PrivacyCopy() {
   return (
     <p className="mt-8 text-[12px] leading-relaxed text-text-muted">
-      Адреса хранятся только в вашем аккаунте. Вы можете удалить их в любой момент.
-      Мы не передаём адреса третьим лицам, не показываем мастерам и не используем для рекламы.
+      Сохраняем только сам адрес — без квартиры, подъезда и других деталей.
+      Адреса хранятся только в вашем аккаунте, вы можете удалить их в любой момент.
+      Мы не передаём их третьим лицам, не показываем мастерам и не используем для рекламы.
     </p>
   )
 }
