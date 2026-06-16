@@ -7,6 +7,8 @@ import {
   getCategoryLabel,
   isServiceCategory,
   categoryHref,
+  categoryToSlug,
+  slugToCategory,
 } from '../categories'
 import openapi from '../../openapi.json'
 
@@ -68,5 +70,41 @@ describe('categories — единый источник правды', () => {
     for (const s of POPULAR_SERVICES) {
       expect(VALID_CATEGORIES.has(s.category), `${s.label} → ${s.category}`).toBe(true)
     }
+  })
+})
+
+describe('category slug ↔ enum (контракт SEO-посадочных)', () => {
+  it('categoryToSlug — lowercase значения enum', () => {
+    expect(categoryToSlug('MANICURE')).toBe('manicure')
+    expect(categoryToSlug('HAIR_REMOVAL')).toBe('hair_removal')
+    expect(categoryToSlug('OTHER')).toBe('other')
+  })
+
+  it('roundtrip обратим для всех 12 категорий', () => {
+    for (const value of SERVICE_CATEGORY_VALUES) {
+      const slug = categoryToSlug(value)
+      expect(slug).toBe(slug.toLowerCase())
+      expect(slugToCategory(slug)).toBe(value)
+    }
+  })
+
+  it('slugToCategory регистронезависим (диплинки/ручной ввод не 404-ят)', () => {
+    expect(slugToCategory('MANICURE')).toBe('MANICURE')
+    expect(slugToCategory('Manicure')).toBe('MANICURE')
+    expect(slugToCategory('manicure')).toBe('MANICURE')
+  })
+
+  it('slugToCategory тянет легаси-алиасы таксономии v1', () => {
+    expect(slugToCategory('hair')).toBe('HAIRCUTS')
+    expect(slugToCategory('nails')).toBe('MANICURE')
+    expect(slugToCategory('brows_lashes')).toBe('BROWS')
+    expect(slugToCategory('skincare')).toBe('COSMETOLOGY')
+  })
+
+  it('slugToCategory → undefined на мусоре (страница уйдёт в notFound)', () => {
+    expect(slugToCategory('not-a-category')).toBeUndefined()
+    expect(slugToCategory('')).toBeUndefined()
+    expect(slugToCategory(null)).toBeUndefined()
+    expect(slugToCategory(undefined)).toBeUndefined()
   })
 })
