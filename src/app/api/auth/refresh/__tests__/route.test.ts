@@ -97,4 +97,36 @@ describe('/api/auth/refresh POST — cookie lifecycle', () => {
     expect(res.status).toBe(401)
     expect(fetchSpy).not.toHaveBeenCalled()
   })
+
+  it('rotates host-only AND evicts the legacy .qleex.com-shared cookie (cutover)', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(makeReq({ host: 'master.qleex.com' }))
+    // The rotated host-only cookie survives (not clobbered by the legacy delete)...
+    expect(res.cookies.get('qleex_rt')?.value).toBe('RT2')
+    // ...and a SEPARATE expired Domain=.qleex.com line evicts the legacy shadow.
+    const setCookies = res.headers.getSetCookie()
+    const legacy = setCookies.find((c) => /qleex_rt=;/.test(c) && /Domain=\.qleex\.com/i.test(c))
+    expect(legacy).toBeDefined()
+    expect(legacy).toMatch(/Max-Age=0/i)
+  })
+
+  it('forwards the originating surface host to the backend as X-Qleex-Surface', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    await POST(makeReq({ host: 'admin.qleex.com' }))
+    const headers = fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>
+    expect(headers['X-Qleex-Surface']).toBe('admin.qleex.com')
+  })
+
+  it('does NOT emit a legacy-clear line off the qleex.com family (dev/preview)', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(makeReq({ host: 'localhost:3000' }))
+    const setCookies = res.headers.getSetCookie()
+    expect(setCookies.some((c) => /Domain=\.qleex\.com/i.test(c))).toBe(false)
+  })
 })

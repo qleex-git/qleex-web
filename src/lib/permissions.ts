@@ -57,8 +57,23 @@ export function hasPermission(role: string, perm: FrontendPermission): boolean {
   return ROLE_PERMISSIONS[role].has(perm)
 }
 
-export function canAccessAdmin(role: string): boolean { return isStaffRole(role) }
-export function canAccessSupport(role: string): boolean { return isStaffRole(role) }
+// --- Surface access (strict role ↔ surface isolation) -----------------------
+//
+// Each subdomain (master / admin / support) admits ONLY the roles that belong to
+// it. This is the frontend half of the cross-surface session-isolation fix: even
+// if a session somehow reaches the wrong surface, the layout guard refuses to
+// render it. SUPER_ADMIN is the superuser and may enter every staff surface.
+//
+// Placement of the staff roles across the two staff subdomains:
+//   admin.qleex.com   → ADMIN, FINANCE, SUPER_ADMIN  (full staff console)
+//   support.qleex.com → SUPPORT, SUPER_ADMIN          (support console)
+// (The backend additionally gates each action by PERM_* authority.)
+const ADMIN_SURFACE_ROLES = new Set<string>(['ADMIN', 'FINANCE', 'SUPER_ADMIN'])
+const SUPPORT_SURFACE_ROLES = new Set<string>(['SUPPORT', 'SUPER_ADMIN'])
+
+export function canAccessMaster(role: string): boolean { return role === 'MASTER' }
+export function canAccessAdmin(role: string): boolean { return ADMIN_SURFACE_ROLES.has(role) }
+export function canAccessSupport(role: string): boolean { return SUPPORT_SURFACE_ROLES.has(role) }
 export function canChangeUserRole(role: string): boolean { return hasPermission(role, 'CHANGE_USER_ROLE') }
 export function canChangeUserStatus(role: string): boolean { return hasPermission(role, 'CHANGE_USER_STATUS') }
 export function canChangePlatformFee(role: string): boolean { return hasPermission(role, 'CHANGE_PLATFORM_FEE') }

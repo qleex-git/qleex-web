@@ -5,7 +5,7 @@
 // has this; bff-security.ts was the lone holdout.
 import 'server-only'
 
-import type { NextRequest } from 'next/server'
+import type { NextRequest, NextResponse } from 'next/server'
 
 /**
  * Backend URL for server-to-server calls from BFF route handlers.
@@ -55,20 +55,68 @@ export function sameOrigin(req: NextRequest): boolean {
 /**
  * Domain for the refresh-token cookie (`qleex_rt`).
  *
- * Returns `.qleex.com` for the apex and EVERY sub-app (client / master / admin /
- * support) so one cookie is shared across all of them. A host-only cookie (no
- * Domain) was the bug that logged users out on F5 and whenever they crossed
- * subdomains: a cookie set on `qleex.com` was never sent to `master.qleex.com`'s
- * `/api/auth/refresh`, so the on-load silent refresh 401'd → logout.
+ * ALWAYS host-only (returns `undefined`) — the browser scopes the cookie to the
+ * EXACT host that set it. This is the session-isolation contract: a session
+ * minted on `master.qleex.com` must NOT be visible on `admin.qleex.com` /
+ * `support.qleex.com` / the apex, and vice versa. The privileged staff surfaces
+ * in particular must never share a session with the consumer surfaces.
  *
- * Derived from the request Host (not an env var) so dev / preview hosts
- * (localhost, *.vercel.app, …) stay host-only automatically — returning
- * `undefined` makes the browser scope the cookie to the exact host.
+ * History: this used to return `.qleex.com` for every sub-app so one cookie was
+ * shared across all of them (to paper over an F5-logout bug seen when login
+ * happened on one host and the app ran on another). That sharing was the root
+ * cause of cross-subdomain session bleed (a master login showing up as logged-in
+ * on admin and vice versa). Each surface now logs in on its own host, so a
+ * host-only cookie survives same-host F5 while staying isolated across surfaces.
+ *
+ * See {@link legacyRtCookieDomain} — existing browsers still hold the old
+ * `.qleex.com`-scoped cookie, which would shadow the new host-only one; the
+ * session/refresh/logout routes explicitly delete it on the next visit.
+ *
+ * Returns `undefined` unconditionally (no longer request-derived). Kept as a
+ * function — not a constant — so the cookie set/delete call sites read uniformly
+ * and a future per-host policy can re-thread the request without churn.
  */
-export function rtCookieDomain(req: NextRequest): string | undefined {
+export function rtCookieDomain(): string | undefined {
+  return undefined
+}
+
+/**
+ * Domain of the LEGACY shared refresh/device cookie (`.qleex.com`) that predates
+ * the host-only cutover. Used ONLY to DELETE that cookie so it stops shadowing
+ * the new host-only one — a browser sends BOTH a `.qleex.com` cookie and a
+ * host-only cookie of the same name to a subdomain, and `req.cookies.get()` then
+ * returns an arbitrary one. Returns `undefined` off the qleex.com family (dev /
+ * preview never had a shared cookie to clear).
+ */
+export function legacyRtCookieDomain(req: NextRequest): string | undefined {
   const host = ((req.headers.get('host') ?? '').split(':')[0] ?? '').toLowerCase()
   if (host === 'qleex.com' || host.endsWith('.qleex.com')) return '.qleex.com'
   return undefined
+}
+
+const RT_COOKIE_NAME = 'qleex_rt'
+
+/**
+ * Append a raw expired `Set-Cookie` that deletes the legacy `.qleex.com`-shared
+ * `qleex_rt` left over from before the host-only cutover.
+ *
+ * Why a raw header and NOT `res.cookies.delete(...)`: Next's `ResponseCookies`
+ * keys its internal map by cookie NAME only, so a `cookies.set('qleex_rt', …)`
+ * (host-only) followed by `cookies.delete({name:'qleex_rt', domain:'.qleex.com'})`
+ * would COLLAPSE to a single entry — the delete would clobber the freshly-set
+ * host-only cookie. A distinct `Domain=.qleex.com` cookie is a SEPARATE cookie to
+ * the browser, so emitting it as its own header line coexists with the host-only
+ * one. MUST be called AFTER all `res.cookies.*` mutations (those re-serialise the
+ * header; appending last preserves this line).
+ */
+export function clearLegacyRtCookie(res: NextResponse, req: NextRequest): void {
+  const domain = legacyRtCookieDomain(req)
+  if (!domain) return
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  res.headers.append(
+    'set-cookie',
+    `${RT_COOKIE_NAME}=; Path=/api/auth; Domain=${domain}; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
+  )
 }
 
 // F26 — Cloudflare IPv4 + IPv6 ranges (https://www.cloudflare.com/ips/).

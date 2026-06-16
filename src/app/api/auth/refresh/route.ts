@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { internalApiBase, resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
+import { clearLegacyRtCookie, internalApiBase, resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -49,6 +49,11 @@ export async function POST(req: NextRequest) {
   // Strip CR/LF + length-cap before forwarding — the UA is attacker-controlled and lands in
   // session storage; never forward a raw header that could carry injection or unbounded length.
   const clientUa = req.headers.get('user-agent')?.replace(/[\r\n]/g, '').slice(0, 512)
+  // Forward the originating surface host so the backend can (a) reject a refresh
+  // whose RT was minted for a DIFFERENT surface and (b) re-issue bound to this
+  // surface. The BFF→backend Host header is the internal API host, so the real
+  // surface must travel in an explicit header. Strip CR/LF (header injection).
+  const surfaceHost = (req.headers.get('host') ?? '').replace(/[\r\n]/g, '').slice(0, 255)
   let backendRes: Response
   try {
     backendRes = await fetch(`${internalApiBase()}/api/v1/auth/refresh`, {
@@ -57,6 +62,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
         'X-Forwarded-For': ip,
         ...(clientUa ? { 'User-Agent': clientUa } : {}),
+        ...(surfaceHost ? { 'X-Qleex-Surface': surfaceHost } : {}),
       },
       body: JSON.stringify({ refreshToken, deviceId }),
     })
@@ -94,7 +100,8 @@ export async function POST(req: NextRequest) {
     }
 
     const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain(req) })
+    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain() })
+    clearLegacyRtCookie(errRes, req)
     return errRes
   }
 
@@ -115,13 +122,18 @@ export async function POST(req: NextRequest) {
   res.cookies.set(RT_COOKIE, payload.refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    // lax + shared .qleex.com domain — see session/route.ts. Must match the
-    // attributes used at set time so the rotated cookie REPLACES the old one
-    // rather than creating a second host-only cookie alongside it.
+    // lax + host-only — see session/route.ts. Must match the attributes used at
+    // set time so the rotated cookie REPLACES the old one rather than creating a
+    // second cookie alongside it.
     sameSite: 'lax',
-    domain: rtCookieDomain(req),
+    domain: rtCookieDomain(),
     path: '/api/auth',
     maxAge: RT_MAX_AGE,
   })
+  // Cutover: evict the legacy `.qleex.com`-shared cookie so it stops shadowing
+  // the rotated host-only one (otherwise both are sent to /api/auth and the
+  // backend's one-time-use rotation can pick the stale one → reuse-detection).
+  // Raw header, last mutation — see clearLegacyRtCookie.
+  clearLegacyRtCookie(res, req)
   return res
 }

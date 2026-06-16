@@ -3,6 +3,7 @@ import {
   hasPermission,
   canAccessAdmin,
   canAccessSupport,
+  canAccessMaster,
   canChangeUserRole,
   canChangeUserStatus,
   canChangePlatformFee,
@@ -94,11 +95,14 @@ describe('hasPermission', () => {
 })
 
 describe('convenience helpers', () => {
-  it('canAccessAdmin returns true for all staff roles', () => {
-    expect(canAccessAdmin('SUPPORT')).toBe(true)
-    expect(canAccessAdmin('FINANCE')).toBe(true)
+  // Strict surface isolation (cross-surface session-bleed fix): the admin and
+  // support subdomains admit DIFFERENT role sets — they are NOT both "any staff".
+  it('canAccessAdmin → ADMIN, FINANCE, SUPER_ADMIN only', () => {
     expect(canAccessAdmin('ADMIN')).toBe(true)
+    expect(canAccessAdmin('FINANCE')).toBe(true)
     expect(canAccessAdmin('SUPER_ADMIN')).toBe(true)
+    // SUPPORT belongs on support.qleex.com, NOT admin.qleex.com.
+    expect(canAccessAdmin('SUPPORT')).toBe(false)
   })
 
   it('canAccessAdmin returns false for non-staff', () => {
@@ -106,14 +110,25 @@ describe('convenience helpers', () => {
     expect(canAccessAdmin('MASTER')).toBe(false)
   })
 
-  it('canAccessSupport returns true for all staff roles', () => {
+  it('canAccessSupport → SUPPORT, SUPER_ADMIN only', () => {
     expect(canAccessSupport('SUPPORT')).toBe(true)
-    expect(canAccessSupport('ADMIN')).toBe(true)
+    expect(canAccessSupport('SUPER_ADMIN')).toBe(true)
+    // ADMIN / FINANCE belong on admin.qleex.com, NOT support.qleex.com.
+    expect(canAccessSupport('ADMIN')).toBe(false)
+    expect(canAccessSupport('FINANCE')).toBe(false)
   })
 
   it('canAccessSupport returns false for non-staff', () => {
     expect(canAccessSupport('CLIENT')).toBe(false)
     expect(canAccessSupport('MASTER')).toBe(false)
+  })
+
+  it('canAccessMaster → MASTER only (no staff role may enter the master cabinet)', () => {
+    expect(canAccessMaster('MASTER')).toBe(true)
+    expect(canAccessMaster('ADMIN')).toBe(false)
+    expect(canAccessMaster('SUPER_ADMIN')).toBe(false)
+    expect(canAccessMaster('SUPPORT')).toBe(false)
+    expect(canAccessMaster('CLIENT')).toBe(false)
   })
 
   it('canChangeUserRole only for SUPER_ADMIN', () => {

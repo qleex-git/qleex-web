@@ -19,6 +19,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { useAuthStore } from '@/stores/auth'
 import { sanitizeReturnTo } from '@/lib/routes'
 import type { HostContext } from '@/lib/routes'
+import { canAccessAdmin, canAccessMaster, canAccessSupport } from '@/lib/permissions'
 import { getDefaultRedirect } from './utils'
 import { MasterAuthPage } from '@/features/auth/MasterAuthPage'
 import { AdminAuthPage } from '@/features/auth/AdminAuthPage'
@@ -31,6 +32,7 @@ function AuthInner() {
   const rawReturnTo = searchParams.get('returnTo')
   const rawFrom = searchParams.get('from')
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const userRole = useAuthStore((s) => s.user?.role)
   const hydrated = useAuthStore((s) => s.hydrated)
   const refreshing = useAuthStore((s) => s.refreshing)
   const sessionStatus = useAuthStore((s) => s.sessionStatus)
@@ -61,11 +63,21 @@ function AuthInner() {
   // Skip while `degraded` (transient refresh failure, recovery pending): the
   // target cabinet's layout would render blank until the AT lands — keep the
   // user on /auth until recovery succeeds (→ authenticated) or fails (→ anonymous).
+  //
+  // CRITICAL: only redirect when the session's ROLE belongs on THIS surface.
+  // Without the role check a session that reached the wrong subdomain would be
+  // auto-forwarded into a cabinet it can't use — the visible half of the
+  // cross-surface bleed. Host-only cookies should keep foreign sessions off this
+  // host entirely; this is defence-in-depth on top.
   useEffect(() => {
-    if (hydrated && !refreshing && sessionStatus !== 'degraded' && isAuthenticated && ctx !== 'client' && ctx !== 'dev') {
-      router.replace(returnTo)
-    }
-  }, [hydrated, refreshing, sessionStatus, isAuthenticated, ctx, returnTo, router])
+    if (!(hydrated && !refreshing && sessionStatus !== 'degraded' && isAuthenticated && ctx !== 'client' && ctx !== 'dev')) return
+    const role = userRole ?? ''
+    const fitsSurface =
+      (ctx === 'master' && canAccessMaster(role)) ||
+      (ctx === 'admin' && canAccessAdmin(role)) ||
+      (ctx === 'support' && canAccessSupport(role))
+    if (fitsSurface) router.replace(returnTo)
+  }, [hydrated, refreshing, sessionStatus, isAuthenticated, userRole, ctx, returnTo, router])
 
   if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
   if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />

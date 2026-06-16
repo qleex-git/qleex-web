@@ -129,13 +129,28 @@ describe('AuthPage — staff ctx routing', () => {
 })
 
 describe('AuthPage — already-authenticated staff redirect', () => {
-  it('authenticated staff → redirects to returnTo', async () => {
+  it('authenticated user whose role FITS the surface → redirects to returnTo', async () => {
     useAuthStore.setState({
       hydrated: true, refreshing: false, isAuthenticated: true,
       sessionStatus: 'authenticated', accessToken: 'AT',
+      user: { role: 'MASTER' } as never,
     })
     renderWithCtx('master')
     await waitFor(() => expect(mockReplace).toHaveBeenCalled())
+  })
+
+  it('authenticated session whose role does NOT fit the surface → NO auto-redirect (cross-surface bleed guard)', async () => {
+    // An ADMIN session that somehow reached master.qleex.com must NOT be
+    // auto-forwarded into the master cabinet. (Host-only cookies should keep it
+    // off this host entirely; this is the defence-in-depth layer.)
+    useAuthStore.setState({
+      hydrated: true, refreshing: false, isAuthenticated: true,
+      sessionStatus: 'authenticated', accessToken: 'AT',
+      user: { role: 'ADMIN' } as never,
+    })
+    renderWithCtx('master')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(mockReplace).not.toHaveBeenCalled()
   })
 
   it('degraded staff (transient refresh failure) → stays on /auth, NO redirect', async () => {

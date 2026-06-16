@@ -8,6 +8,7 @@ import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
 import { EmailVerificationBanner } from '@/components/master/EmailVerificationBanner'
 import { useTMA } from '@/hooks/useTelegramApp'
+import { canAccessMaster } from '@/lib/permissions'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
   // See AdminLayout note: must wait for `refreshing` to settle before deciding
@@ -48,14 +49,17 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
       router.replace(buildLocalAuthUrl(returnTo, 'master'))
       return
     }
-    if (user && user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+    // Strict surface isolation: master.qleex.com admits ONLY the MASTER role.
+    // Staff (admin/support) must log in on their own subdomain — host-only
+    // session cookies already prevent a staff session reaching this host.
+    if (user && !canAccessMaster(user.role)) {
       router.replace('/')
     }
   }, [hydrated, refreshing, sessionStatus, accessToken, user, router, pathname, searchParams, isPublicPage])
 
   if (isPublicPage) return <>{children}</>
 
-  if (!hydrated || refreshing || sessionStatus === 'degraded' || !accessToken || !user || (user.role !== 'MASTER' && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN')) return null
+  if (!hydrated || refreshing || sessionStatus === 'degraded' || !accessToken || !user || !canAccessMaster(user.role)) return null
 
   // Authed but chromeless — the onboarding wizard owns the full screen.
   if (isFocusPage) return <>{children}</>

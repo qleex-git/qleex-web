@@ -5,19 +5,20 @@ const COOKIE_KEY = 'qleex_did'
 const COOKIE_MAX_AGE = 400 * 24 * 60 * 60
 
 /**
- * Stable device identifier, SHARED across every *.qleex.com sub-app via a cookie.
+ * Stable device identifier, HOST-ONLY per surface (one cookie per subdomain).
  *
- * Why a cookie and not just localStorage: the refresh-token cookie (`qleex_rt`)
- * is scoped to `.qleex.com` and shared across client / master / admin / support,
- * and the backend BINDS each refresh token to the deviceId presented at mint. If
- * the deviceId lived only in per-origin localStorage, a session minted on one
- * subdomain would present a DIFFERENT deviceId when refreshed on another →
- * `REFRESH_DEVICE_MISMATCH` → logout. A `.qleex.com` cookie makes the deviceId
- * identical everywhere, so the shared refresh cookie actually works cross-subdomain.
+ * Why a cookie and not just localStorage: the backend BINDS each refresh token
+ * to the deviceId presented at mint. The refresh-token cookie (`qleex_rt`) is
+ * host-only (per surface), so the deviceId is read+written host-only too — each
+ * surface keeps its own stable id, the same id is presented on every same-host
+ * refresh, and device-binding holds WITHIN a surface. It deliberately does NOT
+ * span subdomains: sessions are isolated per surface (master/admin/support/
+ * client), so a shared device id would only help leak a session across them.
  *
- * Read order: cookie → localStorage (migration seed) → generate. Seeding the
- * cookie from an existing localStorage value preserves the id the CURRENT
- * subdomain's live RT is already bound to → no forced logout on rollout.
+ * Read order: host-only cookie → localStorage (migration seed) → generate.
+ *
+ * Cutover: a legacy `.qleex.com`-shared `qleex_did` from before the isolation
+ * change is evicted on first read so it can't shadow the host-only one.
  *
  * The id is NOT a secret (it's an anti-theft binding, not an authenticator), so a
  * JS-readable cookie is the same trust level as today's localStorage.
@@ -26,27 +27,16 @@ export function getDeviceId(): string | undefined {
   // SSR-safe: we read/write document.cookie, so gate on `document`.
   if (typeof document === 'undefined') return undefined
 
-  // 1. Shared cookie wins — identical value on every subdomain.
+  // Evict the legacy `.qleex.com`-shared cookie once per page load so it stops
+  // shadowing the host-only one (the browser would send both, same name).
+  clearLegacySharedCookie()
+
+  // 1. Existing cookie value wins. (May be the legacy shared value the browser
+  //    still sends on this host — we re-pin it host-only below so it stays put.)
   const fromCookie = readCookie(COOKIE_KEY)
-  if (fromCookie) {
-    safeLocalSet(fromCookie) // keep localStorage mirrored for legacy readers
-    return fromCookie
-  }
+  const id = fromCookie ?? safeLocalGet() ?? crypto.randomUUID()
 
-  // 2. Migration seed: promote an existing per-origin id so the current RT
-  //    (bound to it) stays valid; otherwise mint a fresh one.
-  //
-  //    KNOWN one-time edge (accepted): pre-rollout each subdomain had its OWN
-  //    localStorage id. Whichever subdomain runs this FIRST seeds the shared
-  //    `.qleex.com` cookie from its id; a second subdomain with a different
-  //    pre-rollout id (and a live RT bound to it) then reads the cookie value,
-  //    mismatches its own RT → one forced re-login on that secondary subdomain.
-  //    Low frequency (concurrent multi-sub sessions only) and self-heals after
-  //    the single re-login, so we accept it rather than add a backend migration
-  //    window. See the session-resilience runbook.
-  const id = safeLocalGet() ?? crypto.randomUUID()
-
-  // 3. Share it going forward (cookie) + mirror (localStorage).
+  // 2. Pin it host-only going forward (cookie) + mirror (localStorage).
   writeCookie(COOKIE_KEY, id)
   safeLocalSet(id)
   return id
@@ -65,18 +55,22 @@ function readCookie(name: string): string | undefined {
 
 function writeCookie(name: string, value: string): void {
   const secure = location.protocol === 'https:' ? '; Secure' : ''
-  const domainAttr = cookieDomain()
-  const domain = domainAttr ? `; Domain=${domainAttr}` : ''
+  // host-only (no Domain attr) — scoped to the exact subdomain, mirroring the
+  // host-only `qleex_rt` so the device binding stays per-surface.
   document.cookie =
-    `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${domain}${secure}`
+    `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${secure}`
 }
 
-// Mirror bff-security.ts `rtCookieDomain`: shared `.qleex.com` in prod, host-only
-// (undefined) on localhost / preview so dev/preview stay single-origin.
-function cookieDomain(): string | undefined {
+// One-shot per page load: delete the pre-isolation `.qleex.com`-shared cookie so
+// it can't shadow the host-only one. Setting Max-Age=0 with the SAME Domain/Path
+// the legacy writer used is the only way to evict it.
+let legacyCleared = false
+function clearLegacySharedCookie(): void {
+  if (legacyCleared) return
+  legacyCleared = true
   const host = location.hostname.toLowerCase()
-  if (host === 'qleex.com' || host.endsWith('.qleex.com')) return '.qleex.com'
-  return undefined
+  if (host !== 'qleex.com' && !host.endsWith('.qleex.com')) return
+  document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.qleex.com`
 }
 
 function safeLocalGet(): string | null {
