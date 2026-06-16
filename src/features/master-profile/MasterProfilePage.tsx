@@ -177,17 +177,23 @@ export function MasterProfilePage({
     <>
       <div className="min-h-dvh bg-surface-base">
 
+        {/* Back — static, in normal document flow so it scrolls away with the
+            hero instead of floating over the page (prev. position:fixed felt
+            like it "rode the scroll"). Hidden <md when the contextual header
+            owns the back affordance (ownBackClass). */}
+        <div className={cn("mx-auto max-w-[1200px] px-5 pt-4 sm:px-8 lg:px-10", ownBackClass || 'flex')}>
+          <button
+            onClick={handleBack}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary shadow-sm transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-label="Назад"
+          >
+            <ChevronLeft size={20} />
+          </button>
+        </div>
+
         {/* ═══ PHOTO GRID HERO ═══ */}
         {master.portfolio.length > 0 ? (
-          <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
-            <button
-              onClick={handleBack}
-              className={cn("fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", ownBackClass)}
-              style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
-              aria-label="Назад"
-            >
-              <ChevronLeft size={20} />
-            </button>
+          <div className="relative mx-auto max-w-[1200px] px-5 pt-3 sm:px-8 lg:px-10">
             {master.portfolio.length === 1 ? (
               // Single photo → full-bleed hero (a half-empty 2-col grid looks unfinished).
               <div className="relative overflow-hidden rounded-2xl bg-surface-tinted" style={{ height: 480 }}>
@@ -244,15 +250,7 @@ export function MasterProfilePage({
             )}
           </div>
         ) : (
-          <div className="relative mx-auto max-w-[1200px] px-5 pt-8 sm:px-8 lg:px-10">
-            <button
-              onClick={handleBack}
-              className={cn("fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white/90 text-text-secondary shadow-sm backdrop-blur-sm transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", ownBackClass)}
-              style={{ top: 'calc(var(--topbar-h, 64px) + var(--banner-stack-h, 0px) + 2rem)', left: '1.5rem' }}
-              aria-label="Назад"
-            >
-              <ChevronLeft size={20} />
-            </button>
+          <div className="relative mx-auto max-w-[1200px] px-5 pt-3 sm:px-8 lg:px-10">
             <div className="grid overflow-hidden rounded-2xl lg:grid-cols-2 lg:gap-2" style={{ height: 380 }}>
               <div className="relative h-full" style={{ background: 'linear-gradient(135deg, var(--raw-violet) 0%, rgba(var(--raw-gold-rgb), 0.6) 100%)' }}>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80">

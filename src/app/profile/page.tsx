@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
+import { isTelegramNotificationsEnabled } from '@/lib/features'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
 import {
@@ -212,7 +213,7 @@ export default function ProfilePage() {
       {/* ═══ УВЕДОМЛЕНИЯ ═══ */}
       <SectionHeader>Уведомления</SectionHeader>
       <div className="space-y-3">
-        <NavCard href="/profile/notifications" icon={Bell} title="Каналы и события" subtitle="Push, email, SMS, Telegram" />
+        <NavCard href="/profile/notifications" icon={Bell} title="Каналы и события" subtitle={isTelegramNotificationsEnabled() ? 'Push, email, SMS, Telegram' : 'Push, email, SMS'} />
         {/* Stage 5: «По событиям» + «Тихие часы» здесь */}
       </div>
 

@@ -28,6 +28,24 @@ Object.defineProperty(window, 'IntersectionObserver', {
   value: MockIntersectionObserver,
 })
 
+// ResizeObserver mock — jsdom omits it; embla-carousel (catalog card carousel,
+// portfolio strip) instantiates one on mount.
+class MockResizeObserver implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Object.defineProperty(window, 'ResizeObserver', {
+  writable: true,
+  configurable: true,
+  value: MockResizeObserver,
+})
+Object.defineProperty(globalThis, 'ResizeObserver', {
+  writable: true,
+  configurable: true,
+  value: MockResizeObserver,
+})
+
 // matchMedia mock for useMediaQuery / useReducedMotion
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

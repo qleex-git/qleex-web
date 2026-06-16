@@ -122,7 +122,9 @@ describe('MasterCard', () => {
 
   it('renders avatar initials', () => {
     render(<MasterCard master={master} />)
-    expect(screen.getByText('МП')).toBeInTheDocument()
+    // Initials appear in the mobile info-zone avatar and the desktop cover
+    // fallback (jsdom ignores the lg breakpoint) — at least one must render.
+    expect(screen.getAllByText('МП').length).toBeGreaterThan(0)
   })
 
   it('click on card navigates via router.push', async () => {
@@ -240,5 +242,30 @@ describe('MasterCard', () => {
   it('renders distance in km when >= 1km', () => {
     render(<MasterCard master={{ ...master, distanceKm: 2.3 }} />)
     expect(screen.getByTestId('distance-badge')).toHaveTextContent('2.3 км')
+  })
+
+  it('shows the "Фото скоро появятся" placeholder when there is no portfolio', () => {
+    render(<MasterCard master={master} />)
+    expect(screen.getByText('Фото скоро появятся')).toBeInTheDocument()
+  })
+
+  it('renders the portfolio carousel (not a placeholder) when photos exist', () => {
+    render(
+      <MasterCard
+        master={{ ...master, portfolioPreview: ['https://cdn/p1.jpg', 'https://cdn/p2.jpg'] }}
+      />,
+    )
+    expect(screen.queryByText('Фото скоро появятся')).not.toBeInTheDocument()
+    // One <img> per portfolio slide, alt derived from the master name.
+    expect(screen.getByAltText('Мария Петрова — фото 1')).toBeInTheDocument()
+    expect(screen.getByAltText('Мария Петрова — фото 2')).toBeInTheDocument()
+  })
+
+  it('shows the avatar small (rounded) in the info zone (portfolio owns the big image)', () => {
+    render(<MasterCard master={{ ...master, avatarUrl: 'https://cdn/a.jpg', portfolioPreview: ['https://cdn/p1.jpg'] }} />)
+    // Both the mobile info-zone avatar and the desktop cover use the name as alt
+    // (jsdom ignores the lg:hidden breakpoint). The small one is the round avatar.
+    const named = screen.getAllByAltText('Мария Петрова')
+    expect(named.some((el) => el.className.includes('rounded-full'))).toBe(true)
   })
 })

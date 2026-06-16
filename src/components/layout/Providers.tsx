@@ -15,6 +15,7 @@ import { track } from '@/lib/analytics'
 import { HostContextProvider } from '@/hooks/useHostContext'
 import { TMAProvider } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
+import { installChunkReloadGuard } from '@/lib/chunk-reload-guard'
 import { refreshSession, subscribeToTokenBroadcast } from '@/lib/auth-session'
 import { authApi } from '@/lib/api/auth'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -34,7 +35,12 @@ export function Providers({
 }) {
   const isClientHost = hostContext === 'client' || hostContext === 'dev'
 
-  useEffect(() => { registerServiceWorker() }, [])
+  useEffect(() => {
+    registerServiceWorker()
+    // Auto-recover the blank-page-after-deploy case (stale code-split chunk →
+    // ChunkLoadError) with a one-shot hard reload.
+    installChunkReloadGuard()
+  }, [])
 
   // Silent refresh: on page load, if user is persisted but no AT in memory,
   // exchange the HttpOnly RT cookie for a fresh access token.

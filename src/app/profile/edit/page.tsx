@@ -15,6 +15,7 @@ import {
   initialDemographicsState,
   type DemographicsState,
 } from '@/components/auth/DemographicsStep'
+import { AvatarUpload } from '@/components/ui/AvatarUpload'
 
 export default function ProfileEditPage() {
   const isReady = useRequireAuth()
@@ -22,6 +23,7 @@ export default function ProfileEditPage() {
   const { user, setUser } = useAuthStore()
 
   const [name, setName] = useState('')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [demographics, setDemographics] = useState<DemographicsState>(initialDemographicsState)
   const [saving, setSaving] = useState(false)
 
@@ -35,6 +37,7 @@ export default function ProfileEditPage() {
     if (seededFor.current === id) return
     seededFor.current = id
     setName(user.name ?? '')
+    setAvatarUrl(user.avatarUrl ?? null)
     setDemographics({
       gender: user.gender ?? 'NOT_SPECIFIED',
       birthDate: user.birthDate ?? null,
@@ -62,6 +65,9 @@ export default function ProfileEditPage() {
     try {
       const res = await authApi.updateMe({
         name: trimmed,
+        // Backend updateMe assigns avatarUrl unconditionally — omitting it would
+        // wipe the avatar. Always echo the current value back.
+        avatarUrl: avatarUrl,
         gender: demographics.gender,
         birthDate: demographics.birthDate ?? undefined,
       })
@@ -93,6 +99,14 @@ export default function ProfileEditPage() {
       </div>
 
       <div className="rounded-2xl border border-border-rest bg-white p-6 space-y-5">
+        <AvatarUpload
+          currentUrl={avatarUrl}
+          onUploaded={setAvatarUrl}
+          shape="circle"
+          size="md"
+          label="Фото профиля"
+        />
+
         <div className="space-y-2">
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
           <label htmlFor="profile-name-input" className="block text-sm font-medium text-foreground">

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { faqSchema, breadcrumbSchema } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
-import { BusinessLanding, BUSINESS_FAQ } from '@/features/business/BusinessLanding'
+import { BusinessLanding, businessFaqItems } from '@/features/business/BusinessLanding'
 
 export const revalidate = 3600
 
@@ -34,7 +34,7 @@ export default async function BusinessPage() {
         <JsonLd
           id="schema-business"
           data={[
-            faqSchema(BUSINESS_FAQ.map((it) => ({ q: it.q, a: it.a }))),
+            faqSchema(businessFaqItems()),
             breadcrumbSchema([
               { name: 'Главная', url: '/' },
               { name: 'Для мастеров', url: '/business' },

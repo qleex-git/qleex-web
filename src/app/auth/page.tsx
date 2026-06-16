@@ -16,6 +16,7 @@
 import { Suspense, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useHostContext } from '@/hooks/useHostContext'
+import { useAuthStore } from '@/stores/auth'
 import { sanitizeReturnTo } from '@/lib/routes'
 import type { HostContext } from '@/lib/routes'
 import { getDefaultRedirect } from './utils'
@@ -29,6 +30,9 @@ function AuthInner() {
   const ctx = useHostContext()
   const rawReturnTo = searchParams.get('returnTo')
   const rawFrom = searchParams.get('from')
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const refreshing = useAuthStore((s) => s.refreshing)
 
   // Compute the sanitized returnTo even for client/dev (cheap useMemo) so
   // hook order stays stable across ctx values per Rules of Hooks.
@@ -49,6 +53,15 @@ function AuthInner() {
       router.replace('/')
     }
   }, [ctx, router])
+
+  // Already-authenticated staff hitting /auth → send them straight to their
+  // cabinet instead of re-showing the login form. Wait for hydration + the
+  // silent refresh to settle so a returning user isn't bounced mid-rehydrate.
+  useEffect(() => {
+    if (hydrated && !refreshing && isAuthenticated && ctx !== 'client' && ctx !== 'dev') {
+      router.replace(returnTo)
+    }
+  }, [hydrated, refreshing, isAuthenticated, ctx, returnTo, router])
 
   if (ctx === 'master') return <MasterAuthPage registrationContext="MASTER" returnTo={returnTo} />
   if (ctx === 'admin') return <AdminAuthPage returnTo={returnTo} />

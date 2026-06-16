@@ -109,6 +109,10 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   // Tiered search (category+q): 1 service-name match, 2 same-city category, 3 other city.
   // Becomes native after the next OpenAPI regen.
   matchTier?: number | null
+  // Up to a few public portfolio image URLs for the mobile card carousel. Omitted
+  // (undefined) when the master has no public photos → card shows the gradient
+  // placeholder. Becomes native after the next OpenAPI regen.
+  portfolioPreview?: string[]
 }
 /** Paginated slot-accurate availability catalog (GET /public/masters/availability). */
 export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {

@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { BusinessCtaButton } from './BusinessCtaButton'
+import { isTelegramAuthEnabled } from '@/lib/features'
 
 /**
  * Public, indexable landing for prospective masters (qleex.com/business).
@@ -27,7 +28,9 @@ import { BusinessCtaButton } from './BusinessCtaButton'
  * importing this array there.
  */
 
-export const BUSINESS_FAQ: { q: string; a: string }[] = [
+// Module-private: callers must go through `businessFaqItems()` so the Telegram
+// gate is always applied (don't re-export — it would let a caller bypass it).
+const BUSINESS_FAQ: { q: string; a: string; requiresTelegram?: boolean }[] = [
   {
     q: 'Сколько стоит?',
     a: 'Сейчас пользоваться Qleex бесплатно: регистрация, профиль, расписание, напоминания клиентам и каталог — без платы и подписок.',
@@ -51,12 +54,29 @@ export const BUSINESS_FAQ: { q: string; a: string }[] = [
   {
     q: 'Telegram Mini App есть?',
     a: 'Да. Открывайте @QleexProBot в Telegram — весь кабинет без установки приложения. Можно работать с телефона прямо из мессенджера.',
+    // Hidden until the Telegram subsystem is enabled (NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED).
+    requiresTelegram: true,
   },
   {
     q: 'Что с моими данными?',
     a: 'Все данные клиентов и записей принадлежат вам. Хранение в соответствии с 152-ФЗ, серверы в России. По запросу — выгрузка в CSV или удаление аккаунта.',
   },
 ]
+
+/**
+ * FAQ for both the visible accordion and the FAQPage JSON-LD — with
+ * Telegram-gated items dropped when the Telegram subsystem is off, so we never
+ * advertise the bot (in the page or to search engines) while it's disabled.
+ *
+ * NB: `isTelegramAuthEnabled()` reads a build-time-inlined `NEXT_PUBLIC_*` flag.
+ * On the statically-rendered /business RSC the gate is fixed at build time —
+ * flipping the flag needs a redeploy to change the FAQ accordion AND its
+ * FAQPage JSON-LD (same as every other NEXT_PUBLIC flag in this app).
+ */
+export function businessFaqItems(): { q: string; a: string }[] {
+  const telegramOn = isTelegramAuthEnabled()
+  return BUSINESS_FAQ.filter((i) => telegramOn || !i.requiresTelegram).map((i) => ({ q: i.q, a: i.a }))
+}
 
 export function BusinessLanding() {
   return (
@@ -117,6 +137,7 @@ export function BusinessLanding() {
             icon={<Bell size={24} />}
             title="Авто-напоминания"
             text="За 24 часа и за 1 час до записи. Клиенту приходит SMS или сообщение в Telegram. Меньше неявок."
+            badge="скоро"
           />
           <FeatureCard
             icon={<Users size={24} />}
@@ -184,7 +205,7 @@ export function BusinessLanding() {
           Частые вопросы
         </h2>
         <div className="flex flex-col gap-3">
-          {BUSINESS_FAQ.map((item) => (
+          {businessFaqItems().map((item) => (
             <FaqItem key={item.q} q={item.q} a={item.a} />
           ))}
         </div>
@@ -232,13 +253,20 @@ function FeatureCard({
   icon,
   title,
   text,
+  badge,
 }: {
   icon: React.ReactNode
   title: string
   text: string
+  badge?: string
 }) {
   return (
-    <div className="rounded-2xl border border-border-default bg-white p-6">
+    <div className="relative rounded-2xl border border-border-default bg-white p-6">
+      {badge && (
+        <span className="absolute right-4 top-4 rounded-full bg-[#F1F0F4] px-2.5 py-1 text-[11px] font-semibold text-text-muted">
+          {badge}
+        </span>
+      )}
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raw-violet-light text-raw-violet">
         {icon}
       </div>

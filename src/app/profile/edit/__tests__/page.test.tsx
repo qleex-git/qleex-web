@@ -91,6 +91,9 @@ describe('ProfileEditPage', () => {
     await waitFor(() => {
       expect(mockUpdateMe).toHaveBeenCalledWith({
         name: 'Анна',
+        // Echoed back so the unconditional backend assignment doesn't wipe it
+        // (null here because baseUser has no avatar).
+        avatarUrl: null,
         gender: 'FEMALE',
         birthDate: undefined,
       })

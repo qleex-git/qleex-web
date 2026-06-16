@@ -13,8 +13,9 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { Clock, MapPin } from 'lucide-react'
+import { Clock, MapPin, Camera } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { SocialProofChip } from '@/components/shared/SocialProofChip'
 import { formatNextSlot, formatSlotTime } from '@/lib/format'
 import type { MasterProfileSummary } from '@/types/api'
@@ -93,32 +94,47 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
     >
       {/* ═══ IMAGE ZONE ═══ */}
       <div className={cn('relative overflow-hidden', compact ? 'aspect-[2/1]' : 'h-52 sm:h-60')}>
-        {master.avatarUrl ? (
-          // `fill` lets the parent's aspect-ratio / fixed-height own the
-          // dimensions while next/image still emits explicit width/height
-          // metadata for CLS-free layout. `sizes` matches the catalog's
-          // 1-col mobile / 2-col desktop break.
-          <Image
-            src={master.avatarUrl}
-            alt={master.displayName}
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div
-            className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
-            style={{ background: GRADIENTS[gradientIdx] }}
-          >
-            {/* Initials centered on gradient */}
-            <div className="flex h-full items-center justify-center">
-              <span className="font-display text-4xl font-bold text-white/60">{initials(master.displayName)}</span>
+        {/* Mobile (<lg): the big image is the master's PORTFOLIO (swipe carousel),
+            with the avatar shown small in the info zone below. No public photos →
+            gradient "Фото скоро появятся" placeholder. Hidden images here are
+            lazy + display:none, so desktop never fetches them. */}
+        <div className="absolute inset-0 lg:hidden">
+          {master.portfolioPreview && master.portfolioPreview.length > 0 ? (
+            <MasterCardPortfolio photos={master.portfolioPreview} alt={master.displayName} />
+          ) : (
+            <div className="absolute inset-0" style={{ background: GRADIENTS[gradientIdx] }}>
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
+                <Camera size={26} className="opacity-70" />
+                <span className="text-[12px] font-medium">Фото скоро появятся</span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Subtle bottom gradient for depth */}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
+        {/* Desktop (≥lg): unchanged from prior commits — avatar as the cover. */}
+        <div className="absolute inset-0 hidden lg:block">
+          {master.avatarUrl ? (
+            <Image
+              src={master.avatarUrl}
+              alt={master.displayName}
+              fill
+              sizes="50vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
+              style={{ background: GRADIENTS[gradientIdx] }}
+            >
+              <div className="flex h-full items-center justify-center">
+                <span className="font-display text-4xl font-bold text-white/60">{initials(master.displayName)}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Subtle bottom gradient for depth (never intercepts carousel taps). */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
 
         {/* Favorite button — glass overlay top-right */}
         <div className="absolute right-3 top-3 z-10">
@@ -146,20 +162,40 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
       {/* ═══ INFO ZONE ═══ */}
       <div className="flex flex-1 flex-col p-5">
-        {/* Name + Rating row */}
-        <div className="flex items-start justify-between gap-2">
-          <p data-testid="master-card-name" className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
-            {master.displayName}
-          </p>
-          {master.averageRating != null && master.reviewCount > 0 && (
-            <div className="flex shrink-0 items-center gap-1">
-              <svg width="14" height="14" viewBox="0 0 14 14" className="fill-accent shrink-0">
-                <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
-              </svg>
-              <span className="text-sm font-bold text-foreground">{master.averageRating.toFixed(1)}</span>
-              <span className="text-xs text-text-muted">({master.reviewCount})</span>
-            </div>
-          )}
+        {/* Name + Rating row. On mobile a small avatar sits to the left (the big
+            image is portfolio there); on desktop the avatar IS the cover image,
+            so this one is hidden and the row matches the prior-commit layout. */}
+        <div className="flex items-start gap-3">
+          <div className="shrink-0 lg:hidden">
+            {master.avatarUrl ? (
+              <Image
+                src={master.avatarUrl}
+                alt={master.displayName}
+                width={44}
+                height={44}
+                sizes="44px"
+                className="h-11 w-11 rounded-full object-cover ring-1 ring-border-rest"
+              />
+            ) : (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-tinted font-display text-sm font-bold text-primary">
+                {initials(master.displayName)}
+              </div>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+            <p data-testid="master-card-name" className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
+              {master.displayName}
+            </p>
+            {master.averageRating != null && master.reviewCount > 0 && (
+              <div className="flex shrink-0 items-center gap-1">
+                <svg width="14" height="14" viewBox="0 0 14 14" className="fill-accent shrink-0">
+                  <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
+                </svg>
+                <span className="text-sm font-bold text-foreground">{master.averageRating.toFixed(1)}</span>
+                <span className="text-xs text-text-muted">({master.reviewCount})</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* City + experience */}
