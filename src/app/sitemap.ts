@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { publicFetch } from '@/lib/server/public-api'
 import type { MasterProfileSummary, SalonListing } from '@/types/api'
+import { CATEGORY_OPTIONS, categoryToSlug } from '@/lib/categories'
+import { FALLBACK_CITIES } from '@/stores/city'
 
 const CLIENT_BASE = 'https://qleex.com'
 
@@ -76,11 +78,52 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  const all = [...staticEntries, ...masterEntries, ...salonEntries]
+  // SEO-посадочные витрины (статически известны из таксономии/реестра городов —
+  // фетч не нужен). Канон страниц зеркалится здесь один-в-один.
+  // 1) Категория по всей России — /categories/<slug>.
+  const categoryEntries: Entry[] = CATEGORY_OPTIONS.map((c) => ({
+    url: `${CLIENT_BASE}/categories/${categoryToSlug(c.value)}`,
+    lastModified: LAST_UPDATED,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }))
+
+  // 2) Город — /cities/<citySlug>.
+  const cityEntries: Entry[] = FALLBACK_CITIES.map((city) => ({
+    url: `${CLIENT_BASE}/cities/${city.slug}`,
+    lastModified: LAST_UPDATED,
+    changeFrequency: 'weekly',
+    priority: city.isPopular ? 0.7 : 0.6,
+  }))
+
+  // 3) Город × категория — /<citySlug>/<categorySlug>. Самый частотный класс
+  // запросов («маникюр в москве»). В sitemap кладём только популярные города ×
+  // все категории (≈156 URL): фокус на витринах с реальным спросом/предложением;
+  // комбинации прочих городов индексируются через перелинковку, а не балластом
+  // в sitemap. Прочие маршруты при этом доступны on-demand (ISR).
+  const cityCategoryEntries: Entry[] = FALLBACK_CITIES.filter((c) => c.isPopular).flatMap((city) =>
+    CATEGORY_OPTIONS.map((c) => ({
+      url: `${CLIENT_BASE}/${city.slug}/${categoryToSlug(c.value)}`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: 'weekly' as ChangeFreq,
+      priority: 0.6,
+    })),
+  )
+
+  const all = [
+    ...staticEntries,
+    ...masterEntries,
+    ...salonEntries,
+    ...categoryEntries,
+    ...cityEntries,
+    ...cityCategoryEntries,
+  ]
   // Лог объёма — ранний сигнал к переходу на sitemap-index при приближении к
   // лимиту 50k URL (Фаза 2). Не ломает выдачу, только наблюдаемость.
   console.info(
-    `[sitemap] ${all.length} urls (static=${staticEntries.length}, masters=${masterEntries.length}, salons=${salonEntries.length})`,
+    `[sitemap] ${all.length} urls (static=${staticEntries.length}, masters=${masterEntries.length}, ` +
+      `salons=${salonEntries.length}, categories=${categoryEntries.length}, cities=${cityEntries.length}, ` +
+      `cityCategory=${cityCategoryEntries.length})`,
   )
   return all
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { CATEGORY_OPTIONS, categoryHref, CategoryIcon } from '@/lib/categories'
+import { CATEGORY_OPTIONS, categoryToSlug, CategoryIcon } from '@/lib/categories'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
@@ -39,7 +39,7 @@ export default async function CategoriesPage() {
         {CATEGORY_OPTIONS.map((c) => (
           <li key={c.value}>
             <Link
-              href={categoryHref(c.value)}
+              href={`/categories/${categoryToSlug(c.value)}`}
               className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-interactive bg-white px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
             >
               <CategoryIcon category={c.value} size={22} className="shrink-0 text-primary" />

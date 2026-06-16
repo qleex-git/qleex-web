@@ -78,6 +78,25 @@ export function parseCategoryParam(raw: string | null | undefined): ServiceCateg
   return LEGACY_CATEGORY_ALIASES[raw]
 }
 
+/**
+ * URL-slug категории — lowercase значения enum (`MANICURE` → `manicure`).
+ * Канонический, обратимый, единый для посадочных страниц `/categories/<slug>`
+ * и `/<city>/<categorySlug>`. Меняешь формат — меняешь и `slugToCategory`.
+ */
+export function categoryToSlug(category: ServiceCategory): string {
+  return category.toLowerCase()
+}
+
+/**
+ * Обратный разбор slug из URL: валидное значение, легаси-алиас v1 (`hair`,
+ * `nails`, …) или undefined. Переиспользует `parseCategoryParam`, поэтому старые
+ * диплинки и человеческие опечатки регистра не 404-ят посадочную страницу.
+ */
+export function slugToCategory(slug: string | null | undefined): ServiceCategory | undefined {
+  if (!slug) return undefined
+  return parseCategoryParam(slug.toUpperCase())
+}
+
 /** Иконки категорий (Lucide) — карточки услуг, фильтры каталога, подсказки поиска. */
 export const CATEGORY_ICON_MAP: Record<ServiceCategory, CategoryIconComponent> =
   Object.fromEntries(
