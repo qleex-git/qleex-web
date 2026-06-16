@@ -93,45 +93,20 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
       style={motion.style}
     >
       {/* ═══ IMAGE ZONE ═══ */}
+      {/* The big image is the master's PORTFOLIO (swipe carousel) on every
+          breakpoint — the avatar shows small in the info zone below. No public
+          photos → gradient "Фото скоро появятся" placeholder. */}
       <div className={cn('relative overflow-hidden', compact ? 'aspect-[2/1]' : 'h-52 sm:h-60')}>
-        {/* Mobile (<lg): the big image is the master's PORTFOLIO (swipe carousel),
-            with the avatar shown small in the info zone below. No public photos →
-            gradient "Фото скоро появятся" placeholder. Hidden images here are
-            lazy + display:none, so desktop never fetches them. */}
-        <div className="absolute inset-0 lg:hidden">
-          {master.portfolioPreview && master.portfolioPreview.length > 0 ? (
-            <MasterCardPortfolio photos={master.portfolioPreview} alt={master.displayName} />
-          ) : (
-            <div className="absolute inset-0" style={{ background: GRADIENTS[gradientIdx] }}>
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
-                <Camera size={26} className="opacity-70" />
-                <span className="text-[12px] font-medium">Фото скоро появятся</span>
-              </div>
+        {master.portfolioPreview && master.portfolioPreview.length > 0 ? (
+          <MasterCardPortfolio photos={master.portfolioPreview} alt={master.displayName} />
+        ) : (
+          <div className="absolute inset-0" style={{ background: GRADIENTS[gradientIdx] }}>
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
+              <Camera size={26} className="opacity-70" />
+              <span className="text-[12px] font-medium">Фото скоро появятся</span>
             </div>
-          )}
-        </div>
-
-        {/* Desktop (≥lg): unchanged from prior commits — avatar as the cover. */}
-        <div className="absolute inset-0 hidden lg:block">
-          {master.avatarUrl ? (
-            <Image
-              src={master.avatarUrl}
-              alt={master.displayName}
-              fill
-              sizes="50vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div
-              className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
-              style={{ background: GRADIENTS[gradientIdx] }}
-            >
-              <div className="flex h-full items-center justify-center">
-                <span className="font-display text-4xl font-bold text-white/60">{initials(master.displayName)}</span>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Subtle bottom gradient for depth (never intercepts carousel taps). */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
@@ -162,11 +137,10 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
       {/* ═══ INFO ZONE ═══ */}
       <div className="flex flex-1 flex-col p-5">
-        {/* Name + Rating row. On mobile a small avatar sits to the left (the big
-            image is portfolio there); on desktop the avatar IS the cover image,
-            so this one is hidden and the row matches the prior-commit layout. */}
+        {/* Avatar + Name + Rating row. The big image is portfolio on every
+            breakpoint, so the small avatar always sits to the left of the name. */}
         <div className="flex items-start gap-3">
-          <div className="shrink-0 lg:hidden">
+          <div className="shrink-0">
             {master.avatarUrl ? (
               <Image
                 src={master.avatarUrl}

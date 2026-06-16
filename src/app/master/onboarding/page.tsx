@@ -65,6 +65,7 @@ export default function MasterOnboardingPage() {
   const [geoSource, setGeoSource] = useState<UpsertMasterProfileDto['geoSource']>(undefined)
   const [fiasId, setFiasId] = useState<string | undefined>(undefined)
   const [kladrId, setKladrId] = useState<string | undefined>(undefined)
+  const [accessNotes, setAccessNotes] = useState<Record<string, string>>({})
   const [photos, setPhotos] = useState<{ url: string; storageKey: string }[]>([])
   const hasProfileRef = useRef(false)
   // Count of portfolio photos that already existed on the server when the wizard
@@ -102,6 +103,7 @@ export default function MasterOnboardingPage() {
         if (draft.geoSource) setGeoSource(draft.geoSource as UpsertMasterProfileDto['geoSource'])
         setFiasId(draft.fiasId)
         setKladrId(draft.kladrId)
+        setAccessNotes(draft.accessNotes ?? {})
         setPhotos(draft.photos || [])
         setStep(draft.step || 0)
       } else if (profile) {
@@ -136,11 +138,12 @@ export default function MasterOnboardingPage() {
       geoSource,
       fiasId,
       kladrId,
+      accessNotes: Object.keys(accessNotes).length ? accessNotes : undefined,
       photos,
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, fiasId, kladrId, photos])
+  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, fiasId, kladrId, accessNotes, photos])
 
   const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
 
@@ -322,7 +325,7 @@ export default function MasterOnboardingPage() {
     }
     setBusy(true)
     try {
-      await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng, geoSource, fiasId, kladrId })
+      await patchProfile({ address: address.trim(), latitude: coords.lat, longitude: coords.lng, geoSource, fiasId, kladrId, accessNotes: Object.keys(accessNotes).length ? accessNotes : undefined })
       go(6, 'next')
     } catch {
       toast.error('Не удалось сохранить адрес. Попробуйте ещё раз')
@@ -601,12 +604,16 @@ export default function MasterOnboardingPage() {
                 value={address}
                 initialCoords={coords.lat != null && coords.lng != null ? { lat: coords.lat, lng: coords.lng } : null}
                 cityHint={city || undefined}
+                initialAccessNotes={accessNotes}
                 onChange={(r) => {
                   setAddress(r.address)
                   setCoords({ lat: r.lat, lng: r.lng })
                   setGeoSource(r.lat != null && r.lng != null ? normalizeGeoSource(r.geoSource) : undefined)
                   setFiasId(r.lat != null && r.lng != null ? r.fiasId : undefined)
                   setKladrId(r.lat != null && r.lng != null ? r.kladrId : undefined)
+                  setAccessNotes(Object.fromEntries(
+                    Object.entries(r.accessNotes ?? {}).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
+                  ) as Record<string, string>)
                 }}
               />
             </Field>

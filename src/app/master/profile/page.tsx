@@ -20,6 +20,7 @@ import { Section, Field, FormInput, FormTextarea } from '@/components/master/Mas
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { ProfileTypeSwitchDialog } from '@/components/master/ProfileTypeSwitchDialog'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
+import type { AccessNotes } from '@/lib/location/types'
 import { ChevronDown, Instagram, Music2, Send, Globe, ExternalLink, Clock, AlertCircle, Ban } from 'lucide-react'
 import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
@@ -27,6 +28,16 @@ import { revalidatePublicProfile } from '@/lib/revalidate-profile'
 import { cn } from '@/lib/utils'
 
 type FormData = ProfileFormData
+
+/** Backend accessNotes is Record<string, string | null>; keep only non-empty
+ *  string values so the RHF field / payload stays a clean Record<string,string>. */
+function notesFromProfile(raw: Record<string, unknown> | null | undefined): Record<string, string> | undefined {
+  if (!raw) return undefined
+  const clean = Object.fromEntries(
+    Object.entries(raw).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
+  ) as Record<string, string>
+  return Object.keys(clean).length > 0 ? clean : undefined
+}
 
 const FORM_ID = 'master-profile-form'
 
@@ -79,6 +90,7 @@ export default function MasterProfilePage() {
         address: profile.address ?? '', avatarUrl: profile.avatarUrl ?? '', cancellationWindowHours: profile.cancellationWindowHours ?? 24,
         latitude: profile.latitude ?? undefined, longitude: profile.longitude ?? undefined,
         fiasId: profile.fiasId ?? undefined, kladrId: profile.kladrId ?? undefined,
+        accessNotes: notesFromProfile(profile.accessNotes),
         serviceRadiusKm: profile.serviceRadiusKm ?? undefined,
         socialInstagram: profile.socialInstagram ?? '', socialTiktok: profile.socialTiktok ?? '',
         socialVk: profile.socialVk ?? '', socialTelegram: profile.socialTelegram ?? '', website: profile.website ?? '',
@@ -106,6 +118,9 @@ export default function MasterProfilePage() {
         address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
         latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
         fiasId: data.fiasId ?? undefined, kladrId: data.kladrId ?? undefined,
+        // {} clears arrival details (backend maps empty→null), {…} sets them,
+        // undefined preserves — all correct for a full-replace save.
+        accessNotes: data.accessNotes ?? undefined,
         // Send explicit 0 (not undefined) so the master can turn off at-home; the
         // backend maps 0 → NULL. undefined would be omitted and preserve the old value.
         serviceRadiusKm: data.serviceRadiusKm ?? 0,
@@ -163,6 +178,7 @@ export default function MasterProfilePage() {
         longitude: profile.longitude ?? undefined,
         fiasId: profile.fiasId ?? undefined,
         kladrId: profile.kladrId ?? undefined,
+        accessNotes: notesFromProfile(profile.accessNotes),
         serviceRadiusKm: profile.serviceRadiusKm ?? undefined,
         socialInstagram: profile.socialInstagram || undefined,
         socialTiktok: profile.socialTiktok || undefined,
@@ -306,8 +322,14 @@ export default function MasterProfilePage() {
               error={!!errors.address}
               needsVerification={profile?.addressVerification === 'NEEDS_VERIFICATION'}
               radiusKm={watch('serviceRadiusKm')}
+              initialAccessNotes={(watch('accessNotes') ?? undefined) as AccessNotes | undefined}
               onChange={(r) => {
                 setValue('address', r.address, { shouldDirty: true, shouldValidate: true })
+                // Drop empty/undefined values so an all-blank form sends {} (clears).
+                const notes = Object.fromEntries(
+                  Object.entries(r.accessNotes ?? {}).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
+                ) as Record<string, string>
+                setValue('accessNotes', notes, { shouldDirty: true })
                 if (r.lat != null && r.lng != null) {
                   setValue('latitude', r.lat, { shouldDirty: true })
                   setValue('longitude', r.lng, { shouldDirty: true })

@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Crosshair, MapPin, Loader2 } from 'lucide-react'
 import { AddressInput } from './AddressInput'
 import { LazyMapView } from '@/components/shared/LazyMapView'
+import { ArrivalDetailsForm } from '@/components/location/picker/ArrivalDetailsForm'
 import { useMapReverse, HOUSE_ZOOM } from '@/lib/location/useMapReverse'
-import type { PrecisionLevel, Location as GeoLocation, LatLng } from '@/lib/location/types'
+import type { PrecisionLevel, Location as GeoLocation, LatLng, AccessNotes } from '@/lib/location/types'
 import { cn } from '@/lib/utils'
 
 export interface MasterAddressResult {
@@ -17,6 +18,9 @@ export interface MasterAddressResult {
   landmark?: string
   fiasId?: string
   kladrId?: string
+  /** Arrival details (apartment / entrance / floor / intercom) — at-home masters
+   *  fill these so clients can find them. Empty object when none. */
+  accessNotes?: AccessNotes
 }
 
 interface MasterAddressPickerProps {
@@ -30,6 +34,8 @@ interface MasterAddressPickerProps {
   needsVerification?: boolean
   /** At-home travel radius (km) — draws a service-zone circle around the point. */
   radiusKm?: number
+  /** Existing arrival details (for editing). */
+  initialAccessNotes?: AccessNotes
   /** Fired ONLY when the user confirms — panning alone never commits. */
   onChange: (result: MasterAddressResult) => void
 }
@@ -48,8 +54,10 @@ export function MasterAddressPicker({
   error,
   needsVerification,
   radiusKm,
+  initialAccessNotes,
   onChange,
 }: MasterAddressPickerProps) {
+  const [accessNotes, setAccessNotes] = useState<AccessNotes>(initialAccessNotes ?? {})
   const {
     mapRef,
     initialCenter,
@@ -74,8 +82,9 @@ export function MasterAddressPicker({
       landmark: preview.landmark,
       fiasId: preview.coords ? preview.fiasId : undefined,
       kladrId: preview.coords ? preview.kladrId : undefined,
+      accessNotes,
     })
-  }, [onChange, preview])
+  }, [onChange, preview, accessNotes])
 
   const hasPoint = preview.coords != null
   const serviceCircle =
@@ -136,6 +145,10 @@ export function MasterAddressPicker({
       {needsVerification && (
         <p className="text-[12px] text-amber-600">Адрес на проверке — обычно до 1 дня.</p>
       )}
+
+      {/* Arrival details — at-home masters specify apartment / entrance / floor /
+          intercom so clients can find them (commits with «Подтвердить»). */}
+      <ArrivalDetailsForm value={accessNotes} onChange={setAccessNotes} intent="at_home" defaultOpen={!!initialAccessNotes && Object.keys(initialAccessNotes).length > 0} />
 
       <button
         type="button"

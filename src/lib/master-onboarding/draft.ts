@@ -42,6 +42,8 @@ export interface OnboardingDraft {
   // simply lack them and re-capture on re-pick).
   fiasId?: string
   kladrId?: string
+  // At-home arrival details (apartment/entrance/…) — additive optional.
+  accessNotes?: Record<string, string>
   // Portfolio photos attached during the wizard (already uploaded + attached to
   // the profile — kept here only to render thumbnails on resume, not re-upload).
   photos: { url: string; storageKey: string }[]

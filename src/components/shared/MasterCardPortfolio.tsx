@@ -105,7 +105,7 @@ export function MasterCardPortfolio({ photos, alt }: MasterCardPortfolioProps) {
                 src={url}
                 alt={`${alt} — фото ${i + 1}`}
                 fill
-                sizes="100vw"
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
             </div>

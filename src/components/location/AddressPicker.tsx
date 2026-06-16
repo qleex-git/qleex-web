@@ -58,9 +58,11 @@ interface AddressPickerProps {
  */
 export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onCancel }: AddressPickerProps) {
   const showSaved = mode === 'client'
-  // Arrival details (apartment / entrance / floor / intercom) are a SALON-only
-  // concern now — clients store just the address, no personal access data
-  // (152-ФЗ data-minimisation). Master mode never collected them.
+  // Only CLIENTS lose arrival details (apartment / entrance / floor / intercom):
+  // a client now stores just the address, no personal access data (152-ФЗ
+  // minimisation). Everything else is left exactly as before — salon keeps the
+  // form, master mode never collected them (so we match on 'salon', NOT
+  // `!== 'client'`, which would wrongly switch master mode ON).
   const showAccessNotes = mode === 'salon'
   const arrivalIntent: 'at_home' | 'studio' = mode === 'client' ? 'at_home' : 'studio'
 
@@ -331,7 +333,11 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         </div>
       )}
 
-      {quality && (
+      {/* Quality / arrival-readiness scoring is about access details (entrance,
+          apartment) so a master can find the spot — irrelevant for client
+          address-only storage, where it would just nag "add entrance" the client
+          can't fill. Client precision is guided by the "примерная точка" hint above. */}
+      {quality && mode !== 'client' && (
         <div className="space-y-2">
           <ArrivalReadinessBadge state={quality.arrivalReadiness} compact />
           <QualityScoreBar score={quality} />

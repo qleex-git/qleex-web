@@ -154,6 +154,8 @@ export function MasterSidebar() {
           <img
             src={myProfile.avatarUrl}
             alt={displayName}
+            loading="eager"
+            decoding="async"
             className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm shadow-primary/25"
           />
         ) : (
