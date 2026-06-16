@@ -1,6 +1,6 @@
 import { publicFetch } from '@/lib/server/public-api'
 import { MastersCatalogPage, type InitialQuery } from '@/features/masters/MastersCatalogPage'
-import { resolveCityName } from '@/stores/city'
+import { resolveCityName, findCityByToken } from '@/stores/city'
 import { parseCategoryParam } from '@/lib/categories'
 import type { MasterProfileSummary, MasterSort } from '@/types/api'
 import type { Metadata } from 'next'
@@ -71,12 +71,15 @@ export async function generateMetadata(
     ? `Запись к мастерам красоты в ${cityName}. Маникюр, причёски, макияж и другие услуги.`
     : 'Мгновенная запись к мастерам красоты. Маникюр, причёски, макияж, брови и ресницы.'
 
-  // Canonical: фильтрованные виды (noindex) консолидируем на голый каталог;
-  // city-вид — самостоятельный canonical (легитимный индексируемый вариант).
-  const canonical =
-    !isFiltered && query.city
-      ? `https://qleex.com/masters?city=${query.city}`
-      : 'https://qleex.com/masters'
+  // Canonical: фильтрованные виды (noindex) консолидируем на голый каталог.
+  // City-вид НЕ самоканоничен — он дублирует выделенный лендинг /cities/<slug>
+  // (тот же интент «мастера в городе», но богаче: H1, FAQ, перелинковка). Чтобы
+  // не расщеплять сигналы между двумя индексируемыми URL, указываем canonical на
+  // лендинг. Неизвестный город → падаем на голый каталог.
+  const cityForCanonical = !isFiltered && query.city ? findCityByToken(query.city) : undefined
+  const canonical = cityForCanonical
+    ? `https://qleex.com/cities/${cityForCanonical.slug}`
+    : 'https://qleex.com/masters'
 
   return {
     title,

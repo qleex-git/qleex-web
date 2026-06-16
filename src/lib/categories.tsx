@@ -79,22 +79,25 @@ export function parseCategoryParam(raw: string | null | undefined): ServiceCateg
 }
 
 /**
- * URL-slug категории — lowercase значения enum (`MANICURE` → `manicure`).
- * Канонический, обратимый, единый для посадочных страниц `/categories/<slug>`
- * и `/<city>/<categorySlug>`. Меняешь формат — меняешь и `slugToCategory`.
+ * URL-slug категории — lowercase значения enum с дефисом вместо подчёркивания
+ * (`MANICURE` → `manicure`, `HAIR_REMOVAL` → `hair-removal`). Дефис, а не `_`,
+ * потому что поисковики делят на токены по дефису, но не по подчёркиванию.
+ * Канонический, обратимый, единый для `/categories/<slug>` и `/<city>/<slug>`.
+ * Меняешь формат — меняешь и `slugToCategory`.
  */
 export function categoryToSlug(category: ServiceCategory): string {
-  return category.toLowerCase()
+  return category.toLowerCase().replaceAll('_', '-')
 }
 
 /**
  * Обратный разбор slug из URL: валидное значение, легаси-алиас v1 (`hair`,
- * `nails`, …) или undefined. Переиспользует `parseCategoryParam`, поэтому старые
- * диплинки и человеческие опечатки регистра не 404-ят посадочную страницу.
+ * `nails`, …) или undefined. Дефисы возвращаем в подчёркивания перед сверкой с
+ * enum (`hair-removal` → `HAIR_REMOVAL`). Переиспользует `parseCategoryParam`,
+ * поэтому старые диплинки и регистр/разделитель не 404-ят посадочную страницу.
  */
 export function slugToCategory(slug: string | null | undefined): ServiceCategory | undefined {
   if (!slug) return undefined
-  return parseCategoryParam(slug.toUpperCase())
+  return parseCategoryParam(slug.toUpperCase().replaceAll('-', '_'))
 }
 
 /** Иконки категорий (Lucide) — карточки услуг, фильтры каталога, подсказки поиска. */

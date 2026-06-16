@@ -74,10 +74,15 @@ describe('categories — единый источник правды', () => {
 })
 
 describe('category slug ↔ enum (контракт SEO-посадочных)', () => {
-  it('categoryToSlug — lowercase значения enum', () => {
+  it('categoryToSlug — lowercase enum, дефис вместо подчёркивания (SEO-токены)', () => {
     expect(categoryToSlug('MANICURE')).toBe('manicure')
-    expect(categoryToSlug('HAIR_REMOVAL')).toBe('hair_removal')
+    expect(categoryToSlug('HAIR_REMOVAL')).toBe('hair-removal')
     expect(categoryToSlug('OTHER')).toBe('other')
+  })
+
+  it('slugToCategory принимает и дефис (канон), и подчёркивание (легаси-диплинк)', () => {
+    expect(slugToCategory('hair-removal')).toBe('HAIR_REMOVAL')
+    expect(slugToCategory('hair_removal')).toBe('HAIR_REMOVAL')
   })
 
   it('roundtrip обратим для всех 12 категорий', () => {

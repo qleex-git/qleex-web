@@ -12,22 +12,20 @@ import { FALLBACK_CITIES, findCityByToken } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 import { SeoCatalogLanding } from '@/features/landing/SeoCatalogLanding'
 
-export const revalidate = 3600
-
 /**
  * Корневой двухсегментный маршрут — самый частотный класс локального спроса
- * («маникюр в москве» → /moscow/manicure). Next.js отдаёт статические
- * сегменты приоритетом, поэтому `/master/...`, `/admin/...`, `/categories/...`
- * сюда НЕ попадают; ловятся только неизвестные первые сегменты, и оба
- * сегмента строго валидируются (иначе 404).
+ * («маникюр в москве» → /moscow/manicure). Next.js отдаёт статические сегменты
+ * приоритетом, поэтому `/master/...`, `/admin/...`, `/categories/...` сюда НЕ
+ * попадают; ловятся только неизвестные первые сегменты, и оба сегмента строго
+ * валидируются (иначе 404).
  *
- * Prebuild ограничен популярными городами × все категории (бюджет сборки);
- * прочие комбинации рендерятся on-demand (ISR) и доступны через перелинковку.
+ * Динамический рендер (no-store fetch + headers()), поэтому generateStaticParams
+ * и route-revalidate отсутствуют — они были бы no-op. Пустые комбинации
+ * (нет предложения) уходят в no-index, чтобы не плодить тонкий контент.
  */
-export function generateStaticParams() {
-  const popular = FALLBACK_CITIES.filter((c) => c.isPopular)
-  return popular.flatMap((c) =>
-    CATEGORY_OPTIONS.map((cat) => ({ citySlug: c.slug, categorySlug: categoryToSlug(cat.value) })),
+function fetchCityCategoryMasters(cityName: string, category: string) {
+  return publicFetch<MasterProfileSummary[]>(
+    `/masters?city=${encodeURIComponent(cityName)}&category=${category}`,
   )
 }
 
@@ -37,12 +35,19 @@ export async function generateMetadata(
   const { citySlug, categorySlug } = await params
   const city = findCityByToken(citySlug)
   const category = slugToCategory(categorySlug)
-  if (!city || !category) return {}
+  if (!city || !category) return { title: 'Страница не найдена — Qleex', robots: 'noindex, nofollow' }
+
   const label = getCategoryLabel(category)
+  const masters = await fetchCityCategoryMasters(city.name, category)
+  const empty = !masters || masters.length === 0
+
   return {
     title: `${label} в ${city.name} — онлайн-запись к мастеру — Qleex`,
     description: `${label} в ${city.name}: мастера с онлайн-записью, портфолио, цены и отзывы. Выберите свободный слот и запишитесь за минуту — без звонков.`,
     alternates: { canonical: `https://qleex.com/${city.slug}/${categoryToSlug(category)}` },
+    // Большинство комбинаций город×услуга на старте пустые — не индексируем их,
+    // пока нет мастеров (пометка снимется автоматически с появлением предложения).
+    ...(empty && { robots: 'noindex' }),
   }
 }
 
@@ -55,10 +60,7 @@ export default async function CityCategoryLandingPage(
   if (!city || !category) notFound()
 
   const label = getCategoryLabel(category)
-  const masters = await publicFetch<MasterProfileSummary[]>(
-    `/masters?city=${encodeURIComponent(city.name)}&category=${category}`,
-    { revalidate: 3600 },
-  )
+  const masters = await fetchCityCategoryMasters(city.name, category)
   const emitSchema = await isIndexableHost()
 
   // Перелинковка: другие услуги в этом же городе.

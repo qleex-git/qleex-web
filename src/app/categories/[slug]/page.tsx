@@ -12,11 +12,14 @@ import { FALLBACK_CITIES } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 import { SeoCatalogLanding } from '@/features/landing/SeoCatalogLanding'
 
-export const revalidate = 3600
+// Динамический рендер (как у /masters): publicFetch ходит no-store, а
+// isIndexableHost читает headers() → ISR/static невозможны. generateStaticParams
+// и route-level revalidate тут были бы no-op (+гоняли бы бэкенд на билде), поэтому
+// их нет — страница рендерится on-demand и валидирует slug в рантайме.
 
-/** 12 категорий — prebuild + явный набор валидных параметров. */
-export function generateStaticParams() {
-  return CATEGORY_OPTIONS.map((c) => ({ slug: categoryToSlug(c.value) }))
+/** Каталог категории по всей РФ. null/пусто → no-index (тонкий контент). */
+function fetchCategoryMasters(category: string) {
+  return publicFetch<MasterProfileSummary[]>(`/masters?category=${category}`)
 }
 
 export async function generateMetadata(
@@ -24,13 +27,21 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await params
   const category = slugToCategory(slug)
-  if (!category) return {} // notFound() в самом компоненте проставит 404
+  if (!category) return { title: 'Страница не найдена — Qleex', robots: 'noindex, nofollow' }
+
   const label = getCategoryLabel(category)
-  const canonicalSlug = categoryToSlug(category)
+  // Тот же fetch, что и в компоненте — Next дедуплицирует идентичные fetch в
+  // рамках одного запроса, так что лишнего обращения к бэкенду нет.
+  const masters = await fetchCategoryMasters(category)
+  const empty = !masters || masters.length === 0
+
   return {
     title: `${label} — мастера с онлайн-записью — Qleex`,
     description: `${label}: проверенные мастера красоты с онлайн-записью без звонков. Цены, отзывы, свободные слоты и запись за минуту.`,
-    alternates: { canonical: `https://qleex.com/categories/${canonicalSlug}` },
+    alternates: { canonical: `https://qleex.com/categories/${categoryToSlug(category)}` },
+    // Пустую категорию (нет предложения) не индексируем — пометка снимется
+    // сама, как только появятся мастера.
+    ...(empty && { robots: 'noindex' }),
   }
 }
 
@@ -42,10 +53,7 @@ export default async function CategoryLandingPage(
   if (!category) notFound()
 
   const label = getCategoryLabel(category)
-  const masters = await publicFetch<MasterProfileSummary[]>(
-    `/masters?category=${category}`,
-    { revalidate: 3600 },
-  )
+  const masters = await fetchCategoryMasters(category)
   const emitSchema = await isIndexableHost()
 
   // Перелинковка: эта же категория в популярных городах (город × категория).

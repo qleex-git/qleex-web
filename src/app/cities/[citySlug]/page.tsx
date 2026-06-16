@@ -7,11 +7,12 @@ import { FALLBACK_CITIES, findCityByToken } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 import { SeoCatalogLanding } from '@/features/landing/SeoCatalogLanding'
 
-export const revalidate = 3600
+// Динамический рендер (см. /categories/[slug] — те же причины: no-store fetch +
+// headers()). Без generateStaticParams / route-revalidate: они тут no-op.
 
-/** Все известные города — prebuild по каноническому slug. */
-export function generateStaticParams() {
-  return FALLBACK_CITIES.map((c) => ({ citySlug: c.slug }))
+/** Каталог города (бэкенд фильтрует по ИМЕНИ города). null/пусто → no-index. */
+function fetchCityMasters(cityName: string) {
+  return publicFetch<MasterProfileSummary[]>(`/masters?city=${encodeURIComponent(cityName)}`)
 }
 
 export async function generateMetadata(
@@ -19,12 +20,17 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { citySlug } = await params
   const city = findCityByToken(citySlug)
-  if (!city) return {}
+  if (!city) return { title: 'Страница не найдена — Qleex', robots: 'noindex, nofollow' }
+
+  const masters = await fetchCityMasters(city.name)
+  const empty = !masters || masters.length === 0
+
   return {
     title: `Мастера красоты в ${city.name} — онлайн-запись — Qleex`,
     description: `Мастера красоты в ${city.name} с онлайн-записью: маникюр, стрижки, окрашивание, брови, ресницы, макияж и массаж. Портфолио, цены, отзывы и запись за минуту.`,
     // Канон всегда на slug (даже если зашли по id/имени) — без дублей в индексе.
     alternates: { canonical: `https://qleex.com/cities/${city.slug}` },
+    ...(empty && { robots: 'noindex' }),
   }
 }
 
@@ -35,10 +41,7 @@ export default async function CityLandingPage(
   const city = findCityByToken(citySlug)
   if (!city) notFound()
 
-  const masters = await publicFetch<MasterProfileSummary[]>(
-    `/masters?city=${encodeURIComponent(city.name)}`,
-    { revalidate: 3600 },
-  )
+  const masters = await fetchCityMasters(city.name)
   const emitSchema = await isIndexableHost()
 
   // Перелинковка: все услуги в этом городе (город × категория).

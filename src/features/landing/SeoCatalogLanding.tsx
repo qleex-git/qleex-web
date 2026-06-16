@@ -42,19 +42,31 @@ export function SeoCatalogLanding({
   initialData,
   emitSchema,
 }: Props) {
-  const schemas: JsonLdObject[] = []
+  // Группы перелинковки без ссылок не рендерим (пустой <h2>+<ul>) и не кладём в
+  // ItemList — защита от вырожденных входных данных.
+  const relatedGroups = (related ?? []).filter((g) => g.links.length > 0)
+
+  // Каждую схему эмитим ОТДЕЛЬНЫМ <script> (а не одним массивом): разные типы
+  // в одном application/ld+json массиве часть валидаторов/краулеров (в т.ч.
+  // Яндекс по FAQ) разбирает ненадёжно. Отдельные блоки — самый совместимый формат.
+  const schemas: { id: string; data: JsonLdObject }[] = []
   if (emitSchema) {
-    schemas.push(breadcrumbSchema(breadcrumb))
-    const relatedLinks = (related ?? []).flatMap((g) => g.links)
+    schemas.push({ id: 'ld-breadcrumb', data: breadcrumbSchema(breadcrumb) })
+    const relatedLinks = relatedGroups.flatMap((g) => g.links)
     if (relatedLinks.length > 0) {
-      schemas.push(itemListSchema(relatedLinks.map((l) => ({ name: l.name, url: l.href }))))
+      schemas.push({
+        id: 'ld-itemlist',
+        data: itemListSchema(relatedLinks.map((l) => ({ name: l.name, url: l.href }))),
+      })
     }
-    if (faq && faq.length > 0) schemas.push(faqSchema(faq))
+    if (faq && faq.length > 0) schemas.push({ id: 'ld-faq', data: faqSchema(faq) })
   }
 
   return (
     <>
-      {schemas.length > 0 && <JsonLd id="schema-landing" data={schemas} />}
+      {schemas.map((s) => (
+        <JsonLd key={s.id} id={s.id} data={s.data} />
+      ))}
 
       <header className="mx-auto max-w-5xl px-5 pt-8 sm:px-8">
         {/* Хлебные крошки — навигация + повтор сигнала breadcrumb-схемы для пользователя. */}
@@ -79,9 +91,9 @@ export function SeoCatalogLanding({
 
       <MastersCatalogPage initialQuery={initialQuery} initialData={initialData} />
 
-      {(related?.length || faq?.length) ? (
+      {(relatedGroups.length || faq?.length) ? (
         <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
-          {related?.map((group) => (
+          {relatedGroups.map((group) => (
             <div key={group.heading} className="mt-10">
               <h2 className="text-sm font-semibold text-text-secondary">{group.heading}</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
