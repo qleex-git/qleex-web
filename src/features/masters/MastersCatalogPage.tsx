@@ -114,11 +114,19 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     if (hasClientOnlyFilters) { seededRef.current = true; return }
 
     // Mirror EXACTLY the key useMastersList builds on first paint:
-    // ['masters', normalizeFilters(filters), listingType]. `cityName` is the
-    // resolved backend name (matches the server fetch), and useDebounce seeds
+    // ['masters', normalizeFilters(filters), listingType]. useDebounce seeds
     // its initial value synchronously so debouncedQuery === the URL `q` here.
+    //
+    // City: resolve from `initialQuery.city` (the value the server actually
+    // fetched under), NOT `cityName`. SEO landing pages pass the city as a PATH
+    // param (`initialQuery.city`) with no `?city=` query, so `cityName` falls
+    // back to the store city — keying the seed under the wrong city and bleeding
+    // it into /masters. `findCityByToken` maps the slug/token to the backend
+    // name (matching the server fetch); fall back to the raw token, then
+    // `cityName` only when initialQuery.city is absent.
+    const seedCity = findCityByToken(initialQuery.city)?.name ?? initialQuery.city
     const serverFilters: MasterFilters = {
-      city: cityName,
+      city: seedCity,
       q: initialQuery.q,
       sort: initialQuery.sort ?? 'DEFAULT',
       category: initialQuery.category,

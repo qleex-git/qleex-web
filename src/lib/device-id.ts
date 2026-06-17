@@ -77,6 +77,17 @@ function clearLegacySharedCookie(): void {
   document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax; Domain=.qleex.com${secure}`
 }
 
+/**
+ * Reset the one-shot legacy-eviction latch so the next `getDeviceId()` re-runs
+ * `clearLegacySharedCookie()`. Called from the client logout path: without this
+ * an in-tab re-login (no page reload) keeps `legacyCleared === true`, so a
+ * legacy `.qleex.com`-shared `qleex_did` re-introduced between logout and the
+ * next login could never be evicted again within the same tab.
+ */
+export function resetLegacyClearedFlag(): void {
+  legacyCleared = false
+}
+
 function safeLocalGet(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY)

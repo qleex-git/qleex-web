@@ -7,9 +7,14 @@ import { breadcrumbSchema, faqSchema, itemListSchema, type JsonLdObject } from '
 /**
  * ЕДИНЫЙ каркас SEO-посадочных страниц каталога (`/categories/<slug>`,
  * `/cities/<citySlug>`, `/<citySlug>/<categorySlug>`). Над живым каталогом
- * (`MastersCatalogPage` — те же карточки/фильтры/карта, что и на `/masters`,
- * SSR-рендерит initialData → краулер видит реальный контент) добавляет
- * индексируемую обвязку: H1, вводный текст, перелинковку и FAQ.
+ * (`MastersCatalogPage` — те же карточки/фильтры/карта, что и на `/masters`)
+ * добавляет индексируемую обвязку: H1, вводный текст, перелинковку и FAQ.
+ *
+ * Что видит краулер: серверно-отрендеренную текстовую обвязку (H1, intro,
+ * breadcrumbs, FAQ, JSON-LD ниже) — она в исходном HTML. Сами карточки каталога
+ * `MastersCatalogPage` — клиентский компонент: `initialData` потребляется через
+ * useEffect (гидрация на клиенте), карточки в первичном HTML НЕ присутствуют.
+ * Настоящий SSR карточек — отдельная задача.
  *
  * JSON-LD (BreadcrumbList + ItemList перелинковки + FAQPage) эмитим ТОЛЬКО на
  * публичном клиентском хосте (`emitSchema`) — гейт считает страница.

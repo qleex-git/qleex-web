@@ -83,7 +83,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1) Категория по всей России — /categories/<slug>.
   const categoryEntries: Entry[] = CATEGORY_OPTIONS.map((c) => ({
     url: `${CLIENT_BASE}/categories/${categoryToSlug(c.value)}`,
-    lastModified: LAST_UPDATED,
     changeFrequency: 'weekly',
     priority: 0.7,
   }))
@@ -91,7 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2) Город — /cities/<citySlug>.
   const cityEntries: Entry[] = FALLBACK_CITIES.map((city) => ({
     url: `${CLIENT_BASE}/cities/${city.slug}`,
-    lastModified: LAST_UPDATED,
     changeFrequency: 'weekly',
     priority: city.isPopular ? 0.7 : 0.6,
   }))
@@ -104,7 +102,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cityCategoryEntries: Entry[] = FALLBACK_CITIES.filter((c) => c.isPopular).flatMap((city) =>
     CATEGORY_OPTIONS.map((c) => ({
       url: `${CLIENT_BASE}/${city.slug}/${categoryToSlug(c.value)}`,
-      lastModified: LAST_UPDATED,
       changeFrequency: 'weekly' as ChangeFreq,
       priority: 0.6,
     })),

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { destroySession } from '@/lib/auth-session'
 import { clearUserScopedClientState } from '@/lib/client-state-cleanup'
+import { resetLegacyClearedFlag } from '@/lib/device-id'
 import type { User } from '@/types/api'
 
 /**
@@ -114,6 +115,9 @@ export const useAuthStore = create<AuthState>()(
         // addresses, and legacy un-prefixed localStorage keys that leaked
         // across accounts before the V67 ui_state migration.
         clearUserScopedClientState()
+        // Re-arm the legacy `.qleex.com` qleex_did eviction latch so an in-tab
+        // re-login (no reload) can evict a re-introduced legacy device cookie.
+        resetLegacyClearedFlag()
         set({ user: null, accessToken: null, isAuthenticated: false, refreshing: false, sessionStatus: 'anonymous', bootstrapPending: false })
       },
     }),

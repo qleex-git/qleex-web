@@ -101,8 +101,17 @@ export function MasterCardPortfolio({
     // The dots / arrows are real <button>s that stop their own propagation;
     // let their clicks through untouched.
     if ((e.target as Element).closest('button')) return
+    // A genuine tap always has a preceding pointerdown that set downRef. A null
+    // here means the gesture was cancelled (iOS pointercancel on scroll-steal)
+    // and the browser still synthesised a click — swallow it so a cancelled
+    // swipe can't navigate the card mid-gesture.
     const d = downRef.current
-    if (d && (Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8)) {
+    if (!d) {
+      e.stopPropagation()
+      e.preventDefault()
+      return
+    }
+    if (Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) {
       e.stopPropagation()
       e.preventDefault()
     }
