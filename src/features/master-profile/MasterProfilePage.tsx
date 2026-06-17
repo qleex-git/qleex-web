@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
+import { masterFullAddress } from '@/lib/location/master-address'
 import { readinessForLocation } from '@/lib/location/arrival-readiness'
 import { useMasterProfilePageState } from '@/components/shared/MasterProfileView'
 import { isContextualHeaderEnabled } from '@/lib/contextual-header-enabled'
@@ -119,6 +120,10 @@ export function MasterProfilePage({
   const [shakeServices, setShakeServices] = useState(false)
   const [bioExpanded, setBioExpanded] = useState(false)
   const servicesSectionRef = useRef<HTMLDivElement>(null)
+
+  // Canonical full address («г. {city}, {address}») — single source of truth
+  // shared by the header meta row and the LocationCard / Copy button.
+  const fullAddress = useMemo(() => masterFullAddress(master), [master])
 
   const selectedService = useMemo(() => activeServices.find(s => s.id === selectedServiceId), [activeServices, selectedServiceId])
   const minPrice = useMemo(() => activeServices.length === 0 ? undefined : Math.min(...activeServices.map(s => s.price)), [activeServices])
@@ -308,23 +313,29 @@ export function MasterProfilePage({
                   {master.displayName}
                 </h1>
                 {specialty && <p className="mt-1 text-[14px] font-medium text-primary">{specialty}</p>}
-                <p className="mt-1 text-[13px] text-text-secondary lg:text-[14px]">
-                  {master.city}
-                  {master.averageRating != null && master.reviewCount > 0 && (
-                    <> · <span className="text-accent">★</span> {master.averageRating.toFixed(1)} ({master.reviewCount})</>
-                  )}
-                </p>
+                {/* City lives in the full address below (single source of truth),
+                    so this line carries only the rating. */}
+                {master.averageRating != null && master.reviewCount > 0 && (
+                  <p className="mt-1 text-[13px] text-text-secondary lg:text-[14px]">
+                    <span className="text-accent">★</span> {master.averageRating.toFixed(1)} ({master.reviewCount})
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Meta row */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-text-secondary">
-              {master.address && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-text-secondary empty:hidden empty:mt-0">
+              {fullAddress ? (
                 <span className="flex items-center gap-1.5 font-medium">
                   <MapPin size={13} className="text-primary" />
-                  {master.address}
+                  {fullAddress}
                 </span>
-              )}
+              ) : master.city ? (
+                <span className="flex items-center gap-1.5 font-medium">
+                  <MapPin size={13} className="text-primary" />
+                  г. {master.city}
+                </span>
+              ) : null}
               {master.serviceRadiusKm ? (
                 <span className="flex items-center gap-1.5 font-medium text-primary">
                   <Navigation2 size={13} />Выезжаю в радиусе {master.serviceRadiusKm} км

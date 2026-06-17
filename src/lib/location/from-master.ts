@@ -1,4 +1,5 @@
 import type { Location, PrecisionLevel } from './types'
+import { masterFullAddress } from './master-address'
 
 /**
  * Shim: legacy master DTOs expose `address`, `latitude`, `longitude` as
@@ -17,6 +18,8 @@ import type { Location, PrecisionLevel } from './types'
  */
 export interface LegacyMasterLocationFields {
   address?: string | null
+  /** City — combined with `address` into the canonical full display form. */
+  city?: string | null
   latitude?: number | null
   longitude?: number | null
   precisionLevel?: PrecisionLevel | string | null
@@ -55,8 +58,13 @@ export function locationFromMaster(m: LegacyMasterLocationFields): Location | nu
       )
     : undefined
 
+  // Canonical full form («г. {city}, {address}») is the single source of truth
+  // for both the card heading and the Copy button — so a copied address is
+  // always complete, never the city-less stored fragment.
+  const fullAddress = masterFullAddress(m) ?? m.address ?? ''
+
   return {
-    displayAddress: m.address ?? '',
+    displayAddress: fullAddress,
     shortAddress: m.shortAddress ?? undefined,
     lat: hasCoords ? m.latitude! : undefined,
     lng: hasCoords ? m.longitude! : undefined,

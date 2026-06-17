@@ -127,16 +127,24 @@ export function LocationCard({
           <p className={cn('break-words font-medium text-foreground', compact ? 'text-[13px]' : 'text-[14px]')}>
             {displayText}
           </p>
-          {location.shortAddress && location.shortAddress !== displayText && (
+          {location.shortAddress && !displayText.includes(location.shortAddress) && (
             <p className="mt-0.5 text-[12px] text-text-muted">{location.shortAddress}</p>
           )}
           {location.landmarkFallback && location.precisionLevel !== 'AREA' && (
             <p className="mt-0.5 text-[11px] text-text-muted">{location.landmarkFallback}</p>
           )}
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <PrecisionBadge level={location.precisionLevel} compact />
-            {arrivalReadiness && <ArrivalReadinessBadge state={arrivalReadiness} compact />}
-          </div>
+          {/* NONE precision means "no map point" — not "no address". When an
+              address IS shown above, the «Адрес не указан» chip is both wrong
+              and contradictory, so suppress it. The row only renders when it
+              has something meaningful to say. */}
+          {(location.precisionLevel !== 'NONE' || arrivalReadiness) && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              {location.precisionLevel !== 'NONE' && (
+                <PrecisionBadge level={location.precisionLevel} compact />
+              )}
+              {arrivalReadiness && <ArrivalReadinessBadge state={arrivalReadiness} compact />}
+            </div>
+          )}
         </div>
       </div>
 

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { SEGMENT_META } from '@/lib/crm'
 import { BADGE_CONFIG, initials, pluralize } from './utils'
 import { LocationCard } from '@/components/location/LocationCard'
+import { masterFullAddress } from '@/lib/location/master-address'
 import { SaveStudioSuggestion } from '@/components/booking/SaveStudioSuggestion'
 import type { Location } from '@/lib/location/types'
 import type { Booking, ClientSegment } from '@/types/api'
@@ -214,7 +215,10 @@ function bookingMasterLocation(booking: Booking): Location | null {
       : undefined
 
   return {
-    displayAddress: m.address ?? m.landmark ?? '',
+    // Canonical «г. {city}, {address}» — keeps the Copy button consistent with
+    // the master-profile card (single source of truth). Falls back to landmark
+    // when there is no street address.
+    displayAddress: masterFullAddress(m) ?? m.landmark ?? '',
     shortAddress: m.shortAddress ?? undefined,
     lat: m.latitude ?? undefined,
     lng: m.longitude ?? undefined,
