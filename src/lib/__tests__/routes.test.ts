@@ -230,6 +230,13 @@ describe('findRewrite', () => {
     expect(findRewrite(getPolicy('admin').rewrites, '/usersX')).toBeNull()
   })
 
+  it('admin sidebar tabs /tickets + /abuse-reports have rewrites (else they bounce to /dashboard)', () => {
+    const admin = getPolicy('admin').rewrites
+    expect(findRewrite(admin, '/tickets')).toBe('/admin/tickets')
+    expect(findRewrite(admin, '/tickets/abc')).toBe('/admin/tickets/abc')
+    expect(findRewrite(admin, '/abuse-reports')).toBe('/admin/abuse-reports')
+  })
+
   it('client host (empty rewrites) never matches', () => {
     expect(findRewrite(getPolicy('client').rewrites, '/users/123')).toBeNull()
   })

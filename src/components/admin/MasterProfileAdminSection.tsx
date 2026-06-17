@@ -22,7 +22,7 @@ const MOD_STATUS_COLORS: Record<string, string> = {
  * Computed client-side after mount to avoid an SSR/CSR hydration mismatch (the absolute
  * cross-origin URL can't be known during the server render pass).
  */
-function usePublicProfileHref(slug: string | null, id: string): string {
+export function usePublicProfileHref(slug: string | null, id: string): string {
   const path = `/masters/${slug ?? id}`
   const [href, setHref] = useState(path)
   useEffect(() => {
@@ -66,7 +66,7 @@ export function MasterProfileAdminSection({
   })
 
   return (
-    <div className="space-y-4">
+    <div id="master-profile" className="space-y-4 scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Профиль мастера</h2>
         <a

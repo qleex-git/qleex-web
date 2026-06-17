@@ -506,6 +506,11 @@ const ADMIN_POLICY: HostPolicy = {
     '/staff': '/admin/staff',
     '/access-review': '/admin/access-review',
     '/moderation': '/admin/moderation',
+    // Sidebar links to /tickets + /abuse-reports; without these short-path
+    // rewrites both fell through to the /dashboard fallback (clicking the nav
+    // tab bounced to the dashboard). Pages live at /admin/tickets + /admin/abuse-reports.
+    '/tickets': '/admin/tickets',
+    '/abuse-reports': '/admin/abuse-reports',
   },
   // Strict cross-context isolation on the privileged host: any path admin does
   // NOT own 404s — a staff session must never be dumped onto the client or

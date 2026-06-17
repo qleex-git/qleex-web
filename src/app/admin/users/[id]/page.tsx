@@ -30,6 +30,7 @@ import { UserActivitySection } from '@/components/admin/UserActivitySection'
 import { RestrictionHistorySection } from '@/components/admin/RestrictionHistorySection'
 import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
 import { MasterProfileAdminSection } from '@/components/admin/MasterProfileAdminSection'
+import { MasterSummaryHeader } from '@/components/admin/MasterSummaryHeader'
 import { canModeratePortfolio } from '@/lib/permissions'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
@@ -131,6 +132,13 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       </Link>
 
       <h1 className="text-2xl font-bold">Пользователь</h1>
+
+      {/* Master quick-summary at the top — avatar, status, city, completeness,
+          public-profile link. Surfaced above the account info so a moderator
+          immediately sees the master (not the empty account avatar). */}
+      {user.role === 'MASTER' && user.masterProfile && (
+        <MasterSummaryHeader profile={user.masterProfile} masterId={user.masterProfile.id} />
+      )}
 
       {/* Info */}
       <div className="rounded-2xl border bg-white divide-y">
