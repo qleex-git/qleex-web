@@ -13,7 +13,7 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { Clock, MapPin, Camera } from 'lucide-react'
+import { Clock, MapPin, Camera, Sparkles } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { SocialProofChip } from '@/components/shared/SocialProofChip'
@@ -121,7 +121,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, today) && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
+          <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-md">NEW</span>
         )}
 
         {/* Distance badge — bottom-left on image */}
@@ -137,54 +137,56 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
       {/* ═══ INFO ZONE ═══ */}
       <div className="flex flex-1 flex-col p-5">
-        {/* Avatar + Name + Rating row. The big image is portfolio on every
-            breakpoint, so the small avatar always sits to the left of the name. */}
-        <div className="flex items-start gap-3">
+        {/* Identity block — avatar vertically centred against a name + location
+            stack (name and city read as one unit instead of an L-shape). The
+            big image above is portfolio on every breakpoint, so the avatar lives
+            here at the head of the info zone. */}
+        <div className="flex items-center gap-3">
           <div className="shrink-0">
             {master.avatarUrl ? (
               <Image
                 src={master.avatarUrl}
                 alt={master.displayName}
-                width={44}
-                height={44}
-                sizes="44px"
-                className="h-11 w-11 rounded-full object-cover ring-1 ring-border-rest"
+                width={48}
+                height={48}
+                sizes="48px"
+                className="h-12 w-12 rounded-full object-cover ring-1 ring-border-rest shadow-sm"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-tinted font-display text-sm font-bold text-primary">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-tinted font-display text-base font-bold text-primary ring-1 ring-border-rest">
                 {initials(master.displayName)}
               </div>
             )}
           </div>
-          <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
-            <p data-testid="master-card-name" className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
-              {master.displayName}
-            </p>
-            {master.averageRating != null && master.reviewCount > 0 && (
-              <div className="flex shrink-0 items-center gap-1">
-                <svg width="14" height="14" viewBox="0 0 14 14" className="fill-accent shrink-0">
-                  <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
-                </svg>
-                <span className="text-sm font-bold text-foreground">{master.averageRating.toFixed(1)}</span>
-                <span className="text-xs text-text-muted">({master.reviewCount})</span>
-              </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <p data-testid="master-card-name" className="min-w-0 flex-1 truncate font-display text-base font-bold leading-tight text-foreground sm:text-lg">
+                {master.displayName}
+              </p>
+              {master.averageRating != null && master.reviewCount > 0 && (
+                <div className="flex shrink-0 items-center gap-1">
+                  <svg width="14" height="14" viewBox="0 0 14 14" className="fill-accent shrink-0">
+                    <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
+                  </svg>
+                  <span className="text-sm font-bold text-foreground">{master.averageRating.toFixed(1)}</span>
+                  <span className="text-xs text-text-muted">({master.reviewCount})</span>
+                </div>
+              )}
+            </div>
+            {master.city && (
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-text-muted">
+                <MapPin size={11} className="shrink-0" />
+                <span className="min-w-0 truncate">{master.city}</span>
+                {experienceYears(master.workingSince) && (
+                  <>
+                    <span className="shrink-0 text-[8px] text-border-interactive">●</span>
+                    <span className="shrink-0">{experienceYears(master.workingSince)}</span>
+                  </>
+                )}
+              </p>
             )}
           </div>
         </div>
-
-        {/* City + experience */}
-        {master.city && (
-          <p className="mt-0.5 flex items-center gap-1 text-xs text-text-muted">
-            <MapPin size={11} className="shrink-0" />
-            {master.city}
-            {experienceYears(master.workingSince) && (
-              <>
-                <span className="text-[8px] text-border-interactive">●</span>
-                <span>{experienceYears(master.workingSince)}</span>
-              </>
-            )}
-          </p>
-        )}
 
         {/* Bio */}
         {master.bio && (
@@ -296,14 +298,17 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         </div>
 
         {isNewMaster(master.createdAt, today) && (
-          <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+            <Sparkles size={11} className="shrink-0" />
+            Недавно на Qleex
+          </span>
         )}
 
         {/* Spacer + Book button */}
         <div className="flex-1" />
         <button
           data-testid="master-card-book-btn"
-          className="mt-4 w-full rounded-full bg-primary py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.25)] transition-colors hover:bg-primary/90"
+          className="mt-4 w-full rounded-full bg-gradient-to-br from-primary to-[#9A7BF6] py-3.5 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(var(--raw-violet-rgb),0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-6px_rgba(var(--raw-violet-rgb),0.55)] active:translate-y-0"
           onClick={(e) => { e.stopPropagation(); router.push(href) }}
         >
           Записаться
