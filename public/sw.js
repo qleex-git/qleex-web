@@ -1,6 +1,10 @@
 // Qleex Service Worker v1
 const STATIC_CACHE = 'qleex-static-v1'
-const IMAGES_CACHE = 'qleex-images-v1'
+// v2: prior v1 keyed image entries on origin+pathname only, which collapsed
+// every Next.js optimized image (all served from /_next/image, distinguished
+// solely by the ?url=&w=&q= query) into ONE entry — serving e.g. a master's
+// avatar in place of a portfolio photo. Bump purges the poisoned v1 cache.
+const IMAGES_CACHE = 'qleex-images-v2'
 const PAGES_CACHE = 'qleex-pages-v1'
 const ALL_CACHES = [STATIC_CACHE, IMAGES_CACHE, PAGES_CACHE]
 const OFFLINE_URL = '/~offline'
@@ -114,9 +118,14 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Images — stale-while-revalidate + LRU cap
+  // Images — stale-while-revalidate + LRU cap.
+  // Key on the FULL request (URL incl. query). Next.js serves every optimized
+  // image from the same /_next/image pathname, differing only by the
+  // ?url=&w=&q= query — so the cache key MUST retain the query or all images
+  // collapse into one entry. Using `request` itself also keeps the Accept
+  // header aligned for Vary so the put/match round-trip stays symmetric.
   if (request.destination === 'image') {
-    const cacheKey = new Request(url.origin + url.pathname)
+    const cacheKey = request
     event.respondWith(
       caches.match(cacheKey).then((cached) => {
         const fetchPromise = fetch(request).then((res) => {
