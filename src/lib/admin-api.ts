@@ -6,6 +6,8 @@ import type {
   AddressVerificationStatus,
   AdminPortfolioPhoto,
   AdminUser,
+  AdminUserDetail,
+  PendingCounts,
   AuditPage,
   AdminChatMessage,
   ModerationQueue,
@@ -70,9 +72,16 @@ export const adminApi = {
   userRestrictions: (userId: string) =>
     api.get<ApiResponse<UserRestriction[]>>(`/admin/users/${userId}/restrictions`),
 
-  listUsers: (page = 0, role?: string) =>
-    api.get<ApiResponse<AdminUser[]>>('/admin/users', { params: { page, ...(role ? { role } : {}) } }),
-  getUser: (id: string) => api.get<ApiResponse<AdminUser>>(`/admin/users/${id}`),
+  listUsers: (page = 0, role?: string, needsAttention?: boolean) =>
+    api.get<ApiResponse<AdminUserDetail[]>>('/admin/users', {
+      params: { page, ...(role ? { role } : {}), ...(needsAttention ? { needsAttention: true } : {}) },
+    }),
+  getUser: (id: string) => api.get<ApiResponse<AdminUserDetail>>(`/admin/users/${id}`),
+  pendingCounts: () => api.get<ApiResponse<PendingCounts>>('/admin/pending-counts'),
+  requestVerification: (id: string, channel: 'EMAIL' | 'PHONE') =>
+    api.post<ApiResponse<void>>(`/admin/users/${id}/request-verification`, { channel }),
+  deleteUserAvatar: (id: string, reason: string) =>
+    api.delete<ApiResponse<void>>(`/admin/users/${id}/avatar`, { data: { reason } }),
   changeRole: (id: string, role: string, reason: string) =>
     api.patch<ApiResponse<AdminUser>>(`/admin/users/${id}/role`, { role, reason }),
   changeStatus: (id: string, status: string, reason: string) =>
@@ -110,6 +119,14 @@ export const adminApi = {
 
   moderatePhoto: (photoId: string, status: ModerationStatus, reason: string) =>
     api.patch<ApiResponse<void>>(`/admin/portfolio/${photoId}/moderate`, { status, reason }),
+
+  // In-profile gallery: all photos for one master (any status) + hard delete + avatar delete.
+  getMasterPortfolio: (masterId: string) =>
+    api.get<ApiResponse<AdminPortfolioPhoto[]>>(`/admin/masters/${masterId}/portfolio`),
+  deletePortfolioPhoto: (masterId: string, photoId: string, reason: string) =>
+    api.delete<ApiResponse<void>>(`/admin/masters/${masterId}/portfolio/${photoId}`, { data: { reason } }),
+  deleteMasterAvatar: (masterId: string, reason: string) =>
+    api.delete<ApiResponse<void>>(`/admin/masters/${masterId}/avatar`, { data: { reason } }),
 
   // Master address-verification queue.
   listMasterAddresses: (page = 0, size = 50, status: AddressVerificationStatus = 'NEEDS_VERIFICATION') =>

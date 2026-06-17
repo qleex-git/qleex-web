@@ -494,17 +494,17 @@ const ADMIN_POLICY: HostPolicy = {
     '/location-quality': '/admin/location-quality',
     '/payments': '/admin/payments',
     '/payouts': '/admin/payouts',
-    // Admin OWNS these pages (src/app/admin/{bookings,portfolio,staff,access-review}).
+    // Admin OWNS these pages (src/app/admin/{bookings,staff,access-review}).
     // Both AdminSidebar (short paths) and AdminBottomNav (canonical /admin/*)
     // link to them; without these short-path rewrites the sidebar fell into the
-    // deny rule (→ client) or the /dashboard fallback. NOTE: /bookings and
-    // /portfolio are intentionally REMOVED from denyRules below — a rewrite
-    // (Rule 6) fires before deny (Rule 8), and these are admin's own surfaces.
+    // deny rule (→ client) or the /dashboard fallback. NOTE: /bookings is
+    // intentionally REMOVED from denyRules below — a rewrite (Rule 6) fires
+    // before deny (Rule 8), and these are admin's own surfaces.
+    // (/portfolio + /master-addresses tabs were folded into /users/[id] — their
+    //  short paths now fall through to the /dashboard fallback.)
     '/bookings': '/admin/bookings',
-    '/portfolio': '/admin/portfolio',
     '/staff': '/admin/staff',
     '/access-review': '/admin/access-review',
-    '/master-addresses': '/admin/master-addresses',
     '/moderation': '/admin/moderation',
   },
   // Strict cross-context isolation on the privileged host: any path admin does

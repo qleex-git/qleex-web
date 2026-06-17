@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Flag,
   BarChart3,
-  ImageIcon,
   HeadphonesIcon,
   LogOut,
   ChevronRight,
@@ -21,11 +20,13 @@ import {
   Banknote,
   ClipboardCheck,
   Mail,
-  MapPin,
   MapPinned,
+  AlertTriangle,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
+import { adminApi } from '@/lib/admin-api'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
@@ -50,8 +51,6 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/payments',         icon: CreditCard,      label: 'Платежи',      permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
     { shortPath: '/payouts',          icon: Banknote,        label: 'Выплаты',      permission: 'VIEW_PAYOUTS',  visible: showPayoutUi },
     { shortPath: '/moderation',       icon: ShieldCheck,     label: 'Модерация',    permission: 'MODERATE_MASTERS' },
-    { shortPath: '/portfolio',        icon: ImageIcon,       label: 'Портфолио',    permission: 'MODERATE_PORTFOLIO' },
-    { shortPath: '/master-addresses', icon: MapPin,          label: 'Адреса',       permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/location-quality', icon: MapPinned,       label: 'Качество адресов', permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
     { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },
@@ -85,10 +84,38 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
   const title = variant === 'admin' ? 'Admin' : 'Support'
   const accent = variant === 'admin' ? 'text-purple-600' : 'text-blue-600'
 
-  const nav = shortItems.map(item => ({
-    ...item,
+  // Sidebar "needs attention" counters (admin only, requires VIEW_USERS). Polled
+  // gently so the badges stay fresh without hammering the endpoint.
+  const canSeeCounts = variant === 'admin' && hasPermission(userRole, 'VIEW_USERS')
+  const { data: counts } = useQuery({
+    queryKey: ['admin', 'pending-counts'],
+    queryFn: () => adminApi.pendingCounts().then((r) => r.data.data),
+    enabled: canSeeCounts,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  })
+  // Approximate count of the `?needsAttention=true` population (pending moderation +
+  // unverified addresses). Unverified-contact users also match the filter but have no
+  // cheap aggregate count; portfolio-pending is intentionally excluded (not in the filter).
+  const attentionTotal = (counts?.moderationPending ?? 0) + (counts?.addressesNeedingVerification ?? 0)
+
+  const nav: { href: string; icon: React.ElementType; label: string; badge?: number }[] = shortItems.map(item => ({
+    icon: item.icon,
+    label: item.label,
     href: toCtxPath(variant, item.shortPath, ctx),
+    badge: item.shortPath === '/moderation' ? (counts?.moderationPending || undefined) : undefined,
   }))
+
+  // "Требуют внимания" shortcut → users list filtered to unverified addresses /
+  // pending moderation (replaces the removed /portfolio + /master-addresses tabs).
+  if (canSeeCounts) {
+    nav.push({
+      href: `${toCtxPath(variant, '/users', ctx)}?needsAttention=true`,
+      icon: AlertTriangle,
+      label: 'Требуют внимания',
+      badge: attentionTotal || undefined,
+    })
+  }
 
   const dashboardHref = nav[0]?.href
 
@@ -109,10 +136,14 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
 
       {/* Nav */}
       <nav className="flex-1 space-y-0.5 px-2 py-3">
-        {nav.map(({ href, icon: Icon, label }) => {
-          const active = href === dashboardHref
-            ? pathname === href
-            : pathname.startsWith(href)
+        {nav.map(({ href, icon: Icon, label, badge }) => {
+          // Query-string shortcut (Требуют внимания) must not steal active state from /users.
+          const hasQuery = href.includes('?')
+          const active = hasQuery
+            ? false
+            : href === dashboardHref
+              ? pathname === href
+              : pathname.startsWith(href)
           return (
             <Link
               key={href}
@@ -126,7 +157,12 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
             >
               <Icon size={16} />
               {label}
-              {active && <ChevronRight size={14} className="ml-auto opacity-60" />}
+              {badge != null && badge > 0 && (
+                <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-state-warning/15 px-1.5 text-xs font-semibold text-state-warning">
+                  {badge}
+                </span>
+              )}
+              {active && badge == null && <ChevronRight size={14} className="ml-auto opacity-60" />}
             </Link>
           )
         })}

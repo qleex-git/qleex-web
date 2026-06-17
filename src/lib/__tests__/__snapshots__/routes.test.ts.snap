@@ -264,10 +264,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "rewrite",
   },
   {
-    "destination": "/admin/portfolio",
     "input": "admin.qleex.com/portfolio",
-    "kind": "rewrite",
-    "ruleId": "rewrite",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
   },
   {
     "destination": "/admin/staff",
@@ -282,10 +283,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "rewrite",
   },
   {
-    "destination": "/admin/master-addresses",
     "input": "admin.qleex.com/master-addresses",
-    "kind": "rewrite",
-    "ruleId": "rewrite",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
   },
   {
     "destination": "/admin/moderation",
@@ -366,9 +368,9 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "input": "admin.qleex.com/admin/portfolio",
     "kind": "redirect",
-    "location": "/portfolio",
-    "ruleId": "canonical",
-    "status": 301,
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
   },
   {
     "input": "admin.qleex.com/masters",

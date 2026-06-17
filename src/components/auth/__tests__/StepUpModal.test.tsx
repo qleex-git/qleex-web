@@ -18,6 +18,16 @@ vi.mock('@simplewebauthn/browser', () => ({ startAuthentication: vi.fn(() => Pro
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/lib/inline-error', () => ({ inlineErrorMessage: () => null }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: (sel: (s: { user: unknown }) => unknown) => sel({ user: h.user }) }))
+// Captcha: stub the widget (no real Turnstile/Yandex script) and the bridge so resolveToken()
+// yields a deterministic token — the fix mounts the widget + threads this token to the OTP request.
+vi.mock('@/components/auth/CaptchaWidget', () => ({ CaptchaWidget: () => null }))
+vi.mock('@/hooks/useInvisibleCaptcha', () => ({
+  useInvisibleCaptcha: () => ({
+    required: true, invisible: true, canSubmit: true, visibleToken: null,
+    setVisibleToken: vi.fn(), registerExecute: vi.fn(),
+    resolveToken: () => Promise.resolve('captcha-token-xyz'),
+  }),
+}))
 
 import { StepUpModal } from '../StepUpModal'
 import { useStepUp } from '@/hooks/useStepUp'
@@ -54,6 +64,16 @@ describe('StepUpModal — the wrapped mutation fires after step-up (regression f
     await waitFor(() => expect(authApi.reauth).toHaveBeenCalledWith('123456', 'EMAIL'))
     // The crux: the action wrapped in runWithStepUp must actually execute after a successful step-up.
     await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1))
+  })
+
+  it('captcha fix: the resolved captcha token is passed to the OTP request', async () => {
+    const onAction = vi.fn()
+    render(<Harness onAction={onAction} />)
+    fireEvent.click(screen.getByText('go'))
+
+    fireEvent.click(await screen.findByTestId('step-up-request-otp'))
+    // The bug was requestEmailOtp(email) with NO token → backend 409 "CAPTCHA не пройдена".
+    await waitFor(() => expect(authApi.requestEmailOtp).toHaveBeenCalledWith('a@b.c', 'captcha-token-xyz'))
   })
 
   it('passkey path: enrolled staff → assertion → the pending action runs', async () => {

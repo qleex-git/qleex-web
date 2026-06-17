@@ -15,7 +15,9 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModerateMasters } from '@/lib/permissions'
 import type { AdminMasterModerationDto, MasterModerationStatus } from '@/types/admin'
-import { Check, X, Ban, Clock } from 'lucide-react'
+import { Check, X, Ban, Clock, ExternalLink } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 // Closed rejection taxonomy — mirrors the backend ModerationRejectionCategory enum.
 const REJECTION_CATEGORIES: { value: string; label: string }[] = [
@@ -62,6 +64,7 @@ type ReasonTarget = { id: string; action: 'REJECT' | 'BLOCK' }
 
 function AdminModerationContent() {
   const qc = useQueryClient()
+  const router = useRouter()
   const actor = useAuthStore((s) => s.user)
   const canModerate = canModerateMasters(actor?.role ?? '')
 
@@ -130,8 +133,10 @@ function AdminModerationContent() {
   )
 
   function rowActions(m: AdminMasterModerationDto) {
-    if (!canModerate) return []
-    const actions = []
+    const actions: { label: string; icon: typeof Check; variant: 'outline' | 'destructive'; onClick: () => void }[] = [
+      { label: 'Профиль', icon: ExternalLink, variant: 'outline', onClick: () => router.push(`/users/${m.userId}`) },
+    ]
+    if (!canModerate) return actions
     // Approve / reject are only valid on PENDING profiles (backend enforces the same).
     if (m.moderationStatus === 'PENDING') {
       actions.push(
@@ -200,8 +205,14 @@ function AdminModerationContent() {
                         </span>
                       </td>
                       <td className="px-3 py-2">
-                        {canModerate && (
-                          <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-1.5">
+                          <Link href={`/users/${m.userId}`}>
+                            <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs">
+                              <ExternalLink size={13} className="mr-1" /> Профиль
+                            </Button>
+                          </Link>
+                          {canModerate && (
+                            <>
                             {m.moderationStatus === 'PENDING' && (
                               <>
                                 <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-green-600 border-green-200"
@@ -220,8 +231,9 @@ function AdminModerationContent() {
                                 <Ban size={13} className="mr-1" /> Заблокировать
                               </Button>
                             )}
-                          </div>
-                        )}
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )

@@ -7,8 +7,6 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
-import { StepUpModal } from '@/components/auth/StepUpModal'
-import { useStepUp } from '@/hooks/useStepUp'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
@@ -38,7 +36,6 @@ export default function AdminUsersPage() {
   const roleFilter = searchParams.get('role') ?? 'all'
   const [query, setQuery] = useState('')
   const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
-  const stepUp = useStepUp()
   const qc = useQueryClient()
 
   function setParams(updates: Record<string, string | undefined>) {
@@ -53,9 +50,11 @@ export default function AdminUsersPage() {
   const actor = useAuthStore((s) => s.user)
   const actorRole = actor?.role ?? ''
 
+  const needsAttentionFilter = searchParams.get('needsAttention') === 'true'
+
   const { data: users, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'users', page],
-    queryFn: () => adminApi.listUsers(page).then((r) => r.data.data ?? []),
+    queryKey: ['admin', 'users', page, needsAttentionFilter],
+    queryFn: () => adminApi.listUsers(page, undefined, needsAttentionFilter).then((r) => r.data.data ?? []),
   })
 
   const changeStatus = useMutation({
@@ -89,7 +88,7 @@ export default function AdminUsersPage() {
       u.identifiers[0]?.value ?? '—'
   }
 
-  const activeFilterCount = (roleFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0)
+  const activeFilterCount = (roleFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0) + (needsAttentionFilter ? 1 : 0)
 
   if (isError && !users) return <QueryErrorCard onRetry={() => void refetch()} />
 
@@ -118,6 +117,14 @@ export default function AdminUsersPage() {
           </Button>
         ))}
       </div>
+      <Button
+        variant={needsAttentionFilter ? 'default' : 'outline'}
+        size="sm"
+        className="rounded-xl h-9"
+        onClick={() => setParams({ needsAttention: needsAttentionFilter ? undefined : 'true', page: undefined })}
+      >
+        ⚠ Требуют внимания
+      </Button>
     </FilterDrawer>
   )
 
@@ -145,6 +152,7 @@ export default function AdminUsersPage() {
               { label: u.status },
               // F100: createdAt server-UTC. Render in UTC to keep admin date matching audit log conventions.
               { label: new Date(u.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' }) + ' UTC' },
+              ...(u.needsAttention ? [{ label: '⚠ нужно подтвердить' }] : []),
             ]}
             actions={[
               {
@@ -183,11 +191,19 @@ export default function AdminUsersPage() {
               <tbody className="divide-y">
                 {filtered.map((u) => (
                   <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
-                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <td className="px-3 py-2">
-                      <div>
-                        <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
-                        <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
+                      <div className="flex items-center gap-2">
+                        {u.needsAttention && (
+                          <span
+                            className="inline-block h-2 w-2 shrink-0 rounded-full bg-state-warning"
+                            title="Нужно подтвердить (модерация / адрес / контакт)"
+                            aria-label="Нужно подтвердить"
+                          />
+                        )}
+                        <div>
+                          <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
+                          <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
+                        </div>
                       </div>
                     </td>
                     <td className="px-3 py-2">
@@ -261,23 +277,11 @@ export default function AdminUsersPage() {
         actionVariant="destructive"
         isPending={changeStatus.isPending}
         onConfirm={(reason) => {
-          // The backend status-change endpoint requires fresh step-up
-          // (AdminController.changeStatus → requireStepUpFromRequest). Without
-          // the step-up flow this 401'd from the main users page while the staff
-          // console worked. Mirror the staff console's runWithStepUp.
+          // Routine moderation action — no step-up (reason + audit recorded server-side).
           if (statusTarget) {
-            stepUp.runWithStepUp(() =>
-              changeStatus.mutateAsync({ id: statusTarget.id, status: statusTarget.status, reason }),
-            )
+            changeStatus.mutateAsync({ id: statusTarget.id, status: statusTarget.status, reason })
           }
         }}
-      />
-
-      <StepUpModal
-        open={stepUp.modalOpen}
-        onOpenChange={stepUp.setModalOpen}
-        onPassed={stepUp.handlePassed}
-        actionLabel={statusTarget?.status === 'SUSPENDED' ? 'Блокировка пользователя' : 'Разблокировка пользователя'}
       />
     </div>
   )

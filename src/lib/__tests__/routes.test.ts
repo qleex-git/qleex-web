@@ -422,10 +422,12 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin' } },
   // Admin-owned short paths (sidebar/bottom-nav link to these) → rewrite to /admin/*
   { host: 'admin.qleex.com', path: '/bookings', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/bookings' } },
-  { host: 'admin.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/portfolio' } },
+  // /portfolio + /master-addresses tabs were folded into /users/[id]; their short
+  // paths no longer rewrite — they fall through to the /dashboard fallback.
+  { host: 'admin.qleex.com', path: '/portfolio', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   { host: 'admin.qleex.com', path: '/staff', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/staff' } },
   { host: 'admin.qleex.com', path: '/access-review', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/access-review' } },
-  { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/master-addresses' } },
+  { host: 'admin.qleex.com', path: '/master-addresses', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   { host: 'admin.qleex.com', path: '/moderation', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/admin/moderation' } },
   // Section SUB-PATHS (detail pages + analytics tabs) — prefix-aware rewrite/canonical.
   // Short form → rewrite to the internal detail route:
@@ -446,7 +448,8 @@ const ROUTE_MATRIX: RouteCase[] = [
   // Canonical (internal /admin/* → short form)
   { host: 'admin.qleex.com', path: '/admin/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
   { host: 'admin.qleex.com', path: '/admin/bookings', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/bookings' } },
-  { host: 'admin.qleex.com', path: '/admin/portfolio', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/portfolio' } },
+  // /portfolio rewrite removed → /admin/portfolio no longer canonicalizes; folds to fallback.
+  { host: 'admin.qleex.com', path: '/admin/portfolio', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   // Deny → reject (strict cross-context 404 — privileged host never bounces out)
   { host: 'admin.qleex.com', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },

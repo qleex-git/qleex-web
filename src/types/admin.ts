@@ -32,6 +32,45 @@ export type ModerationStatus = 'APPROVED' | 'REJECTED'
 export type ModerationStatusFilter = ModerationStatus | 'PENDING'
 export type AdminPortfolioPhoto = components['schemas']['AdminPortfolioPhotoDto']
 
+// ─── Unified admin profile (BE additions, hand-written until next gen:api) ───────
+// AdminUserDto gained `avatarUrl`, `masterProfile`, `needsAttention`; new
+// AdminMasterProfileDto + PendingCountsDto. Mirror the BE shapes exactly.
+
+export interface AdminMasterProfile {
+  id: string
+  displayName: string
+  city: string
+  bio: string | null
+  avatarUrl: string | null
+  slug: string | null
+  isActive: boolean
+  moderationStatus: MasterModerationStatus
+  moderationReasonNote: string | null
+  profileCompleteness: number
+  address: string | null
+  shortAddress: string | null
+  latitude: number | null
+  longitude: number | null
+  geoSource: string | null
+  precisionLevel: string
+  addressVerification: AddressVerificationStatus
+  landmark: string | null
+  serviceRadiusKm: number | null
+}
+
+/** AdminUserDto + the fields added on the backend (regen pending). */
+export type AdminUserDetail = AdminUser & {
+  avatarUrl?: string | null
+  masterProfile?: AdminMasterProfile | null
+  needsAttention?: boolean
+}
+
+export interface PendingCounts {
+  moderationPending: number
+  addressesNeedingVerification: number
+  portfolioPending: number
+}
+
 // ─── Master address verification queue ──────────────────────────────────────────
 // Hand-written until the next `npm run gen:api` regen subsumes them (the BE
 // AdminMasterAddressDto / VerifyAddressDto are not yet in the OpenAPI snapshot).

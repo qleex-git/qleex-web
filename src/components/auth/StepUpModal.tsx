@@ -16,6 +16,10 @@ import { authApi } from '@/lib/api'
 import { mfaApi } from '@/lib/api/mfa'
 import { useAuthStore } from '@/stores/auth'
 import { inlineErrorMessage } from '@/lib/inline-error'
+import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
+import { captchaErrorMessage } from '@/lib/captcha'
+import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
+import { TurnstileActions } from '@/lib/turnstile-actions'
 import { toast } from 'sonner'
 
 const STAFF_ROLES = ['ADMIN', 'SUPER_ADMIN', 'SUPPORT', 'FINANCE']
@@ -69,6 +73,12 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
   const hasEmail = Boolean(user?.email)
   const isStaff = STAFF_ROLES.includes(user?.role ?? '')
   const defaultChannel: 'PHONE' | 'EMAIL' = hasPhone ? 'PHONE' : 'EMAIL'
+
+  // Captcha gates the /auth/{phone,email}/request endpoints (SMS-bomb / brute-force defence).
+  // Without it the OTP request fails with "Проверка CAPTCHA не пройдена" — the bug this modal had.
+  // Shared invisible bridge: Yandex runs execute()-at-submit (no checkbox), Turnstile falls back to
+  // a visible token. Mirrors MasterAuthPage / AdminAuthPage.
+  const captcha = useInvisibleCaptcha()
 
   const [channel, setChannel] = useState<'PHONE' | 'EMAIL'>(defaultChannel)
   const [otp, setOtp] = useState('')
@@ -141,22 +151,26 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
 
   async function handleRequestOtp() {
     if (requesting) return
+    if (!captcha.canSubmit) return
     setRequesting(true)
     setError(null)
     try {
+      // Invisible captcha runs here (execute()-at-submit); visible token comes from state.
+      const captchaToken = await captcha.resolveToken()
       if (channel === 'PHONE' && user?.phone) {
-        await authApi.requestPhoneOtp(user.phone)
+        await authApi.requestPhoneOtp(user.phone, captchaToken)
       } else if (channel === 'EMAIL' && user?.email) {
-        await authApi.requestEmailOtp(user.email)
+        await authApi.requestEmailOtp(user.email, captchaToken)
       } else {
         setError('Нет канала для подтверждения')
         return
       }
+      captcha.setVisibleToken(null)
       setRequested(true)
       toast.success(channel === 'PHONE' ? 'Код отправлен в SMS' : 'Код отправлен на email')
     } catch (err) {
-      const inline = inlineErrorMessage(err)
-      setError(inline ?? 'Не удалось отправить код')
+      captcha.setVisibleToken(null)
+      setError(captchaErrorMessage(err) ?? inlineErrorMessage(err) ?? 'Не удалось отправить код')
     } finally {
       setRequesting(false)
     }
@@ -236,7 +250,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
                 <Button
                   type="button"
                   variant={channel === 'PHONE' ? 'default' : 'outline'}
-                  onClick={() => { setChannel('PHONE'); setRequested(false) }}
+                  onClick={() => { setChannel('PHONE'); setRequested(false); captcha.setVisibleToken(null) }}
                   disabled={requesting || submitting}
                   className="flex-1"
                 >
@@ -245,7 +259,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
                 <Button
                   type="button"
                   variant={channel === 'EMAIL' ? 'default' : 'outline'}
-                  onClick={() => { setChannel('EMAIL'); setRequested(false) }}
+                  onClick={() => { setChannel('EMAIL'); setRequested(false); captcha.setVisibleToken(null) }}
                   disabled={requesting || submitting}
                   className="flex-1"
                 >
@@ -255,12 +269,25 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
             </div>
           )}
 
+          {/* Captcha gates the OTP request. Invisible (Yandex) → no checkbox, execute()-at-submit
+              via registerExecute; visible (Turnstile) → token via onSuccess. Action matches the
+              channel's backend endpoint (PHONE_OTP_REQUEST / EMAIL_OTP_REQUEST). Always mounted so
+              the "Отправить код повторно" path can resolve a fresh token too. */}
+          <CaptchaWidget
+            action={channel === 'PHONE' ? TurnstileActions.PHONE_OTP_REQUEST : TurnstileActions.EMAIL_OTP_REQUEST}
+            onSuccess={captcha.setVisibleToken}
+            onExpire={() => captcha.setVisibleToken(null)}
+            onError={() => captcha.setVisibleToken(null)}
+            onTimeout={() => captcha.setVisibleToken(null)}
+            registerExecute={captcha.registerExecute}
+          />
+
           {!requested && (
             <Button
               type="button"
               data-testid="step-up-request-otp"
               onClick={handleRequestOtp}
-              disabled={requesting}
+              disabled={requesting || !captcha.canSubmit}
               className="w-full"
             >
               {requesting ? 'Отправляем…' : 'Отправить код'}
@@ -303,7 +330,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
                 type="button"
                 variant="ghost"
                 onClick={handleRequestOtp}
-                disabled={requesting || submitting}
+                disabled={requesting || submitting || !captcha.canSubmit}
                 className="w-full"
               >
                 Отправить код повторно

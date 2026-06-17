@@ -203,16 +203,18 @@ describe('middleware integration', () => {
     vi.unstubAllEnvs()
   })
 
-  // Admin owns /bookings + /portfolio → serve admin's own page, NEVER leak to
-  // the client/master host (this was the critical cross-context-leak bug).
+  // Admin owns /bookings → serve admin's own page, NEVER leak to the
+  // client/master host (this was the critical cross-context-leak bug).
   it('admin: /bookings → rewrite /admin/bookings (no leak to client)', async () => {
     const res = await middleware(createRequest('/bookings', 'admin.qleex.com'))
     expectRewrite(res, '/admin/bookings')
   })
 
-  it('admin: /portfolio → rewrite /admin/portfolio (no leak to master)', async () => {
+  // /portfolio tab was folded into /users/[id] — the short path no longer rewrites;
+  // it falls through to the /dashboard fallback (never leaks to master).
+  it('admin: /portfolio → 302 /dashboard (tab removed, no leak to master)', async () => {
     const res = await middleware(createRequest('/portfolio', 'admin.qleex.com'))
-    expectRewrite(res, '/admin/portfolio')
+    expectRedirect(res, 302, '/dashboard')
   })
 
   // Fallback

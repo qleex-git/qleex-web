@@ -26,6 +26,9 @@ import {
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
 import { UserStatisticsSection } from '@/components/admin/UserStatisticsSection'
 import { RestrictionHistorySection } from '@/components/admin/RestrictionHistorySection'
+import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
+import { MasterProfileAdminSection } from '@/components/admin/MasterProfileAdminSection'
+import { canModeratePortfolio } from '@/lib/permissions'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 
@@ -84,6 +87,18 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     onError: (err) => { handleStaffError(err); setPendingStatus(null) },
   })
 
+  const deleteUserAvatar = useMutation({
+    mutationFn: (reason: string) => adminApi.deleteUserAvatar(id, reason),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'user', id] }); toast.success('Аватар удалён') },
+    onError: handleStaffError,
+  })
+
+  const requestVerify = useMutation({
+    mutationFn: (channel: 'EMAIL' | 'PHONE') => adminApi.requestVerification(id, channel),
+    onSuccess: () => toast.success('Запрос на подтверждение отправлен'),
+    onError: handleStaffError,
+  })
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -122,15 +137,35 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           label="Идентификаторы"
           value={
             <div className="space-y-1">
-              {user.identifiers.map((i) => (
-                <div key={i.provider} className="flex items-center gap-2">
-                  <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-surface-tinted text-text-muted'}`}>
-                    {i.provider}
-                  </span>
-                  <span className="text-sm">{i.value}</span>
-                  {i.verified && <span className="text-xs text-green-600">✓</span>}
-                </div>
-              ))}
+              {user.identifiers.map((i) => {
+                const needsVerify = (i.provider === 'EMAIL' || i.provider === 'PHONE') && !i.verified
+                return (
+                  <div key={i.provider} className="flex items-center gap-2">
+                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-surface-tinted text-text-muted'}`}>
+                      {i.provider}
+                    </span>
+                    <span className="text-sm">{i.value}</span>
+                    {i.verified ? (
+                      <span className="text-xs text-green-600">✓</span>
+                    ) : needsVerify ? (
+                      <>
+                        <span className="rounded px-1 text-xs font-medium bg-state-warning/15 text-state-warning">не подтверждён</span>
+                        {canChangeUserStatus(actorRole) && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs"
+                            disabled={requestVerify.isPending}
+                            onClick={() => requestVerify.mutate(i.provider as 'EMAIL' | 'PHONE')}
+                          >
+                            Подтвердить
+                          </Button>
+                        )}
+                      </>
+                    ) : null}
+                  </div>
+                )
+              })}
               {user.identifiers.length === 0 && <span className="text-text-muted text-sm">—</span>}
             </div>
           }
@@ -141,6 +176,15 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           value={new Date(user.createdAt).toLocaleString('ru-RU')}
         />
       </div>
+
+      {/* Account avatar (any user) — show + delete with reason. */}
+      <AdminAvatarCard
+        title="Аватар аккаунта"
+        avatarUrl={user.avatarUrl}
+        canDelete={canModeratePortfolio(actorRole)}
+        isPending={deleteUserAvatar.isPending}
+        onDelete={(reason) => deleteUserAvatar.mutate(reason)}
+      />
 
       {/* Change role */}
       {canChangeUserRole(actorRole) && !isSelf && (
@@ -224,6 +268,17 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <PayoutSettingsSection masterId={user.id} actorRole={actorRole} />
       )}
 
+      {/* Unified master profile — avatar / moderation / address / portfolio.
+          Replaces the standalone /portfolio + /master-addresses tabs. */}
+      {user.role === 'MASTER' && user.masterProfile && (
+        <MasterProfileAdminSection
+          userId={user.id}
+          masterId={user.masterProfile.id}
+          profile={user.masterProfile}
+          canModerate={canModeratePortfolio(actorRole)}
+        />
+      )}
+
       {/* Role change dialog */}
       <ReasonDialog
         open={pendingRole !== null}
@@ -255,8 +310,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           const status = pendingStatus
           if (!status) return
           setPendingStatus(null)
-          setStepUpLabel(`Сменить статус на ${status}`)
-          stepUp.runWithStepUp(() => changeStatus.mutateAsync({ status, reason }))
+          // Routine moderation action — no step-up (reason + audit recorded server-side).
+          changeStatus.mutateAsync({ status, reason })
         }}
       />
 
@@ -297,9 +352,6 @@ function PlatformFeeSection({
   // typing in the input can't race with the audit log entry.
   const pendingPromoRef = useRef<string | null>(null)
   const qc = useQueryClient()
-  // Fee + promo changes are step-up-gated on the backend (financial mutations).
-  const stepUp = useStepUp()
-  const [stepUpLabel, setStepUpLabel] = useState<string>()
 
   const changeFee = useMutation({
     mutationFn: ({ value, reason }: { value: number; reason: string }) =>
@@ -456,8 +508,7 @@ function PlatformFeeSection({
         isPending={changeFee.isPending}
         onConfirm={(reason) => {
           setFeeReasonOpen(false)
-          setStepUpLabel('Изменить комиссию')
-          stepUp.runWithStepUp(() => changeFee.mutateAsync({ value: numericFee, reason }))
+          changeFee.mutateAsync({ value: numericFee, reason })
         }}
       />
       <ReasonDialog
@@ -470,15 +521,8 @@ function PlatformFeeSection({
         onConfirm={(reason) => {
           const value = pendingPromoRef.current
           setPromoReasonOpen(false)
-          setStepUpLabel('Изменить промо-период')
-          stepUp.runWithStepUp(() => changePromo.mutateAsync({ value, reason }))
+          changePromo.mutateAsync({ value, reason })
         }}
-      />
-      <StepUpModal
-        open={stepUp.modalOpen}
-        onOpenChange={stepUp.setModalOpen}
-        onPassed={stepUp.handlePassed}
-        actionLabel={stepUpLabel}
       />
     </>
   )
@@ -575,7 +619,6 @@ function SessionsAdminSection({ userId }: { userId: string }) {
 
 function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentExpiry: string | null }) {
   const qc = useQueryClient()
-  const stepUp = useStepUp()
   const [when, setWhen] = useState(currentExpiry ? new Date(currentExpiry).toISOString().slice(0, 16) : '')
   const [pending, setPending] = useState<{ value: string | null } | null>(null)
 
@@ -618,10 +661,9 @@ function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentE
           const p = pending
           if (!p) return
           setPending(null)
-          stepUp.runWithStepUp(() => mutate.mutateAsync({ value: p.value, reason }))
+          mutate.mutateAsync({ value: p.value, reason })
         }}
       />
-      <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel="Срок действия роли" />
     </div>
   )
 }
