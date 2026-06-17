@@ -11,7 +11,13 @@ import type { components } from './api-generated'
 
 export type AdminUser           = components['schemas']['AdminUserDto']
 export type Stats               = components['schemas']['StatsDto']
-export type AuditEvent          = components['schemas']['AuditEventDto']
+// AuditEventDto gained actorName / actorRole / userAgent on the backend
+// (resolved actor display + UA surfacing). Hand-merged until the next gen:api.
+export type AuditEvent          = components['schemas']['AuditEventDto'] & {
+  actorName?: string | null
+  actorRole?: string | null
+  userAgent?: string | null
+}
 export type AuditPage           = components['schemas']['AuditPageDto']
 export type AdminChatMessage    = components['schemas']['AdminBookingChatMessageDto']
 export type ModerationQueue     = components['schemas']['ModerationQueueDto']

@@ -13,6 +13,7 @@ vi.mock('@/lib/admin-api', () => ({
     getPayoutSettings: vi.fn().mockResolvedValue({ data: { success: true, data: null } }),
     verifyPayoutSettings: vi.fn(),
     rejectPayoutSettings: vi.fn(),
+    listAudit: vi.fn().mockResolvedValue({ data: { success: true, data: { items: [], totalElements: 0, page: 0, size: 25 } } }),
   },
   handleStaffError: vi.fn(),
 }))

@@ -4,20 +4,24 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('@/lib/admin-api', () => ({
-  adminApi: { listAudit: vi.fn(), exportAuditCsv: vi.fn() },
+  adminApi: { listAudit: vi.fn(), listAuditActions: vi.fn(), exportAuditCsv: vi.fn() },
 }))
 
 import AdminAuditPage from '../page'
 import { adminApi } from '@/lib/admin-api'
 
 const mockListAudit = vi.mocked(adminApi.listAudit)
+const mockListActions = vi.mocked(adminApi.listAuditActions)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return React.createElement(QueryClientProvider, { client: qc }, children)
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockListActions.mockResolvedValue({ data: { success: true, data: ['USER_LOGIN', 'TEST'] } } as never)
+})
 
 describe('AdminAuditPage', () => {
   const page = (items: unknown[]) => ({
@@ -37,8 +41,9 @@ describe('AdminAuditPage', () => {
     }]) as never)
     render(<AdminAuditPage />, { wrapper })
     await waitFor(() => {
-      // DataSurface renders both mobile cards and desktop table
-      expect(screen.getAllByText('USER_LOGIN').length).toBeGreaterThanOrEqual(1)
+      // DataSurface renders both mobile cards and desktop table; the action code
+      // is humanized for display (USER_LOGIN → "User login").
+      expect(screen.getAllByText('User login').length).toBeGreaterThanOrEqual(1)
     })
   })
 

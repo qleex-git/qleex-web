@@ -106,10 +106,15 @@ export const adminApi = {
   bookingChat: (bookingId: string) =>
     api.get<ApiResponse<AdminChatMessage[]>>(`/admin/bookings/${bookingId}/chat`),
 
-  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string } = {}) =>
+  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string; q?: string } = {}) =>
     api.get<ApiResponse<AuditPage>>('/admin/audit', { params }),
 
-  exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; from?: string; to?: string } = {}) =>
+  // Distinct action values present in the log — drives the audit action picker
+  // so it never drifts from what the backend actually emits.
+  listAuditActions: () =>
+    api.get<ApiResponse<string[]>>('/admin/audit/actions'),
+
+  exportAuditCsv: (params: { action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string; q?: string } = {}) =>
     api.get('/admin/audit/export', { params, responseType: 'blob' }),
 
   listPortfolio: (page = 0, size = 50, status?: ModerationStatusFilter) =>

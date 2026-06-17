@@ -121,6 +121,17 @@ export function useFilterParams<T extends Record<string, unknown>>(config: UseFi
     [debounceKeys, debounceMs, writeToUrl],
   )
 
+  // Batch update: writes several keys in ONE router.replace. Required when a single
+  // handler sets multiple filters — sequential setFilter calls each read the same
+  // pre-render searchParams snapshot, so the last write would clobber the others.
+  const setFilters = useCallback(
+    (updates: Partial<{ [K in keyof T & string]: T[K] }>) => {
+      const resetPage = Object.keys(updates).some((k) => k !== 'page')
+      writeToUrl(updates as Partial<Record<keyof T & string, unknown>>, resetPage)
+    },
+    [writeToUrl],
+  )
+
   const resetFilters = useCallback(() => {
     const params = new URLSearchParams(searchParams.toString())
     for (const key of Object.keys(codecs)) {
@@ -140,5 +151,5 @@ export function useFilterParams<T extends Record<string, unknown>>(config: UseFi
     }
   }, [])
 
-  return { filters, setFilter, resetFilters, activeCount }
+  return { filters, setFilter, setFilters, resetFilters, activeCount }
 }

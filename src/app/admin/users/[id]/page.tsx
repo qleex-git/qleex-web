@@ -21,10 +21,12 @@ import {
   canChangePlatformFee,
   canToggleFeatured,
   canViewAnalytics,
+  canViewAudit,
   hasPermission,
 } from '@/lib/permissions'
 import { PayoutSettingsSection } from '@/components/admin/PayoutSettingsSection'
 import { UserStatisticsSection } from '@/components/admin/UserStatisticsSection'
+import { UserActivitySection } from '@/components/admin/UserActivitySection'
 import { RestrictionHistorySection } from '@/components/admin/RestrictionHistorySection'
 import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
 import { MasterProfileAdminSection } from '@/components/admin/MasterProfileAdminSection'
@@ -318,6 +320,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       <RestrictionHistorySection userId={user.id} />
 
       {canViewAnalytics(actorRole) && <UserStatisticsSection userId={user.id} />}
+
+      {canViewAudit(actorRole) && <UserActivitySection userId={user.id} />}
 
       <StepUpModal
         open={stepUp.modalOpen}
