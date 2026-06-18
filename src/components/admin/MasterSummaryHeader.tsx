@@ -3,14 +3,7 @@
 import Image from 'next/image'
 import { ExternalLink, User as UserIcon, ArrowDown } from 'lucide-react'
 import type { AdminMasterProfile } from '@/types/admin'
-import { usePublicProfileHref } from '@/components/admin/MasterProfileAdminSection'
-
-const MOD_STATUS_COLORS: Record<string, string> = {
-  APPROVED: 'bg-green-100 text-green-700',
-  PENDING: 'bg-amber-100 text-amber-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  BLOCKED: 'bg-red-100 text-red-800',
-}
+import { MOD_STATUS_COLORS, usePublicProfileHref } from '@/lib/master-profile-ui'
 
 /**
  * Compact master quick-summary shown at the TOP of the admin user-detail page
@@ -22,14 +15,18 @@ const MOD_STATUS_COLORS: Record<string, string> = {
 export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMasterProfile; masterId: string }) {
   const publicHref = usePublicProfileHref(profile.slug, masterId)
   const pending = profile.moderationStatus === 'PENDING'
-  const completeness = Math.max(0, Math.min(100, profile.profileCompleteness))
+  // Guard against a null/undefined/NaN completeness slipping through the `number`
+  // type at runtime — Math.min(100, NaN) is NaN → "NaN%" label + bad bar width.
+  const completeness = Number.isFinite(profile.profileCompleteness)
+    ? Math.max(0, Math.min(100, profile.profileCompleteness))
+    : 0
 
   return (
     <div className="rounded-2xl border bg-white p-5">
       <div className="flex items-start gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-tinted ring-1 ring-border-rest">
           {profile.avatarUrl ? (
-            <Image src={profile.avatarUrl} alt={profile.displayName} fill sizes="64px" className="object-cover" />
+            <Image src={profile.avatarUrl} alt={profile.displayName || 'Аватар мастера'} fill sizes="64px" className="object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-text-muted">
               <UserIcon size={24} />

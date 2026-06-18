@@ -380,6 +380,9 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/master-addresses' }, action: 'reject' },
     { match: { type: 'exact', value: '/team-chat' }, action: 'reject' },
     { match: { type: 'exact', value: '/users' }, action: 'reject' },
+    // Admin-only (mirrors /users, /audit, /staff). /tickets is intentionally NOT
+    // here — it's a shared path (client/master/support all own a tickets surface).
+    { match: { type: 'exact', value: '/abuse-reports' }, action: 'reject' },
     { match: { type: 'prefix', value: '/moderation' }, action: 'reject' },
   ],
   rootRedirect: null,

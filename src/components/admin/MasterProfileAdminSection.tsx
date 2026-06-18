@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
@@ -9,31 +8,7 @@ import { AdminPortfolioGallery } from '@/components/admin/AdminPortfolioGallery'
 import { toast } from 'sonner'
 import { ExternalLink } from 'lucide-react'
 import type { AdminMasterProfile } from '@/types/admin'
-
-const MOD_STATUS_COLORS: Record<string, string> = {
-  APPROVED: 'bg-green-100 text-green-700',
-  PENDING: 'bg-amber-100 text-amber-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  BLOCKED: 'bg-red-100 text-red-800',
-}
-
-/**
- * Public profile lives on the client origin (qleex.com); admin runs on admin.qleex.com.
- * Computed client-side after mount to avoid an SSR/CSR hydration mismatch (the absolute
- * cross-origin URL can't be known during the server render pass).
- */
-export function usePublicProfileHref(slug: string | null, id: string): string {
-  const path = `/masters/${slug ?? id}`
-  const [href, setHref] = useState(path)
-  useEffect(() => {
-    // Client-only derivation: the absolute cross-origin URL is unknowable during SSR, so we
-    // render the relative path first (matching the server output) then upgrade after mount.
-    const host = window.location.host.replace(/^admin\./, '')
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHref(`${window.location.protocol}//${host}${path}`)
-  }, [path])
-  return href
-}
+import { MOD_STATUS_COLORS, usePublicProfileHref } from '@/lib/master-profile-ui'
 
 /**
  * Unified master-profile management embedded in the admin user-detail page:
@@ -97,7 +72,7 @@ export function MasterProfileAdminSection({
         {profile.moderationReasonNote && (
           <p className="text-xs text-text-muted">Комментарий модерации: {profile.moderationReasonNote}</p>
         )}
-        <p className="text-xs text-text-muted">Заполненность профиля: {profile.profileCompleteness}%</p>
+        <p className="text-xs text-text-muted">Заполненность профиля: {Number.isFinite(profile.profileCompleteness) ? profile.profileCompleteness : 0}%</p>
         {pending && (
           <p className="text-xs text-state-warning">
             Профиль ожидает модерации — подтвердите или отклоните во вкладке «Модерация».

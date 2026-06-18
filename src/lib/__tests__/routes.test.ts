@@ -235,6 +235,7 @@ describe('findRewrite', () => {
     expect(findRewrite(admin, '/tickets')).toBe('/admin/tickets')
     expect(findRewrite(admin, '/tickets/abc')).toBe('/admin/tickets/abc')
     expect(findRewrite(admin, '/abuse-reports')).toBe('/admin/abuse-reports')
+    expect(findRewrite(admin, '/abuse-reports/abc')).toBe('/admin/abuse-reports/abc')
   })
 
   it('client host (empty rewrites) never matches', () => {
