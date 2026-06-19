@@ -7,6 +7,8 @@ import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useChat } from '@/hooks/useChat'
+import { useQuickReplies } from '@/hooks/useQuickReplies'
+import { useAuthStore } from '@/stores/auth'
 import { Send, Loader2, Paperclip } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
@@ -51,6 +53,8 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const [text, setText] = useState('')
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const isMaster = useAuthStore((s) => s.user?.role === 'MASTER')
+  const { data: quickReplies } = useQuickReplies(open && isMaster)
   const [confirming, setConfirming] = useState(false)
   const [justConfirmed, setJustConfirmed] = useState(false)
   const lastTypingSentRef = useRef(0)
@@ -238,6 +242,23 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
             />
           ))}
         </div>
+
+        {/* Master quick-reply chips — tap to insert into the input */}
+        {isMaster && chatWritable && quickReplies && quickReplies.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto pb-2 pt-1" data-testid="chat-quick-replies">
+            {quickReplies.map((qr) => (
+              <button
+                key={qr.id}
+                type="button"
+                onClick={() => { setText(qr.text); inputRef.current?.focus() }}
+                className="shrink-0 rounded-full border border-border bg-surface px-3 py-1 text-xs text-text-secondary hover:bg-surface-tinted"
+                data-testid="quick-reply-chip"
+              >
+                {qr.text}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Typing indicator */}
         {peerTyping && (

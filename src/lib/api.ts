@@ -35,5 +35,6 @@ export {
   crmApi,
   salonCrmApi,
   chatApi,
+  quickRepliesApi,
   intakeApi,
 } from './api/index'

@@ -206,6 +206,16 @@ export const chatApi = {
     api.get<ApiResponse<{ count: number }>>('/app/chat/unread-total'),
 }
 
+// ─── Master quick-reply templates ────────────────────────────────────────────
+
+export interface QuickReply { id: string; text: string; isDefault: boolean }
+
+export const quickRepliesApi = {
+  list: () => api.get<ApiResponse<QuickReply[]>>('/app/masters/me/quick-replies'),
+  create: (text: string) => api.post<ApiResponse<QuickReply>>('/app/masters/me/quick-replies', { text }),
+  remove: (id: string) => api.delete<ApiResponse<null>>(`/app/masters/me/quick-replies/${id}`),
+}
+
 // ─── Intake Forms ──────────────────────────────────────────────────────
 
 export const intakeApi = {
