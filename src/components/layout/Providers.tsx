@@ -10,6 +10,7 @@ import { ConsentGatedAnalytics } from '@/components/consent/ConsentGatedAnalytic
 import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
+import { ChatRealtimeMount } from '@/components/shared/ChatRealtimeMount'
 import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { track } from '@/lib/analytics'
 import { HostContextProvider } from '@/hooks/useHostContext'
@@ -281,6 +282,7 @@ export function Providers({
             {isClientHost && <ConsentBanner />}
             <AuthSheetHost />
             <ReacceptanceModal />
+            <ChatRealtimeMount />
             <Toaster richColors position="top-center" />
           </ThemeProvider>
         </QueryClientProvider>

@@ -305,7 +305,10 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
 
       {booking.chatAvailable && (
         <ChatSheet
-          booking={booking}
+          bookingId={booking.id}
+          title={booking.masterName}
+          fallbackWritable={booking.chatWritable}
+          fallbackWritableUntil={booking.chatWritableUntil}
           open={chatOpen}
           onOpenChange={setChatOpen}
         />

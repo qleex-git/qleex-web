@@ -8,12 +8,23 @@ import { Input } from '@/components/ui/input'
 import { useChat } from '@/hooks/useChat'
 import { Send, Loader2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
-import type { Booking } from '@/types/api'
 
 interface ChatSheetProps {
-  booking: Booking | null
+  /** The booking whose thread this is. Null while no conversation is selected. */
+  bookingId: string | null
+  /** Sheet title — the peer's name (master name for a client, client name for a master). */
+  title: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Writable hints used until threadInfo loads (from a booking card / inbox row). */
+  fallbackWritable?: boolean
+  fallbackWritableUntil?: string | null
+  /** Current booking status — gates the master-only "confirm from chat" action. */
+  bookingStatus?: string
+  /** Master-only: confirm the booking straight from the request card. */
+  onConfirmBooking?: () => Promise<void> | void
+  /** Master-only: open the client card from the request card. */
+  onOpenClientCard?: () => void
 }
 
 function formatTime(iso: string) {
@@ -31,10 +42,12 @@ function formatChatDeadline(iso: string) {
   return `${minutes}мин`
 }
 
-export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
-  const bookingId = booking?.id ?? ''
+export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange, fallbackWritable, fallbackWritableUntil, bookingStatus, onConfirmBooking, onOpenClientCard }: ChatSheetProps) {
+  const bookingId = bookingIdProp ?? ''
   const { messages, threadInfo, pendingMessages, send, markRead, retry, isLoading } = useChat(bookingId, open && !!bookingId)
   const [text, setText] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const [justConfirmed, setJustConfirmed] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -69,6 +82,19 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
     track('chat_message_sent', { bookingId, length: trimmed.length })
   }, [text, send, bookingId])
 
+  const handleConfirm = useCallback(async () => {
+    if (!onConfirmBooking) return
+    setConfirming(true)
+    try {
+      await onConfirmBooking()
+      setJustConfirmed(true)
+    } finally {
+      setConfirming(false)
+    }
+  }, [onConfirmBooking])
+
+  const showConfirm = !!onConfirmBooking && !justConfirmed && (bookingStatus == null || bookingStatus === 'PENDING')
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -79,8 +105,8 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
     [handleSend],
   )
 
-  const chatWritable = threadInfo?.chatWritable ?? (booking?.chatWritable ?? false)
-  const chatWritableUntil = threadInfo?.chatWritableUntil ?? booking?.chatWritableUntil
+  const chatWritable = threadInfo?.chatWritable ?? (fallbackWritable ?? false)
+  const chatWritableUntil = threadInfo?.chatWritableUntil ?? fallbackWritableUntil
   const chatClosed = threadInfo?.chatClosed ?? false
 
   const deadlineLabel = chatWritableUntil ? formatChatDeadline(chatWritableUntil) : null
@@ -95,7 +121,7 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
     <ResponsiveSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={booking ? booking.masterName : 'Чат'}
+      title={title || 'Чат'}
       context="chat"
     >
       <div className="flex flex-col h-[70svh] max-h-[600px]">
@@ -118,15 +144,36 @@ export function ChatSheet({ booking, open, onOpenChange }: ChatSheetProps) {
               Нет сообщений
             </p>
           )}
-          {messages.map((msg) => (
-            <ChatBubble
-              key={msg.id}
-              message={msg.message}
-              isMe={msg.isMe}
-              senderName={msg.isMe ? null : msg.senderName}
-              time={formatTime(msg.createdAt)}
-            />
-          ))}
+          {messages.map((msg) => {
+            if (msg.messageType === 'SYSTEM') {
+              const isRequestCard = msg.visibility === 'MASTER_ONLY'
+              const actions = isRequestCard
+                ? [
+                    ...(showConfirm ? [{ label: 'Подтвердить', onClick: handleConfirm, loading: confirming, primary: true }] : []),
+                    ...(onOpenClientCard ? [{ label: 'Карточка клиента', onClick: onOpenClientCard }] : []),
+                  ]
+                : undefined
+              return (
+                <ChatBubble
+                  key={msg.id}
+                  message={msg.message}
+                  isMe={false}
+                  time={formatTime(msg.createdAt)}
+                  variant="system"
+                  actions={actions}
+                />
+              )
+            }
+            return (
+              <ChatBubble
+                key={msg.id}
+                message={msg.message}
+                isMe={msg.isMe}
+                senderName={msg.isMe ? null : msg.senderName}
+                time={formatTime(msg.createdAt)}
+              />
+            )
+          })}
           {pendingMessages.map((pm) => (
             <ChatBubble
               key={pm.tempId}

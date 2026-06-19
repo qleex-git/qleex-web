@@ -337,6 +337,7 @@ const CLIENT_POLICY: HostPolicy = {
     { type: 'prefix', value: '/masters' },
     { type: 'prefix', value: '/m' },
     { type: 'exact', value: '/bookings' },
+    { type: 'exact', value: '/chats' },
     { type: 'exact', value: '/profile' },
     { type: 'exact', value: '/settings/privacy' },
     { type: 'prefix', value: '/salons' },
@@ -428,6 +429,7 @@ const MASTER_POLICY: HostPolicy = {
     //   - /fns-partner ("Мой налог", gated by showPayoutUi) → broke when the
     //     payouts flag is on. Visibility flags gate the chrome, not routability.
     '/team-chat': '/master/team-chat',
+    '/chats': '/master/chats',
     '/fns-partner': '/master/fns-partner',
     '/promote': '/master/promote',
     // The prospective-master landing moved to the public client host
@@ -528,6 +530,8 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    // Client/master-owned booking chat inbox — 404 on the admin host.
+    { match: { type: 'exact', value: '/chats' }, action: 'reject' },
   ],
   rootRedirect: '/dashboard',
   canonical: { internalPrefix: '/admin', status: 301 },
@@ -581,6 +585,8 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/clients' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    // Client/master-owned booking chat inbox — 404 on the support host.
+    { match: { type: 'exact', value: '/chats' }, action: 'reject' },
     // Admin-only master-moderation queue → 404 on the support host.
     { match: { type: 'prefix', value: '/moderation' }, action: 'reject' },
   ],

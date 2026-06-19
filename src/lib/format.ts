@@ -185,6 +185,28 @@ export function formatLastActive(iso: string): string | null {
   return null
 }
 
+/**
+ * Compact messenger-style timestamp for a chat-inbox row:
+ * "сейчас" / "Nм" / "Nч" / "вчера" / "dd.MM" / "dd.MM.yy".
+ */
+export function formatInboxTime(iso: string): string {
+  const then = new Date(iso)
+  const now = new Date()
+  const diffMin = Math.floor((now.getTime() - then.getTime()) / 60_000)
+  if (diffMin < 1) return 'сейчас'
+  if (diffMin < 60) return `${diffMin}м`
+  const diffHrs = Math.floor(diffMin / 60)
+  const sameDay = then.toDateString() === now.toDateString()
+  if (sameDay) return `${diffHrs}ч`
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (then.toDateString() === yesterday.toDateString()) return 'вчера'
+  const sameYear = then.getFullYear() === now.getFullYear()
+  return then.toLocaleDateString('ru-RU', sameYear
+    ? { day: '2-digit', month: '2-digit' }
+    : { day: '2-digit', month: '2-digit', year: '2-digit' })
+}
+
 /** ISO → "12 марта 2025", ru-RU long month. Used by reviews, receipts, etc. */
 export function formatDateLong(iso: string): string {
   return new Date(iso).toLocaleDateString('ru-RU', {

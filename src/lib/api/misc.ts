@@ -193,6 +193,13 @@ export const chatApi = {
 
   report: (bookingId: string, messageId: string) =>
     api.post<ApiResponse<null>>(`/app/bookings/${bookingId}/chat/${messageId}/report`),
+
+  // Unified inbox (M1 backend): conversation list + aggregate unread badge.
+  threads: (params?: { page?: number; size?: number }) =>
+    api.get<ApiResponse<import('@/types/api').ChatInboxPage>>('/app/chat/threads', { params }),
+
+  unreadTotal: () =>
+    api.get<ApiResponse<{ count: number }>>('/app/chat/unread-total'),
 }
 
 // ─── Intake Forms ──────────────────────────────────────────────────────

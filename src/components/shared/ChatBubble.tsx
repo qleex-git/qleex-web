@@ -3,6 +3,13 @@
 import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 
+interface BubbleAction {
+  label: string
+  onClick: () => void
+  loading?: boolean
+  primary?: boolean
+}
+
 interface ChatBubbleProps {
   message: string
   isMe: boolean
@@ -10,9 +17,44 @@ interface ChatBubbleProps {
   time: string
   status?: 'sent' | 'pending' | 'failed'
   onRetry?: () => void
+  /** 'system' renders a centered info card (booking lifecycle / request) instead of a bubble. */
+  variant?: 'message' | 'system'
+  /** Inline actions for a system card (e.g. Подтвердить / Карточка клиента). */
+  actions?: BubbleAction[]
 }
 
-export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry }: ChatBubbleProps) {
+export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions }: ChatBubbleProps) {
+  if (variant === 'system') {
+    return (
+      <div className="flex justify-center" data-testid="chat-bubble-system">
+        <div className="max-w-[85%] rounded-xl bg-surface-tinted px-3.5 py-2 text-center text-xs text-text-secondary ring-1 ring-border">
+          <p className="whitespace-pre-wrap break-words">{message}</p>
+          {actions && actions.length > 0 && (
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              {actions.map((a) => (
+                <button
+                  key={a.label}
+                  onClick={a.onClick}
+                  disabled={a.loading}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60',
+                    a.primary
+                      ? 'bg-primary text-white hover:bg-primary/90'
+                      : 'border border-border text-text-secondary hover:bg-surface',
+                  )}
+                  data-testid={`system-action-${a.primary ? 'primary' : 'secondary'}`}
+                >
+                  {a.loading && <Loader2 className="size-3 animate-spin" />}
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={cn('flex', isMe ? 'justify-end' : 'justify-start')} data-testid="chat-bubble">
       <div

@@ -366,6 +366,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/masters', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/masters/123', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/bookings', expected: { ruleId: 'allow', kind: 'next' } },
+  { host: 'qleex.com', path: '/chats', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/profile', expected: { ruleId: 'allow', kind: 'next' } },
   { host: 'qleex.com', path: '/salons/5', expected: { ruleId: 'allow', kind: 'next' } },
   // Deny → reject (strict cross-context 404; master/admin paths are NOT redirected)
@@ -402,6 +403,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/salon', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/salon' } },
   // Sidebar pages that previously fell through to the /dashboard fallback.
   { host: 'master.qleex.com', path: '/team-chat', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/team-chat' } },
+  { host: 'master.qleex.com', path: '/chats', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/chats' } },
   { host: 'master.qleex.com', path: '/fns-partner', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/fns-partner' } },
   // Root redirect
   { host: 'master.qleex.com', path: '/', expected: { ruleId: 'root-redirect', kind: 'redirect', status: 302, location: '/dashboard' } },
@@ -466,6 +468,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/schedule', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/chats', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Fallback redirect (unknown path with no deny match)
   { host: 'admin.qleex.com', path: '/random', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   // /help-center is shared only on master (which has a help surface). Staff hosts
@@ -479,6 +482,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'support.localhost', path: '/profile', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/clients', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/chats', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'support.localhost', path: '/moderation', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
 
   // ── Dev ──────────────────────────────────────────────────────────

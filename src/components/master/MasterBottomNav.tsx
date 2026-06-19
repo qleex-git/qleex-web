@@ -25,6 +25,7 @@ import { BottomNavShell, type NavItem, type MoreSection } from '@/components/sha
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
+import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 
 // ── Individual Master ──
 
@@ -43,6 +44,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Продвижение', items: [{ shortPath: '/promote', icon: Sparkles, label: 'Продвижение' }] },
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
+    { shortPath: '/chats', icon: MessageSquare, label: 'Чаты' },
     { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   ] },
   { label: 'Витрина', items: [
@@ -63,6 +65,7 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
     { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { shortPath: '/chats', icon: MessageSquare, label: 'Чаты с клиентами' },
   ] },
   { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
   { label: 'Витрина', items: [
@@ -91,6 +94,7 @@ function isActive(pathname: string, href: string) {
 export function MasterBottomNav() {
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
+  const { data: chatUnread } = useChatUnreadTotal()
   const { data: myProfile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
@@ -123,7 +127,7 @@ export function MasterBottomNav() {
     <BottomNavShell
       items={primaryTabs}
       moreSections={moreSections}
-      moreBadge={unread ?? 0}
+      moreBadge={(unread ?? 0) + (chatUnread ?? 0)}
       ariaLabel="Кабинет мастера"
       isActive={isActive}
     />

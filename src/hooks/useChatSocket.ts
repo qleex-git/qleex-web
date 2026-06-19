@@ -1,0 +1,60 @@
+'use client'
+
+import { useEffect } from 'react'
+import { Client, type IMessage } from '@stomp/stompjs'
+import { useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/stores/auth'
+import { CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY } from '@/hooks/useChatInbox'
+
+const REALTIME_ENABLED = process.env.NEXT_PUBLIC_CHAT_REALTIME_ENABLED === 'true'
+
+function wsUrl(): string {
+  const base = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
+  return base.replace(/^http/, 'ws') + '/ws'
+}
+
+/**
+ * Real-time chat over STOMP/WebSocket (M4). Mounted once at the app root. Invalidates the
+ * react-query caches on each push so the open thread + inbox + nav badge update instantly;
+ * polling stays as the fallback whenever the socket is down or the flag is off. The JWT rides
+ * in the STOMP CONNECT frame (never a query param); beforeConnect re-reads the latest token so
+ * a 15-min expiry + silent refresh just reconnects with a fresh token.
+ */
+export function useChatSocket() {
+  const qc = useQueryClient()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+
+  useEffect(() => {
+    if (!REALTIME_ENABLED || !isAuthenticated) return
+    if (typeof window === 'undefined') return
+
+    const client = new Client({
+      brokerURL: wsUrl(),
+      reconnectDelay: 5000,
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
+      beforeConnect: () => {
+        const token = useAuthStore.getState().accessToken
+        client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+      },
+      onConnect: () => {
+        client.subscribe('/user/queue/chat', (frame: IMessage) => {
+          try {
+            const body = JSON.parse(frame.body) as { bookingId?: string }
+            if (body.bookingId) qc.invalidateQueries({ queryKey: ['chat', body.bookingId] })
+          } catch { /* ignore malformed frame */ }
+          qc.invalidateQueries({ queryKey: CHAT_INBOX_KEY })
+        })
+        client.subscribe('/user/queue/unread', (frame: IMessage) => {
+          try {
+            const body = JSON.parse(frame.body) as { count?: number }
+            if (typeof body.count === 'number') qc.setQueryData(CHAT_UNREAD_TOTAL_KEY, body.count)
+          } catch { /* ignore malformed frame */ }
+        })
+      },
+    })
+
+    client.activate()
+    return () => { void client.deactivate() }
+  }, [isAuthenticated, qc])
+}

@@ -30,6 +30,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "allow",
   },
   {
+    "input": "qleex.com/chats",
+    "kind": "next",
+    "ruleId": "allow",
+  },
+  {
     "input": "qleex.com/profile",
     "kind": "next",
     "ruleId": "allow",
@@ -174,6 +179,12 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "destination": "/master/team-chat",
     "input": "master.qleex.com/team-chat",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/master/chats",
+    "input": "master.qleex.com/chats",
     "kind": "rewrite",
     "ruleId": "rewrite",
   },
@@ -408,6 +419,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "deny-reject",
   },
   {
+    "input": "admin.qleex.com/chats",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
     "input": "admin.qleex.com/random",
     "kind": "redirect",
     "location": "/dashboard",
@@ -450,6 +466,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "support.localhost/clients",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "support.localhost/chats",
     "kind": "reject",
     "ruleId": "deny-reject",
   },

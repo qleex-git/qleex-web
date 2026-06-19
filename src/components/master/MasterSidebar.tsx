@@ -15,6 +15,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
+import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
@@ -30,6 +31,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
   { section: 'Работа', items: [
     { href: '/calendar', icon: Calendar, label: 'Календарь' },
     { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/chats', icon: MessageSquare, label: 'Чаты' },
     { href: '/schedule', icon: Clock, label: 'Расписание' },
     { href: '/clients', icon: Users, label: 'Клиенты' },
   ] },
@@ -53,6 +55,7 @@ const SALON_GROUPS: NavGroup[] = [
   { section: 'Работа', items: [
     { href: '/calendar', icon: Calendar, label: 'Календарь' },
     { href: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { href: '/chats', icon: MessageSquare, label: 'Чаты' },
     { href: '/clients', icon: Users, label: 'Клиенты' },
   ] },
   { section: 'Команда', items: [
@@ -80,10 +83,12 @@ function renderNavLink(
   resolvedHref: string,
   unread?: number,
   teamUnread?: number,
+  chatUnread?: number,
 ) {
   const badge = href === '/bookings' || href === '/notifications' ? unread
     : href === '/team-chat' ? teamUnread
-      : undefined
+      : href === '/chats' ? chatUnread
+        : undefined
   return (
     <Link
       key={href}
@@ -122,6 +127,7 @@ export function MasterSidebar() {
   })
   const isSalonOwner = myProfile?.profileType === 'SALON_OWNER'
   const { data: teamUnread } = useTeamUnreadCount(isSalonOwner)
+  const { data: chatUnread } = useChatUnreadTotal()
 
   const resolve = (href: string) => toCtxPath('master', href, ctx)
   const isActive = (href: string) => {
@@ -181,7 +187,7 @@ export function MasterSidebar() {
                   {group.section}
                 </p>
               )}
-              {items.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread))}
+              {items.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread))}
             </div>
           )
         })}
@@ -189,7 +195,7 @@ export function MasterSidebar() {
 
       {/* Bottom section — account/settings + logout */}
       <div className="border-t border-border-rest px-2 py-2 space-y-0.5">
-        {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread))}
+        {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread))}
 
         <button
           onClick={() => { logout(); router.replace('/auth') }}

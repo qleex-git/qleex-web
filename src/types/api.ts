@@ -460,7 +460,32 @@ export interface ChatMessage {
   isMe: boolean
   message: string
   messageType: string
+  // M3+: 'ALL' | 'MASTER_ONLY' | 'CLIENT_ONLY'. Server already filters per viewer;
+  // the field lets the client render system cards and gate them defensively.
+  visibility?: string
   createdAt: string
+}
+
+/** One conversation row in the unified chat inbox (per-booking, never merged by peer). */
+export interface ChatInboxRow {
+  threadId: string
+  bookingId: string
+  peerId: string
+  peerName: string | null
+  peerAvatarUrl: string | null
+  serviceName: string
+  bookingStatus: string
+  startsAt: string
+  lastMessagePreview: string | null
+  lastMessageAt: string | null
+  lastMessageIsMine: boolean
+  unreadCount: number
+  chatWritable: boolean
+}
+
+export interface ChatInboxPage {
+  rows: ChatInboxRow[]
+  hasMore: boolean
 }
 
 export interface ChatThreadInfo {
