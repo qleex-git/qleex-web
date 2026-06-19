@@ -48,7 +48,8 @@ describe('SupportUsersPage', () => {
       // DataSurface renders both mobile cards and desktop table
       expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1)
       expect(screen.getAllByText('CLIENT').length).toBeGreaterThanOrEqual(1)
-      expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1)
+      // Status renders the RU label, not the raw enum.
+      expect(screen.getAllByText('Активен').length).toBeGreaterThanOrEqual(1)
       expect(screen.getAllByText('12345').length).toBeGreaterThanOrEqual(1)
     })
   })

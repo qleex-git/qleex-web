@@ -14,13 +14,16 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { Search, ExternalLink, ShieldBan, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
-import type { AdminUser } from '@/types/admin'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canChangeUserStatus } from '@/lib/permissions'
 
 import { getRoleMeta, KNOWN_ROLES } from '@/lib/userRoleMeta'
 import { getUserStatusMeta } from '@/lib/userStatusMeta'
+import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
+import { UserStatusBadge } from '@/components/admin/UserStatusBadge'
+import { PersonIdentity } from '@/components/admin/PersonIdentity'
+import { displayName, primaryIdentifier, searchHaystack } from '@/lib/adminIdentity'
 
 const ROLES = KNOWN_ROLES
 
@@ -74,19 +77,11 @@ export default function AdminUsersPage() {
     if (roleFilter !== 'all') list = list.filter((u) => u.role === roleFilter)
     if (query.trim()) {
       const q = query.toLowerCase()
-      list = list.filter(
-        (u) =>
-          u.id.includes(q) ||
-          u.identifiers.some((i) => i.value.toLowerCase().includes(q))
-      )
+      // Match name, email/identifiers, and id (shared haystack).
+      list = list.filter((u) => searchHaystack(u).includes(q))
     }
     return list
   }, [users, query, roleFilter])
-
-  function primaryIdentifier(u: AdminUser) {
-    return u.identifiers.find((i) => i.provider !== 'TELEGRAM')?.value ??
-      u.identifiers[0]?.value ?? '—'
-  }
 
   const activeFilterCount = (roleFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0) + (needsAttentionFilter ? 1 : 0)
 
@@ -99,7 +94,7 @@ export default function AdminUsersPage() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Поиск по телефону, email..."
+          placeholder="Поиск по имени, email, телефону..."
           aria-label="Поиск пользователей"
           className="pl-8 rounded-xl h-9"
         />
@@ -142,14 +137,17 @@ export default function AdminUsersPage() {
         renderCard={(u) => (
           <MobileDataCard
             key={u.id}
-            title={primaryIdentifier(u)}
-            subtitle={u.id.slice(0, 8) + '…'}
+            title={displayName(u) ?? primaryIdentifier(u)}
+            subtitle={displayName(u) ? primaryIdentifier(u) : u.id.slice(0, 8) + '…'}
             status={{
               label: u.role,
               variant: getRoleMeta(u.role).badgeVariant,
             }}
             metadata={[
-              { label: u.status },
+              { label: getUserStatusMeta(u.status).label },
+              ...(u.masterProfile?.moderationStatus && u.masterProfile.moderationStatus !== 'APPROVED'
+                ? [{ label: getMasterModerationMeta(u.masterProfile.moderationStatus).label }]
+                : []),
               // F100: createdAt server-UTC. Render in UTC to keep admin date matching audit log conventions.
               { label: new Date(u.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' }) + ' UTC' },
               ...(u.needsAttention ? [{ label: '⚠ нужно подтвердить' }] : []),
@@ -200,10 +198,7 @@ export default function AdminUsersPage() {
                             aria-label="Нужно подтвердить"
                           />
                         )}
-                        <div>
-                          <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
-                          <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
-                        </div>
+                        <PersonIdentity user={u} />
                       </div>
                     </td>
                     <td className="px-3 py-2">
@@ -212,9 +207,7 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getUserStatusMeta(u.status).colorClass}`}>
-                        {u.status}
-                      </span>
+                      <UserStatusBadge status={u.status} moderationStatus={u.masterProfile?.moderationStatus} />
                     </td>
                     {/* F100: render server-UTC createdAt in UTC explicitly. */}
                     <td className="px-3 py-2 text-text-muted text-sm">

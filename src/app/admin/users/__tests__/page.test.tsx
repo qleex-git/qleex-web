@@ -72,7 +72,8 @@ describe('AdminUsersPage', () => {
       // DataSurface renders both mobile cards and desktop table
       expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1)
       expect(screen.getAllByText('CLIENT').length).toBeGreaterThanOrEqual(2)
-      expect(screen.getAllByText('ACTIVE').length).toBeGreaterThanOrEqual(1)
+      // Status now renders the RU label, not the raw enum.
+      expect(screen.getAllByText('Активен').length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -117,7 +118,7 @@ describe('AdminUsersPage', () => {
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('+79001234567').length).toBeGreaterThanOrEqual(1))
 
-    const input = screen.getByPlaceholderText('Поиск по телефону, email...')
+    const input = screen.getByPlaceholderText('Поиск по имени, email, телефону...')
     fireEvent.change(input, { target: { value: 'example.com' } })
     expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
     expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1)

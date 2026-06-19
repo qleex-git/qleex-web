@@ -345,8 +345,9 @@ export const supportApi = {
   listBookings: (page = 0) =>
     api.get<ApiResponse<Booking[]>>('/support/bookings', { params: { page } }),
 
+  // Returns AdminUserDetail (the assembler embeds masterProfile + name), same as /admin/users.
   searchUsers: (q?: string) =>
-    api.get<ApiResponse<AdminUser[]>>('/support/users', { params: q ? { q } : {} }),
+    api.get<ApiResponse<AdminUserDetail[]>>('/support/users', { params: q ? { q } : {} }),
 
   listTickets: (params?: { page?: number; status?: string; type?: string; authorId?: string; bookingId?: string }) =>
     api.get<ApiResponse<SupportTicket[]>>('/support/tickets', { params }),

@@ -9,6 +9,7 @@ const STATUS_REGISTRY: Record<string, UserStatusMeta> = {
   SUSPENDED:         { label: 'Заблокирован', badgeVariant: 'destructive',  colorClass: 'bg-orange-100 text-orange-700' },
   PENDING_DELETION:  { label: 'Удаляется',    badgeVariant: 'destructive',  colorClass: 'bg-red-100 text-red-700' },
   BANNED:            { label: 'Забанен',      badgeVariant: 'destructive',  colorClass: 'bg-red-100 text-red-700' },
+  DELETED:           { label: 'Удалён',       badgeVariant: 'outline',      colorClass: 'bg-gray-100 text-gray-700' },
 }
 
 const FALLBACK_STATUS: UserStatusMeta = {

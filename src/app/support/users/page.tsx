@@ -10,9 +10,11 @@ import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Search } from 'lucide-react'
-import type { AdminUser } from '@/types/admin'
 import { getRoleMeta } from '@/lib/userRoleMeta'
 import { getUserStatusMeta } from '@/lib/userStatusMeta'
+import { UserStatusBadge } from '@/components/admin/UserStatusBadge'
+import { PersonIdentity } from '@/components/admin/PersonIdentity'
+import { displayName, primaryIdentifier } from '@/lib/adminIdentity'
 
 export default function SupportUsersPage() {
   const [input, setInput] = useState('')
@@ -25,10 +27,7 @@ export default function SupportUsersPage() {
 
   if (isError && !users) return <QueryErrorCard onRetry={() => void refetch()} />
 
-  function primaryIdentifier(u: AdminUser) {
-    return u.identifiers.find((i) => i.provider !== 'TELEGRAM')?.value ??
-      u.identifiers[0]?.value ?? '—'
-  }
+  const rows = users ?? []
 
   const searchBar = (
     <div className="flex gap-2">
@@ -57,7 +56,7 @@ export default function SupportUsersPage() {
       <PageHeader title="Пользователи" />
 
       <DataSurface
-        items={users ?? []}
+        items={rows}
         isLoading={isLoading}
         emptyState={
           <div className="py-12 text-center text-text-muted">
@@ -70,11 +69,11 @@ export default function SupportUsersPage() {
         renderCard={(u) => (
           <MobileDataCard
             key={u.id}
-            title={primaryIdentifier(u)}
-            subtitle={u.id.slice(0, 8) + '…'}
+            title={displayName(u) ?? primaryIdentifier(u)}
+            subtitle={displayName(u) ? primaryIdentifier(u) : u.id.slice(0, 8) + '…'}
             status={{ label: u.role, variant: getRoleMeta(u.role).badgeVariant }}
             metadata={[
-              { label: u.status },
+              { label: getUserStatusMeta(u.status).label },
               { label: String(u.telegramClientChatId ?? '—') },
               { label: new Date(u.createdAt).toLocaleDateString('ru-RU') },
             ]}
@@ -91,14 +90,10 @@ export default function SupportUsersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {users?.map((u) => (
+                {rows.map((u) => (
                   <tr key={u.id} className="hover:bg-surface-tinted/50 transition-colors">
-                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <td className="px-3 py-2">
-                      <div>
-                        <p className="font-medium text-sm">{primaryIdentifier(u)}</p>
-                        <p className="text-xs text-text-muted font-mono">{u.id.slice(0, 8)}…</p>
-                      </div>
+                      <PersonIdentity user={u} />
                     </td>
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getRoleMeta(u.role).colorClass}`}>
@@ -106,9 +101,7 @@ export default function SupportUsersPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${getUserStatusMeta(u.status).colorClass}`}>
-                        {u.status}
-                      </span>
+                      <UserStatusBadge status={u.status} moderationStatus={u.masterProfile?.moderationStatus} />
                     </td>
                     <td className="px-3 py-2 text-text-muted text-sm">{String(u.telegramClientChatId ?? '—')}</td>
                     <td className="px-3 py-2 text-text-muted text-sm">

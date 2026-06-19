@@ -66,6 +66,8 @@ export interface AdminMasterProfile {
 
 /** AdminUserDto + the fields added on the backend (regen pending). */
 export type AdminUserDetail = AdminUser & {
+  /** Account display name (User.name) — backend AdminUserDto gained this; regen pending. */
+  name?: string | null
   avatarUrl?: string | null
   masterProfile?: AdminMasterProfile | null
   needsAttention?: boolean

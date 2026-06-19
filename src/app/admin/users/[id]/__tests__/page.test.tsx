@@ -101,9 +101,10 @@ describe('AdminUserDetailPage', () => {
     await waitFor(() => {
       const buttons = screen.getAllByRole('button')
       const labels = buttons.map((b) => b.textContent)
-      expect(labels).toContain('ACTIVE')
-      expect(labels).toContain('SUSPENDED')
-      expect(labels).toContain('BANNED')
+      // Status buttons now render RU labels via getUserStatusMeta.
+      expect(labels).toContain('Активен')
+      expect(labels).toContain('Заблокирован')
+      expect(labels).toContain('Забанен')
     })
   })
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -65,5 +65,26 @@ describe('AdminStaffPage — tab gating', () => {
 
     expect(screen.getByText('Пользователи')).toBeInTheDocument()
     expect(screen.getByText('Мастера')).toBeInTheDocument()
+  })
+})
+
+describe('AdminStaffPage — staff search by name/email', () => {
+  it('filters staff rows by name', async () => {
+    mockRole = 'ADMIN'
+    const { adminApi } = await import('@/lib/admin-api')
+    vi.mocked(adminApi.listStaff).mockResolvedValue({
+      data: { data: [
+        { id: 's1', name: 'Анна Иванова', email: 'anna@qleex.com', role: 'SUPPORT', status: 'ACTIVE', invitePending: false },
+        { id: 's2', name: 'Борис Петров', email: 'boris@qleex.com', role: 'SUPPORT', status: 'ACTIVE', invitePending: false },
+      ] },
+    } as never)
+
+    render(<AdminStaffPage />, { wrapper })
+    await waitFor(() => expect(screen.getByText('Анна Иванова')).toBeInTheDocument())
+    expect(screen.getByText('Борис Петров')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('Поиск по имени или email…'), { target: { value: 'boris' } })
+    expect(screen.queryByText('Анна Иванова')).not.toBeInTheDocument()
+    expect(screen.getByText('Борис Петров')).toBeInTheDocument()
   })
 })

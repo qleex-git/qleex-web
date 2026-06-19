@@ -32,6 +32,7 @@ import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
 import { MasterProfileAdminSection } from '@/components/admin/MasterProfileAdminSection'
 import { MasterSummaryHeader } from '@/components/admin/MasterSummaryHeader'
 import { canModeratePortfolio } from '@/lib/permissions'
+import { getUserStatusMeta } from '@/lib/userStatusMeta'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 
@@ -224,7 +225,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       {/* Change status */}
       {canChangeUserStatus(actorRole) && (
         <div className="rounded-2xl border bg-white p-5 space-y-3">
-          <p className="font-semibold">Статус: <span className="text-primary">{user.status}</span></p>
+          <p className="font-semibold">Статус: <span className="text-primary">{getUserStatusMeta(user.status).label}</span></p>
           <div className="flex flex-wrap gap-2">
             {STATUSES.map((s) => (
               <Button
@@ -235,7 +236,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                 disabled={user.status === s || changeStatus.isPending}
                 onClick={() => setPendingStatus(s)}
               >
-                {s}
+                {getUserStatusMeta(s).label}
               </Button>
             ))}
           </div>

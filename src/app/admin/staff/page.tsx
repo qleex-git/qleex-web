@@ -4,11 +4,14 @@ import { useState, type ElementType } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { adminApi, handleStaffError, type StaffEntry, type StaffRoleGrant } from '@/lib/admin-api'
-import type { AdminUser } from '@/types/admin'
+import type { AdminUserDetail } from '@/types/admin'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
+import { UserStatusBadge } from '@/components/admin/UserStatusBadge'
+import { PersonIdentity } from '@/components/admin/PersonIdentity'
+import { searchHaystack } from '@/lib/adminIdentity'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { useStepUp } from '@/hooks/useStepUp'
 import {
@@ -23,10 +26,9 @@ import {
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useAuthStore } from '@/stores/auth'
 import { isSuperAdmin } from '@/lib/staff'
-import { getUserStatusMeta } from '@/lib/userStatusMeta'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
-import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban, ScrollText } from 'lucide-react'
+import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban, ScrollText, Search } from 'lucide-react'
 
 type Tab = 'admins' | 'supports' | 'users' | 'masters'
 
@@ -250,11 +252,17 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   const stepUp = useStepUp()
   const [stepUpLabel, setStepUpLabel] = useState<string>()
 
+  const [search, setSearch] = useState('')
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'staff'],
     queryFn: () => adminApi.listStaff().then((r) => r.data.data ?? []),
   })
-  const rows: StaffEntry[] = (data ?? []).filter((s) => s.role === role)
+  const allRows: StaffEntry[] = (data ?? []).filter((s) => s.role === role)
+  const q = search.trim().toLowerCase()
+  const rows: StaffEntry[] = q
+    ? allRows.filter((s) => `${s.name ?? ''} ${s.email ?? ''}`.toLowerCase().includes(q))
+    : allRows
   const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'staff'] })
 
   const create = useMutation({
@@ -300,12 +308,23 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         </p>
       </div>
 
+      <div className="relative">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Поиск по имени или email…"
+          aria-label="Поиск сотрудников"
+          className="pl-8 rounded-xl h-9"
+        />
+      </div>
+
       {isError ? (
         <QueryErrorCard onRetry={refetch} />
       ) : isLoading ? (
         <div className="text-[14px] text-text-muted">Загрузка…</div>
       ) : rows.length === 0 ? (
-        <div className="text-[14px] text-text-muted">Пока нет {role === 'ADMIN' ? 'администраторов' : 'саппортов'}.</div>
+        <div className="text-[14px] text-text-muted">{q ? 'Ничего не найдено.' : `Пока нет ${role === 'ADMIN' ? 'администраторов' : 'саппортов'}.`}</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
           {rows.map((s) => (
@@ -379,18 +398,19 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
     onSuccess: () => { toast.success('Сотрудник удалён'); invalidate() },
     onError: handleStaffError,
   })
-  const meta = getUserStatusMeta(s.status)
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-3">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</span>
-          <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
+          <span className="truncate text-[13px] text-text-muted">{s.email}</span>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <UserStatusBadge status={s.status} />
           {s.invitePending && (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-700">Не подтверждён</span>
           )}
         </div>
-        <div className="truncate text-[13px] text-text-muted">{s.email}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Link
@@ -453,49 +473,52 @@ const ROLE_LABEL: Record<string, string> = { CLIENT: 'пользователей
 function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | 'MASTER'; actorId: string }) {
   const qc = useQueryClient()
   const [page, setPage] = useState(0)
+  const [search, setSearch] = useState('')
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'accounts', role, page],
     queryFn: () => adminApi.listUsers(page, role).then((r) => r.data.data ?? []),
   })
-  const rows: AdminUser[] = data ?? []
+  const allRows = (data ?? []) as AdminUserDetail[]
+  const q = search.trim().toLowerCase()
+  const rows: AdminUserDetail[] = q ? allRows.filter((u) => searchHaystack(u).includes(q)) : allRows
   const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'accounts', role] })
-
-  function primaryIdentifier(u: AdminUser): string {
-    const id = u.identifiers?.find((i) => i.provider === 'EMAIL') ?? u.identifiers?.[0]
-    return id?.value ?? u.id.slice(0, 8) + '…'
-  }
 
   if (isError) return <QueryErrorCard onRetry={refetch} />
 
   return (
     <div className="space-y-4">
+      <div className="relative">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Поиск по имени, email, телефону… (на этой странице)"
+          aria-label="Поиск аккаунтов"
+          className="pl-8 rounded-xl h-9"
+        />
+      </div>
+
       {isLoading ? (
         <div className="text-[14px] text-text-muted">Загрузка…</div>
       ) : rows.length === 0 ? (
-        <div className="text-[14px] text-text-muted">Нет {ROLE_LABEL[role]} на этой странице.</div>
+        <div className="text-[14px] text-text-muted">{q ? 'Ничего не найдено на этой странице.' : `Нет ${ROLE_LABEL[role]} на этой странице.`}</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
-          {rows.map((u) => {
-            const meta = getUserStatusMeta(u.status)
-            return (
-              <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-[14px] font-medium text-foreground">{primaryIdentifier(u)}</span>
-                    <span className={cn('rounded-full px-2 py-0.5 text-[11px]', meta.colorClass)}>{meta.label}</span>
-                  </div>
-                  <div className="truncate text-[12px] text-text-muted">{u.id}</div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusButtons userId={u.id} status={u.status} disabled={u.id === actorId} invalidate={invalidate} />
-                  <Link href={`/users/${u.id}`}>
-                    <Button variant="outline" size="sm">Открыть</Button>
-                  </Link>
-                </div>
+          {rows.map((u) => (
+            <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+              <div className="min-w-0 flex items-center gap-3">
+                <PersonIdentity user={u} />
+                <UserStatusBadge status={u.status} moderationStatus={u.masterProfile?.moderationStatus} />
               </div>
-            )
-          })}
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusButtons userId={u.id} status={u.status} disabled={u.id === actorId} invalidate={invalidate} />
+                <Link href={`/users/${u.id}`}>
+                  <Button variant="outline" size="sm">Открыть</Button>
+                </Link>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -504,7 +527,7 @@ function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | '
           ← Назад
         </Button>
         <span className="text-[13px] text-text-muted">Стр. {page + 1}</span>
-        <Button variant="outline" size="sm" disabled={rows.length < 50} onClick={() => setPage((p) => p + 1)}>
+        <Button variant="outline" size="sm" disabled={allRows.length < 50} onClick={() => setPage((p) => p + 1)}>
           Вперёд →
         </Button>
       </div>

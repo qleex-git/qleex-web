@@ -11,6 +11,7 @@ import {
 import { toast } from 'sonner'
 import type { AdminMasterProfile, VerifyAddressBody } from '@/types/admin'
 import { MapPin } from 'lucide-react'
+import { MasterAddressPicker, type MasterAddressResult } from '@/components/master/MasterAddressPicker'
 
 /**
  * In-profile address card + verification actions (APPROVE / REJECT / SNAP).
@@ -92,7 +93,7 @@ export function AddressVerifyCard({
           <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs"
             disabled={verify.isPending}
             onClick={() => setSnapOpen(true)}>
-            Исправить координаты
+            Исправить адрес
           </Button>
         </div>
       )}
@@ -132,42 +133,43 @@ function SnapDialog({
   onClose: () => void
   onConfirm: (body: VerifyAddressBody) => void
 }) {
-  const [lat, setLat] = useState(profile.latitude != null ? String(profile.latitude) : '')
-  const [lng, setLng] = useState(profile.longitude != null ? String(profile.longitude) : '')
+  // The picker live-syncs its result (address + point) on every edit/confirm.
+  const [picked, setPicked] = useState<MasterAddressResult | null>(null)
   const [reason, setReason] = useState('')
 
-  const latN = Number(lat)
-  const lngN = Number(lng)
-  const coordsValid = lat.trim() !== '' && lng.trim() !== '' &&
-    Number.isFinite(latN) && latN >= -90 && latN <= 90 &&
-    Number.isFinite(lngN) && lngN >= -180 && lngN <= 180
+  const lat = picked?.lat
+  const lng = picked?.lng
+  // SNAP requires real coordinates (backend rejects null lat/lng).
+  const coordsValid =
+    lat != null && lng != null &&
+    Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
+    Number.isFinite(lng) && lng >= -180 && lng <= 180
+  const addressValid = (picked?.address?.trim().length ?? 0) > 0
   const reasonValid = reason.trim().length >= 5
-  const canSubmit = coordsValid && reasonValid && !isPending
+  const canSubmit = coordsValid && addressValid && reasonValid && !isPending
 
   return (
     <Dialog open onOpenChange={(v) => { if (!v) onClose() }}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Исправить координаты</DialogTitle>
+          <DialogTitle>Исправить адрес</DialogTitle>
           <DialogDescription>
-            Координаты будут перезаписаны (источник GEOCODER, точность EXACT), адрес помечен подтверждённым.
+            Найдите адрес и поставьте точку на карте. Адрес и координаты будут перезаписаны
+            (источник GEOCODER, точность EXACT) и помечены подтверждёнными.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <label htmlFor="snap-lat" className="text-sm">
-              Широта
-              <input id="snap-lat" aria-label="Широта"
-                className="mt-1 h-10 w-full rounded-lg border border-border-rest px-3 text-sm"
-                inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="55.7601" />
-            </label>
-            <label htmlFor="snap-lng" className="text-sm">
-              Долгота
-              <input id="snap-lng" aria-label="Долгота"
-                className="mt-1 h-10 w-full rounded-lg border border-border-rest px-3 text-sm"
-                inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} placeholder="37.6089" />
-            </label>
-          </div>
+          <MasterAddressPicker
+            value={profile.address ?? ''}
+            initialCoords={profile.latitude != null && profile.longitude != null
+              ? { lat: profile.latitude, lng: profile.longitude }
+              : null}
+            cityHint={profile.city || undefined}
+            onChange={setPicked}
+          />
+          {!coordsValid && (picked?.address?.length ?? 0) > 0 && (
+            <p className="text-[12px] text-amber-600">Поставьте точку на карте — для сохранения нужны координаты.</p>
+          )}
           <label htmlFor="snap-reason" className="block text-sm">
             Причина
             <textarea id="snap-reason" aria-label="Причина"
@@ -179,7 +181,16 @@ function SnapDialog({
           <Button variant="outline" onClick={onClose} disabled={isPending}>Отмена</Button>
           <Button
             disabled={!canSubmit}
-            onClick={() => onConfirm({ action: 'SNAP', reason: reason.trim(), latitude: latN, longitude: lngN })}
+            onClick={() => {
+              if (lat == null || lng == null) return
+              onConfirm({
+                action: 'SNAP',
+                reason: reason.trim(),
+                latitude: lat,
+                longitude: lng,
+                address: picked?.address?.trim() || undefined,
+              })
+            }}
           >
             Сохранить
           </Button>
