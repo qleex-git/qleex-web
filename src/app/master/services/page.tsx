@@ -35,9 +35,12 @@ const schema = z.object({
   price: z.number().min(0, 'Цена не может быть отрицательной'),
   durationMinutes: z.number().min(5, 'Минимум 5 минут').max(480, 'Максимум 8 часов'),
   description: z.string().max(500, 'Максимум 500 символов').optional().or(z.literal('')),
-  // nullish, не optional: бэкенд сериализует category: null для услуг без
-  // категории (большинство существующих) — optional() блокировал бы сабмит.
-  category: z.enum(SERVICE_CATEGORY_VALUES).nullish(),
+  // Категория обязательна (модель Booksy «Service Type»): по ней клиенты находят
+  // услугу в каталоге И из неё автоматически выводятся специализации мастера.
+  // Кастомное сообщение вместо сырой англ. ошибки «Invalid option: expected one
+  // of …». Значение приходит из CategoryDropdown (undefined, не «»), поэтому
+  // preprocess не нужен — required enum роняет это сообщение и на undefined.
+  category: z.enum(SERVICE_CATEGORY_VALUES, { error: 'Выберите категорию' }),
   autoConfirm: z.boolean().optional(),
   aftercareText: z.string().max(1000, 'Максимум 1000 символов').optional().or(z.literal('')),
 })
@@ -155,11 +158,10 @@ export default function MasterServicesPage() {
             <Field label="Название" error={errors.title?.message} required>
               <FormInput data-testid="master-services-title-input" {...register('title')} placeholder="Стрижка" error={!!errors.title} />
             </Field>
-            <Field label="Категория" error={errors.category?.message}>
+            <Field label="Категория" error={errors.category?.message} required hint="Помогает клиентам найти вас в каталоге">
               <CategoryDropdown value={watch('category') as ServiceCategory | undefined} onChange={(v) => {
-                setValue('category', (v ?? undefined) as FormData['category'], { shouldValidate: true })
+                setValue('category', v as FormData['category'], { shouldValidate: true })
               }} />
-              <input type="hidden" {...register('category')} />
             </Field>
             <Field label="Описание" error={errors.description?.message}>
               <FormTextarea data-testid="master-services-description-input" {...register('description')} placeholder="Подробнее об услуге" rows={2} maxLength={500} />
@@ -210,7 +212,9 @@ export default function MasterServicesPage() {
         </div>
       ) : services.length === 0 ? (
         <EmptyState icon={<Scissors size={24} />} title="Нет услуг"
-          description="Добавьте первую услугу, чтобы клиенты могли записываться" page="master_services" data-testid="master-services-empty" />
+          description="Добавьте первую услугу, чтобы клиенты могли записываться"
+          primaryAction={{ label: 'Добавить услугу', onClick: openAdd }}
+          page="master_services" data-testid="master-services-empty" />
       ) : (
         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={services.map(s => s.id)} strategy={verticalListSortingStrategy}>

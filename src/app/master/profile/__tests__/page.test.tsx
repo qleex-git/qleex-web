@@ -6,11 +6,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 vi.mock('@/lib/api', () => ({
   mastersApi: {
     getMyProfile: vi.fn(),
+    updateProfile: vi.fn(),
+    createProfile: vi.fn(),
   },
   authApi: {
     deleteAccount: vi.fn(),
     restoreAccount: vi.fn(),
   },
+}))
+
+vi.mock('@/lib/revalidate-profile', () => ({
+  revalidatePublicProfile: vi.fn(),
 }))
 
 vi.mock('@/stores/city', () => ({
@@ -95,6 +101,42 @@ describe('Master Profile Page', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Сохранить изменения/i })).toBeInTheDocument()
     })
+  })
+
+  it('preserves existing specialization tags when services have no category (no wipe)', async () => {
+    const updateProfile = vi.mocked(mastersApi.updateProfile)
+    updateProfile.mockResolvedValue({ data: { data: profileData } } as never)
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          ...profileData,
+          address: 'ул. Тверская, д. 1',
+          specializationTags: ['haircut', 'coloring'],
+          // legacy service with no category → derives no tags
+          services: [{ id: 's1', title: 'Стрижка', price: 1000, durationMinutes: 60, active: true, category: null }],
+        },
+      },
+    } as never)
+
+    await act(async () => {
+      render(<ProfilePage />, { wrapper })
+    })
+
+    const nameInput = await screen.findByDisplayValue('Анна')
+    await act(async () => {
+      fireEvent.change(nameInput, { target: { value: 'Анна Б' } })
+    })
+    const saveBtn = await screen.findByRole('button', { name: /Сохранить изменения/i })
+    await act(async () => {
+      fireEvent.click(saveBtn)
+    })
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalled())
+    const payload = (updateProfile.mock.calls[0]![0] ?? {}) as { tags?: string[] }
+    // The CRITICAL fix: existing tags are NOT wiped to [] just because the
+    // master's services lack categories.
+    expect(payload.tags).toEqual(['haircut', 'coloring'])
   })
 
   it('displays form fields (displayName, city select, bio)', async () => {

@@ -19,6 +19,8 @@ vi.mock('@/lib/location/geolocation', () => ({
   useCurrentLocation: () => ({ request: vi.fn().mockResolvedValue(null), isRequesting: false }),
 }))
 
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
 // Map stub: exposes buttons to simulate moveEnd (pan) at a given zoom + a tap.
 vi.mock('@/components/shared/LazyMapView', () => ({
   LazyMapView: (props: {
@@ -41,14 +43,27 @@ beforeEach(() => {
 })
 
 describe('MasterAddressPicker', () => {
-  it('does NOT commit on typing — only on «Подтвердить»', async () => {
+  it('does NOT call onChange on mount (autoLocate off → no unsolicited form dirty)', async () => {
+    const onChange = vi.fn()
+    render(<MasterAddressPicker value="ул. Тверская, д. 1" cityHint="Москва" onChange={onChange} />)
+    // Give any mount effects a tick to settle.
+    await new Promise((r) => setTimeout(r, 50))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('live-syncs the typed address so plain Save works (no mandatory confirm)', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup({ delay: null })
     render(<MasterAddressPicker value="" cityHint="Москва" onChange={onChange} />)
 
     await user.type(screen.getByRole('combobox'), 'Тверская')
-    expect(onChange).not.toHaveBeenCalled() // panning/typing never commits
+    // Typing now commits live → the parent form goes dirty and «Сохранить» works
+    // without first clicking «Подтвердить» (the original bug).
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+    expect(onChange.mock.calls.at(-1)![0]).toMatchObject({ address: 'Тверская' })
 
+    // «Подтвердить» still emits the current value (feedback path).
+    onChange.mockClear()
     await user.click(screen.getByRole('button', { name: /Подтвердить адрес/i }))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange.mock.calls[0]![0]).toMatchObject({ address: 'Тверская' })

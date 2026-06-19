@@ -21,8 +21,10 @@ import { ProfileTypeSelector, type ProfileType } from '@/components/master/Profi
 import { ProfileTypeSwitchDialog } from '@/components/master/ProfileTypeSwitchDialog'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
 import type { AccessNotes } from '@/lib/location/types'
-import { ChevronDown, Instagram, Music2, Send, Globe, ExternalLink, Clock, AlertCircle, Ban } from 'lucide-react'
-import { ALL_SPECIALIZATIONS, SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
+import { ChevronDown, Instagram, Music2, Send, Globe, ExternalLink } from 'lucide-react'
+import { ModerationBanner } from '@/components/master/ModerationBanner'
+import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
+import Link from 'next/link'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
 import { revalidatePublicProfile } from '@/lib/revalidate-profile'
 import { cn } from '@/lib/utils'
@@ -65,16 +67,33 @@ export default function MasterProfilePage() {
     resolver: zodResolver(schema),
   })
 
-  // Specialization chips are scoped to the categories the master actually
-  // offers (derived from their services), matching the onboarding picker — a
-  // hair master shouldn't be able to self-tag "Лазерная эпиляция" and pollute
-  // the HAIR_REMOVAL catalog filter. Fall back to the full list when the master
-  // has no services yet (they aren't catalog-filterable until they add one).
-  const specOptions = useMemo(() => {
+  // Specializations are DERIVED from the categories of the master's services —
+  // a single source of truth (Services), no separate manual picker (Booksy/Fresha
+  // model). Honest derivation: ONE representative tag per category (the primary
+  // entry, e.g. HAIRCUTS→«Стрижки»), NOT every sub-specialization — auto-asserting
+  // keratin/extensions from a single haircut service would pollute the catalog
+  // filter and mislead clients. De-duped, capped at 12.
+  const derivedSpecializations = useMemo(() => {
     const cats = new Set((profile?.services ?? []).map((s) => s.category).filter(Boolean))
-    if (cats.size === 0) return ALL_SPECIALIZATIONS
-    return [...cats].flatMap((c) => SPECIALIZATIONS_BY_CATEGORY[c as keyof typeof SPECIALIZATIONS_BY_CATEGORY] ?? [])
+    const seen = new Set<string>()
+    const unique: { key: string; label: string }[] = []
+    for (const c of cats) {
+      const primary = SPECIALIZATIONS_BY_CATEGORY[c as keyof typeof SPECIALIZATIONS_BY_CATEGORY]?.[0]
+      if (!primary || seen.has(primary.key)) continue
+      seen.add(primary.key)
+      unique.push(primary)
+      if (unique.length >= 12) break
+    }
+    return unique
   }, [profile?.services])
+  const derivedTagKeys = useMemo(() => derivedSpecializations.map((o) => o.key), [derivedSpecializations])
+
+  // Bounded «Работаю с (год)» options — current year back 60 years; no future /
+  // impossible years selectable.
+  const yearOptions = useMemo(() => {
+    const cy = new Date().getFullYear()
+    return Array.from({ length: 61 }, (_, i) => cy - i)
+  }, [])
 
   // Initialize the form from server data (or registration name when no profile yet). Reacts ONLY to
   // the data-load signals (profile / isFetched) — NOT to user?.name or isDirty, which are read as
@@ -130,7 +149,10 @@ export default function MasterProfilePage() {
         socialTelegram: normalizeSocialHandle(data.socialTelegram) || undefined,
         website: data.website?.trim() || undefined,
         workingSince: data.workingSince ?? undefined,
-        tags: data.tags ?? [],
+        // Specializations are derived from service categories, not hand-edited.
+        // Fall back to existing tags when nothing derives (e.g. legacy services
+        // with no category) so a save never WIPES a master's existing tags.
+        tags: derivedTagKeys.length > 0 ? derivedTagKeys : (data.tags ?? profile?.specializationTags ?? []),
         minAdvanceMinutes: data.minAdvanceMinutes ?? undefined, maxAdvanceDays: data.maxAdvanceDays ?? undefined,
       }
       return profile
@@ -149,8 +171,11 @@ export default function MasterProfilePage() {
         setUser({ ...user, name: vars.displayName })
       }
       // Mark the form pristine at the just-saved values so the save bar hides and a later
-      // background refetch doesn't re-reset over the same data.
-      reset(vars)
+      // background refetch doesn't re-reset over the same data. Use the tags actually
+      // SENT (derived, with fallback) — not the stale form value — so the pristine
+      // snapshot matches what the server stored.
+      const sentTags = derivedTagKeys.length > 0 ? derivedTagKeys : (vars.tags ?? profile?.specializationTags ?? [])
+      reset({ ...vars, tags: sentTags })
       toast.success('Профиль сохранён')
     },
     onError: (err) => handleMutationError(err),
@@ -365,45 +390,49 @@ export default function MasterProfilePage() {
 
         {/* ═══ Специализация и опыт ═══ */}
         <Section title="Специализация и опыт" description="Повышают доверие и помогают клиентам вас найти">
-          <Field label="Специализация">
-            <div className="flex flex-wrap gap-2">
-              {(() => {
-                // Show the scoped options + any already-selected tag that's
-                // outside the current categories, so legacy cross-category tags
-                // stay visible and removable.
-                const selected = watch('tags') ?? []
-                const keys = new Set(specOptions.map((o) => o.key))
-                const extras = ALL_SPECIALIZATIONS.filter((o) => selected.includes(o.key) && !keys.has(o.key))
-                return [...specOptions, ...extras]
-              })().map((opt) => {
-                const on = (watch('tags') ?? []).includes(opt.key)
-                return (
-                  <button
-                    type="button"
-                    key={opt.key}
-                    onClick={() => {
-                      const cur = watch('tags') ?? []
-                      setValue('tags', on ? cur.filter((k) => k !== opt.key) : (cur.length >= 12 ? cur : [...cur, opt.key]), { shouldDirty: true })
-                    }}
-                    className={cn(
-                      'rounded-full border px-3 py-1.5 text-[13px] transition-colors',
-                      on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                )
-              })}
-            </div>
+          {/* Specializations are auto-derived from the categories of your services
+              (no manual picker) — keeps Services as the single source of truth. */}
+          <Field label="Специализация" hint="Формируется автоматически из категорий ваших услуг">
+            {derivedSpecializations.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-[13px] text-muted-foreground">Клиенты найдут вас по:</p>
+                <div className="flex flex-wrap gap-2">
+                  {derivedSpecializations.map((opt) => (
+                    <span
+                      key={opt.key}
+                      className="rounded-full border border-border-rest bg-surface-tinted px-3 py-1.5 text-[13px] text-foreground/70"
+                    >
+                      {opt.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-[13px] text-muted-foreground">
+                Добавьте услуги — и клиенты смогут найти вас по специализации.{' '}
+                <Link href="/master/services" className="font-medium text-primary hover:underline">
+                  Добавить услуги →
+                </Link>
+              </p>
+            )}
           </Field>
-          <Field label="Работаю с (год)" error={errors.workingSince?.message}>
-            <FormInput
-              type="number"
-              digitsOnly
-              {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
-              placeholder={`Например, ${new Date().getFullYear() - 5}`}
-              className="max-w-[180px]"
-            />
+          <Field label="Работаю с (год)" error={errors.workingSince?.message} hint="Опыт повышает доверие клиентов">
+            {/* Bounded year dropdown — нельзя выбрать будущий или нереальный год
+                (constrain-at-the-control, как в BirthDatePicker). */}
+            <div className="relative max-w-[180px]">
+              <select
+                {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
+                className={cn(
+                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-[14px] text-foreground outline-none transition-colors',
+                  'focus:border-primary focus:ring-2 focus:ring-primary/10',
+                  errors.workingSince ? 'border-state-error' : 'border-border-rest',
+                )}
+              >
+                <option value="">—</option>
+                {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            </div>
           </Field>
         </Section>
 
@@ -564,82 +593,4 @@ export default function MasterProfilePage() {
   )
 }
 
-// Rejection-category code → Russian label (mirrors the admin moderation taxonomy
-// and the backend ModerationRejectionCategory enum).
-const MODERATION_CATEGORY_LABELS: Record<string, string> = {
-  PHOTO_QUALITY: 'Качество фото',
-  STOCK_OR_NOT_OWN_PHOTO: 'Чужие/стоковые фото',
-  CONTACT_INFO_IN_PROFILE: 'Контакты в профиле',
-  INCOMPLETE_PROFILE: 'Неполный профиль',
-  WRONG_CATEGORY: 'Неверная категория',
-  INAPPROPRIATE_CONTENT: 'Недопустимый контент',
-  PROHIBITED_OR_UNLICENSED_SERVICE: 'Запрещённая/нелицензир. услуга',
-  SUSPECTED_FRAUD: 'Подозрение на мошенничество',
-  OTHER: 'Другое',
-}
-
-/**
- * Cabinet-facing moderation status banner. Populated only on the master's own
- * private profile endpoint. APPROVED (or undefined, e.g. moderation off) renders
- * nothing — the profile is live.
- */
-function ModerationBanner({
-  status,
-  reasonCategory,
-  reasonNote,
-}: {
-  status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
-  reasonCategory?: string | null
-  reasonNote?: string | null
-}) {
-  if (!status || status === 'APPROVED') return null
-
-  if (status === 'PENDING') {
-    return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex gap-3" data-testid="moderation-banner-pending">
-        <Clock size={20} className="shrink-0 text-amber-600 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-semibold text-amber-800">Профиль на проверке</p>
-          <p className="text-sm text-amber-700">
-            Обычно проверяем в течение 1 рабочего дня. После одобрения профиль появится в каталоге.
-            Вы можете продолжать редактировать профиль.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  if (status === 'REJECTED') {
-    const categoryLabel = reasonCategory ? MODERATION_CATEGORY_LABELS[reasonCategory] ?? reasonCategory : null
-    return (
-      <div className="rounded-2xl border border-state-error/30 bg-state-error/5 p-4 flex gap-3" data-testid="moderation-banner-rejected">
-        <AlertCircle size={20} className="shrink-0 text-state-error mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-semibold text-state-error">Профиль отклонён</p>
-          {categoryLabel && <p className="text-sm text-foreground">Причина: {categoryLabel}</p>}
-          {reasonNote && <p className="text-sm text-text-muted">{reasonNote}</p>}
-          <p className="text-sm text-state-error">
-            Исправьте профиль и сохраните — он снова уйдёт на проверку.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  // BLOCKED — terminal, no resubmit affordance.
-  const categoryLabel = reasonCategory ? MODERATION_CATEGORY_LABELS[reasonCategory] ?? reasonCategory : null
-  return (
-    <div className="rounded-2xl border border-gray-300 bg-gray-100 p-4 flex gap-3" data-testid="moderation-banner-blocked">
-      <Ban size={20} className="shrink-0 text-gray-600 mt-0.5" />
-      <div className="space-y-1">
-        <p className="font-semibold text-gray-800">Профиль заблокирован</p>
-        {categoryLabel && <p className="text-sm text-foreground">Причина: {categoryLabel}</p>}
-        {reasonNote && <p className="text-sm text-text-muted">{reasonNote}</p>}
-        <p className="text-sm text-gray-600">
-          Если вы считаете, что это ошибка, напишите в поддержку: hello@qleex.com
-        </p>
-      </div>
-    </div>
-  )
-}
 

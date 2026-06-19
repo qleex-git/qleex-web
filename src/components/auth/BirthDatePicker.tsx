@@ -293,6 +293,7 @@ export function BirthDatePicker({
           maxLength={10}
           className={cn(
             'h-12 w-full rounded-xl border bg-surface-base pl-3.5 pr-12 text-sm outline-none transition-colors',
+            'text-foreground placeholder:text-text-placeholder',
             'focus:ring-2 focus:ring-primary/10 focus:border-primary',
             isError
               ? 'border-state-error focus:border-state-error focus:ring-state-error/10'

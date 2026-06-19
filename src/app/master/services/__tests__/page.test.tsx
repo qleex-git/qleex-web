@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -93,5 +94,25 @@ describe('Master Services Page', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Добавить/i })).toBeInTheDocument()
     })
+  })
+
+  it('shows a friendly required-category error (not the raw zod enum dump)', async () => {
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileWithServices } } as never)
+    const user = userEvent.setup({ delay: null })
+
+    await act(async () => {
+      render(<ServicesPage />, { wrapper })
+    })
+    await waitFor(() => expect(screen.getByRole('button', { name: /Добавить/i })).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /Добавить/i }))
+    await user.type(screen.getByTestId('master-services-title-input'), 'Стрижка')
+    await user.type(screen.getByTestId('master-services-price-input'), '1500')
+
+    // Submit without choosing a category.
+    fireEvent.submit(screen.getByTestId('master-services-save-btn').closest('form')!)
+
+    await waitFor(() => expect(screen.getByText('Выберите категорию')).toBeInTheDocument())
+    expect(screen.queryByText(/Invalid option/i)).not.toBeInTheDocument()
   })
 })

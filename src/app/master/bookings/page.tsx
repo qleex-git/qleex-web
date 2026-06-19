@@ -107,6 +107,7 @@ function MasterBookingsPageInner() {
               icon={<CalendarDays size={24} />}
               title="Записей пока нет"
               description="Заполните профиль и добавьте услуги — клиенты смогут к вам записаться"
+              primaryAction={{ label: 'Заполнить профиль', href: '/master/profile' }}
               page="master_bookings"
               data-testid="master-bookings-empty"
             />
@@ -183,7 +184,9 @@ function MasterBookingsPageInner() {
           </div>
           {!isLoading && filtered.length === 0 && (
             <EmptyState icon={<CalendarDays size={24} />} title="Записей пока нет"
-              description="Заполните профиль и добавьте услуги" page="master_bookings" data-testid="master-bookings-empty" />
+              description="Заполните профиль и добавьте услуги"
+              primaryAction={{ label: 'Заполнить профиль', href: '/master/profile' }}
+              page="master_bookings" data-testid="master-bookings-empty" />
           )}
         </div>
 

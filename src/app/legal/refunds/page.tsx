@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
 import { LegalFooter } from '@/components/legal/LegalFooter'
 
@@ -120,12 +121,12 @@ export default function RefundPolicyPage() {
           до 15 рабочих дней (продление до 30 рабочих дней при сложных спорах
           с обязательным письменным уведомлением Клиента, 289-ФЗ ст.13).
           Подробный порядок —{' '}
-          <a
+          <Link
             href="/legal/dispute-procedure"
             className="text-primary hover:underline"
           >
             в политике досудебного урегулирования
-          </a>
+          </Link>
           .
         </Section>
       </LegalDocStub>

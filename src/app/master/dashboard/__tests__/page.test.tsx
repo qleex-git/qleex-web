@@ -16,6 +16,9 @@ vi.mock('@/hooks/useMasterStats', () => ({
 vi.mock('@/components/master/ProfileCompleteness', () => ({
   ProfileCompleteness: ({ completeness }: { completeness: number }) =>
     React.createElement('div', { 'data-testid': 'profile-completeness' }, `${completeness}%`),
+  // DashboardIndividual imports this helper alongside the component.
+  isGoLiveReady: (p: { services?: unknown[]; schedule?: unknown[]; address?: string }) =>
+    (p?.services?.length ?? 0) > 0 && (p?.schedule?.length ?? 0) > 0 && !!p?.address,
 }))
 vi.mock('@/components/master/ProfileCompleteCelebration', () => ({
   ProfileCompleteCelebration: ({ onDismiss }: { visible: boolean; onDismiss: () => void }) =>

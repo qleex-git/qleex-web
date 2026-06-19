@@ -9,7 +9,9 @@ import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCar
 import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
-import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ProfileCompleteness, isGoLiveReady } from '@/components/master/ProfileCompleteness'
+import { ModerationStatusCard } from '@/components/master/ModerationStatusCard'
+import { FirstRunWelcome } from '@/components/master/FirstRunWelcome'
 import { ShareProfileCard } from '@/components/master/ShareProfileCard'
 import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
 import { MasterPromoCelebration } from '@/components/master/MasterPromoCelebration'
@@ -116,11 +118,20 @@ export function DashboardIndividual() {
         </Link>
       </div>
 
-      {/* ═══ PROFILE COMPLETENESS ═══ */}
+      {/* ═══ SETUP / GO-LIVE HUB (persistent while not bookable or low strength) ═══
+          Shown above earnings/stats so the first screen is action, not zeros. */}
       {showCelebration && <ProfileCompleteCelebration visible onDismiss={dismissCelebration} />}
-      {!showCelebration && myProfile && stats != null && stats.profileCompleteness < 100 && (
+      {!showCelebration && myProfile && stats != null && (stats.profileCompleteness < 100 || !isGoLiveReady(myProfile)) && (
         <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} source="dashboard" />
       )}
+
+      {/* ═══ FIRST-RUN WELCOME (one-time warm greeting) ═══ */}
+      {myProfile && stats != null && (stats.profileCompleteness < 100 || !isGoLiveReady(myProfile)) && (
+        <FirstRunWelcome userId={user?.id} profile={myProfile} />
+      )}
+
+      {/* ═══ MODERATION STATUS — timeline + what-you-can-do (non-approved) ═══ */}
+      {myProfile && <ModerationStatusCard profile={myProfile} />}
 
       {/* ═══ FEE PROMO ═══ */}
       {/* The 0%-commission promo only makes sense when payments (and thus a

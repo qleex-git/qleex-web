@@ -13,6 +13,9 @@ import type { RevenueByDay } from '@/types/api'
 import type { PeriodPreset } from '@/components/master/PeriodSelector'
 import { QuickAction, DeltaBadge } from './shared'
 import { MasterBreakdownTable } from './MasterBreakdownTable'
+import { ModerationBanner } from '@/components/master/ModerationBanner'
+import { useQuery } from '@tanstack/react-query'
+import { mastersApi } from '@/lib/api'
 
 type ChartMode = 'revenue' | 'bookings'
 
@@ -23,6 +26,13 @@ export function DashboardSalon() {
   const { from, to } = period
   const { data: stats, isLoading } = useSalonStats(from, to)
   const { data: salonMasters } = useSalonMasters()
+  // Cached from dashboard/page.tsx — surfaces the owner's moderation status.
+  const { data: myProfile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    staleTime: 30_000,
+    retry: false,
+  })
 
   const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
     onChangePreset(newPreset)
@@ -88,6 +98,14 @@ export function DashboardSalon() {
       />
 
       <SalonHeader />
+
+      {myProfile && (
+        <ModerationBanner
+          status={myProfile.moderationStatus}
+          reasonCategory={myProfile.moderationReasonCategory}
+          reasonNote={myProfile.moderationReasonNote}
+        />
+      )}
 
       {/* ═══ SUMMARY STAT CARDS ═══ */}
       {isLoading ? (

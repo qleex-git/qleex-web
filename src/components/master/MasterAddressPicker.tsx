@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Crosshair, MapPin, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { AddressInput } from './AddressInput'
 import { LazyMapView } from '@/components/shared/LazyMapView'
 import { ArrivalDetailsForm } from '@/components/location/picker/ArrivalDetailsForm'
@@ -70,10 +71,22 @@ export function MasterAddressPicker({
     handleMapTap,
     handleGeolocate,
     handleMapLoad,
-  } = useMapReverse({ initialAddress: value, initialCoords, cityHint, autoLocate: true })
+    // autoLocate OFF: auto-prompting geolocation on load was both an unsolicited
+    // permission prompt and — with live-sync — silently wrote an unconfirmed GPS
+    // address into the form (dirtying it). The explicit «моя геопозиция» button
+    // keeps geolocation user-initiated.
+  } = useMapReverse({ initialAddress: value, initialCoords, cityHint, autoLocate: false })
 
-  const confirm = useCallback(() => {
-    onChange({
+  // Keep the latest onChange in a ref — the parent passes an inline closure that
+  // changes identity every render; depending on it in the live-sync effect would
+  // fire on every render instead of only when the address actually changes.
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
+
+  const buildResult = useCallback(
+    (): MasterAddressResult => ({
       address: preview.address,
       lat: preview.coords?.lat,
       lng: preview.coords?.lng,
@@ -83,8 +96,30 @@ export function MasterAddressPicker({
       fiasId: preview.coords ? preview.fiasId : undefined,
       kladrId: preview.coords ? preview.kladrId : undefined,
       accessNotes,
-    })
-  }, [onChange, preview, accessNotes])
+    }),
+    [preview, accessNotes],
+  )
+
+  // Live-sync to the parent form as the master types / picks a suggestion / pans
+  // the map — so plain «Сохранить» works WITHOUT a separate confirm click
+  // (Uber/Booksy single-save pattern). Skip the first render so the initial value
+  // echoed back from `value` doesn't dirty the form on mount.
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
+    onChangeRef.current(buildResult())
+  }, [buildResult])
+
+  // Explicit confirm — no longer a save gate (live-sync already keeps the form in
+  // sync). It commits the current point and gives visible feedback so the master
+  // knows the next step is the sticky «Сохранить» bar at the bottom.
+  const confirm = useCallback(() => {
+    onChangeRef.current(buildResult())
+    toast.success('Адрес подтверждён — нажмите «Сохранить», чтобы применить')
+  }, [buildResult])
 
   const hasPoint = preview.coords != null
   const serviceCircle =
@@ -153,8 +188,10 @@ export function MasterAddressPicker({
       <button
         type="button"
         onClick={confirm}
-        // Block a blank confirm + confirm-while-resolving (mirrors the unified picker).
-        disabled={!preview.address || ui.reverseBusy}
+        // Only blocked on an empty address. NOT gated on reverseBusy anymore — a
+        // stuck reverse-geocode used to freeze this button permanently, and the
+        // form is already live-synced, so confirm is feedback-only.
+        disabled={!preview.address}
         className={cn(
           'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
           'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',

@@ -232,15 +232,21 @@ export default function MasterOnboardingPage() {
     await qc.invalidateQueries({ queryKey: ['master', 'me'] })
   }
 
-  // ── Step 2.5: persist specialization tags (optional) ──
+  // ── Step 2.5: persist specialization tags, DERIVED from the chosen categories ──
+  // (no manual specialization picker — Services/categories are the single source).
   async function saveCategoriesStep() {
-    if (specializations.length === 0) {
+    // One representative tag per category (primary entry) — honest discovery,
+    // never auto-asserts sub-skills the master didn't choose.
+    const tags = Array.from(
+      new Set(categories.map((c) => SPECIALIZATIONS_BY_CATEGORY[c]?.[0]?.key).filter(Boolean) as string[]),
+    ).slice(0, 12)
+    if (tags.length === 0) {
       go(3, 'next')
       return
     }
     setBusy(true)
     try {
-      await patchProfile({ tags: specializations })
+      await patchProfile({ tags })
       go(3, 'next')
     } catch {
       toast.error('Не удалось сохранить специализацию. Попробуйте ещё раз')
@@ -476,26 +482,6 @@ export default function MasterOnboardingPage() {
                 )
               })}
             </div>
-            {categories.some((c) => (SPECIALIZATIONS_BY_CATEGORY[c]?.length ?? 0) > 0) && (
-              <div className="space-y-2">
-                <p className="text-[13px] font-medium text-foreground/70">Специализация (необязательно)</p>
-                <div className="flex flex-wrap gap-2">
-                  {categories.flatMap((c) => SPECIALIZATIONS_BY_CATEGORY[c] ?? []).map((opt) => {
-                    const on = specializations.includes(opt.key)
-                    return (
-                      <button
-                        type="button"
-                        key={opt.key}
-                        onClick={() => setSpecializations((prev) => (on ? prev.filter((k) => k !== opt.key) : prev.length >= 12 ? prev : [...prev, opt.key]))}
-                        className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
-                      >
-                        {on && <Check size={12} className="mr-1 inline" />}{opt.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
             <div className="flex gap-2">
               <GhostButton onClick={() => go(3, 'skip')}>Пропустить</GhostButton>
               <PrimaryButton onClick={saveCategoriesStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>

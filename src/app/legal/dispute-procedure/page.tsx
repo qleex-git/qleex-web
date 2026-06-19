@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
 import { LegalFooter } from '@/components/legal/LegalFooter'
 
@@ -46,9 +47,9 @@ export default function DisputeProcedurePage() {
             <li>
               <strong>Ранжирование и видимость профиля мастера</strong> — до{' '}
               <strong>15 рабочих дней</strong>; см.{' '}
-              <a href="/legal/ranking-policy" className="text-primary hover:underline">
+              <Link href="/legal/ranking-policy" className="text-primary hover:underline">
                 политику ранжирования
-              </a>
+              </Link>
               ;
             </li>
             <li>

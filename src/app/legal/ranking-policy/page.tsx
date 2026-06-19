@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
 import { LegalFooter } from '@/components/legal/LegalFooter'
 
@@ -95,9 +96,9 @@ export default function RankingPolicyPage() {
           </a>
           . Срок ответа — до 15 рабочих дней (досудебное урегулирование по 289-ФЗ
           ст.13). Подробности в{' '}
-          <a href="/legal/dispute-procedure" className="text-primary hover:underline">
+          <Link href="/legal/dispute-procedure" className="text-primary hover:underline">
             политике досудебного урегулирования
-          </a>
+          </Link>
           .
         </Section>
 

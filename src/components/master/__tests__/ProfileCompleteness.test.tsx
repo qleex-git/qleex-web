@@ -14,6 +14,7 @@ const fullProfile: MasterProfile = {
   id: 'm1',
   userId: 'u1',
   addressVerification: 'VERIFIED',
+  address: 'ул. Тверская, д. 1',
   displayName: 'Анна',
   bio: 'Мастер маникюра',
   avatarUrl: 'https://example.com/avatar.jpg',
@@ -63,9 +64,18 @@ describe('ProfileCompleteness', () => {
     expect(bar.style.width).toBe('55%')
   })
 
-  it('shows milestone copy for < 40%', () => {
+  it('shows a go-live steps headline while not bookable', () => {
+    // emptyProfile has no services/schedule/address → not go-live-ready, so the
+    // headline names the outcome (steps to taking bookings) rather than a milestone.
     render(<ProfileCompleteness completeness={20} profile={emptyProfile} />)
-    expect(screen.getByText('Профиль почти пустой')).toBeInTheDocument()
+    expect(screen.getByText(/до приёма записей/i)).toBeInTheDocument()
+  })
+
+  it('keeps guiding a 100%-strength profile that is not go-live-ready (no address)', () => {
+    // 100% strength but no street address → still rendered (the % excludes address).
+    const noAddress = { ...fullProfile, address: undefined }
+    const { container } = render(<ProfileCompleteness completeness={100} profile={noAddress} />)
+    expect(container.innerHTML).not.toBe('')
   })
 
   it('highlights highest-priority next action CTA', () => {

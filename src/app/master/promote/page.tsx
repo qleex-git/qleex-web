@@ -12,9 +12,11 @@ import { MasterBehavioralBadges } from '@/components/master/MasterBehavioralBadg
 import { SharedLinkStatsCard } from '@/components/master/SharedLinkStatsCard'
 import { ShareAssetsCard } from '@/components/master/ShareAssetsCard'
 import { PromoSlotCard } from '@/components/master/PromoSlotCard'
+import { ModerationBanner } from '@/components/master/ModerationBanner'
 import { useMilestoneToasts } from '@/hooks/useMilestoneToasts'
 import { track } from '@/lib/analytics'
-import { Star, MessageSquare, CheckCircle2, Heart, Clock } from 'lucide-react'
+import Link from 'next/link'
+import { Star, MessageSquare, CheckCircle2, Heart, Clock, Rocket } from 'lucide-react'
 
 /**
  * Продвижение — the master's growth hub. A top-level nav entry (not behind the gear) because the
@@ -37,6 +39,12 @@ export default function PromotePage() {
   const completeness = profile?.profileCompleteness
   const months = stats ? Math.max(1, Math.floor(stats.memberSinceDays / 30)) : null
 
+  // A brand-new master has no reviews / completed visits yet → most growth cards
+  // self-hide and the zeroed social-proof strip reads as a near-blank page. Show a
+  // purposeful "getting started" state instead (empty-state best practice).
+  const hasActivity = (stats?.reviewCount ?? 0) > 0 || (stats?.completedBookings ?? 0) > 0
+  const notApproved = !!profile?.moderationStatus && profile.moderationStatus !== 'APPROVED'
+
   // delta = trailing-7d momentum ("+N за неделю"), the dynamic signal next to the static total.
   const proof: { icon: React.ElementType; value: string; label: string; delta?: number }[] = stats ? [
     { icon: Star, value: stats.averageRating ? stats.averageRating.toFixed(1) : '—', label: 'рейтинг' },
@@ -55,8 +63,45 @@ export default function PromotePage() {
         </p>
       </div>
 
-      {/* Social-proof strip — pride + value, from the master's own stats. */}
-      {proof.length > 0 && (
+      {/* Moderation status — growth tools only matter once the profile is live. */}
+      {profile && (
+        <ModerationBanner
+          status={profile.moderationStatus}
+          reasonCategory={profile.moderationReasonCategory}
+          reasonNote={profile.moderationReasonNote}
+        />
+      )}
+
+      {/* Getting-started state for a fresh master — meaningful fallback instead of
+          a page full of zeros (heading + motivation + primary CTA). */}
+      {isFetched && profile && !hasActivity && (
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5 p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Rocket size={16} />
+            </span>
+            <h2 className="font-display text-[17px] font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
+          </div>
+          <p className="mt-1.5 text-[13px] text-foreground/60">
+            {notApproved
+              ? 'Профиль на проверке (обычно ≤1 рабочего дня). После публикации он появится в каталоге, а ссылку и QR-код можно будет отправлять клиентам. Пока подготовьте услуги, расписание и портфолио.'
+              : 'Поделитесь ссылкой на профиль — первые отзывы и бейджи появятся после первых записей.'}
+          </p>
+          {completeness != null && completeness < 100 && (
+            <Link
+              href="/master/profile"
+              onClick={() => track('promote_finish_profile_clicked')}
+              className="mt-3 inline-flex items-center rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+            >
+              Заполнить профиль
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Social-proof strip — pride + value, from the master's own stats. Hidden
+          until there's real activity so a new master doesn't see a wall of zeros. */}
+      {hasActivity && proof.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {proof.map(({ icon: Icon, value, label, delta }) => (
             <div key={label} className="relative rounded-2xl border border-border-rest bg-white p-3 text-center">
@@ -87,10 +132,12 @@ export default function PromotePage() {
 
       {profile && <MasterPublicPreview profile={profile} />}
 
-      {profile?.slug && <ShareProfileCard slug={profile.slug} source="promote" />}
+      {/* Share surfaces only AFTER approval — the public profile + QR 404 while
+          PENDING, so showing them would hand the master dead links. */}
+      {profile?.slug && !notApproved && <ShareProfileCard slug={profile.slug} source="promote" />}
 
       {/* Visual share assets — branded QR + one-tap story image (unified card). */}
-      {profile && <ShareAssetsCard profile={profile} />}
+      {profile && !notApproved && <ShareAssetsCard profile={profile} />}
 
       {isFetched && profile && completeness != null && completeness < 100 && (
         <ProfileCompleteness completeness={completeness} profile={profile} source="promote" />
