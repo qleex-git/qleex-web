@@ -463,6 +463,10 @@ export interface ChatMessage {
   // M3+: 'ALL' | 'MASTER_ONLY' | 'CLIENT_ONLY'. Server already filters per viewer;
   // the field lets the client render system cards and gate them defensively.
   visibility?: string
+  // M6 — photo attachment (messageType === 'IMAGE').
+  attachmentUrl?: string | null
+  attachmentWidth?: number | null
+  attachmentHeight?: number | null
   createdAt: string
 }
 

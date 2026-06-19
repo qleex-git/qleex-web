@@ -83,3 +83,30 @@ export async function uploadImageToS3(file: File): Promise<{ publicUrl: string; 
 
   return { publicUrl, key }
 }
+
+/** Read an image file's natural dimensions (best-effort; 0×0 on failure). */
+function readImageSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => { URL.revokeObjectURL(url); resolve({ width: img.naturalWidth, height: img.naturalHeight }) }
+    img.onerror = () => { URL.revokeObjectURL(url); resolve({ width: 0, height: 0 }) }
+    img.src = url
+  })
+}
+
+/** Upload a chat photo (purpose=chat namespace) and return what the chat message needs. */
+export async function uploadChatImage(
+  file: File,
+): Promise<{ key: string; contentType: string; width: number; height: number }> {
+  const contentType = normalizeImageType(file.type)
+  const { data: resp } = await mastersApi.getPresignedUploadUrl(contentType, file.size, 'chat')
+  const { uploadUrl, key } = resp.data!
+  if (!isAllowedUploadUrl(uploadUrl)) throw new Error('Upload blocked: disallowed host')
+
+  const size = await readImageSize(file)
+  const uploadResp = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
+  if (!uploadResp.ok) throw new Error(`Upload failed: ${uploadResp.status} ${uploadResp.statusText}`)
+
+  return { key, contentType, width: size.width, height: size.height }
+}

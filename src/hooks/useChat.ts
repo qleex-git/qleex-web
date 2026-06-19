@@ -76,14 +76,17 @@ export function useChat(bookingId: string, enabled: boolean) {
   }, [data?.messages])
 
   const sendMutation = useMutation({
-    mutationFn: async ({ message, clientMessageId }: { message: string; clientMessageId: string }) => {
-      const res = await chatApi.send(bookingId, { message, clientMessageId })
+    mutationFn: async ({ message, clientMessageId, attachment }: {
+      message: string; clientMessageId: string
+      attachment?: { attachmentObjectKey: string; attachmentContentType: string; attachmentWidth: number; attachmentHeight: number }
+    }) => {
+      const res = await chatApi.send(bookingId, { message, clientMessageId, ...attachment })
       return res.data.data as ChatMessage
     },
-    onMutate: ({ message, clientMessageId }) => {
+    onMutate: ({ message, clientMessageId, attachment }) => {
       setPendingMessages((prev) => [
         ...prev,
-        { tempId: clientMessageId, message, status: 'pending' },
+        { tempId: clientMessageId, message: message || (attachment ? '📷 Фото' : ''), status: 'pending' },
       ])
     },
     onSuccess: (_data, { clientMessageId }) => {
@@ -103,6 +106,14 @@ export function useChat(bookingId: string, enabled: boolean) {
     (message: string) => {
       const clientMessageId = crypto.randomUUID()
       sendMutate({ message, clientMessageId })
+    },
+    [sendMutate],
+  )
+
+  const sendImage = useCallback(
+    (attachment: { attachmentObjectKey: string; attachmentContentType: string; attachmentWidth: number; attachmentHeight: number }) => {
+      const clientMessageId = crypto.randomUUID()
+      sendMutate({ message: '', clientMessageId, attachment })
     },
     [sendMutate],
   )
@@ -134,6 +145,7 @@ export function useChat(bookingId: string, enabled: boolean) {
     threadInfo: data?.threadInfo ?? null,
     pendingMessages,
     send,
+    sendImage,
     markRead,
     retry,
     isLoading,

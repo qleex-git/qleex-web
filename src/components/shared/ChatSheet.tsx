@@ -7,8 +7,10 @@ import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useChat } from '@/hooks/useChat'
-import { Send, Loader2 } from 'lucide-react'
+import { Send, Loader2, Paperclip } from 'lucide-react'
 import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
+import { uploadChatImage, validateImageFile } from '@/lib/upload-api'
 
 interface ChatSheetProps {
   /** The booking whose thread this is. Null while no conversation is selected. */
@@ -45,8 +47,10 @@ function formatChatDeadline(iso: string) {
 
 export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange, fallbackWritable, fallbackWritableUntil, bookingStatus, onConfirmBooking, onOpenClientCard }: ChatSheetProps) {
   const bookingId = bookingIdProp ?? ''
-  const { messages, threadInfo, pendingMessages, send, markRead, retry, isLoading } = useChat(bookingId, open && !!bookingId)
+  const { messages, threadInfo, pendingMessages, send, sendImage, markRead, retry, isLoading } = useChat(bookingId, open && !!bookingId)
   const [text, setText] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [confirming, setConfirming] = useState(false)
   const [justConfirmed, setJustConfirmed] = useState(false)
   const lastTypingSentRef = useRef(0)
@@ -116,6 +120,29 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   }, [onConfirmBooking])
 
   const showConfirm = !!onConfirmBooking && !justConfirmed && (bookingStatus == null || bookingStatus === 'PENDING')
+
+  const handlePickImage = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // allow re-picking the same file
+    if (!file) return
+    const err = validateImageFile(file)
+    if (err) { toast.error(err); return }
+    setUploading(true)
+    try {
+      const att = await uploadChatImage(file)
+      sendImage({
+        attachmentObjectKey: att.key,
+        attachmentContentType: att.contentType,
+        attachmentWidth: att.width,
+        attachmentHeight: att.height,
+      })
+      track('chat_image_sent', { bookingId })
+    } catch {
+      toast.error('Не удалось отправить фото')
+    } finally {
+      setUploading(false)
+    }
+  }, [sendImage, bookingId])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -196,6 +223,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
                 senderName={msg.isMe ? null : msg.senderName}
                 time={formatTime(msg.createdAt)}
                 read={read}
+                imageUrl={msg.messageType === 'IMAGE' ? msg.attachmentUrl : null}
               />
             )
           })}
@@ -218,6 +246,26 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
 
         {/* Input area */}
         <div className="flex items-center gap-2 pt-2 border-t" data-testid="chat-input-area">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={handlePickImage}
+            aria-label="Загрузить фото"
+            data-testid="chat-file-input"
+          />
+          <Button
+            size="icon"
+            variant="ghost"
+            className="shrink-0 rounded-xl"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!chatWritable || uploading}
+            data-testid="chat-attach-btn"
+            aria-label="Прикрепить фото"
+          >
+            {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
+          </Button>
           <Input
             ref={inputRef}
             value={text}

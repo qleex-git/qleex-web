@@ -203,8 +203,8 @@ export const mastersApi = {
   addPortfolioPhoto: (data: { url: string; sortOrder?: number; storageKey?: string }) =>
     api.post<ApiResponse<PortfolioPhoto>>('/app/masters/me/portfolio', data),
 
-  getPresignedUploadUrl: (contentType: string, fileSize: number) =>
-    api.post<ApiResponse<PresignedUrlResponse>>('/app/upload/presigned-url', { contentType, fileSize }),
+  getPresignedUploadUrl: (contentType: string, fileSize: number, purpose?: 'portfolio' | 'chat') =>
+    api.post<ApiResponse<PresignedUrlResponse>>('/app/upload/presigned-url', { contentType, fileSize, ...(purpose ? { purpose } : {}) }),
 
   deletePortfolioPhoto: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/masters/me/portfolio/${id}`),

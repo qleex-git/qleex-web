@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Check, CheckCheck, Loader2 } from 'lucide-react'
 
@@ -23,9 +24,12 @@ interface ChatBubbleProps {
   actions?: BubbleAction[]
   /** Own delivered message that the peer has read → ✓✓ instead of ✓. */
   read?: boolean
+  /** Photo attachment URL (messageType IMAGE) — renders a thumbnail + tap-to-zoom lightbox. */
+  imageUrl?: string | null
 }
 
-export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions, read }: ChatBubbleProps) {
+export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions, read, imageUrl }: ChatBubbleProps) {
+  const [zoom, setZoom] = useState(false)
   if (variant === 'system') {
     return (
       <div className="flex justify-center" data-testid="chat-bubble-system">
@@ -73,7 +77,32 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
         {!isMe && senderName && (
           <p className="text-xs font-medium mb-0.5 opacity-70">{senderName}</p>
         )}
-        <p className="whitespace-pre-wrap break-words">{message}</p>
+        {imageUrl && (
+          <>
+            <button type="button" onClick={() => setZoom(true)} className="mb-1 block" aria-label="Открыть фото">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt="Фото"
+                className="max-h-60 w-auto cursor-zoom-in rounded-lg object-cover"
+                data-testid="bubble-image"
+              />
+            </button>
+            {zoom && (
+              <button
+                type="button"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+                onClick={() => setZoom(false)}
+                aria-label="Закрыть фото"
+                data-testid="image-lightbox"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imageUrl} alt="Фото" className="max-h-full max-w-full rounded-lg object-contain" />
+              </button>
+            )}
+          </>
+        )}
+        {message && <p className="whitespace-pre-wrap break-words">{message}</p>}
         <div className="flex items-center justify-end gap-1.5 mt-0.5">
           <span className="text-[10px] opacity-60">{time}</span>
           {status === 'pending' && (

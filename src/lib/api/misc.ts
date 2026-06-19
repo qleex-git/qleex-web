@@ -179,7 +179,11 @@ export const salonCrmApi = {
 // ─── Chat ──────────────────────────────────────────────────────────────────
 
 export const chatApi = {
-  send: (bookingId: string, data: { message: string; clientMessageId?: string }) =>
+  send: (bookingId: string, data: {
+    message: string; clientMessageId?: string
+    attachmentObjectKey?: string; attachmentContentType?: string
+    attachmentWidth?: number; attachmentHeight?: number
+  }) =>
     api.post<ApiResponse<ChatMessage>>(`/app/bookings/${bookingId}/chat`, data),
 
   list: (bookingId: string, params?: { afterMessageId?: string; limit?: number }) =>
