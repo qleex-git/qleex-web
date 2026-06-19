@@ -5,6 +5,7 @@ import { Client, type IMessage } from '@stomp/stompjs'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/auth'
 import { CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY } from '@/hooks/useChatInbox'
+import { useTypingStore, setTypingPublisher } from '@/lib/chat-realtime'
 
 const REALTIME_ENABLED = process.env.NEXT_PUBLIC_CHAT_REALTIME_ENABLED === 'true'
 
@@ -51,10 +52,23 @@ export function useChatSocket() {
             if (typeof body.count === 'number') qc.setQueryData(CHAT_UNREAD_TOTAL_KEY, body.count)
           } catch { /* ignore malformed frame */ }
         })
+        client.subscribe('/user/queue/typing', (frame: IMessage) => {
+          try {
+            const body = JSON.parse(frame.body) as { bookingId?: string }
+            if (body.bookingId) useTypingStore.getState().markTyping(body.bookingId)
+          } catch { /* ignore malformed frame */ }
+        })
+        // Outgoing typing bridge for the open ChatSheet.
+        setTypingPublisher((bookingId) => {
+          if (client.connected) client.publish({ destination: `/app/chat/${bookingId}/typing`, body: '' })
+        })
       },
     })
 
     client.activate()
-    return () => { void client.deactivate() }
+    return () => {
+      setTypingPublisher(null)
+      void client.deactivate()
+    }
   }, [isAuthenticated, qc])
 }

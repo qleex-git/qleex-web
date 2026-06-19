@@ -496,6 +496,8 @@ export interface ChatThreadInfo {
   chatWritableUntil: string | null
   chatClosed: boolean
   unreadCount: number
+  /** Peer's last-read time — a message of mine with createdAt <= this is read (✓✓). */
+  peerLastReadAt?: string | null
 }
 
 export interface ChatMessagesResponse {

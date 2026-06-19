@@ -8,7 +8,7 @@ const mockMarkRead = vi.fn()
 const mockRetry = vi.fn()
 
 // Mutable so individual tests can flip chatWritable.
-let mockThreadInfo = { threadId: 't1', bookingId: 'b1', chatAvailable: true, chatWritable: true, chatWritableUntil: null as string | null, chatClosed: false, unreadCount: 0 }
+let mockThreadInfo = { threadId: 't1', bookingId: 'b1', chatAvailable: true, chatWritable: true, chatWritableUntil: null as string | null, chatClosed: false, unreadCount: 0, peerLastReadAt: null as string | null }
 
 type Msg = {
   id: string; senderId: string; senderName: string | null; senderRole: string
@@ -54,7 +54,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 describe('ChatSheet', () => {
   beforeEach(() => {
-    mockThreadInfo = { threadId: 't1', bookingId: 'b1', chatAvailable: true, chatWritable: true, chatWritableUntil: null, chatClosed: false, unreadCount: 0 }
+    mockThreadInfo = { threadId: 't1', bookingId: 'b1', chatAvailable: true, chatWritable: true, chatWritableUntil: null, chatClosed: false, unreadCount: 0, peerLastReadAt: null }
     mockMessages = DEFAULT_MESSAGES
   })
 
@@ -97,6 +97,18 @@ describe('ChatSheet', () => {
     const confirmBtn = screen.getByTestId('system-action-primary')
     confirmBtn.click()
     expect(onConfirm).toHaveBeenCalled()
+  })
+
+  it('shows a read tick (✓✓) when the peer has read my message', () => {
+    mockThreadInfo = { ...mockThreadInfo, peerLastReadAt: '2025-06-01T12:00:00Z' } // after m1
+    render(<ChatSheet bookingId="b1" title="Анна Иванова" open onOpenChange={vi.fn()} />, { wrapper })
+    expect(screen.getByTestId('bubble-read')).toBeInTheDocument()
+  })
+
+  it('shows a delivered tick (✓) when the peer has not read yet', () => {
+    mockThreadInfo = { ...mockThreadInfo, peerLastReadAt: null }
+    render(<ChatSheet bookingId="b1" title="Анна Иванова" open onOpenChange={vi.fn()} />, { wrapper })
+    expect(screen.getByTestId('bubble-delivered')).toBeInTheDocument()
   })
 
   it('hides the confirm action once the booking is confirmed', () => {

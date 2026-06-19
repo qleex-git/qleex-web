@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useReducer } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { useTypingStore, publishTyping } from '@/lib/chat-realtime'
 import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -48,6 +49,9 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const [text, setText] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [justConfirmed, setJustConfirmed] = useState(false)
+  const lastTypingSentRef = useRef(0)
+  const typingUntil = useTypingStore((s) => (bookingId ? s.typingUntil[bookingId] : undefined))
+  const [, forceTick] = useReducer((x: number) => x + 1, 0)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -82,6 +86,24 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     track('chat_message_sent', { bookingId, length: trimmed.length })
   }, [text, send, bookingId])
 
+  // Re-evaluate the peer-typing window every second while the sheet is open.
+  useEffect(() => {
+    if (!open) return
+    const i = setInterval(forceTick, 1000)
+    return () => clearInterval(i)
+  }, [open])
+  const peerTyping = !!typingUntil && typingUntil > Date.now()
+
+  const handleTextChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setText(e.target.value)
+    if (!bookingId) return
+    const now = Date.now()
+    if (now - lastTypingSentRef.current > 3000) {
+      lastTypingSentRef.current = now
+      publishTyping(bookingId)
+    }
+  }, [bookingId])
+
   const handleConfirm = useCallback(async () => {
     if (!onConfirmBooking) return
     setConfirming(true)
@@ -108,6 +130,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const chatWritable = threadInfo?.chatWritable ?? (fallbackWritable ?? false)
   const chatWritableUntil = threadInfo?.chatWritableUntil ?? fallbackWritableUntil
   const chatClosed = threadInfo?.chatClosed ?? false
+  const peerLastReadAt = threadInfo?.peerLastReadAt ?? null
 
   const deadlineLabel = chatWritableUntil ? formatChatDeadline(chatWritableUntil) : null
 
@@ -164,6 +187,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
                 />
               )
             }
+            const read = msg.isMe && !!peerLastReadAt && new Date(msg.createdAt).getTime() <= new Date(peerLastReadAt).getTime()
             return (
               <ChatBubble
                 key={msg.id}
@@ -171,6 +195,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
                 isMe={msg.isMe}
                 senderName={msg.isMe ? null : msg.senderName}
                 time={formatTime(msg.createdAt)}
+                read={read}
               />
             )
           })}
@@ -186,12 +211,17 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
           ))}
         </div>
 
+        {/* Typing indicator */}
+        {peerTyping && (
+          <p className="px-1 pb-1 text-xs italic text-text-muted" data-testid="chat-typing">печатает…</p>
+        )}
+
         {/* Input area */}
         <div className="flex items-center gap-2 pt-2 border-t" data-testid="chat-input-area">
           <Input
             ref={inputRef}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={handleTextChange}
             onKeyDown={handleKeyDown}
             placeholder={inputPlaceholder}
             disabled={!chatWritable}

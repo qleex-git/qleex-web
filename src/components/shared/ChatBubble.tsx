@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { Loader2 } from 'lucide-react'
+import { Check, CheckCheck, Loader2 } from 'lucide-react'
 
 interface BubbleAction {
   label: string
@@ -21,9 +21,11 @@ interface ChatBubbleProps {
   variant?: 'message' | 'system'
   /** Inline actions for a system card (e.g. Подтвердить / Карточка клиента). */
   actions?: BubbleAction[]
+  /** Own delivered message that the peer has read → ✓✓ instead of ✓. */
+  read?: boolean
 }
 
-export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions }: ChatBubbleProps) {
+export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions, read }: ChatBubbleProps) {
   if (variant === 'system') {
     return (
       <div className="flex justify-center" data-testid="chat-bubble-system">
@@ -76,6 +78,12 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
           <span className="text-[10px] opacity-60">{time}</span>
           {status === 'pending' && (
             <Loader2 className="size-3 animate-spin" data-testid="bubble-pending" />
+          )}
+          {/* Delivery ticks on own delivered messages: ✓ delivered, ✓✓ read. */}
+          {isMe && status === 'sent' && (
+            read
+              ? <CheckCheck className="size-3.5 opacity-80" data-testid="bubble-read" />
+              : <Check className="size-3.5 opacity-60" data-testid="bubble-delivered" />
           )}
         </div>
         {status === 'failed' && onRetry && (
