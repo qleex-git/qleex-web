@@ -185,6 +185,12 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
                 )}
               </p>
             )}
+            {/* Landmark hint ("Рядом с м. …") — orientation cue like Avito/2GIS.
+                Rendered as a sub-line (no second MapPin) so it doesn't read as a
+                duplicate of the city row above; suppressed if it equals the city. */}
+            {master.landmark && master.landmark !== master.city && (
+              <p className="mt-0.5 truncate pl-[15px] text-[11px] text-text-muted">{master.landmark}</p>
+            )}
           </div>
         </div>
 

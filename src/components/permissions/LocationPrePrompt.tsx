@@ -8,7 +8,7 @@ import { MapPin } from 'lucide-react'
 interface LocationPrePromptProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onLocationGranted: (coords: { lat: number; lng: number }) => void
+  onLocationGranted: (coords: { lat: number; lng: number; accuracy?: number }) => void
   onDismiss: () => void
 }
 
@@ -25,6 +25,7 @@ export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDis
         onLocationGranted({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
         })
         onOpenChange(false)
       },

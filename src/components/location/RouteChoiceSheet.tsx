@@ -13,7 +13,10 @@ import { cn } from '@/lib/utils'
 interface RouteChoiceSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  destination: LatLng
+  /** Destination coords, or null when only a free-text address is known —
+   *  providers that can route by address are then offered; coord-only ones
+   *  (Яндекс Go taxi) are filtered out. */
+  destination: LatLng | null
   displayAddress?: string
   context: LocationContext
   entityType: 'master' | 'salon' | 'saved_address'
@@ -170,7 +173,12 @@ export function RouteChoiceSheet({
   // index 0 which is defined.
   const selectedFrom = fromOptions.find((o) => o.id === from) ?? fromOptions[0]!
 
-  const visible = PROVIDERS.filter((p) => p.visibleOn(platform) && p.supports(mode))
+  // With no coords (address-only routing) Яндекс Go (taxi) has no drop-off
+  // point → filter it out so the user never taps a provider that can't route.
+  const addressOnly = !destination
+  const visible = PROVIDERS.filter(
+    (p) => p.visibleOn(platform) && p.supports(mode) && (!addressOnly || p.id !== 'yandex_go'),
+  )
 
   const openProvider = useCallback(
     (provider: Provider, rememberChoice: boolean) => {

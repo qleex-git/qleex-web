@@ -7,6 +7,7 @@ import type { LatLng } from '@/lib/location/types'
 import type { LocationContext } from '@/lib/location/analytics'
 import { trackDirectionsOpened } from '@/lib/location/analytics'
 import { buildRouteUrl } from '@/lib/location/route-links'
+import { isRouteAddressFallbackEnabled } from '@/lib/features'
 import { RouteChoiceSheet, getPreferredRouteProvider } from './RouteChoiceSheet'
 
 interface DirectionsButtonProps {
@@ -40,12 +41,18 @@ export function DirectionsButton({
   variant = 'default',
 }: DirectionsButtonProps) {
   const [sheetOpen, setSheetOpen] = useState(false)
-  const isUsable = enabled && !!destination
+  // Address-only routing (flag-gated): a typed address with no coords can still
+  // open a route via the provider's free-text search.
+  const addressOnly = isRouteAddressFallbackEnabled() && !destination && !!displayAddress
+  const isUsable = enabled && (!!destination || addressOnly)
 
   const handleClick = useCallback(() => {
-    if (!destination) return
+    if (!destination && !addressOnly) return
     const pref = getPreferredRouteProvider()
     // Quick-open the remembered provider (origin = device-current, car mode).
+    // With no coords, the address branch of the builder is used; if the
+    // remembered provider can't route by address (e.g. taxi) the builder
+    // returns null and we fall through to the chooser sheet.
     const url = pref ? buildRouteUrl(pref, { dst: destination, address: displayAddress }) : null
     if (pref && url) {
       trackDirectionsOpened({ provider: pref, context, entityType, entityId })
@@ -55,7 +62,7 @@ export function DirectionsButton({
       return
     }
     setSheetOpen(true)
-  }, [destination, displayAddress, context, entityType, entityId])
+  }, [destination, addressOnly, displayAddress, context, entityType, entityId])
 
   return (
     <>
@@ -63,7 +70,13 @@ export function DirectionsButton({
         type="button"
         onClick={handleClick}
         disabled={!isUsable}
-        title={!isUsable ? 'Адрес появится после подтверждения записи' : undefined}
+        title={
+          !isUsable
+            ? enabled
+              ? 'Адрес не указан'
+              : 'Адрес появится после подтверждения записи'
+            : undefined
+        }
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full border border-border-interactive bg-white font-medium transition-colors',
           variant === 'compact' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]',
@@ -76,11 +89,11 @@ export function DirectionsButton({
         <Navigation2 size={variant === 'compact' ? 12 : 14} />
         {label}
       </button>
-      {destination && (
+      {(destination || addressOnly) && (
         <RouteChoiceSheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}
-          destination={destination}
+          destination={destination ?? null}
           displayAddress={displayAddress}
           context={context}
           entityType={entityType}

@@ -5,6 +5,9 @@ import {
   isFullCardEnabled,
   isTelegramAuthEnabled,
   isOAuthIdentityConnectEnabled,
+  isRouteAddressFallbackEnabled,
+  isGpsCityDetectEnabled,
+  isGeoAutoDetectEnabled,
 } from '@/lib/features'
 
 /**
@@ -31,6 +34,10 @@ export async function GET() {
       fullCardEnabled: isFullCardEnabled(),
       telegramAuthEnabled: isTelegramAuthEnabled(),
       oauthIdentityConnectEnabled: isOAuthIdentityConnectEnabled(),
+      // Geo / maps flags (build-time inlined) — verify live deploy state.
+      geoAutoDetectEnabled: isGeoAutoDetectEnabled(),
+      gpsCityDetectEnabled: isGpsCityDetectEnabled(),
+      routeAddressFallbackEnabled: isRouteAddressFallbackEnabled(),
     },
     {
       headers: {

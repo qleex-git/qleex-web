@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import { cityLabel, type City } from '@/stores/city'
+import { isGpsCityDetectEnabled } from '@/lib/features'
+import { DetectCityButton } from './DetectCityButton'
 import { cn } from '@/lib/utils'
 
 interface CityPickerProps {
@@ -83,6 +85,18 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
           />
         </div>
       </div>
+
+      {/* Auto-detect (Yandex-Eda-style) — only without an active search query. */}
+      {isGpsCityDetectEnabled() && !query.trim() && (
+        <div className="px-2 pb-1">
+          <DetectCityButton
+            onDetected={(city) => {
+              onSelect(city)
+              setQuery('')
+            }}
+          />
+        </div>
+      )}
 
       {/* City list */}
       <div className={cn('overflow-y-auto px-2 pb-2', listMaxHeightClass)}>

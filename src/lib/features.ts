@@ -160,6 +160,46 @@ export function getAppleClientId(): string | undefined {
   return process.env.NEXT_PUBLIC_APPLE_CLIENT_ID
 }
 
+/**
+ * Enables the «Маршрут» (directions) button for masters that have a typed
+ * address but were never geocoded (no lat/lng). When on, the button routes via
+ * the provider's free-text address search (Яндекс Карты / Google / Apple /
+ * 2ГИС) instead of staying disabled. When off, behaviour is unchanged —
+ * directions require coordinates.
+ *
+ * **Default ON** — this is the fix for the dead «Маршрут» button: it's a pure
+ * UX/URL change with no backend dependency and no cost, so it ships live and
+ * keeps only an emergency kill-switch (`NEXT_PUBLIC_ROUTE_ADDRESS_FALLBACK=false`).
+ * Verify deployed value via `GET /api/runtime-config`. Build-time only.
+ */
+export function isRouteAddressFallbackEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_ROUTE_ADDRESS_FALLBACK !== 'false'
+}
+
+/**
+ * Enables the active "Определить автоматически" GPS city-detection flow
+ * (Yandex-Eda-style: permission priming → browser geolocation →
+ * reverse-geocode → set city). Passive IP-based detection
+ * (`NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED`) is independent and stays the baseline.
+ *
+ * Default OFF (dark-launch). Build-time only (NEXT_PUBLIC_*). Verify deployed
+ * value via `GET /api/runtime-config`.
+ */
+export function isGpsCityDetectEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_GPS_CITY_DETECT === 'true'
+}
+
+/**
+ * Passive IP-based city auto-detection (middleware → /cities/detect). Default
+ * ON; opt out with `NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED=false`. Canonical source
+ * for app code (e.g. /api/runtime-config). NOTE: `middleware.ts` keeps its own
+ * identical local copy on purpose — it runs in the edge runtime and must not
+ * import this module's (payments) dependency graph; keep the two in sync.
+ */
+export function isGeoAutoDetectEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED !== 'false'
+}
+
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {

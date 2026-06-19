@@ -46,3 +46,56 @@ describe('route-links — provider coordinate order', () => {
     expect(buildRouteUrl('system_fallback', { dst })).toBeNull()
   })
 })
+
+// Address-only routing: master typed an address but was never geocoded (no
+// dst). Providers that can route/search by free text must fall back to it;
+// Яндекс Go (taxi, needs a point) must return null so callers filter it out.
+describe('route-links — address-only fallback (no coords)', () => {
+  const address = 'г. Чебоксары, ул. Ленина, 31'
+  const enc = encodeURIComponent(address)
+
+  it('Yandex Maps: routes to the free-text address via rtext', () => {
+    expect(buildRouteUrl('yandex_maps', { address })).toBe(
+      `https://yandex.ru/maps/?rtext=~${enc}&rtt=auto`,
+    )
+    // honours mode + origin
+    expect(buildRouteUrl('yandex_maps', { address, src, mode: 'walk' })).toBe(
+      `https://yandex.ru/maps/?rtext=55.74%2C37.6~${enc}&rtt=pd`,
+    )
+  })
+
+  it('Google: free-text destination + travelmode', () => {
+    expect(buildRouteUrl('google_maps', { address, mode: 'public' })).toBe(
+      `https://www.google.com/maps/dir/?api=1&destination=${enc}&travelmode=transit`,
+    )
+  })
+
+  it('Apple: daddr with the free-text address', () => {
+    expect(buildRouteUrl('apple_maps', { address })).toBe(`https://maps.apple.com/?daddr=${enc}`)
+  })
+
+  it('2GIS: search fallback (no text-routing URL exists)', () => {
+    expect(buildRouteUrl('two_gis', { address })).toBe(`https://2gis.ru/search/${enc}`)
+  })
+
+  it('Яндекс Go: null without coords (taxi needs a drop-off point)', () => {
+    expect(buildRouteUrl('yandex_go', { address })).toBeNull()
+  })
+
+  it('encodes the ~ in an address so it never splits the Yandex rtext from~to', () => {
+    const url = buildRouteUrl('yandex_maps', { address: 'БЦ Альфа ~ корпус 2' })
+    expect(url).not.toBeNull()
+    // Exactly one separator tilde (the leading `~` before the destination); the
+    // address tilde must be percent-encoded as %7E.
+    expect(url!.match(/~/g)?.length).toBe(1)
+    expect(url).toContain('%7E')
+  })
+
+  it('all coord-routing providers return null when neither coords nor address given', () => {
+    expect(buildRouteUrl('yandex_maps', {})).toBeNull()
+    expect(buildRouteUrl('google_maps', {})).toBeNull()
+    expect(buildRouteUrl('apple_maps', {})).toBeNull()
+    expect(buildRouteUrl('two_gis', {})).toBeNull()
+    expect(buildRouteUrl('yandex_go', {})).toBeNull()
+  })
+})

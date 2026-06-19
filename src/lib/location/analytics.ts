@@ -108,3 +108,16 @@ export function trackDirectionsOpened(args: {
 }) {
   track('directions_opened', args)
 }
+
+/**
+ * Active GPS city-detection funnel. `requested` (with `source`) feeds the
+ * opt-in rate (prompt-shown vs granted); the terminal outcomes
+ * (`high`/`low`/`notfound`/`denied`/`unsupported`) feed the detection-quality
+ * ratio. No coordinates are ever sent — outcome labels only.
+ */
+export function trackCityDetect(args: {
+  outcome: 'requested' | 'high' | 'low' | 'notfound' | 'denied' | 'unsupported' | 'dismissed'
+  source?: 'granted' | 'prompt'
+}) {
+  track('city_detect', args)
+}

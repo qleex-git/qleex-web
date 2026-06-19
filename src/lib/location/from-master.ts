@@ -1,5 +1,6 @@
 import type { Location, PrecisionLevel } from './types'
 import { masterFullAddress } from './master-address'
+import { isRouteAddressFallbackEnabled } from '@/lib/features'
 
 /**
  * Shim: legacy master DTOs expose `address`, `latitude`, `longitude` as
@@ -71,7 +72,10 @@ export function locationFromMaster(m: LegacyMasterLocationFields): Location | nu
     precisionLevel: level,
     geoSource: 'IMPORT',
     accessNotes: accessNotes && Object.keys(accessNotes).length > 0 ? accessNotes : undefined,
-    isRouteSafeToOpen: hasCoords,
+    // Coords always allow routing. With the address-fallback flag on, a typed
+    // address (no coords) still routes via the provider's free-text search, so
+    // «Маршрут» is no longer dead for un-geocoded masters.
+    isRouteSafeToOpen: hasCoords || (isRouteAddressFallbackEnabled() && hasAddress),
     isPubliclyVisible: isPublic,
   }
 }
