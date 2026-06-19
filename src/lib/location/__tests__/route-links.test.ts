@@ -52,7 +52,9 @@ describe('route-links — provider coordinate order', () => {
 // Яндекс Go (taxi, needs a point) must return null so callers filter it out.
 describe('route-links — address-only fallback (no coords)', () => {
   const address = 'г. Чебоксары, ул. Ленина, 31'
-  const enc = encodeURIComponent(address)
+  // Mirror production's encAddress (encodeURIComponent + ~ → %7E) so a
+  // tilde-containing address would surface as a failure, not a false pass.
+  const enc = encodeURIComponent(address).replace(/~/g, '%7E')
 
   it('Yandex Maps: routes to the free-text address via rtext', () => {
     expect(buildRouteUrl('yandex_maps', { address })).toBe(
