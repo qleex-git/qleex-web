@@ -68,7 +68,7 @@ describe('ChatInboxList', () => {
   it('opens the chat sheet on row click', () => {
     mockState = { rows: [row({ peerName: 'Анна' })] }
     render(<ChatInboxList />, { wrapper })
-    fireEvent.click(screen.getByTestId('chat-inbox-row'))
+    fireEvent.click(screen.getByText('Анна')) // peer name lives inside the row's open button
     expect(screen.getByTestId('chat-sheet')).toHaveTextContent('Анна')
   })
 })

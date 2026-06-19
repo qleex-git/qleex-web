@@ -485,6 +485,8 @@ export interface ChatInboxRow {
   lastMessageIsMine: boolean
   unreadCount: number
   chatWritable: boolean
+  muted?: boolean
+  pinned?: boolean
 }
 
 export interface ChatInboxPage {

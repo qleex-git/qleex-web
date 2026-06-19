@@ -9,22 +9,27 @@ export const CHAT_UNREAD_TOTAL_KEY = ['chat', 'unread-total'] as const
 
 const PAGE_SIZE = 30
 
+export type InboxFilter = 'all' | 'unread' | 'archived'
+
 /**
- * Paginated conversation list. Polls every 30s as the baseline; once the WebSocket
- * lands (M4) the socket invalidates this key and polling becomes a fallback.
+ * Paginated conversation list. Polls every 30s as the baseline; the WebSocket invalidates
+ * this key when realtime is on and polling becomes a fallback. `q`/`filter` are part of the
+ * query key so changing them refetches a fresh first page.
  */
-export function useChatInbox(enabled = true) {
+export function useChatInbox(opts?: { q?: string; filter?: InboxFilter; enabled?: boolean }) {
+  const q = opts?.q?.trim() || undefined
+  const filter = opts?.filter ?? 'all'
   return useInfiniteQuery({
-    queryKey: CHAT_INBOX_KEY,
+    queryKey: [...CHAT_INBOX_KEY, { q, filter }] as const,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      const res = await chatApi.threads({ page: pageParam, size: PAGE_SIZE })
+      const res = await chatApi.threads({ page: pageParam, size: PAGE_SIZE, q, filter })
       return (res.data.data ?? { rows: [], hasMore: false }) as ChatInboxPage
     },
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length : undefined),
-    refetchInterval: enabled ? 30_000 : false,
+    refetchInterval: (opts?.enabled ?? true) ? 30_000 : false,
     refetchOnWindowFocus: true,
-    enabled,
+    enabled: opts?.enabled ?? true,
   })
 }
 

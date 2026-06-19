@@ -199,11 +199,15 @@ export const chatApi = {
     api.post<ApiResponse<null>>(`/app/bookings/${bookingId}/chat/${messageId}/report`),
 
   // Unified inbox (M1 backend): conversation list + aggregate unread badge.
-  threads: (params?: { page?: number; size?: number }) =>
+  threads: (params?: { page?: number; size?: number; q?: string; filter?: 'all' | 'unread' | 'archived' }) =>
     api.get<ApiResponse<import('@/types/api').ChatInboxPage>>('/app/chat/threads', { params }),
 
   unreadTotal: () =>
     api.get<ApiResponse<{ count: number }>>('/app/chat/unread-total'),
+
+  // M8 — per-thread inbox prefs (toggle). Returns { muted, pinned, archived }.
+  toggleThreadPref: (bookingId: string, action: 'mute' | 'pin' | 'archive') =>
+    api.post<ApiResponse<{ muted: boolean; pinned: boolean; archived: boolean }>>(`/app/chat/threads/${bookingId}/${action}`),
 }
 
 // ─── Master quick-reply templates ────────────────────────────────────────────

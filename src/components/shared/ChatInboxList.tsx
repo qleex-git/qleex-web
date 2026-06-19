@@ -4,94 +4,131 @@ import { useMemo, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { useChatInbox, CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY } from '@/hooks/useChatInbox'
-import { ChatInboxRow } from '@/components/shared/ChatInboxRow'
+import { useChatInbox, CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY, type InboxFilter } from '@/hooks/useChatInbox'
+import { ChatInboxRow, type InboxAction } from '@/components/shared/ChatInboxRow'
 import { ChatSheet } from '@/components/shared/ChatSheet'
 import { Button } from '@/components/ui/button'
-import { bookingsApi } from '@/lib/api'
-import { Loader2, MessageSquare } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { bookingsApi, chatApi } from '@/lib/api'
+import { cn } from '@/lib/utils'
+import { Loader2, MessageSquare, Search } from 'lucide-react'
 import type { ChatInboxRow as Row } from '@/types/api'
 
+const TABS: { key: InboxFilter; label: string }[] = [
+  { key: 'all', label: 'Все' },
+  { key: 'unread', label: 'Непрочитанные' },
+  { key: 'archived', label: 'Архив' },
+]
+
 /**
- * Unified conversation list for the /chats tab. Reused by both the client and master
- * surfaces — conversations are per-booking, so a second booking with the same peer is a
- * distinct row. Opening a row mounts the existing ChatSheet for that booking.
+ * Unified conversation list for the /chats tab — reused by client and master surfaces.
+ * Conversations are per-booking. Supports search, filter tabs, and per-row mute/pin/archive.
  */
 export function ChatInboxList() {
   const qc = useQueryClient()
   const router = useRouter()
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useChatInbox()
+  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState<InboxFilter>('all')
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useChatInbox({ q, filter })
   const [selected, setSelected] = useState<Row | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+
+  const rows = useMemo(() => data?.pages.flatMap((p) => p.rows) ?? [], [data])
+
+  const invalidateInbox = useCallback(() => {
+    qc.invalidateQueries({ queryKey: CHAT_INBOX_KEY })
+    qc.invalidateQueries({ queryKey: CHAT_UNREAD_TOTAL_KEY })
+  }, [qc])
+
+  const handleOpen = useCallback((row: Row) => { setSelected(row); setSheetOpen(true) }, [])
+
+  const handleSheetChange = useCallback((open: boolean) => {
+    setSheetOpen(open)
+    if (!open) invalidateInbox()
+  }, [invalidateInbox])
+
+  const handleAction = useCallback(async (row: Row, action: InboxAction) => {
+    try {
+      await chatApi.toggleThreadPref(row.bookingId, action)
+      invalidateInbox()
+    } catch {
+      toast.error('Не удалось обновить чат')
+    }
+  }, [invalidateInbox])
 
   const handleConfirmBooking = useCallback(async (bookingId: string) => {
     try {
       await bookingsApi.confirm(bookingId)
       toast.success('Запись подтверждена')
       qc.invalidateQueries({ queryKey: ['chat', bookingId] })
-      qc.invalidateQueries({ queryKey: CHAT_INBOX_KEY })
       qc.invalidateQueries({ queryKey: ['bookings'] })
+      invalidateInbox()
     } catch {
       toast.error('Не удалось подтвердить запись')
     }
-  }, [qc])
-
-  const rows = useMemo(() => data?.pages.flatMap((p) => p.rows) ?? [], [data])
-
-  const handleOpen = useCallback((row: Row) => {
-    setSelected(row)
-    setSheetOpen(true)
-  }, [])
-
-  const handleSheetChange = useCallback((open: boolean) => {
-    setSheetOpen(open)
-    if (!open) {
-      // Reading a conversation moves its read cursor — refresh the list + badge.
-      qc.invalidateQueries({ queryKey: CHAT_INBOX_KEY })
-      qc.invalidateQueries({ queryKey: CHAT_UNREAD_TOTAL_KEY })
-    }
-  }, [qc])
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-16" data-testid="chat-inbox-loading">
-        <Loader2 className="size-6 animate-spin text-text-muted" />
-      </div>
-    )
-  }
-
-  if (isError) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-16 text-center" data-testid="chat-inbox-error">
-        <p className="text-sm text-text-muted">Не удалось загрузить чаты</p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>Повторить</Button>
-      </div>
-    )
-  }
-
-  if (rows.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-16 text-center" data-testid="chat-inbox-empty">
-        <MessageSquare className="size-10 text-text-muted/50" />
-        <p className="text-sm text-text-muted">Нет диалогов</p>
-      </div>
-    )
-  }
+  }, [qc, invalidateInbox])
 
   return (
     <>
-      <div className="divide-y divide-border" data-testid="chat-inbox-list">
-        {rows.map((row) => (
-          <ChatInboxRow key={row.threadId} row={row} onOpen={handleOpen} />
+      {/* Search */}
+      <div className="relative mb-2">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Поиск по чатам"
+          className="rounded-xl pl-9"
+          data-testid="chat-inbox-search"
+        />
+      </div>
+
+      {/* Filter tabs */}
+      <div className="mb-2 flex gap-1.5" data-testid="chat-inbox-tabs">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setFilter(t.key)}
+            className={cn(
+              'rounded-full px-3 py-1 text-xs font-medium transition-colors',
+              filter === t.key ? 'bg-primary text-white' : 'bg-surface-tinted text-text-secondary hover:bg-surface',
+            )}
+          >
+            {t.label}
+          </button>
         ))}
       </div>
 
-      {hasNextPage && (
-        <div className="flex justify-center py-4">
-          <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-            {isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : 'Показать ещё'}
-          </Button>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16" data-testid="chat-inbox-loading">
+          <Loader2 className="size-6 animate-spin text-text-muted" />
         </div>
+      ) : isError ? (
+        <div className="flex flex-col items-center gap-3 py-16 text-center" data-testid="chat-inbox-error">
+          <p className="text-sm text-text-muted">Не удалось загрузить чаты</p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>Повторить</Button>
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 py-16 text-center" data-testid="chat-inbox-empty">
+          <MessageSquare className="size-10 text-text-muted/50" />
+          <p className="text-sm text-text-muted">{filter === 'archived' ? 'Архив пуст' : q ? 'Ничего не найдено' : 'Нет диалогов'}</p>
+        </div>
+      ) : (
+        <>
+          <div className="divide-y divide-border" data-testid="chat-inbox-list">
+            {rows.map((row) => (
+              <ChatInboxRow key={row.threadId} row={row} archivedView={filter === 'archived'} onOpen={handleOpen} onAction={handleAction} />
+            ))}
+          </div>
+          {hasNextPage && (
+            <div className="flex justify-center py-4">
+              <Button variant="ghost" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                {isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : 'Показать ещё'}
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
       <ChatSheet
