@@ -95,22 +95,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Cross-origin request rejected' }, { status: 403 })
   }
 
-  // Require a Bearer access token so the proxy can only be driven by signed-in
-  // users of the platform. The backend enforces AT validity for its own APIs;
-  // here we block unauthenticated scrapers from burning DaData quota.
+  const op = req.nextUrl.searchParams.get('op')
+  const isReverse = op === 'reverse'
+
+  // Auth: `suggest` (address autocomplete) requires a Bearer access token so the
+  // proxy can only be driven by signed-in users. `reverse` is allowed
+  // ANONYMOUSLY — it powers first-visit city auto-detection (Yandex-Eda style)
+  // for new/logged-out visitors — and stays protected by the same-origin check
+  // above plus the IP rate-limit + daily DaData quota guard below.
   //
   // Shape-level JWT validation (Phase 9, VB7): structure + exp + sub. We don't
   // verify the signature here — no JWKS endpoint is exposed — but anything
   // short of a real-looking JWT is rejected without leaking detail. RFC 7235
   // §4.1 requires the WWW-Authenticate challenge header on 401 responses; we
   // ship `Bearer` so well-behaved clients know which scheme to retry with.
-  const accessToken = extractBearerToken(req.headers.get('authorization'))
-  if (!accessToken) {
-    return unauthorized('missing_bearer')
-  }
-  const jwtCheck = validateJwtShape(accessToken)
-  if (!jwtCheck.ok) {
-    return unauthorized(jwtCheck.reason)
+  if (!isReverse) {
+    const accessToken = extractBearerToken(req.headers.get('authorization'))
+    if (!accessToken) {
+      return unauthorized('missing_bearer')
+    }
+    const jwtCheck = validateJwtShape(accessToken)
+    if (!jwtCheck.ok) {
+      return unauthorized(jwtCheck.reason)
+    }
   }
 
   const ip = resolveClientIp(req)
@@ -165,8 +172,7 @@ export async function POST(req: NextRequest) {
   }
   const body = parsed as Record<string, unknown>
 
-  const op = req.nextUrl.searchParams.get('op')
-  if (op === 'reverse') {
+  if (isReverse) {
     return handleReverse(body, token, rateHeaders, ip)
   }
   return handleSuggest(body, token, rateHeaders, ip)

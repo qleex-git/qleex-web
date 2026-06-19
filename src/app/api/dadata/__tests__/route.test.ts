@@ -253,6 +253,24 @@ describe('/api/dadata POST — hardened proxy', () => {
     expect(url).toContain('geolocate')
   })
 
+  it('allows reverse-geocode ANONYMOUSLY (no Bearer) — powers first-visit city detect', async () => {
+    vi.stubEnv('DADATA_TOKEN', 'real-token-xyz')
+    fetchSpy.mockResolvedValue(
+      new Response(JSON.stringify({ suggestions: [{ value: 'г Москва' }] }), { status: 200 }),
+    )
+    const req = makeReq({ op: 'reverse', bearer: null, body: { lat: 55.7558, lon: 37.6173 } })
+    const res = await POST(req)
+    expect(res.status).toBe(200) // NOT 401 — reverse is open
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('still requires a Bearer for suggest (anonymous suggest stays 401)', async () => {
+    vi.stubEnv('DADATA_TOKEN', 'real-token-xyz')
+    const req = makeReq({ bearer: null, body: { query: 'москва' } })
+    const res = await POST(req)
+    expect(res.status).toBe(401)
+  })
+
   it('rejects reverse-geocode with out-of-range lat/lon as 400', async () => {
     vi.stubEnv('DADATA_TOKEN', 'real-token-xyz')
     const req = makeReq({

@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation'
 import { FALLBACK_CITIES, findFallbackCity, useCityStore } from '@/stores/city'
 import { isGpsCityDetectEnabled } from '@/lib/features'
 import { resolveCityFromPoint } from '@/lib/location/detect-city'
-import { useAuthStore } from '@/stores/auth'
 
 interface CityProviderProps {
   /**
@@ -77,9 +76,6 @@ export function CityProvider({ initialCityId, initialClarified }: CityProviderPr
   useEffect(() => {
     if (!isGpsCityDetectEnabled() || refinedRef.current) return
     if (initialClarified === 'TRUE') return // already confirmed in a prior session
-    // The DaData reverse-geocode BFF requires auth — skip for anonymous visitors
-    // so the silent refine never dispatches a doomed 401 / wastes a quota slot.
-    if (!useAuthStore.getState().accessToken) return
     // Guard `permissions.query` being a FUNCTION (not just present) — some
     // embedded WebViews (e.g. Telegram on Android) stub it and would throw
     // synchronously, which a promise `.catch` cannot catch.
