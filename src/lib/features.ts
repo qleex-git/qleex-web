@@ -186,7 +186,12 @@ export function isRouteAddressFallbackEnabled(): boolean {
  * value via `GET /api/runtime-config`.
  */
 export function isGpsCityDetectEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_GPS_CITY_DETECT === 'true'
+  // Default ON: the prerequisites are live — anonymous reverse-geocode (so new
+  // visitors work) and correct backend IP detection. The active "Определить
+  // автоматически" button is opt-in and the silent refine only acts on an
+  // already-granted permission (never prompts), so default-on is non-intrusive.
+  // Emergency kill-switch: NEXT_PUBLIC_GPS_CITY_DETECT=false.
+  return process.env.NEXT_PUBLIC_GPS_CITY_DETECT !== 'false'
 }
 
 /**
