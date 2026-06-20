@@ -414,7 +414,7 @@ export function TermsPage() {
                 Публичная оферта
               </h1>
               <p className="mt-1 text-sm text-text-muted">
-                Последнее обновление: 10 апреля 2026
+                Последнее обновление: 10 мая 2026
               </p>
             </div>
           </div>
