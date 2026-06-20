@@ -349,7 +349,11 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
                       ]
                     : undefined
                 if (msg.systemAction === 'REVIEW_REQUEST') {
-                  actions = [{ label: 'Оставить отзыв', onClick: () => setReviewOpen(true), primary: true }]
+                  // Hide the action once the review is already left (canReview === false);
+                  // keep it while the booking is still loading (undefined) to avoid a flicker.
+                  actions = booking?.canReview !== false
+                    ? [{ label: 'Оставить отзыв', onClick: () => setReviewOpen(true), primary: true }]
+                    : undefined
                 } else if (msg.systemAction === 'REBOOK') {
                   actions = [{ label: 'Записаться снова', onClick: handleCardRebook, primary: true }]
                 }
