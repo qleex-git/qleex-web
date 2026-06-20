@@ -34,9 +34,16 @@ interface CalendarBookingBlockProps {
   isDraggable?: boolean
   /** Column ID for drag data (salonMasterId or '__unassigned__') */
   dragColumnId?: string
+  /**
+   * touch-action for the draggable element. Salon (wide-screen, multi-column)
+   * defaults to 'none'. The solo day view is mobile-primary, where 'none' would
+   * dead-lock vertical scroll that begins on a block — 'pan-y' lets the browser
+   * pan until the 250ms long-press activates the drag instead.
+   */
+  dragTouchAction?: 'none' | 'pan-y'
 }
 
-export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDraggable = false, dragColumnId }: CalendarBookingBlockProps) {
+export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDraggable = false, dragColumnId, dragTouchAction = 'none' }: CalendarBookingBlockProps) {
   const canDrag = isDraggable && !NON_DRAGGABLE_STATUSES.includes(block.status)
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -79,7 +86,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         style.border, style.bg, style.extra,
         block.isOverdue && 'ring-2 ring-state-error/40',
         isDragging && 'opacity-30',
-        canDrag && 'touch-none',
+        canDrag && (dragTouchAction === 'pan-y' ? 'touch-pan-y' : 'touch-none'),
       )}
       style={{
         top: `${topPx}px`,

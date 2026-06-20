@@ -17,6 +17,10 @@ vi.mock('@/hooks/useBookings', () => ({
   useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
+vi.mock('@/hooks/useDeferredMove', () => ({
+  useDeferredMove: () => ({ enqueueMove: vi.fn(), undo: vi.fn() }),
+}))
+
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return React.createElement(QueryClientProvider, { client: qc }, children)
@@ -118,6 +122,44 @@ describe('CalendarDayView', () => {
 
     await user.click(screen.getByText('Маникюр'))
     expect(onSelect).toHaveBeenCalledWith(booking)
+  })
+
+  it('makes active booking blocks draggable (drag-to-move enabled)', () => {
+    const booking = makeBooking({
+      startsAt: new Date(2026, 3, 4, 10, 0).toISOString(),
+      endsAt: new Date(2026, 3, 4, 11, 0).toISOString(),
+    })
+    render(
+      <CalendarDayView
+        date={new Date(2026, 3, 4)}
+        bookings={[booking]}
+        schedule={schedule}
+        onSelectBooking={vi.fn()}
+      />,
+      { wrapper },
+    )
+    // @dnd-kit marks a draggable node with aria-roledescription="draggable".
+    const block = screen.getByText('Маникюр').closest('button')
+    expect(block).toHaveAttribute('aria-roledescription', 'draggable')
+  })
+
+  it('does NOT make a completed booking draggable', () => {
+    const booking = makeBooking({
+      status: 'COMPLETED',
+      startsAt: new Date(2026, 3, 4, 10, 0).toISOString(),
+      endsAt: new Date(2026, 3, 4, 11, 0).toISOString(),
+    })
+    render(
+      <CalendarDayView
+        date={new Date(2026, 3, 4)}
+        bookings={[booking]}
+        schedule={schedule}
+        onSelectBooking={vi.fn()}
+      />,
+      { wrapper },
+    )
+    const block = screen.getByText('Маникюр').closest('button')
+    expect(block).not.toHaveAttribute('aria-roledescription', 'draggable')
   })
 
   it('renders empty day without crash', () => {

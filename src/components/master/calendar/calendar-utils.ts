@@ -401,6 +401,24 @@ export function pxToMinutes(deltaPx: number): number {
 /** Statuses that should not be draggable. */
 export const NON_DRAGGABLE_STATUSES: BookingStatus[] = ['CANCELLED', 'COMPLETED', 'NO_SHOW']
 
+// ── Drag overlap detection (B3) ──────────────────────────────────────
+// Fast client-side verdict for the green/red drag ghost. The DB gist EXCLUDE
+// constraint (`WHERE status != 'CANCELLED'`) is the authoritative arbiter on
+// commit; this mirrors it (every non-cancelled booking occupies its interval)
+// for instant feedback, falling back to the server 409 on any mismatch.
+
+export interface BookingInterval {
+  /** epoch ms */
+  start: number
+  /** epoch ms */
+  end: number
+}
+
+/** Half-open interval overlap: [startMs, endMs) hits any [iv.start, iv.end). */
+export function hasIntervalConflict(startMs: number, endMs: number, intervals: BookingInterval[]): boolean {
+  return intervals.some((iv) => startMs < iv.end && iv.start < endMs)
+}
+
 // ── Status → color mapping ───────────────────────────────────────────
 
 export const STATUS_STYLES: Record<BookingStatus, { border: string; bg: string; extra?: string }> = {

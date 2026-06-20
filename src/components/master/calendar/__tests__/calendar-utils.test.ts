@@ -5,8 +5,10 @@ import {
   blockLeftPercent, blockWidthPercent, formatBlockTime,
   toCalendarBlock, resolveBadges, maxBadgesForHeight,
   computeWorkloadPercent, snapToGrid, pxToMinutes,
+  hasIntervalConflict,
   HOUR_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX, MAX_OVERLAP_COLUMNS,
   type CalendarBlock, type BookingStatus, type WorkingInterval,
+  type BookingInterval,
 } from '../calendar-utils'
 
 function makeBlock(id: string, startH: number, startM: number, endH: number, endM: number, status = 'CONFIRMED'): CalendarBlock {
@@ -485,4 +487,32 @@ describe('pxToMinutes', () => {
   it('half HOUR_HEIGHT_PX = 30 minutes', () => expect(pxToMinutes(HOUR_HEIGHT_PX / 2)).toBe(30))
   it('0px = 0 minutes', () => expect(pxToMinutes(0)).toBe(0))
   it('negative delta', () => expect(pxToMinutes(-HOUR_HEIGHT_PX)).toBe(-60))
+})
+
+describe('hasIntervalConflict', () => {
+  const H = 3_600_000 // 1h in ms
+  const at = (h: number) => h * H
+  const intervals: BookingInterval[] = [
+    { start: at(10), end: at(11) }, // 10:00–11:00
+    { start: at(14), end: at(15) }, // 14:00–15:00
+  ]
+
+  it('returns false for a free slot between bookings', () => {
+    expect(hasIntervalConflict(at(12), at(13), intervals)).toBe(false)
+  })
+  it('returns true when the candidate overlaps a booking', () => {
+    expect(hasIntervalConflict(at(10) + 30 * 60_000, at(11) + 30 * 60_000, intervals)).toBe(true)
+  })
+  it('treats adjacency as free (half-open intervals)', () => {
+    // candidate 11:00–12:00 starts exactly when the 10–11 booking ends → no conflict
+    expect(hasIntervalConflict(at(11), at(12), intervals)).toBe(false)
+    // candidate 09:00–10:00 ends exactly when the 10–11 booking starts → no conflict
+    expect(hasIntervalConflict(at(9), at(10), intervals)).toBe(false)
+  })
+  it('detects a candidate fully containing a booking', () => {
+    expect(hasIntervalConflict(at(9), at(16), intervals)).toBe(true)
+  })
+  it('returns false against an empty index', () => {
+    expect(hasIntervalConflict(at(10), at(11), [])).toBe(false)
+  })
 })

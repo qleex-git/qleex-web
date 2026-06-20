@@ -15,6 +15,8 @@ import { CalendarSalonDayView } from '@/components/master/calendar/CalendarSalon
 import { CalendarSalonWeekView } from '@/components/master/calendar/CalendarSalonWeekView'
 import { CalendarDaySummary } from '@/components/master/calendar/CalendarDaySummary'
 import { CalendarStatusLegend } from '@/components/master/calendar/CalendarStatusLegend'
+import { CalendarMoveNotifyToggle } from '@/components/master/calendar/CalendarMoveNotifyToggle'
+import { useMoveNotifyPref } from '@/hooks/useMoveNotifyPref'
 import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFilterBar'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
@@ -28,6 +30,9 @@ export default function MasterCalendarPage() {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [filteredMasterIds, setFilteredMasterIds] = useState<Set<string> | null>(null)
+  // Notify-the-client-on-drag-move preference (default ON, persisted). Read in an
+  // effect after mount inside the hook → no SSR hydration mismatch.
+  const [notifyOnMove, setNotifyOnMove] = useMoveNotifyPref()
 
   // Quick-add state
   const [quickAddOpen, setQuickAddOpen] = useState(false)
@@ -200,6 +205,9 @@ export default function MasterCalendarPage() {
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 border-b border-border-rest/40">
         <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
         <div className="flex items-center gap-3">
+          {!isSalonOwner && view === 'day' && (
+            <CalendarMoveNotifyToggle checked={notifyOnMove} onChange={setNotifyOnMove} />
+          )}
           <CalendarStatusLegend />
           <CalendarViewToggle view={view} onViewChange={setView} hide3Day={isSalonOwner} />
         </div>
@@ -246,6 +254,7 @@ export default function MasterCalendarPage() {
             bookings={bookings}
             schedule={schedule}
             onSelectBooking={handleSelectBooking}
+            notifyClientOnMove={notifyOnMove}
           />
         )
       ) : view === '3day' ? (

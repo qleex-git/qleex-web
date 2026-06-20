@@ -361,3 +361,8 @@ export function useRescheduleBooking() {
     },
   })
 }
+
+// NOTE: the solo-calendar drag-move lives in `useDeferredMove` (B2) — it needs
+// apply-at-drop + commit-after-undo-window as separate steps, which a single
+// useMutation cannot express without double-snapshotting. It reuses the same
+// useBookingLock pendingPatch + duration-preserving patch as useRescheduleBooking.

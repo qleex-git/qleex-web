@@ -42,6 +42,19 @@ export const bookingsApi = {
   reschedule: (bookingId: string, data: { startsAt: string }) =>
     api.post<ApiResponse<import('@/types/api').RescheduleResult>>(`/app/bookings/${bookingId}/reschedule`, data),
 
+  // MASTER in-place drag-to-reschedule. `moveId` is a client-generated UUID the
+  // backend dedupes on (deferred-undo flush + retry safe). `notifyClient` only fires
+  // the client notification on a real commit. Distinct from `reschedule` (client
+  // cancel+recreate w/ payment).
+  // `validateOnly=true` is a backend-supported dry-run (200 bookable / 409 clash, no
+  // mutation) — kept on the contract but NOT FE-wired: the live overlap-ghost uses the
+  // client-side interval index (hasIntervalConflict), with the commit gist-409 as arbiter.
+  move: (
+    bookingId: string,
+    data: { startsAt: string; moveId: string; notifyClient?: boolean; validateOnly?: boolean },
+  ) =>
+    api.post<ApiResponse<Booking>>(`/app/bookings/${bookingId}/move`, data),
+
   getCalendar: (bookingId: string) =>
     api.get<ArrayBuffer>(`/app/bookings/${bookingId}/calendar`, { responseType: 'arraybuffer' }),
 
