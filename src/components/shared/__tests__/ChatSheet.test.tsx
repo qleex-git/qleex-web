@@ -105,6 +105,17 @@ describe('ChatSheet', () => {
     expect(screen.getByTestId('bubble-read')).toBeInTheDocument()
   })
 
+  it('renders the pinned booking-context header', () => {
+    render(<ChatSheet bookingId="b1" title="Анна" open contextSubtitle="Маникюр · 1 июн · Подтверждена" onOpenChange={vi.fn()} />, { wrapper })
+    expect(screen.getByTestId('chat-context-header')).toHaveTextContent('Маникюр')
+  })
+
+  it('renders a day separator for the message day', () => {
+    render(<ChatSheet bookingId="b1" title="Анна" open onOpenChange={vi.fn()} />, { wrapper })
+    // DEFAULT_MESSAGES are dated 2025-06-01 → a "1 июня" separator chip.
+    expect(screen.getByText('1 июня')).toBeInTheDocument()
+  })
+
   it('shows a delivered tick (✓) when the peer has not read yet', () => {
     mockThreadInfo = { ...mockThreadInfo, peerLastReadAt: null }
     render(<ChatSheet bookingId="b1" title="Анна Иванова" open onOpenChange={vi.fn()} />, { wrapper })

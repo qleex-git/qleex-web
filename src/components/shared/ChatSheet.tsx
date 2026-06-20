@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useChat } from '@/hooks/useChat'
 import { useQuickReplies } from '@/hooks/useQuickReplies'
+import { QuickReplyManager } from '@/components/shared/QuickReplyManager'
 import { useAuthStore } from '@/stores/auth'
-import { Send, Loader2, Paperclip } from 'lucide-react'
+import { Send, Loader2, Paperclip, Settings2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { uploadChatImage, validateImageFile } from '@/lib/upload-api'
@@ -30,10 +31,27 @@ interface ChatSheetProps {
   onConfirmBooking?: () => Promise<void> | void
   /** Master-only: open the client card from the request card. */
   onOpenClientCard?: () => void
+  /** Pinned booking-context line under the title (e.g. "Маникюр · 1 июня, 10:00 · Подтверждена"). */
+  contextSubtitle?: string
 }
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Day-separator label: "Сегодня" / "Вчера" / "1 июня". */
+function dayLabel(iso: string): string {
+  const d = new Date(iso)
+  const dd = new Date(d); dd.setHours(0, 0, 0, 0)
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1)
+  if (dd.getTime() === today.getTime()) return 'Сегодня'
+  if (dd.getTime() === yesterday.getTime()) return 'Вчера'
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+}
+
+function sameDay(a: string, b: string): boolean {
+  return new Date(a).toDateString() === new Date(b).toDateString()
 }
 
 function formatChatDeadline(iso: string) {
@@ -47,7 +65,7 @@ function formatChatDeadline(iso: string) {
   return `${minutes}мин`
 }
 
-export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange, fallbackWritable, fallbackWritableUntil, bookingStatus, onConfirmBooking, onOpenClientCard }: ChatSheetProps) {
+export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange, fallbackWritable, fallbackWritableUntil, bookingStatus, onConfirmBooking, onOpenClientCard, contextSubtitle }: ChatSheetProps) {
   const bookingId = bookingIdProp ?? ''
   const { messages, threadInfo, pendingMessages, send, sendImage, markRead, retry, isLoading } = useChat(bookingId, open && !!bookingId)
   const [text, setText] = useState('')
@@ -55,6 +73,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const fileInputRef = useRef<HTMLInputElement>(null)
   const isMaster = useAuthStore((s) => s.user?.role === 'MASTER')
   const { data: quickReplies } = useQuickReplies(open && isMaster)
+  const [qrManagerOpen, setQrManagerOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [justConfirmed, setJustConfirmed] = useState(false)
   const lastTypingSentRef = useRef(0)
@@ -63,6 +82,22 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const trackedOpenRef = useRef(false)
+  const atBottomRef = useRef(true)
+  const [showJump, setShowJump] = useState(false)
+
+  const scrollToBottom = useCallback(() => {
+    const el = scrollRef.current
+    if (el) el.scrollTop = el.scrollHeight
+    setShowJump(false)
+  }, [])
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
+    atBottomRef.current = distFromBottom < 60
+    if (atBottomRef.current) setShowJump(false)
+  }, [])
 
   // Reset per-conversation state when switching bookings (the sheet is a single persistent
   // instance in the inbox) so draft text / confirm state / typing throttle don't leak across.
@@ -71,14 +106,23 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     setConfirming(false)
     setJustConfirmed(false)
     setUploading(false)
+    setShowJump(false)
     lastTypingSentRef.current = 0
+    atBottomRef.current = true
   }, [bookingId])
 
-  // Auto-scroll to bottom on new messages
+  // Auto-scroll only when already at the bottom; otherwise show a "new messages" jump pill
+  // (Telegram/WhatsApp behaviour — don't yank the user away from older messages they're reading).
+  const lastCountRef = useRef(0)
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    const count = messages.length + pendingMessages.length
+    if (atBottomRef.current) {
+      const el = scrollRef.current
+      if (el) el.scrollTop = el.scrollHeight
+    } else if (count > lastCountRef.current) {
+      setShowJump(true)
     }
+    lastCountRef.current = count
   }, [messages, pendingMessages])
 
   // Mark as read on open and on new messages
@@ -193,6 +237,13 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
       context="chat"
     >
       <div className="flex flex-col h-[70svh] max-h-[600px]">
+        {/* Pinned booking-context header — disambiguates two bookings with the same peer */}
+        {contextSubtitle && (
+          <div className="mb-2 truncate rounded-lg bg-surface-tinted px-3 py-1.5 text-center text-xs text-text-secondary" data-testid="chat-context-header">
+            {contextSubtitle}
+          </div>
+        )}
+
         {/* Deadline banner */}
         {chatWritable && deadlineLabel && (
           <div className="text-xs text-center text-text-muted bg-surface-tinted py-1.5 px-3 rounded-lg mb-2" data-testid="chat-deadline-banner">
@@ -201,66 +252,97 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
         )}
 
         {/* Messages area */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-2 px-1 py-2" data-testid="chat-messages">
-          {isLoading && messages.length === 0 && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="size-6 animate-spin text-text-muted" />
-            </div>
-          )}
-          {!isLoading && messages.length === 0 && pendingMessages.length === 0 && (
-            <p className="text-center text-sm text-text-muted py-8" data-testid="chat-empty">
-              Нет сообщений
-            </p>
-          )}
-          {messages.map((msg) => {
-            if (msg.messageType === 'SYSTEM') {
-              const isRequestCard = msg.visibility === 'MASTER_ONLY'
-              const actions = isRequestCard
-                ? [
-                    ...(showConfirm ? [{ label: 'Подтвердить', onClick: handleConfirm, loading: confirming, primary: true }] : []),
-                    ...(onOpenClientCard ? [{ label: 'Карточка клиента', onClick: onOpenClientCard }] : []),
-                  ]
-                : undefined
+        <div className="relative flex-1 overflow-hidden">
+          <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto space-y-2 px-1 py-2" data-testid="chat-messages">
+            {isLoading && messages.length === 0 && (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="size-6 animate-spin text-text-muted" />
+              </div>
+            )}
+            {!isLoading && messages.length === 0 && pendingMessages.length === 0 && (
+              <p className="text-center text-sm text-text-muted py-8" data-testid="chat-empty">
+                Нет сообщений
+              </p>
+            )}
+            {messages.map((msg, i) => {
+              const prev = messages[i - 1]
+              const showDay = !prev || !sameDay(prev.createdAt, msg.createdAt)
+              const separator = showDay ? (
+                <div key={`day-${msg.id}`} className="my-2 flex justify-center">
+                  <span className="rounded-full bg-surface-tinted px-2.5 py-0.5 text-[11px] text-text-muted">{dayLabel(msg.createdAt)}</span>
+                </div>
+              ) : null
+
+              if (msg.messageType === 'SYSTEM') {
+                const isRequestCard = msg.visibility === 'MASTER_ONLY'
+                const actions = isRequestCard
+                  ? [
+                      ...(showConfirm ? [{ label: 'Подтвердить', onClick: handleConfirm, loading: confirming, primary: true }] : []),
+                      ...(onOpenClientCard ? [{ label: 'Карточка клиента', onClick: onOpenClientCard }] : []),
+                    ]
+                  : undefined
+                return (
+                  <div key={msg.id}>
+                    {separator}
+                    <ChatBubble message={msg.message} isMe={false} time={formatTime(msg.createdAt)} variant="system" actions={actions} />
+                  </div>
+                )
+              }
+              // Group consecutive same-sender messages: only the first shows the sender name.
+              const grouped = !showDay && prev && prev.messageType !== 'SYSTEM' && prev.senderId === msg.senderId
+              const read = msg.isMe && !!peerLastReadAt && new Date(msg.createdAt).getTime() <= new Date(peerLastReadAt).getTime()
               return (
-                <ChatBubble
-                  key={msg.id}
-                  message={msg.message}
-                  isMe={false}
-                  time={formatTime(msg.createdAt)}
-                  variant="system"
-                  actions={actions}
-                />
+                <div key={msg.id}>
+                  {separator}
+                  <ChatBubble
+                    message={msg.message}
+                    isMe={msg.isMe}
+                    senderName={msg.isMe || grouped ? null : msg.senderName}
+                    time={formatTime(msg.createdAt)}
+                    read={read}
+                    imageUrl={msg.messageType === 'IMAGE' ? msg.attachmentUrl : null}
+                  />
+                </div>
               )
-            }
-            const read = msg.isMe && !!peerLastReadAt && new Date(msg.createdAt).getTime() <= new Date(peerLastReadAt).getTime()
-            return (
+            })}
+            {pendingMessages.map((pm) => (
               <ChatBubble
-                key={msg.id}
-                message={msg.message}
-                isMe={msg.isMe}
-                senderName={msg.isMe ? null : msg.senderName}
-                time={formatTime(msg.createdAt)}
-                read={read}
-                imageUrl={msg.messageType === 'IMAGE' ? msg.attachmentUrl : null}
+                key={pm.tempId}
+                message={pm.message}
+                isMe
+                time=""
+                status={pm.status}
+                onRetry={pm.status === 'failed' ? () => retry(pm.tempId) : undefined}
               />
-            )
-          })}
-          {pendingMessages.map((pm) => (
-            <ChatBubble
-              key={pm.tempId}
-              message={pm.message}
-              isMe
-              time=""
-              status={pm.status}
-              onRetry={pm.status === 'failed' ? () => retry(pm.tempId) : undefined}
-            />
-          ))}
+            ))}
+          </div>
+
+          {/* "New messages" jump pill — appears when messages arrive while scrolled up */}
+          {showJump && (
+            <button
+              type="button"
+              onClick={scrollToBottom}
+              className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white shadow-md"
+              data-testid="chat-jump-pill"
+            >
+              Новые сообщения ↓
+            </button>
+          )}
         </div>
 
-        {/* Master quick-reply chips — tap to insert into the input */}
-        {isMaster && chatWritable && quickReplies && quickReplies.length > 0 && (
-          <div className="flex gap-1.5 overflow-x-auto pb-2 pt-1" data-testid="chat-quick-replies">
-            {quickReplies.map((qr) => (
+        {/* Master quick-reply chips — tap to insert into the input; gear opens the manager */}
+        {isMaster && chatWritable && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 pt-1" data-testid="chat-quick-replies">
+            <button
+              type="button"
+              onClick={() => setQrManagerOpen(true)}
+              className="shrink-0 rounded-full border border-border bg-surface p-1.5 text-text-muted hover:bg-surface-tinted"
+              aria-label="Управление шаблонами"
+              data-testid="quick-reply-manage-btn"
+            >
+              <Settings2 className="size-3.5" />
+            </button>
+            {(quickReplies ?? []).map((qr) => (
               <button
                 key={qr.id}
                 type="button"
@@ -273,6 +355,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
             ))}
           </div>
         )}
+        {isMaster && <QuickReplyManager open={qrManagerOpen} onOpenChange={setQrManagerOpen} />}
 
         {/* Typing indicator */}
         {peerTyping && (

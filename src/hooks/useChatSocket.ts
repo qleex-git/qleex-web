@@ -58,6 +58,13 @@ export function useChatSocket() {
             if (body.bookingId) useTypingStore.getState().markTyping(body.bookingId)
           } catch { /* ignore malformed frame */ }
         })
+        client.subscribe('/user/queue/read', (frame: IMessage) => {
+          // The peer read my messages → refresh that thread so the ✓ flips to ✓✓ live.
+          try {
+            const body = JSON.parse(frame.body) as { bookingId?: string }
+            if (body.bookingId) qc.invalidateQueries({ queryKey: ['chat', body.bookingId] })
+          } catch { /* ignore malformed frame */ }
+        })
         // Outgoing typing bridge for the open ChatSheet.
         setTypingPublisher((bookingId) => {
           if (client.connected) client.publish({ destination: `/app/chat/${bookingId}/typing`, body: '' })

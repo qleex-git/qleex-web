@@ -6,7 +6,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useChatInbox, CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY, type InboxFilter } from '@/hooks/useChatInbox'
 import { useDebounce } from '@/hooks/useDebounce'
-import { ChatInboxRow, type InboxAction } from '@/components/shared/ChatInboxRow'
+import { ChatInboxRow, type InboxAction, CHAT_STATUS_LABEL } from '@/components/shared/ChatInboxRow'
+import { formatDateShort } from '@/lib/format'
 import { ChatSheet } from '@/components/shared/ChatSheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -138,6 +139,7 @@ export function ChatInboxList() {
         title={selected?.peerName ?? 'Чат'}
         fallbackWritable={selected?.chatWritable}
         bookingStatus={selected?.bookingStatus}
+        contextSubtitle={selected ? `${selected.serviceName} · ${formatDateShort(selected.startsAt)} · ${CHAT_STATUS_LABEL[selected.bookingStatus] ?? selected.bookingStatus}` : undefined}
         onConfirmBooking={selected ? () => handleConfirmBooking(selected.bookingId) : undefined}
         onOpenClientCard={() => router.push('/clients')}
         open={sheetOpen}
