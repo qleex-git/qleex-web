@@ -21,6 +21,9 @@ import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
 const ClientCardSheet = dynamic(
   () => import('@/components/master/ClientCardSheet').then(m => ({ default: m.ClientCardSheet })),
 )
+const WalkInBookingSheet = dynamic(
+  () => import('@/components/master/calendar/WalkInBookingSheet').then(m => ({ default: m.WalkInBookingSheet })),
+)
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
   { value: '', label: 'Все' },
@@ -73,9 +76,27 @@ function IndividualClientsPage() {
   const [selectedClient, setSelectedClient] = useState<MasterClient | null>(null)
   const [cardOpen, setCardOpen] = useState(false)
 
+  // C1 «Записать» — walk-in pre-filled for a client picked from the CRM.
+  const { data: profile } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
+    staleTime: 30_000,
+    retry: false,
+  })
+  const [walkInClient, setWalkInClient] = useState<MasterClient | null>(null)
+  const [walkInOpen, setWalkInOpen] = useState(false)
+  const [walkInTime, setWalkInTime] = useState<Date | null>(null)
+
   const openClientCard = useCallback((client: MasterClient) => {
     setSelectedClient(client)
     setCardOpen(true)
+  }, [])
+
+  const handleBookClient = useCallback((client: MasterClient) => {
+    setCardOpen(false)
+    setWalkInClient(client)
+    setWalkInTime(new Date())
+    setWalkInOpen(true)
   }, [])
 
   const debouncedSearch = useDebounce(search, 300)
@@ -226,6 +247,18 @@ function IndividualClientsPage() {
           client={selectedClient}
           open={cardOpen}
           onOpenChange={setCardOpen}
+          onBook={handleBookClient}
+        />
+      )}
+
+      {/* C1 «Записать» — walk-in pre-filled for the chosen client. */}
+      {walkInClient && (
+        <WalkInBookingSheet
+          open={walkInOpen}
+          onOpenChange={setWalkInOpen}
+          startsAt={walkInTime}
+          services={profile?.services ?? []}
+          presetClient={{ clientId: walkInClient.clientId, name: walkInClient.name }}
         />
       )}
     </div>

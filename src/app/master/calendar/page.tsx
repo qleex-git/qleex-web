@@ -23,6 +23,7 @@ import { useCalendarDensity } from '@/hooks/useCalendarDensity'
 import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFilterBar'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
+import { WalkInBookingSheet } from '@/components/master/calendar/WalkInBookingSheet'
 import { CalendarDays, AlertCircle, Loader2, Users } from 'lucide-react'
 import Link from 'next/link'
 import type { Booking } from '@/types/api'
@@ -47,10 +48,18 @@ export default function MasterCalendarPage() {
     })
   }, [])
 
-  // Quick-add state
+  // Quick-add state (salon QuickAdd)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [quickAddTime, setQuickAddTime] = useState<Date | null>(null)
   const [quickAddMasterId, setQuickAddMasterId] = useState<string | null>(null)
+
+  // Solo walk-in state (B6)
+  const [walkInOpen, setWalkInOpen] = useState(false)
+  const [walkInTime, setWalkInTime] = useState<Date | null>(null)
+  const openWalkIn = useCallback((time: Date) => {
+    setWalkInTime(time)
+    setWalkInOpen(true)
+  }, [])
 
   // Master profile → schedule + timezone + profileType
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -116,7 +125,7 @@ export default function MasterCalendarPage() {
       ) return
       // Don't act behind an open sheet/drawer — focus trap doesn't stop the
       // window listener, so shortcuts would change the calendar behind the sheet.
-      if (sheetOpen || quickAddOpen) return
+      if (sheetOpen || quickAddOpen || walkInOpen) return
       // Don't hijack browser/OS shortcuts.
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const step = view === 'week' ? 7 : view === '3day' ? 3 : 1
@@ -150,13 +159,16 @@ export default function MasterCalendarPage() {
       } else if (e.code === 'KeyW') {
         e.preventDefault()
         setView('week')
+      } else if (e.code === 'KeyN' && !isSalonOwner) {
+        // N = new walk-in (solo) at the current time (B6).
+        e.preventDefault()
+        openWalkIn(new Date())
       }
       // Esc is intentionally left to the Radix sheet's own handler (review M1).
-      // N=new-booking is deferred to Batch 2 (solo walk-in create lands there).
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [view, sheetOpen, quickAddOpen, isSalonOwner])
+  }, [view, sheetOpen, quickAddOpen, walkInOpen, isSalonOwner, openWalkIn])
 
   if (isLoading) return <CalendarSkeleton />
 
@@ -233,7 +245,7 @@ export default function MasterCalendarPage() {
       {!isSalonOwner && view === 'day' && (
         <div className="border-b border-border-rest/40 px-1">
           <CalendarDaySummary date={selectedDate} bookings={bookings} schedule={schedule} />
-          <CalendarDayInsights date={selectedDate} bookings={bookings} schedule={schedule} />
+          <CalendarDayInsights date={selectedDate} bookings={bookings} schedule={schedule} onFillGap={openWalkIn} />
         </div>
       )}
 
@@ -271,6 +283,7 @@ export default function MasterCalendarPage() {
             bookings={bookings}
             schedule={schedule}
             onSelectBooking={handleSelectBooking}
+            onSlotClick={openWalkIn}
             notifyClientOnMove={notifyOnMove}
             hourHeight={hourHeight}
             onNavigateDay={navigateDay}
@@ -312,7 +325,7 @@ export default function MasterCalendarPage() {
         isSalonOwner={isSalonOwner}
       />
 
-      {/* Quick-add booking sheet — salon owner only (walk-in API) */}
+      {/* Quick-add booking sheet — salon owner only */}
       {isSalonOwner && profile?.id && (
         <QuickAddBookingSheet
           open={quickAddOpen}
@@ -320,6 +333,16 @@ export default function MasterCalendarPage() {
           startsAt={quickAddTime}
           salonMasterId={quickAddMasterId}
           masterId={profile.id}
+        />
+      )}
+
+      {/* Walk-in sheet — solo master only (B6) */}
+      {!isSalonOwner && (
+        <WalkInBookingSheet
+          open={walkInOpen}
+          onOpenChange={setWalkInOpen}
+          startsAt={walkInTime}
+          services={profile?.services ?? []}
         />
       )}
     </div>

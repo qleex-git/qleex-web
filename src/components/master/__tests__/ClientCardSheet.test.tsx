@@ -75,6 +75,20 @@ describe('ClientCardSheet', () => {
     expect(screen.getByTestId('client-card-risk')).toBeInTheDocument()
   })
 
+  it('hides «Записать» when onBook is absent, fires it with the client when present (C1)', async () => {
+    const userEvent = (await import('@testing-library/user-event')).default
+    const onBook = vi.fn()
+    const { rerender } = render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.queryByTestId('client-card-book')).not.toBeInTheDocument()
+
+    rerender(<ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} onBook={onBook} />)
+    await userEvent.setup().click(screen.getByTestId('client-card-book'))
+    expect(onBook).toHaveBeenCalledWith(mockClient)
+  })
+
   it('renders tabs', () => {
     render(
       <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,

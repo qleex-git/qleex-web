@@ -110,10 +110,24 @@ interface PageResponse<T> {
   size: number
 }
 
+/** Walk-in dup-lookup result. Null when the phone isn't one of the master's clients (scoped). */
+export interface ClientLookup {
+  clientId: string
+  name?: string
+  maskedPhone: string
+  lastVisitAt?: string
+  completedVisits: number
+  lastServiceId?: string
+}
+
 export const crmApi = {
   // Client list
   getClients: (params?: { tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
     api.get<ApiResponse<PageResponse<MasterClient>>>('/app/masters/me/clients', { params }),
+
+  // Walk-in dup-detection: is this phone already one of my clients? (scoped + rate-limited)
+  lookupByPhone: (phone: string) =>
+    api.get<ApiResponse<ClientLookup | null>>('/app/masters/me/clients/lookup', { params: { phone } }),
 
   getBirthdays: (days?: number) =>
     api.get<ApiResponse<BirthdayItem[]>>('/app/masters/me/clients/birthdays', { params: { days: days ?? 7 } }),

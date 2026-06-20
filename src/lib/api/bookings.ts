@@ -55,6 +55,20 @@ export const bookingsApi = {
   ) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${bookingId}/move`, data),
 
+  // MASTER walk-in (client physically present). Identify by existing clientId OR clientPhone
+  // (+ optional name); find-or-creates a phone-stub. No @Future on startsAt.
+  walkIn: (data: {
+    serviceId: string
+    additionalServiceIds?: string[]
+    startsAt: string
+    clientId?: string
+    clientName?: string
+    clientPhone?: string
+    clientRequest?: string
+    notifyClient?: boolean
+  }) =>
+    api.post<ApiResponse<Booking>>('/app/bookings/walk-in', data),
+
   getCalendar: (bookingId: string) =>
     api.get<ArrayBuffer>(`/app/bookings/${bookingId}/calendar`, { responseType: 'arraybuffer' }),
 

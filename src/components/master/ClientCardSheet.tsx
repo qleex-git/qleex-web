@@ -13,7 +13,7 @@ import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { useCallback, useState, useRef, useEffect } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, CalendarPlus } from 'lucide-react'
 import type { MasterClient, ClientSegment, ClientRiskLevel } from '@/types/api'
 
 interface ClientCardSheetProps {
@@ -21,9 +21,11 @@ interface ClientCardSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   client?: MasterClient
+  /** C1 «Записать»: open a walk-in pre-filled for this client. When absent, the action is hidden. */
+  onBook?: (client: MasterClient) => void
 }
 
-export function ClientCardSheet({ clientId, open, onOpenChange, client }: ClientCardSheetProps) {
+export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }: ClientCardSheetProps) {
   const upsert = useUpsertClientNote()
 
   const handleRatingChange = useCallback(
@@ -96,6 +98,19 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
             </p>
           )}
         </div>
+
+        {/* Primary action — «Записать» (walk-in pre-filled for this client). C1.
+            «Написать» lands with pair-chat (separate increment). */}
+        {onBook && (
+          <button
+            type="button"
+            data-testid="client-card-book"
+            onClick={() => onBook(client)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+          >
+            <CalendarPlus size={16} /> Записать
+          </button>
+        )}
 
         {/* Pinned alert — single source of truth for the warning field (was
             duplicated + clobbering across Overview & Notes tabs). Shown before
