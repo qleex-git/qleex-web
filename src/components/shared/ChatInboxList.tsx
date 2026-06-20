@@ -12,6 +12,7 @@ import { ChatSheet } from '@/components/shared/ChatSheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { bookingsApi, chatApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 import { cn } from '@/lib/utils'
 import { Loader2, MessageSquare, Search } from 'lucide-react'
 import type { ChatInboxRow as Row } from '@/types/api'
@@ -29,6 +30,7 @@ const TABS: { key: InboxFilter; label: string }[] = [
 export function ChatInboxList() {
   const qc = useQueryClient()
   const router = useRouter()
+  const isMaster = useAuthStore((s) => s.user?.role === 'MASTER')
   const [q, setQ] = useState('')
   const debouncedQ = useDebounce(q, 300) // don't fire a request per keystroke
   const [filter, setFilter] = useState<InboxFilter>('all')
@@ -113,9 +115,26 @@ export function ChatInboxList() {
           <Button variant="outline" size="sm" onClick={() => refetch()}>Повторить</Button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center" data-testid="chat-inbox-empty">
-          <MessageSquare className="size-10 text-text-muted/50" />
-          <p className="text-sm text-text-muted">{filter === 'archived' ? 'Архив пуст' : q ? 'Ничего не найдено' : 'Нет диалогов'}</p>
+        <div className="flex flex-col items-center gap-2 py-16 text-center" data-testid="chat-inbox-empty">
+          <div className="mb-1 flex size-16 items-center justify-center rounded-full bg-surface-tinted">
+            <MessageSquare className="size-7 text-primary" />
+          </div>
+          {filter === 'archived' ? (
+            <p className="text-sm text-text-muted">Архив пуст</p>
+          ) : q ? (
+            <p className="text-sm text-text-muted">Ничего не найдено</p>
+          ) : isMaster ? (
+            <>
+              <p className="font-display text-base font-semibold text-foreground">Пока нет чатов</p>
+              <p className="max-w-xs text-sm text-text-muted">Здесь появятся переписки с клиентами — каждый раз, когда к вам записываются.</p>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-base font-semibold text-foreground">Пока нет чатов</p>
+              <p className="max-w-xs text-sm text-text-muted">Запишитесь к мастеру — и сможете обсудить детали прямо здесь.</p>
+              <Button className="mt-3 rounded-full" onClick={() => router.push('/masters')}>Найти мастера</Button>
+            </>
+          )}
         </div>
       ) : (
         <>

@@ -29,11 +29,13 @@ import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 
 // ── Individual Master ──
 
+// Chat is a daily, messenger-first surface → it lives in the primary row (not buried in "Ещё").
+// Profile is occasional, so it moves into the "Аккаунт" group of the "Ещё" sheet.
 const INDIVIDUAL_PRIMARY = [
   { shortPath: '/calendar', icon: Calendar, label: 'Календарь' },
   { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+  { shortPath: '/chats', icon: MessageSquare, label: 'Чаты' },
   { shortPath: '/clients', icon: User, label: 'Клиенты' },
-  { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
 type MoreDef = { shortPath: string; icon: typeof Bell; label: string; visible?: boolean }
@@ -44,7 +46,6 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Продвижение', items: [{ shortPath: '/promote', icon: Sparkles, label: 'Продвижение' }] },
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
-    { shortPath: '/chats', icon: MessageSquare, label: 'Чаты' },
     { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
   ] },
   { label: 'Витрина', items: [
@@ -57,7 +58,10 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
     { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
     { shortPath: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi() },
   ] },
-  { label: 'Аккаунт', items: [{ shortPath: '/notifications', icon: Bell, label: 'Уведомления' }] },
+  { label: 'Аккаунт', items: [
+    { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
+    { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
+  ] },
 ]
 
 const SALON_MORE_SECTIONS: MoreSectionDef[] = [
@@ -65,7 +69,6 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
     { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
-    { shortPath: '/chats', icon: MessageSquare, label: 'Чаты с клиентами' },
   ] },
   { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
   { label: 'Витрина', items: [
@@ -75,16 +78,19 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
     { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
   ] },
-  { label: 'Аккаунт', items: [{ shortPath: '/notifications', icon: Bell, label: 'Уведомления' }] },
+  { label: 'Аккаунт', items: [
+    { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
+    { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
+  ] },
 ]
 
 // ── Salon Owner ──
 
 const SALON_PRIMARY = [
   { shortPath: '/calendar', icon: Calendar, label: 'Календарь' },
+  { shortPath: '/chats', icon: MessageSquare, label: 'Чаты' },
   { shortPath: '/clients', icon: User, label: 'Клиенты' },
   { shortPath: '/salon', icon: UsersRound, label: 'Мастера' },
-  { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
 ]
 
 function isActive(pathname: string, href: string) {
@@ -109,6 +115,7 @@ export function MasterBottomNav() {
     href: toCtxPath('master', shortPath, ctx),
     icon,
     label,
+    badge: shortPath === '/chats' ? (chatUnread ?? 0) : undefined,
   }))
 
   // Resolve hrefs, drop flag-hidden items, then drop any section left empty.
@@ -127,7 +134,7 @@ export function MasterBottomNav() {
     <BottomNavShell
       items={primaryTabs}
       moreSections={moreSections}
-      moreBadge={(unread ?? 0) + (chatUnread ?? 0)}
+      moreBadge={unread ?? 0}
       ariaLabel="Кабинет мастера"
       isActive={isActive}
     />
