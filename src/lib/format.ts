@@ -225,6 +225,16 @@ export function formatDateShort(iso: string): string {
   })
 }
 
+/**
+ * Bucketed responsiveness phrasing (Airbnb/Booking-style — calmer + не геймится, чем точные минуты).
+ * Returns the suffix to follow "Обычно отвечает ", e.g. "в течение часа".
+ */
+export function formatResponseBucket(minutes: number): string {
+  if (minutes <= 60) return 'в течение часа'
+  if (minutes <= 240) return 'за пару часов'
+  return 'в течение дня'
+}
+
 /** "Иван Петров" → "ИП", up to 2 initials, uppercase. */
 export function initials(name: string): string {
   return name.split(' ').map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()

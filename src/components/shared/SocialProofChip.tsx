@@ -1,6 +1,7 @@
 'use client'
 
 import { Activity, Heart, CalendarCheck, Zap } from 'lucide-react'
+import { formatResponseBucket } from '@/lib/format'
 
 /**
  * T6-1 — Social Proof Nudge. Picks ONE highest-priority signal from the
@@ -30,10 +31,12 @@ interface Props {
   favoritesCount: number
   bookingsLast30d?: number
   avgResponseMinutes?: number
+  /** Chat-reply responsiveness (preferred over confirm-latency avgResponseMinutes when present). */
+  chatResponseMinutes?: number
   now?: Date
 }
 
-export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d, avgResponseMinutes, now }: Props) {
+export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d, avgResponseMinutes, chatResponseMinutes, now }: Props) {
   // `now` injected for deterministic tests. Default to runtime clock —
   // intentionally NOT memoised: this component re-renders on every parent
   // render anyway (cheap), and Date.now() drift across renders is sub-ms.
@@ -80,14 +83,17 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d,
     )
   }
 
-  if (avgResponseMinutes != null && avgResponseMinutes > 0 && avgResponseMinutes <= FAST_RESPONSE_MAX_MIN) {
+  // Prefer the chat-reply signal (behaviour-driven) over confirm-latency. Concrete bucketed
+  // phrasing reads as a real promise ("обычно отвечает в течение часа") vs a vague "быстро".
+  const responseMin = chatResponseMinutes ?? avgResponseMinutes
+  if (responseMin != null && responseMin > 0 && responseMin <= FAST_RESPONSE_MAX_MIN) {
     return (
       <span
         data-testid="social-proof-fast"
         className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-[11px] font-medium text-state-success"
       >
         <Zap size={11} className="shrink-0" />
-        Отвечает быстро
+        Обычно отвечает {formatResponseBucket(responseMin)}
       </span>
     )
   }

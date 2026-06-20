@@ -31,6 +31,8 @@ function formatResponseTime(minutes?: number): string | null {
 interface TrustBarProps {
   readonly trust?: MasterTrust
   readonly avgResponseMinutes?: number
+  /** Chat-reply responsiveness (gated ≥5) — preferred over confirm-latency when present. */
+  readonly chatResponseMinutes?: number
 }
 
 interface InfoCard {
@@ -42,7 +44,7 @@ interface InfoCard {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function TrustBar({ trust, avgResponseMinutes }: TrustBarProps) {
+export function TrustBar({ trust, avgResponseMinutes, chatResponseMinutes }: TrustBarProps) {
   const today = useToday()
   if (!trust) return null
   // Defer member-months math to post-hydration so server and client agree.
@@ -62,7 +64,7 @@ export function TrustBar({ trust, avgResponseMinutes }: TrustBarProps) {
     })
   }
 
-  const responseLabel = formatResponseTime(avgResponseMinutes)
+  const responseLabel = formatResponseTime(chatResponseMinutes ?? avgResponseMinutes)
   if (responseLabel) {
     cards.push({
       key: 'response',

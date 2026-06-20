@@ -299,6 +299,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
             favoritesCount={master.favoritesCount}
             bookingsLast30d={master.bookingsLast30d}
             avgResponseMinutes={master.avgResponseMinutes}
+            chatResponseMinutes={master.chatResponseMinutes}
             now={today ?? undefined}
           />
         </div>

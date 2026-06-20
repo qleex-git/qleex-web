@@ -401,7 +401,7 @@ export function MasterProfilePage({
 
             {/* Trust bar */}
             <div className="mt-4">
-              <TrustBar trust={master.trust} avgResponseMinutes={master.avgResponseMinutes} />
+              <TrustBar trust={master.trust} avgResponseMinutes={master.avgResponseMinutes} chatResponseMinutes={master.chatResponseMinutes} />
             </div>
 
             {/* Badges */}

@@ -115,9 +115,15 @@ describe('SocialProofChip', () => {
   })
 
   describe('responsiveness signal (lowest priority)', () => {
-    it('renders "Отвечает быстро" when avgResponseMinutes ≤ 60 and nothing stronger qualifies', () => {
+    it('renders bucketed "Обычно отвечает в течение часа" when ≤ 60 min', () => {
       render(<SocialProofChip favoritesCount={0} avgResponseMinutes={30} now={NOW} />)
-      expect(screen.getByTestId('social-proof-fast')).toHaveTextContent('Отвечает быстро')
+      expect(screen.getByTestId('social-proof-fast')).toHaveTextContent('Обычно отвечает в течение часа')
+    })
+
+    it('prefers chatResponseMinutes over avgResponseMinutes', () => {
+      // confirm-latency is slow (90, would suppress) but chat-reply is fast → chip shows.
+      render(<SocialProofChip favoritesCount={0} avgResponseMinutes={90} chatResponseMinutes={20} now={NOW} />)
+      expect(screen.getByTestId('social-proof-fast')).toHaveTextContent('в течение часа')
     })
 
     it('does not render above 60 min', () => {

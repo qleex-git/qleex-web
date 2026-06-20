@@ -98,6 +98,8 @@ export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDt
   nextSlotAt?: string
   timezone?: string
   distanceKm?: number
+  // Chat-reply responsiveness (gated ≥5 samples). Native after the next OpenAPI regen.
+  chatResponseMinutes?: number
   latitude?: number
   longitude?: number
   // Location OS (Phase 2+). Once openapi.yaml re-generates these become part of
@@ -120,6 +122,7 @@ export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {
 }
 export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
+  chatResponseMinutes?: number
   deletionRequestedAt?: string | null
   deletionFinalizedAt?: string | null
   isActive?: boolean
