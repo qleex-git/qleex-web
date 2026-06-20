@@ -13,6 +13,7 @@ let mockThreadInfo = { threadId: 't1', bookingId: 'b1', chatAvailable: true, cha
 type Msg = {
   id: string; senderId: string; senderName: string | null; senderRole: string
   isMe: boolean; message: string; messageType: string; visibility: string; createdAt: string
+  systemAction?: string | null
 }
 const DEFAULT_MESSAGES: Msg[] = [
   { id: 'm1', senderId: 'c1', senderName: 'Client', senderRole: 'CLIENT', isMe: true, message: 'Hello', messageType: 'TEXT', visibility: 'ALL', createdAt: '2025-06-01T10:00:00Z' },
@@ -120,6 +121,22 @@ describe('ChatSheet', () => {
     mockThreadInfo = { ...mockThreadInfo, peerLastReadAt: null }
     render(<ChatSheet bookingId="b1" title="Анна Иванова" open onOpenChange={vi.fn()} />, { wrapper })
     expect(screen.getByTestId('bubble-delivered')).toBeInTheDocument()
+  })
+
+  it('renders an "Оставить отзыв" action on a REVIEW_REQUEST auto-card', () => {
+    mockMessages = [
+      { id: 'sys1', senderId: 'm1', senderName: null, senderRole: 'SYSTEM', isMe: false, message: 'Как прошёл визит?', messageType: 'SYSTEM', visibility: 'CLIENT_ONLY', systemAction: 'REVIEW_REQUEST', createdAt: '2025-06-01T10:00:00Z' },
+    ]
+    render(<ChatSheet bookingId="b1" title="Анна" open onOpenChange={vi.fn()} />, { wrapper })
+    expect(screen.getByTestId('system-action-primary')).toHaveTextContent('Оставить отзыв')
+  })
+
+  it('renders a "Записаться снова" action on a REBOOK auto-card', () => {
+    mockMessages = [
+      { id: 'sys1', senderId: 'm1', senderName: null, senderRole: 'SYSTEM', isMe: false, message: 'Пора повторить?', messageType: 'SYSTEM', visibility: 'CLIENT_ONLY', systemAction: 'REBOOK', createdAt: '2025-06-01T10:00:00Z' },
+    ]
+    render(<ChatSheet bookingId="b1" title="Анна" open onOpenChange={vi.fn()} />, { wrapper })
+    expect(screen.getByTestId('system-action-primary')).toHaveTextContent('Записаться снова')
   })
 
   it('hides the confirm action once the booking is confirmed', () => {
