@@ -146,6 +146,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const handleSend = useCallback(() => {
     const trimmed = text.trim()
     if (!trimmed) return
+    atBottomRef.current = true // sending your own message always snaps to the bottom
     send(trimmed)
     setText('')
     inputRef.current?.focus()
@@ -192,6 +193,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     setUploading(true)
     try {
       const att = await uploadChatImage(file)
+      atBottomRef.current = true // snap to bottom for your own photo
       sendImage({
         attachmentObjectKey: att.key,
         attachmentContentType: att.contentType,
