@@ -1,10 +1,14 @@
 'use client'
 
-import { Fragment } from 'react'
+import { Fragment, useMemo } from 'react'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Clock, Check } from 'lucide-react'
 import { getCategoryLabel, SERVICE_CATEGORY_VALUES } from '@/lib/categories'
-import type { ServiceCategory } from '@/types/api'
+import type { ServiceCategory, PortfolioPhoto } from '@/types/api'
+
+/** Max portfolio thumbnails shown inline under a service (C2 — shoppable preview). */
+const MAX_SERVICE_THUMBS = 4
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -30,6 +34,12 @@ interface ServicesSectionProps {
   readonly services: Service[]
   readonly selectedServiceId?: string | null
   readonly onSelectService?: (serviceId: string) => void
+  /**
+   * The master's portfolio (already loaded on the profile — no extra request).
+   * Photos tagged with a serviceId render as a thumbnail preview under that
+   * service, so the menu doubles as a shoppable gallery (C2).
+   */
+  readonly portfolio?: PortfolioPhoto[]
 }
 
 /* ── Duration formatter ───────────────────────────────────────────── */
@@ -73,8 +83,22 @@ function groupByCategory(services: Service[]): ServiceGroup[] {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function ServicesSection({ services, selectedServiceId, onSelectService }: ServicesSectionProps) {
+export function ServicesSection({ services, selectedServiceId, onSelectService, portfolio }: ServicesSectionProps) {
   const activeServices = services.filter(s => s.active)
+
+  // Group portfolio photos by the service they were tagged with (shoppable preview).
+  // Only APPROVED photos — the public profile DTO still carries PENDING ones, and the
+  // booking flow must not surface unmoderated images.
+  const photosByService = useMemo(() => {
+    const map = new Map<string, PortfolioPhoto[]>()
+    for (const p of portfolio ?? []) {
+      if (!p.serviceId || p.moderationStatus !== 'APPROVED') continue
+      const arr = map.get(p.serviceId)
+      if (arr) arr.push(p)
+      else map.set(p.serviceId, [p])
+    }
+    return map
+  }, [portfolio])
 
   if (activeServices.length === 0) {
     return (
@@ -111,13 +135,14 @@ export function ServicesSection({ services, selectedServiceId, onSelectService }
             {group.services.map((service) => {
               const isSelected = selectedServiceId === service.id
               const hasVariants = service.variants && service.variants.length > 0
+              const servicePhotos = photosByService.get(service.id)
 
               return (
                 <button
                   key={service.id}
                   onClick={() => onSelectService?.(service.id)}
                   className={cn(
-                    'flex w-full items-start justify-between gap-4 rounded-2xl border p-5 text-left',
+                    'flex w-full flex-col gap-3 rounded-2xl border p-5 text-left',
                     'transition-all duration-200 active:scale-[0.99]',
                     isSelected
                       ? 'border-primary bg-primary/5 shadow-sm'
@@ -125,6 +150,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService }
                     onSelectService && 'cursor-pointer',
                   )}
                 >
+                  <div className="flex w-full items-start justify-between gap-4">
                   {/* Left — service info */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -182,6 +208,29 @@ export function ServicesSection({ services, selectedServiceId, onSelectService }
                         : 'Бесплатно'}
                     </span>
                   </div>
+                  </div>
+
+                  {/* C2 — shoppable portfolio preview: tapping the card still selects
+                      the service (the thumbnails are decorative within the button). */}
+                  {servicePhotos && servicePhotos.length > 0 && (
+                    <div className="flex gap-1.5 overflow-x-auto scrollbar-none" data-testid={`service-portfolio-${service.id}`}>
+                      {servicePhotos.slice(0, MAX_SERVICE_THUMBS).map((photo) => (
+                        <Image
+                          key={photo.id}
+                          src={photo.thumbnailUrl ?? photo.mediumUrl ?? photo.url}
+                          alt={`Пример работы: ${service.title}`}
+                          width={64}
+                          height={64}
+                          className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-border-rest/60"
+                        />
+                      ))}
+                      {servicePhotos.length > MAX_SERVICE_THUMBS && (
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-surface-tinted text-[12px] font-semibold text-text-muted">
+                          +{servicePhotos.length - MAX_SERVICE_THUMBS}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </button>
               )
             })}

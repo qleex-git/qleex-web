@@ -14,9 +14,12 @@ import { CalendarWeekView } from '@/components/master/calendar/CalendarWeekView'
 import { CalendarSalonDayView } from '@/components/master/calendar/CalendarSalonDayView'
 import { CalendarSalonWeekView } from '@/components/master/calendar/CalendarSalonWeekView'
 import { CalendarDaySummary } from '@/components/master/calendar/CalendarDaySummary'
+import { CalendarDayInsights } from '@/components/master/calendar/CalendarDayInsights'
 import { CalendarStatusLegend } from '@/components/master/calendar/CalendarStatusLegend'
 import { CalendarMoveNotifyToggle } from '@/components/master/calendar/CalendarMoveNotifyToggle'
+import { CalendarDensityToggle } from '@/components/master/calendar/CalendarDensityToggle'
 import { useMoveNotifyPref } from '@/hooks/useMoveNotifyPref'
+import { useCalendarDensity } from '@/hooks/useCalendarDensity'
 import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFilterBar'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
@@ -33,6 +36,16 @@ export default function MasterCalendarPage() {
   // Notify-the-client-on-drag-move preference (default ON, persisted). Read in an
   // effect after mount inside the hook → no SSR hydration mismatch.
   const [notifyOnMove, setNotifyOnMove] = useMoveNotifyPref()
+  // Vertical density (B4): drives px-per-hour for the solo day view (+ pinch gesture).
+  const { density, hourHeight, setDensity, step: stepDensity } = useCalendarDensity()
+
+  const navigateDay = useCallback((dir: 1 | -1) => {
+    setSelectedDate((d) => {
+      const next = new Date(d)
+      next.setDate(next.getDate() + dir)
+      return next
+    })
+  }, [])
 
   // Quick-add state
   const [quickAddOpen, setQuickAddOpen] = useState(false)
@@ -206,17 +219,21 @@ export default function MasterCalendarPage() {
         <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
         <div className="flex items-center gap-3">
           {!isSalonOwner && view === 'day' && (
-            <CalendarMoveNotifyToggle checked={notifyOnMove} onChange={setNotifyOnMove} />
+            <>
+              <CalendarDensityToggle value={density} onChange={setDensity} />
+              <CalendarMoveNotifyToggle checked={notifyOnMove} onChange={setNotifyOnMove} />
+            </>
           )}
           <CalendarStatusLegend />
           <CalendarViewToggle view={view} onViewChange={setView} hide3Day={isSalonOwner} />
         </div>
       </div>
 
-      {/* ── Day summary stats (individual only, day view) ── */}
+      {/* ── Day summary stats + live insights (individual only, day view) ── */}
       {!isSalonOwner && view === 'day' && (
         <div className="border-b border-border-rest/40 px-1">
           <CalendarDaySummary date={selectedDate} bookings={bookings} schedule={schedule} />
+          <CalendarDayInsights date={selectedDate} bookings={bookings} schedule={schedule} />
         </div>
       )}
 
@@ -255,6 +272,9 @@ export default function MasterCalendarPage() {
             schedule={schedule}
             onSelectBooking={handleSelectBooking}
             notifyClientOnMove={notifyOnMove}
+            hourHeight={hourHeight}
+            onNavigateDay={navigateDay}
+            onPinchStep={stepDensity}
           />
         )
       ) : view === '3day' ? (

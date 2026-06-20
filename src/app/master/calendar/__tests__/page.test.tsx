@@ -135,7 +135,9 @@ describe('MasterCalendarPage', () => {
     render(<MasterCalendarPage />, { wrapper })
 
     await waitFor(() => {
-      expect(screen.getByText('Маникюр')).toBeInTheDocument()
+      // The service title can appear both in the grid block AND the day-insights
+      // Now/Next card (the fixture booking is "today") — assert at least one.
+      expect(screen.getAllByText('Маникюр').length).toBeGreaterThan(0)
     })
   })
 

@@ -21,6 +21,11 @@ vi.mock('@/hooks/useDeferredMove', () => ({
   useDeferredMove: () => ({ enqueueMove: vi.fn(), undo: vi.fn() }),
 }))
 
+// The gesture lib attaches real pointer/touch listeners that don't replay cleanly in
+// jsdom (they swallow synthetic clicks). Component tests stub it out; swipe/pinch
+// behaviour is trusted to the library + exercised via the page wiring.
+vi.mock('@use-gesture/react', () => ({ useGesture: () => undefined }))
+
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return React.createElement(QueryClientProvider, { client: qc }, children)

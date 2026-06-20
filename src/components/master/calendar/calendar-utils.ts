@@ -98,14 +98,17 @@ export interface WorkingInterval {
 
 // ── Position math ────────────────────────────────────────────────────
 
-export function bookingTopPx(startsAt: Date, gridStartHour: number): number {
+// `hourHeight` parametrises the vertical density (B4). It defaults to the canonical
+// HOUR_HEIGHT_PX so every existing caller (salon / 3-day / week views) is unchanged;
+// only the solo day view passes a density-derived value.
+export function bookingTopPx(startsAt: Date, gridStartHour: number, hourHeight: number = HOUR_HEIGHT_PX): number {
   const minutesSinceGridStart = (startsAt.getHours() * 60 + startsAt.getMinutes()) - (gridStartHour * 60)
-  return Math.max(0, minutesSinceGridStart * (HOUR_HEIGHT_PX / 60))
+  return Math.max(0, minutesSinceGridStart * (hourHeight / 60))
 }
 
-export function bookingHeightPx(startsAt: Date, endsAt: Date): number {
+export function bookingHeightPx(startsAt: Date, endsAt: Date, hourHeight: number = HOUR_HEIGHT_PX): number {
   const durationMinutes = differenceInMinutes(endsAt, startsAt)
-  return Math.max(durationMinutes * (HOUR_HEIGHT_PX / 60), MIN_BLOCK_HEIGHT_PX)
+  return Math.max(durationMinutes * (hourHeight / 60), MIN_BLOCK_HEIGHT_PX)
 }
 
 // ── Overlap resolution ───────────────────────────────────────────────
@@ -182,6 +185,7 @@ export function countHiddenInCluster(blocks: CalendarBlock[]): number {
 export function computeGridConfig(
   schedule: { startTime: string; endTime: string } | null,
   bookings: { startsAt: Date; endsAt: Date }[],
+  hourHeight: number = HOUR_HEIGHT_PX,
 ): GridConfig {
   let startHour = DEFAULT_START_HOUR
   let endHour = DEFAULT_END_HOUR
@@ -210,7 +214,7 @@ export function computeGridConfig(
   if (endHour <= startHour) endHour = startHour + 1
 
   const totalRows = endHour - startHour
-  return { startHour, endHour, totalRows, heightPx: totalRows * HOUR_HEIGHT_PX }
+  return { startHour, endHour, totalRows, heightPx: totalRows * hourHeight }
 }
 
 // ── Day/Week ranges ──────────────────────────────────────────────────
@@ -393,10 +397,23 @@ export function snapToGrid(minutes: number): number {
   return Math.round(minutes / SLOT_SNAP_MINUTES) * SLOT_SNAP_MINUTES
 }
 
-/** Given a vertical pixel delta, return the time delta in minutes. */
-export function pxToMinutes(deltaPx: number): number {
-  return (deltaPx / HOUR_HEIGHT_PX) * 60
+/** Given a vertical pixel delta, return the time delta in minutes (density-aware). */
+export function pxToMinutes(deltaPx: number, hourHeight: number = HOUR_HEIGHT_PX): number {
+  return (deltaPx / hourHeight) * 60
 }
+
+// ── Density (B4) ─────────────────────────────────────────────────────
+// Vertical px-per-hour presets. The snap grid + topPx/heightPx all derive from the
+// active value, so a denser view still snaps to 15-min and drags land correctly.
+export type CalendarDensity = 'compact' | 'normal' | 'comfortable'
+
+export const DENSITY_HOUR_HEIGHT: Record<CalendarDensity, number> = {
+  compact: 40,
+  normal: HOUR_HEIGHT_PX, // 60
+  comfortable: 84,
+}
+
+export const DENSITY_ORDER: CalendarDensity[] = ['compact', 'normal', 'comfortable']
 
 /** Statuses that should not be draggable. */
 export const NON_DRAGGABLE_STATUSES: BookingStatus[] = ['CANCELLED', 'COMPLETED', 'NO_SHOW']
@@ -417,6 +434,58 @@ export interface BookingInterval {
 /** Half-open interval overlap: [startMs, endMs) hits any [iv.start, iv.end). */
 export function hasIntervalConflict(startMs: number, endMs: number, intervals: BookingInterval[]): boolean {
   return intervals.some((iv) => startMs < iv.end && iv.start < endMs)
+}
+
+// ── Idle-gap detection (B5) ──────────────────────────────────────────
+// The inverse of the slot algorithm: within the working intervals, the stretches
+// NOT covered by a booking are the master's idle windows ("свободно N мин").
+
+export interface FreeWindow {
+  /** minutes since local midnight */
+  startMinute: number
+  endMinute: number
+  durationMinutes: number
+}
+
+/**
+ * Subtract booked minute-ranges from the working intervals and return the gaps
+ * that are at least `minMinutes` long. Inputs are minutes-since-midnight; busy
+ * ranges may overlap or be unsorted.
+ */
+export function computeFreeWindows(
+  workingIntervals: WorkingInterval[],
+  busy: { startMinute: number; endMinute: number }[],
+  minMinutes = 30,
+): FreeWindow[] {
+  if (workingIntervals.length === 0) return []
+
+  // Merge busy ranges so overlapping bookings collapse into one blocked span.
+  const merged: { startMinute: number; endMinute: number }[] = []
+  for (const b of [...busy].sort((a, b) => a.startMinute - b.startMinute)) {
+    const last = merged[merged.length - 1]
+    if (last && b.startMinute <= last.endMinute) {
+      last.endMinute = Math.max(last.endMinute, b.endMinute)
+    } else {
+      merged.push({ startMinute: b.startMinute, endMinute: b.endMinute })
+    }
+  }
+
+  const windows: FreeWindow[] = []
+  for (const w of [...workingIntervals].sort((a, b) => a.startMinute - b.startMinute)) {
+    let cursor = w.startMinute
+    for (const b of merged) {
+      if (b.endMinute <= cursor || b.startMinute >= w.endMinute) continue
+      if (b.startMinute > cursor) {
+        const end = Math.min(b.startMinute, w.endMinute)
+        if (end - cursor >= minMinutes) windows.push({ startMinute: cursor, endMinute: end, durationMinutes: end - cursor })
+      }
+      cursor = Math.max(cursor, b.endMinute)
+    }
+    if (w.endMinute - cursor >= minMinutes) {
+      windows.push({ startMinute: cursor, endMinute: w.endMinute, durationMinutes: w.endMinute - cursor })
+    }
+  }
+  return windows
 }
 
 // ── Status → color mapping ───────────────────────────────────────────

@@ -5,7 +5,7 @@ import {
   blockLeftPercent, blockWidthPercent, formatBlockTime,
   toCalendarBlock, resolveBadges, maxBadgesForHeight,
   computeWorkloadPercent, snapToGrid, pxToMinutes,
-  hasIntervalConflict,
+  hasIntervalConflict, computeFreeWindows,
   HOUR_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX, MAX_OVERLAP_COLUMNS,
   type CalendarBlock, type BookingStatus, type WorkingInterval,
   type BookingInterval,
@@ -489,6 +489,37 @@ describe('pxToMinutes', () => {
   it('negative delta', () => expect(pxToMinutes(-HOUR_HEIGHT_PX)).toBe(-60))
 })
 
+describe('density-aware position helpers (B4)', () => {
+  const start = new Date(2026, 3, 4, 10, 0)
+  const end = new Date(2026, 3, 4, 11, 0)
+
+  it('defaults to HOUR_HEIGHT_PX when no hourHeight is given (back-compat)', () => {
+    expect(bookingTopPx(start, 9)).toBe(60)       // 1h after grid start @ 60px/hr
+    expect(bookingHeightPx(start, end)).toBe(60)  // 1h @ 60px/hr
+    expect(pxToMinutes(40)).toBe(40)
+  })
+
+  it('scales topPx / heightPx / pxToMinutes with a compact hourHeight (40)', () => {
+    expect(bookingTopPx(start, 9, 40)).toBe(40)       // 1h @ 40px/hr
+    expect(bookingHeightPx(start, end, 40)).toBe(40)
+    expect(pxToMinutes(40, 40)).toBe(60)              // 40px = 60min at 40px/hr
+  })
+
+  it('scales the grid heightPx with hourHeight', () => {
+    const schedule = { startTime: '09:00', endTime: '18:00' }
+    const normal = computeGridConfig(schedule, [])           // 60px/hr
+    const compact = computeGridConfig(schedule, [], 40)      // 40px/hr
+    expect(compact.totalRows).toBe(normal.totalRows)
+    expect(compact.heightPx).toBe(normal.totalRows * 40)
+    expect(normal.heightPx).toBe(normal.totalRows * 60)
+  })
+
+  it('snap stays 15-min regardless of density (snap is minute-based)', () => {
+    // A 30px drag at 40px/hr = 45min → snaps to 45 (3 slots), independent of px scale.
+    expect(snapToGrid(pxToMinutes(30, 40))).toBe(45)
+  })
+})
+
 describe('hasIntervalConflict', () => {
   const H = 3_600_000 // 1h in ms
   const at = (h: number) => h * H
@@ -514,5 +545,50 @@ describe('hasIntervalConflict', () => {
   })
   it('returns false against an empty index', () => {
     expect(hasIntervalConflict(at(10), at(11), [])).toBe(false)
+  })
+})
+
+describe('computeFreeWindows', () => {
+  // 09:00–18:00 working day
+  const working: WorkingInterval[] = [{ startMinute: 540, endMinute: 1080 }]
+
+  it('returns the whole working interval when nothing is booked', () => {
+    expect(computeFreeWindows(working, [], 30)).toEqual([
+      { startMinute: 540, endMinute: 1080, durationMinutes: 540 },
+    ])
+  })
+
+  it('returns gaps before/between/after bookings', () => {
+    const busy = [
+      { startMinute: 600, endMinute: 660 },  // 10:00–11:00
+      { startMinute: 720, endMinute: 780 },  // 12:00–13:00
+    ]
+    expect(computeFreeWindows(working, busy, 30)).toEqual([
+      { startMinute: 540, endMinute: 600, durationMinutes: 60 },   // 09:00–10:00
+      { startMinute: 660, endMinute: 720, durationMinutes: 60 },   // 11:00–12:00
+      { startMinute: 780, endMinute: 1080, durationMinutes: 300 }, // 13:00–18:00
+    ])
+  })
+
+  it('drops gaps shorter than the threshold', () => {
+    const busy = [
+      { startMinute: 555, endMinute: 1080 }, // leaves only 09:00–09:15 (15 min)
+    ]
+    expect(computeFreeWindows(working, busy, 30)).toEqual([])
+  })
+
+  it('merges overlapping bookings before subtracting', () => {
+    const busy = [
+      { startMinute: 600, endMinute: 720 },
+      { startMinute: 660, endMinute: 780 }, // overlaps the previous → 10:00–13:00 blocked
+    ]
+    expect(computeFreeWindows(working, busy, 30)).toEqual([
+      { startMinute: 540, endMinute: 600, durationMinutes: 60 },
+      { startMinute: 780, endMinute: 1080, durationMinutes: 300 },
+    ])
+  })
+
+  it('returns nothing when there are no working intervals', () => {
+    expect(computeFreeWindows([], [{ startMinute: 600, endMinute: 660 }], 30)).toEqual([])
   })
 })

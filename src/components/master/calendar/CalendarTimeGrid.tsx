@@ -10,6 +10,8 @@ interface CalendarTimeGridProps {
   columnHeaders?: { day: string; num: string; isToday: boolean }[]
   workingIntervals?: WorkingInterval[]
   showNowLine?: boolean
+  /** Vertical density px-per-hour (B4). Defaults to HOUR_HEIGHT_PX. */
+  hourHeight?: number
   children: React.ReactNode
 }
 
@@ -19,6 +21,7 @@ export function CalendarTimeGrid({
   columnHeaders,
   workingIntervals,
   showNowLine = false,
+  hourHeight = HOUR_HEIGHT_PX,
   children,
 }: CalendarTimeGridProps) {
   const { startHour, endHour, heightPx } = config
@@ -28,14 +31,14 @@ export function CalendarTimeGrid({
 
   // Non-working overlay: invert working intervals to find non-working ranges
   const nonWorkingRanges = workingIntervals
-    ? computeNonWorkingRanges(workingIntervals, startHour, endHour)
+    ? computeNonWorkingRanges(workingIntervals, startHour, endHour, hourHeight)
     : []
 
   return (
     <div className="relative" style={{ height: `${heightPx}px` }}>
       {/* Horizontal gridlines + time labels */}
       {hours.map((hour) => {
-        const top = (hour - startHour) * HOUR_HEIGHT_PX
+        const top = (hour - startHour) * hourHeight
         return (
           <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
             {/* Time label */}
@@ -47,7 +50,7 @@ export function CalendarTimeGrid({
             {/* Half-hour tick */}
             <div
               className="absolute left-11 right-0 h-px bg-border-rest/15 sm:left-[52px]"
-              style={{ top: `${HOUR_HEIGHT_PX / 2}px` }}
+              style={{ top: `${hourHeight / 2}px` }}
             />
           </div>
         )
@@ -113,14 +116,14 @@ export function CalendarTimeGrid({
       </div>
 
       {/* Now indicator */}
-      {showNowLine && <NowLine startHour={startHour} endHour={endHour} />}
+      {showNowLine && <NowLine startHour={startHour} endHour={endHour} hourHeight={hourHeight} />}
     </div>
   )
 }
 
 // ── Now line (memoized, self-updating) ───────────────────────────────
 
-const NowLine = memo(function NowLine({ startHour, endHour }: { startHour: number; endHour: number }) {
+const NowLine = memo(function NowLine({ startHour, endHour, hourHeight = HOUR_HEIGHT_PX }: { startHour: number; endHour: number; hourHeight?: number }) {
   // Initialise null on first render so server and client render the same (no line)
   // pre-hydration; swap in real time post-mount. Same pattern as the project-wide
   // useToday hook. `useState(new Date())` produced a hydration mismatch in any
@@ -145,7 +148,7 @@ const NowLine = memo(function NowLine({ startHour, endHour }: { startHour: numbe
 
   if (nowMinutes < gridStartMinutes || nowMinutes > gridEndMinutes) return null
 
-  const topPx = (nowMinutes - gridStartMinutes) * (HOUR_HEIGHT_PX / 60)
+  const topPx = (nowMinutes - gridStartMinutes) * (hourHeight / 60)
 
   return (
     <div className="absolute left-8 right-0 z-20 pointer-events-none sm:left-10" style={{ top: `${topPx}px` }}>
@@ -163,13 +166,15 @@ function computeNonWorkingRanges(
   workingIntervals: WorkingInterval[],
   startHour: number,
   endHour: number,
+  hourHeight: number = HOUR_HEIGHT_PX,
 ): { topPx: number; heightPx: number }[] {
   const gridStartMin = startHour * 60
   const gridEndMin = endHour * 60
+  const pxPerMin = hourHeight / 60
 
   if (workingIntervals.length === 0) {
     // Whole day is non-working
-    return [{ topPx: 0, heightPx: (gridEndMin - gridStartMin) * (HOUR_HEIGHT_PX / 60) }]
+    return [{ topPx: 0, heightPx: (gridEndMin - gridStartMin) * pxPerMin }]
   }
 
   const ranges: { topPx: number; heightPx: number }[] = []
@@ -181,7 +186,7 @@ function computeNonWorkingRanges(
   if (sorted[0]!.startMinute > gridStartMin) {
     const end = Math.min(sorted[0]!.startMinute, gridEndMin)
     const topPx = 0
-    const heightPx = (end - gridStartMin) * (HOUR_HEIGHT_PX / 60)
+    const heightPx = (end - gridStartMin) * pxPerMin
     if (heightPx > 0) ranges.push({ topPx, heightPx })
   }
 
@@ -189,16 +194,16 @@ function computeNonWorkingRanges(
     const gapStart = sorted[i]!.endMinute
     const gapEnd = sorted[i + 1]!.startMinute
     if (gapEnd > gapStart) {
-      const topPx = (gapStart - gridStartMin) * (HOUR_HEIGHT_PX / 60)
-      const heightPx = (gapEnd - gapStart) * (HOUR_HEIGHT_PX / 60)
+      const topPx = (gapStart - gridStartMin) * pxPerMin
+      const heightPx = (gapEnd - gapStart) * pxPerMin
       ranges.push({ topPx, heightPx })
     }
   }
 
   const lastEnd = sorted[sorted.length - 1]!.endMinute
   if (lastEnd < gridEndMin) {
-    const topPx = (lastEnd - gridStartMin) * (HOUR_HEIGHT_PX / 60)
-    const heightPx = (gridEndMin - lastEnd) * (HOUR_HEIGHT_PX / 60)
+    const topPx = (lastEnd - gridStartMin) * pxPerMin
+    const heightPx = (gridEndMin - lastEnd) * pxPerMin
     if (heightPx > 0) ranges.push({ topPx, heightPx })
   }
 

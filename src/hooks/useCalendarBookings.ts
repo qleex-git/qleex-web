@@ -55,6 +55,10 @@ export function useCalendarBookings(selectedDate: Date, enabled = true, keepPrev
     staleTime: 5 * 60_000,     // 5 min — calendar data changes infrequently
     gcTime: 30 * 60_000,       // 30 min — keep adjacent weeks cached
     refetchOnWindowFocus: true,
+    // Live refresh so a new client booking surfaces on the open calendar without a
+    // manual reload (B5). refetchIntervalInBackground defaults to false → the poll
+    // pauses while the tab is hidden/unfocused (no wasted calls in the background).
+    refetchInterval: 60_000,
     // Cross-week nav keeps the previous week on screen instead of flashing the
     // full-page spinner — Batch 1 anti-flash. Views filter bookings to each
     // column's absolute date range, so stale weeks are filtered out (never

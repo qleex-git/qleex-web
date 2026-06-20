@@ -483,6 +483,7 @@ export function MasterProfilePage({
                   services={activeServices}
                   selectedServiceId={selectedServiceId}
                   onSelectService={handleSelectService}
+                  portfolio={master.portfolio}
                 />
               </div>
             </div>

@@ -8,6 +8,7 @@ import {
   PointerSensor, TouchSensor, useSensor, useSensors,
   type DragStartEvent, type DragMoveEvent, type DragEndEvent,
 } from '@dnd-kit/core'
+import { useGesture } from '@use-gesture/react'
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from '@/components/ui/popover'
@@ -39,9 +40,18 @@ interface CalendarDayViewProps {
   onSlotClick?: (time: Date) => void
   /** Send the client a notification when a booking is drag-moved. Default ON. */
   notifyClientOnMove?: boolean
+  /** Vertical density px-per-hour (B4 density). Defaults to HOUR_HEIGHT_PX. */
+  hourHeight?: number
+  /** Horizontal swipe → previous (-1) / next (+1) day (B4 gestures). */
+  onNavigateDay?: (dir: 1 | -1) => void
+  /** Pinch out (+1, comfortable) / in (-1, compact) → density step (B4 gestures). */
+  onPinchStep?: (dir: 1 | -1) => void
 }
 
-export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onSlotClick, notifyClientOnMove = true }: CalendarDayViewProps) {
+export function CalendarDayView({
+  date, bookings, schedule, onSelectBooking, onSlotClick,
+  notifyClientOnMove = true, hourHeight = HOUR_HEIGHT_PX, onNavigateDay, onPinchStep,
+}: CalendarDayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const didScroll = useRef(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -113,10 +123,10 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
       .map(b => clipBlockToDay(b, dayStart, dayEnd))
       .filter((b): b is CalendarBlock => b !== null)
 
-    const config = computeGridConfig(daySchedule, dayBlocks)
+    const config = computeGridConfig(daySchedule, dayBlocks, hourHeight)
     resolveOverlaps(dayBlocks)
     return { blocks: dayBlocks, gridConfig: config }
-  }, [bookings, dayStart, dayEnd, daySchedule])
+  }, [bookings, dayStart, dayEnd, daySchedule, hourHeight])
 
   const bookingMap = useMemo(
     () => new Map(bookings.map(b => [b.id, b])),
@@ -136,10 +146,10 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
       start,
       end,
       durationMs: end.getTime() - start.getTime(),
-      height: bookingHeightPx(start, end),
+      height: bookingHeightPx(start, end, hourHeight),
       block: blocks.find(b => b.id === activeBlockId) ?? null,
     }
-  }, [activeBlockId, bookingMap, blocks])
+  }, [activeBlockId, bookingMap, blocks, hourHeight])
 
   // In-memory interval index of the day's OTHER occupied bookings (everything the
   // gist constraint counts: non-CANCELLED, minus the booking being dragged). Fast
@@ -165,10 +175,10 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
   // 15-min slot (sub-slot jitter shows no ghost and commits nothing).
   const candidateFor = useCallback((deltaY: number): Date | null => {
     if (!active) return null
-    const snapped = snapToGrid(pxToMinutes(deltaY))
+    const snapped = snapToGrid(pxToMinutes(deltaY, hourHeight))
     if (Math.abs(snapped) < SLOT_SNAP_MINUTES) return null
     return new Date(active.start.getTime() + snapped * 60_000)
-  }, [active])
+  }, [active, hourHeight])
 
   const handleDragStart = useCallback((e: DragStartEvent) => {
     draggingRef.current = true
@@ -235,11 +245,11 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
     if (isToday) {
       const now = new Date()
       const nowMinutes = now.getHours() * 60 + now.getMinutes()
-      targetPx = (nowMinutes - gridConfig.startHour * 60) * (HOUR_HEIGHT_PX / 60) - container.clientHeight * 0.4
+      targetPx = (nowMinutes - gridConfig.startHour * 60) * (hourHeight / 60) - container.clientHeight * 0.4
       didScroll.current = true
     } else if (blocks.length > 0) {
       // Wave 11a — length>0 proves index 0 is defined.
-      targetPx = bookingTopPx(blocks[0]!.startsAt, gridConfig.startHour) - HOUR_HEIGHT_PX
+      targetPx = bookingTopPx(blocks[0]!.startsAt, gridConfig.startHour, hourHeight) - hourHeight
       didScroll.current = true
     } else {
       // No bookings loaded yet — don't lock out future scroll attempts
@@ -247,9 +257,12 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
     }
 
     container.scrollTo({ top: Math.max(0, targetPx), behavior: 'smooth' })
-  }, [isToday, blocks, gridConfig.startHour])
+  }, [isToday, blocks, gridConfig.startHour, hourHeight])
 
   useEffect(() => { didScroll.current = false }, [date])
+  // A density change rescales the grid; re-anchor (to now / first booking) so the
+  // viewport doesn't keep a now-meaningless pixel scrollTop pointing at a wrong time.
+  useEffect(() => { didScroll.current = false }, [hourHeight])
 
   const handleSelect = useCallback((block: CalendarBlock) => {
     setPreviewBlockId(null)
@@ -287,7 +300,7 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
 
     const rect = e.currentTarget.getBoundingClientRect()
     const offsetY = e.clientY - rect.top
-    const totalMinutes = gridConfig.startHour * 60 + (offsetY / HOUR_HEIGHT_PX) * 60
+    const totalMinutes = gridConfig.startHour * 60 + pxToMinutes(offsetY, hourHeight)
     const snappedMinutes = Math.round(totalMinutes / SLOT_SNAP_MINUTES) * SLOT_SNAP_MINUTES
     const hours = Math.floor(snappedMinutes / 60)
     const minutes = snappedMinutes % 60
@@ -295,10 +308,35 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
     const clickDate = new Date(date)
     clickDate.setHours(hours, minutes, 0, 0)
     onSlotClick(clickDate)
-  }, [onSlotClick, gridConfig.startHour, date])
+  }, [onSlotClick, gridConfig.startHour, date, hourHeight])
+
+  // ── Container gestures (B4): horizontal swipe = day nav, pinch = density ──────
+  // dnd-kit owns the vertical long-press drag on blocks; @use-gesture only handles
+  // a horizontal (axis:'x') swipe + pinch on the scroll container, so the two never
+  // fight for the pointer. filterTaps avoids a stray tap counting as a swipe.
+  useGesture(
+    {
+      onDragEnd: ({ swipe: [swipeX], tap }) => {
+        if (tap || !onNavigateDay) return
+        if (swipeX === -1) onNavigateDay(1)      // swipe left → next day
+        else if (swipeX === 1) onNavigateDay(-1) // swipe right → previous day
+      },
+      onPinchEnd: ({ movement: [scale] }) => {
+        if (!onPinchStep) return
+        if (scale > 1.1) onPinchStep(1)       // spread → roomier
+        else if (scale < 0.9) onPinchStep(-1) // pinch → denser
+      },
+    },
+    {
+      target: scrollRef,
+      drag: { axis: 'x', filterTaps: true, threshold: 10, pointer: { touch: true } },
+      pinch: { pointer: { touch: true } },
+      eventOptions: { passive: true },
+    },
+  )
 
   const hiddenCount = countHiddenInCluster(blocks)
-  const candidateTopPx = candidateStart ? bookingTopPx(candidateStart, gridConfig.startHour) : 0
+  const candidateTopPx = candidateStart ? bookingTopPx(candidateStart, gridConfig.startHour, hourHeight) : 0
 
   return (
     <DndContext
@@ -325,12 +363,16 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
         },
       }}
     >
-      <div ref={scrollRef} className="overflow-y-auto flex-1" style={{ scrollBehavior: 'smooth' }}>
+      {/* touch-action: pan-y keeps native vertical scroll but suppresses native
+          pinch-zoom + horizontal pan, so the density pinch / day-swipe gestures
+          own those axes instead of fighting the browser. */}
+      <div ref={scrollRef} className="overflow-y-auto flex-1" style={{ scrollBehavior: 'smooth', touchAction: 'pan-y' }}>
         <div className="px-1 pb-8 pt-2">
           <CalendarTimeGrid
             config={gridConfig}
             workingIntervals={workingIntervals}
             showNowLine={isToday}
+            hourHeight={hourHeight}
           >
             {/* Clickable grid background for empty slot creation */}
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
@@ -368,8 +410,8 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
             )}
 
             {blocks.filter(b => !b.hidden).map(block => {
-              const topPx = bookingTopPx(block.startsAt, gridConfig.startHour)
-              const heightPx = bookingHeightPx(block.startsAt, block.endsAt)
+              const topPx = bookingTopPx(block.startsAt, gridConfig.startHour, hourHeight)
+              const heightPx = bookingHeightPx(block.startsAt, block.endsAt, hourHeight)
 
               // On desktop, wrap in Popover for hover preview
               if (isDesktop) {
@@ -453,7 +495,7 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
             {hiddenCount > 0 && (
               <CalendarOverflowBadge
                 hiddenBlocks={blocks.filter(b => b.hidden)}
-                topPx={bookingTopPx(blocks.find(b => b.hidden)!.startsAt, gridConfig.startHour)}
+                topPx={bookingTopPx(blocks.find(b => b.hidden)!.startsAt, gridConfig.startHour, hourHeight)}
                 onSelect={handleSelect}
               />
             )}
