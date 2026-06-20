@@ -103,7 +103,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
 
   const router = useRouter()
   // C2 — inline actions on the client-facing SYSTEM auto-cards (review / rebook).
-  const [cardReviewOpen, setCardReviewOpen] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
   const handleCardRebook = useCallback(() => {
     onOpenChange(false)
     const mid = booking?.master?.id ?? booking?.masterId
@@ -155,7 +155,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     setJustConfirmed(false)
     setUploading(false)
     setShowJump(false)
-    setCardReviewOpen(false)
+    setReviewOpen(false)
     lastTypingSentRef.current = 0
     atBottomRef.current = true
   }, [bookingId])
@@ -305,6 +305,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
             viewerRole={isMaster ? 'MASTER' : 'CLIENT'}
             onNavigateAway={() => onOpenChange(false)}
             onOpenClientCard={onOpenClientCard}
+            onOpenReview={() => setReviewOpen(true)}
           />
         )}
 
@@ -348,7 +349,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
                       ]
                     : undefined
                 if (msg.systemAction === 'REVIEW_REQUEST') {
-                  actions = [{ label: 'Оставить отзыв', onClick: () => setCardReviewOpen(true), primary: true }]
+                  actions = [{ label: 'Оставить отзыв', onClick: () => setReviewOpen(true), primary: true }]
                 } else if (msg.systemAction === 'REBOOK') {
                   actions = [{ label: 'Записаться снова', onClick: handleCardRebook, primary: true }]
                 }
@@ -429,13 +430,13 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
         {isMaster && <QuickReplyManager open={qrManagerOpen} onOpenChange={setQrManagerOpen} />}
 
         {/* C2 — review form opened from the post-visit auto-card */}
-        {cardReviewOpen && bookingId && (
-          <ResponsiveSheet open={cardReviewOpen} onOpenChange={setCardReviewOpen} title="Отзыв о визите" context="review-detail">
+        {reviewOpen && bookingId && (
+          <ResponsiveSheet open={reviewOpen} onOpenChange={setReviewOpen} title="Отзыв о визите" context="review-detail">
             <div className="py-4">
               <ReviewForm
                 bookingId={bookingId}
                 onSuccess={() => {
-                  setCardReviewOpen(false)
+                  setReviewOpen(false)
                   qc.invalidateQueries({ queryKey: ['chat', bookingId] })
                   qc.invalidateQueries({ queryKey: ['bookings', 'byId', bookingId] })
                   toast.success('Спасибо за отзыв!')

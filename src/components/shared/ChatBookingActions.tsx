@@ -13,10 +13,6 @@ import { useCancelBooking, useCompleteBooking } from '@/hooks/useBookings'
 import { track } from '@/lib/analytics'
 import type { Booking } from '@/types/api'
 
-const ReviewForm = dynamic(
-  () => import('@/components/shared/ReviewForm').then((m) => ({ default: m.ReviewForm })),
-  { ssr: false },
-)
 const RescheduleSheet = dynamic(
   () => import('@/components/shared/RescheduleSheet').then((m) => ({ default: m.RescheduleSheet })),
   { ssr: false },
@@ -42,14 +38,15 @@ interface ChatBookingActionsProps {
   onNavigateAway: () => void
   /** Master-only: open the client card (reuses ChatSheet's handler). */
   onOpenClientCard?: () => void
+  /** Open the review form. Owned by ChatSheet so the header + the C2 review card share ONE sheet. */
+  onOpenReview: () => void
 }
 
-export function ChatBookingActions({ booking, viewerRole, onNavigateAway, onOpenClientCard }: ChatBookingActionsProps) {
+export function ChatBookingActions({ booking, viewerRole, onNavigateAway, onOpenClientCard, onOpenReview }: ChatBookingActionsProps) {
   const router = useRouter()
   const qc = useQueryClient()
   const cancel = useCancelBooking()
   const complete = useCompleteBooking()
-  const [reviewOpen, setReviewOpen] = useState(false)
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [completeOpen, setCompleteOpen] = useState(false)
@@ -74,9 +71,9 @@ export function ChatBookingActions({ booking, viewerRole, onNavigateAway, onOpen
   }
 
   // Priority order: safe/positive actions first, destructive last (low emphasis).
-  const items: Array<{ key: string; label: string; onClick: () => void; variant?: 'outline' | 'ghost'; destructive?: boolean }> = []
+  const items: Array<{ key: string; label: string; onClick: () => void; variant?: 'default' | 'outline' | 'ghost'; destructive?: boolean }> = []
   if (am.canBookAgain) items.push({ key: 'rebook', label: 'Записаться снова', onClick: handleRebook })
-  if (am.canReview) items.push({ key: 'review', label: 'Оставить отзыв', onClick: () => setReviewOpen(true) })
+  if (am.canReview) items.push({ key: 'review', label: 'Оставить отзыв', onClick: onOpenReview })
   if (am.canReschedule) items.push({ key: 'reschedule', label: 'Перенести', onClick: () => setRescheduleOpen(true), variant: 'outline' })
   if (am.canComplete) items.push({ key: 'complete', label: 'Завершить', onClick: () => setCompleteOpen(true) })
   if (onOpenClientCard && am.showClientCard) items.push({ key: 'client-card', label: 'Карточка клиента', onClick: onOpenClientCard, variant: 'outline' })
@@ -101,21 +98,7 @@ export function ChatBookingActions({ booking, viewerRole, onNavigateAway, onOpen
         ))}
       </div>
 
-      {/* Review — canonical form, same as the booking-detail card */}
-      {am.canReview && (
-        <ResponsiveSheet open={reviewOpen} onOpenChange={setReviewOpen} title="Отзыв о визите" context="review-detail">
-          <div className="py-4">
-            <ReviewForm
-              bookingId={booking.id}
-              onSuccess={() => {
-                setReviewOpen(false)
-                refresh()
-                toast.success('Спасибо за отзыв!')
-              }}
-            />
-          </div>
-        </ResponsiveSheet>
-      )}
+      {/* Review form is owned by ChatSheet (single shared sheet — see onOpenReview). */}
 
       {/* Reschedule — sub-sheet confirms on its own */}
       {am.canReschedule && (

@@ -80,7 +80,7 @@ describe('ChatBookingActions', () => {
 
   it('renders nothing when no action applies', () => {
     const { container } = render(
-      <ChatBookingActions booking={base} viewerRole="CLIENT" onNavigateAway={noop} />,
+      <ChatBookingActions booking={base} viewerRole="CLIENT" onNavigateAway={noop} onOpenReview={noop} />,
       { wrapper },
     )
     expect(container.querySelector('[data-testid="chat-booking-actions"]')).toBeNull()
@@ -89,7 +89,7 @@ describe('ChatBookingActions', () => {
   it('CLIENT: shows "Записаться снова" and navigates with source=rebook', () => {
     const onNav = vi.fn()
     render(
-      <ChatBookingActions booking={{ ...base, status: 'COMPLETED', canBookAgain: true }} viewerRole="CLIENT" onNavigateAway={onNav} />,
+      <ChatBookingActions booking={{ ...base, status: 'COMPLETED', canBookAgain: true }} viewerRole="CLIENT" onNavigateAway={onNav} onOpenReview={noop} />,
       { wrapper },
     )
     fireEvent.click(screen.getByTestId('chat-action-rebook'))
@@ -97,9 +97,19 @@ describe('ChatBookingActions', () => {
     expect(mockPush).toHaveBeenCalledWith('/masters/m1?serviceId=s1&source=rebook')
   })
 
+  it('CLIENT review delegates to the shared onOpenReview (single review sheet)', () => {
+    const onReview = vi.fn()
+    render(
+      <ChatBookingActions booking={{ ...base, status: 'COMPLETED', canReview: true }} viewerRole="CLIENT" onNavigateAway={noop} onOpenReview={onReview} />,
+      { wrapper },
+    )
+    fireEvent.click(screen.getByTestId('chat-action-review'))
+    expect(onReview).toHaveBeenCalled()
+  })
+
   it('CLIENT cancel is NOT one-tap — opens a confirm dialog first', () => {
     render(
-      <ChatBookingActions booking={{ ...base, canCancel: true }} viewerRole="CLIENT" onNavigateAway={noop} />,
+      <ChatBookingActions booking={{ ...base, canCancel: true }} viewerRole="CLIENT" onNavigateAway={noop} onOpenReview={noop} />,
       { wrapper },
     )
     fireEvent.click(screen.getByTestId('chat-action-cancel'))
@@ -112,7 +122,7 @@ describe('ChatBookingActions', () => {
 
   it('MASTER: complete is gated behind confirm', () => {
     render(
-      <ChatBookingActions booking={{ ...base, status: 'CLIENT_ARRIVED' }} viewerRole="MASTER" onNavigateAway={noop} />,
+      <ChatBookingActions booking={{ ...base, status: 'CLIENT_ARRIVED' }} viewerRole="MASTER" onNavigateAway={noop} onOpenReview={noop} />,
       { wrapper },
     )
     fireEvent.click(screen.getByTestId('chat-action-complete'))
@@ -123,7 +133,7 @@ describe('ChatBookingActions', () => {
 
   it('does not show client-only actions to a MASTER', () => {
     render(
-      <ChatBookingActions booking={{ ...base, status: 'COMPLETED', canBookAgain: true, canReview: true, canCancel: true }} viewerRole="MASTER" onNavigateAway={noop} />,
+      <ChatBookingActions booking={{ ...base, status: 'COMPLETED', canBookAgain: true, canReview: true, canCancel: true }} viewerRole="MASTER" onNavigateAway={noop} onOpenReview={noop} />,
       { wrapper },
     )
     expect(screen.queryByTestId('chat-action-rebook')).toBeNull()
