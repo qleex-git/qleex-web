@@ -32,8 +32,11 @@ import type { MasterProfile, MasterService, ServiceVariant, PaymentMode } from '
 import type { Step, BookingFlowReturn } from './types'
 
 function today(): string {
-  // Wave 11a — split always returns at least one element.
-  return new Date().toISOString().split('T')[0]!
+  // Local calendar date (not UTC) — Qleex is a single-country (RU) product, so
+  // the client's local day is the correct "today" for the date picker. Using
+  // toISOString() (UTC) made `today` roll a day early in the small hours of the
+  // morning for UTC+N users. 'sv' locale formats as ISO YYYY-MM-DD.
+  return new Date().toLocaleDateString('sv')
 }
 
 export function useBookingFlow({
@@ -217,8 +220,9 @@ export function useBookingFlow({
   }
 
   function handleSelectVariant(v: ServiceVariant) {
+    if (!service) return
     setSelectedVariant(v)
-    track('variant_selected', { variantId: v.id, variantName: v.name, serviceId: service!.id, masterId: master.id })
+    track('variant_selected', { variantId: v.id, variantName: v.name, serviceId: service.id, masterId: master.id })
     setStep('date')
   }
 
@@ -246,11 +250,18 @@ export function useBookingFlow({
   }
 
   function handlePaymentModeChange(mode: PaymentMode) {
+    if (!service) return
     setPaymentMode(mode)
-    track('payment_method_selected', { method: mode, masterId: master.id, serviceId: service!.id })
+    track('payment_method_selected', { method: mode, masterId: master.id, serviceId: service.id })
     if (mode !== 'FULL_CARD') {
+      // Promo + gift card only apply to the card-charged amount. Clear BOTH
+      // when leaving FULL_CARD so a stale discount/deduction can't ride along
+      // into a deposit/cash booking (the gift-card section is hidden in that
+      // mode, so it would otherwise be invisible-but-submitted).
       setPromoCode(null)
       setPromoDiscount(0)
+      setGiftCardCode(null)
+      setGiftCardDeduction(0)
     }
   }
 

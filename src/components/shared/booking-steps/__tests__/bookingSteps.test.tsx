@@ -397,8 +397,8 @@ describe('BookingStepConfirm', () => {
         onConfirm={onConfirm}
       />,
     )
-    // ЗоЗПП ст.10 + 152-ФЗ third-party-transfer consent gate.
-    fireEvent.click(screen.getByTestId('booking-transfer-consent'))
+    // Confirm is no longer gated behind a per-booking consent checkbox
+    // (PD transfer relies on the registration consent + 152-ФЗ ст.6 ч.1 п.5).
     fireEvent.click(screen.getByTestId('booking-confirm-btn'))
     expect(onConfirm).toHaveBeenCalled()
   })

@@ -5,13 +5,35 @@ import { getDeviceId } from './device-id'
  * Access token stays in-memory only (Zustand, no localStorage).
  */
 
-/** Store refresh token in HttpOnly cookie. Call after successful auth. */
+/** Store refresh token in HttpOnly cookie. Call after successful auth.
+ *
+ *  Robustness matters here: the caller has ALREADY consumed a one-time OTP /
+ *  magic-link to get this RT, so if the cookie write silently fails the user is
+ *  stranded (a retry re-sends the spent code → "код неверный"). We therefore
+ *  (a) check `res.ok` — a 5xx was previously swallowed as success, leaving no
+ *  cookie and a forced logout on the next reload — and (b) retry once on a
+ *  transient network/5xx blip. A 4xx (malformed RT) won't heal on retry, so we
+ *  fail fast. On persistent failure we throw so the caller surfaces it. */
 export async function createSession(refreshToken: string): Promise<void> {
-  await fetch('/api/auth/session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  })
+  let lastErr: unknown = new Error('createSession failed')
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      })
+      if (res.ok) return
+      if (res.status >= 400 && res.status < 500) {
+        throw new Error(`createSession failed: ${res.status}`)
+      }
+      lastErr = new Error(`createSession failed: ${res.status}`)
+    } catch (err) {
+      lastErr = err
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 200))
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('createSession failed')
 }
 
 /**

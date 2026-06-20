@@ -164,11 +164,6 @@ async function goToConfirm() {
   await waitFor(() => {
     expect(screen.getByTestId('booking-confirm-btn')).toBeInTheDocument()
   })
-  // ЗоЗПП ст.10 + 152-ФЗ ст.6 — confirm is gated on the third-party PD
-  // transfer consent checkbox. All booking-confirm tests need this ticked
-  // before the confirm button enables.
-  const consent = screen.queryByTestId('booking-transfer-consent')
-  if (consent) fireEvent.click(consent)
 }
 
 beforeEach(() => {
