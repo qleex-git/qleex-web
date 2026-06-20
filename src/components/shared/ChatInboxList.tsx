@@ -55,12 +55,15 @@ export function ChatInboxList() {
 
   const handleAction = useCallback(async (row: Row, action: InboxAction) => {
     try {
-      await chatApi.toggleThreadPref(row.bookingId, action)
+      if (action === 'block') { await chatApi.block(row.bookingId); toast.success('Пользователь заблокирован') }
+      else if (action === 'unblock') { await chatApi.unblock(row.bookingId) }
+      else { await chatApi.toggleThreadPref(row.bookingId, action) }
+      qc.invalidateQueries({ queryKey: ['chat', row.bookingId] }) // refresh the open thread's blocked state
       invalidateInbox()
     } catch {
       toast.error('Не удалось обновить чат')
     }
-  }, [invalidateInbox])
+  }, [invalidateInbox, qc])
 
   const handleConfirmBooking = useCallback(async (bookingId: string) => {
     try {

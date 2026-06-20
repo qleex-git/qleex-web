@@ -208,6 +208,10 @@ export const chatApi = {
   // M8 — per-thread inbox prefs (toggle). Returns { muted, pinned, archived }.
   toggleThreadPref: (bookingId: string, action: 'mute' | 'pin' | 'archive') =>
     api.post<ApiResponse<{ muted: boolean; pinned: boolean; archived: boolean }>>(`/app/chat/threads/${bookingId}/${action}`),
+
+  // D — pair-level block/unblock (the other participant, across all bookings).
+  block: (bookingId: string) => api.post<ApiResponse<null>>(`/app/chat/threads/${bookingId}/block`),
+  unblock: (bookingId: string) => api.post<ApiResponse<null>>(`/app/chat/threads/${bookingId}/unblock`),
 }
 
 // ─── Master quick-reply templates ────────────────────────────────────────────

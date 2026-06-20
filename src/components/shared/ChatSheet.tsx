@@ -6,6 +6,8 @@ import { useTypingStore, publishTyping } from '@/lib/chat-realtime'
 import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useQueryClient } from '@tanstack/react-query'
+import { chatApi } from '@/lib/api'
 import { useChat } from '@/hooks/useChat'
 import { useQuickReplies } from '@/hooks/useQuickReplies'
 import { QuickReplyManager } from '@/components/shared/QuickReplyManager'
@@ -14,6 +16,7 @@ import { Send, Loader2, Paperclip, Settings2 } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { uploadChatImage, validateImageFile } from '@/lib/upload-api'
+import { cn } from '@/lib/utils'
 
 interface ChatSheetProps {
   /** The booking whose thread this is. Null while no conversation is selected. */
@@ -74,6 +77,15 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const isMaster = useAuthStore((s) => s.user?.role === 'MASTER')
   const { data: quickReplies } = useQuickReplies(open && isMaster)
   const [qrManagerOpen, setQrManagerOpen] = useState(false)
+  const qc = useQueryClient()
+  const handleUnblock = useCallback(async () => {
+    if (!bookingId) return
+    try {
+      await chatApi.unblock(bookingId)
+      qc.invalidateQueries({ queryKey: ['chat', bookingId] })
+      qc.invalidateQueries({ queryKey: ['chat', 'inbox'] })
+    } catch { /* keep the banner; user can retry */ }
+  }, [bookingId, qc])
   const [confirming, setConfirming] = useState(false)
   const [justConfirmed, setJustConfirmed] = useState(false)
   const lastTypingSentRef = useRef(0)
@@ -218,18 +230,21 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     [handleSend],
   )
 
-  const chatWritable = threadInfo?.chatWritable ?? (fallbackWritable ?? false)
+  const blocked = threadInfo?.blocked ?? false
+  const chatWritable = !blocked && (threadInfo?.chatWritable ?? (fallbackWritable ?? false))
   const chatWritableUntil = threadInfo?.chatWritableUntil ?? fallbackWritableUntil
   const chatClosed = threadInfo?.chatClosed ?? false
   const peerLastReadAt = threadInfo?.peerLastReadAt ?? null
 
   const deadlineLabel = chatWritableUntil ? formatChatDeadline(chatWritableUntil) : null
 
-  const inputPlaceholder = chatClosed
-    ? 'Чат закрыт'
-    : !chatWritable
-      ? 'Чат будет доступен после подтверждения'
-      : 'Сообщение...'
+  const inputPlaceholder = blocked
+    ? 'Чат заблокирован'
+    : chatClosed
+      ? 'Чат закрыт'
+      : !chatWritable
+        ? 'Чат будет доступен после подтверждения'
+        : 'Сообщение...'
 
   return (
     <ResponsiveSheet
@@ -364,8 +379,16 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
           <p className="px-1 pb-1 text-xs italic text-text-muted" data-testid="chat-typing">печатает…</p>
         )}
 
+        {/* Blocked banner — replaces the composer affordances with an unblock CTA */}
+        {blocked && (
+          <div className="flex items-center justify-between gap-2 border-t pt-2" data-testid="chat-blocked-banner">
+            <span className="text-xs text-text-muted">Вы заблокировали этот чат</span>
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={handleUnblock}>Разблокировать</Button>
+          </div>
+        )}
+
         {/* Input area */}
-        <div className="flex items-center gap-2 pt-2 border-t" data-testid="chat-input-area">
+        <div className={cn('flex items-center gap-2 pt-2 border-t', blocked && 'hidden')} data-testid="chat-input-area">
           <input
             ref={fileInputRef}
             type="file"

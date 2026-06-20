@@ -492,6 +492,7 @@ export interface ChatInboxRow {
   chatWritable: boolean
   muted?: boolean
   pinned?: boolean
+  blocked?: boolean
 }
 
 export interface ChatInboxPage {
@@ -509,6 +510,8 @@ export interface ChatThreadInfo {
   unreadCount: number
   /** Peer's last-read time — a message of mine with createdAt <= this is read (✓✓). */
   peerLastReadAt?: string | null
+  /** Pair-level block active — input disabled, banner shown. */
+  blocked?: boolean
 }
 
 export interface ChatMessagesResponse {

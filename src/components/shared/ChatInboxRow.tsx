@@ -4,12 +4,12 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
-import { MoreVertical, Pin, BellOff, Archive } from 'lucide-react'
+import { MoreVertical, Pin, BellOff, Archive, Ban } from 'lucide-react'
 import { formatInboxTime, initials, formatDateShort } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ChatInboxRow as Row } from '@/types/api'
 
-export type InboxAction = 'mute' | 'pin' | 'archive'
+export type InboxAction = 'mute' | 'pin' | 'archive' | 'block' | 'unblock'
 
 interface ChatInboxRowProps {
   row: Row
@@ -24,10 +24,12 @@ interface ChatInboxRowProps {
  * and pin/mute indicators. The kebab menu toggles mute / pin / archive.
  */
 export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxRowProps) {
-  const hasUnread = row.unreadCount > 0
-  const preview = row.lastMessagePreview
-    ? (row.lastMessageIsMine ? `Вы: ${row.lastMessagePreview}` : row.lastMessagePreview)
-    : 'Нет сообщений'
+  const hasUnread = row.unreadCount > 0 && !row.blocked
+  const preview = row.blocked
+    ? 'Заблокировано'
+    : row.lastMessagePreview
+      ? (row.lastMessageIsMine ? `Вы: ${row.lastMessagePreview}` : row.lastMessagePreview)
+      : 'Нет сообщений'
   const subtitle = `${row.serviceName} · ${formatDateShort(row.startsAt)}`
 
   return (
@@ -86,6 +88,12 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => onAction(row, 'archive')}>
             <Archive className="size-4" /> {archivedView ? 'Вернуть из архива' : 'В архив'}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => onAction(row, row.blocked ? 'unblock' : 'block')}
+            className={row.blocked ? undefined : 'text-state-error focus:text-state-error'}
+          >
+            <Ban className="size-4" /> {row.blocked ? 'Разблокировать' : 'Заблокировать'}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
