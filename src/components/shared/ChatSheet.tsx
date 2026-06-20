@@ -5,6 +5,7 @@ import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useTypingStore, publishTyping } from '@/lib/chat-realtime'
 import { applyChatTemplate, formatDateShort } from '@/lib/format'
 import { ChatBubble } from '@/components/shared/ChatBubble'
+import { ChatBookingActions } from '@/components/shared/ChatBookingActions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useQueryClient, useQuery } from '@tanstack/react-query'
@@ -274,6 +275,16 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
           <div className="mb-2 truncate rounded-lg bg-surface-tinted px-3 py-1.5 text-center text-xs text-text-secondary" data-testid="chat-context-header">
             {contextSubtitle}
           </div>
+        )}
+
+        {/* Inline booking actions (B) — same flows as the booking-detail card, no fork */}
+        {booking && (
+          <ChatBookingActions
+            booking={booking}
+            viewerRole={isMaster ? 'MASTER' : 'CLIENT'}
+            onNavigateAway={() => onOpenChange(false)}
+            onOpenClientCard={onOpenClientCard}
+          />
         )}
 
         {/* Deadline banner */}
