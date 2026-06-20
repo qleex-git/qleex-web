@@ -15,6 +15,10 @@ vi.mock('@/hooks/useNotifications', () => ({
   UNREAD_KEY: ['notifications', 'unread-count'],
 }))
 
+vi.mock('@/hooks/useChatInbox', () => ({
+  useChatUnreadTotal: () => ({ data: 0 }),
+}))
+
 import { BottomNav } from '../BottomNav'
 
 function renderWithCtx(ctx = 'dev') {
@@ -30,10 +34,11 @@ beforeEach(() => {
 })
 
 describe('BottomNav', () => {
-  it('renders all 5 nav items including favorites and bell', () => {
+  it('renders all 6 nav items including chat, favorites and bell', () => {
     renderWithCtx()
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Чаты')).toBeInTheDocument()
     expect(screen.getByText('Избранное')).toBeInTheDocument()
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()
@@ -69,10 +74,11 @@ describe('BottomNav', () => {
     expect(profileLink?.getAttribute('href')).toBe('/profile')
   })
 
-  it('renders 5 items on dev ctx', () => {
+  it('renders 6 items on dev ctx', () => {
     renderWithCtx('dev')
     expect(screen.getByText('Мастера')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    expect(screen.getByText('Чаты')).toBeInTheDocument()
     expect(screen.getByText('Избранное')).toBeInTheDocument()
     expect(screen.getByText('Уведомления')).toBeInTheDocument()
     expect(screen.getByText('Профиль')).toBeInTheDocument()

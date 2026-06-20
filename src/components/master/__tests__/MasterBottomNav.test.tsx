@@ -40,8 +40,9 @@ describe('MasterBottomNav', () => {
     renderWithCtx()
     expect(screen.getByText('Календарь')).toBeInTheDocument()
     expect(screen.getByText('Записи')).toBeInTheDocument()
+    // Chat is now a primary master tab; Профиль moved into the "Ещё" sheet ("Аккаунт" group).
+    expect(screen.getByText('Чаты')).toBeInTheDocument()
     expect(screen.getByText('Клиенты')).toBeInTheDocument()
-    expect(screen.getByText('Профиль')).toBeInTheDocument()
     expect(screen.getByText('Ещё')).toBeInTheDocument()
   })
 
