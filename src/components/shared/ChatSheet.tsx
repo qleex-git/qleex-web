@@ -62,6 +62,17 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const [, forceTick] = useReducer((x: number) => x + 1, 0)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const trackedOpenRef = useRef(false)
+
+  // Reset per-conversation state when switching bookings (the sheet is a single persistent
+  // instance in the inbox) so draft text / confirm state / typing throttle don't leak across.
+  useEffect(() => {
+    setText('')
+    setConfirming(false)
+    setJustConfirmed(false)
+    setUploading(false)
+    lastTypingSentRef.current = 0
+  }, [bookingId])
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -78,10 +89,13 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
     }
   }, [open, bookingId, messages.length, markRead])
 
-  // Track open
+  // Track open — exactly once per (open, bookingId), not again when threadInfo resolves.
   useEffect(() => {
-    if (open && bookingId) {
+    if (open && bookingId && !trackedOpenRef.current) {
+      trackedOpenRef.current = true
       track('chat_opened', { bookingId, unreadCount: threadInfo?.unreadCount ?? 0 })
+    } else if (!open) {
+      trackedOpenRef.current = false
     }
   }, [open, bookingId, threadInfo?.unreadCount])
 

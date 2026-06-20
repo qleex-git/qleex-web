@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useChatInbox, CHAT_INBOX_KEY, CHAT_UNREAD_TOTAL_KEY, type InboxFilter } from '@/hooks/useChatInbox'
+import { useDebounce } from '@/hooks/useDebounce'
 import { ChatInboxRow, type InboxAction } from '@/components/shared/ChatInboxRow'
 import { ChatSheet } from '@/components/shared/ChatSheet'
 import { Button } from '@/components/ui/button'
@@ -28,9 +29,10 @@ export function ChatInboxList() {
   const qc = useQueryClient()
   const router = useRouter()
   const [q, setQ] = useState('')
+  const debouncedQ = useDebounce(q, 300) // don't fire a request per keystroke
   const [filter, setFilter] = useState<InboxFilter>('all')
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useChatInbox({ q, filter })
+    useChatInbox({ q: debouncedQ, filter })
   const [selected, setSelected] = useState<Row | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
 

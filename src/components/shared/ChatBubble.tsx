@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { Check, CheckCheck, Loader2 } from 'lucide-react'
 
@@ -30,6 +30,14 @@ interface ChatBubbleProps {
 
 export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions, read, imageUrl }: ChatBubbleProps) {
   const [zoom, setZoom] = useState(false)
+
+  // Close the lightbox on Escape.
+  useEffect(() => {
+    if (!zoom) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoom(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [zoom])
   if (variant === 'system') {
     return (
       <div className="flex justify-center" data-testid="chat-bubble-system">
@@ -40,6 +48,7 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
               {actions.map((a) => (
                 <button
                   key={a.label}
+                  type="button"
                   onClick={a.onClick}
                   disabled={a.loading}
                   className={cn(
@@ -117,6 +126,7 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
         </div>
         {status === 'failed' && onRetry && (
           <button
+            type="button"
             className="text-xs text-state-error underline mt-1"
             onClick={onRetry}
             data-testid="bubble-retry"

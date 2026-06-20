@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { chatApi } from '@/lib/api'
 import type { ChatMessage, ChatMessagesResponse } from '@/types/api'
@@ -9,10 +9,19 @@ import { toast } from 'sonner'
 const CHAT_KEY = (bookingId: string) => ['chat', bookingId] as const
 const BOOKINGS_KEY = ['bookings'] as const
 
+interface Attachment {
+  attachmentObjectKey: string
+  attachmentContentType: string
+  attachmentWidth: number
+  attachmentHeight: number
+}
+
 interface PendingMessage {
   tempId: string
+  bookingId: string
   message: string
   status: 'pending' | 'failed'
+  attachment?: Attachment
 }
 
 export function useChat(bookingId: string, enabled: boolean) {
@@ -77,8 +86,7 @@ export function useChat(bookingId: string, enabled: boolean) {
 
   const sendMutation = useMutation({
     mutationFn: async ({ message, clientMessageId, attachment }: {
-      message: string; clientMessageId: string
-      attachment?: { attachmentObjectKey: string; attachmentContentType: string; attachmentWidth: number; attachmentHeight: number }
+      message: string; clientMessageId: string; attachment?: Attachment
     }) => {
       const res = await chatApi.send(bookingId, { message, clientMessageId, ...attachment })
       return res.data.data as ChatMessage
@@ -86,11 +94,13 @@ export function useChat(bookingId: string, enabled: boolean) {
     onMutate: ({ message, clientMessageId, attachment }) => {
       setPendingMessages((prev) => [
         ...prev,
-        { tempId: clientMessageId, message: message || (attachment ? '📷 Фото' : ''), status: 'pending' },
+        { tempId: clientMessageId, bookingId, message: message || (attachment ? '📷 Фото' : ''), status: 'pending', attachment },
       ])
     },
-    onSuccess: (_data, { clientMessageId }) => {
-      setPendingMessages((prev) => prev.filter((m) => m.tempId !== clientMessageId))
+    onSuccess: () => {
+      // Don't drop the optimistic row here — that leaves a gap until the refetch lands. It's
+      // hidden by the derived `displayedPending` below once the persisted message (echoing
+      // clientMessageId) appears, so there's no flicker.
       qc.invalidateQueries({ queryKey: CHAT_KEY(bookingId) })
     },
     onError: (_err, { clientMessageId }) => {
@@ -100,6 +110,18 @@ export function useChat(bookingId: string, enabled: boolean) {
       toast.error('Не удалось отправить сообщение')
     },
   })
+
+  // Derive the pending rows to render: only this booking's, and only those not yet echoed by
+  // a persisted message (matched on clientMessageId). Derivation (not setState-in-effect) keeps
+  // it flicker-free and prevents pending rows leaking across bookings.
+  const echoedIds = useMemo(
+    () => new Set((data?.messages ?? []).map((m) => m.clientMessageId).filter((id): id is string => !!id)),
+    [data?.messages],
+  )
+  const displayedPending = useMemo(
+    () => pendingMessages.filter((m) => m.bookingId === bookingId && !echoedIds.has(m.tempId)),
+    [pendingMessages, bookingId, echoedIds],
+  )
 
   const sendMutate = sendMutation.mutate
   const send = useCallback(
@@ -123,9 +145,10 @@ export function useChat(bookingId: string, enabled: boolean) {
       const msg = pendingMessages.find((m) => m.tempId === tempId)
       if (!msg) return
       setPendingMessages((prev) => prev.filter((m) => m.tempId !== tempId))
-      send(msg.message)
+      if (msg.attachment) sendImage(msg.attachment) // re-send the photo, not the "📷 Фото" placeholder
+      else send(msg.message)
     },
-    [pendingMessages, send],
+    [pendingMessages, send, sendImage],
   )
 
   const markReadMutation = useMutation({
@@ -143,7 +166,7 @@ export function useChat(bookingId: string, enabled: boolean) {
   return {
     messages: data?.messages ?? [],
     threadInfo: data?.threadInfo ?? null,
-    pendingMessages,
+    pendingMessages: displayedPending,
     send,
     sendImage,
     markRead,
