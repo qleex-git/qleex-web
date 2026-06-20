@@ -384,8 +384,12 @@ export function useBookingFlow({
 
   // ── Return: step-scoped view models ─────────────────────────────────────
 
+  // Gift card reduces the charged amount, so fold it into the total fed to the
+  // breakdown BEFORE the promo line — otherwise the label text disagreed with
+  // the confirm button (which subtracts both promo and gift). Gift only persists
+  // in FULL_CARD mode (cleared on mode switch), so deposit/cash is unaffected.
   const breakdownLabel = getPaymentBreakdownLabel(
-    getPaymentBreakdown(comboTotalPrice, paymentMode),
+    getPaymentBreakdown(Math.max(0, comboTotalPrice - giftCardDeduction), paymentMode),
     promoDiscount > 0 ? promoDiscount : undefined,
   )
 

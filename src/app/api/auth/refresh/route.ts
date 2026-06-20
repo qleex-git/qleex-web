@@ -36,7 +36,11 @@ export async function POST(req: NextRequest) {
   let deviceId: string | undefined
   try {
     const body = await req.json()
-    deviceId = typeof body.deviceId === 'string' ? body.deviceId : undefined
+    // deviceId is attacker-controlled and lands in backend session storage —
+    // strip CR/LF + length-cap before forwarding, same as the UA/surface headers.
+    deviceId = typeof body.deviceId === 'string'
+      ? body.deviceId.replace(/[\r\n]/g, '').slice(0, 128)
+      : undefined
   } catch {
     // No body is fine — deviceId is optional
   }

@@ -18,6 +18,10 @@ export default function PaymentReturnPage() {
   const router = useRouter()
   const { state, initPolling, handlePollingResult, handleTimeout } = usePayment()
   const bookingIdRef = useRef<string | null>(null)
+  // Mirrored in state so it can scope the React Query cache key (a ref can't be
+  // read during render) — prevents a second payment in the same tab from reading
+  // the first booking's cached status.
+  const [bookingId, setBookingId] = useState<string | null>(null)
   const paymentTrackedRef = useRef(false)
   const [retryClicked, setRetryClicked] = useState(false)
   const pollingStartRef = useRef<number>(0)
@@ -38,6 +42,8 @@ export default function PaymentReturnPage() {
     // initPolling() already sets state='polling', which causes the re-render
     // that enables the query below.
     bookingIdRef.current = id
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- once-on-mount seed of the query-key id
+    setBookingId(id)
     pollingStartRef.current = Date.now()
     timeoutRef.current = setTimeout(() => handleTimeoutRef.current(), POLLING_TIMEOUT_MS)
     return () => {
@@ -46,7 +52,10 @@ export default function PaymentReturnPage() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- intentionally runs once on mount
 
   const { data } = useQuery({
-    queryKey: ['booking-payment'],
+    // Key on the bookingId (populated before the query is enabled) so a second
+    // payment in the same tab can't read the first booking's cached CAPTURED
+    // status and fire a false success for the new booking.
+    queryKey: ['booking-payment', bookingId],
     queryFn: () => bookingsApi.getById(bookingIdRef.current!),
     enabled: state === 'polling', // initPolling() sets state='polling' only when bookingId is valid
     staleTime: 0,

@@ -52,7 +52,7 @@ export function getPaymentBreakdown(
 export function getPaymentBreakdownLabel(breakdown: PaymentBreakdown, discountRub?: number): string {
   if (breakdown.mode === 'FULL_CARD') {
     if (discountRub && discountRub > 0) {
-      const charged = breakdown.total - discountRub
+      const charged = Math.max(0, breakdown.total - discountRub)
       return `${charged} \u20BD \u00B7 Скидка ${discountRub} \u20BD \u00B7 Списание после визита`
     }
     return `${breakdown.total} \u20BD \u00B7 Списание после визита`
