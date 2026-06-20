@@ -42,11 +42,12 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   const formulaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const save = useCallback(
-    (field: 'note' | 'alert' | 'formula', text: string, setSaveState: (s: SaveState) => void) => {
+    // 'alert' is intentionally NOT handled here — the warning field is owned by
+    // the single pinned editor in ClientCardSheet (was clobbering across tabs).
+    (field: 'note' | 'formula', text: string, setSaveState: (s: SaveState) => void) => {
       setSaveState('saving')
       const data: Record<string, unknown> = {}
       if (field === 'note') data.note = text
-      if (field === 'alert') { if (text) data.alert = text; else data.clearAlert = true }
       if (field === 'formula') { if (text) data.formula = text; else data.clearFormula = true }
       upsert.mutate(
         { clientId, data: data as Parameters<typeof upsert.mutate>[0]['data'] },
@@ -64,7 +65,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   // never during render — so the react-hooks/refs warning is a false positive here.
   const makeHandler = useCallback(
     (
-      field: 'note' | 'alert' | 'formula',
+      field: 'note' | 'formula',
       setValue: (s: string) => void,
       timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>,
       setSaveState: (s: SaveState) => void,
@@ -81,7 +82,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleFormulaChange = makeHandler('formula', setFormulaValue, formulaTimerRef, setFormulaSaveState)
 
-  const handleBlur = (field: 'note' | 'alert' | 'formula', value: string, serverValue: string, timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>, setSaveState: (s: SaveState) => void) => {
+  const handleBlur = (field: 'note' | 'formula', value: string, serverValue: string, timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>, setSaveState: (s: SaveState) => void) => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
     if (value !== serverValue) save(field, value, setSaveState)
   }

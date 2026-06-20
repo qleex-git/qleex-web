@@ -275,6 +275,9 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
           aria-label="Привязать услугу к фото"
           value={photo.serviceId ?? ''}
           onChange={(e) => onLinkService(e.target.value || undefined)}
+          // Stop @dnd-kit's PointerSensor from capturing the tap and starting a
+          // drag instead of opening the native picker (documented dnd-kit pattern).
+          onPointerDown={(e) => e.stopPropagation()}
           className="absolute inset-x-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-lg border-0 bg-black/60 px-2 py-1 text-[11px] text-white backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
         >
           <option value="">Без услуги</option>

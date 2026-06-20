@@ -323,18 +323,24 @@ export function useRescheduleBooking() {
         ...(durMs != null ? { endsAt: new Date(newStart.getTime() + durMs).toISOString() } : {}),
       }
 
+      // Snapshot BEFORE any mutation (consistent with cancel/confirm/etc., and so
+      // onError restores the true pre-patch state).
+      const bookingsSnapshot = snapshotAllBookingQueries(qc)
+      const calSnapshot = qc.getQueriesData<Booking[]>({ queryKey: CALENDAR_KEY })
+
       // ['bookings'] — reuse the lock/patch path (survives refetch while in-flight).
       lock(bookingId, 'reschedule', patch)
-      const bookingsSnapshot = snapshotAllBookingQueries(qc)
       applyPendingPatchesToAllBookingQueries(qc)
 
-      // ['calendarBookings'] — patch in place. Same-week is exact; a cross-week
-      // move leaves the row in the old week briefly (views filter by absolute
-      // date, so it just isn't shown there) until onSettled reconciles both weeks.
-      const calSnapshot = qc.getQueriesData<Booking[]>({ queryKey: CALENDAR_KEY })
-      for (const [key, data] of calSnapshot) {
-        if (!Array.isArray(data) || !data.some((b) => b.id === bookingId)) continue
-        qc.setQueryData<Booking[]>(key, data.map((b) => (b.id === bookingId ? { ...b, ...patch } : b)))
+      // ['calendarBookings'] — patch in place, ONLY when the duration is known
+      // (else endsAt stays stale and the block could render inverted). Same-week
+      // is exact; a cross-week move leaves the row in the old week briefly (views
+      // filter by absolute date) until onSettled reconciles both weeks.
+      if (durMs != null) {
+        for (const [key, data] of calSnapshot) {
+          if (!Array.isArray(data) || !data.some((b) => b.id === bookingId)) continue
+          qc.setQueryData<Booking[]>(key, data.map((b) => (b.id === bookingId ? { ...b, ...patch } : b)))
+        }
       }
 
       return { bookingId, bookingsSnapshot, calSnapshot }

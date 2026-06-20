@@ -1,6 +1,26 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot, pluralizeDays, formatLastActive } from '../format'
+import { formatKopecks, shortId, formatAgeHours, isValidUUID, formatNextSlot, pluralizeDays, formatLastActive, applyChatTemplate, formatResponseBucket } from '../format'
 import { isTerminalProviderStatus } from '../payoutMeta'
+
+describe('applyChatTemplate', () => {
+  const vars = { 'имя': 'Анна', 'услуга': 'Маникюр', 'дата': '1 июн', 'время': '10:00' }
+  it('substitutes known placeholders', () => {
+    expect(applyChatTemplate('Готова вас принять, {имя}!', vars)).toBe('Готова вас принять, Анна!')
+    expect(applyChatTemplate('Подтверждаю: {услуга}, {дата} в {время}', vars)).toBe('Подтверждаю: Маникюр, 1 июн в 10:00')
+  })
+  it('strips unresolved tokens and never sends raw braces', () => {
+    expect(applyChatTemplate('Готова вас принять, {имя}!', {})).toBe('Готова вас принять!')
+    expect(applyChatTemplate('Буду ждать вас {дата} 🙌', {})).toBe('Буду ждать вас 🙌')
+  })
+})
+
+describe('formatResponseBucket', () => {
+  it('buckets minutes', () => {
+    expect(formatResponseBucket(20)).toBe('в течение часа')
+    expect(formatResponseBucket(120)).toBe('за пару часов')
+    expect(formatResponseBucket(600)).toBe('в течение дня')
+  })
+})
 
 describe('formatKopecks', () => {
   it('even amount omits decimals', () => {

@@ -178,8 +178,13 @@ function ClientCardAlertField({ clientId }: { clientId: string }) {
         value={value}
         onChange={(e) => handleChange(e.target.value)}
         onBlur={() => {
-          if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
-          if (value !== serverAlert) save(value)
+          // Only flush if there's a pending (un-debounced) edit. Comparing
+          // against the possibly-stale serverAlert could fire a duplicate save.
+          if (timerRef.current) {
+            clearTimeout(timerRef.current)
+            timerRef.current = null
+            save(value)
+          }
         }}
       />
     </div>

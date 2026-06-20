@@ -128,16 +128,16 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
           <p className="text-[13px] font-medium text-foreground">Добавить к записи</p>
           <div className="flex flex-wrap gap-2">
             {comboServices.map((s) => {
-              const selected = selectedComboIds.includes(s.id)
+              const isSelected = selectedComboIds.includes(s.id)
               return (
                 <button
                   key={s.id}
                   type="button"
-                  aria-pressed={selected}
+                  aria-pressed={isSelected}
                   onClick={() => onToggleCombo(s.id)}
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors',
-                    selected
+                    isSelected
                       ? 'border-primary bg-primary text-white'
                       : 'border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
                   )}

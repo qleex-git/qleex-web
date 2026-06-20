@@ -226,6 +226,22 @@ export function formatDateShort(iso: string): string {
 }
 
 /**
+ * Substitute quick-reply placeholders ({имя}/{услуга}/{дата}/{время}) from booking data.
+ * Unknown/unresolved tokens are STRIPPED (never sent raw); collapses the resulting spaces.
+ */
+export function applyChatTemplate(text: string, vars: Record<string, string | undefined>): string {
+  return text
+    // Capture an optional preceding comma so an empty value doesn't leave "принять, !".
+    .replace(/(\s*,)?\s*\{(имя|услуга|дата|время)\}/g, (_m, comma: string | undefined, key: string) => {
+      const v = vars[key]
+      return v ? `${comma ?? ''} ${v}` : '' // value present → keep comma + space; empty → drop token + comma
+    })
+    .replace(/\s+([.!?…])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
+/**
  * Bucketed responsiveness phrasing (Airbnb/Booking-style — calmer + не геймится, чем точные минуты).
  * Returns the suffix to follow "Обычно отвечает ", e.g. "в течение часа".
  */

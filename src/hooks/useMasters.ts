@@ -127,9 +127,12 @@ export function useMasterSlots(
   variantId?: string,
   additionalServiceIds: string[] = [],
 ) {
+  // Sort so [A,B] and [B,A] hit one cache entry (the set is order-independent
+  // for slot duration; the primary serviceId stays separate/first).
+  const sortedAdditional = [...additionalServiceIds].sort()
   return useQuery({
-    queryKey: ['slots', masterId, date, serviceId, variantId, ...additionalServiceIds],
-    queryFn: () => mastersApi.getSlots(masterId, date, serviceId, variantId, additionalServiceIds).then((r) => r.data.data ?? []),
+    queryKey: ['slots', masterId, date, serviceId, variantId, ...sortedAdditional],
+    queryFn: () => mastersApi.getSlots(masterId, date, serviceId, variantId, sortedAdditional).then((r) => r.data.data ?? []),
     enabled: !!masterId && !!date && !!serviceId,
   })
 }

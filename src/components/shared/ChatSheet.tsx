@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback, useReducer } from 'react'
+import { useState, useRef, useEffect, useCallback, useReducer, useMemo } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useTypingStore, publishTyping } from '@/lib/chat-realtime'
+import { applyChatTemplate, formatDateShort } from '@/lib/format'
 import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useQueryClient } from '@tanstack/react-query'
-import { chatApi } from '@/lib/api'
+import { useQueryClient, useQuery } from '@tanstack/react-query'
+import { chatApi, bookingsApi } from '@/lib/api'
 import { useChat } from '@/hooks/useChat'
 import { useQuickReplies } from '@/hooks/useQuickReplies'
 import { QuickReplyManager } from '@/components/shared/QuickReplyManager'
@@ -78,6 +79,20 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
   const { data: quickReplies } = useQuickReplies(open && isMaster)
   const [qrManagerOpen, setQrManagerOpen] = useState(false)
   const qc = useQueryClient()
+  // Full booking — drives quick-reply placeholder substitution (C1) and the actions row (B).
+  const { data: booking } = useQuery({
+    queryKey: ['bookings', 'byId', bookingId],
+    queryFn: () => bookingsApi.getById(bookingId).then((r) => r.data.data),
+    enabled: open && !!bookingId,
+    staleTime: 30_000,
+  })
+  const templateVars = useMemo(() => ({
+    'имя': booking?.client?.name ?? '',
+    'услуга': booking?.serviceTitle ?? '',
+    'дата': booking?.startsAt ? formatDateShort(booking.startsAt) : '',
+    'время': booking?.startsAt ? new Date(booking.startsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '',
+  }), [booking])
+
   const handleUnblock = useCallback(async () => {
     if (!bookingId) return
     try {
@@ -363,11 +378,11 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
               <button
                 key={qr.id}
                 type="button"
-                onClick={() => { setText(qr.text); inputRef.current?.focus() }}
+                onClick={() => { setText(applyChatTemplate(qr.text, templateVars)); inputRef.current?.focus() }}
                 className="shrink-0 rounded-full border border-border bg-surface px-3 py-1 text-xs text-text-secondary hover:bg-surface-tinted"
                 data-testid="quick-reply-chip"
               >
-                {qr.text}
+                {applyChatTemplate(qr.text, templateVars)}
               </button>
             ))}
           </div>

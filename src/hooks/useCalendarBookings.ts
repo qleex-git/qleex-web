@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { bookingsApi } from '@/lib/api'
+import { applyPendingPatches } from '@/hooks/useBookingLock'
 import { startOfWeek, addDays } from 'date-fns'
 import { ru } from 'date-fns/locale'
 
@@ -47,6 +48,10 @@ export function useCalendarBookings(selectedDate: Date, enabled = true, keepPrev
   return useQuery({
     queryKey: [...CALENDAR_KEY, weekKey],
     queryFn: () => bookingsApi.calendarList(from, to).then((r) => r.data.data ?? []),
+    // Re-merge any in-flight optimistic patch (e.g. a reschedule) on every read,
+    // so a window-focus background refetch can't wipe the optimistic move before
+    // the mutation settles. No-op when nothing is pending.
+    select: applyPendingPatches,
     staleTime: 5 * 60_000,     // 5 min — calendar data changes infrequently
     gcTime: 30 * 60_000,       // 30 min — keep adjacent weeks cached
     refetchOnWindowFocus: true,

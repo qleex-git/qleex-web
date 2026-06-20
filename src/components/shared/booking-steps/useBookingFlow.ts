@@ -146,9 +146,9 @@ export function useBookingFlow({
   // Combo (sequential): variant-less, non-primary, active services the client
   // may add. Variant-ful services are excluded — they'd require a per-addition
   // variant the backend resolver demands but this v1 UI doesn't collect.
-  const comboServices = activeServices.filter(
-    (s) => s.id !== service?.id && !(s.variants && s.variants.length > 0),
-  )
+  const comboServices = service
+    ? activeServices.filter((s) => s.id !== service.id && !(s.variants && s.variants.length > 0))
+    : []
   const additionalServiceObjs = additionalServiceIds
     .map((id) => activeServices.find((s) => s.id === id))
     .filter((s): s is MasterService => !!s)
@@ -158,6 +158,9 @@ export function useBookingFlow({
     setAdditionalServiceIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     )
+    // Changing the service set changes the required duration → any slot picked
+    // for the old set is no longer valid. Clear it.
+    setSlot(null)
   }
 
   function formatTime(iso: string) {
@@ -221,6 +224,9 @@ export function useBookingFlow({
 
   function handleSelectDate(d: string) {
     setDate(d)
+    // A previously-picked slot is invalid for a new date — clear it so a stale
+    // slot can never carry into confirm.
+    setSlot(null)
   }
 
   function handleDateNext() {
@@ -346,6 +352,7 @@ export function useBookingFlow({
     if (matched) {
       setService(matched)
       setSelectedVariant(null)
+      setAdditionalServiceIds([])
       setPrefillApplied(true)
       setStep(matched.variants && matched.variants.length > 0 ? 'variant' : 'date')
       track('rebook_service_prefilled', { serviceId: initialServiceId, masterId: master.id })

@@ -27,6 +27,10 @@ export function ReviewForm({
   const qc = useQueryClient()
   const reviewTrackedRef = useRef<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // Re-entrancy guard: `mutation.isPending` flips async, so a fast double-tap can
+  // fire two mutate() calls (two uploads + a duplicate-review attempt) before the
+  // button disables. Mirrors the booking flow's confirmingRef.
+  const submittingRef = useRef(false)
 
   // Object-URL previews — created/revoked alongside `files` to avoid leaks.
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
@@ -141,7 +145,11 @@ export function ReviewForm({
       <Button
         className="w-full rounded-xl"
         disabled={rating === 0 || mutation.isPending}
-        onClick={() => mutation.mutate()}
+        onClick={() => {
+          if (submittingRef.current) return
+          submittingRef.current = true
+          mutation.mutate(undefined, { onSettled: () => { submittingRef.current = false } })
+        }}
       >
         {mutation.isPending ? 'Отправляем...' : 'Отправить отзыв'}
       </Button>
