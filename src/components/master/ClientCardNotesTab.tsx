@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
-import { AlertTriangle, Copy, Check } from 'lucide-react'
+import { Copy, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ClientCardNotesTabProps {
@@ -19,11 +19,8 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   const { data: note, isLoading } = useClientNote(clientId)
   const upsert = useUpsertClientNote()
 
-  // ── Alert field ──
-  const serverAlert = note?.alert ?? ''
-  const [prevServerAlert, setPrevServerAlert] = useState(serverAlert)
-  const [alertValue, setAlertValue] = useState('')
-  if (serverAlert !== prevServerAlert) { setPrevServerAlert(serverAlert); setAlertValue(serverAlert) }
+  // Alert field moved to the single pinned editor in ClientCardSheet (was
+  // clobbering the Overview tab — both debounced the same `alert` field).
 
   // ── Notes field ──
   const serverNote = note?.note ?? ''
@@ -38,12 +35,10 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   if (serverFormula !== prevServerFormula) { setPrevServerFormula(serverFormula); setFormulaValue(serverFormula) }
 
   const [noteSaveState, setNoteSaveState] = useState<SaveState>('idle')
-  const [alertSaveState, setAlertSaveState] = useState<SaveState>('idle')
   const [formulaSaveState, setFormulaSaveState] = useState<SaveState>('idle')
   const [copied, setCopied] = useState(false)
 
   const noteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const formulaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const save = useCallback(
@@ -84,8 +79,6 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
   // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleNoteChange = makeHandler('note', setNoteValue, noteTimerRef, setNoteSaveState)
   // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
-  const handleAlertChange = makeHandler('alert', setAlertValue, alertTimerRef, setAlertSaveState)
-  // eslint-disable-next-line react-hooks/refs -- factory closure only; .current is read on input, not render
   const handleFormulaChange = makeHandler('formula', setFormulaValue, formulaTimerRef, setFormulaSaveState)
 
   const handleBlur = (field: 'note' | 'alert' | 'formula', value: string, serverValue: string, timerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>, setSaveState: (s: SaveState) => void) => {
@@ -105,11 +98,9 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
     // Capture ref values at effect run so cleanup reads the same timers we set up,
     // not whatever a later render might have changed them to.
     const noteT = noteTimerRef
-    const alertT = alertTimerRef
     const formulaT = formulaTimerRef
     return () => {
       if (noteT.current) clearTimeout(noteT.current)
-      if (alertT.current) clearTimeout(alertT.current)
       if (formulaT.current) clearTimeout(formulaT.current)
     }
   }, [])
@@ -126,27 +117,6 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
 
   return (
     <div data-testid="notes-tab" className="space-y-5 py-2">
-      {/* ═══ ALERT ═══ */}
-      <div>
-        <label htmlFor="client-note-alert" className="flex items-center gap-1 text-[11px] font-semibold text-state-error/80 uppercase tracking-wide mb-1">
-          <AlertTriangle size={11} /> Предупреждение
-        
-        <textarea
-          id="client-note-alert"
-          aria-label="Предупреждение"
-          data-testid="alert-textarea"
-          className="w-full rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-state-error/30 min-h-[60px]"
-          rows={2}
-          maxLength={500}
-          placeholder="Аллергия, противопоказания, важные заметки..."
-          value={alertValue}
-          onChange={(e) => handleAlertChange(e.target.value)}
-          onBlur={() => handleBlur('alert', alertValue, serverAlert, alertTimerRef, setAlertSaveState)}
-        />
-        </label>
-        <SaveStatus state={alertSaveState} />
-      </div>
-
       {/* ═══ NOTES ═══ */}
       <div>
         {/* eslint-disable-next-line jsx-a11y/label-has-for */}

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePublicAvailability } from '@/hooks/usePublicAvailability'
 import { useToday } from '@/hooks/useToday'
+import type { MasterService } from '@/types/api'
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
@@ -37,11 +38,14 @@ interface BookingStepDateProps {
   className?: string
   onDateChange: (date: string) => void
   onNext: () => void
+  comboServices?: MasterService[]
+  selectedComboIds?: string[]
+  onToggleCombo?: (id: string) => void
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function BookingStepDate({ date, minDate, masterId, className, onDateChange, onNext }: BookingStepDateProps) {
+export function BookingStepDate({ date, minDate, masterId, className, onDateChange, onNext, comboServices = [], selectedComboIds = [], onToggleCombo = () => {} }: BookingStepDateProps) {
   // F14 — `useToday()` keeps SSR / first-client-render consistent and
   // also refreshes at local midnight, so a long-lived "select date" step
   // doesn't lock the user out of today's slots after midnight.
@@ -117,6 +121,35 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
 
   return (
     <div key="date" className={cn('space-y-4', className)}>
+      {/* Combo — add variant-less services before picking a slot so availability
+          reflects the combined duration. */}
+      {comboServices.length > 0 && (
+        <div className="space-y-2" data-testid="combo-services">
+          <p className="text-[13px] font-medium text-foreground">Добавить к записи</p>
+          <div className="flex flex-wrap gap-2">
+            {comboServices.map((s) => {
+              const selected = selectedComboIds.includes(s.id)
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onToggleCombo(s.id)}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    selected
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
+                  )}
+                >
+                  {s.title}{s.price > 0 ? ` · ${s.price.toLocaleString('ru-RU')} ₽` : ''}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Month navigation */}
       <div className="flex items-center justify-between">
         <button

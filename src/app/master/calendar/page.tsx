@@ -59,9 +59,12 @@ export default function MasterCalendarPage() {
     return thisMonday.getTime() !== day3Monday.getTime()
   }, [view, selectedDate])
 
+  // Secondary cross-boundary helper for the 3-day view. keepPrevious=false so a
+  // disabled query (threeDayCrossesWeek=false) does not retain stale week data.
   const { data: nextWeekBookings = [] } = useCalendarBookings(
     addDays(selectedDate, 7),
     !isSalonOwner && !profileLoading && threeDayCrossesWeek,
+    false,
   )
 
   // Salon calendar (only for SALON_OWNER)
@@ -88,8 +91,20 @@ export default function MasterCalendarPage() {
   // Keyboard navigation
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
+      ) return
+      // Don't act behind an open sheet/drawer — focus trap doesn't stop the
+      // window listener, so shortcuts would change the calendar behind the sheet.
+      if (sheetOpen || quickAddOpen) return
+      // Don't hijack browser/OS shortcuts.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const step = view === 'week' ? 7 : view === '3day' ? 3 : 1
+      // Letter/digit shortcuts match on e.code (physical key) so they work on a
+      // Russian layout too — e.key would return Cyrillic chars (е/в/ц). Arrow
+      // keys use e.key (layout-independent for named keys).
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         setSelectedDate(d => {
@@ -104,11 +119,26 @@ export default function MasterCalendarPage() {
           next.setDate(next.getDate() + (e.shiftKey ? 7 : step))
           return next
         })
+      } else if (e.code === 'KeyT') {
+        e.preventDefault()
+        setSelectedDate(new Date())
+      } else if (e.code === 'KeyD') {
+        e.preventDefault()
+        setView('day')
+      } else if (e.code === 'Digit3' && !isSalonOwner) {
+        // 3-day view is hidden for salon owners (and renders empty for them).
+        e.preventDefault()
+        setView('3day')
+      } else if (e.code === 'KeyW') {
+        e.preventDefault()
+        setView('week')
       }
+      // Esc is intentionally left to the Radix sheet's own handler (review M1).
+      // N=new-booking is deferred to Batch 2 (solo walk-in create lands there).
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [view])
+  }, [view, sheetOpen, quickAddOpen, isSalonOwner])
 
   if (isLoading) return <CalendarSkeleton />
 

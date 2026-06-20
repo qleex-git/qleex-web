@@ -99,6 +99,14 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
   } = useMasterProfilePageState(masterId)
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
+  // Service preselected for the booking sheet — defaults to the page's
+  // initialServiceId, overridden when a shoppable portfolio chip is tapped.
+  const [bookingServiceId, setBookingServiceId] = useState<string | undefined>(initialServiceId)
+  const handleBookService = (serviceId: string) => {
+    setBookingServiceId(serviceId)
+    setBookingOpen(true)
+  }
+
   const { data: viewerCtx } = useViewerContext(masterId)
   const trackedRef = useRef(false)
 
@@ -235,6 +243,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
               photos={master.portfolio}
               masterName={master.displayName}
               masterId={masterId}
+              onBookService={handleBookService}
             />
           )}
 
@@ -361,7 +370,13 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
       )}
 
       {master && (
-        <BookingSheet master={master} open={bookingOpen} onOpenChange={setBookingOpen} triggerRef={bookBtnRef} initialServiceId={initialServiceId} />
+        <BookingSheet
+          master={master}
+          open={bookingOpen}
+          onOpenChange={(v) => { setBookingOpen(v); if (!v) setBookingServiceId(initialServiceId) }}
+          triggerRef={bookBtnRef}
+          initialServiceId={bookingServiceId}
+        />
       )}
     </>
   )

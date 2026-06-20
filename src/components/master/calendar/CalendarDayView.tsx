@@ -255,8 +255,9 @@ export function CalendarDayView({ date, bookings, schedule, onSelectBooking, onS
           })}
           {hiddenCount > 0 && (
             <CalendarOverflowBadge
-              count={hiddenCount}
+              hiddenBlocks={blocks.filter(b => b.hidden)}
               topPx={bookingTopPx(blocks.find(b => b.hidden)!.startsAt, gridConfig.startHour)}
+              onSelect={handleSelect}
             />
           )}
         </CalendarTimeGrid>

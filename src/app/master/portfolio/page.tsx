@@ -16,7 +16,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy, useSortable, arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { MasterProfile, PortfolioPhoto } from '@/types/api'
+import type { MasterProfile, PortfolioPhoto, MasterService } from '@/types/api'
 
 const MAX_PHOTOS = 20
 
@@ -109,6 +109,16 @@ export default function MasterPortfolioPage() {
     onSuccess: () => revalidateMine(),
   })
 
+  // Shoppable portfolio — link a work photo to a service so a tapped result
+  // photo preselects that service in the public booking flow (backend ready:
+  // updatePortfolioPhoto + PortfolioPhotoDto.serviceId/serviceTitle).
+  const linkService = useMutation({
+    mutationFn: ({ photoId, serviceId }: { photoId: string; serviceId?: string }) =>
+      mastersApi.updatePortfolioPhoto(photoId, serviceId),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); revalidateMine(); toast.success('Услуга обновлена') },
+    onError: (err) => handleMutationError(err),
+  })
+
   const sensors = useSensors(
     // distance:8 so a tap (delete) or a scroll never starts a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -116,6 +126,7 @@ export default function MasterPortfolioPage() {
   )
 
   const photos = profile?.portfolio ?? []
+  const services = (profile?.services ?? []).filter((s) => s.active)
   const canAdd = photos.length < MAX_PHOTOS
   const canReorder = photos.length > 1
 
@@ -186,6 +197,8 @@ export default function MasterPortfolioPage() {
                     photo={photo}
                     priority={i < 3}
                     showHandle={canReorder}
+                    services={services}
+                    onLinkService={(serviceId) => linkService.mutate({ photoId: photo.id, serviceId })}
                     onDelete={() => remove.mutate(photo.id)}
                     deleting={remove.isPending && remove.variables === photo.id}
                   />
@@ -199,10 +212,12 @@ export default function MasterPortfolioPage() {
   )
 }
 
-function SortablePhoto({ photo, priority, showHandle, onDelete, deleting }: {
+function SortablePhoto({ photo, priority, showHandle, services, onLinkService, onDelete, deleting }: {
   photo: PortfolioPhoto
   priority: boolean
   showHandle: boolean
+  services: MasterService[]
+  onLinkService: (serviceId: string | undefined) => void
   onDelete: () => void
   deleting: boolean
 }) {
@@ -253,6 +268,21 @@ function SortablePhoto({ photo, priority, showHandle, onDelete, deleting }: {
       >
         <Trash2 size={14} />
       </button>
+
+      {/* Shoppable link — tag this photo to a service (shows a "Записаться" chip publicly) */}
+      {services.length > 0 && (
+        <select
+          aria-label="Привязать услугу к фото"
+          value={photo.serviceId ?? ''}
+          onChange={(e) => onLinkService(e.target.value || undefined)}
+          className="absolute inset-x-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-lg border-0 bg-black/60 px-2 py-1 text-[11px] text-white backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+        >
+          <option value="">Без услуги</option>
+          {services.map((s) => (
+            <option key={s.id} value={s.id}>{s.title}</option>
+          ))}
+        </select>
+      )}
     </div>
   )
 }

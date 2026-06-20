@@ -1,4 +1,5 @@
 import { StarRating } from '@/components/shared/StarRating'
+import { ReviewPhotoStrip } from '@/components/shared/ReviewPhotoStrip'
 import { formatDateLong } from '@/lib/format'
 import type { Review } from '@/types/api'
 
@@ -18,6 +19,9 @@ export function ReviewCard({ review }: { review: Review }) {
       </div>
       {review.text && (
         <p className="text-sm text-text-deep leading-relaxed">{review.text}</p>
+      )}
+      {review.photos && review.photos.length > 0 && (
+        <ReviewPhotoStrip photos={review.photos} />
       )}
       {review.masterReply && (
         <div className="rounded-xl bg-surface-tinted p-4">

@@ -30,9 +30,9 @@ describe('ClientCardNotesTab', () => {
       isLoading: false,
     } as never)
     render(<ClientCardNotesTab clientId="c1" />)
-    // 3 textarea sections: Alert, Notes, Formula
+    // 2 textarea sections: Notes, Formula (alert moved to the sheet's pinned field)
     const textareas = screen.getAllByRole('textbox')
-    expect(textareas.length).toBeGreaterThanOrEqual(3)
+    expect(textareas.length).toBeGreaterThanOrEqual(2)
     // Section labels present
     expect(screen.getByText(/Формула/i)).toBeInTheDocument()
   })
@@ -44,7 +44,7 @@ describe('ClientCardNotesTab', () => {
     } as never)
     render(<ClientCardNotesTab clientId="c1" />)
     const textareas = screen.getAllByRole('textbox')
-    expect(textareas.length).toBeGreaterThanOrEqual(3)
+    expect(textareas.length).toBeGreaterThanOrEqual(2)
   })
 
   it('shows formula section label', () => {

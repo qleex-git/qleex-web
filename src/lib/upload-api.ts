@@ -1,4 +1,4 @@
-import { mastersApi } from './api'
+import { mastersApi, reviewsApi } from './api'
 
 // Kept in sync with backend MediaUploadPolicy.ALLOWED_IMAGE_TYPES.
 // GIF intentionally excluded — image processing pipeline does not handle animated formats.
@@ -82,6 +82,23 @@ export async function uploadImageToS3(file: File): Promise<{ publicUrl: string; 
   }
 
   return { publicUrl, key }
+}
+
+/**
+ * Upload a review photo via the review presign namespace and return its storage
+ * key (passed to reviewsApi.create as photoStorageKeys). Content-Type must match
+ * the signed type or S3 rejects with 403 SignatureDoesNotMatch.
+ */
+export async function uploadReviewPhoto(file: File): Promise<string> {
+  const contentType = normalizeImageType(file.type)
+  const { data: resp } = await reviewsApi.getUploadUrl(contentType)
+  const { uploadUrl, storageKey } = resp.data!
+  if (!isAllowedUploadUrl(uploadUrl)) throw new Error('Upload blocked: disallowed host')
+
+  const uploadResp = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
+  if (!uploadResp.ok) throw new Error(`Upload failed: ${uploadResp.status} ${uploadResp.statusText}`)
+
+  return storageKey
 }
 
 /** Read an image file's natural dimensions (best-effort; 0×0 on failure). */

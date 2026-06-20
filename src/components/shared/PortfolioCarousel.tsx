@@ -15,9 +15,11 @@ interface PortfolioCarouselProps {
   photos: PortfolioPhoto[]
   masterName?: string
   masterId?: string
+  /** Shoppable — tapped a photo's "Записаться" chip; preselect that service. */
+  onBookService?: (serviceId: string) => void
 }
 
-export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCarouselProps) {
+export function PortfolioCarousel({ photos, masterName, masterId, onBookService }: PortfolioCarouselProps) {
   const { reduced } = useMotion()
   const { slow: slowConnection, saveData } = useConnection()
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -76,25 +78,28 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
   if (photos.length === 1) {
     return (
       <div className="pb-4">
-        <button
-          ref={fullscreenTriggerRef}
-          className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-tinted"
-          onClick={() => {
-            setFullscreenOpen(true)
-            if (masterId) track('carousel_fullscreen_opened', { masterId, slideIndex: 0 })
-          }}
-        >
-          <Image
-            // Wave 11a — `photos.length === 1` guard above proves [0] exists.
-            src={photos[0]!.url}
-            alt={masterName ? `Портфолио ${masterName}` : 'Фото портфолио'}
-            width={600}
-            height={450}
-            sizes="(max-width: 640px) 100vw, 50vw"
-            quality={quality}
-            className="w-full h-full object-cover"
-          />
-        </button>
+        <div className="relative">
+          <button
+            ref={fullscreenTriggerRef}
+            className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-tinted"
+            onClick={() => {
+              setFullscreenOpen(true)
+              if (masterId) track('carousel_fullscreen_opened', { masterId, slideIndex: 0 })
+            }}
+          >
+            <Image
+              // Wave 11a — `photos.length === 1` guard above proves [0] exists.
+              src={photos[0]!.url}
+              alt={masterName ? `Портфолио ${masterName}` : 'Фото портфолио'}
+              width={600}
+              height={450}
+              sizes="(max-width: 640px) 100vw, 50vw"
+              quality={quality}
+              className="w-full h-full object-cover"
+            />
+          </button>
+          <BookServiceChip photo={photos[0]!} onBookService={onBookService} />
+        </div>
         <FullscreenViewer
           photos={photos}
           startIndex={0}
@@ -130,7 +135,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`Фото ${i + 1} из ${photos.length}`}
-                className="flex-[0_0_100%] min-w-0"
+                className="relative flex-[0_0_100%] min-w-0"
               >
                 <button
                   ref={i === currentIndex ? fullscreenTriggerRef : undefined}
@@ -150,6 +155,7 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
                     className="w-full h-full object-cover"
                   />
                 </button>
+                <BookServiceChip photo={photo} onBookService={onBookService} />
               </div>
             ))}
           </div>
@@ -205,6 +211,26 @@ export function PortfolioCarousel({ photos, masterName, masterId }: PortfolioCar
         quality={quality}
       />
     </div>
+  )
+}
+
+/**
+ * "Записаться: {услуга}" chip overlaid on a portfolio photo that the master has
+ * linked to a service. Tapping preselects that service in the booking flow.
+ * Rendered as a sibling (not child) of the fullscreen-open <button> to keep
+ * valid HTML — stopPropagation prevents also opening the fullscreen viewer.
+ */
+function BookServiceChip({ photo, onBookService }: { photo: PortfolioPhoto; onBookService?: (serviceId: string) => void }) {
+  if (!onBookService || !photo.serviceId || !photo.serviceTitle) return null
+  const serviceId = photo.serviceId
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onBookService(serviceId) }}
+      className="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center truncate rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+    >
+      Записаться: {photo.serviceTitle}
+    </button>
   )
 }
 

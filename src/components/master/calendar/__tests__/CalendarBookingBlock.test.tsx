@@ -100,9 +100,29 @@ describe('CalendarBookingBlock', () => {
 })
 
 describe('CalendarOverflowBadge', () => {
-  it('renders count', () => {
-    render(<CalendarOverflowBadge count={3} topPx={100} />)
+  it('renders hidden count', () => {
+    const hidden = [
+      makeBlock({ id: 'h1', clientName: 'Аня' }),
+      makeBlock({ id: 'h2', clientName: 'Оля' }),
+      makeBlock({ id: 'h3', clientName: 'Ира' }),
+    ]
+    render(<CalendarOverflowBadge hiddenBlocks={hidden} topPx={100} onSelect={vi.fn()} />)
     expect(screen.getByText('+3')).toBeInTheDocument()
+  })
+
+  it('renders nothing when there are no hidden blocks', () => {
+    const { container } = render(<CalendarOverflowBadge hiddenBlocks={[]} topPx={100} onSelect={vi.fn()} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('opens the hidden list and fires onSelect', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const hidden = [makeBlock({ id: 'h1', clientName: 'Аня' })]
+    render(<CalendarOverflowBadge hiddenBlocks={hidden} topPx={100} onSelect={onSelect} />)
+    await user.click(screen.getByRole('button', { name: /Показать ещё/ }))
+    await user.click(await screen.findByText('Аня'))
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'h1' }))
   })
 })
 

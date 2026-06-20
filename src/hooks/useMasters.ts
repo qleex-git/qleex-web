@@ -120,10 +120,16 @@ export function useMasterBySlug(slug: string, initialData?: MasterProfile) {
   })
 }
 
-export function useMasterSlots(masterId: string, date: string, serviceId: string, variantId?: string) {
+export function useMasterSlots(
+  masterId: string,
+  date: string,
+  serviceId: string,
+  variantId?: string,
+  additionalServiceIds: string[] = [],
+) {
   return useQuery({
-    queryKey: ['slots', masterId, date, serviceId, variantId],
-    queryFn: () => mastersApi.getSlots(masterId, date, serviceId, variantId).then((r) => r.data.data ?? []),
+    queryKey: ['slots', masterId, date, serviceId, variantId, ...additionalServiceIds],
+    queryFn: () => mastersApi.getSlots(masterId, date, serviceId, variantId, additionalServiceIds).then((r) => r.data.data ?? []),
     enabled: !!masterId && !!date && !!serviceId,
   })
 }

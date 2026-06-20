@@ -1,8 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useDraggable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import {
   STATUS_STYLES, formatBlockTime, blockLeftPercent, blockWidthPercent,
   resolveBadges, maxBadgesForHeight, NON_DRAGGABLE_STATUSES,
@@ -260,13 +262,46 @@ function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
 
 /* ── Overflow badge ────────────────────────────────────────────────── */
 
-export function CalendarOverflowBadge({ count, topPx }: { count: number; topPx: number }) {
+export function CalendarOverflowBadge({
+  hiddenBlocks,
+  topPx,
+  onSelect,
+}: {
+  hiddenBlocks: CalendarBlock[]
+  topPx: number
+  onSelect: (block: CalendarBlock) => void
+}) {
+  const [open, setOpen] = useState(false)
+  if (hiddenBlocks.length === 0) return null
   return (
-    <div
-      className="absolute right-1 z-20 rounded-md bg-surface-tinted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground"
-      style={{ top: `${topPx}px` }}
-    >
-      +{count}
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Показать ещё ${hiddenBlocks.length} перекрывающихся записей`}
+          aria-expanded={open}
+          className="absolute right-1 z-20 rounded-md bg-surface-tinted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-border-rest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          style={{ top: `${topPx}px` }}
+        >
+          +{hiddenBlocks.length}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="left" align="start" sideOffset={4} className="w-56 p-1">
+        <p className="px-2 py-1 text-[11px] font-medium text-muted-foreground">Ещё записи</p>
+        <div className="max-h-64 space-y-0.5 overflow-y-auto">
+          {hiddenBlocks.map((block) => (
+            <button
+              key={block.id}
+              type="button"
+              onClick={() => { onSelect(block); setOpen(false) }}
+              className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-surface-tinted focus:outline-none focus-visible:bg-surface-tinted"
+            >
+              <span className="font-medium text-foreground">{formatBlockTime(block.startsAt)}</span>{' '}
+              <span className="text-muted-foreground">{block.clientName ?? block.serviceTitle}</span>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }

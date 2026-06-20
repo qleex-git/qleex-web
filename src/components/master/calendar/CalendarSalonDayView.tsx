@@ -409,8 +409,12 @@ function DroppableColumn({
       {/* Overflow badge */}
       {countHiddenInCluster(proc.blocks) > 0 && (
         <CalendarOverflowBadge
-          count={countHiddenInCluster(proc.blocks)}
+          hiddenBlocks={proc.blocks.filter((b) => b.hidden)}
           topPx={bookingTopPx(proc.blocks.find((b) => b.hidden)!.startsAt, gridConfig.startHour)}
+          onSelect={(b) => {
+            const booking = proc.bookingMap.get(b.id)
+            if (booking) onSelectBooking(booking)
+          }}
         />
       )}
     </div>

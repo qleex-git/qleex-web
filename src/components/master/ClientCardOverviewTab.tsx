@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StarRatingInput } from '@/components/master/StarRatingInput'
@@ -8,7 +8,7 @@ import { PredictedRebookingCard } from '@/components/master/PredictedRebookingCa
 import { useUpsertClientNote, useTags, useAssignTag, useRemoveTag } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META, formatRubles } from '@/lib/crm'
 import { cn } from '@/lib/utils'
-import { Plus, X, AlertTriangle } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import type { MasterClient, ClientSegment, ClientRiskLevel } from '@/types/api'
 
 interface ClientCardOverviewTabProps {
@@ -22,40 +22,8 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
   const assignTag = useAssignTag()
   const removeTag = useRemoveTag()
 
-  // Alert autosave — sync from props without effect
-  const serverAlert = client.alert ?? ''
-  const [prevAlert, setPrevAlert] = useState(serverAlert)
-  const [alert, setAlert] = useState(serverAlert)
-  if (serverAlert !== prevAlert) {
-    setPrevAlert(serverAlert)
-    setAlert(serverAlert)
-  }
-  const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const saveAlert = useCallback(
-    (text: string) => {
-      upsert.mutate({
-        clientId,
-        data: text ? { alert: text } : { clearAlert: true },
-      })
-    },
-    [clientId, upsert],
-  )
-
-  const handleAlertChange = useCallback(
-    (text: string) => {
-      setAlert(text)
-      if (alertTimerRef.current) clearTimeout(alertTimerRef.current)
-      alertTimerRef.current = setTimeout(() => saveAlert(text), 1500)
-    },
-    [saveAlert],
-  )
-
-  useEffect(() => {
-    return () => {
-      if (alertTimerRef.current) clearTimeout(alertTimerRef.current)
-    }
-  }, [])
+  // Alert editing moved to a single pinned field in ClientCardSheet (was
+  // clobbering the Notes tab's editor — both debounced the same field).
 
   // Birthday autosave
   const handleBirthdayChange = useCallback(
@@ -104,26 +72,6 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
       <div data-testid="rating-section" className="space-y-1">
         <p className="text-xs font-medium text-text-muted">Ваша оценка</p>
         <StarRatingInput value={client.internalRating ?? null} onChange={handleRatingChange} />
-      </div>
-
-      {/* Alert */}
-      <div data-testid="alert-section" className="space-y-1">
-        {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-        <label htmlFor="overview-alert-input" className="text-xs font-medium text-text-muted flex items-center gap-1">
-          <AlertTriangle size={12} />
-          Предупреждение
-        </label>
-        <input
-          id="overview-alert-input"
-          aria-label="Предупреждение"
-          data-testid="alert-input"
-          type="text"
-          className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-          placeholder="Показывается при записи"
-          maxLength={200}
-          value={alert}
-          onChange={(e) => handleAlertChange(e.target.value)}
-        />
       </div>
 
       {/* Birthday */}

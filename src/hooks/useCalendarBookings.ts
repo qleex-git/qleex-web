@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { bookingsApi } from '@/lib/api'
 import { startOfWeek, addDays } from 'date-fns'
 import { ru } from 'date-fns/locale'
@@ -40,7 +40,7 @@ function getWeekRangeISO(date: Date): { from: string; to: string } {
  * Navigation within the same week = instant (cache hit).
  * Cross-week = new fetch, old week stays in gcTime cache.
  */
-export function useCalendarBookings(selectedDate: Date, enabled = true) {
+export function useCalendarBookings(selectedDate: Date, enabled = true, keepPrevious = true) {
   const weekKey = getWeekKey(selectedDate)
   const { from, to } = getWeekRangeISO(selectedDate)
 
@@ -50,6 +50,12 @@ export function useCalendarBookings(selectedDate: Date, enabled = true) {
     staleTime: 5 * 60_000,     // 5 min — calendar data changes infrequently
     gcTime: 30 * 60_000,       // 30 min — keep adjacent weeks cached
     refetchOnWindowFocus: true,
+    // Cross-week nav keeps the previous week on screen instead of flashing the
+    // full-page spinner — Batch 1 anti-flash. Views filter bookings to each
+    // column's absolute date range, so stale weeks are filtered out (never
+    // mis-positioned). Disabled (keepPrevious=false) for the secondary
+    // cross-boundary helper query to avoid retaining stale data while disabled.
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
     enabled,
   })
 }

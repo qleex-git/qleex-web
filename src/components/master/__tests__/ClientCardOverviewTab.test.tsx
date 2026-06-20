@@ -54,9 +54,8 @@ describe('ClientCardOverviewTab', () => {
 
   it('renders segment section', () => {
     render(<ClientCardOverviewTab clientId="c1" client={client as never} />)
-    // Segment or client classification should be present somewhere
-    const text = document.body.textContent ?? ''
-    expect(text.length).toBeGreaterThan(100) // meaningful content rendered
+    // Segment classification container is rendered (robust vs arbitrary length).
+    expect(screen.getByTestId('segments-section')).toBeInTheDocument()
   })
 
   it('does not show risk badge when risk is LOW', () => {

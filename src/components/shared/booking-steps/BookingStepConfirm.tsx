@@ -68,6 +68,17 @@ export function BookingStepConfirm({
         </h3>
         <p className="mt-0.5 text-[12px] text-text-muted">{viewModel.masterName}</p>
 
+        {viewModel.additionalServices && viewModel.additionalServices.length > 0 && (
+          <ul className="mt-2 space-y-1" data-testid="confirm-additional-services">
+            {viewModel.additionalServices.map((s) => (
+              <li key={s.id} className="flex items-center justify-between text-[13px] text-text-deep">
+                <span>+ {s.title}</span>
+                {s.price > 0 && <span className="text-text-muted">{s.price.toLocaleString('ru-RU')} ₽</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="mt-3 flex flex-wrap gap-2">
           <div className="flex items-center gap-1.5 rounded-lg bg-surface-tinted px-2.5 py-1.5">
             <Calendar size={13} className="text-primary" />

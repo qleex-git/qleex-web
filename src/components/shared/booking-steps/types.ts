@@ -9,6 +9,8 @@ export interface ConfirmViewModel {
   slotDate: string
   slotTime: string
   price: number
+  /** Combo — additional services added to the primary (variant-less). */
+  additionalServices?: { id: string; title: string; price: number }[]
   cancellationWindowHours: number
   /**
    * V41 — master tax status for ЗоЗПП ст.10 disclosure.
@@ -74,6 +76,10 @@ export interface BookingFlowReturn {
     masterId?: string
     onDateChange: (d: string) => void
     onNext: () => void
+    /** Combo — variant-less services the client can add before picking a slot. */
+    comboServices: MasterService[]
+    selectedComboIds: string[]
+    onToggleCombo: (id: string) => void
   }
   slotStep: {
     slots: Slot[] | undefined

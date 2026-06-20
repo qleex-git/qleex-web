@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState, useMemo, useCallback, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
@@ -15,6 +16,11 @@ import { toast } from 'sonner'
 import { SalonClientsPage } from '@/components/master/clients/SalonClientsPage'
 import { useDebounce } from '@/hooks/useDebounce'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
+
+// Lazy — the 4-tab client card is heavy; only load it when a row is tapped.
+const ClientCardSheet = dynamic(
+  () => import('@/components/master/ClientCardSheet').then(m => ({ default: m.ClientCardSheet })),
+)
 
 const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
   { value: '', label: 'Все' },
@@ -64,6 +70,13 @@ function IndividualClientsPage() {
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [selectedClient, setSelectedClient] = useState<MasterClient | null>(null)
+  const [cardOpen, setCardOpen] = useState(false)
+
+  const openClientCard = useCallback((client: MasterClient) => {
+    setSelectedClient(client)
+    setCardOpen(true)
+  }, [])
 
   const debouncedSearch = useDebounce(search, 300)
 
@@ -191,7 +204,7 @@ function IndividualClientsPage() {
 
       {/* Client list */}
       <div className="space-y-2">
-        {clients.map((client) => <ClientCard key={client.clientId} client={client} />)}
+        {clients.map((client) => <ClientCard key={client.clientId} client={client} onSelect={openClientCard} />)}
       </div>
 
       {hasNextPage && (
@@ -202,15 +215,38 @@ function IndividualClientsPage() {
       )}
 
       <TagsManager open={tagsOpen} onOpenChange={setTagsOpen} />
+
+      {/* Rich 4-tab client card — opened by tapping a list row (Batch 1 CRM unlock).
+          Mounted only once a client is selected: avoids loading the heavy chunk
+          (and rendering the sheet) until needed; selectedClient persists after
+          close so the exit animation still plays. */}
+      {selectedClient && (
+        <ClientCardSheet
+          clientId={selectedClient.clientId}
+          client={selectedClient}
+          open={cardOpen}
+          onOpenChange={setCardOpen}
+        />
+      )}
     </div>
   )
 }
 
-function ClientCard({ client }: { client: MasterClient }) {
+function ClientCard({ client, onSelect }: { client: MasterClient; onSelect: (client: MasterClient) => void }) {
   const segmentMeta = SEGMENT_META[client.segment]
 
   return (
-    <div data-testid="client-card" className="rounded-2xl border border-border-rest bg-white p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)]">
+    <div
+      data-testid="client-card"
+      role="button"
+      tabIndex={0}
+      aria-label={`Открыть карточку клиента: ${client.name ?? 'Клиент'}`}
+      onClick={() => onSelect(client)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(client) }
+      }}
+      className="cursor-pointer rounded-2xl border border-border-rest bg-white p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">

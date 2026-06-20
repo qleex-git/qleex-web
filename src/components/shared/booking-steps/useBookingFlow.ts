@@ -57,6 +57,10 @@ export function useBookingFlow({
   const [step, setStep] = useState<Step>(initialServiceId ? 'date' : 'service')
   const [service, setService] = useState<MasterService | null>(null)
   const [selectedVariant, setSelectedVariant] = useState<ServiceVariant | null>(null)
+  // Combo (sequential) — additional services added to the primary. v1 restricts
+  // these to variant-less services so no per-addition variant is required
+  // (ServiceBundleResolver errors on a variant-ful service with no variant).
+  const [additionalServiceIds, setAdditionalServiceIds] = useState<string[]>([])
   const [date, setDate] = useState(today())
   const [slot, setSlot] = useState<{ startsAt: string; endsAt: string } | null>(null)
   const [showCloseAlert, setShowCloseAlert] = useState(false)
@@ -93,7 +97,7 @@ export function useBookingFlow({
   const confirmingRef = useRef(false)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
-    master.id, date, service?.id ?? '', selectedVariant?.id,
+    master.id, date, service?.id ?? '', selectedVariant?.id, additionalServiceIds,
   )
   const createBooking = useCreateBooking()
   const { state: payState, redirectToPayment } = usePayment()
@@ -107,6 +111,7 @@ export function useBookingFlow({
     setStep(initialServiceId ? 'date' : 'service')
     setService(null)
     setSelectedVariant(null)
+    setAdditionalServiceIds([])
     setDate(today())
     setSlot(null)
     setSelectedCardId(null)
@@ -137,6 +142,23 @@ export function useBookingFlow({
   const activeServices = master.services.filter((s) => s.active)
   const serviceUnavailable = !!(initialServiceId && prefillApplied && !activeServices.some((s) => s.id === initialServiceId))
   const effectivePrice = selectedVariant ? selectedVariant.price : (service?.price ?? 0)
+
+  // Combo (sequential): variant-less, non-primary, active services the client
+  // may add. Variant-ful services are excluded — they'd require a per-addition
+  // variant the backend resolver demands but this v1 UI doesn't collect.
+  const comboServices = activeServices.filter(
+    (s) => s.id !== service?.id && !(s.variants && s.variants.length > 0),
+  )
+  const additionalServiceObjs = additionalServiceIds
+    .map((id) => activeServices.find((s) => s.id === id))
+    .filter((s): s is MasterService => !!s)
+  const comboTotalPrice = effectivePrice + additionalServiceObjs.reduce((sum, s) => sum + s.price, 0)
+
+  function toggleAdditionalService(id: string) {
+    setAdditionalServiceIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    )
+  }
 
   function formatTime(iso: string) {
     return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: master.timezone })
@@ -180,6 +202,7 @@ export function useBookingFlow({
   function handleSelectService(s: MasterService) {
     setService(s)
     setSelectedVariant(null)
+    setAdditionalServiceIds([])
     track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
     if (!isAuthenticated) {
       handleOpenChange(false)
@@ -233,7 +256,7 @@ export function useBookingFlow({
     try {
       const paymentsOn = isPaymentsEnabled()
       if (paymentsOn) {
-        track('payment_started', { masterId: master.id, serviceId: service.id, amount: effectivePrice, paymentMode })
+        track('payment_started', { masterId: master.id, serviceId: service.id, amount: comboTotalPrice, paymentMode })
       }
       const bookingSource = resolveBookingSource()
       const result = await createBooking.mutateAsync({
@@ -243,6 +266,9 @@ export function useBookingFlow({
         ...(bookingSource ? { source: bookingSource } : {}),
         ...(clientRequest.trim() ? { clientRequest: clientRequest.trim() } : {}),
         ...(selectedVariant ? { variantId: selectedVariant.id } : {}),
+        // Combo: additional variant-less services. No additionalVariantIds —
+        // the resolver treats absent variants as base price for each.
+        ...(additionalServiceIds.length ? { additionalServiceIds } : {}),
         // Payment-specific fields — omitted in Offline Settlement Mode so the
         // backend mutation stays payment-free even though the policy-off
         // backend would also ignore them.
@@ -341,7 +367,7 @@ export function useBookingFlow({
   // ── Return: step-scoped view models ─────────────────────────────────────
 
   const breakdownLabel = getPaymentBreakdownLabel(
-    getPaymentBreakdown(effectivePrice, paymentMode),
+    getPaymentBreakdown(comboTotalPrice, paymentMode),
     promoDiscount > 0 ? promoDiscount : undefined,
   )
 
@@ -369,6 +395,9 @@ export function useBookingFlow({
       masterId: master.id,
       onDateChange: handleSelectDate,
       onNext: handleDateNext,
+      comboServices,
+      selectedComboIds: additionalServiceIds,
+      onToggleCombo: toggleAdditionalService,
     },
     slotStep: {
       slots,
@@ -385,7 +414,8 @@ export function useBookingFlow({
         variantName: selectedVariant?.name,
         slotDate: new Date(slot.startsAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long', timeZone: master.timezone }),
         slotTime: `${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
-        price: effectivePrice,
+        price: comboTotalPrice,
+        additionalServices: additionalServiceObjs.map((s) => ({ id: s.id, title: s.title, price: s.price })),
         cancellationWindowHours: master.cancellationWindowHours,
         masterTaxStatus: master.taxStatus,
         masterInnMasked: master.innMasked,
@@ -397,7 +427,7 @@ export function useBookingFlow({
         saveNewCard,
         paymentMode,
         showModeSelector,
-        effectivePrice,
+        effectivePrice: comboTotalPrice,
         breakdownLabel,
         promoState: { code: promoCode, discount: promoDiscount },
         giftCardState: { code: giftCardCode, deduction: giftCardDeduction },

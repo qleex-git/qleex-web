@@ -106,9 +106,15 @@ export const mastersApi = {
   getById: (id: string) =>
     api.get<ApiResponse<MasterProfile>>(`/public/masters/${id}`),
 
-  getSlots: (id: string, date: string, serviceId: string, variantId?: string) =>
+  getSlots: (id: string, date: string, serviceId: string, variantId?: string, additionalServiceIds?: string[]) =>
     api.get<ApiResponse<SlotDto[]>>(`/public/masters/${id}/slots`, {
-      params: cleanParams({ date, serviceId, variantId }),
+      // Combo bookings: send the full service set as a single comma-joined
+      // `serviceIds` param (Spring binds List<UUID> from comma-split) so slot
+      // availability reserves the combined duration. The endpoint rejects
+      // serviceId + serviceIds together, so send only one.
+      params: additionalServiceIds && additionalServiceIds.length > 0
+        ? cleanParams({ date, serviceIds: [serviceId, ...additionalServiceIds].join(','), variantId })
+        : cleanParams({ date, serviceId, variantId }),
     }),
 
   getNextSlot: (id: string, serviceId?: string) =>

@@ -9,10 +9,11 @@ import { ClientCardOverviewTab } from '@/components/master/ClientCardOverviewTab
 import { ClientCardNotesTab } from '@/components/master/ClientCardNotesTab'
 import { ClientCardVisitsTab } from '@/components/master/ClientCardVisitsTab'
 import { ClientCardPhotosTab } from '@/components/master/ClientCardPhotosTab'
-import { useUpsertClientNote } from '@/hooks/useClientCrm'
+import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
-import { useCallback } from 'react'
+import { useCallback, useState, useRef, useEffect } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import type { MasterClient, ClientSegment, ClientRiskLevel } from '@/types/api'
 
 interface ClientCardSheetProps {
@@ -96,6 +97,11 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
           )}
         </div>
 
+        {/* Pinned alert — single source of truth for the warning field (was
+            duplicated + clobbering across Overview & Notes tabs). Shown before
+            every appointment; кросс-таб edits now share one editor. */}
+        <ClientCardAlertField clientId={clientId} />
+
         {/* Tabs */}
         <Tabs defaultValue="overview">
           <TabsList className="w-full">
@@ -123,5 +129,59 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client }: Client
         </Tabs>
       </div>
     </ResponsiveSheet>
+  )
+}
+
+/**
+ * Single, pinned editor for the client's warning/allergy field. Authoritative
+ * source is useClientNote (the same fetch the Notes tab used) so there is one
+ * value and one debounced writer — the prior design had Overview and Notes each
+ * own local state + their own 1500ms timer, last-writer-wins clobbering.
+ */
+function ClientCardAlertField({ clientId }: { clientId: string }) {
+  const { data: note } = useClientNote(clientId)
+  const upsert = useUpsertClientNote()
+
+  const serverAlert = note?.alert ?? ''
+  const [prevAlert, setPrevAlert] = useState(serverAlert)
+  const [value, setValue] = useState(serverAlert)
+  if (serverAlert !== prevAlert) { setPrevAlert(serverAlert); setValue(serverAlert) }
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const save = useCallback((text: string) => {
+    upsert.mutate({ clientId, data: text ? { alert: text } : { clearAlert: true } })
+  }, [clientId, upsert])
+
+  const handleChange = useCallback((text: string) => {
+    setValue(text)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(text), 1500)
+  }, [save])
+
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
+
+  return (
+    <div data-testid="client-card-alert">
+      {/* eslint-disable-next-line jsx-a11y/label-has-for */}
+      <label htmlFor="client-card-alert-input" className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-state-error/80">
+        <AlertTriangle size={11} /> Предупреждение
+      </label>
+      <textarea
+        id="client-card-alert-input"
+        aria-label="Предупреждение"
+        data-testid="alert-textarea"
+        className="min-h-[56px] w-full resize-none rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-state-error/30"
+        rows={2}
+        maxLength={500}
+        placeholder="Аллергия, противопоказания, важные заметки..."
+        value={value}
+        onChange={(e) => handleChange(e.target.value)}
+        onBlur={() => {
+          if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+          if (value !== serverAlert) save(value)
+        }}
+      />
+    </div>
   )
 }

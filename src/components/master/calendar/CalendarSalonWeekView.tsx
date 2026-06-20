@@ -348,8 +348,12 @@ const MasterSubColumn = memo(function MasterSubColumn({
       {/* Overflow */}
       {countHiddenInCluster(mc.blocks) > 0 && (
         <CalendarOverflowBadge
-          count={countHiddenInCluster(mc.blocks)}
+          hiddenBlocks={mc.blocks.filter((b) => b.hidden)}
           topPx={bookingTopPx(mc.blocks.find((b) => b.hidden)!.startsAt, gridConfig.startHour)}
+          onSelect={(b) => {
+            const booking = mc.bookingMap.get(b.id)
+            if (booking) onSelectBooking(booking)
+          }}
         />
       )}
     </div>

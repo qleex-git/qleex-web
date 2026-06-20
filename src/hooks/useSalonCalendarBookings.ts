@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useMutation, keepPreviousData } from '@tanstack/react-query'
 import { salonCalendarApi } from '@/lib/api'
 import { getWeekKey, getWeekRangeISO, CALENDAR_KEY } from './useCalendarBookings'
 import { toast } from 'sonner'
@@ -15,6 +15,8 @@ export function useSalonCalendarBookings(selectedDate: Date, enabled = true) {
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: true,
+    // Cross-week nav keeps the previous week on screen instead of a spinner flash.
+    placeholderData: keepPreviousData,
     enabled,
   })
 }

@@ -13,6 +13,7 @@ import { CALENDAR_KEY } from '@/hooks/useCalendarBookings'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { UNREAD_KEY } from '@/hooks/useNotifications'
+import type { Booking } from '@/types/api'
 
 export const BOOKINGS_KEY = ['bookings'] as const
 
@@ -291,15 +292,66 @@ export function useNoShow() {
 
 export function useRescheduleBooking() {
   const qc = useQueryClient()
+  const { lock, unlock } = useBookingLock()
   return useMutation({
     mutationFn: ({ bookingId, startsAt }: { bookingId: string; startsAt: string }) =>
       bookingsApi.reschedule(bookingId, { startsAt }),
-    onSuccess: () => {
+    // Optimistic move: the block follows to the new time instantly instead of
+    // snapping back until the full-week refetch lands (the documented C2 bug).
+    // Covers ['bookings'] (via the lock-patch mechanism) AND ['calendarBookings']
+    // (the solo-master grid). The salon calendar uses a different nested shape
+    // and stays invalidation-driven. Duration is preserved (end = start + dur).
+    // onError rolls back ONLY (no toast) — both call sites supply their own
+    // error toast via mutate({onError}); a hook toast would double up.
+    onMutate: async ({ bookingId, startsAt }) => {
+      await qc.cancelQueries({ queryKey: BOOKINGS_KEY })
+      await qc.cancelQueries({ queryKey: CALENDAR_KEY })
+
+      const newStart = new Date(startsAt)
+      const findDurationMs = (): number | null => {
+        for (const queryKey of [CALENDAR_KEY, BOOKINGS_KEY]) {
+          for (const [, data] of qc.getQueriesData<Booking[]>({ queryKey })) {
+            const b = Array.isArray(data) ? data.find((x) => x.id === bookingId) : undefined
+            if (b) return new Date(b.endsAt).getTime() - new Date(b.startsAt).getTime()
+          }
+        }
+        return null
+      }
+      const durMs = findDurationMs()
+      const patch: Partial<Booking> = {
+        startsAt: newStart.toISOString(),
+        ...(durMs != null ? { endsAt: new Date(newStart.getTime() + durMs).toISOString() } : {}),
+      }
+
+      // ['bookings'] — reuse the lock/patch path (survives refetch while in-flight).
+      lock(bookingId, 'reschedule', patch)
+      const bookingsSnapshot = snapshotAllBookingQueries(qc)
+      applyPendingPatchesToAllBookingQueries(qc)
+
+      // ['calendarBookings'] — patch in place. Same-week is exact; a cross-week
+      // move leaves the row in the old week briefly (views filter by absolute
+      // date, so it just isn't shown there) until onSettled reconciles both weeks.
+      const calSnapshot = qc.getQueriesData<Booking[]>({ queryKey: CALENDAR_KEY })
+      for (const [key, data] of calSnapshot) {
+        if (!Array.isArray(data) || !data.some((b) => b.id === bookingId)) continue
+        qc.setQueryData<Booking[]>(key, data.map((b) => (b.id === bookingId ? { ...b, ...patch } : b)))
+      }
+
+      return { bookingId, bookingsSnapshot, calSnapshot }
+    },
+    onError: (_err, _vars, ctx) => {
+      if (!ctx) return
+      restoreAllBookingQueries(qc, ctx.bookingsSnapshot)
+      for (const [key, data] of ctx.calSnapshot) qc.setQueryData(key, data)
+      unlock(ctx.bookingId)
+    },
+    onSuccess: () => { hapticSuccess() },
+    onSettled: (_data, _err, _vars, ctx) => {
+      if (ctx) unlock(ctx.bookingId)
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
       qc.invalidateQueries({ queryKey: CALENDAR_KEY })
       qc.invalidateQueries({ queryKey: ['salonCalendar'] })
       qc.invalidateQueries({ queryKey: [...UNREAD_KEY] })
-      hapticSuccess()
     },
   })
 }

@@ -18,9 +18,11 @@ interface MasterPortfolioGalleryProps {
   photos: PortfolioPhoto[]
   masterName: string
   masterId: string
+  /** Tapped a photo's "Записаться на {услуга}" chip — preselect that service. */
+  onBookService?: (serviceId: string) => void
 }
 
-export function MasterPortfolioGallery({ photos, masterName, masterId }: MasterPortfolioGalleryProps) {
+export function MasterPortfolioGallery({ photos, masterName, masterId, onBookService }: MasterPortfolioGalleryProps) {
   if (photos.length === 0) return null
-  return <PortfolioCarousel photos={photos} masterName={masterName} masterId={masterId} />
+  return <PortfolioCarousel photos={photos} masterName={masterName} masterId={masterId} onBookService={onBookService} />
 }

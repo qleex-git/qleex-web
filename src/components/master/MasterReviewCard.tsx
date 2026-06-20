@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { StarRating } from '@/components/shared/StarRating'
+import { ReviewPhotoStrip } from '@/components/shared/ReviewPhotoStrip'
 import { ReviewReplyForm } from './ReviewReplyForm'
 import { Pencil, Check, X, Loader2 } from 'lucide-react'
 import { reviewsApi } from '@/lib/api'
@@ -53,6 +54,10 @@ export function MasterReviewCard({ review }: { review: Review }) {
 
       {review.text && (
         <p className="text-sm text-foreground/70 leading-relaxed">{review.text}</p>
+      )}
+
+      {review.photos && review.photos.length > 0 && (
+        <ReviewPhotoStrip photos={review.photos} />
       )}
 
       {review.masterReply ? (
