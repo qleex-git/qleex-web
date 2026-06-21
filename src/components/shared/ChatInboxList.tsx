@@ -57,7 +57,6 @@ export function ChatInboxList({ openThreadId }: { openThreadId?: string | null }
     const row = rows.find((r) => r.threadId === openThreadId)
     if (row) {
       deepLinkOpenedRef.current = true
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot open when the deep-linked row arrives
       setSelected(row)
       setSheetOpen(true)
     }
@@ -68,10 +67,14 @@ export function ChatInboxList({ openThreadId }: { openThreadId?: string | null }
     if (!open) invalidateInbox()
   }, [invalidateInbox])
 
+  const actionInFlightRef = useRef(new Set<string>())
   const handleAction = useCallback(async (row: Row, action: InboxAction) => {
     // Backend resolves the path id as a booking-id (booking thread) or a thread-id (pair-chat thread).
     const id = row.bookingId ?? row.threadId
     if (!id) return // defensive: a row with neither id (server skew) — don't hit /threads/undefined
+    const key = `${id}:${action}`
+    if (actionInFlightRef.current.has(key)) return // a rapid double-tap fired two block calls → two toasts
+    actionInFlightRef.current.add(key)
     try {
       if (action === 'block') { await chatApi.block(id); toast.success('Пользователь заблокирован') }
       else if (action === 'unblock') { await chatApi.unblock(id) }
@@ -80,6 +83,8 @@ export function ChatInboxList({ openThreadId }: { openThreadId?: string | null }
       invalidateInbox()
     } catch {
       toast.error('Не удалось обновить чат')
+    } finally {
+      actionInFlightRef.current.delete(key)
     }
   }, [invalidateInbox, qc])
 

@@ -331,7 +331,10 @@ export function CalendarDayView({
       target: scrollRef,
       drag: { axis: 'x', filterTaps: true, threshold: 10, pointer: { touch: true } },
       pinch: { pointer: { touch: true } },
-      eventOptions: { passive: true },
+      // passive:false so @use-gesture can preventDefault during an active pinch/x-swipe — otherwise a
+      // two-finger pinch BOTH steps density AND vertically scrolls the grid (touch-action:pan-y blocks
+      // native zoom but not the scroll component). One-finger vertical scroll is unaffected (drag is axis:'x').
+      eventOptions: { passive: false },
     },
   )
 
