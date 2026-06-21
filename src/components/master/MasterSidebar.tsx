@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -34,6 +34,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/chats', icon: MessageSquare, label: 'Чаты' },
     { href: '/schedule', icon: Clock, label: 'Расписание' },
     { href: '/clients', icon: Users, label: 'Клиенты' },
+    { href: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
@@ -57,6 +58,7 @@ const SALON_GROUPS: NavGroup[] = [
     { href: '/bookings', icon: CalendarDays, label: 'Записи' },
     { href: '/chats', icon: MessageSquare, label: 'Чаты' },
     { href: '/clients', icon: Users, label: 'Клиенты' },
+    { href: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
   { section: 'Команда', items: [
     { href: '/salon', icon: UsersRound, label: 'Мастера' },

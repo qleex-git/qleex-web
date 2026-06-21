@@ -199,6 +199,22 @@ export type MasterClient         = components['schemas']['MasterClientDto'] & {
   /** Most-recent COMPLETED service id — preselected by «Записать» (added BE-side; not yet in codegen). */
   lastServiceId?: string | null
 }
+
+// ─── Retention / «Возврат клиентов» (Батч 3 — not yet in codegen) ─────────────
+/** Master win-back dashboard summary. Money in RUBLES. */
+export interface RetentionSummary {
+  periodDays: number
+  recoveredRubles: number
+  recoveredCount: number
+  sentCount: number
+  atRiskCount: number
+}
+/** Result of a one-tap manual win-back send. */
+export interface RemindResult {
+  sent: number
+  skipped: number
+  skipReasons: Record<string, number>
+}
 export type BirthdayItem         = components['schemas']['BirthdayDto']
 
 export type ClientSegment = 'NEW' | 'RETURNING' | 'LOYAL' | 'LAPSED'

@@ -30,6 +30,10 @@ const ChatSheet = dynamic(
   () => import('@/components/shared/ChatSheet').then(m => ({ default: m.ChatSheet })),
   { ssr: false }
 )
+const RebookAtCheckout = dynamic(
+  () => import('@/components/shared/RebookAtCheckout').then(m => ({ default: m.RebookAtCheckout })),
+  { ssr: false }
+)
 
 import { RequestReviewButton } from '@/components/master/RequestReviewButton'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
@@ -77,6 +81,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [clientCardOpen, setClientCardOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [rebookOpen, setRebookOpen] = useState(false)
   const [calLoading, setCalLoading] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { data: favoriteIds } = useFavoriteIds()
@@ -87,7 +92,9 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
   // COMPLETED) so a stale link never opens an empty form.
   const autoReviewDoneRef = useRef(false)
   useEffect(() => {
-    if (!open) { autoReviewDoneRef.current = false; return }
+    // Reset transient per-open-cycle state when the sheet closes — otherwise a rebook nudge left
+    // open by an outer-sheet close would resurface for the next (different) booking.
+    if (!open) { autoReviewDoneRef.current = false; setRebookOpen(false); return }
     if (autoOpenReview && booking?.canReview && !autoReviewDoneRef.current) {
       autoReviewDoneRef.current = true
       setReviewOpen(true)
@@ -113,7 +120,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
     confirm.mutate(booking!.id, { onSuccess: () => onOpenChange(false) })
   }
   function handleComplete() {
-    complete.mutate(booking!.id, { onSuccess: () => onOpenChange(false) })
+    complete.mutate(booking!.id, {
+      onSuccess: () => {
+        // Master-side: nudge an immediate rebook (keep the sheet mounted so the prompt stacks
+        // over it). Clients just close. Falls back to close when there's no client to rebook.
+        if (userRole === 'MASTER' && booking?.client) setRebookOpen(true)
+        else onOpenChange(false)
+      },
+    })
   }
   function handleNoShow() {
     noShow.mutate(booking!.id, { onSuccess: () => onOpenChange(false) })
@@ -300,6 +314,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
           clientId={booking.clientId}
           open={clientCardOpen}
           onOpenChange={setClientCardOpen}
+        />
+      )}
+
+      {userRole === 'MASTER' && booking.client && (
+        <RebookAtCheckout
+          booking={booking}
+          open={rebookOpen}
+          onClose={() => { setRebookOpen(false); onOpenChange(false) }}
         />
       )}
 

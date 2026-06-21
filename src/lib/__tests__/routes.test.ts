@@ -215,6 +215,13 @@ describe('findRewrite', () => {
     }
   })
 
+  it('/win-back rewrites on master and is rejected (404) on every non-master host', () => {
+    expect(findRewrite(rewrites, '/win-back')).toBe('/master/win-back')
+    for (const ctx of ['client', 'admin', 'support'] as const) {
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/win-back')?.action).toBe('reject')
+    }
+  })
+
   it('no match', () => {
     expect(findRewrite(rewrites, '/unknown')).toBeNull()
   })

@@ -174,6 +174,18 @@ export const crmApi = {
     api.get<ApiResponse<ClientVisit[]>>(`/app/masters/me/clients/${clientId}/visits`),
 }
 
+// ─── Retention / «Возврат клиентов» ──────────────────────────────────────────
+
+export const retentionApi = {
+  /** Recovered ₽ + counts for the period + how many at-risk clients are ready to remind. */
+  summary: (days = 30) =>
+    api.get<ApiResponse<import('@/types/api').RetentionSummary>>('/app/masters/me/retention/summary', { params: { days } }),
+
+  /** One-tap win-back to all currently-eligible at-risk clients (cooldown/opt-out/quiet-hours honored). */
+  remind: () =>
+    api.post<ApiResponse<import('@/types/api').RemindResult>>('/app/masters/me/retention/remind'),
+}
+
 // ─── Salon CRM ─────────────────────────────────────────────────────────────
 
 export const salonCrmApi = {

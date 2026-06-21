@@ -376,6 +376,7 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/payments' }, action: 'reject' },
     { match: { type: 'exact', value: '/payouts' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    { match: { type: 'exact', value: '/win-back' }, action: 'reject' },
     { match: { type: 'exact', value: '/staff' }, action: 'reject' },
     { match: { type: 'exact', value: '/access-review' }, action: 'reject' },
     { match: { type: 'exact', value: '/master-addresses' }, action: 'reject' },
@@ -432,6 +433,7 @@ const MASTER_POLICY: HostPolicy = {
     '/chats': '/master/chats',
     '/fns-partner': '/master/fns-partner',
     '/promote': '/master/promote',
+    '/win-back': '/master/win-back',
     // The prospective-master landing moved to the public client host
     // (qleex.com/business). master.qleex.com/about is retired → no rewrite,
     // so it 404s via strict isolation.
@@ -530,6 +532,7 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    { match: { type: 'exact', value: '/win-back' }, action: 'reject' },
     // Client/master-owned booking chat inbox — 404 on the admin host.
     { match: { type: 'exact', value: '/chats' }, action: 'reject' },
   ],
@@ -585,6 +588,7 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     { match: { type: 'exact', value: '/clients' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
+    { match: { type: 'exact', value: '/win-back' }, action: 'reject' },
     // Client/master-owned booking chat inbox — 404 on the support host.
     { match: { type: 'exact', value: '/chats' }, action: 'reject' },
     // Admin-only master-moderation queue → 404 on the support host.

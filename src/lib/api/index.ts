@@ -39,4 +39,5 @@ export {
   chatApi,
   quickRepliesApi,
   intakeApi,
+  retentionApi,
 } from './misc'

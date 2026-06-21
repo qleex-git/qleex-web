@@ -18,6 +18,7 @@ import {
   Package,
   FileText,
   MessageSquare,
+  UserRoundCheck,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -47,6 +48,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
     { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+    { shortPath: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
@@ -69,6 +71,7 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
     { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
+    { shortPath: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
   { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
   { label: 'Витрина', items: [
