@@ -13,7 +13,7 @@ vi.mock('@/hooks/useWalkIn', () => ({
   useClientLookup: () => ({ data: lookupData }),
 }))
 vi.mock('@/hooks/useClientCrm', () => ({
-  useClients: () => ({ data: { content: [{ clientId: 'c1', name: 'Иван', totalVisits: 3 }] } }),
+  useClients: () => ({ data: { content: [{ clientId: 'c1', name: 'Иван', totalVisits: 3, lastServiceId: 's1' }] } }),
 }))
 // ResponsiveSheet → plain div so children always render in jsdom.
 vi.mock('@/components/shared/ResponsiveSheet', () => ({
@@ -44,6 +44,15 @@ describe('WalkInBookingSheet', () => {
     await user.click(screen.getByRole('button', { name: 'Создать запись' }))
 
     expect(mutate).toHaveBeenCalledTimes(1)
+    expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', clientId: 'c1' })
+  })
+
+  it('rebooks an existing client in one tap by pre-selecting their last service', async () => {
+    const user = userEvent.setup()
+    renderSheet()
+    // No manual service select — picking the returning client pre-fills their last service (T0.6).
+    await user.click(screen.getByText('Иван'))
+    await user.click(screen.getByRole('button', { name: 'Создать запись' }))
     expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', clientId: 'c1' })
   })
 

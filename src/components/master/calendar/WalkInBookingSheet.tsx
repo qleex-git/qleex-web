@@ -231,7 +231,14 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
                   <div className="max-h-44 space-y-0.5 overflow-y-auto">
                     {query.length < 2 && <p className="px-1 pt-1 text-[11px] text-text-muted">Недавние клиенты</p>}
                     {clients.map((c) => (
-                      <ClientRow key={c.clientId} name={c.name} avatarUrl={c.avatarUrl} visits={c.totalVisits} onClick={() => pickExisting(c)} />
+                      <ClientRow
+                        key={c.clientId}
+                        name={c.name}
+                        avatarUrl={c.avatarUrl}
+                        visits={c.totalVisits}
+                        lastServiceTitle={c.lastServiceId ? services.find((s) => s.id === c.lastServiceId)?.title : undefined}
+                        onClick={() => pickExisting(c, c.lastServiceId ?? undefined)}
+                      />
                     ))}
                     {clients.length === 0 && <p className="px-1 py-2 text-sm text-muted-foreground">Не найдено</p>}
                   </div>
@@ -339,7 +346,7 @@ function ModeChip({ active, onClick, icon, children }: { active: boolean; onClic
   )
 }
 
-function ClientRow({ name, avatarUrl, visits, onClick }: { name?: string; avatarUrl?: string; visits: number; onClick: () => void }) {
+function ClientRow({ name, avatarUrl, visits, lastServiceTitle, onClick }: { name?: string; avatarUrl?: string; visits: number; lastServiceTitle?: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-tinted">
       {avatarUrl ? (
@@ -347,8 +354,12 @@ function ClientRow({ name, avatarUrl, visits, onClick }: { name?: string; avatar
       ) : (
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">{(name ?? '?').charAt(0)}</div>
       )}
-      <span>{name ?? 'Клиент'}</span>
-      {visits > 0 && <span className="ml-auto text-[10px] text-muted-foreground">{visits} виз.</span>}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{name ?? 'Клиент'}</span>
+        {/* T0.6 — rebook hint: the client's last service is pre-selected on tap. */}
+        {lastServiceTitle && <span className="block truncate text-[10px] text-muted-foreground">↻ {lastServiceTitle}</span>}
+      </span>
+      {visits > 0 && <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{visits} виз.</span>}
     </button>
   )
 }
