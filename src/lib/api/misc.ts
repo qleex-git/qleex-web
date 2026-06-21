@@ -88,6 +88,10 @@ export const waitlistApi = {
 
   remove: (id: string) =>
     api.delete<ApiResponse<null>>(`/app/waitlist/${id}`),
+
+  // #12 Инкр.3 — race-safe one-tap claim of an OFFERED slot → books the client.
+  claim: (id: string) =>
+    api.post<ApiResponse<import('@/types/api').Booking>>(`/app/waitlist/${id}/claim`),
 }
 
 // ─── Booking Intents ───────────────────────────────────────────────────────

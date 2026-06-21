@@ -5,7 +5,7 @@ import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { TimeInput } from '@/components/master/TimeInput'
-import { useAddToWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
+import { useAddToWaitlist, useClaimWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
 import { Loader2 } from 'lucide-react'
 
 interface WaitlistSheetProps {
@@ -30,6 +30,7 @@ export function WaitlistSheet({
   const { data: entries } = useWaitlist()
   const addMutation = useAddToWaitlist()
   const removeMutation = useRemoveFromWaitlist()
+  const claimMutation = useClaimWaitlist()
 
   const existingEntry = entries?.find(
     (e) => e.masterId === masterId && e.serviceId === serviceId && e.desiredDate === desiredDate,
@@ -76,9 +77,18 @@ export function WaitlistSheet({
           <div className="space-y-3">
             <p className="text-sm font-medium text-primary">Вы в очереди</p>
             {existingEntry.status === 'OFFERED' && existingEntry.offerExpiresAt && (
-              <p className="text-sm text-amber-600">
-                Есть свободный слот! Запишитесь скорее.
-              </p>
+              <div className="space-y-2 rounded-lg bg-amber-50 p-3" data-testid="waitlist-offer">
+                <p className="text-sm font-medium text-amber-700">Освободился слот — успейте занять!</p>
+                <Button
+                  className="w-full"
+                  onClick={() => claimMutation.mutate(existingEntry.id, { onSuccess: () => onOpenChange(false) })}
+                  disabled={claimMutation.isPending}
+                  data-testid="waitlist-claim"
+                >
+                  {claimMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Забронировать слот
+                </Button>
+              </div>
             )}
             <Button variant="outline" className="w-full" onClick={handleLeave} disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

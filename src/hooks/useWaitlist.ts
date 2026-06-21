@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { waitlistApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import { hapticTap } from '@/lib/haptics'
+import { hapticTap, hapticSuccess } from '@/lib/haptics'
 import { track } from '@/lib/analytics'
+import { handleMutationError } from '@/lib/handle-mutation-error'
 import { toast } from 'sonner'
 import type { AddToWaitlistRequest } from '@/types/api'
 
@@ -50,6 +51,30 @@ export function useRemoveFromWaitlist() {
     },
     onError: () => {
       toast.error('Не удалось покинуть очередь')
+    },
+  })
+}
+
+/**
+ * #12 Инкр.3 — one-tap claim of an OFFERED waitlist slot. Books the client race-safely on the
+ * backend; on a lost race / expired offer the backend returns a friendly RU message we surface.
+ */
+export function useClaimWaitlist() {
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => waitlistApi.claim(id).then((r) => r.data.data!),
+    onSuccess: () => {
+      hapticSuccess()
+      toast.success('Готово! Слот забронирован за вами.')
+      qc.invalidateQueries({ queryKey: [...WAITLIST_KEY] })
+      qc.invalidateQueries({ queryKey: ['bookings'] })
+      track('waitlist_claimed')
+    },
+    onError: (err) => {
+      handleMutationError(err, 'Не удалось забронировать слот')
+      // Refresh so the OFFERED state reflects reality (e.g. it expired / progressed).
+      qc.invalidateQueries({ queryKey: [...WAITLIST_KEY] })
     },
   })
 }
