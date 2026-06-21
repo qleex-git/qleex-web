@@ -19,6 +19,8 @@ export interface CalendarBlock {
   endsAt: Date
   serviceTitle: string
   status: BookingStatus
+  /** Booking origin (DIRECT/SEARCH/WALK_IN/RECURRING/SALON/…). WALK_IN = off-platform, badged. */
+  source?: string
   clientName?: string
   price?: number
   column: number
@@ -71,6 +73,7 @@ export function resolveBadges(block: CalendarBlock): Badge[] {
   if (block.recurringBookingId) badges.push({ key: 'recurring', tier: 2 })
 
   // Tier 3 — Informational
+  if (block.source === 'WALK_IN') badges.push({ key: 'walk-in', tier: 3 })
   if (block.paymentStatus === 'CAPTURED') badges.push({ key: 'payment-ok', tier: 3 })
   if (block.clientAlert) badges.push({ key: 'alert', tier: 3 })
 
@@ -302,6 +305,7 @@ export function toCalendarBlock(booking: {
   endsAt: string
   serviceTitle: string
   status: string
+  source?: string | null
   client?: {
     name?: string
     riskLevel?: string
@@ -329,6 +333,7 @@ export function toCalendarBlock(booking: {
     endsAt: parseISO(booking.endsAt),
     serviceTitle: booking.serviceTitle,
     status: booking.status as BookingStatus,
+    source: booking.source ?? undefined,
     clientName: booking.client?.name ?? undefined,
     price: booking.service?.price ?? undefined,
     column: 0,

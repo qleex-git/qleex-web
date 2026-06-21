@@ -325,6 +325,18 @@ describe('toCalendarBlock', () => {
     expect(block.intakeResponseSubmitted).toBe(false)
     expect(block.clientAlert).toBe('VIP')
   })
+
+  it('maps WALK_IN source', () => {
+    const block = toCalendarBlock({
+      id: 'b4',
+      startsAt: '2026-04-04T10:00:00.000Z',
+      endsAt: '2026-04-04T11:00:00.000Z',
+      serviceTitle: 'Маникюр',
+      status: 'CONFIRMED',
+      source: 'WALK_IN',
+    })
+    expect(block.source).toBe('WALK_IN')
+  })
 })
 
 // ── Badge priority (C-1) ────────────────────────────────────────────
@@ -376,6 +388,16 @@ describe('resolveBadges', () => {
     const badges = resolveBadges(block)
     expect(badges.map(b => b.key)).toEqual(['payment-ok', 'alert'])
     expect(badges.every(b => b.tier === 3)).toBe(true)
+  })
+
+  it('shows a walk-in (off-platform) badge for WALK_IN bookings', () => {
+    const block: CalendarBlock = { ...makeBlock('x', 10, 0, 11, 0), source: 'WALK_IN' }
+    expect(resolveBadges(block).map(b => b.key)).toEqual(['walk-in'])
+  })
+
+  it('does not show a walk-in badge for platform bookings', () => {
+    const block: CalendarBlock = { ...makeBlock('x', 10, 0, 11, 0), source: 'DIRECT' }
+    expect(resolveBadges(block)).toEqual([])
   })
 
   it('does not show intake badge when form submitted', () => {

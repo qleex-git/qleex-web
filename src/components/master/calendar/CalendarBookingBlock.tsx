@@ -12,7 +12,7 @@ import {
 } from './calendar-utils'
 import {
   ShieldAlert, MessageCircle, CreditCard, Repeat, ClipboardList,
-  CircleCheck, AlertTriangle, User, Sparkles, Star, Timer,
+  CircleCheck, AlertTriangle, User, Sparkles, Star, Timer, Footprints,
 } from 'lucide-react'
 
 const STATUS_DOT: Record<BookingStatus, string> = {
@@ -260,6 +260,8 @@ function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
       return <ClipboardList size={size} className="text-amber-500 shrink-0" />
     case 'recurring':
       return <Repeat size={size} className="text-primary/60 shrink-0" />
+    case 'walk-in':
+      return <Footprints size={size} className="text-foreground/45 shrink-0" aria-label="Запись вживую" />
     case 'alert':
       return <AlertTriangle size={size} className="text-amber-500 shrink-0" />
     default:
