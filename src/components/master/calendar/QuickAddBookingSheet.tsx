@@ -53,11 +53,12 @@ export function QuickAddBookingSheet({
   // The sheet stays mounted across slot selections, so props drive a full reset here.
   /* eslint-disable react-hooks/set-state-in-effect -- prop-driven sheet reset */
   useEffect(() => {
+    if (!open) return // only (re)seed while the sheet is open; ignore background prop churn
     setSelectedMasterId(salonMasterId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
     setSelectedServiceId(null)
     setSelected(null)
-  }, [startsAt, salonMasterId])
+  }, [open, startsAt, salonMasterId])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Services for selected master
@@ -203,7 +204,7 @@ export function QuickAddBookingSheet({
           <p className="text-xs font-medium text-text-muted flex items-center gap-1">
             <User size={12} /> Клиент
           </p>
-          <ClientPicker selected={selected} onSelect={setSelected} />
+          <ClientPicker key={startsAt?.getTime() ?? 'quick-new'} selected={selected} onSelect={setSelected} />
         </div>
 
         {/* Submit */}

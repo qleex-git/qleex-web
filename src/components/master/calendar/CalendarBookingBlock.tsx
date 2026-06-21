@@ -70,8 +70,10 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
     setResizeDeltaPx(Math.max(e.clientY - resizeStartY.current, MIN_BLOCK_HEIGHT_PX - heightPx))
   }
   function onResizeUp(e: React.PointerEvent) {
-    if (resizeDeltaPx === null) return
+    // Always swallow the handle's own pointerup so a ghost up (e.g. after pointercancel set the
+    // delta to null) can't bubble to the @dnd-kit draggable / detail-sheet opener.
     e.stopPropagation()
+    if (resizeDeltaPx === null) return
     const delta = resizeDeltaPx
     setResizeDeltaPx(null)
     ;(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId)
