@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -29,7 +29,7 @@ const TABS: { key: InboxFilter; label: string }[] = [
  * Unified conversation list for the /chats tab — reused by client and master surfaces.
  * Conversations are per-booking. Supports search, filter tabs, and per-row mute/pin/archive.
  */
-export function ChatInboxList() {
+export function ChatInboxList({ openThreadId }: { openThreadId?: string | null } = {}) {
   const qc = useQueryClient()
   const router = useRouter()
   const isMaster = useAuthStore((s) => s.user?.role === 'MASTER')
@@ -49,6 +49,19 @@ export function ChatInboxList() {
   }, [qc])
 
   const handleOpen = useCallback((row: Row) => { setSelected(row); setSheetOpen(true) }, [])
+
+  // Deep-link (?thread=… from a CHAT_THREAD notification): open the matching row once it has loaded.
+  const deepLinkOpenedRef = useRef(false)
+  useEffect(() => {
+    if (!openThreadId || deepLinkOpenedRef.current || rows.length === 0) return
+    const row = rows.find((r) => r.threadId === openThreadId)
+    if (row) {
+      deepLinkOpenedRef.current = true
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot open when the deep-linked row arrives
+      setSelected(row)
+      setSheetOpen(true)
+    }
+  }, [openThreadId, rows])
 
   const handleSheetChange = useCallback((open: boolean) => {
     setSheetOpen(open)

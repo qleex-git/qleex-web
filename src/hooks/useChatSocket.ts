@@ -41,8 +41,12 @@ export function useChatSocket() {
       onConnect: () => {
         client.subscribe('/user/queue/chat', (frame: IMessage) => {
           try {
-            const body = JSON.parse(frame.body) as { bookingId?: string }
-            if (body.bookingId) qc.invalidateQueries({ queryKey: ['chat', body.bookingId] })
+            // For a pair-chat (bookingless) thread the backend carries the threadId in `bookingId`
+            // (and also as an explicit `threadId`). Either invalidates ['chat', id] which prefix-
+            // matches both ['chat', bookingId, 'booking'] and ['chat', threadId, 'thread'].
+            const body = JSON.parse(frame.body) as { bookingId?: string; threadId?: string }
+            const id = body.bookingId ?? body.threadId
+            if (id) qc.invalidateQueries({ queryKey: ['chat', id] })
           } catch { /* ignore malformed frame */ }
           qc.invalidateQueries({ queryKey: CHAT_INBOX_KEY })
         })
@@ -60,9 +64,11 @@ export function useChatSocket() {
         })
         client.subscribe('/user/queue/read', (frame: IMessage) => {
           // The peer read my messages → refresh that thread so the ✓ flips to ✓✓ live.
+          // `bookingId` carries the threadId for pair-chat threads (see the chat frame above).
           try {
-            const body = JSON.parse(frame.body) as { bookingId?: string }
-            if (body.bookingId) qc.invalidateQueries({ queryKey: ['chat', body.bookingId] })
+            const body = JSON.parse(frame.body) as { bookingId?: string; threadId?: string }
+            const id = body.bookingId ?? body.threadId
+            if (id) qc.invalidateQueries({ queryKey: ['chat', id] })
           } catch { /* ignore malformed frame */ }
         })
         // Outgoing typing bridge for the open ChatSheet.

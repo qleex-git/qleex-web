@@ -67,6 +67,7 @@ export function PairChatSheet({ open, onOpenChange, title, clientId, threadId: t
     setText('')
     setUploading(false)
     setInitiating(false)
+    initiatingRef.current = false // closing abandons any in-flight initiate; don't freeze the next open
     if (!open) setResolvedThreadId(null)
   }, [open, clientId, threadIdProp])
 
