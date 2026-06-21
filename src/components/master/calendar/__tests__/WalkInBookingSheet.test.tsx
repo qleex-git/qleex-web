@@ -47,6 +47,20 @@ describe('WalkInBookingSheet', () => {
     expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', clientId: 'c1' })
   })
 
+  it('creates a combo walk-in with an additional service', async () => {
+    const user = userEvent.setup()
+    const services2: MasterService[] = [
+      { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60 } as MasterService,
+      { id: 's2', title: 'Педикюр', price: 2000, durationMinutes: 90 } as MasterService,
+    ]
+    render(<WalkInBookingSheet open startsAt={new Date(2026, 3, 4, 12, 0)} services={services2} onOpenChange={vi.fn()} />)
+    await user.selectOptions(screen.getByLabelText('Услуга'), 's1')
+    await user.selectOptions(screen.getByLabelText('Добавить услугу'), 's2')
+    await user.click(screen.getByText('Иван'))
+    await user.click(screen.getByRole('button', { name: 'Создать запись' }))
+    expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', additionalServiceIds: ['s2'], clientId: 'c1' })
+  })
+
   it('creates a walk-in for a new client by phone', async () => {
     const user = userEvent.setup()
     renderSheet()

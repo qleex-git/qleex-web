@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Search, Loader2, User, UserPlus, Check, Sparkles } from 'lucide-react'
+import { Search, Loader2, User, UserPlus, Check, Sparkles, X } from 'lucide-react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { TimeInput } from '@/components/master/TimeInput'
 import { useClients } from '@/hooks/useClientCrm'
@@ -43,6 +43,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
 
   const [time, setTime] = useState('10:00')
   const [serviceId, setServiceId] = useState<string | null>(null)
+  const [additionalServiceIds, setAdditionalServiceIds] = useState<string[]>([])
   const [mode, setMode] = useState<PickerMode>('existing')
   const [query, setQuery] = useState('')
   const [newName, setNewName] = useState('')
@@ -60,6 +61,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
     setMode('existing')
     setQuery(''); setNewName(''); setNewPhone('')
     setNotifyClient(false)
+    setAdditionalServiceIds([])
     if (presetClient) {
       setSelected({ kind: 'existing', clientId: presetClient.clientId, name: presetClient.name ?? 'Клиент', lastServiceId: presetClient.lastServiceId })
       setServiceId(presetClient.lastServiceId && services.some((s) => s.id === presetClient.lastServiceId) ? presetClient.lastServiceId : null)
@@ -90,6 +92,19 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
     return d.toISOString()
   }, [startsAt, time])
 
+  // T0.5 — combo walk-in: a primary service + optional additional services. The backend already
+  // accepts additionalServiceIds (ServiceBundleResolver sums duration + price).
+  const chosenServices = useMemo(() => {
+    const ids = [serviceId, ...additionalServiceIds].filter((x): x is string => !!x)
+    return ids.map((id) => services.find((s) => s.id === id)).filter((s): s is MasterService => !!s)
+  }, [serviceId, additionalServiceIds, services])
+  const availableToAdd = useMemo(
+    () => services.filter((s) => s.id !== serviceId && !additionalServiceIds.includes(s.id)),
+    [services, serviceId, additionalServiceIds],
+  )
+  const totalDuration = chosenServices.reduce((sum, s) => sum + s.durationMinutes, 0)
+  const totalPrice = chosenServices.reduce((sum, s) => sum + s.price, 0)
+
   function pickExisting(c: { clientId: string; name?: string }, lastServiceId?: string) {
     setSelected({ kind: 'existing', clientId: c.clientId, name: c.name ?? 'Клиент', lastServiceId })
     if (lastServiceId && services.some((s) => s.id === lastServiceId)) setServiceId(lastServiceId)
@@ -99,7 +114,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
 
   function handleSubmit() {
     if (!canSubmit || !computedStartsAt || !serviceId || !selected) return
-    const base = { serviceId, startsAt: computedStartsAt, notifyClient }
+    const base = { serviceId, startsAt: computedStartsAt, notifyClient, additionalServiceIds: additionalServiceIds.length ? additionalServiceIds : undefined }
     const payload = selected.kind === 'existing'
       ? { ...base, clientId: selected.clientId }
       : { ...base, clientName: selected.name?.trim() || undefined, clientPhone: selected.phone }
@@ -117,22 +132,69 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
           </div>
         </Field>
 
-        {/* Service */}
-        <Field label="Услуга">
+        {/* Service(s) — primary + optional additional (combo walk-in) */}
+        <Field label="Услуги">
           {services.length === 0 ? (
             <p className="text-sm text-muted-foreground">Сначала добавьте услуги в профиль</p>
           ) : (
-            <select
-              value={serviceId ?? ''}
-              onChange={(e) => setServiceId(e.target.value || null)}
-              aria-label="Услуга"
-              className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              <option value="">Выберите услугу</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>{s.title} — {s.durationMinutes} мин · {s.price} ₽</option>
-              ))}
-            </select>
+            <div className="space-y-1.5">
+              <select
+                value={serviceId ?? ''}
+                onChange={(e) => {
+                  const id = e.target.value || null
+                  setServiceId(id)
+                  // changing the primary drops it from the additional list if it was there
+                  setAdditionalServiceIds((prev) => prev.filter((x) => x !== id))
+                }}
+                aria-label="Услуга"
+                className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="">Выберите услугу</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>{s.title} — {s.durationMinutes} мин · {s.price} ₽</option>
+                ))}
+              </select>
+
+              {additionalServiceIds.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {additionalServiceIds.map((id) => {
+                    const s = services.find((x) => x.id === id)
+                    if (!s) return null
+                    return (
+                      <span key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-1 text-[12px] font-medium">
+                        {s.title}
+                        <button
+                          type="button"
+                          aria-label={`Убрать услугу: ${s.title}`}
+                          onClick={() => setAdditionalServiceIds((prev) => prev.filter((x) => x !== id))}
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <X size={12} />
+                        </button>
+                      </span>
+                    )
+                  })}
+                </div>
+              )}
+
+              {serviceId && availableToAdd.length > 0 && (
+                <select
+                  value=""
+                  onChange={(e) => { if (e.target.value) setAdditionalServiceIds((prev) => [...prev, e.target.value]) }}
+                  aria-label="Добавить услугу"
+                  className="w-full rounded-lg border border-dashed border-border-rest bg-transparent px-3 py-2 text-sm text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  <option value="">+ Добавить услугу</option>
+                  {availableToAdd.map((s) => (
+                    <option key={s.id} value={s.id}>{s.title} — {s.durationMinutes} мин · {s.price} ₽</option>
+                  ))}
+                </select>
+              )}
+
+              {chosenServices.length > 1 && (
+                <p className="text-[12px] text-text-muted">Итого: {totalDuration} мин · {totalPrice.toLocaleString('ru-RU')} ₽</p>
+              )}
+            </div>
           )}
         </Field>
 
