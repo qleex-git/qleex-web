@@ -8,6 +8,7 @@ import { Search, User, UserPlus, Check, Sparkles } from 'lucide-react'
 import { useClients } from '@/hooks/useClientCrm'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useClientLookup } from '@/hooks/useWalkIn'
+import { isOffPlatformBookEnabled } from '@/lib/features'
 import { cn } from '@/lib/utils'
 
 export interface SelectedClient {
@@ -37,6 +38,7 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
   const [query, setQuery] = useState('')
   const [newName, setNewName] = useState('')
   const [newPhone, setNewPhone] = useState('')
+  const offPlatformEnabled = isOffPlatformBookEnabled() // T1.1 — allow a name-only (no-phone) client
 
   const debouncedQuery = useDebounce(query, 250)
   const { data: clientsPage } = useClients(debouncedQuery.length >= 2 ? { q: debouncedQuery, size: 8 } : { size: 6 })
@@ -139,6 +141,15 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
           >
             Использовать этот телефон
           </button>
+          {offPlatformEnabled && newPhone.replace(/\D/g, '').length < 10 && newName.trim().length > 0 && (
+            <button
+              type="button"
+              onClick={() => onSelect({ kind: 'new', name: newName.trim(), phone: undefined })}
+              className="w-full rounded-lg py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Сохранить без телефона: {newName.trim()}
+            </button>
+          )}
         </div>
       )}
     </div>

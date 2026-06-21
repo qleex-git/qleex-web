@@ -175,6 +175,19 @@ export function isPairChatEnabled(): boolean {
 }
 
 /**
+ * Off-platform client capture (T1.1): the master can log a client by NAME ONLY (no phone) from the
+ * walk-in / quick-add sheets → a backend STUB (no auth identity). Surfaces the «без телефона» option
+ * in <ClientPicker>'s new-client mode. Default OFF.
+ *
+ * Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT the kill-switch. The
+ * server-side gate is the backend `app.clients.stub-contacts.enabled`
+ * (env `APP_CLIENTS_STUB_CONTACTS_ENABLED`). The two MUST be turned on together.
+ */
+export function isOffPlatformBookEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED === 'true'
+}
+
+/**
  * Enables the «Маршрут» (directions) button for masters that have a typed
  * address but were never geocoded (no lat/lng). When on, the button routes via
  * the provider's free-text address search (Яндекс Карты / Google / Apple /

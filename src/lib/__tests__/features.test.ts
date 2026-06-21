@@ -157,3 +157,25 @@ describe('isPairChatEnabled', () => {
     },
   )
 })
+
+describe('isOffPlatformBookEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isOffPlatformBookEnabled } = await loadFeatures()
+    expect(isOffPlatformBookEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED', 'true')
+    const { isOffPlatformBookEnabled } = await loadFeatures()
+    expect(isOffPlatformBookEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED', val)
+      const { isOffPlatformBookEnabled } = await loadFeatures()
+      expect(isOffPlatformBookEnabled()).toBe(false)
+    },
+  )
+})
