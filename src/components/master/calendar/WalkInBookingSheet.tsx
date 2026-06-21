@@ -88,6 +88,9 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
 
   function handleSubmit() {
     if (!canSubmit || !computedStartsAt || !serviceId || !selected) return
+    // Defence-in-depth: a new client must carry a phone OR a name — never POST an identifier-less stub
+    // (the picker gates this, but don't rely solely on its UI state).
+    if (selected.kind === 'new' && !selected.phone && !selected.name?.trim()) return
     const base = { serviceId, startsAt: computedStartsAt, notifyClient, additionalServiceIds: additionalServiceIds.length ? additionalServiceIds : undefined }
     const payload = selected.kind === 'existing'
       ? { ...base, clientId: selected.clientId }

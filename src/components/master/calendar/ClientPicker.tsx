@@ -128,6 +128,7 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Имя (необязательно)"
             aria-label="Имя клиента"
+            maxLength={120}
             className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
           />
           <button

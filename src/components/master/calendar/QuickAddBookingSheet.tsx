@@ -88,6 +88,8 @@ export function QuickAddBookingSheet({
 
   function handleSubmit() {
     if (!canSubmit || !computedStartsAt || !selectedServiceId || !selected) return
+    // Defence-in-depth: a new client must carry a phone OR a name — never POST an identifier-less stub.
+    if (selected.kind === 'new' && !selected.phone && !selected.name?.trim()) return
     const base = {
       serviceId: selectedServiceId,
       startsAt: computedStartsAt,

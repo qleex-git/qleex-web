@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ClientPicker, type SelectedClient } from '../ClientPicker'
@@ -13,6 +13,26 @@ vi.mock('@/hooks/useClientCrm', () => ({
 
 describe('ClientPicker', () => {
   beforeEach(() => { lookupData = null })
+  afterEach(() => { vi.unstubAllEnvs() })
+
+  it('shows the «без телефона» (name-only) option only when the off-platform flag is ON', async () => {
+    vi.stubEnv('NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED', 'true')
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<ClientPicker selected={null} onSelect={onSelect} />)
+    await user.click(screen.getByRole('button', { name: /Новый/ }))
+    await user.type(screen.getByLabelText('Имя клиента'), 'Гость Иван')
+    await user.click(await screen.findByRole('button', { name: /Сохранить без телефона/ }))
+    expect(onSelect).toHaveBeenCalledWith({ kind: 'new', name: 'Гость Иван', phone: undefined })
+  })
+
+  it('hides the name-only option when the flag is OFF (default)', async () => {
+    const user = userEvent.setup()
+    render(<ClientPicker selected={null} onSelect={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /Новый/ }))
+    await user.type(screen.getByLabelText('Имя клиента'), 'Иван')
+    expect(screen.queryByRole('button', { name: /Сохранить без телефона/ })).not.toBeInTheDocument()
+  })
 
   it('selects an existing client from the list with their last service', async () => {
     const user = userEvent.setup()
