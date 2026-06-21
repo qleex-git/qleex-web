@@ -260,7 +260,7 @@ function IndividualClientsPage() {
           onOpenChange={setWalkInOpen}
           startsAt={walkInTime}
           services={walkInServices}
-          presetClient={{ clientId: walkInClient.clientId, name: walkInClient.name }}
+          presetClient={{ clientId: walkInClient.clientId, name: walkInClient.name, lastServiceId: walkInClient.lastServiceId ?? undefined }}
         />
       )}
     </div>

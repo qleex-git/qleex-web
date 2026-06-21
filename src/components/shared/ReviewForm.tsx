@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import Image from 'next/image'
@@ -23,7 +23,9 @@ export function ReviewForm({
 }) {
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
-  const [files, setFiles] = useState<File[]>([])
+  // Each photo keeps its own object-URL for the lifetime of that File, so adding/removing one never
+  // recreates (and momentarily revokes) the URLs of the others — which flashed broken thumbnails.
+  const [items, setItems] = useState<{ file: File; url: string }[]>([])
   const qc = useQueryClient()
   const reviewTrackedRef = useRef<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -32,9 +34,16 @@ export function ReviewForm({
   // button disables. Mirrors the booking flow's confirmingRef.
   const submittingRef = useRef(false)
 
-  // Object-URL previews — created/revoked alongside `files` to avoid leaks.
-  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
-  useEffect(() => () => { previews.forEach((u) => URL.revokeObjectURL(u)) }, [previews])
+  // The items-diff effect is the SINGLE owner of revocation: when a photo is removed its URL is
+  // revoked here (not eagerly in the click handler, which could double-revoke against the unmount path);
+  // the unmount cleanup revokes whatever URLs remain. Each URL is therefore revoked exactly once.
+  const itemsRef = useRef(items)
+  useEffect(() => {
+    const live = new Set(items.map((it) => it.url))
+    itemsRef.current.forEach((it) => { if (!live.has(it.url)) URL.revokeObjectURL(it.url) })
+    itemsRef.current = items
+  }, [items])
+  useEffect(() => () => { itemsRef.current.forEach((it) => URL.revokeObjectURL(it.url)) }, [])
 
   useEffect(() => {
     if (bookingId && reviewTrackedRef.current !== bookingId) {
@@ -47,7 +56,7 @@ export function ReviewForm({
     const picked = Array.from(e.target.files ?? [])
     e.target.value = '' // allow re-picking the same file after a remove
     if (!picked.length) return
-    const slots = MAX_REVIEW_PHOTOS - files.length
+    const slots = MAX_REVIEW_PHOTOS - items.length
     const accepted: File[] = []
     for (const f of picked.slice(0, Math.max(0, slots))) {
       const err = validateImageFile(f)
@@ -55,7 +64,7 @@ export function ReviewForm({
       accepted.push(f)
     }
     if (picked.length > slots) toast.warning(`Можно добавить до ${MAX_REVIEW_PHOTOS} фото`)
-    if (accepted.length) setFiles((prev) => [...prev, ...accepted])
+    if (accepted.length) setItems((prev) => [...prev, ...accepted.map((f) => ({ file: f, url: URL.createObjectURL(f) }))])
   }
 
   const mutation = useMutation({
@@ -64,9 +73,9 @@ export function ReviewForm({
     // already-picked files stay in state so the user can retry.
     mutationFn: async () => {
       let photoStorageKeys: string[] | undefined
-      if (files.length > 0) {
+      if (items.length > 0) {
         const keys: string[] = []
-        for (const f of files) keys.push(await uploadReviewPhoto(f))
+        for (const it of items) keys.push(await uploadReviewPhoto(it.file))
         photoStorageKeys = keys
       }
       return reviewsApi.create(bookingId, { rating, text: text.trim() || undefined, photoStorageKeys })
@@ -74,7 +83,7 @@ export function ReviewForm({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
       hapticSuccess()
-      track('review_submitted', { bookingId, rating, photoCount: files.length })
+      track('review_submitted', { bookingId, rating, photoCount: items.length })
       toast.success('Отзыв отправлен')
       onSuccess(rating)
     },
@@ -84,7 +93,7 @@ export function ReviewForm({
     },
   })
 
-  const canAddPhotos = files.length < MAX_REVIEW_PHOTOS
+  const canAddPhotos = items.length < MAX_REVIEW_PHOTOS
 
   return (
     <div className="space-y-4">
@@ -107,13 +116,13 @@ export function ReviewForm({
       <div>
         <p className="text-sm font-medium mb-2">Фото работы (необязательно)</p>
         <div className="flex flex-wrap gap-2">
-          {previews.map((url, i) => (
-            <div key={url} className="relative h-16 w-16 overflow-hidden rounded-lg bg-surface-tinted">
-              <Image src={url} alt={`Фото ${i + 1}`} fill sizes="64px" className="object-cover" unoptimized />
+          {items.map((it, i) => (
+            <div key={it.url} className="relative h-16 w-16 overflow-hidden rounded-lg bg-surface-tinted">
+              <Image src={it.url} alt={`Фото ${i + 1}`} fill sizes="64px" className="object-cover" unoptimized />
               <button
                 type="button"
                 aria-label={`Убрать фото ${i + 1}`}
-                onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
                 className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-black/60 text-white"
               >
                 <X size={11} />

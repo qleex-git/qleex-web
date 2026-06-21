@@ -196,6 +196,8 @@ export type MasterClient         = components['schemas']['MasterClientDto'] & {
   smartLabels?: string[]
   hasFormula?: boolean
   lastSalonMasterName?: string | null
+  /** Most-recent COMPLETED service id — preselected by «Записать» (added BE-side; not yet in codegen). */
+  lastServiceId?: string | null
 }
 export type BirthdayItem         = components['schemas']['BirthdayDto']
 
