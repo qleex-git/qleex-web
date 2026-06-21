@@ -55,6 +55,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   // last service so the master just confirms the time.
   /* eslint-disable react-hooks/set-state-in-effect -- prop-driven sheet reset */
   useEffect(() => {
+    if (!open) return // only (re)seed while the sheet is open; ignore background prop churn
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
     setMode('existing')
     setQuery(''); setNewName(''); setNewPhone('')
@@ -66,7 +67,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
       setSelected(null)
       setServiceId(null)
     }
-  }, [startsAt, presetClient, services])
+  }, [open, startsAt, presetClient, services])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Existing-client search (recent in the empty state, name/phone filter otherwise).
@@ -143,12 +144,12 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
                 <Check size={14} className="text-primary" />
                 {selected.name || selected.phone || 'Новый клиент'}
               </span>
-              <button type="button" onClick={() => setSelected(null)} className="text-xs text-muted-foreground hover:text-foreground">Изменить</button>
+              <button type="button" aria-label={`Изменить клиента: ${selected.name || selected.phone || ''}`} onClick={() => setSelected(null)} className="text-xs text-muted-foreground hover:text-foreground">Изменить</button>
             </div>
           ) : (
             <div className="space-y-2">
               {/* Mode toggle */}
-              <div className="flex gap-1.5">
+              <div className="flex gap-1.5" role="group" aria-label="Тип клиента">
                 <ModeChip active={mode === 'existing'} onClick={() => setMode('existing')} icon={<User size={13} />}>Из базы</ModeChip>
                 <ModeChip active={mode === 'new'} onClick={() => setMode('new')} icon={<UserPlus size={13} />}>Новый</ModeChip>
               </div>

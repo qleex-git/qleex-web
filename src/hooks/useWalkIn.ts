@@ -39,11 +39,15 @@ export function useClientLookup(phone: string | null | undefined) {
   const enabled = digits.length >= 10
   return useQuery<ClientLookup | null>({
     queryKey: ['crm', 'lookup', digits],
-    queryFn: () =>
-      crmApi.lookupByPhone(phone!).then((r) => r.data.data ?? null).catch((err) => {
+    // Address from `digits` (queryKey identity), not the raw prop, and hard-guard the
+    // null case so a stray manual refetch can't dereference a null phone.
+    queryFn: () => {
+      if (!enabled) return Promise.resolve(null)
+      return crmApi.lookupByPhone(digits).then((r) => r.data.data ?? null).catch((err) => {
         if (axios.isAxiosError(err) && (err.response?.status === 429 || err.response?.status === 400)) return null
         throw err
-      }),
+      })
+    },
     enabled,
     staleTime: 60_000,
     retry: false,

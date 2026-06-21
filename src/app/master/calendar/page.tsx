@@ -101,6 +101,8 @@ export default function MasterCalendarPage() {
   )
 
   const schedule = profile?.schedule ?? []
+  // Stable ref so the WalkInBookingSheet reset effect isn't re-fired by a fresh `[]`.
+  const walkInServices = useMemo(() => profile?.services ?? [], [profile?.services])
   const isLoading = profileLoading || (isSalonOwner ? salonLoading : bookingsLoading)
   const calendarError = isSalonOwner ? salonError : error
 
@@ -342,7 +344,7 @@ export default function MasterCalendarPage() {
           open={walkInOpen}
           onOpenChange={setWalkInOpen}
           startsAt={walkInTime}
-          services={profile?.services ?? []}
+          services={walkInServices}
         />
       )}
     </div>

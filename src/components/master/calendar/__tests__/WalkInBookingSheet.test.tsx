@@ -75,6 +75,8 @@ describe('WalkInBookingSheet', () => {
     expect(screen.getByText('Ольга')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Создать запись' }))
     expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', clientId: 'cp' })
+    // Mutual exclusion — the backend rejects clientId + clientPhone together.
+    expect(mutate.mock.calls[0]![0]).not.toHaveProperty('clientPhone')
   })
 
   it('surfaces a returning-client chip from dup-detection and pre-selects the last service', async () => {
