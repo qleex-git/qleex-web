@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import { AccountSecuritySections } from '@/components/profile/AccountSecuritySections'
 
 /**
@@ -26,7 +27,7 @@ export default function ProfileSecurityPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Назад" className="shrink-0">
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">Email и телефон</h1>
+        <h1 className="font-display text-[20px] font-semibold text-foreground">{isPhoneAuthEnabled() ? 'Email и телефон' : 'Email'}</h1>
       </div>
       <AccountSecuritySections />
     </div>

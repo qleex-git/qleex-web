@@ -158,6 +158,13 @@ export function AccountSecuritySections() {
     }
   }
 
+  // The phone "плашка" (card + change/add inputs) is shown only when phone-OTP
+  // login is live. With NEXT_PUBLIC_PHONE_AUTH_ENABLED off the backend
+  // `/api/v1/auth/phone/*` + phone-management endpoints 404, and a user must
+  // not be able to attach/change a number that can't receive an SMS code.
+  // Management flag still required (both must be on) — see lib/features.ts.
+  const phoneSectionVisible = isPhoneManagementEnabled() && isPhoneAuthEnabled()
+
   return (
     <>
       <section className="rounded-2xl border border-border-rest bg-white p-5">
@@ -238,9 +245,9 @@ export function AccountSecuritySections() {
         )}
       </section>
 
-      {isPhoneManagementEnabled() && <PendingPhoneChangeBanner />}
+      {phoneSectionVisible && <PendingPhoneChangeBanner />}
 
-      {isPhoneManagementEnabled() && (user.phone || isPhoneAuthEnabled()) && (
+      {phoneSectionVisible && (
         <section data-testid="security-phone-section" className="mt-4 rounded-2xl border border-border-rest bg-white p-5">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">

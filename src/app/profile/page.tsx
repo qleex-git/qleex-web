@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
-import { isTelegramNotificationsEnabled } from '@/lib/features'
+import { isTelegramNotificationsEnabled, isPhoneAuthEnabled } from '@/lib/features'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
 import {
@@ -194,7 +194,7 @@ export default function ProfilePage() {
       {/* ═══ БЕЗОПАСНОСТЬ И ВХОД ═══ */}
       <SectionHeader>Безопасность и вход</SectionHeader>
       <div className="space-y-3">
-        <NavCard href="/profile/security" icon={Mail} title="Email и телефон" subtitle="Маска · смена" />
+        <NavCard href="/profile/security" icon={Mail} title={isPhoneAuthEnabled() ? 'Email и телефон' : 'Email'} subtitle="Маска · смена" />
         {/* Stage 2: «Сессии и устройства» здесь */}
         {/* Stage 4: «Подключённые сервисы» здесь */}
         {/* Stage 5: «Уведомления о входе» здесь */}
@@ -214,7 +214,7 @@ export default function ProfilePage() {
       {/* ═══ УВЕДОМЛЕНИЯ ═══ */}
       <SectionHeader>Уведомления</SectionHeader>
       <div className="space-y-3">
-        <NavCard href="/profile/notifications" icon={Bell} title="Каналы и события" subtitle={isTelegramNotificationsEnabled() ? 'Push, email, SMS, Telegram' : 'Push, email, SMS'} />
+        <NavCard href="/profile/notifications" icon={Bell} title="Каналы и события" subtitle={['Push', 'email', isPhoneAuthEnabled() && 'SMS', isTelegramNotificationsEnabled() && 'Telegram'].filter(Boolean).join(', ')} />
         {/* Stage 5: «По событиям» + «Тихие часы» здесь */}
       </div>
 

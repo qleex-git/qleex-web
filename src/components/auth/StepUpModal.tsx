@@ -19,6 +19,7 @@ import { inlineErrorMessage } from '@/lib/inline-error'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
+import { isPhoneAuthEnabled } from '@/lib/features'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { toast } from 'sonner'
 
@@ -69,7 +70,10 @@ export interface StepUpModalProps {
 
 export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepUpModalProps) {
   const user = useAuthStore((s) => s.user)
-  const hasPhone = Boolean(user?.phone)
+  // Phone is a usable OTP channel only while phone-auth login is live. With the
+  // flag off the backend `/auth/phone/request` 404s, so never offer SMS step-up
+  // even if the account still carries a number — fall back to email.
+  const hasPhone = Boolean(user?.phone) && isPhoneAuthEnabled()
   const hasEmail = Boolean(user?.email)
   const isStaff = STAFF_ROLES.includes(user?.role ?? '')
   const defaultChannel: 'PHONE' | 'EMAIL' = hasPhone ? 'PHONE' : 'EMAIL'
