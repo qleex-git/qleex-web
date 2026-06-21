@@ -22,7 +22,12 @@ function addressId(a: ChatAddress): string {
   return a.kind === 'booking' ? a.bookingId : a.threadId
 }
 
-const CHAT_KEY = (a: ChatAddress) => ['chat', a.kind, addressId(a)] as const
+/**
+ * Query key for a chat conversation. Id-BEFORE-kind on purpose: a 2-element prefix
+ * `['chat', <id>]` then invalidates a conversation regardless of kind, so every existing
+ * booking-side `invalidateQueries(['chat', bookingId])` keeps working unchanged.
+ */
+export const CHAT_KEY = (a: ChatAddress) => ['chat', addressId(a), a.kind] as const
 const BOOKINGS_KEY = ['bookings'] as const
 
 interface Attachment {

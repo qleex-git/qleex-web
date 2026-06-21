@@ -6,7 +6,7 @@ import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { ChatBubble } from '@/components/shared/ChatBubble'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useChat } from '@/hooks/useChat'
+import { useChat, CHAT_KEY } from '@/hooks/useChat'
 import type { ChatMessagesResponse } from '@/types/api'
 import { chatApi } from '@/lib/api'
 import { Send, Loader2, Paperclip } from 'lucide-react'
@@ -88,6 +88,17 @@ export function PairChatSheet({ open, onOpenChange, title, clientId, threadId: t
   const composerDisabled = blocked
   const inputPlaceholder = blocked ? 'Сообщения недоступны' : 'Сообщение...'
 
+  const handleUnblock = useCallback(async () => {
+    if (!threadId) return
+    try {
+      await chatApi.unblock(threadId) // backend resolves a thread-id the same as a booking-id
+      qc.invalidateQueries({ queryKey: ['chat', threadId] }) // id-prefix → matches the thread's query
+      qc.invalidateQueries({ queryKey: ['chat', 'inbox'] })
+    } catch {
+      toast.error('Не удалось разблокировать') // keep the banner; the user can retry
+    }
+  }, [threadId, qc])
+
   const handleSend = useCallback(async () => {
     const trimmed = text.trim()
     if (!trimmed || composerDisabled) return
@@ -104,7 +115,7 @@ export function PairChatSheet({ open, onOpenChange, title, clientId, threadId: t
           // Seed the new thread's cache with the just-sent message so it shows immediately,
           // instead of an empty chat until the first 5s poll lands. The poll then reconciles
           // (same message id → dedup) and fills in any reply.
-          qc.setQueryData(['chat', 'thread', result.threadId], {
+          qc.setQueryData(CHAT_KEY({ kind: 'thread', threadId: result.threadId }), {
             messages: [result.message],
             threadInfo: {
               threadId: result.threadId, bookingId: null, chatAvailable: true, chatWritable: true,
@@ -205,8 +216,9 @@ export function PairChatSheet({ open, onOpenChange, title, clientId, threadId: t
         </div>
 
         {blocked && (
-          <div className="border-t pt-2 text-center text-xs text-text-muted" data-testid="pair-chat-blocked-banner">
-            Чат недоступен
+          <div className="flex items-center justify-between gap-2 border-t pt-2" data-testid="pair-chat-blocked-banner">
+            <span className="text-xs text-text-muted">Чат заблокирован</span>
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={handleUnblock}>Разблокировать</Button>
           </div>
         )}
 

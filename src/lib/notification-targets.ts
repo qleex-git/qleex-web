@@ -5,8 +5,10 @@ export type NotificationTarget =
   | { type: 'booking-detail'; bookingId: string }
   | { type: 'ticket-detail'; ticketId: string }
   | { type: 'master-profile'; masterId: string }
+  | { type: 'chat-thread'; threadId: string }
   | { type: 'booking-list' }
   | { type: 'review-list' }
+  | { type: 'chat-list' }
   | { type: 'dashboard' }
 
 export function resolveNotificationTarget(
@@ -38,6 +40,11 @@ export function resolveNotificationTarget(
       return entityId
         ? { type: 'master-profile', masterId: entityId }
         : { type: 'booking-list' }
+    case 'CHAT_THREAD':
+      // Pair-chat (bookingless) message → the chat inbox, deep-linked to the thread.
+      return entityId
+        ? { type: 'chat-thread', threadId: entityId }
+        : { type: 'chat-list' }
     default:
       return null
   }
@@ -58,6 +65,12 @@ export function targetToPath(
         : `/tickets/${target.ticketId}`
     case 'master-profile':
       return `/masters/${target.masterId}`
+    case 'chat-thread':
+      return context === 'master'
+        ? `/master/chats?thread=${target.threadId}`
+        : `/chats?thread=${target.threadId}`
+    case 'chat-list':
+      return context === 'master' ? '/master/chats' : '/chats'
     case 'booking-list':
       return context === 'master' ? '/master/bookings' : '/bookings'
     case 'review-list':

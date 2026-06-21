@@ -56,13 +56,14 @@ export function ChatInboxList() {
   }, [invalidateInbox])
 
   const handleAction = useCallback(async (row: Row, action: InboxAction) => {
-    if (!row.bookingId) return // prefs/block are bookingId-keyed; bookingless rows expose no menu
-    const bookingId = row.bookingId
+    // Backend resolves the path id as a booking-id (booking thread) or a thread-id (pair-chat thread).
+    const id = row.bookingId ?? row.threadId
+    if (!id) return // defensive: a row with neither id (server skew) — don't hit /threads/undefined
     try {
-      if (action === 'block') { await chatApi.block(bookingId); toast.success('Пользователь заблокирован') }
-      else if (action === 'unblock') { await chatApi.unblock(bookingId) }
-      else { await chatApi.toggleThreadPref(bookingId, action) }
-      qc.invalidateQueries({ queryKey: ['chat', bookingId] }) // refresh the open thread's blocked state
+      if (action === 'block') { await chatApi.block(id); toast.success('Пользователь заблокирован') }
+      else if (action === 'unblock') { await chatApi.unblock(id) }
+      else { await chatApi.toggleThreadPref(id, action) }
+      qc.invalidateQueries({ queryKey: ['chat', id] }) // refresh the open thread's blocked state
       invalidateInbox()
     } catch {
       toast.error('Не удалось обновить чат')

@@ -74,8 +74,8 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
         </div>
       </button>
 
-      {/* Mute/pin/archive/block are bookingId-keyed; a bookingless pair-chat row has no menu yet. */}
-      {row.bookingId && (
+      {/* Mute/pin/archive/block work for booking and bookingless rows alike (backend resolves the
+          path id as a booking-id or a thread-id). */}
       <DropdownMenu>
         <DropdownMenuTrigger
           className="mr-1 shrink-0 rounded-full p-2 text-text-muted hover:bg-surface-tinted"
@@ -102,7 +102,6 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      )}
     </div>
   )
 }

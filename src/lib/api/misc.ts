@@ -250,6 +250,13 @@ export const chatApi = {
 
   markReadByThread: (threadId: string) =>
     api.post<ApiResponse<{ count: number }>>(`/app/chat/threads/${threadId}/messages/read`),
+
+  infoByThread: (threadId: string) =>
+    api.get<ApiResponse<ChatThreadInfo>>(`/app/chat/threads/${threadId}/info`),
+
+  /** Report a message in a relationship (pair-chat) thread → SAFETY support ticket. */
+  reportByThread: (threadId: string, messageId: string) =>
+    api.post<ApiResponse<null>>(`/app/chat/threads/${threadId}/messages/${messageId}/report`),
 }
 
 // ─── Master quick-reply templates ────────────────────────────────────────────

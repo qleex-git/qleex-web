@@ -70,9 +70,29 @@ describe('resolveNotificationTarget', () => {
     const result = resolveNotificationTarget({ entityType: 'WAITLIST' as const, entityId: undefined })
     expect(result).toEqual({ type: 'booking-list' })
   })
+
+  it('CHAT_THREAD with entityId → chat-thread', () => {
+    const result = resolveNotificationTarget({ entityType: 'CHAT_THREAD' as const, entityId: 'th1' })
+    expect(result).toEqual({ type: 'chat-thread', threadId: 'th1' })
+  })
+
+  it('CHAT_THREAD without entityId → chat-list', () => {
+    const result = resolveNotificationTarget({ entityType: 'CHAT_THREAD' as const, entityId: undefined })
+    expect(result).toEqual({ type: 'chat-list' })
+  })
 })
 
 describe('targetToPath', () => {
+  it('chat-thread client + master', () => {
+    expect(targetToPath({ type: 'chat-thread', threadId: 'th1' }, 'client')).toBe('/chats?thread=th1')
+    expect(targetToPath({ type: 'chat-thread', threadId: 'th1' }, 'master')).toBe('/master/chats?thread=th1')
+  })
+
+  it('chat-list client + master', () => {
+    expect(targetToPath({ type: 'chat-list' }, 'client')).toBe('/chats')
+    expect(targetToPath({ type: 'chat-list' }, 'master')).toBe('/master/chats')
+  })
+
   it('booking-detail client', () => {
     expect(targetToPath({ type: 'booking-detail', bookingId: 'b1' }, 'client')).toBe('/bookings?open=b1')
   })

@@ -234,7 +234,7 @@ export type InboxNotification    = components['schemas']['InboxNotificationDto']
 export type UnreadCount          = components['schemas']['UnreadCountDto']
 
 export type NotificationType     = NonNullable<InboxNotification['type']> | 'REBOOK_REMINDER' | 'WAITLIST_AVAILABLE'
-export type NotificationEntityType = NonNullable<InboxNotification['entityType']> | 'MASTER' | 'WAITLIST'
+export type NotificationEntityType = NonNullable<InboxNotification['entityType']> | 'MASTER' | 'WAITLIST' | 'CHAT_THREAD'
 
 // ─── Favorites (Batch 8) ─────────────────────────────────────────────────────
 
