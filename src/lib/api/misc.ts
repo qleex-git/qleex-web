@@ -226,6 +226,30 @@ export const chatApi = {
   // D — pair-level block/unblock (the other participant, across all bookings).
   block: (bookingId: string) => api.post<ApiResponse<null>>(`/app/chat/threads/${bookingId}/block`),
   unblock: (bookingId: string) => api.post<ApiResponse<null>>(`/app/chat/threads/${bookingId}/unblock`),
+
+  // ── Pair-chat (relationship threads; bookingless). Behind app.chat.pair-chat.enabled ──
+
+  /** Master initiates (or continues) a direct chat with an existing client. Returns { threadId, message }. */
+  openClientChat: (clientId: string, data: {
+    message: string; clientMessageId?: string
+    attachmentObjectKey?: string; attachmentContentType?: string
+    attachmentWidth?: number; attachmentHeight?: number
+  }) =>
+    api.post<ApiResponse<import('@/types/api').OpenDirectChatResult>>(`/app/masters/me/clients/${clientId}/chat`, data),
+
+  /** Reply into an existing thread by threadId (relationship OR booking; both participants). */
+  sendByThread: (threadId: string, data: {
+    message: string; clientMessageId?: string
+    attachmentObjectKey?: string; attachmentContentType?: string
+    attachmentWidth?: number; attachmentHeight?: number
+  }) =>
+    api.post<ApiResponse<ChatMessage>>(`/app/chat/threads/${threadId}/messages`, data),
+
+  listByThread: (threadId: string, params?: { afterMessageId?: string; limit?: number }) =>
+    api.get<ApiResponse<ChatMessagesResponse>>(`/app/chat/threads/${threadId}/messages`, { params }),
+
+  markReadByThread: (threadId: string) =>
+    api.post<ApiResponse<{ count: number }>>(`/app/chat/threads/${threadId}/messages/read`),
 }
 
 // ─── Master quick-reply templates ────────────────────────────────────────────

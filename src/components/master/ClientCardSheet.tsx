@@ -13,7 +13,9 @@ import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { useCallback, useState, useRef, useEffect } from 'react'
-import { AlertTriangle, CalendarPlus } from 'lucide-react'
+import { AlertTriangle, CalendarPlus, MessageCircle } from 'lucide-react'
+import { isPairChatEnabled } from '@/lib/features'
+import { PairChatSheet } from '@/components/shared/PairChatSheet'
 import type { MasterClient, ClientSegment, ClientRiskLevel } from '@/types/api'
 
 interface ClientCardSheetProps {
@@ -27,6 +29,9 @@ interface ClientCardSheetProps {
 
 export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }: ClientCardSheetProps) {
   const upsert = useUpsertClientNote()
+  // C1 «Написать» — direct pair-chat with this client. Build-time flag; default OFF.
+  const pairChatEnabled = isPairChatEnabled()
+  const [chatOpen, setChatOpen] = useState(false)
 
   const handleRatingChange = useCallback(
     (rating: number | null) => {
@@ -99,17 +104,40 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
           )}
         </div>
 
-        {/* Primary action — «Записать» (walk-in pre-filled for this client). C1.
-            «Написать» lands with pair-chat (separate increment). */}
-        {onBook && (
-          <button
-            type="button"
-            data-testid="client-card-book"
-            onClick={() => onBook(client)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
-          >
-            <CalendarPlus size={16} /> Записать
-          </button>
+        {/* Primary actions — «Записать» (walk-in pre-filled) + «Написать» (pair-chat, C1).
+            «Написать» is behind NEXT_PUBLIC_PAIR_CHAT_ENABLED (default OFF). */}
+        {(onBook || pairChatEnabled) && (
+          <div className="flex items-center gap-2">
+            {onBook && (
+              <button
+                type="button"
+                data-testid="client-card-book"
+                onClick={() => onBook(client)}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+              >
+                <CalendarPlus size={16} /> Записать
+              </button>
+            )}
+            {pairChatEnabled && (
+              <button
+                type="button"
+                data-testid="client-card-write"
+                onClick={() => setChatOpen(true)}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+              >
+                <MessageCircle size={16} /> Написать
+              </button>
+            )}
+          </div>
+        )}
+
+        {pairChatEnabled && (
+          <PairChatSheet
+            open={chatOpen}
+            onOpenChange={setChatOpen}
+            title={client.name || 'Клиент'}
+            clientId={clientId}
+          />
         )}
 
         {/* Pinned alert — single source of truth for the warning field (was

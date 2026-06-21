@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -8,6 +8,17 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
 }))
+
+// Pair-chat flag — overridable per test; default OFF mirrors production.
+vi.mock('@/lib/features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/features')>()
+  return { ...actual, isPairChatEnabled: vi.fn(() => false) }
+})
+// Stub the pair-chat sheet so the gating test needn't wire useChat/network.
+vi.mock('@/components/shared/PairChatSheet', () => ({
+  PairChatSheet: ({ open }: { open: boolean }) => (open ? <div data-testid="pair-chat-sheet-stub" /> : null),
+}))
+import { isPairChatEnabled } from '@/lib/features'
 
 vi.mock('@/hooks/useMediaQuery', () => ({
   useMediaQuery: () => false,
@@ -123,5 +134,31 @@ describe('ClientCardSheet', () => {
       { wrapper },
     )
     expect(container.querySelector('[data-testid="client-card-name"]')).not.toBeInTheDocument()
+  })
+})
+
+describe('ClientCardSheet — «Написать» (pair-chat)', () => {
+  const flag = vi.mocked(isPairChatEnabled)
+
+  it('hides the «Написать» button when the flag is OFF', () => {
+    flag.mockReturnValue(false)
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.queryByTestId('client-card-write')).not.toBeInTheDocument()
+  })
+
+  it('shows «Написать» when the flag is ON and opens the pair-chat sheet on click', () => {
+    flag.mockReturnValue(true)
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    const btn = screen.getByTestId('client-card-write')
+    expect(btn).toBeInTheDocument()
+    expect(screen.queryByTestId('pair-chat-sheet-stub')).not.toBeInTheDocument()
+    fireEvent.click(btn)
+    expect(screen.getByTestId('pair-chat-sheet-stub')).toBeInTheDocument()
   })
 })

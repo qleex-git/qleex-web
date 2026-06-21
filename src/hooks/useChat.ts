@@ -6,7 +6,23 @@ import { chatApi } from '@/lib/api'
 import type { ChatMessage, ChatMessagesResponse } from '@/types/api'
 import { toast } from 'sonner'
 
-const CHAT_KEY = (bookingId: string) => ['chat', bookingId] as const
+/**
+ * Where a chat lives. A booking chat is addressed by bookingId; a relationship
+ * (pair-chat) thread by threadId. Passing a bare string is shorthand for a booking
+ * address, so every existing `useChat(bookingId, enabled)` call keeps working.
+ */
+export type ChatAddress =
+  | { kind: 'booking'; bookingId: string }
+  | { kind: 'thread'; threadId: string }
+
+function normalizeAddress(a: string | ChatAddress): ChatAddress {
+  return typeof a === 'string' ? { kind: 'booking', bookingId: a } : a
+}
+function addressId(a: ChatAddress): string {
+  return a.kind === 'booking' ? a.bookingId : a.threadId
+}
+
+const CHAT_KEY = (a: ChatAddress) => ['chat', a.kind, addressId(a)] as const
 const BOOKINGS_KEY = ['bookings'] as const
 
 interface Attachment {
@@ -18,23 +34,31 @@ interface Attachment {
 
 interface PendingMessage {
   tempId: string
-  bookingId: string
+  addrId: string
   message: string
   status: 'pending' | 'failed'
   attachment?: Attachment
 }
 
-export function useChat(bookingId: string, enabled: boolean) {
+export function useChat(address: string | ChatAddress, enabled: boolean) {
+  // Address + its id. Memoized on `address` so the React Compiler can preserve the surrounding
+  // manual memoization; effects key off the stable `addrId` string.
+  const addr = useMemo(() => normalizeAddress(address), [address])
+  const addrId = addressId(addr)
   const qc = useQueryClient()
   const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([])
+  // Latest pending list for retry() to read without closing over it (keeps retry's deps stable
+  // so the React Compiler can preserve its memoization).
+  const pendingRef = useRef<PendingMessage[]>(pendingMessages)
+  useEffect(() => { pendingRef.current = pendingMessages }, [pendingMessages])
   const lastMessageIdRef = useRef<string | null>(null)
   const initialLoadDone = useRef(false)
   // Accumulated full message list across incremental polls
   const accumulatedMessagesRef = useRef<ChatMessage[]>([])
 
-  // Reset incremental cursor and accumulated list on bookingId change AND on unmount.
+  // Reset incremental cursor and accumulated list on address change AND on unmount.
   // Without the cleanup, an in-flight queryFn that resolves after unmount could leave
-  // the module-level refs in a stale state for the next mount of the same booking.
+  // the module-level refs in a stale state for the next mount of the same thread.
   useEffect(() => {
     initialLoadDone.current = false
     lastMessageIdRef.current = null
@@ -44,16 +68,16 @@ export function useChat(bookingId: string, enabled: boolean) {
       lastMessageIdRef.current = null
       accumulatedMessagesRef.current = []
     }
-  }, [bookingId])
+  }, [addrId])
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: CHAT_KEY(bookingId),
+    queryKey: CHAT_KEY(addr),
     queryFn: async () => {
       const afterMessageId = initialLoadDone.current ? lastMessageIdRef.current : undefined
-      const res = await chatApi.list(bookingId, {
-        afterMessageId: afterMessageId ?? undefined,
-        limit: 50,
-      })
+      const params = { afterMessageId: afterMessageId ?? undefined, limit: 50 }
+      const res = addr.kind === 'booking'
+        ? await chatApi.list(addr.bookingId, params)
+        : await chatApi.listByThread(addr.threadId, params)
       const response = res.data.data as ChatMessagesResponse | undefined
       if (!response) return null
 
@@ -88,20 +112,23 @@ export function useChat(bookingId: string, enabled: boolean) {
     mutationFn: async ({ message, clientMessageId, attachment }: {
       message: string; clientMessageId: string; attachment?: Attachment
     }) => {
-      const res = await chatApi.send(bookingId, { message, clientMessageId, ...attachment })
+      const body = { message, clientMessageId, ...attachment }
+      const res = addr.kind === 'booking'
+        ? await chatApi.send(addr.bookingId, body)
+        : await chatApi.sendByThread(addr.threadId, body)
       return res.data.data as ChatMessage
     },
     onMutate: ({ message, clientMessageId, attachment }) => {
       setPendingMessages((prev) => [
         ...prev,
-        { tempId: clientMessageId, bookingId, message: message || (attachment ? '📷 Фото' : ''), status: 'pending', attachment },
+        { tempId: clientMessageId, addrId, message: message || (attachment ? '📷 Фото' : ''), status: 'pending', attachment },
       ])
     },
     onSuccess: () => {
       // Don't drop the optimistic row here — that leaves a gap until the refetch lands. It's
       // hidden by the derived `displayedPending` below once the persisted message (echoing
       // clientMessageId) appears, so there's no flicker.
-      qc.invalidateQueries({ queryKey: CHAT_KEY(bookingId) })
+      qc.invalidateQueries({ queryKey: CHAT_KEY(addr) })
     },
     onError: (_err, { clientMessageId }) => {
       setPendingMessages((prev) =>
@@ -119,8 +146,8 @@ export function useChat(bookingId: string, enabled: boolean) {
     [data?.messages],
   )
   const displayedPending = useMemo(
-    () => pendingMessages.filter((m) => m.bookingId === bookingId && !echoedIds.has(m.tempId)),
-    [pendingMessages, bookingId, echoedIds],
+    () => pendingMessages.filter((m) => m.addrId === addrId && !echoedIds.has(m.tempId)),
+    [pendingMessages, addrId, echoedIds],
   )
 
   const sendMutate = sendMutation.mutate
@@ -142,17 +169,17 @@ export function useChat(bookingId: string, enabled: boolean) {
 
   const retry = useCallback(
     (tempId: string) => {
-      const msg = pendingMessages.find((m) => m.tempId === tempId)
+      const msg = pendingRef.current.find((m) => m.tempId === tempId)
       if (!msg) return
       setPendingMessages((prev) => prev.filter((m) => m.tempId !== tempId))
       if (msg.attachment) sendImage(msg.attachment) // re-send the photo, not the "📷 Фото" placeholder
       else send(msg.message)
     },
-    [pendingMessages, send, sendImage],
+    [send, sendImage],
   )
 
   const markReadMutation = useMutation({
-    mutationFn: () => chatApi.markRead(bookingId),
+    mutationFn: () => addr.kind === 'booking' ? chatApi.markRead(addr.bookingId) : chatApi.markReadByThread(addr.threadId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BOOKINGS_KEY })
     },

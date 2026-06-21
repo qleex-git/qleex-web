@@ -30,7 +30,10 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
     : row.lastMessagePreview
       ? (row.lastMessageIsMine ? `Вы: ${row.lastMessagePreview}` : row.lastMessagePreview)
       : 'Нет сообщений'
-  const subtitle = `${row.serviceName} · ${formatDateShort(row.startsAt)}`
+  // Booking rows show "service · date"; a pair-chat (bookingless) row has none of that.
+  const subtitle = row.serviceName
+    ? `${row.serviceName}${row.startsAt ? ` · ${formatDateShort(row.startsAt)}` : ''}`
+    : null
 
   return (
     <div className={cn('relative flex items-center', hasUnread && 'bg-surface-tinted/50')} data-testid="chat-inbox-row">
@@ -57,7 +60,7 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
               <span className="shrink-0 text-xs text-text-muted">{formatInboxTime(row.lastMessageAt)}</span>
             )}
           </div>
-          <p className="truncate text-xs text-text-muted">{subtitle}</p>
+          {subtitle && <p className="truncate text-xs text-text-muted">{subtitle}</p>}
           <div className="mt-0.5 flex items-center justify-between gap-2">
             <span className={cn('truncate text-sm', hasUnread ? 'font-medium text-text' : 'text-text-muted')}>
               {preview}
@@ -71,6 +74,8 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
         </div>
       </button>
 
+      {/* Mute/pin/archive/block are bookingId-keyed; a bookingless pair-chat row has no menu yet. */}
+      {row.bookingId && (
       <DropdownMenu>
         <DropdownMenuTrigger
           className="mr-1 shrink-0 rounded-full p-2 text-text-muted hover:bg-surface-tinted"
@@ -97,6 +102,7 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      )}
     </div>
   )
 }

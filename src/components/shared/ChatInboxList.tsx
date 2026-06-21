@@ -9,6 +9,8 @@ import { useDebounce } from '@/hooks/useDebounce'
 import { ChatInboxRow, type InboxAction, CHAT_STATUS_LABEL } from '@/components/shared/ChatInboxRow'
 import { formatDateShort } from '@/lib/format'
 import { ChatSheet } from '@/components/shared/ChatSheet'
+import { PairChatSheet } from '@/components/shared/PairChatSheet'
+import { isPairChatEnabled } from '@/lib/features'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { bookingsApi, chatApi } from '@/lib/api'
@@ -54,11 +56,13 @@ export function ChatInboxList() {
   }, [invalidateInbox])
 
   const handleAction = useCallback(async (row: Row, action: InboxAction) => {
+    if (!row.bookingId) return // prefs/block are bookingId-keyed; bookingless rows expose no menu
+    const bookingId = row.bookingId
     try {
-      if (action === 'block') { await chatApi.block(row.bookingId); toast.success('Пользователь заблокирован') }
-      else if (action === 'unblock') { await chatApi.unblock(row.bookingId) }
-      else { await chatApi.toggleThreadPref(row.bookingId, action) }
-      qc.invalidateQueries({ queryKey: ['chat', row.bookingId] }) // refresh the open thread's blocked state
+      if (action === 'block') { await chatApi.block(bookingId); toast.success('Пользователь заблокирован') }
+      else if (action === 'unblock') { await chatApi.unblock(bookingId) }
+      else { await chatApi.toggleThreadPref(bookingId, action) }
+      qc.invalidateQueries({ queryKey: ['chat', bookingId] }) // refresh the open thread's blocked state
       invalidateInbox()
     } catch {
       toast.error('Не удалось обновить чат')
@@ -156,17 +160,37 @@ export function ChatInboxList() {
         </>
       )}
 
-      <ChatSheet
-        bookingId={selected?.bookingId ?? null}
-        title={selected?.peerName ?? 'Чат'}
-        fallbackWritable={selected?.chatWritable}
-        bookingStatus={selected?.bookingStatus}
-        contextSubtitle={selected ? `${selected.serviceName} · ${formatDateShort(selected.startsAt)} · ${CHAT_STATUS_LABEL[selected.bookingStatus] ?? selected.bookingStatus}` : undefined}
-        onConfirmBooking={selected ? () => handleConfirmBooking(selected.bookingId) : undefined}
-        onOpenClientCard={() => router.push('/clients')}
-        open={sheetOpen}
-        onOpenChange={handleSheetChange}
-      />
+      {/* A row is either a booking thread (ChatSheet) or a bookingless pair-chat thread (PairChatSheet). */}
+      {(() => {
+        const isPairThread = !!selected && !selected.bookingId
+        const bookingId = selected?.bookingId ?? null
+        const contextSubtitle = selected?.serviceName
+          ? `${selected.serviceName}${selected.startsAt ? ` · ${formatDateShort(selected.startsAt)}` : ''}${selected.bookingStatus ? ` · ${CHAT_STATUS_LABEL[selected.bookingStatus] ?? selected.bookingStatus}` : ''}`
+          : undefined
+        return (
+          <>
+            <ChatSheet
+              bookingId={bookingId}
+              title={selected?.peerName ?? 'Чат'}
+              fallbackWritable={selected?.chatWritable}
+              bookingStatus={selected?.bookingStatus ?? undefined}
+              contextSubtitle={contextSubtitle}
+              onConfirmBooking={bookingId ? () => handleConfirmBooking(bookingId) : undefined}
+              onOpenClientCard={() => router.push('/clients')}
+              open={sheetOpen && !isPairThread}
+              onOpenChange={handleSheetChange}
+            />
+            {isPairChatEnabled() && (
+              <PairChatSheet
+                open={sheetOpen && isPairThread}
+                onOpenChange={handleSheetChange}
+                title={selected?.peerName ?? 'Чат'}
+                threadId={isPairThread ? selected?.threadId ?? null : null}
+              />
+            )}
+          </>
+        )
+      })()}
     </>
   )
 }

@@ -161,6 +161,20 @@ export function getAppleClientId(): string | undefined {
 }
 
 /**
+ * Pair-chat: a master messaging an EXISTING client directly (bookingless) from the
+ * CRM client card — the «Написать» button + bookingless inbox rows. Default OFF.
+ *
+ * Build-time only (NEXT_PUBLIC_*) → flipping this needs a FE rebuild; it is NOT the
+ * kill-switch. The server-side kill-switch is the backend `app.chat.pair-chat.enabled`
+ * (env `APP_CHAT_PAIR_CHAT_ENABLED`), which hard-blocks every relationship send/open
+ * path regardless of a stale frontend. The two MUST be turned on together, and only
+ * after the 152-ФЗ messaging-consent + retention guard-rails are met.
+ */
+export function isPairChatEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PAIR_CHAT_ENABLED === 'true'
+}
+
+/**
  * Enables the «Маршрут» (directions) button for masters that have a typed
  * address but were never geocoded (no lat/lng). When on, the button routes via
  * the provider's free-text address search (Яндекс Карты / Google / Apple /

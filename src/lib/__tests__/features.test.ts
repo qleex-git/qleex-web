@@ -135,3 +135,25 @@ describe('isOAuthIdentityConnectEnabled', () => {
     },
   )
 })
+
+describe('isPairChatEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isPairChatEnabled } = await loadFeatures()
+    expect(isPairChatEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_PAIR_CHAT_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAIR_CHAT_ENABLED', 'true')
+    const { isPairChatEnabled } = await loadFeatures()
+    expect(isPairChatEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_PAIR_CHAT_ENABLED', val)
+      const { isPairChatEnabled } = await loadFeatures()
+      expect(isPairChatEnabled()).toBe(false)
+    },
+  )
+})

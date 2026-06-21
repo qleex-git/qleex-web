@@ -477,16 +477,22 @@ export interface ChatMessage {
   createdAt: string
 }
 
-/** One conversation row in the unified chat inbox (per-booking, never merged by peer). */
+/**
+ * One conversation row in the unified chat inbox. A row is EITHER a booking thread
+ * (bookingId + serviceName/bookingStatus/startsAt set) OR a relationship/pair-chat
+ * thread (those four null). Booking conversations are still never merged by peer.
+ */
 export interface ChatInboxRow {
   threadId: string
-  bookingId: string
+  /** Null for a relationship (pair-chat) thread — address it by threadId instead. */
+  bookingId: string | null
   peerId: string
   peerName: string | null
   peerAvatarUrl: string | null
-  serviceName: string
-  bookingStatus: string
-  startsAt: string
+  /** Null for a pair-chat thread (no booking) — the service/status line is then omitted. */
+  serviceName: string | null
+  bookingStatus: string | null
+  startsAt: string | null
   lastMessagePreview: string | null
   lastMessageAt: string | null
   lastMessageIsMine: boolean
@@ -504,7 +510,8 @@ export interface ChatInboxPage {
 
 export interface ChatThreadInfo {
   threadId: string
-  bookingId: string
+  /** Null for a relationship (pair-chat) thread. */
+  bookingId: string | null
   chatAvailable: boolean
   chatWritable: boolean
   chatWritableUntil: string | null
@@ -519,6 +526,16 @@ export interface ChatThreadInfo {
 export interface ChatMessagesResponse {
   messages: ChatMessage[]
   threadInfo: ChatThreadInfo
+}
+
+/**
+ * Result of opening (or continuing) a direct pair-chat from a client card. Carries the
+ * resolved threadId so the FE switches from clientId-addressing (initiate) to
+ * threadId-addressing (read/reply), plus the just-sent message.
+ */
+export interface OpenDirectChatResult {
+  threadId: string
+  message: ChatMessage
 }
 
 // ─── Master Analytics ────────────────────────────────────────────────────────
