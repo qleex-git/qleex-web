@@ -3,7 +3,7 @@ import {
   bookingTopPx, bookingHeightPx, resolveOverlaps, computeGridConfig,
   getDayRange, getWeekDays, getWorkingIntervals, clipBlockToDay,
   blockLeftPercent, blockWidthPercent, formatBlockTime,
-  toCalendarBlock, resolveBadges, maxBadgesForHeight,
+  toCalendarBlock, resolveBadges, maxBadgesForHeight, computeResizedMinutes,
   computeWorkloadPercent, snapToGrid, pxToMinutes,
   hasIntervalConflict, computeFreeWindows,
   HOUR_HEIGHT_PX, MIN_BLOCK_HEIGHT_PX, MAX_OVERLAP_COLUMNS,
@@ -431,6 +431,18 @@ describe('snapToGrid', () => {
   it('snaps 23 → 30', () => expect(snapToGrid(23)).toBe(30))
   it('snaps -10 → -15', () => expect(snapToGrid(-10)).toBe(-15))
   it('snaps 60 → 60', () => expect(snapToGrid(60)).toBe(60))
+})
+
+// ── Resize (T0.7) ───────────────────────────────────────────────────
+
+describe('computeResizedMinutes', () => {
+  it('extends: 60 min + 30px @1px/min → 90', () => expect(computeResizedMinutes(60, 30, 1)).toBe(90))
+  it('shrinks: 60 min − 30px @1px/min → 30', () => expect(computeResizedMinutes(60, -30, 1)).toBe(30))
+  it('snaps to the 15-min grid: 60 + 22px → 75', () => expect(computeResizedMinutes(60, 22, 1)).toBe(75))
+  it('clamps to the 15-min minimum', () => expect(computeResizedMinutes(30, -100, 1)).toBe(15))
+  it('clamps to the max', () => expect(computeResizedMinutes(60, 100_000, 1)).toBe(1440))
+  it('density-aware: 60 + 30px @0.5px/min → 120', () => expect(computeResizedMinutes(60, 30, 0.5)).toBe(120))
+  it('no-op when pxPerMinute ≤ 0', () => expect(computeResizedMinutes(60, 30, 0)).toBe(60))
 })
 
 // ── Workload (C-6) ──────────────────────────────────────────────────

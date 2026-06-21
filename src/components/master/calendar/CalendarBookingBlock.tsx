@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useDraggable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
@@ -8,6 +8,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import {
   STATUS_STYLES, formatBlockTime, blockLeftPercent, blockWidthPercent,
   resolveBadges, maxBadgesForHeight, NON_DRAGGABLE_STATUSES,
+  computeResizedMinutes, MIN_BLOCK_HEIGHT_PX,
   type CalendarBlock, type Badge, type BookingStatus,
 } from './calendar-utils'
 import {
@@ -41,10 +42,41 @@ interface CalendarBookingBlockProps {
    * pan until the 250ms long-press activates the drag instead.
    */
   dragTouchAction?: 'none' | 'pan-y'
+  /** T0.7 — in-grid resize: when provided + the booking is movable, a bottom drag-handle
+   *  resizes duration and calls this with the snapped new minutes (start unchanged). */
+  onResize?: (blockId: string, newDurationMinutes: number) => void
 }
 
-export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDraggable = false, dragColumnId, dragTouchAction = 'none' }: CalendarBookingBlockProps) {
+export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDraggable = false, dragColumnId, dragTouchAction = 'none', onResize }: CalendarBookingBlockProps) {
   const canDrag = isDraggable && !NON_DRAGGABLE_STATUSES.includes(block.status)
+
+  // T0.7 — bottom-edge resize handle. A local px delta drives a live height; on release the
+  // snapped new duration is committed via onResize. The handle stops pointer/click propagation
+  // so it never starts the @dnd-kit move drag or opens the detail sheet.
+  const [resizeDeltaPx, setResizeDeltaPx] = useState<number | null>(null)
+  const resizeStartY = useRef(0)
+  const canResize = !!onResize && canDrag
+
+  function onResizeDown(e: React.PointerEvent) {
+    e.stopPropagation()
+    e.preventDefault()
+    resizeStartY.current = e.clientY
+    setResizeDeltaPx(0)
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  }
+  function onResizeMove(e: React.PointerEvent) {
+    if (resizeDeltaPx === null) return
+    setResizeDeltaPx(Math.max(e.clientY - resizeStartY.current, MIN_BLOCK_HEIGHT_PX - heightPx))
+  }
+  function onResizeUp(e: React.PointerEvent) {
+    if (resizeDeltaPx === null) return
+    e.stopPropagation()
+    const delta = resizeDeltaPx
+    setResizeDeltaPx(null)
+    ;(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId)
+    const newMinutes = computeResizedMinutes(durationMin, delta, heightPx / durationMin)
+    if (newMinutes !== durationMin) onResize?.(block.id, newMinutes)
+  }
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: block.id,
@@ -90,7 +122,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
       )}
       style={{
         top: `${topPx}px`,
-        height: `${heightPx}px`,
+        height: `${heightPx + (resizeDeltaPx ?? 0)}px`,
         left: `${left}%`,
         width: `${width}%`,
         ...dragStyle,
@@ -224,6 +256,25 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
           <p className="text-[11px] font-medium leading-tight truncate text-foreground/60">
             {timeStr}
           </p>
+        </div>
+      )}
+
+      {canResize && (
+        /* eslint-disable-next-line jsx-a11y/click-events-have-key-events */
+        <div
+          role="slider"
+          aria-label="Изменить длительность"
+          aria-valuenow={durationMin}
+          aria-valuemin={15}
+          aria-valuemax={1440}
+          tabIndex={-1}
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeUp}
+          onClick={(e) => e.stopPropagation()}
+          className="absolute inset-x-0 bottom-0 z-20 h-2 cursor-ns-resize touch-none"
+        >
+          <span className="pointer-events-none absolute inset-x-0 bottom-[2px] mx-auto h-0.5 w-6 rounded-full bg-foreground/25" />
         </div>
       )}
     </button>

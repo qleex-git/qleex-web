@@ -407,6 +407,27 @@ export function pxToMinutes(deltaPx: number, hourHeight: number = HOUR_HEIGHT_PX
   return (deltaPx / hourHeight) * 60
 }
 
+// ── Resize (T0.7) ────────────────────────────────────────────────────
+export const MIN_BOOKING_MINUTES = 15
+export const MAX_BOOKING_MINUTES = 1440
+
+/**
+ * New duration (minutes) for an in-grid resize: current length + the dragged pixel delta
+ * converted to minutes via the block's px-per-minute, snapped to the 15-min grid and clamped
+ * to [minMinutes, maxMinutes]. pxPerMinute ≤ 0 is a no-op (returns current unchanged).
+ */
+export function computeResizedMinutes(
+  currentMinutes: number,
+  deltaPx: number,
+  pxPerMinute: number,
+  minMinutes: number = MIN_BOOKING_MINUTES,
+  maxMinutes: number = MAX_BOOKING_MINUTES,
+): number {
+  if (pxPerMinute <= 0) return currentMinutes
+  const snapped = snapToGrid(currentMinutes + deltaPx / pxPerMinute)
+  return Math.min(maxMinutes, Math.max(minMinutes, snapped))
+}
+
 // ── Density (B4) ─────────────────────────────────────────────────────
 // Vertical px-per-hour presets. The snap grid + topPx/heightPx all derive from the
 // active value, so a denser view still snaps to 15-min and drags land correctly.

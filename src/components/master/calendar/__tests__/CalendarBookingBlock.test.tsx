@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { CalendarBookingBlock, CalendarOverflowBadge } from '../CalendarBookingBlock'
@@ -96,6 +96,40 @@ describe('CalendarBookingBlock', () => {
     const btn = container.querySelector('button')!
     expect(btn.title).toContain('Маникюр')
     expect(btn.title).toContain('Анна И.')
+  })
+})
+
+describe('CalendarBookingBlock resize (T0.7)', () => {
+  it('shows a resize handle only when onResize + draggable + movable status', () => {
+    const { rerender } = render(
+      <CalendarBookingBlock block={makeBlock()} topPx={0} heightPx={60} onSelect={vi.fn()} isDraggable />
+    )
+    expect(screen.queryByLabelText('Изменить длительность')).not.toBeInTheDocument()
+
+    rerender(
+      <CalendarBookingBlock block={makeBlock()} topPx={0} heightPx={60} onSelect={vi.fn()} isDraggable onResize={vi.fn()} />
+    )
+    expect(screen.getByLabelText('Изменить длительность')).toBeInTheDocument()
+
+    rerender(
+      <CalendarBookingBlock block={makeBlock({ status: 'COMPLETED' })} topPx={0} heightPx={60} onSelect={vi.fn()} isDraggable onResize={vi.fn()} />
+    )
+    expect(screen.queryByLabelText('Изменить длительность')).not.toBeInTheDocument()
+  })
+
+  // NB: the snap math (px-delta → new minutes) is covered exhaustively by the
+  // computeResizedMinutes unit tests; jsdom doesn't propagate clientY through React's
+  // synthetic pointer events, so a drag-value DOM assertion would be environment-flaky.
+
+  it('does not call onResize when the duration is unchanged', () => {
+    const onResize = vi.fn()
+    render(
+      <CalendarBookingBlock block={makeBlock()} topPx={0} heightPx={60} onSelect={vi.fn()} isDraggable onResize={onResize} />
+    )
+    const handle = screen.getByLabelText('Изменить длительность')
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 })
+    fireEvent.pointerUp(handle, { clientY: 100, pointerId: 1 })
+    expect(onResize).not.toHaveBeenCalled()
   })
 })
 

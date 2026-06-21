@@ -26,6 +26,7 @@ import {
 } from './calendar-utils'
 import { useConfirmBooking, useArriveBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
 import { useDeferredMove } from '@/hooks/useDeferredMove'
+import { useResizeBooking } from '@/hooks/useResizeBooking'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -87,6 +88,7 @@ export function CalendarDayView({
   const arriveMut = useArriveBooking()
   const completeMut = useCompleteBooking()
   const noShowMut = useNoShow()
+  const resizeMut = useResizeBooking()
 
   // Cleanup hover timer on unmount
   useEffect(() => {
@@ -270,6 +272,12 @@ export function CalendarDayView({
     if (booking) onSelectBooking(booking)
   }, [bookingMap, onSelectBooking])
 
+  // T0.7 — in-grid resize: commit a new duration immediately (start unchanged).
+  const handleResize = useCallback((blockId: string, durationMinutes: number) => {
+    const booking = bookingMap.get(blockId)
+    if (booking) resizeMut.mutate({ bookingId: blockId, startsAt: booking.startsAt, durationMinutes, notifyClient: notifyClientOnMove })
+  }, [bookingMap, resizeMut, notifyClientOnMove])
+
   const handleOpenDetail = useCallback((blockId: string) => {
     setPreviewBlockId(null)
     const booking = bookingMap.get(blockId)
@@ -443,6 +451,7 @@ export function CalendarDayView({
                           onSelect={handleSelect}
                           isDraggable
                           dragTouchAction="pan-y"
+                          onResize={handleResize}
                         />
                       </div>
                     </PopoverTrigger>
@@ -492,6 +501,7 @@ export function CalendarDayView({
                   onSelect={handleSelect}
                   isDraggable
                   dragTouchAction="pan-y"
+                  onResize={handleResize}
                 />
               )
             })}

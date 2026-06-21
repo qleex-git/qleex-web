@@ -51,7 +51,7 @@ export const bookingsApi = {
   // client-side interval index (hasIntervalConflict), with the commit gist-409 as arbiter.
   move: (
     bookingId: string,
-    data: { startsAt: string; moveId: string; notifyClient?: boolean; validateOnly?: boolean },
+    data: { startsAt: string; moveId: string; durationMinutes?: number; notifyClient?: boolean; validateOnly?: boolean },
   ) =>
     api.post<ApiResponse<Booking>>(`/app/bookings/${bookingId}/move`, data),
 
