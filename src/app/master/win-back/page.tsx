@@ -46,6 +46,12 @@ export default function WinBackPage() {
   const [selectedClient, setSelectedClient] = useState<MasterClient | null>(null)
   const [cardOpen, setCardOpen] = useState(false)
   const [walkInClient, setWalkInClient] = useState<MasterClient | null>(null)
+  // Stabilise the preset object so an inline literal doesn't re-fire WalkInBookingSheet's reset
+  // effect on every parent re-render (LAPSED query refetch) and wipe in-progress edits.
+  const walkInPreset = useMemo(
+    () => (walkInClient ? { clientId: walkInClient.clientId, name: walkInClient.name, lastServiceId: walkInClient.lastServiceId ?? undefined } : null),
+    [walkInClient],
+  )
   const [walkInOpen, setWalkInOpen] = useState(false)
   const [walkInTime, setWalkInTime] = useState<Date | null>(null)
 
@@ -148,7 +154,7 @@ export default function WinBackPage() {
           onOpenChange={setWalkInOpen}
           startsAt={walkInTime}
           services={walkInServices}
-          presetClient={{ clientId: walkInClient.clientId, name: walkInClient.name, lastServiceId: walkInClient.lastServiceId ?? undefined }}
+          presetClient={walkInPreset}
         />
       )}
     </div>

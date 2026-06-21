@@ -423,7 +423,9 @@ export function computeResizedMinutes(
   minMinutes: number = MIN_BOOKING_MINUTES,
   maxMinutes: number = MAX_BOOKING_MINUTES,
 ): number {
-  if (pxPerMinute <= 0) return currentMinutes
+  // Guard non-finite too: `NaN <= 0` is false, so a NaN pxPerMinute (e.g. a zero-duration block →
+  // heightPx / 0) would slip through and yield NaN → durationMinutes:null on the wire.
+  if (!Number.isFinite(pxPerMinute) || pxPerMinute <= 0) return currentMinutes
   const snapped = snapToGrid(currentMinutes + deltaPx / pxPerMinute)
   return Math.min(maxMinutes, Math.max(minMinutes, snapped))
 }

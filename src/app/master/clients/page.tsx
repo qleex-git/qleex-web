@@ -88,6 +88,12 @@ function IndividualClientsPage() {
   const [walkInTime, setWalkInTime] = useState<Date | null>(null)
   // Stable ref so the WalkInBookingSheet reset effect isn't re-fired by a fresh `[]`.
   const walkInServices = useMemo(() => profile?.services ?? [], [profile?.services])
+  // Stabilise the preset object: an inline literal re-fires WalkInBookingSheet's reset effect on
+  // every parent re-render (e.g. clients query refetch on focus) and wipes in-progress edits.
+  const walkInPreset = useMemo(
+    () => (walkInClient ? { clientId: walkInClient.clientId, name: walkInClient.name, lastServiceId: walkInClient.lastServiceId ?? undefined } : null),
+    [walkInClient],
+  )
 
   const openClientCard = useCallback((client: MasterClient) => {
     setSelectedClient(client)
@@ -260,7 +266,7 @@ function IndividualClientsPage() {
           onOpenChange={setWalkInOpen}
           startsAt={walkInTime}
           services={walkInServices}
-          presetClient={{ clientId: walkInClient.clientId, name: walkInClient.name, lastServiceId: walkInClient.lastServiceId ?? undefined }}
+          presetClient={walkInPreset}
         />
       )}
     </div>

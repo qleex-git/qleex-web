@@ -91,6 +91,9 @@ export function CalendarDayView({
   // Destructure the stable `mutate` (the mutation object is a fresh ref each render) so handleResize's
   // useCallback identity is stable and doesn't re-render every block on unrelated state changes.
   const { mutate: resizeBooking } = useResizeBooking()
+  // In-flight gate so a duplicate resize (e.g. a ghost pointerup) can't fire a second /move before
+  // the first settles. A ref keeps it out of render state (no re-render of every block per resize).
+  const resizingRef = useRef(false)
 
   // Cleanup hover timer on unmount
   useEffect(() => {
@@ -277,7 +280,12 @@ export function CalendarDayView({
   // T0.7 — in-grid resize: commit a new duration immediately (start unchanged).
   const handleResize = useCallback((blockId: string, durationMinutes: number) => {
     const booking = bookingMap.get(blockId)
-    if (booking) resizeBooking({ bookingId: blockId, startsAt: booking.startsAt, durationMinutes, notifyClient: notifyClientOnMove })
+    if (!booking || resizingRef.current) return
+    resizingRef.current = true
+    resizeBooking(
+      { bookingId: blockId, startsAt: booking.startsAt, durationMinutes, notifyClient: notifyClientOnMove },
+      { onSettled: () => { resizingRef.current = false } },
+    )
   }, [bookingMap, resizeBooking, notifyClientOnMove])
 
   const handleOpenDetail = useCallback((blockId: string) => {

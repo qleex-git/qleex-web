@@ -400,6 +400,11 @@ describe('resolveBadges', () => {
     expect(resolveBadges(block)).toEqual([])
   })
 
+  it('does not show a walk-in badge (or crash) when source is undefined', () => {
+    const block: CalendarBlock = { ...makeBlock('x', 10, 0, 11, 0) }
+    expect(resolveBadges(block).find(b => b.key === 'walk-in')).toBeUndefined()
+  })
+
   it('does not show intake badge when form submitted', () => {
     const block: CalendarBlock = {
       ...makeBlock('x', 10, 0, 11, 0),
@@ -443,6 +448,11 @@ describe('computeResizedMinutes', () => {
   it('clamps to the max', () => expect(computeResizedMinutes(60, 100_000, 1)).toBe(1440))
   it('density-aware: 60 + 30px @0.5px/min → 120', () => expect(computeResizedMinutes(60, 30, 0.5)).toBe(120))
   it('no-op when pxPerMinute ≤ 0', () => expect(computeResizedMinutes(60, 30, 0)).toBe(60))
+  it('no-op when pxPerMinute is negative', () => expect(computeResizedMinutes(60, 30, -1)).toBe(60))
+  it('no-op when pxPerMinute is NaN (e.g. heightPx / 0-duration)', () => expect(computeResizedMinutes(60, 30, NaN)).toBe(60))
+  it('no-op when pxPerMinute is Infinity', () => expect(computeResizedMinutes(60, 30, Infinity)).toBe(60))
+  it('clamps at the exact max with a small positive delta', () => expect(computeResizedMinutes(1440, 30, 1)).toBe(1440))
+  it('clamps at the exact min with a small negative delta', () => expect(computeResizedMinutes(15, -8, 1)).toBe(15))
 })
 
 // ── Workload (C-6) ──────────────────────────────────────────────────
