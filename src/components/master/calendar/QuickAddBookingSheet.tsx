@@ -1,18 +1,15 @@
 'use client'
 
-// F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
-
 import { useState, useMemo, useEffect } from 'react'
-import Image from 'next/image'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
-import { useCreateBooking } from '@/hooks/useBookings'
-import { useClients } from '@/hooks/useClientCrm'
+import { useWalkInBooking } from '@/hooks/useWalkIn'
 import { useSalonMasters } from '@/hooks/useSalonMasters'
 import { useInvalidateSalonCalendar } from '@/hooks/useSalonCalendarBookings'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Search, Loader2, User, Scissors } from 'lucide-react'
+import { Loader2, User, Scissors } from 'lucide-react'
 import { TimeInput } from '@/components/master/TimeInput'
+import { ClientPicker, type SelectedClient } from './ClientPicker'
 import { cn } from '@/lib/utils'
 import type { SalonMasterData } from '@/lib/api'
 
@@ -23,25 +20,31 @@ interface QuickAddBookingSheetProps {
   startsAt: Date | null
   /** Pre-filled salon master from clicked column (null = unassigned) */
   salonMasterId: string | null
-  /** Salon owner's master profile ID (needed for bookingsApi.create masterId) */
+  /**
+   * Salon owner's master profile ID. No longer used since T0.4 — the walk-in path derives the
+   * booking's master from the authenticated owner — but kept for caller compatibility.
+   */
   masterId: string
 }
 
+/**
+ * Salon-owner quick-add (salon calendar). T0.4: the picked client is now actually recorded — it
+ * submits through the walk-in path ({@link useWalkInBooking}) with `salonMasterId`, find-or-creating
+ * a phone-stub for new clients via the shared {@link ClientPicker}. Previously it used `createBooking`,
+ * which forced the client to the authenticated owner and silently dropped the selection.
+ */
 export function QuickAddBookingSheet({
   open,
   onOpenChange,
   startsAt,
   salonMasterId,
-  masterId,
 }: QuickAddBookingSheetProps) {
-  const createBooking = useCreateBooking()
+  const walkIn = useWalkInBooking()
   const invalidate = useInvalidateSalonCalendar()
   const { data: masters = [] } = useSalonMasters()
 
   // Form state
-  const [clientQuery, setClientQuery] = useState('')
-  const [, setSelectedClientId] = useState<string | null>(null)
-  const [selectedClientName, setSelectedClientName] = useState<string | null>(null)
+  const [selected, setSelected] = useState<SelectedClient | null>(null)
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
   const [selectedMasterId, setSelectedMasterId] = useState<string | null>(salonMasterId)
   const [time, setTime] = useState(startsAt ? format(startsAt, 'HH:mm') : '10:00')
@@ -53,15 +56,9 @@ export function QuickAddBookingSheet({
     setSelectedMasterId(salonMasterId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
     setSelectedServiceId(null)
-    setClientQuery('')
-    setSelectedClientId(null)
-    setSelectedClientName(null)
+    setSelected(null)
   }, [startsAt, salonMasterId])
   /* eslint-enable react-hooks/set-state-in-effect */
-
-  // Client search
-  const { data: clientsPage } = useClients(clientQuery.length >= 2 ? { q: clientQuery, size: 8 } : undefined)
-  const clients = clientsPage?.content ?? []
 
   // Services for selected master
   const selectedMaster = useMemo(
@@ -85,31 +82,30 @@ export function QuickAddBookingSheet({
     return d.toISOString()
   }, [startsAt, time])
 
-  const canSubmit = selectedServiceId && computedStartsAt && !createBooking.isPending
+  // A walk-in always records a client (existing CRM id or a new phone-stub).
+  const canSubmit = !!selectedServiceId && !!computedStartsAt && !!selected && !walkIn.isPending
 
   function handleSubmit() {
-    if (!canSubmit || !computedStartsAt) return
-    createBooking.mutate(
-      {
-        masterId,
-        serviceId: selectedServiceId!,
-        startsAt: computedStartsAt,
-        ...(selectedMasterId ? { salonMasterId: selectedMasterId } : {}),
+    if (!canSubmit || !computedStartsAt || !selectedServiceId || !selected) return
+    const base = {
+      serviceId: selectedServiceId,
+      startsAt: computedStartsAt,
+      ...(selectedMasterId ? { salonMasterId: selectedMasterId } : {}),
+    }
+    const payload = selected.kind === 'existing'
+      ? { ...base, clientId: selected.clientId }
+      : { ...base, clientName: selected.name?.trim() || undefined, clientPhone: selected.phone }
+    walkIn.mutate(payload, {
+      onSuccess: () => {
+        invalidate()
+        onOpenChange(false)
+        resetForm()
       },
-      {
-        onSuccess: () => {
-          invalidate()
-          onOpenChange(false)
-          resetForm()
-        },
-      },
-    )
+    })
   }
 
   function resetForm() {
-    setClientQuery('')
-    setSelectedClientId(null)
-    setSelectedClientName(null)
+    setSelected(null)
     setSelectedServiceId(null)
     setSelectedMasterId(salonMasterId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
@@ -202,74 +198,12 @@ export function QuickAddBookingSheet({
           )}
         </div>
 
-        {/* Client search (optional) */}
+        {/* Client — shared picker (existing search + new-by-phone + dup-detection). T0.4: required. */}
         <div className="space-y-1.5">
-          {/* eslint-disable-next-line jsx-a11y/label-has-for -- input is inside a JSX ternary; the htmlFor+id association is correct at runtime */}
-          <label htmlFor="quick-booking-client" className="text-xs font-medium text-text-muted flex items-center gap-1 block">
-            <User size={12} /> Клиент <span className="text-muted-foreground">(необязательно)</span>
-            {selectedClientName ? (
-              <div className="mt-1.5 flex items-center justify-between rounded-lg border border-border-rest px-3 py-2">
-                <span className="text-sm">{selectedClientName}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedClientId(null)
-                    setSelectedClientName(null)
-                    setClientQuery('')
-                  }}
-                  className="text-xs text-muted-foreground hover:text-foreground"
-                >
-                  Убрать
-                </button>
-              </div>
-            ) : (
-              <div className="relative mt-1.5">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  id="quick-booking-client"
-                  type="text"
-                  aria-label="Поиск клиента по имени или телефону"
-                  value={clientQuery}
-                  onChange={(e) => setClientQuery(e.target.value)}
-                  placeholder="Поиск по имени или телефону"
-                  className="w-full rounded-lg border border-border-rest bg-transparent pl-8 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                />
-              {clientQuery.length >= 2 && clients.length > 0 && (
-                <div className="absolute z-30 mt-1 w-full rounded-lg border border-border-rest bg-surface-base shadow-elevated max-h-48 overflow-y-auto">
-                  {clients.map((c) => (
-                    <button
-                      key={c.clientId}
-                      type="button"
-                      onClick={() => {
-                        setSelectedClientId(c.clientId)
-                        setSelectedClientName(c.name ?? 'Клиент')
-                        setClientQuery('')
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-tinted text-left"
-                    >
-                      {c.avatarUrl ? (
-                        <Image src={c.avatarUrl} alt="" width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
-                      ) : (
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
-                          {(c.name ?? '?').charAt(0)}
-                        </div>
-                      )}
-                      <span>{c.name ?? 'Клиент'}</span>
-                      {c.totalVisits > 0 && (
-                        <span className="text-[10px] text-muted-foreground ml-auto">{c.totalVisits} визитов</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {clientQuery.length >= 2 && clients.length === 0 && (
-                <div className="absolute z-30 mt-1 w-full rounded-lg border border-border-rest bg-surface-base shadow-elevated px-3 py-2">
-                  <p className="text-sm text-muted-foreground">Не найдено</p>
-                </div>
-              )}
-            </div>
-          )}
-          </label>
+          <p className="text-xs font-medium text-text-muted flex items-center gap-1">
+            <User size={12} /> Клиент
+          </p>
+          <ClientPicker selected={selected} onSelect={setSelected} />
         </div>
 
         {/* Submit */}
@@ -284,7 +218,7 @@ export function QuickAddBookingSheet({
               : 'bg-surface-tinted text-muted-foreground cursor-not-allowed',
           )}
         >
-          {createBooking.isPending ? (
+          {walkIn.isPending ? (
             <Loader2 size={16} className="mx-auto animate-spin" />
           ) : (
             'Создать запись'

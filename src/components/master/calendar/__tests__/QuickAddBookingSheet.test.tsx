@@ -7,12 +7,17 @@ vi.mock('@/components/shared/ResponsiveSheet', () => ({
     open ? React.createElement('div', { 'data-testid': 'sheet' }, React.createElement('h2', null, title), children) : null,
 }))
 
-vi.mock('@/hooks/useBookings', () => ({
-  useCreateBooking: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
+vi.mock('@/hooks/useWalkIn', () => ({
+  useWalkInBooking: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+  useClientLookup: vi.fn(() => ({ data: undefined })),
 }))
 
 vi.mock('@/hooks/useClientCrm', () => ({
   useClients: vi.fn(() => ({ data: undefined, isLoading: false })),
+}))
+
+vi.mock('@/hooks/useDebounce', () => ({
+  useDebounce: <T,>(v: T) => v,
 }))
 
 vi.mock('@/hooks/useSalonMasters', () => ({
