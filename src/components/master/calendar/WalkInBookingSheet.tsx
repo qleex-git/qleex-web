@@ -142,9 +142,13 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
                 value={serviceId ?? ''}
                 onChange={(e) => {
                   const id = e.target.value || null
+                  // Preserve the previous primary as an additional service so changing the primary
+                  // never silently drops an already-selected service; de-dup the newly-picked id.
+                  setAdditionalServiceIds((prev) => {
+                    const without = prev.filter((x) => x !== id)
+                    return serviceId && serviceId !== id ? [serviceId, ...without] : without
+                  })
                   setServiceId(id)
-                  // changing the primary drops it from the additional list if it was there
-                  setAdditionalServiceIds((prev) => prev.filter((x) => x !== id))
                 }}
                 aria-label="Услуга"
                 className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"

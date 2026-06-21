@@ -56,6 +56,8 @@ export type Booking              = components['schemas']['BookingDto'] & {
   salonMasterName?: string | null
   arrivedAt?: string | null
   elapsedMinutes?: number | null
+  // T0.3 — booking origin (DIRECT/SEARCH/WALK_IN/RECURRING/SALON/…); widen until openapi regenerates.
+  source?: string | null
   // Phase 5 privacy-gated geo fields — null when booking is PENDING/CANCELLED/NO_SHOW.
   master: components['schemas']['BookingDto']['master'] & {
     address?: string | null

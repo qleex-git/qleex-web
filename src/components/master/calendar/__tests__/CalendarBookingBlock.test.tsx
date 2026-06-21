@@ -121,6 +121,18 @@ describe('CalendarBookingBlock resize (T0.7)', () => {
   // computeResizedMinutes unit tests; jsdom doesn't propagate clientY through React's
   // synthetic pointer events, so a drag-value DOM assertion would be environment-flaky.
 
+  it('does not resize an off-grid-duration block on a tap (no real drag)', () => {
+    const onResize = vi.fn()
+    // 40-min block (off the 15-min grid); a tap must NOT snap it to 45.
+    render(
+      <CalendarBookingBlock block={makeBlock({ endsAt: new Date(2026, 3, 4, 10, 40) })} topPx={0} heightPx={40} onSelect={vi.fn()} isDraggable onResize={onResize} />
+    )
+    const handle = screen.getByLabelText('Изменить длительность')
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 })
+    fireEvent.pointerUp(handle, { clientY: 100, pointerId: 1 })
+    expect(onResize).not.toHaveBeenCalled()
+  })
+
   it('does not call onResize when the duration is unchanged', () => {
     const onResize = vi.fn()
     render(

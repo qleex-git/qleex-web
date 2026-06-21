@@ -55,7 +55,8 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
   // so it never starts the @dnd-kit move drag or opens the detail sheet.
   const [resizeDeltaPx, setResizeDeltaPx] = useState<number | null>(null)
   const resizeStartY = useRef(0)
-  const canResize = !!onResize && canDrag
+  // Only on blocks tall enough that the 8px bottom handle doesn't hijack taps on the body (micro/tiny blocks).
+  const canResize = !!onResize && canDrag && heightPx >= 40
 
   function onResizeDown(e: React.PointerEvent) {
     e.stopPropagation()
@@ -74,8 +75,17 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
     const delta = resizeDeltaPx
     setResizeDeltaPx(null)
     ;(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId)
+    // A tap (no real drag past the touch tolerance) must not resize — otherwise an off-grid
+    // duration (e.g. 40 min) would be silently snapped (→45) on a mere tap, mutating the booking.
+    if (Math.abs(delta) < 4) return
     const newMinutes = computeResizedMinutes(durationMin, delta, heightPx / durationMin)
     if (newMinutes !== durationMin) onResize?.(block.id, newMinutes)
+  }
+
+  function onResizeCancel() {
+    // pointercancel (interrupted/multi-touch) — drop the live delta so the block doesn't stay
+    // visually stretched until the next refetch.
+    setResizeDeltaPx(null)
   }
 
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -260,17 +270,15 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
       )}
 
       {canResize && (
-        /* eslint-disable-next-line jsx-a11y/click-events-have-key-events */
+        /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */
         <div
-          role="slider"
+          role="separator"
+          aria-orientation="horizontal"
           aria-label="Изменить длительность"
-          aria-valuenow={durationMin}
-          aria-valuemin={15}
-          aria-valuemax={1440}
-          tabIndex={-1}
           onPointerDown={onResizeDown}
           onPointerMove={onResizeMove}
           onPointerUp={onResizeUp}
+          onPointerCancel={onResizeCancel}
           onClick={(e) => e.stopPropagation()}
           className="absolute inset-x-0 bottom-0 z-20 h-2 cursor-ns-resize touch-none"
         >
