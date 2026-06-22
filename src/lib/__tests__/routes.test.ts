@@ -222,6 +222,15 @@ describe('findRewrite', () => {
     }
   })
 
+  it('/inventory rewrites on master (#11) and is rejected (404) on every non-master host', () => {
+    expect(findRewrite(rewrites, '/inventory')).toBe('/master/inventory')
+    // sub-paths carry through (per-service BOM editor lives under /inventory)
+    expect(findRewrite(rewrites, '/inventory/x')).toBe('/master/inventory/x')
+    for (const ctx of ['client', 'admin', 'support'] as const) {
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/inventory')?.action).toBe('reject')
+    }
+  })
+
   it('no match', () => {
     expect(findRewrite(rewrites, '/unknown')).toBeNull()
   })
@@ -394,6 +403,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/staff', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/team-chat', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/moderation', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'qleex.com', path: '/inventory', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Real client routes must STILL pass through (not collide with the denylist).
   { host: 'qleex.com', path: '/about', expected: { ruleId: 'fallback', kind: 'next' } },
   { host: 'qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'next' } },
@@ -403,6 +413,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   // Rewrite: 8 short routes
   { host: 'master.qleex.com', path: '/dashboard', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/dashboard' } },
   { host: 'master.qleex.com', path: '/services', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/services' } },
+  { host: 'master.qleex.com', path: '/inventory', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/inventory' } },
   { host: 'master.qleex.com', path: '/schedule', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/schedule' } },
   { host: 'master.qleex.com', path: '/bookings', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/bookings' } },
   { host: 'master.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/portfolio' } },
@@ -419,6 +430,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   // Canonical
   { host: 'master.qleex.com', path: '/master/dashboard', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/dashboard' } },
   { host: 'master.qleex.com', path: '/master/salon', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/salon' } },
+  { host: 'master.qleex.com', path: '/master/inventory', expected: { ruleId: 'canonical', kind: 'redirect', status: 301, location: '/inventory' } },
   // Deny → reject (strict cross-context 404)
   { host: 'master.qleex.com', path: '/masters', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'master.qleex.com', path: '/masters/123', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
@@ -473,6 +485,7 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'admin.qleex.com', path: '/settings/privacy', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'admin.qleex.com', path: '/inventory', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/schedule', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'admin.qleex.com', path: '/chats', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },

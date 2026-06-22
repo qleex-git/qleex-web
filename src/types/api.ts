@@ -569,6 +569,9 @@ export interface MasterAnalyticsDashboard {
   deltaCompletionRate: number | null
   gmvKopecks: number
   deltaGmvPercent: number | null
+  // #11 — истинная маржа: COGS списанных материалов за период + (gmv − COGS). 0 when inventory is off.
+  materialCostKopecks: number
+  marginKopecks: number
   uniqueClients: number
   avgRating: number | null
   reviewCount: number
@@ -587,6 +590,9 @@ export interface MasterServiceBreakdown {
     completed: number
     cancelled: number
     revenueKopecks: number
+    // #11 — per-service COGS + маржа (revenue − COGS). 0 when inventory is off.
+    materialCostKopecks: number
+    marginKopecks: number
     avgRating: number | null
     completionRate: number | null
   }>
@@ -599,6 +605,42 @@ export interface MasterPeakTimes {
 }
 
 export type MasterOps = components['schemas']['MasterOpsDto']
+
+// ─── Master Inventory (#11) ─────────────────────────────────────────────────
+// Money in kopecks (₽ = kopecks/100; material cost can be sub-ruble). Quantity in
+// milliunits (unit = milliunits/1000). Integer-precise wire format (no float).
+// `active` is the backend Kotlin `isActive` (Jackson strips the `is` getter prefix).
+
+export interface InventoryItem {
+  id: string
+  name: string
+  unit: string
+  unitCostKopecks: number
+  stockMilliunits: number
+  lowStockThresholdMilliunits: number | null
+  lowStock: boolean
+  active: boolean
+}
+
+export interface UpsertInventoryItem {
+  name: string
+  unit: string
+  unitCostKopecks: number
+  stockMilliunits: number
+  lowStockThresholdMilliunits?: number | null
+}
+
+export interface ServiceMaterial {
+  inventoryItemId: string
+  name: string
+  unit: string
+  quantityMilliunits: number
+}
+
+export interface ServiceMaterialLine {
+  inventoryItemId: string
+  quantityMilliunits: number
+}
 
 // ─── Salon Dashboard ────────────────────────────────────────────────────────
 

@@ -19,6 +19,7 @@ import {
   FileText,
   MessageSquare,
   UserRoundCheck,
+  Boxes,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -27,6 +28,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
+import { isInventoryEnabled } from '@/lib/features'
 
 // ── Individual Master ──
 
@@ -53,6 +55,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
     { shortPath: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi() },
+    { shortPath: '/inventory', icon: Boxes, label: 'Инвентарь', visible: isInventoryEnabled() },
     { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   ] },
   { label: 'Аналитика и финансы', items: [

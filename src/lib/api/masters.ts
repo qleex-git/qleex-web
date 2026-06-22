@@ -14,6 +14,10 @@ import type {
   MasterService,
   MasterServiceBreakdown,
   MasterStats,
+  InventoryItem,
+  UpsertInventoryItem,
+  ServiceMaterial,
+  ServiceMaterialLine,
   PortfolioPhoto,
   PresignedUrlResponse,
   RevenueByDay,
@@ -292,6 +296,25 @@ export const mastersApi = {
 
   deleteVariant: (serviceId: string, variantId: string) =>
     api.delete(`/app/masters/me/services/${serviceId}/variants/${variantId}`),
+
+  // ─── Inventory / materials (#11) — gated by backend app.inventory.enabled ──
+  getInventoryItems: () =>
+    api.get<ApiResponse<InventoryItem[]>>('/app/masters/me/inventory/items'),
+
+  createInventoryItem: (data: UpsertInventoryItem) =>
+    api.post<ApiResponse<InventoryItem>>('/app/masters/me/inventory/items', data),
+
+  updateInventoryItem: (id: string, data: UpsertInventoryItem) =>
+    api.put<ApiResponse<InventoryItem>>(`/app/masters/me/inventory/items/${id}`, data),
+
+  deleteInventoryItem: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/inventory/items/${id}`),
+
+  getServiceMaterials: (serviceId: string) =>
+    api.get<ApiResponse<ServiceMaterial[]>>(`/app/masters/me/inventory/services/${serviceId}/materials`),
+
+  setServiceMaterials: (serviceId: string, materials: ServiceMaterialLine[]) =>
+    api.put<ApiResponse<ServiceMaterial[]>>(`/app/masters/me/inventory/services/${serviceId}/materials`, { materials }),
 
   // Any-master slots
   getAnyMasterSlots: (category: string, date: string, city?: string) =>

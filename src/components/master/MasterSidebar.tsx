@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -17,6 +17,7 @@ import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
+import { isInventoryEnabled } from '@/lib/features'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 interface NavGroup { section: string | null; items: NavItem[] }
@@ -39,6 +40,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
+    { href: '/inventory', icon: Boxes, label: 'Инвентарь', visible: isInventoryEnabled },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   ] },
   { section: 'Аналитика и финансы', items: [

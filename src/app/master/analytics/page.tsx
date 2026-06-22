@@ -10,7 +10,8 @@ import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChar
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
 import { SalonAnalyticsPage } from '@/components/master/analytics/SalonAnalyticsPage'
-import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat } from 'lucide-react'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat, Boxes, Wallet } from 'lucide-react'
+import { isInventoryEnabled } from '@/lib/features'
 import { cn } from '@/lib/utils'
 
 export default function MasterAnalyticsPage() {
@@ -48,7 +49,7 @@ function IndividualAnalyticsPage() {
       <div className="space-y-6">
         <div className="h-8 w-40 rounded-lg bg-muted animate-pulse" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
+          {Array.from({ length: isInventoryEnabled() ? 10 : 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="h-64 rounded-2xl bg-muted animate-pulse" />
@@ -69,6 +70,8 @@ function IndividualAnalyticsPage() {
   }
 
   const revenueRubles = Math.round(dashboard.gmvKopecks / 100)
+  // #11 — истинная маржа видна только когда инвентарь включён (иначе COGS=0 и маржа≡выручка).
+  const showMargin = isInventoryEnabled()
 
   return (
     <div className="space-y-6">
@@ -83,6 +86,12 @@ function IndividualAnalyticsPage() {
         <KPICard title="Записи" value={dashboard.totalBookings} delta={dashboard.deltaBookings} icon={<CalendarDays size={16} />} />
         <KPICard title="Завершено" value={dashboard.completedBookings} icon={<CheckCircle size={16} />} />
         <KPICard title="Выручка" value={`${revenueRubles.toLocaleString('ru-RU')} ₽`} delta={dashboard.deltaGmvPercent} icon={<TrendingUp size={16} />} />
+        {showMargin && (
+          <>
+            <KPICard title="Себестоимость" value={`${Math.round(dashboard.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽`} icon={<Boxes size={16} />} />
+            <KPICard title="Маржа" value={`${Math.round(dashboard.marginKopecks / 100).toLocaleString('ru-RU')} ₽`} icon={<Wallet size={16} />} />
+          </>
+        )}
         <KPICard title="Клиентов" value={dashboard.uniqueClients} icon={<Users size={16} />} />
         <KPICard title="Completion" value={dashboard.completionRate != null ? `${Math.round(dashboard.completionRate)}%` : '—'} delta={dashboard.deltaCompletionRate} />
         <KPICard title="Рейтинг" value={dashboard.avgRating != null ? dashboard.avgRating.toFixed(1) : '—'} delta={dashboard.deltaAvgRating} icon={<Star size={16} />} />
@@ -123,6 +132,8 @@ function IndividualAnalyticsPage() {
                   <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Отменено</th>
                   <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Completion</th>
                   <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Выручка</th>
+                  {showMargin && <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Себестоимость</th>}
+                  {showMargin && <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Маржа</th>}
                   <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Рейтинг</th>
                 </tr>
               </thead>
@@ -144,6 +155,8 @@ function IndividualAnalyticsPage() {
                       ) : '—'}
                     </td>
                     <td className="py-3 text-right font-medium text-foreground">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
+                    {showMargin && <td className="py-3 text-right text-foreground/70">{Math.round(s.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽</td>}
+                    {showMargin && <td className="py-3 text-right font-medium text-foreground">{Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</td>}
                     <td className="py-3 text-right">
                       {s.avgRating != null ? (
                         <span className="flex items-center justify-end gap-1">

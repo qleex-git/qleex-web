@@ -120,6 +120,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "deny-reject",
   },
   {
+    "input": "qleex.com/inventory",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
     "input": "qleex.com/about",
     "kind": "next",
     "ruleId": "fallback",
@@ -143,6 +148,12 @@ exports[`snapshot > route matrix snapshot 1`] = `
   {
     "destination": "/master/services",
     "input": "master.qleex.com/services",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "destination": "/master/inventory",
+    "input": "master.qleex.com/inventory",
     "kind": "rewrite",
     "ruleId": "rewrite",
   },
@@ -217,6 +228,13 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "input": "master.qleex.com/master/salon",
     "kind": "redirect",
     "location": "/salon",
+    "ruleId": "canonical",
+    "status": 301,
+  },
+  {
+    "input": "master.qleex.com/master/inventory",
+    "kind": "redirect",
+    "location": "/inventory",
     "ruleId": "canonical",
     "status": 301,
   },
@@ -405,6 +423,11 @@ exports[`snapshot > route matrix snapshot 1`] = `
   },
   {
     "input": "admin.qleex.com/services",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "admin.qleex.com/inventory",
     "kind": "reject",
     "ruleId": "deny-reject",
   },

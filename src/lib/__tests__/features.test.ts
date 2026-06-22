@@ -179,3 +179,25 @@ describe('isOffPlatformBookEnabled', () => {
     },
   )
 })
+
+describe('isInventoryEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isInventoryEnabled } = await loadFeatures()
+    expect(isInventoryEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_INVENTORY_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_INVENTORY_ENABLED', 'true')
+    const { isInventoryEnabled } = await loadFeatures()
+    expect(isInventoryEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_INVENTORY_ENABLED', val)
+      const { isInventoryEnabled } = await loadFeatures()
+      expect(isInventoryEnabled()).toBe(false)
+    },
+  )
+})

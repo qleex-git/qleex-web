@@ -9,6 +9,7 @@ import {
   isGpsCityDetectEnabled,
   isGeoAutoDetectEnabled,
   isOffPlatformBookEnabled,
+  isInventoryEnabled,
 } from '@/lib/features'
 
 /**
@@ -41,6 +42,8 @@ export async function GET() {
       routeAddressFallbackEnabled: isRouteAddressFallbackEnabled(),
       // T1.1 — must agree with backend app.clients.stub-contacts.enabled (flag drift = broken «без телефона»).
       offPlatformBookEnabled: isOffPlatformBookEnabled(),
+      // #11 Инкр.4 — must agree with backend app.inventory.enabled (flag drift = page hits 404 endpoints).
+      inventoryEnabled: isInventoryEnabled(),
     },
     {
       headers: {

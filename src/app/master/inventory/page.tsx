@@ -1,0 +1,387 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { notFound } from 'next/navigation'
+import { mastersApi } from '@/lib/api'
+import { isInventoryEnabled } from '@/lib/features'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Field, FormInput, FormSelect } from '@/components/master/MasterForm'
+import { EmptyState } from '@/components/shared/EmptyState'
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Plus, Pencil, Trash2, X, Boxes, AlertTriangle, Scissors } from 'lucide-react'
+import {
+  useInventoryItems, useCreateInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem,
+  useServiceMaterials, useSetServiceMaterials,
+} from '@/hooks/useInventory'
+import type { InventoryItem, MasterService } from '@/types/api'
+
+/* ── kopecks ↔ ₽ and milliunits ↔ unit conversions (integer-precise wire format) ── */
+const KOPECKS = 100
+const MILLI = 1000
+const fmtRub = (kopecks: number) => (kopecks / KOPECKS).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+const fmtUnits = (milliunits: number) => (milliunits / MILLI).toLocaleString('ru-RU', { maximumFractionDigits: 3 })
+const rubToKopecks = (rub: number) => Math.round(rub * KOPECKS)
+const unitsToMilli = (units: number) => Math.round(units * MILLI)
+
+const itemSchema = z.object({
+  name: z.string().min(1, 'Введите название').max(100, 'Максимум 100 символов'),
+  unit: z.string().min(1, 'Ед. изм.').max(20, 'Максимум 20 символов'),
+  costRub: z.number({ error: 'Укажите стоимость' }).min(0, 'Не может быть отрицательной'),
+  stockUnits: z.number({ error: 'Укажите остаток' }).min(0, 'Не может быть отрицательным'),
+  // Optional threshold. The input's setValueAs maps empty/NaN → undefined, so the
+  // schema stays a plain optional number (no z.preprocess → keeps the RHF resolver types aligned).
+  lowStockUnits: z.number().min(0, 'Не может быть отрицательным').optional(),
+})
+
+// Empty / non-numeric optional field → undefined (so `z.number().optional()` accepts it).
+const optionalNumber = (v: unknown): number | undefined => {
+  if (v === '' || v == null) return undefined
+  const n = Number(v)
+  return Number.isNaN(n) ? undefined : n
+}
+
+type ItemForm = z.infer<typeof itemSchema>
+
+export default function MasterInventoryPage() {
+  // Build-time flag guard — mirrors the backend app.inventory.enabled 404 gate so a
+  // deep-linked URL doesn't render a half-feature when the surface is off.
+  if (!isInventoryEnabled()) notFound()
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Инвентарь" description="Материалы и их расход по услугам" />
+      <ItemsSection />
+      <ServicesBomSection />
+    </div>
+  )
+}
+
+/* ── Материалы (inventory items CRUD) ──────────────────────────────────────── */
+
+function ItemsSection() {
+  const { data, isLoading } = useInventoryItems()
+  const items = data ?? []
+
+  const [showForm, setShowForm] = useState(false)
+  const [editing, setEditing] = useState<InventoryItem | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<InventoryItem | null>(null)
+
+  const create = useCreateInventoryItem()
+  const update = useUpdateInventoryItem()
+  const remove = useDeleteInventoryItem()
+
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ItemForm>({
+    resolver: zodResolver(itemSchema),
+  })
+
+  function openAdd() {
+    setEditing(null)
+    reset({ name: '', unit: '', costRub: 0, stockUnits: 0, lowStockUnits: undefined })
+    setShowForm(true)
+  }
+
+  function openEdit(it: InventoryItem) {
+    setEditing(it)
+    reset({
+      name: it.name,
+      unit: it.unit,
+      costRub: it.unitCostKopecks / KOPECKS,
+      stockUnits: it.stockMilliunits / MILLI,
+      lowStockUnits: it.lowStockThresholdMilliunits != null ? it.lowStockThresholdMilliunits / MILLI : undefined,
+    })
+    setShowForm(true)
+  }
+
+  function closeForm() { setShowForm(false); setEditing(null) }
+
+  function onSubmit(d: ItemForm) {
+    const payload = {
+      name: d.name.trim(),
+      unit: d.unit.trim(),
+      unitCostKopecks: rubToKopecks(d.costRub),
+      stockMilliunits: unitsToMilli(d.stockUnits),
+      lowStockThresholdMilliunits: d.lowStockUnits != null ? unitsToMilli(d.lowStockUnits) : null,
+    }
+    if (editing) {
+      update.mutate({ id: editing.id, data: payload }, { onSuccess: closeForm })
+    } else {
+      create.mutate(payload, { onSuccess: closeForm })
+    }
+  }
+
+  const saving = create.isPending || update.isPending
+
+  return (
+    <div className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">Материалы</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{items.length} позиций</p>
+        </div>
+        <button data-testid="master-inventory-add-btn" onClick={openAdd}
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
+          <Plus size={16} /> Добавить
+        </button>
+      </div>
+
+      {showForm && (
+        <div data-testid="master-inventory-form" className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-[15px] font-semibold text-foreground">{editing ? 'Редактировать материал' : 'Новый материал'}</h3>
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
+              <X size={18} />
+            </button>
+          </div>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Field label="Название" error={errors.name?.message} required className="sm:col-span-2">
+                <FormInput data-testid="master-inventory-name-input" {...register('name')} placeholder="Лак для ногтей" error={!!errors.name} />
+              </Field>
+              <Field label="Ед. изм." error={errors.unit?.message} required hint="мл, шт, г">
+                <FormInput data-testid="master-inventory-unit-input" {...register('unit')} placeholder="мл" error={!!errors.unit} />
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Field label="Стоимость за единицу" error={errors.costRub?.message} required>
+                <div className="relative">
+                  <FormInput data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-10" />
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
+                </div>
+              </Field>
+              <Field label="Остаток" error={errors.stockUnits?.message} required>
+                <FormInput data-testid="master-inventory-stock-input" {...register('stockUnits', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="500" error={!!errors.stockUnits} />
+              </Field>
+              <Field label="Порог низкого запаса" error={errors.lowStockUnits?.message} hint="Необязательно">
+                <FormInput data-testid="master-inventory-lowstock-input" {...register('lowStockUnits', { setValueAs: optionalNumber })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="50" />
+              </Field>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button data-testid="master-inventory-save-btn" type="submit" disabled={saving}
+                className="flex-1 rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
+                {saving ? 'Сохраняем...' : 'Сохранить'}
+              </button>
+              <button type="button" onClick={closeForm}
+                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
+                Отмена
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-16 w-full rounded-2xl motion-shimmer" />)}
+        </div>
+      ) : items.length === 0 ? (
+        <EmptyState icon={<Boxes size={24} />} title="Нет материалов"
+          description="Добавьте материалы, чтобы видеть себестоимость и маржу по услугам"
+          primaryAction={{ label: 'Добавить материал', onClick: openAdd }}
+          data-testid="master-inventory-empty" />
+      ) : (
+        <div className="space-y-2">
+          {items.map((it) => (
+            <div key={it.id} data-testid={`master-inventory-item-${it.id}`}
+              className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="font-display text-[14px] font-semibold text-foreground truncate">{it.name}</p>
+                  {it.lowStock && (
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                      <AlertTriangle className="!w-3 !h-3" /> Мало
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-foreground/50">
+                  <span>{fmtRub(it.unitCostKopecks)} ₽ / {it.unit}</span>
+                  <span>Остаток: {fmtUnits(it.stockMilliunits)} {it.unit}</span>
+                </div>
+              </div>
+              <div className="flex gap-1 shrink-0">
+                <button onClick={() => openEdit(it)} aria-label="Редактировать"
+                  className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
+                  <Pencil size={16} />
+                </button>
+                <button onClick={() => setDeleteConfirm(it)} disabled={remove.isPending} aria-label="Удалить"
+                  className="flex size-11 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <AlertDialog open={!!deleteConfirm} onOpenChange={(open) => { if (!open) setDeleteConfirm(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Удалить материал?</AlertDialogTitle>
+            <AlertDialogDescription>
+              «{deleteConfirm?.name}» больше не будет списываться. Прошлые записи о расходе сохранятся.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-state-error text-white hover:bg-state-error/90"
+              onClick={() => deleteConfirm && remove.mutate(deleteConfirm.id, { onSuccess: () => setDeleteConfirm(null) })}
+              disabled={remove.isPending}
+            >
+              {remove.isPending ? 'Удаляем...' : 'Удалить'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}
+
+/* ── Состав услуг (per-service BOM) ────────────────────────────────────────── */
+
+function ServicesBomSection() {
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ['master', 'me'],
+    queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
+    staleTime: 30_000,
+  })
+  const { data: itemsData } = useInventoryItems()
+  const items = itemsData ?? []
+  const services = profile?.services ?? []
+  const [expanded, setExpanded] = useState<string | null>(null)
+
+  return (
+    <div className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
+      <div>
+        <h2 className="text-[16px] font-semibold text-foreground">Состав услуг</h2>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-14 w-full rounded-2xl motion-shimmer" />)}
+        </div>
+      ) : services.length === 0 ? (
+        <EmptyState icon={<Scissors size={24} />} title="Нет услуг"
+          description="Сначала добавьте услуги, затем задайте их состав" />
+      ) : (
+        <div className="space-y-2">
+          {services.map((s) => (
+            <div key={s.id} className="rounded-2xl border border-border-rest">
+              <button type="button" onClick={() => setExpanded(expanded === s.id ? null : s.id)}
+                className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-surface-tinted/40">
+                <span className="font-display text-[14px] font-semibold text-foreground truncate">{s.title}</span>
+                <span className="shrink-0 text-[12px] font-medium text-primary">{expanded === s.id ? 'Свернуть' : 'Состав'}</span>
+              </button>
+              {expanded === s.id && <ServiceBomEditor service={s} items={items} />}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+type BomLine = { inventoryItemId: string; name: string; unit: string; qty: string }
+
+function ServiceBomEditor({ service, items }: { service: MasterService; items: InventoryItem[] }) {
+  const { data: materials, isLoading } = useServiceMaterials(service.id)
+  const save = useSetServiceMaterials()
+  const [lines, setLines] = useState<BomLine[] | null>(null)
+  const [pickId, setPickId] = useState('')
+  const [pickQty, setPickQty] = useState('')
+
+  // Hydrate the editable list once the BOM query resolves (component remounts on
+  // collapse/expand, so this re-reads fresh server state each open). `lines` is read
+  // only through the once-guard, so it is intentionally omitted from the deps.
+  useEffect(() => {
+    if (materials && lines === null) {
+      setLines(materials.map((m) => ({ inventoryItemId: m.inventoryItemId, name: m.name, unit: m.unit, qty: String(m.quantityMilliunits / MILLI) })))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [materials])
+
+  const current = lines ?? []
+  // listItems returns active items only (backend filter), so no active-check needed here —
+  // just hide items already in this BOM.
+  const available = items.filter((i) => !current.some((l) => l.inventoryItemId === i.id))
+
+  function addLine() {
+    const it = items.find((i) => i.id === pickId)
+    const qty = Number(pickQty)
+    if (!it || !Number.isFinite(qty) || qty <= 0) return
+    setLines([...current, { inventoryItemId: it.id, name: it.name, unit: it.unit, qty: pickQty }])
+    setPickId(''); setPickQty('')
+  }
+
+  function removeLine(id: string) { setLines(current.filter((l) => l.inventoryItemId !== id)) }
+  function setQty(id: string, qty: string) { setLines(current.map((l) => (l.inventoryItemId === id ? { ...l, qty } : l))) }
+
+  function handleSave() {
+    // milliunits rounding to 0 (empty / sub-0.001) are dropped; backend requires @Min(1).
+    const payload = current
+      .map((l) => ({ inventoryItemId: l.inventoryItemId, quantityMilliunits: unitsToMilli(Number(l.qty)) }))
+      .filter((l) => Number.isFinite(l.quantityMilliunits) && l.quantityMilliunits > 0)
+    save.mutate({ serviceId: service.id, materials: payload })
+  }
+
+  if (isLoading && lines === null) {
+    return <div className="border-t border-border-rest p-4"><div className="h-10 w-full rounded-xl motion-shimmer" /></div>
+  }
+
+  return (
+    <div className="border-t border-border-rest p-4 space-y-3">
+      {current.length === 0 && (
+        <p className="text-[12px] text-foreground/40">Материалы не заданы — себестоимость этой услуги будет нулевой.</p>
+      )}
+
+      {current.map((l) => (
+        <div key={l.inventoryItemId} className="flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-medium text-foreground truncate">{l.name}</p>
+          </div>
+          <div className="relative w-28 shrink-0">
+            <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={l.qty}
+              onChange={(e) => setQty(l.inventoryItemId, e.target.value)} className="pr-12 h-10" />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">{l.unit}</span>
+          </div>
+          <button type="button" onClick={() => removeLine(l.inventoryItemId)} aria-label="Убрать"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-state-error/60 hover:bg-state-error/10 hover:text-state-error">
+            <Trash2 size={14} />
+          </button>
+        </div>
+      ))}
+
+      {/* Add a material line */}
+      {available.length > 0 ? (
+        <div className="flex items-center gap-2 pt-1">
+          <div className="flex-1 min-w-0">
+            <FormSelect value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="Выберите материал"
+              options={available.map((i) => ({ value: i.id, label: `${i.name} (${i.unit})` }))} className="h-10" />
+          </div>
+          <div className="w-24 shrink-0">
+            <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={pickQty}
+              onChange={(e) => setPickQty(e.target.value)} placeholder="кол-во" className="h-10" />
+          </div>
+          <button type="button" onClick={addLine} disabled={!pickId || !pickQty} aria-label="Добавить материал"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40">
+            <Plus size={16} />
+          </button>
+        </div>
+      ) : items.length === 0 ? (
+        <p className="text-[12px] text-foreground/40">Сначала добавьте материалы выше.</p>
+      ) : null}
+
+      <button type="button" onClick={handleSave} disabled={save.isPending}
+        className="w-full rounded-full bg-primary py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
+        {save.isPending ? 'Сохраняем...' : 'Сохранить состав'}
+      </button>
+    </div>
+  )
+}
