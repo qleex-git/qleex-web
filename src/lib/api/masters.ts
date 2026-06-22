@@ -18,6 +18,9 @@ import type {
   UpsertInventoryItem,
   ServiceMaterial,
   ServiceMaterialLine,
+  ClientImportPreview,
+  ClientImportResult,
+  ClientImportRevertResult,
   PortfolioPhoto,
   PresignedUrlResponse,
   RevenueByDay,
@@ -286,6 +289,35 @@ export const mastersApi = {
   // Client export
   exportClients: () =>
     api.get<ArrayBuffer>('/app/masters/me/clients/export', { responseType: 'arraybuffer' }),
+
+  // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
+  // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override
+  // it per-call and let axios fill the multipart boundary for the FormData body.
+  importClientsPreview: (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return api
+      .post<ApiResponse<ClientImportPreview>>('/app/masters/me/clients/import/preview', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then(r => r.data.data!)
+  },
+
+  importClientsCommit: (file: File, idempotencyKey: string) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('idempotencyKey', idempotencyKey)
+    return api
+      .post<ApiResponse<ClientImportResult>>('/app/masters/me/clients/import/commit', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then(r => r.data.data!)
+  },
+
+  importClientsRevert: (batchId: string) =>
+    api
+      .post<ApiResponse<ClientImportRevertResult>>(`/app/masters/me/clients/import/${batchId}/revert`)
+      .then(r => r.data.data!),
 
   // Service variants
   createVariant: (serviceId: string, data: { name: string; price: number; durationMinutes: number }) =>

@@ -75,6 +75,27 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "deny-reject",
   },
   {
+    "input": "qleex.com/clients/import",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "destination": "/master/clients/import",
+    "input": "master.qleex.com/clients/import",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "input": "admin.qleex.com/clients/import",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
+    "input": "support.localhost/clients/import",
+    "kind": "reject",
+    "ruleId": "deny-reject",
+  },
+  {
     "input": "qleex.com/master/dashboard",
     "kind": "reject",
     "ruleId": "deny-reject",

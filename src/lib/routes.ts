@@ -358,7 +358,9 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/portfolio' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
-    { match: { type: 'exact', value: '/clients' }, action: 'reject' },
+    // prefix (not exact) so the master-owned /clients SUBTREE — e.g. /clients/import (T1.2) — 404s
+    // on the client host too, not just the bare /clients.
+    { match: { type: 'prefix', value: '/clients' }, action: 'reject' },
     // Explicit denylist of the remaining master/admin/support-owned short-paths
     // that have NO client route, so they 404 instead of falling through to the
     // `allow` fallback (defence against denylist drift vs the staff rewrites).
@@ -534,6 +536,9 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/inventory' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
+    // prefix — the master-owned /clients subtree (incl. /clients/import, T1.2) 404s on the admin host
+    // too, consistent with the other master short-paths above (was only covered by the fallback).
+    { match: { type: 'prefix', value: '/clients' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
     { match: { type: 'exact', value: '/win-back' }, action: 'reject' },
     // Client/master-owned booking chat inbox — 404 on the admin host.
@@ -590,7 +595,8 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/inventory' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
-    { match: { type: 'exact', value: '/clients' }, action: 'reject' },
+    // prefix so the /clients subtree (e.g. /clients/import, T1.2) 404s on the support host.
+    { match: { type: 'prefix', value: '/clients' }, action: 'reject' },
     { match: { type: 'exact', value: '/promote' }, action: 'reject' },
     { match: { type: 'exact', value: '/win-back' }, action: 'reject' },
     // Client/master-owned booking chat inbox — 404 on the support host.

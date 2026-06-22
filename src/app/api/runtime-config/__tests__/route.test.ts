@@ -40,6 +40,16 @@ describe('GET /api/runtime-config', () => {
     expect(body.telegramAuthEnabled).toBe(false)
   })
 
+  it('exposes clientImportEnabled (T1.2): present, default false, true only for exactly "true"', async () => {
+    expect(await (await GET()).json()).toHaveProperty('clientImportEnabled', false)
+
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_IMPORT_ENABLED', 'true')
+    expect((await (await GET()).json()).clientImportEnabled).toBe(true)
+
+    vi.stubEnv('NEXT_PUBLIC_CLIENT_IMPORT_ENABLED', '1')
+    expect((await (await GET()).json()).clientImportEnabled).toBe(false)
+  })
+
   it('never lands in a shared CDN cache (private Cache-Control)', async () => {
     const res = await GET()
     expect(res.headers.get('Cache-Control')).toContain('private')

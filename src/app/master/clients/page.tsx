@@ -7,7 +7,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
-import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download } from 'lucide-react'
+import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, Upload } from 'lucide-react'
+import Link from 'next/link'
+import { isClientImportEnabled } from '@/lib/features'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import { mastersApi } from '@/lib/api'
@@ -147,6 +149,12 @@ function IndividualClientsPage() {
         title="Клиенты"
         actions={
           <div className="flex gap-1.5">
+            {isClientImportEnabled() ? (
+              <Link href="/clients/import" data-testid="import-btn"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
+                <Upload size={14} /> Импорт
+              </Link>
+            ) : null}
             <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
               className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
               <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}

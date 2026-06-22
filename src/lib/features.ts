@@ -203,6 +203,19 @@ export function isInventoryEnabled(): boolean {
 }
 
 /**
+ * Master client-base import (T1.2): the /master/clients/import wizard — upload a CSV → dry-run
+ * preview → commit (create clients) → revert. Default OFF.
+ *
+ * Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT a runtime kill-switch.
+ * The server-side gate is the backend `app.clients.import.enabled`, which blocks every import
+ * endpoint regardless of a stale frontend. The two MUST be turned on together. Verify the deployed
+ * value via `GET /api/runtime-config`.
+ */
+export function isClientImportEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_CLIENT_IMPORT_ENABLED === 'true'
+}
+
+/**
  * Enables the «Маршрут» (directions) button for masters that have a typed
  * address but were never geocoded (no lat/lng). When on, the button routes via
  * the provider's free-text address search (Яндекс Карты / Google / Apple /

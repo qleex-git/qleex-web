@@ -643,6 +643,51 @@ export interface ServiceMaterialLine {
   quantityMilliunits: number
 }
 
+// ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
+// Hand-written (not yet in the generated OpenAPI). Mirrors the backend ImportPreviewDto /
+// ImportPreviewRowDto / ImportResultDto / ImportRevertResultDto. `name`/`phone`/`email` are
+// nullable on the wire (String?); `mappedColumns` is a Set<String> → JSON array.
+
+export type ClientImportRowAction = 'CREATE' | 'LINK_EXISTING' | 'SKIP' | 'DUPLICATE_IN_FILE'
+
+export interface ClientImportRow {
+  rowNumber: number
+  name: string | null
+  phone: string | null
+  email: string | null
+  action: ClientImportRowAction
+  existingClientId: string | null
+  degraded: boolean
+  issues: string[]
+}
+
+export interface ClientImportPreview {
+  totalRows: number
+  truncated: boolean
+  mappedColumns: string[]
+  toCreate: number
+  toLink: number
+  toSkip: number
+  degraded: number
+  rows: ClientImportRow[]
+}
+
+export interface ClientImportResult {
+  batchId: string
+  created: number
+  linked: number
+  skippedExistingAccount: number
+  skippedDuplicateInFile: number
+  skippedEmpty: number
+}
+
+export interface ClientImportRevertResult {
+  batchId: string
+  deleted: number
+  skipped: number
+  alreadyReverted: boolean
+}
+
 // ─── Salon Dashboard ────────────────────────────────────────────────────────
 
 export interface SalonDashboardStats {

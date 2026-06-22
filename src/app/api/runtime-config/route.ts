@@ -10,6 +10,7 @@ import {
   isGeoAutoDetectEnabled,
   isOffPlatformBookEnabled,
   isInventoryEnabled,
+  isClientImportEnabled,
 } from '@/lib/features'
 
 /**
@@ -44,6 +45,8 @@ export async function GET() {
       offPlatformBookEnabled: isOffPlatformBookEnabled(),
       // #11 Инкр.4 — must agree with backend app.inventory.enabled (flag drift = page hits 404 endpoints).
       inventoryEnabled: isInventoryEnabled(),
+      // T1.2 — must agree with backend app.clients.import.enabled (flag drift = wizard hits blocked endpoints).
+      clientImportEnabled: isClientImportEnabled(),
     },
     {
       headers: {

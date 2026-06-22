@@ -231,6 +231,16 @@ describe('findRewrite', () => {
     }
   })
 
+  it('/clients/import (T1.2 import wizard) carries through the /clients master rewrite + is rejected (404) on every non-master host', () => {
+    // /clients is already a master rewrite, so the import sub-path carries through automatically.
+    expect(findRewrite(rewrites, '/clients/import')).toBe('/master/clients/import')
+    // The cross-context deny is a PREFIX on /clients (not just the bare exact), so the subtree 404s.
+    for (const ctx of ['client', 'admin', 'support'] as const) {
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/clients/import')?.action).toBe('reject')
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/clients')?.action).toBe('reject')
+    }
+  })
+
   it('no match', () => {
     expect(findRewrite(rewrites, '/unknown')).toBeNull()
   })
@@ -392,6 +402,11 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/portfolio', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/salon', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/clients', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  // T1.2 client-import wizard: master rewrite (sub-path of /clients) + 404 on every non-master host.
+  { host: 'qleex.com', path: '/clients/import', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'master.qleex.com', path: '/clients/import', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/clients/import' } },
+  { host: 'admin.qleex.com', path: '/clients/import', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
+  { host: 'support.localhost', path: '/clients/import', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Deny → reject (prefix /master, /admin)
   { host: 'qleex.com', path: '/master/dashboard', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   { host: 'qleex.com', path: '/master/services', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
