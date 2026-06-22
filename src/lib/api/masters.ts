@@ -297,6 +297,12 @@ export const mastersApi = {
   exportClients: () =>
     api.get<ArrayBuffer>('/app/masters/me/clients/export', { responseType: 'arraybuffer' }),
 
+  // T1.2 "no lock-in" — FULL, UNMASKED export of the master's own base (raw phone/email).
+  // The backend gates this behind a step-up re-auth, so this MUST be called from inside a
+  // `useStepUp().runWithStepUp(...)` callback (a fresh OTP marker has to be planted first).
+  exportClientsFull: () =>
+    api.get<ArrayBuffer>('/app/masters/me/clients/export/full', { responseType: 'arraybuffer' }),
+
   // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
   // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override
   // it per-call and let axios fill the multipart boundary for the FormData body.

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -15,6 +15,25 @@ vi.mock('@/hooks/useMediaQuery', () => ({
 vi.mock('@/lib/focus', () => ({
   restoreFocus: vi.fn(),
 }))
+
+// Enable the data-portability umbrella so the import + full-export buttons render; keep every
+// other feature flag real (spread the actual module — matches ConnectedAccountsSection's pattern).
+vi.mock('@/lib/features', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/features')>()),
+  isClientImportEnabled: () => true,
+}))
+
+// Step-up is exercised in StepUpModal.test.tsx; here we mock the hook to fire the wrapped
+// download immediately (simulating a passed re-auth) and stub the modal to nothing.
+vi.mock('@/hooks/useStepUp', () => ({
+  useStepUp: () => ({
+    modalOpen: false,
+    setModalOpen: vi.fn(),
+    handlePassed: vi.fn(),
+    runWithStepUp: (fn: () => unknown) => { void fn() },
+  }),
+}))
+vi.mock('@/components/auth/StepUpModal', () => ({ StepUpModal: () => null }))
 
 const mockClients = [
   {
@@ -41,6 +60,7 @@ vi.mock('@/lib/api', () => ({
   mastersApi: {
     getMyProfile: vi.fn().mockResolvedValue({ data: { success: true, data: { profileType: 'INDIVIDUAL' } } }),
     exportClients: vi.fn(),
+    exportClientsFull: vi.fn().mockResolvedValue({ data: new ArrayBuffer(8) }),
   },
   crmApi: {},
 }))
@@ -151,5 +171,31 @@ describe('ClientsPage', () => {
     await waitFor(() => {
       expect(screen.getByTestId('tags-btn')).toBeInTheDocument()
     })
+  })
+
+  it('shows the full-base export button when data-portability is enabled', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    await waitFor(() => {
+      expect(screen.getByTestId('export-full-btn')).toBeInTheDocument()
+    })
+  })
+
+  it('full-base export goes through step-up before fetching unmasked PII', async () => {
+    const { mastersApi } = await import('@/lib/api')
+    const createUrl = vi.fn(() => 'blob:test')
+    const revokeUrl = vi.fn()
+    globalThis.URL.createObjectURL = createUrl
+    globalThis.URL.revokeObjectURL = revokeUrl
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    const btn = await screen.findByTestId('export-full-btn')
+    await act(async () => { fireEvent.click(btn) })
+
+    // runWithStepUp (mocked) fired the wrapped download → the UNMASKED endpoint was called.
+    await waitFor(() => {
+      expect(mastersApi.exportClientsFull).toHaveBeenCalledTimes(1)
+    })
+    expect(createUrl).toHaveBeenCalled()
   })
 })

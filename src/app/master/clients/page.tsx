@@ -7,9 +7,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
-import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, Upload } from 'lucide-react'
+import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, Upload, Database } from 'lucide-react'
 import Link from 'next/link'
 import { isClientImportEnabled } from '@/lib/features'
+import { useStepUp } from '@/hooks/useStepUp'
+import { StepUpModal } from '@/components/auth/StepUpModal'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import { mastersApi } from '@/lib/api'
@@ -75,6 +77,9 @@ function IndividualClientsPage() {
   const [tagsOpen, setTagsOpen] = useState(false)
   const [bdayOpen, setBdayOpen] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [exportingFull, setExportingFull] = useState(false)
+  // Step-up coordination for the FULL unmasked export (sensitive bulk PII → fresh re-auth).
+  const stepUp = useStepUp()
   const [selectedClient, setSelectedClient] = useState<MasterClient | null>(null)
   const [cardOpen, setCardOpen] = useState(false)
 
@@ -143,6 +148,28 @@ function IndividualClientsPage() {
     } finally { setExporting(false) }
   }
 
+  // FULL unmasked export ("no lock-in"). The download MUST run inside runWithStepUp: the modal
+  // plants a fresh OTP re-auth marker, then onPassed fires this callback → the backend consumes
+  // the marker on /clients/export/full. A 401/403 here means the marker check failed (expired /
+  // not planted); 409 is the 1/h rate-limit.
+  function handleExportFull() {
+    stepUp.runWithStepUp(async () => {
+      setExportingFull(true)
+      try {
+        const res = await mastersApi.exportClientsFull()
+        const blob = new Blob([res.data], { type: 'text/csv' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a'); a.href = url; a.download = `clients_full_${new Date().toISOString().split('T')[0]}.csv`; a.click()
+        URL.revokeObjectURL(url); toast.success('Полная база загружена')
+      } catch (err: unknown) {
+        const status = (err as { response?: { status?: number } })?.response?.status
+        if (status === 409) toast.error('Экспорт доступен раз в час')
+        else if (status === 401 || status === 403) toast.error('Не удалось подтвердить — попробуйте ещё раз')
+        else toast.error('Ошибка экспорта')
+      } finally { setExportingFull(false) }
+    })
+  }
+
   return (
     <div className="space-y-5" data-testid="clients-page">
       <PageHeader
@@ -159,6 +186,15 @@ function IndividualClientsPage() {
               className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
               <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
             </button>
+            {/* Full unmasked export ("no lock-in") — same data-portability umbrella as import.
+                Sensitive bulk PII → step-up gated (handleExportFull wraps it in runWithStepUp). */}
+            {isClientImportEnabled() ? (
+              <button onClick={handleExportFull} disabled={exportingFull} data-testid="export-full-btn"
+                title="Скачать полную базу клиентов с контактами"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+                <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Вся база'}
+              </button>
+            ) : null}
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
               className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
               <Settings size={16} />
@@ -277,6 +313,15 @@ function IndividualClientsPage() {
           presetClient={walkInPreset}
         />
       )}
+
+      {/* Step-up for the full unmasked export — plants a fresh OTP marker, then handleExportFull's
+          stored download runs (see handleExportFull). actionLabel = anti-social-eng disclosure. */}
+      <StepUpModal
+        open={stepUp.modalOpen}
+        onOpenChange={stepUp.setModalOpen}
+        onPassed={stepUp.handlePassed}
+        actionLabel="Скачать полную базу клиентов"
+      />
     </div>
   )
 }
