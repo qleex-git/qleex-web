@@ -156,7 +156,7 @@ function IndividualAnalyticsPage() {
                     </td>
                     <td className="py-3 text-right font-medium text-foreground">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
                     {showMargin && <td className="py-3 text-right text-foreground/70">{Math.round(s.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽</td>}
-                    {showMargin && <td className="py-3 text-right font-medium text-foreground">{Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</td>}
+                    {showMargin && <td className={cn('py-3 text-right font-medium', s.marginKopecks < 0 ? 'text-state-error' : 'text-foreground')}>{Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</td>}
                     <td className="py-3 text-right">
                       {s.avgRating != null ? (
                         <span className="flex items-center justify-end gap-1">

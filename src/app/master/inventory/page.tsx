@@ -20,6 +20,7 @@ import {
   useInventoryItems, useCreateInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem,
   useServiceMaterials, useSetServiceMaterials,
 } from '@/hooks/useInventory'
+import { toast } from 'sonner'
 import type { InventoryItem, MasterService } from '@/types/api'
 
 /* ── kopecks ↔ ₽ and milliunits ↔ unit conversions (integer-precise wire format) ── */
@@ -66,7 +67,7 @@ export default function MasterInventoryPage() {
 /* ── Материалы (inventory items CRUD) ──────────────────────────────────────── */
 
 function ItemsSection() {
-  const { data, isLoading } = useInventoryItems()
+  const { data, isLoading, isError } = useInventoryItems()
   const items = data ?? []
 
   const [showForm, setShowForm] = useState(false)
@@ -151,7 +152,7 @@ function ItemsSection() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Стоимость за единицу" error={errors.costRub?.message} required>
                 <div className="relative">
-                  <FormInput data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-10" />
+                  <FormInput data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-14" />
                   <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
                 </div>
               </Field>
@@ -180,6 +181,12 @@ function ItemsSection() {
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-16 w-full rounded-2xl motion-shimmer" />)}
         </div>
+      ) : isError ? (
+        // Most likely a flag-drift 404 (FE on / BE off during a deploy window) or a 5xx —
+        // surface it instead of an infinite shimmer.
+        <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-[13px] text-state-error">
+          Не удалось загрузить материалы. Обновите страницу.
+        </p>
       ) : items.length === 0 ? (
         <EmptyState icon={<Boxes size={24} />} title="Нет материалов"
           description="Добавьте материалы, чтобы видеть себестоимость и маржу по услугам"
@@ -247,6 +254,8 @@ function ItemsSection() {
 
 function ServicesBomSection() {
   const { data: profile, isLoading } = useQuery({
+    // Shared ['master','me'] cache (same key as the rest of the master shell); this view does not
+    // own it and relies on the shell's invalidation. 30s staleTime matches the app convention.
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
     staleTime: 30_000,
@@ -324,10 +333,16 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
   function setQty(id: string, qty: string) { setLines(current.map((l) => (l.inventoryItemId === id ? { ...l, qty } : l))) }
 
   function handleSave() {
-    // milliunits rounding to 0 (empty / sub-0.001) are dropped; backend requires @Min(1).
-    const payload = current
-      .map((l) => ({ inventoryItemId: l.inventoryItemId, quantityMilliunits: unitsToMilli(Number(l.qty)) }))
-      .filter((l) => Number.isFinite(l.quantityMilliunits) && l.quantityMilliunits > 0)
+    const payload = current.map((l) => ({
+      inventoryItemId: l.inventoryItemId,
+      quantityMilliunits: unitsToMilli(Number(l.qty)),
+    }))
+    // Block instead of silently dropping a line the master left empty/zero — an unintended
+    // BOM edit is data loss. Removing a material is the explicit trash button, not a blank qty.
+    if (payload.some((l) => !Number.isFinite(l.quantityMilliunits) || l.quantityMilliunits <= 0)) {
+      toast.error('Укажите количество для каждого материала или удалите строку')
+      return
+    }
     save.mutate({ serviceId: service.id, materials: payload })
   }
 
@@ -369,7 +384,7 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
             <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={pickQty}
               onChange={(e) => setPickQty(e.target.value)} placeholder="кол-во" className="h-10" />
           </div>
-          <button type="button" onClick={addLine} disabled={!pickId || !pickQty} aria-label="Добавить материал"
+          <button type="button" onClick={addLine} disabled={!pickId || !(Number(pickQty) > 0)} aria-label="Добавить материал"
             className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40">
             <Plus size={16} />
           </button>

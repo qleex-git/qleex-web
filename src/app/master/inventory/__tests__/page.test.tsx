@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, act } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -30,6 +32,8 @@ import { notFound } from 'next/navigation'
 
 const mockGetItems = vi.mocked(mastersApi.getInventoryItems)
 const mockGetProfile = vi.mocked(mastersApi.getMyProfile)
+const mockGetMaterials = vi.mocked(mastersApi.getServiceMaterials)
+const mockSetMaterials = vi.mocked(mastersApi.setServiceMaterials)
 const mockNotFound = vi.mocked(notFound)
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -104,5 +108,27 @@ describe('Master Inventory Page', () => {
 
     expect(() => render(<MasterInventoryPage />, { wrapper })).toThrow()
     expect(mockNotFound).toHaveBeenCalled()
+  })
+
+  it('BOM save is blocked (no silent drop / no request) when a line qty is cleared', async () => {
+    const svc = { id: 's1', title: 'Маникюр', price: 1500, durationMinutes: 60, active: true, sortOrder: 0 }
+    mockGetProfile.mockResolvedValue({ data: { success: true, data: { ...profile, services: [svc] } } } as never)
+    mockGetItems.mockResolvedValue({ data: { success: true, data: [item] } } as never)
+    mockGetMaterials.mockResolvedValue({
+      data: { success: true, data: [{ inventoryItemId: 'i1', name: 'Лак', unit: 'мл', quantityMilliunits: 500 }] },
+    } as never)
+    const user = userEvent.setup({ delay: null })
+
+    await act(async () => { render(<MasterInventoryPage />, { wrapper }) })
+
+    // Expand the service's BOM editor, then clear the existing line's qty (was 0.5).
+    await waitFor(() => expect(screen.getByText('Состав')).toBeInTheDocument())
+    await user.click(screen.getByText('Состав'))
+    const qtyInput = await screen.findByDisplayValue('0.5')
+    await user.clear(qtyInput)
+    await user.click(screen.getByRole('button', { name: 'Сохранить состав' }))
+
+    expect(toast.error).toHaveBeenCalled()
+    expect(mockSetMaterials).not.toHaveBeenCalled()
   })
 })
