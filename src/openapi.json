@@ -93,6 +93,43 @@
         ],
         "type": "object"
       },
+      "AddClientContactDto": {
+        "properties": {
+          "phone": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "type": "object"
+      },
+      "AddPastVisitDto": {
+        "properties": {
+          "price": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "serviceName": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "price",
+          "serviceName",
+          "startsAt"
+        ],
+        "type": "object"
+      },
       "AddPortfolioPhotoDto": {
         "properties": {
           "serviceId": {
@@ -319,6 +356,145 @@
         ],
         "type": "object"
       },
+      "AdminMasterModerationDto": {
+        "properties": {
+          "avatarUrl": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "moderatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "moderationReasonCategory": {
+            "type": "string"
+          },
+          "moderationReasonNote": {
+            "type": "string"
+          },
+          "moderationStatus": {
+            "type": "string"
+          },
+          "profileCompleteness": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "createdAt",
+          "displayName",
+          "id",
+          "moderationStatus",
+          "profileCompleteness",
+          "userId"
+        ],
+        "type": "object"
+      },
+      "AdminMasterProfileDto": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "addressVerification": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "geoSource": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "landmark": {
+            "type": "string"
+          },
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "moderationReasonNote": {
+            "type": "string"
+          },
+          "moderationStatus": {
+            "type": "string"
+          },
+          "precisionLevel": {
+            "type": "string"
+          },
+          "profileCompleteness": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serviceRadiusKm": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "shortAddress": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "addressVerification",
+          "city",
+          "displayName",
+          "id",
+          "isActive",
+          "moderationStatus",
+          "precisionLevel",
+          "profileCompleteness"
+        ],
+        "type": "object"
+      },
       "AdminPortfolioPhotoDto": {
         "properties": {
           "createdAt": {
@@ -380,7 +556,7 @@
             "type": "string"
           },
           "discountValue": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "effectiveUses": {
@@ -640,6 +816,9 @@
           "accountContext": {
             "type": "string"
           },
+          "avatarUrl": {
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -661,12 +840,24 @@
             },
             "type": "array"
           },
+          "masterProfile": {
+            "$ref": "#/components/schemas/AdminMasterProfileDto"
+          },
           "masterProfileId": {
             "format": "uuid",
             "type": "string"
           },
+          "name": {
+            "type": "string"
+          },
+          "needsAttention": {
+            "type": "boolean"
+          },
           "platformFeePercent": {
             "type": "number"
+          },
+          "registrationProvider": {
+            "type": "string"
           },
           "role": {
             "enum": [
@@ -707,6 +898,7 @@
           "createdAt",
           "id",
           "identifiers",
+          "needsAttention",
           "role",
           "status"
         ],
@@ -1017,6 +1209,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/AdminBookingDetailDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseAdminMasterModerationDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminMasterModerationDto"
           },
           "details": {
             "additionalProperties": {
@@ -1448,6 +1669,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseChatInboxPageDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ChatInboxPageDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseChatMessageDto": {
         "properties": {
           "data": {
@@ -1535,6 +1785,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseChatUnreadTotalDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ChatUnreadTotalDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseCityDetectionResultDto": {
         "properties": {
           "data": {
@@ -1568,6 +1847,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ClientInsightsDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseClientLookupDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClientLookupDto"
           },
           "details": {
             "additionalProperties": {
@@ -2086,6 +2394,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseGeocodeBackfillResult": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeocodeBackfillResult"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseGeographicAnalyticsDto": {
         "properties": {
           "data": {
@@ -2231,6 +2568,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseImportPreviewDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportPreviewDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseIntakeFormDto": {
         "properties": {
           "data": {
@@ -2264,6 +2630,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/IntakeResponseDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseInventoryItemDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InventoryItemDto"
           },
           "details": {
             "additionalProperties": {
@@ -2326,6 +2721,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/AdminMasterAddressDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListAdminMasterModerationDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AdminMasterModerationDto"
             },
             "type": "array"
           },
@@ -2614,6 +3041,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/CityDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListCityManifestDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CityManifestDto"
             },
             "type": "array"
           },
@@ -2961,6 +3420,38 @@
         ],
         "type": "object"
       },
+      "ApiResponseListInventoryItemDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryItemDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListLegalDocumentDto": {
         "properties": {
           "data": {
@@ -3159,6 +3650,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/PushEndpointInfoDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListQuickReplyDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/QuickReplyDto"
             },
             "type": "array"
           },
@@ -3671,6 +4194,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/ServiceCategoryDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListServiceMaterialDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceMaterialDto"
             },
             "type": "array"
           },
@@ -4333,10 +4888,74 @@
         ],
         "type": "object"
       },
+      "ApiResponseMapStringBoolean": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseMapStringObject": {
         "properties": {
           "data": {
             "additionalProperties": {},
+            "type": "object"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseMapStringString": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "string"
+            },
             "type": "object"
           },
           "details": {
@@ -4796,6 +5415,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseOpenDirectChatResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OpenDirectChatResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseOperationalHealthDto": {
         "properties": {
           "data": {
@@ -5061,6 +5709,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PayoutSummaryDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponsePendingCountsDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PendingCountsDto"
           },
           "details": {
             "additionalProperties": {
@@ -5434,6 +6111,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseQuickReplyDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/QuickReplyDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseRealtimeDto": {
         "properties": {
           "data": {
@@ -5521,10 +6227,68 @@
         ],
         "type": "object"
       },
+      "ApiResponseRemindResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RemindResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseRescheduleResultDto": {
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RescheduleResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseRetentionSummaryDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RetentionSummaryDto"
           },
           "details": {
             "additionalProperties": {
@@ -7413,6 +8177,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "actorName": {
+            "type": "string"
+          },
+          "actorRole": {
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -7437,6 +8207,9 @@
             "type": "string"
           },
           "requestId": {
+            "type": "string"
+          },
+          "userAgent": {
             "type": "string"
           }
         },
@@ -7897,6 +8670,20 @@
             },
             "type": "array"
           },
+          "source": {
+            "enum": [
+              "DIRECT",
+              "SEARCH",
+              "FAVORITE",
+              "REBOOK",
+              "GIFT_CARD",
+              "RECURRING",
+              "SALON",
+              "SHARED",
+              "WALK_IN"
+            ],
+            "type": "string"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
@@ -7952,6 +8739,7 @@
           "serviceId",
           "serviceTitle",
           "services",
+          "source",
           "startsAt",
           "status",
           "unreadChatCount"
@@ -8529,8 +9317,110 @@
         ],
         "type": "object"
       },
+      "ChatInboxPageDto": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ChatInboxRowDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hasMore",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "ChatInboxRowDto": {
+        "properties": {
+          "blocked": {
+            "type": "boolean"
+          },
+          "bookingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "bookingStatus": {
+            "type": "string"
+          },
+          "chatWritable": {
+            "type": "boolean"
+          },
+          "lastMessageAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastMessageIsMine": {
+            "type": "boolean"
+          },
+          "lastMessagePreview": {
+            "type": "string"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "peerAvatarUrl": {
+            "type": "string"
+          },
+          "peerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "peerName": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unreadCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blocked",
+          "chatWritable",
+          "lastMessageIsMine",
+          "muted",
+          "peerId",
+          "pinned",
+          "threadId",
+          "unreadCount"
+        ],
+        "type": "object"
+      },
       "ChatMessageDto": {
         "properties": {
+          "attachmentHeight": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "attachmentUrl": {
+            "type": "string"
+          },
+          "attachmentWidth": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "clientMessageId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -8557,6 +9447,12 @@
           },
           "senderRole": {
             "type": "string"
+          },
+          "systemAction": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string"
           }
         },
         "required": [
@@ -8566,7 +9462,8 @@
           "message",
           "messageType",
           "senderId",
-          "senderRole"
+          "senderRole",
+          "visibility"
         ],
         "type": "object"
       },
@@ -8590,6 +9487,9 @@
       },
       "ChatThreadInfoDto": {
         "properties": {
+          "blocked": {
+            "type": "boolean"
+          },
           "bookingId": {
             "format": "uuid",
             "type": "string"
@@ -8607,6 +9507,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "peerLastReadAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "threadId": {
             "format": "uuid",
             "type": "string"
@@ -8617,12 +9521,24 @@
           }
         },
         "required": [
-          "bookingId",
+          "blocked",
           "chatAvailable",
           "chatClosed",
           "chatWritable",
           "threadId",
           "unreadCount"
+        ],
+        "type": "object"
+      },
+      "ChatUnreadTotalDto": {
+        "properties": {
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
         ],
         "type": "object"
       },
@@ -8701,6 +9617,40 @@
         "required": [
           "activeMasterCount",
           "availability",
+          "id",
+          "isPopular",
+          "name",
+          "slug",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "CityManifestDto": {
+        "properties": {
+          "geonameId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isPopular": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
           "id",
           "isPopular",
           "name",
@@ -8799,6 +9749,38 @@
           "registrationTimeline",
           "repeatClientRate",
           "totalClients"
+        ],
+        "type": "object"
+      },
+      "ClientLookupDto": {
+        "properties": {
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "completedVisits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastServiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastVisitAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maskedPhone": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "completedVisits",
+          "maskedPhone"
         ],
         "type": "object"
       },
@@ -9240,7 +10222,8 @@
               "GIFT_CARD",
               "RECURRING",
               "SALON",
-              "SHARED"
+              "SHARED",
+              "WALK_IN"
             ],
             "type": "string"
           },
@@ -9420,7 +10403,7 @@
             "type": "string"
           },
           "discountValue": {
-            "format": "int32",
+            "format": "int64",
             "type": "integer"
           },
           "maxUsesPerUser": {
@@ -9464,6 +10447,19 @@
           "maxUsesPerUser",
           "minOrderKopecks",
           "type"
+        ],
+        "type": "object"
+      },
+      "CreateQuickReplyDto": {
+        "properties": {
+          "text": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
         ],
         "type": "object"
       },
@@ -9885,6 +10881,10 @@
           "subject": {
             "maxLength": 200,
             "minLength": 0,
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
             "type": "string"
           },
           "type": {
@@ -10769,6 +11769,59 @@
         ],
         "type": "object"
       },
+      "GeocodeBackfillResult": {
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "failed": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "geocoded": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "noResult": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          },
+          "remaining": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "resolved": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "scanned": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skipped": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dryRun",
+          "failed",
+          "geocoded",
+          "kind",
+          "noResult",
+          "remaining",
+          "resolved",
+          "scanned",
+          "skipped"
+        ],
+        "type": "object"
+      },
       "GeographicAnalyticsDto": {
         "properties": {
           "cities": {
@@ -11014,6 +12067,103 @@
         ],
         "type": "object"
       },
+      "ImportPreviewDto": {
+        "properties": {
+          "degraded": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mappedColumns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewRowDto"
+            },
+            "type": "array"
+          },
+          "toCreate": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "toLink": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "toSkip": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalRows": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "degraded",
+          "mappedColumns",
+          "rows",
+          "toCreate",
+          "toLink",
+          "toSkip",
+          "totalRows",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "ImportPreviewRowDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "CREATE",
+              "LINK_EXISTING",
+              "SKIP",
+              "DUPLICATE_IN_FILE"
+            ],
+            "type": "string"
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "existingClientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "rowNumber": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "degraded",
+          "issues",
+          "rowNumber"
+        ],
+        "type": "object"
+      },
       "InboxNotificationDto": {
         "properties": {
           "body": {
@@ -11034,7 +12184,8 @@
               "REVIEW",
               "PAYMENT",
               "MASTER",
-              "WAITLIST"
+              "WAITLIST",
+              "CHAT_THREAD"
             ],
             "type": "string"
           },
@@ -11197,6 +12348,48 @@
           "id",
           "questions",
           "submittedAt"
+        ],
+        "type": "object"
+      },
+      "InventoryItemDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lowStock": {
+            "type": "boolean"
+          },
+          "lowStockThresholdMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stockMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unitCostKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "isActive",
+          "lowStock",
+          "name",
+          "stockMilliunits",
+          "unit",
+          "unitCostKopecks"
         ],
         "type": "object"
       },
@@ -11624,6 +12817,9 @@
           "lastSalonMasterName": {
             "type": "string"
           },
+          "lastServiceId": {
+            "type": "string"
+          },
           "lastVisitAt": {
             "format": "date-time",
             "type": "string"
@@ -11746,6 +12942,14 @@
             "format": "double",
             "type": "number"
           },
+          "marginKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "materialCostKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
           "meta": {
             "$ref": "#/components/schemas/AnalyticsResponseMeta"
           },
@@ -11772,6 +12976,8 @@
           "bookingTimeline",
           "completedBookings",
           "gmvKopecks",
+          "marginKopecks",
+          "materialCostKopecks",
           "meta",
           "revenueTimeline",
           "reviewCount",
@@ -11931,6 +13137,10 @@
             "format": "int32",
             "type": "integer"
           },
+          "chatResponseMinutes": {
+            "format": "double",
+            "type": "number"
+          },
           "city": {
             "type": "string"
           },
@@ -11990,6 +13200,15 @@
           "minAdvanceMinutes": {
             "format": "int32",
             "type": "integer"
+          },
+          "moderationReasonCategory": {
+            "type": "string"
+          },
+          "moderationReasonNote": {
+            "type": "string"
+          },
+          "moderationStatus": {
+            "type": "string"
           },
           "onVacation": {
             "type": "boolean"
@@ -12149,6 +13368,10 @@
             "format": "int32",
             "type": "integer"
           },
+          "chatResponseMinutes": {
+            "format": "double",
+            "type": "number"
+          },
           "city": {
             "type": "string"
           },
@@ -12207,6 +13430,12 @@
           "onVacation": {
             "type": "boolean"
           },
+          "portfolioPreview": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "precisionLevel": {
             "type": "string"
           },
@@ -12254,6 +13483,7 @@
           "featured",
           "id",
           "onVacation",
+          "portfolioPreview",
           "precisionLevel",
           "profileType",
           "reviewCount",
@@ -12296,6 +13526,39 @@
           "displayName",
           "masterId",
           "totalBookings"
+        ],
+        "type": "object"
+      },
+      "MasterRecurringBookingDto": {
+        "properties": {
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "endsOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "intervalWeeks": {
+            "format": "int32",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "intervalWeeks",
+          "serviceId",
+          "startsAt"
         ],
         "type": "object"
       },
@@ -12581,6 +13844,33 @@
         ],
         "type": "object"
       },
+      "ModerateMasterDto": {
+        "properties": {
+          "category": {
+            "enum": [
+              "PHOTO_QUALITY",
+              "STOCK_OR_NOT_OWN_PHOTO",
+              "CONTACT_INFO_IN_PROFILE",
+              "INCOMPLETE_PROFILE",
+              "WRONG_CATEGORY",
+              "INAPPROPRIATE_CONTENT",
+              "PROHIBITED_OR_UNLICENSED_SERVICE",
+              "SUSPECTED_FRAUD",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "note"
+        ],
+        "type": "object"
+      },
       "ModeratePortfolioDto": {
         "properties": {
           "reason": {
@@ -12656,6 +13946,37 @@
           "portfolioPending",
           "portfolioRejected",
           "reviewsPending"
+        ],
+        "type": "object"
+      },
+      "MoveBookingDto": {
+        "properties": {
+          "durationMinutes": {
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "moveId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notifyClient": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "validateOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "moveId",
+          "notifyClient",
+          "startsAt",
+          "validateOnly"
         ],
         "type": "object"
       },
@@ -12851,6 +14172,22 @@
         "required": [
           "count",
           "name"
+        ],
+        "type": "object"
+      },
+      "OpenDirectChatResultDto": {
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/ChatMessageDto"
+          },
+          "threadId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "threadId"
         ],
         "type": "object"
       },
@@ -13405,6 +14742,28 @@
         ],
         "type": "object"
       },
+      "PendingCountsDto": {
+        "properties": {
+          "addressesNeedingVerification": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "moderationPending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "portfolioPending": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "addressesNeedingVerification",
+          "moderationPending",
+          "portfolioPending"
+        ],
+        "type": "object"
+      },
       "PendingPhoneChangeDto": {
         "properties": {
           "createdAt": {
@@ -13924,6 +15283,9 @@
             "format": "int64",
             "minimum": 1,
             "type": "integer"
+          },
+          "purpose": {
+            "type": "string"
           }
         },
         "required": [
@@ -14136,6 +15498,25 @@
           "code",
           "message",
           "scoreImpact"
+        ],
+        "type": "object"
+      },
+      "QuickReplyDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "isDefault",
+          "text"
         ],
         "type": "object"
       },
@@ -14569,6 +15950,31 @@
         ],
         "type": "object"
       },
+      "RemindResultDto": {
+        "properties": {
+          "sent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skipReasons": {
+            "additionalProperties": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "skipped": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sent",
+          "skipReasons",
+          "skipped"
+        ],
+        "type": "object"
+      },
       "ReorderPortfolioDto": {
         "properties": {
           "photoIds": {
@@ -14600,6 +16006,23 @@
         },
         "required": [
           "serviceIds"
+        ],
+        "type": "object"
+      },
+      "RequestVerificationDto": {
+        "properties": {
+          "channel": {
+            "pattern": "EMAIL|PHONE",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
         ],
         "type": "object"
       },
@@ -14717,6 +16140,38 @@
           "cohortSize",
           "cohortWeek",
           "retentionByWeek"
+        ],
+        "type": "object"
+      },
+      "RetentionSummaryDto": {
+        "properties": {
+          "atRiskCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "periodDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "recoveredCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recoveredRubles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sentCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "atRiskCount",
+          "periodDays",
+          "recoveredCount",
+          "recoveredRubles",
+          "sentCount"
         ],
         "type": "object"
       },
@@ -16360,6 +17815,20 @@
       },
       "SendChatMessageDto": {
         "properties": {
+          "attachmentContentType": {
+            "type": "string"
+          },
+          "attachmentHeight": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "attachmentObjectKey": {
+            "type": "string"
+          },
+          "attachmentWidth": {
+            "format": "int32",
+            "type": "integer"
+          },
           "clientMessageId": {
             "format": "uuid",
             "type": "string"
@@ -16496,6 +17965,14 @@
             "format": "double",
             "type": "number"
           },
+          "marginKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "materialCostKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
           "name": {
             "type": "string"
           },
@@ -16512,6 +17989,8 @@
           "bookings",
           "cancelled",
           "completed",
+          "marginKopecks",
+          "materialCostKopecks",
           "name",
           "revenueKopecks",
           "serviceId"
@@ -16535,6 +18014,49 @@
           "id",
           "name",
           "order"
+        ],
+        "type": "object"
+      },
+      "ServiceMaterialDto": {
+        "properties": {
+          "inventoryItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantityMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventoryItemId",
+          "name",
+          "quantityMilliunits",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "ServiceMaterialLine": {
+        "properties": {
+          "inventoryItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantityMilliunits": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inventoryItemId",
+          "quantityMilliunits"
         ],
         "type": "object"
       },
@@ -16804,6 +18326,20 @@
         ],
         "type": "object"
       },
+      "SetServiceMaterialsDto": {
+        "properties": {
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceMaterialLine"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "materials"
+        ],
+        "type": "object"
+      },
       "SetStaffPasswordDto": {
         "properties": {
           "password": {
@@ -16905,6 +18441,13 @@
         "properties": {
           "endsAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "gapScore": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "recommendationReason": {
             "type": "string"
           },
           "startsAt": {
@@ -18748,6 +20291,42 @@
         },
         "type": "object"
       },
+      "UpsertInventoryItemDto": {
+        "properties": {
+          "lowStockThresholdMilliunits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "stockMilliunits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unit": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "unitCostKopecks": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "stockMilliunits",
+          "unit",
+          "unitCostKopecks"
+        ],
+        "type": "object"
+      },
       "UpsertMasterProfileDto": {
         "properties": {
           "accessNotes": {
@@ -19529,6 +21108,57 @@
           "serviceId",
           "serviceName",
           "status"
+        ],
+        "type": "object"
+      },
+      "WalkInBookingDto": {
+        "properties": {
+          "additionalServiceIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clientName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "clientPhone": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "clientRequest": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "notifyClient": {
+            "type": "boolean"
+          },
+          "salonMasterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notifyClient",
+          "serviceId",
+          "startsAt"
         ],
         "type": "object"
       }
@@ -20776,6 +22406,14 @@
               "format": "date",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -20784,6 +22422,26 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseAuditPageDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/audit/actions": {
+      "get": {
+        "operationId": "listAuditActions",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListString"
                 }
               }
             },
@@ -20847,6 +22505,14 @@
             "required": false,
             "schema": {
               "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
               "type": "string"
             }
           }
@@ -21221,7 +22887,7 @@
     },
     "/api/v1/admin/email-campaigns": {
       "get": {
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
             "in": "query",
@@ -21278,7 +22944,7 @@
         ]
       },
       "post": {
-        "operationId": "create_7",
+        "operationId": "create_8",
         "requestBody": {
           "content": {
             "application/json": {
@@ -21530,7 +23196,7 @@
     },
     "/api/v1/admin/email-campaigns/{id}/preview": {
       "post": {
-        "operationId": "preview",
+        "operationId": "preview_1",
         "parameters": [
           {
             "in": "path",
@@ -21948,7 +23614,7 @@
     },
     "/api/v1/admin/email-suppressions": {
       "get": {
-        "operationId": "list_13",
+        "operationId": "list_14",
         "parameters": [
           {
             "in": "query",
@@ -22018,9 +23684,64 @@
         ]
       }
     },
+    "/api/v1/admin/geocode-backfill": {
+      "post": {
+        "operationId": "run",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "enum": [
+                "MASTER",
+                "SALON",
+                "ALL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": true,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGeocodeBackfillResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-geocode-backfill-controller"
+        ]
+      }
+    },
     "/api/v1/admin/location-quality": {
       "get": {
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "in": "query",
@@ -22145,6 +23866,63 @@
         ]
       }
     },
+    "/api/v1/admin/masters/moderation": {
+      "get": {
+        "operationId": "listMasterModerationQueue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "PENDING",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "BLOCKED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/masters/{masterId}/address/verify": {
       "patch": {
         "operationId": "verifyMasterAddress",
@@ -22186,6 +23964,119 @@
         ]
       }
     },
+    "/api/v1/admin/masters/{masterId}/approve": {
+      "post": {
+        "operationId": "approveMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/avatar": {
+      "delete": {
+        "operationId": "deleteMasterAvatar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/block": {
+      "post": {
+        "operationId": "blockMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateMasterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/masters/{masterId}/featured": {
       "patch": {
         "operationId": "toggleFeatured",
@@ -22216,6 +24107,128 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseFeaturedMasterDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/portfolio": {
+      "get": {
+        "operationId": "listMasterPortfolio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAdminPortfolioPhotoDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/portfolio/{photoId}": {
+      "delete": {
+        "operationId": "deleteMasterPortfolioPhoto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/reject": {
+      "post": {
+        "operationId": "rejectMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateMasterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
                 }
               }
             },
@@ -22671,6 +24684,26 @@
         ]
       }
     },
+    "/api/v1/admin/pending-counts": {
+      "get": {
+        "operationId": "pendingCounts",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePendingCountsDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/portfolio": {
       "get": {
         "operationId": "listPortfolio",
@@ -22799,7 +24832,7 @@
     },
     "/api/v1/admin/promo-codes": {
       "get": {
-        "operationId": "list_4",
+        "operationId": "list_5",
         "parameters": [
           {
             "in": "query",
@@ -22839,7 +24872,7 @@
         ]
       },
       "post": {
-        "operationId": "create_6",
+        "operationId": "create_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23598,7 +25631,7 @@
     },
     "/api/v1/admin/staff": {
       "get": {
-        "operationId": "list_3",
+        "operationId": "list_4",
         "responses": {
           "200": {
             "content": {
@@ -23616,7 +25649,7 @@
         ]
       },
       "post": {
-        "operationId": "create_5",
+        "operationId": "create_6",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23847,6 +25880,15 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "needsAttention",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -23886,6 +25928,47 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseAdminUserDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/avatar": {
+      "delete": {
+        "operationId": "deleteUserAvatar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
                 }
               }
             },
@@ -24009,6 +26092,47 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseAdminUserDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/request-verification": {
+      "post": {
+        "operationId": "requestVerification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestVerificationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
                 }
               }
             },
@@ -24328,7 +26452,7 @@
     },
     "/api/v1/app/booking-intents": {
       "post": {
-        "operationId": "create_4",
+        "operationId": "create_5",
         "requestBody": {
           "content": {
             "application/json": {
@@ -24471,6 +26595,36 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateBookingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBookingDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      }
+    },
+    "/api/v1/app/bookings/walk-in": {
+      "post": {
+        "operationId": "createWalkIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalkInBookingDto"
               }
             }
           },
@@ -25093,6 +27247,47 @@
         ]
       }
     },
+    "/api/v1/app/bookings/{bookingId}/move": {
+      "post": {
+        "operationId": "moveBooking",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveBookingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBookingDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      }
+    },
     "/api/v1/app/bookings/{bookingId}/no-show": {
       "post": {
         "operationId": "markNoShow",
@@ -25510,6 +27705,375 @@
         },
         "tags": [
           "saved-payment-method-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads": {
+      "get": {
+        "operationId": "listThreads",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChatInboxPageDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{bookingId}/block": {
+      "post": {
+        "operationId": "block",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{bookingId}/unblock": {
+      "post": {
+        "operationId": "unblock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{bookingId}/{action}": {
+      "post": {
+        "operationId": "toggle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringBoolean"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{threadId}/info": {
+      "get": {
+        "operationId": "threadInfo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChatThreadInfoDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{threadId}/messages": {
+      "get": {
+        "operationId": "threadMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "afterMessageId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChatMessagesResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      },
+      "post": {
+        "operationId": "threadSend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChatMessageDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{threadId}/messages/read": {
+      "post": {
+        "operationId": "threadRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMarkReadResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/threads/{threadId}/messages/{messageId}/report": {
+      "post": {
+        "operationId": "threadReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "messageId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
+        ]
+      }
+    },
+    "/api/v1/app/chat/unread-total": {
+      "get": {
+        "operationId": "unreadTotal",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChatUnreadTotalDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "chat-inbox-controller"
         ]
       }
     },
@@ -26612,9 +29176,118 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/clients/import/preview": {
+      "post": {
+        "operationId": "preview",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImportPreviewDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-import-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/lookup": {
+      "get": {
+        "operationId": "lookupClientByPhone",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "phone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseClientLookupDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/{clientId}/chat": {
+      "post": {
+        "operationId": "openClientChat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOpenDirectChatResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/clients/{clientId}/photos": {
       "get": {
-        "operationId": "list_11",
+        "operationId": "list_12",
         "parameters": [
           {
             "in": "path",
@@ -26695,7 +29368,7 @@
     },
     "/api/v1/app/masters/me/clients/{clientId}/photos/{photoId}": {
       "delete": {
-        "operationId": "delete_5",
+        "operationId": "delete_6",
         "parameters": [
           {
             "in": "path",
@@ -26786,6 +29459,126 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListClientVisitDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      },
+      "post": {
+        "operationId": "addPastVisit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPastVisitDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/{id}/contact": {
+      "put": {
+        "operationId": "addClientContact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddClientContactDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/{stubId}/merge-into/{survivorId}": {
+      "post": {
+        "operationId": "mergeClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stubId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "survivorId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringString"
                 }
               }
             },
@@ -27020,7 +29813,7 @@
     },
     "/api/v1/app/masters/me/intake-forms": {
       "get": {
-        "operationId": "list_2",
+        "operationId": "list_3",
         "responses": {
           "200": {
             "content": {
@@ -27038,7 +29831,7 @@
         ]
       },
       "post": {
-        "operationId": "create_3",
+        "operationId": "create_4",
         "requestBody": {
           "content": {
             "application/json": {
@@ -27129,6 +29922,194 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/inventory/items": {
+      "get": {
+        "operationId": "listItems",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertInventoryItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/items/{id}": {
+      "delete": {
+        "operationId": "deleteItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertInventoryItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/services/{serviceId}/materials": {
+      "get": {
+        "operationId": "getServiceMaterials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "serviceId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListServiceMaterialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      },
+      "put": {
+        "operationId": "setServiceMaterials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "serviceId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetServiceMaterialsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListServiceMaterialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/packages": {
       "get": {
         "operationId": "myMasterPackages",
@@ -27149,7 +30130,7 @@
         ]
       },
       "post": {
-        "operationId": "create_2",
+        "operationId": "create_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -27510,6 +30491,85 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/quick-replies": {
+      "get": {
+        "operationId": "list_2",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListQuickReplyDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "quick-reply-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuickReplyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseQuickReplyDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "quick-reply-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/quick-replies/{id}": {
+      "delete": {
+        "operationId": "delete_5",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "quick-reply-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/restore": {
       "post": {
         "operationId": "restoreProfile",
@@ -27527,6 +30587,58 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/retention/remind": {
+      "post": {
+        "operationId": "remind",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRemindResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "retention-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/retention/summary": {
+      "get": {
+        "operationId": "summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRetentionSummaryDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "retention-controller"
         ]
       }
     },
@@ -28721,7 +31833,7 @@
     },
     "/api/v1/app/me/identities": {
       "get": {
-        "operationId": "list_10",
+        "operationId": "list_11",
         "responses": {
           "200": {
             "content": {
@@ -28871,7 +31983,7 @@
     },
     "/api/v1/app/me/mfa/credentials": {
       "get": {
-        "operationId": "list_9",
+        "operationId": "list_10",
         "responses": {
           "200": {
             "content": {
@@ -29172,7 +32284,7 @@
     },
     "/api/v1/app/me/sessions": {
       "get": {
-        "operationId": "list_8",
+        "operationId": "list_9",
         "responses": {
           "200": {
             "content": {
@@ -29294,7 +32406,7 @@
     },
     "/api/v1/app/notifications": {
       "get": {
-        "operationId": "list_7",
+        "operationId": "list_8",
         "parameters": [
           {
             "in": "query",
@@ -29717,13 +32829,43 @@
     },
     "/api/v1/app/recurring-bookings": {
       "get": {
-        "operationId": "list_6",
+        "operationId": "list_7",
         "responses": {
           "200": {
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListRecurringBookingDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "recurring-booking-controller"
+        ]
+      }
+    },
+    "/api/v1/app/recurring-bookings/master": {
+      "post": {
+        "operationId": "createAsMaster",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterRecurringBookingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRecurringBookingDto"
                 }
               }
             },
@@ -31619,6 +34761,37 @@
         ]
       }
     },
+    "/api/v1/app/waitlist/{id}/claim": {
+      "post": {
+        "operationId": "claimOffer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBookingDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "waitlist-controller"
+        ]
+      }
+    },
     "/api/v1/auth/apple": {
       "post": {
         "operationId": "appleAuth",
@@ -32364,6 +35537,26 @@
         },
         "tags": [
           "city-detection-controller"
+        ]
+      }
+    },
+    "/api/v1/public/cities/manifest": {
+      "get": {
+        "operationId": "getCityManifest",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListCityManifestDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
         ]
       }
     },

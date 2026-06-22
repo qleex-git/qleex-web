@@ -609,7 +609,8 @@ export type MasterOps = components['schemas']['MasterOpsDto']
 // ─── Master Inventory (#11) ─────────────────────────────────────────────────
 // Money in kopecks (₽ = kopecks/100; material cost can be sub-ruble). Quantity in
 // milliunits (unit = milliunits/1000). Integer-precise wire format (no float).
-// `active` is the backend Kotlin `isActive` (Jackson strips the `is` getter prefix).
+// NB: Jackson 3.x keeps the `is` prefix — the wire field is `isActive` (confirmed
+// against the generated InventoryItemDto), unlike older Kotlin DTOs (e.g. `active`).
 
 export interface InventoryItem {
   id: string
@@ -619,7 +620,7 @@ export interface InventoryItem {
   stockMilliunits: number
   lowStockThresholdMilliunits: number | null
   lowStock: boolean
-  active: boolean
+  isActive: boolean
 }
 
 export interface UpsertInventoryItem {

@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAuditActions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/export": {
         parameters: {
             query?: never;
@@ -651,9 +667,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -733,7 +749,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["preview"];
+        post: operations["preview_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -907,7 +923,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -932,6 +948,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/geocode-backfill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/location-quality": {
         parameters: {
             query?: never;
@@ -939,7 +971,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -964,6 +996,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/masters/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMasterModerationQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/masters/{masterId}/address/verify": {
         parameters: {
             query?: never;
@@ -980,6 +1028,54 @@ export interface paths {
         patch: operations["verifyMasterAddress"];
         trace?: never;
     };
+    "/api/v1/admin/masters/{masterId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMasterAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["blockMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/masters/{masterId}/featured": {
         parameters: {
             query?: never;
@@ -994,6 +1090,54 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["toggleFeatured"];
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMasterPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/portfolio/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMasterPortfolioPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/moderation/queue": {
@@ -1188,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/pending-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pendingCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/portfolio": {
         parameters: {
             query?: never;
@@ -1243,9 +1403,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1579,9 +1739,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1716,6 +1876,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteUserAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/fee-promotion": {
         parameters: {
             query?: never;
@@ -1762,6 +1938,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["changePlatformFee"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/request-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/users/{id}/role": {
@@ -1901,7 +2093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1934,6 +2126,22 @@ export interface paths {
         get: operations["getMyBookings"];
         put?: never;
         post: operations["createBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/bookings/walk-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createWalkIn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2180,6 +2388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/bookings/{bookingId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moveBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/bookings/{bookingId}/no-show": {
         parameters: {
             query?: never;
@@ -2381,6 +2605,150 @@ export interface paths {
         };
         get?: never;
         put: operations["setDefault"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listThreads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{bookingId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{bookingId}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unblock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{bookingId}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["toggle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{threadId}/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["threadInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{threadId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["threadMessages"];
+        put?: never;
+        post: operations["threadSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{threadId}/messages/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["threadRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/threads/{threadId}/messages/{messageId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["threadReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/chat/unread-total": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["unreadTotal"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2820,6 +3188,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/clients/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lookupClientByPhone"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{clientId}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["openClientChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/clients/{clientId}/photos": {
         parameters: {
             query?: never;
@@ -2827,7 +3243,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2862,7 +3278,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2893,7 +3309,39 @@ export interface paths {
         };
         get: operations["getClientVisits"];
         put?: never;
+        post: operations["addPastVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{id}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["addClientContact"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{stubId}/merge-into/{survivorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mergeClient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3035,9 +3483,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3060,6 +3508,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/inventory/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listItems"];
+        put?: never;
+        post: operations["createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateItem"];
+        post?: never;
+        delete: operations["deleteItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/services/{serviceId}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getServiceMaterials"];
+        put: operations["setServiceMaterials"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/packages": {
         parameters: {
             query?: never;
@@ -3069,7 +3565,7 @@ export interface paths {
         };
         get: operations["myMasterPackages"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3204,6 +3700,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/quick-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/quick-replies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_5"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/restore": {
         parameters: {
             query?: never;
@@ -3214,6 +3742,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["restoreProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/retention/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/retention/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3675,7 +4235,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3771,7 +4331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3963,7 +4523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4043,7 +4603,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4267,9 +4827,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/recurring-bookings/master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createAsMaster"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4964,6 +5540,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/waitlist/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["claimOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/apple": {
         parameters: {
             query?: never;
@@ -5308,6 +5900,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/cities/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCityManifest"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6070,6 +6678,16 @@ export interface components {
             /** Format: int64 */
             totalElements: number;
         };
+        AddClientContactDto: {
+            phone: string;
+        };
+        AddPastVisitDto: {
+            /** Format: int32 */
+            price: number;
+            serviceName: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         AddPortfolioPhotoDto: {
             /** Format: uuid */
             serviceId?: string;
@@ -6142,6 +6760,54 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        AdminMasterModerationDto: {
+            avatarUrl?: string;
+            bio?: string;
+            city: string;
+            /** Format: date-time */
+            createdAt: string;
+            displayName: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            moderatedAt?: string;
+            moderationReasonCategory?: string;
+            moderationReasonNote?: string;
+            moderationStatus: string;
+            /** Format: int32 */
+            profileCompleteness: number;
+            slug?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        AdminMasterProfileDto: {
+            address?: string;
+            addressVerification: string;
+            avatarUrl?: string;
+            bio?: string;
+            city: string;
+            displayName: string;
+            geoSource?: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            landmark?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            moderationReasonNote?: string;
+            moderationStatus: string;
+            precisionLevel: string;
+            /** Format: int32 */
+            profileCompleteness: number;
+            /** Format: int32 */
+            serviceRadiusKm?: number;
+            shortAddress?: string;
+            slug?: string;
+        };
         AdminPortfolioPhotoDto: {
             /** Format: date-time */
             createdAt: string;
@@ -6163,7 +6829,7 @@ export interface components {
             discountCapKopecks?: number;
             /** @enum {string} */
             discountType: "PERCENT" | "FIXED";
-            /** Format: int32 */
+            /** Format: int64 */
             discountValue: number;
             /** Format: int64 */
             effectiveUses: number;
@@ -6253,6 +6919,7 @@ export interface components {
         };
         AdminUserDto: {
             accountContext: string;
+            avatarUrl?: string;
             /** Format: date-time */
             createdAt: string;
             featured?: boolean;
@@ -6261,9 +6928,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             identifiers: components["schemas"]["IdentifierDto"][];
+            masterProfile?: components["schemas"]["AdminMasterProfileDto"];
             /** Format: uuid */
             masterProfileId?: string;
+            name?: string;
+            needsAttention: boolean;
             platformFeePercent?: number;
+            registrationProvider?: string;
             /** @enum {string} */
             role: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
             /** Format: date-time */
@@ -6388,6 +7059,16 @@ export interface components {
         };
         ApiResponseAdminBookingDetailDto: {
             data?: components["schemas"]["AdminBookingDetailDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseAdminMasterModerationDto: {
+            data?: components["schemas"]["AdminMasterModerationDto"];
             details?: {
                 [key: string]: string;
             };
@@ -6536,6 +7217,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseChatInboxPageDto: {
+            data?: components["schemas"]["ChatInboxPageDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseChatMessageDto: {
             data?: components["schemas"]["ChatMessageDto"];
             details?: {
@@ -6566,6 +7257,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseChatUnreadTotalDto: {
+            data?: components["schemas"]["ChatUnreadTotalDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseCityDetectionResultDto: {
             data?: components["schemas"]["CityDetectionResultDto"];
             details?: {
@@ -6578,6 +7279,16 @@ export interface components {
         };
         ApiResponseClientInsightsDto: {
             data?: components["schemas"]["ClientInsightsDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseClientLookupDto: {
+            data?: components["schemas"]["ClientLookupDto"];
             details?: {
                 [key: string]: string;
             };
@@ -6756,6 +7467,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseGeocodeBackfillResult: {
+            data?: components["schemas"]["GeocodeBackfillResult"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseGeographicAnalyticsDto: {
             data?: components["schemas"]["GeographicAnalyticsDto"];
             details?: {
@@ -6806,6 +7527,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseImportPreviewDto: {
+            data?: components["schemas"]["ImportPreviewDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseIntakeFormDto: {
             data?: components["schemas"]["IntakeFormDto"];
             details?: {
@@ -6826,6 +7557,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseInventoryItemDto: {
+            data?: components["schemas"]["InventoryItemDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListAdminBookingChatMessageDto: {
             data?: components["schemas"]["AdminBookingChatMessageDto"][];
             details?: {
@@ -6838,6 +7579,16 @@ export interface components {
         };
         ApiResponseListAdminMasterAddressDto: {
             data?: components["schemas"]["AdminMasterAddressDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListAdminMasterModerationDto: {
+            data?: components["schemas"]["AdminMasterModerationDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -6928,6 +7679,16 @@ export interface components {
         };
         ApiResponseListCityDto: {
             data?: components["schemas"]["CityDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListCityManifestDto: {
+            data?: components["schemas"]["CityManifestDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -7036,6 +7797,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListInventoryItemDto: {
+            data?: components["schemas"]["InventoryItemDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListLegalDocumentDto: {
             data?: components["schemas"]["LegalDocumentDto"][];
             details?: {
@@ -7100,6 +7871,16 @@ export interface components {
         };
         ApiResponseListPushEndpointInfoDto: {
             data?: components["schemas"]["PushEndpointInfoDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListQuickReplyDto: {
+            data?: components["schemas"]["QuickReplyDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -7260,6 +8041,16 @@ export interface components {
         };
         ApiResponseListServiceCategoryDto: {
             data?: components["schemas"]["ServiceCategoryDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListServiceMaterialDto: {
+            data?: components["schemas"]["ServiceMaterialDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -7469,9 +8260,33 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseMapStringBoolean: {
+            data?: {
+                [key: string]: boolean;
+            };
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseMapStringObject: {
             data?: {
                 [key: string]: unknown;
+            };
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseMapStringString: {
+            data?: {
+                [key: string]: string;
             };
             details?: {
                 [key: string]: string;
@@ -7631,6 +8446,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseOpenDirectChatResultDto: {
+            data?: components["schemas"]["OpenDirectChatResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseOperationalHealthDto: {
             data?: components["schemas"]["OperationalHealthDto"];
             details?: {
@@ -7723,6 +8548,16 @@ export interface components {
         };
         ApiResponsePayoutSummaryDto: {
             data?: components["schemas"]["PayoutSummaryDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponsePendingCountsDto: {
+            data?: components["schemas"]["PendingCountsDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7851,6 +8686,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseQuickReplyDto: {
+            data?: components["schemas"]["QuickReplyDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseRealtimeDto: {
             data?: components["schemas"]["RealtimeDto"];
             details?: {
@@ -7881,8 +8726,28 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseRemindResultDto: {
+            data?: components["schemas"]["RemindResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseRescheduleResultDto: {
             data?: components["schemas"]["RescheduleResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseRetentionSummaryDto: {
+            data?: components["schemas"]["RetentionSummaryDto"];
             details?: {
                 [key: string]: string;
             };
@@ -8528,6 +9393,8 @@ export interface components {
             action: string;
             /** Format: uuid */
             actorId?: string;
+            actorName?: string;
+            actorRole?: string;
             /** Format: date-time */
             createdAt: string;
             entityId?: string;
@@ -8538,6 +9405,7 @@ export interface components {
             metadata?: string;
             reason?: string;
             requestId?: string;
+            userAgent?: string;
         };
         AuditPageDto: {
             items: components["schemas"]["AuditEventDto"][];
@@ -8691,6 +9559,8 @@ export interface components {
             serviceId: string;
             serviceTitle: string;
             services: components["schemas"]["BookingServiceItemDto"][];
+            /** @enum {string} */
+            source: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING" | "SALON" | "SHARED" | "WALK_IN";
             /** Format: date-time */
             startsAt: string;
             /** @enum {string} */
@@ -8870,7 +9740,42 @@ export interface components {
             editable: boolean;
             enabled: boolean;
         };
+        ChatInboxPageDto: {
+            hasMore: boolean;
+            rows: components["schemas"]["ChatInboxRowDto"][];
+        };
+        ChatInboxRowDto: {
+            blocked: boolean;
+            /** Format: uuid */
+            bookingId?: string;
+            bookingStatus?: string;
+            chatWritable: boolean;
+            /** Format: date-time */
+            lastMessageAt?: string;
+            lastMessageIsMine: boolean;
+            lastMessagePreview?: string;
+            muted: boolean;
+            peerAvatarUrl?: string;
+            /** Format: uuid */
+            peerId: string;
+            peerName?: string;
+            pinned: boolean;
+            serviceName?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: uuid */
+            threadId: string;
+            /** Format: int32 */
+            unreadCount: number;
+        };
         ChatMessageDto: {
+            /** Format: int32 */
+            attachmentHeight?: number;
+            attachmentUrl?: string;
+            /** Format: int32 */
+            attachmentWidth?: number;
+            /** Format: uuid */
+            clientMessageId?: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -8882,23 +9787,32 @@ export interface components {
             senderId: string;
             senderName?: string;
             senderRole: string;
+            systemAction?: string;
+            visibility: string;
         };
         ChatMessagesResponseDto: {
             messages: components["schemas"]["ChatMessageDto"][];
             threadInfo: components["schemas"]["ChatThreadInfoDto"];
         };
         ChatThreadInfoDto: {
+            blocked: boolean;
             /** Format: uuid */
-            bookingId: string;
+            bookingId?: string;
             chatAvailable: boolean;
             chatClosed: boolean;
             chatWritable: boolean;
             /** Format: date-time */
             chatWritableUntil?: string;
+            /** Format: date-time */
+            peerLastReadAt?: string;
             /** Format: uuid */
             threadId: string;
             /** Format: int32 */
             unreadCount: number;
+        };
+        ChatUnreadTotalDto: {
+            /** Format: int32 */
+            count: number;
         };
         CityDetectionResultDto: {
             cityId: string;
@@ -8915,6 +9829,16 @@ export interface components {
             activeMasterCount: number;
             /** @enum {string} */
             availability: "SUPPORTED_WITH_SUPPLY" | "SUPPORTED_NO_SUPPLY";
+            id: string;
+            isPopular: boolean;
+            name: string;
+            region?: string;
+            slug: string;
+            timezone: string;
+        };
+        CityManifestDto: {
+            /** Format: int64 */
+            geonameId?: number;
             id: string;
             isPopular: boolean;
             name: string;
@@ -8955,6 +9879,18 @@ export interface components {
             repeatClientRate: number;
             /** Format: int64 */
             totalClients: number;
+        };
+        ClientLookupDto: {
+            /** Format: uuid */
+            clientId: string;
+            /** Format: int64 */
+            completedVisits: number;
+            /** Format: uuid */
+            lastServiceId?: string;
+            /** Format: date-time */
+            lastVisitAt?: string;
+            maskedPhone: string;
+            name?: string;
         };
         ClientNoteDto: {
             alert?: string;
@@ -9093,7 +10029,7 @@ export interface components {
             /** Format: uuid */
             serviceId: string;
             /** @enum {string} */
-            source?: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING" | "SALON" | "SHARED";
+            source?: "DIRECT" | "SEARCH" | "FAVORITE" | "REBOOK" | "GIFT_CARD" | "RECURRING" | "SALON" | "SHARED" | "WALK_IN";
             /** Format: date-time */
             startsAt: string;
             /** Format: uuid */
@@ -9142,7 +10078,7 @@ export interface components {
             discountCapKopecks?: number;
             /** @enum {string} */
             discountType: "PERCENT" | "FIXED";
-            /** Format: int32 */
+            /** Format: int64 */
             discountValue: number;
             /** Format: int32 */
             maxUsesPerUser: number;
@@ -9158,6 +10094,9 @@ export interface components {
             validFrom?: string;
             /** Format: date-time */
             validUntil?: string;
+        };
+        CreateQuickReplyDto: {
+            text: string;
         };
         CreateReplyDto: {
             effectiveIsInternal: boolean;
@@ -9264,6 +10203,8 @@ export interface components {
             /** @enum {string} */
             source?: "BOOKING_DETAIL" | "PROFILE" | "DIRECT";
             subject?: string;
+            /** Format: uuid */
+            threadId?: string;
             /** @enum {string} */
             type: "COMPLAINT" | "GENERAL";
         };
@@ -9534,6 +10475,25 @@ export interface components {
             count: number;
             name: string;
         };
+        GeocodeBackfillResult: {
+            dryRun: boolean;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            geocoded: number;
+            kind: string;
+            /** Format: int32 */
+            noResult: number;
+            note?: string;
+            /** Format: int64 */
+            remaining: number;
+            /** Format: int32 */
+            resolved: number;
+            /** Format: int32 */
+            scanned: number;
+            /** Format: int32 */
+            skipped: number;
+        };
         GeographicAnalyticsDto: {
             cities: components["schemas"]["CityMetrics"][];
             meta: components["schemas"]["AnalyticsResponseMeta"];
@@ -9604,6 +10564,34 @@ export interface components {
             /** Format: date-time */
             verifiedAt: string;
         };
+        ImportPreviewDto: {
+            /** Format: int32 */
+            degraded: number;
+            mappedColumns: string[];
+            rows: components["schemas"]["ImportPreviewRowDto"][];
+            /** Format: int32 */
+            toCreate: number;
+            /** Format: int32 */
+            toLink: number;
+            /** Format: int32 */
+            toSkip: number;
+            /** Format: int32 */
+            totalRows: number;
+            truncated: boolean;
+        };
+        ImportPreviewRowDto: {
+            /** @enum {string} */
+            action: "CREATE" | "LINK_EXISTING" | "SKIP" | "DUPLICATE_IN_FILE";
+            degraded: boolean;
+            email?: string;
+            /** Format: uuid */
+            existingClientId?: string;
+            issues: string[];
+            name?: string;
+            phone?: string;
+            /** Format: int32 */
+            rowNumber: number;
+        };
         InboxNotificationDto: {
             body: string;
             /** Format: date-time */
@@ -9611,7 +10599,7 @@ export interface components {
             /** Format: uuid */
             entityId?: string;
             /** @enum {string} */
-            entityType?: "BOOKING" | "TICKET" | "REVIEW" | "PAYMENT" | "MASTER" | "WAITLIST";
+            entityType?: "BOOKING" | "TICKET" | "REVIEW" | "PAYMENT" | "MASTER" | "WAITLIST" | "CHAT_THREAD";
             /** Format: uuid */
             id: string;
             read: boolean;
@@ -9650,6 +10638,20 @@ export interface components {
             questions: components["schemas"]["IntakeQuestionDto"][];
             /** Format: date-time */
             submittedAt: string;
+        };
+        InventoryItemDto: {
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            lowStock: boolean;
+            /** Format: int64 */
+            lowStockThresholdMilliunits?: number;
+            name: string;
+            /** Format: int64 */
+            stockMilliunits: number;
+            unit: string;
+            /** Format: int64 */
+            unitCostKopecks: number;
         };
         KillSwitchesDto: {
             booking: boolean;
@@ -9777,6 +10779,7 @@ export interface components {
             /** Format: int32 */
             internalRating?: number;
             lastSalonMasterName?: string;
+            lastServiceId?: string;
             /** Format: date-time */
             lastVisitAt?: string;
             lastVisitNotes?: string;
@@ -9819,6 +10822,10 @@ export interface components {
             gmvKopecks: number;
             /** Format: double */
             lifetimeRepeatClientRate?: number;
+            /** Format: int64 */
+            marginKopecks: number;
+            /** Format: int64 */
+            materialCostKopecks: number;
             meta: components["schemas"]["AnalyticsResponseMeta"];
             revenueTimeline: components["schemas"]["TimelinePoint"][];
             /** Format: int64 */
@@ -9883,6 +10890,8 @@ export interface components {
             bufferMinutes: number;
             /** Format: int32 */
             cancellationWindowHours: number;
+            /** Format: double */
+            chatResponseMinutes?: number;
             city: string;
             cityId?: string;
             /** Format: double */
@@ -9909,6 +10918,9 @@ export interface components {
             maxAdvanceDays: number;
             /** Format: int32 */
             minAdvanceMinutes: number;
+            moderationReasonCategory?: string;
+            moderationReasonNote?: string;
+            moderationStatus?: string;
             onVacation: boolean;
             portfolio: components["schemas"]["PortfolioPhotoDto"][];
             precisionLevel: string;
@@ -9954,6 +10966,8 @@ export interface components {
             bio?: string;
             /** Format: int32 */
             bookingsLast30d: number;
+            /** Format: double */
+            chatResponseMinutes?: number;
             city: string;
             cityId?: string;
             /** Format: date-time */
@@ -9980,6 +10994,7 @@ export interface components {
             /** Format: date-time */
             nextSlotAt?: string;
             onVacation: boolean;
+            portfolioPreview: string[];
             precisionLevel: string;
             profileType: string;
             /** Format: int64 */
@@ -10007,6 +11022,18 @@ export interface components {
             masterId: string;
             /** Format: int64 */
             totalBookings: number;
+        };
+        MasterRecurringBookingDto: {
+            /** Format: uuid */
+            clientId: string;
+            /** Format: date */
+            endsOn?: string;
+            /** Format: int32 */
+            intervalWeeks: number;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: date-time */
+            startsAt: string;
         };
         MasterRevenueDto: {
             city: string;
@@ -10095,6 +11122,11 @@ export interface components {
             hard: components["schemas"]["PlatformVersionsDto"];
             soft: components["schemas"]["PlatformVersionsDto"];
         };
+        ModerateMasterDto: {
+            /** @enum {string} */
+            category: "PHOTO_QUALITY" | "STOCK_OR_NOT_OWN_PHOTO" | "CONTACT_INFO_IN_PROFILE" | "INCOMPLETE_PROFILE" | "WRONG_CATEGORY" | "INAPPROPRIATE_CONTENT" | "PROHIBITED_OR_UNLICENSED_SERVICE" | "SUSPECTED_FRAUD" | "OTHER";
+            note: string;
+        };
         ModeratePortfolioDto: {
             reason: string;
             /** @enum {string} */
@@ -10118,6 +11150,16 @@ export interface components {
             reviewsOldestPendingAt?: string;
             /** Format: int64 */
             reviewsPending: number;
+        };
+        MoveBookingDto: {
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: uuid */
+            moveId: string;
+            notifyClient: boolean;
+            /** Format: date-time */
+            startsAt: string;
+            validateOnly: boolean;
         };
         NotificationAnalyticsDto: {
             byChannel: components["schemas"]["ChannelBreakdown"][];
@@ -10174,6 +11216,11 @@ export interface components {
             /** Format: int64 */
             count: number;
             name: string;
+        };
+        OpenDirectChatResultDto: {
+            message: components["schemas"]["ChatMessageDto"];
+            /** Format: uuid */
+            threadId: string;
         };
         OperationalHealthDto: {
             /** Format: date-time */
@@ -10376,6 +11423,14 @@ export interface components {
             /** Format: int64 */
             pendingAmountKopecks: number;
         };
+        PendingCountsDto: {
+            /** Format: int64 */
+            addressesNeedingVerification: number;
+            /** Format: int64 */
+            moderationPending: number;
+            /** Format: int64 */
+            portfolioPending: number;
+        };
         PendingPhoneChangeDto: {
             /** Format: date-time */
             createdAt: string;
@@ -10542,6 +11597,7 @@ export interface components {
             contentType: string;
             /** Format: int64 */
             fileSize: number;
+            purpose?: string;
         };
         PresignedUrlResponseDto: {
             key: string;
@@ -10600,6 +11656,11 @@ export interface components {
             message: string;
             /** Format: int32 */
             scoreImpact: number;
+        };
+        QuickReplyDto: {
+            id: string;
+            isDefault: boolean;
+            text: string;
         };
         QuietHoursDto: {
             end: string;
@@ -10727,11 +11788,24 @@ export interface components {
         RejectPayoutSettingsDto: {
             reason: string;
         };
+        RemindResultDto: {
+            /** Format: int32 */
+            sent: number;
+            skipReasons: {
+                [key: string]: number;
+            };
+            /** Format: int32 */
+            skipped: number;
+        };
         ReorderPortfolioDto: {
             photoIds: string[];
         };
         ReorderServicesDto: {
             serviceIds: string[];
+        };
+        RequestVerificationDto: {
+            channel: string;
+            reason?: string;
         };
         RescheduleBookingDto: {
             /** Format: date-time */
@@ -10766,6 +11840,18 @@ export interface components {
             /** Format: date */
             cohortWeek: string;
             retentionByWeek: number[];
+        };
+        RetentionSummaryDto: {
+            /** Format: int64 */
+            atRiskCount: number;
+            /** Format: int32 */
+            periodDays: number;
+            /** Format: int64 */
+            recoveredCount: number;
+            /** Format: int64 */
+            recoveredRubles: number;
+            /** Format: int64 */
+            sentCount: number;
         };
         RetryPayoutDto: {
             reason: string;
@@ -11298,6 +12384,12 @@ export interface components {
             searchCategoryCoverage: number;
         };
         SendChatMessageDto: {
+            attachmentContentType?: string;
+            /** Format: int32 */
+            attachmentHeight?: number;
+            attachmentObjectKey?: string;
+            /** Format: int32 */
+            attachmentWidth?: number;
             /** Format: uuid */
             clientMessageId?: string;
             message: string;
@@ -11343,6 +12435,10 @@ export interface components {
             completed: number;
             /** Format: double */
             completionRate?: number;
+            /** Format: int64 */
+            marginKopecks: number;
+            /** Format: int64 */
+            materialCostKopecks: number;
             name: string;
             /** Format: int64 */
             revenueKopecks: number;
@@ -11354,6 +12450,20 @@ export interface components {
             name: string;
             /** Format: int32 */
             order: number;
+        };
+        ServiceMaterialDto: {
+            /** Format: uuid */
+            inventoryItemId: string;
+            name: string;
+            /** Format: int64 */
+            quantityMilliunits: number;
+            unit: string;
+        };
+        ServiceMaterialLine: {
+            /** Format: uuid */
+            inventoryItemId: string;
+            /** Format: int64 */
+            quantityMilliunits: number;
         };
         ServicePackageDto: {
             active: boolean;
@@ -11433,6 +12543,9 @@ export interface components {
             /** @enum {string} */
             category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
         };
+        SetServiceMaterialsDto: {
+            materials: components["schemas"]["ServiceMaterialLine"][];
+        };
         SetStaffPasswordDto: {
             password: string;
             reason: string;
@@ -11463,6 +12576,9 @@ export interface components {
         SlotDto: {
             /** Format: date-time */
             endsAt: string;
+            /** Format: int32 */
+            gapScore?: number;
+            recommendationReason?: string;
             /** Format: date-time */
             startsAt: string;
         };
@@ -12017,6 +13133,16 @@ export interface components {
             note?: string;
             referralSource?: string;
         };
+        UpsertInventoryItemDto: {
+            /** Format: int64 */
+            lowStockThresholdMilliunits?: number;
+            name: string;
+            /** Format: int64 */
+            stockMilliunits: number;
+            unit: string;
+            /** Format: int64 */
+            unitCostKopecks: number;
+        };
         UpsertMasterProfileDto: {
             accessNotes?: {
                 [key: string]: string;
@@ -12247,6 +13373,21 @@ export interface components {
             serviceName: string;
             /** @enum {string} */
             status: "ACTIVE" | "OFFERED" | "BOOKED" | "EXPIRED" | "CANCELLED";
+        };
+        WalkInBookingDto: {
+            additionalServiceIds?: string[];
+            /** Format: uuid */
+            clientId?: string;
+            clientName?: string;
+            clientPhone?: string;
+            clientRequest?: string;
+            notifyClient: boolean;
+            /** Format: uuid */
+            salonMasterId?: string;
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: date-time */
+            startsAt: string;
         };
     };
     responses: never;
@@ -12956,6 +14097,7 @@ export interface operations {
                 entityId?: string;
                 from?: string;
                 to?: string;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -12974,6 +14116,26 @@ export interface operations {
             };
         };
     };
+    listAuditActions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListString"];
+                };
+            };
+        };
+    };
     exportAudit: {
         parameters: {
             query?: {
@@ -12983,6 +14145,7 @@ export interface operations {
                 entityId?: string;
                 from?: string;
                 to?: string;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -13201,7 +14364,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "SCHEDULED" | "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED" | "FAILED";
@@ -13225,7 +14388,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -13397,7 +14560,7 @@ export interface operations {
             };
         };
     };
-    preview: {
+    preview_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13660,7 +14823,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query?: {
                 page?: number;
@@ -13705,7 +14868,31 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    run: {
+        parameters: {
+            query?: {
+                kind?: "MASTER" | "SALON" | "ALL";
+                limit?: number;
+                dryRun?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGeocodeBackfillResult"];
+                };
+            };
+        };
+    };
+    list_13: {
         parameters: {
             query?: {
                 threshold?: number;
@@ -13755,6 +14942,30 @@ export interface operations {
             };
         };
     };
+    listMasterModerationQueue: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "BLOCKED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
     verifyMasterAddress: {
         parameters: {
             query?: never;
@@ -13781,6 +14992,80 @@ export interface operations {
             };
         };
     };
+    approveMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
+    deleteMasterAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    blockMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateMasterDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
     toggleFeatured: {
         parameters: {
             query?: never;
@@ -13803,6 +15088,81 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseFeaturedMasterDto"];
+                };
+            };
+        };
+    };
+    listMasterPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminPortfolioPhotoDto"];
+                };
+            };
+        };
+    };
+    deleteMasterPortfolioPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
+    rejectMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateMasterDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
                 };
             };
         };
@@ -14088,6 +15448,26 @@ export interface operations {
             };
         };
     };
+    pendingCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePendingCountsDto"];
+                };
+            };
+        };
+    };
     listPortfolio: {
         parameters: {
             query?: {
@@ -14162,7 +15542,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 page?: number;
@@ -14185,7 +15565,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -14682,7 +16062,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14702,7 +16082,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -14862,6 +16242,7 @@ export interface operations {
                 page?: number;
                 size?: number;
                 role?: "CLIENT" | "MASTER" | "SUPPORT" | "FINANCE" | "ADMIN" | "SUPER_ADMIN";
+                needsAttention?: boolean;
             };
             header?: never;
             path?: never;
@@ -14898,6 +16279,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    deleteUserAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -14976,6 +16383,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminUserDto"];
+                };
+            };
+        };
+    };
+    requestVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestVerificationDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -15179,7 +16612,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -15260,6 +16693,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateBookingDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
+                };
+            };
+        };
+    };
+    createWalkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalkInBookingDto"];
             };
         };
         responses: {
@@ -15672,6 +17129,32 @@ export interface operations {
             };
         };
     };
+    moveBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveBookingDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
+                };
+            };
+        };
+    };
     markNoShow: {
         parameters: {
             query?: never;
@@ -15966,6 +17449,236 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    listThreads: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                q?: string;
+                filter?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseChatInboxPageDto"];
+                };
+            };
+        };
+    };
+    block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    unblock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    toggle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringBoolean"];
+                };
+            };
+        };
+    };
+    threadInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseChatThreadInfoDto"];
+                };
+            };
+        };
+    };
+    threadMessages: {
+        parameters: {
+            query?: {
+                afterMessageId?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseChatMessagesResponseDto"];
+                };
+            };
+        };
+    };
+    threadSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendChatMessageDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseChatMessageDto"];
+                };
+            };
+        };
+    };
+    threadRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMarkReadResultDto"];
+                };
+            };
+        };
+    };
+    threadReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    unreadTotal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseChatUnreadTotalDto"];
                 };
             };
         };
@@ -16794,7 +18507,82 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportPreviewDto"];
+                };
+            };
+        };
+    };
+    lookupClientByPhone: {
+        parameters: {
+            query: {
+                phone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClientLookupDto"];
+                };
+            };
+        };
+    };
+    openClientChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendChatMessageDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenDirectChatResultDto"];
+                };
+            };
+        };
+    };
+    list_12: {
         parameters: {
             query?: {
                 bookingId?: string;
@@ -16844,7 +18632,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -16906,6 +18694,81 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListClientVisitDto"];
+                };
+            };
+        };
+    };
+    addPastVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPastVisitDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringString"];
+                };
+            };
+        };
+    };
+    addClientContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddClientContactDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringString"];
+                };
+            };
+        };
+    };
+    mergeClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stubId: string;
+                survivorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringString"];
                 };
             };
         };
@@ -17079,7 +18942,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -17099,7 +18962,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -17169,6 +19032,146 @@ export interface operations {
             };
         };
     };
+    listItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListInventoryItemDto"];
+                };
+            };
+        };
+    };
+    createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertInventoryItemDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInventoryItemDto"];
+                };
+            };
+        };
+    };
+    updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertInventoryItemDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInventoryItemDto"];
+                };
+            };
+        };
+    };
+    deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    getServiceMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListServiceMaterialDto"];
+                };
+            };
+        };
+    };
+    setServiceMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetServiceMaterialsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListServiceMaterialDto"];
+                };
+            };
+        };
+    };
     myMasterPackages: {
         parameters: {
             query?: never;
@@ -17189,7 +19192,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -17466,6 +19469,72 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListQuickReplyDto"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuickReplyDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseQuickReplyDto"];
+                };
+            };
+        };
+    };
+    delete_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
     restoreProfile: {
         parameters: {
             query?: never;
@@ -17482,6 +19551,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
+    remind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRemindResultDto"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRetentionSummaryDto"];
                 };
             };
         };
@@ -18384,7 +20495,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -18514,7 +20625,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -18776,7 +20887,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -18884,7 +20995,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 page?: number;
@@ -19215,7 +21326,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -19231,6 +21342,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListRecurringBookingDto"];
+                };
+            };
+        };
+    };
+    createAsMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterRecurringBookingDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRecurringBookingDto"];
                 };
             };
         };
@@ -20507,6 +22642,28 @@ export interface operations {
             };
         };
     };
+    claimOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
+                };
+            };
+        };
+    };
     appleAuth: {
         parameters: {
             query?: never;
@@ -21042,6 +23199,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCityDetectionResultDto"];
+                };
+            };
+        };
+    };
+    getCityManifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCityManifestDto"];
                 };
             };
         };

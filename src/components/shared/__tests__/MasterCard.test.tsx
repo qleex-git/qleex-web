@@ -62,6 +62,7 @@ const master: MasterProfileSummary = {
   favoritesCount: 0, bookingsLast30d: 0, profileType: 'INDIVIDUAL',
   precisionLevel: 'NONE',
   availableSlotsPreview: [],
+  portfolioPreview: [],
 }
 
 describe('MasterCard', () => {

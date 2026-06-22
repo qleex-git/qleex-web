@@ -63,6 +63,7 @@ function makeBooking(overrides: Partial<Booking> = {}): Booking {
     startsAt: '2099-06-01T10:00:00Z',
     endsAt: '2099-06-01T11:00:00Z',
     status: 'PENDING',
+    source: 'DIRECT',
     lateCancellation: false,
     createdAt: '2024-01-01T00:00:00Z',
     master: { id: 'm1', displayName: 'Master', badges: [], precisionLevel: 'NONE', timezone: 'Europe/Moscow' },

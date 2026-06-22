@@ -42,6 +42,7 @@ const base: Booking = {
   startsAt: '2099-03-15T10:00:00Z',
   endsAt: '2099-03-15T11:00:00Z',
   status: 'PENDING',
+  source: 'DIRECT',
   lateCancellation: false,
   createdAt: '2024-01-01T00:00:00Z',
   master: { id: 'm1', displayName: 'Анна', avatarUrl: undefined, city: 'Москва', badges: [], precisionLevel: 'NONE', timezone: 'Europe/Moscow' },

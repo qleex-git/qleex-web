@@ -43,7 +43,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 const item = {
   id: 'i1', name: 'Лак', unit: 'мл', unitCostKopecks: 15000, stockMilliunits: 5000,
-  lowStockThresholdMilliunits: null, lowStock: false, active: true,
+  lowStockThresholdMilliunits: null, lowStock: false, isActive: true,
 }
 const lowItem = { ...item, id: 'i2', name: 'Ацетон', lowStock: true }
 
