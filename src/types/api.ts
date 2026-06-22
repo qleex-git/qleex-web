@@ -150,6 +150,9 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   innMasked?: string
   innVerified?: boolean
   taxStatusDeclaredAt?: string | null
+  // feature #13 — anti-burnout daily booking cap (null = no limit). Owner-view only (nulled on
+  // the public path, backend-side). Native after the next OpenAPI regen.
+  maxBookingsPerDay?: number | null
 }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']

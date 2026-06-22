@@ -12,6 +12,9 @@ export const DAYS = [
 
 export const BUFFER_PRESETS = [0, 5, 10, 15, 30, 60]
 
+// feature #13 — anti-burnout daily booking cap presets. 0 = «Без лимита» (stored as NULL).
+export const MAX_BOOKINGS_PRESETS = [0, 3, 5, 8, 10, 15]
+
 export type DaySchedule = { enabled: boolean; startTime: string; endTime: string }
 export type Schedule = Record<string, DaySchedule>
 

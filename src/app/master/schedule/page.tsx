@@ -20,6 +20,7 @@ import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 import { DAYS, defaultSchedule, todayStr, addDays, type Schedule } from './schedule-utils'
 import { ScheduleWeeklyEditor } from './ScheduleWeeklyEditor'
 import { BufferSelector } from './BufferSelector'
+import { MaxBookingsSelector } from './MaxBookingsSelector'
 import { ExceptionCalendar } from './ExceptionCalendar'
 import { VacationSection } from './VacationSection'
 import { TimeBlocksSection } from './TimeBlocksSection'
@@ -105,6 +106,42 @@ export default function MasterSchedulePage() {
   function selectBuffer(val: number) {
     setBuffer(val)
     saveBuffer(val)
+  }
+
+  // ── feature #13 — daily booking cap (anti-burnout). 0 = no limit. Individual masters only. ──
+
+  const capTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [maxBookings, setMaxBookings] = useState(profile?.maxBookingsPerDay ?? 0)
+  const [maxBookingsSynced, setMaxBookingsSynced] = useState(false)
+
+  if (profile && !maxBookingsSynced) {
+    setMaxBookingsSynced(true)
+    setMaxBookings(profile.maxBookingsPerDay ?? 0)
+  }
+
+  const saveMaxBookings = useCallback(
+    (val: number) => {
+      if (capTimer.current) clearTimeout(capTimer.current)
+      capTimer.current = setTimeout(() => {
+        if (!profile) return
+        // Targeted update — never route through the FULL-REPLACE updateProfile.
+        mastersApi
+          .updateMaxBookingsPerDay(val)
+          .then(() => {
+            qc.invalidateQueries({ queryKey: ['master', 'me'] })
+            toast.success('Лимит записей сохранён')
+          })
+          .catch(handleMutationError)
+      }, 1500)
+    },
+    [profile, qc],
+  )
+
+  useEffect(() => () => { if (capTimer.current) clearTimeout(capTimer.current) }, [])
+
+  function selectMaxBookings(val: number) {
+    setMaxBookings(val)
+    saveMaxBookings(val)
   }
 
   // ── Exceptions calendar ──
@@ -277,6 +314,12 @@ export default function MasterSchedulePage() {
         buffer={buffer}
         onSelect={selectBuffer}
       />
+
+      {/* feature #13 — daily cap is per individual master; salon-owner caps would be salon-wide
+          (out of scope), so hide the control for salon owners. */}
+      {profile?.profileType !== 'SALON_OWNER' && (
+        <MaxBookingsSelector value={maxBookings} onSelect={selectMaxBookings} />
+      )}
 
       <ExceptionCalendar
         calendarDays={calendarDays}

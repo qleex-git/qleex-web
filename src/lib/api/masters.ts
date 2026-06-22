@@ -155,6 +155,13 @@ export const mastersApi = {
     api.put<ApiResponse<MasterProfile>>('/app/masters/me/buffer', { bufferMinutes }),
 
   /**
+   * feature #13 — targeted anti-burnout daily-cap update (same targeted-endpoint rationale as
+   * updateBuffer). `0` = «Без лимита» (backend stores NULL); `1..50` = the cap.
+   */
+  updateMaxBookingsPerDay: (maxBookingsPerDay: number) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/max-bookings-per-day', { maxBookingsPerDay }),
+
+  /**
    * V41 — Master signup wizard step «выбор формы регистрации». Sets
    * tax_status (NPD/IP/OOO) and ИНН after checksum validation.
    * Idempotent rejection if already declared (must use admin endpoint
