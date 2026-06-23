@@ -252,6 +252,24 @@ describe('BookingDetailSheet', () => {
     expect(screen.queryByTestId('detail-complete-btn')).not.toBeInTheDocument()
   })
 
+  it('renders «Дублировать запись» for a master when onDuplicate is provided and calls it on click (T0.6)', () => {
+    const onDuplicate = vi.fn()
+    render(
+      <BookingDetailSheet booking={baseBooking} open onOpenChange={vi.fn()} userRole="MASTER" onDuplicate={onDuplicate} />,
+      { wrapper }
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Дублировать запись/ }))
+    expect(onDuplicate).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides «Дублировать запись» when onDuplicate is not provided', () => {
+    render(
+      <BookingDetailSheet booking={baseBooking} open onOpenChange={vi.fn()} userRole="MASTER" />,
+      { wrapper }
+    )
+    expect(screen.queryByRole('button', { name: /Дублировать запись/ })).not.toBeInTheDocument()
+  })
+
   it('calls cancel mutation when cancel button clicked', () => {
     render(
       <BookingDetailSheet booking={baseBooking} open={true} onOpenChange={vi.fn()} />,

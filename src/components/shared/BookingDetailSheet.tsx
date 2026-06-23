@@ -4,6 +4,7 @@ import { showTipsUi } from '@/lib/payment-visibility'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { CopyPlus } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
 const ReviewForm = dynamic(
@@ -66,9 +67,12 @@ interface BookingDetailSheetProps {
   // When opened from the review-request CTA (deep link `?open=<id>&review=1`),
   // auto-open the review form so the client lands directly on it (one tap).
   autoOpenReview?: boolean
+  // T0.6 «Дублировать запись» — master-only: re-book the same client + service at a new time (opens
+  // the walk-in sheet pre-filled). Provided only by the master calendar; absent → button hidden.
+  onDuplicate?: () => void
 }
 
-export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CLIENT', isSalonOwner = false, autoOpenReview = false }: BookingDetailSheetProps) {
+export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CLIENT', isSalonOwner = false, autoOpenReview = false, onDuplicate }: BookingDetailSheetProps) {
   const router = useRouter()
   const cancel = useCancelBooking()
   const confirm = useConfirmBooking()
@@ -196,6 +200,17 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
           {/* Master growth action — ask the client for a review on a completed visit. */}
           {userRole === 'MASTER' && (
             <RequestReviewButton bookingId={booking.id} status={booking.status} hasReview={booking.hasReview} />
+          )}
+
+          {/* T0.6 — duplicate this booking: rebook the same client + service at a new time (walk-in pre-filled). */}
+          {userRole === 'MASTER' && onDuplicate && (
+            <button
+              type="button"
+              onClick={onDuplicate}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-rest py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            >
+              <CopyPlus size={15} /> Дублировать запись
+            </button>
           )}
 
           <BookingActionsSection

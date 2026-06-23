@@ -59,10 +59,27 @@ export default function MasterCalendarPage() {
   // Solo walk-in state (B6)
   const [walkInOpen, setWalkInOpen] = useState(false)
   const [walkInTime, setWalkInTime] = useState<Date | null>(null)
+  // T0.6 — when set, the walk-in opens pre-filled with this client + their last service. Cleared on
+  // the empty-slot path so a normal walk-in is never accidentally pre-filled.
+  const [walkInPresetClient, setWalkInPresetClient] =
+    useState<{ clientId: string; name?: string; lastServiceId?: string } | null>(null)
   const openWalkIn = useCallback((time: Date) => {
+    setWalkInPresetClient(null)
     setWalkInTime(time)
     setWalkInOpen(true)
   }, [])
+  // T0.6 «Дублировать запись» — rebook the open booking's client + service at a new time.
+  const handleDuplicate = useCallback(() => {
+    if (!selectedBooking?.clientId) return
+    setWalkInPresetClient({
+      clientId: selectedBooking.clientId,
+      name: selectedBooking.client?.name ?? undefined,
+      lastServiceId: selectedBooking.service?.id,
+    })
+    setWalkInTime(new Date())
+    setSheetOpen(false)
+    setWalkInOpen(true)
+  }, [selectedBooking])
 
   // T2.1 — waitlist queue (solo masters). selectedDateStr drives both the «Очередь (N)» badge and the
   // sheet (shared React Query key). The hook self-gates on isWaitlistEnabled(); salon owners pass null.
@@ -360,6 +377,8 @@ export default function MasterCalendarPage() {
         onOpenChange={setSheetOpen}
         userRole="MASTER"
         isSalonOwner={isSalonOwner}
+        // Solo masters only — «Дублировать» opens the solo walk-in sheet (salon uses QuickAdd).
+        onDuplicate={!isSalonOwner ? handleDuplicate : undefined}
       />
 
       {/* Quick-add booking sheet — salon owner only */}
@@ -377,9 +396,10 @@ export default function MasterCalendarPage() {
       {!isSalonOwner && (
         <WalkInBookingSheet
           open={walkInOpen}
-          onOpenChange={setWalkInOpen}
+          onOpenChange={(o) => { setWalkInOpen(o); if (!o) setWalkInPresetClient(null) }}
           startsAt={walkInTime}
           services={walkInServices}
+          presetClient={walkInPresetClient}
         />
       )}
 
