@@ -27,9 +27,9 @@ import { isWaitlistEnabled } from '@/lib/features'
 import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
-import { useState, type RefObject } from 'react'
+import { useState, useRef, useEffect, type RefObject } from 'react'
 
-const STEP_ORDER: Step[] = ['variant', 'date', 'slot', 'confirm', 'done']
+const STEP_ORDER: Step[] = ['variant', 'date', 'confirm', 'done']
 
 function StepProgressBar({ currentStep }: { currentStep: Step }) {
   const idx = STEP_ORDER.indexOf(currentStep)
@@ -82,6 +82,14 @@ export function BookingSheet({
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const canJoinWaitlist = isWaitlistEnabled() && isAuthenticated && !!waitlistContext
 
+  // Merged date+time step: bring the inline slot list into view once a date is chosen.
+  const slotSectionRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (currentStep === 'date' && dateStep.date) {
+      slotSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [currentStep, dateStep.date])
+
   return (
     <>
       <ResponsiveSheet
@@ -108,19 +116,20 @@ export function BookingSheet({
             />
           )}
 
+          {/* Merged date+time: calendar + the chosen day's slots on one screen (auth happens at slot-pick). */}
           {currentStep === 'date' && (
-            <BookingStepDate
-              {...dateStep}
-              className={stepMotion.className}
-            />
-          )}
-
-          {currentStep === 'slot' && (
-            <BookingStepSlot
-              {...slotStep}
-              onJoinWaitlist={canJoinWaitlist ? () => setWaitlistOpen(true) : undefined}
-              className={stepMotion.className}
-            />
+            <div className={stepMotion.className}>
+              <BookingStepDate {...dateStep} />
+              {dateStep.date && (
+                <div ref={slotSectionRef} className="mt-6 border-t border-rest pt-5">
+                  <h3 className="mb-3 font-display text-[15px] font-semibold text-foreground">Выберите время</h3>
+                  <BookingStepSlot
+                    {...slotStep}
+                    onJoinWaitlist={canJoinWaitlist ? () => setWaitlistOpen(true) : undefined}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
           {currentStep === 'confirm' && confirmStep.viewModel && (

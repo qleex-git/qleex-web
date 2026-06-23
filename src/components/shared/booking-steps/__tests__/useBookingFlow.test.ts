@@ -151,9 +151,10 @@ describe('useBookingFlow — initial state', () => {
   it('exposes step titles for all steps', () => {
     const { result } = renderFlow()
     expect(Object.keys(result.current.titles)).toEqual([
-      'service', 'variant', 'date', 'slot', 'confirm', 'done',
+      'service', 'variant', 'date', 'confirm', 'done',
     ])
     expect(result.current.titles.service).toBe('Выберите услугу')
+    expect(result.current.titles.date).toBe('Выберите дату и время')
     expect(result.current.titles.done).toBe('Запись создана!')
   })
 })
@@ -173,7 +174,7 @@ describe('useBookingFlow — service selection', () => {
     expect(result.current.variantStep.variants).toHaveLength(2)
   })
 
-  it('opens auth sheet when not authenticated', () => {
+  it('does NOT open auth on service-pick — auth is deferred to slot-pick', () => {
     vi.mocked(useAuthStore).mockImplementation((sel) => {
       const state = { isAuthenticated: false } as never
       return sel ? (sel as (s: never) => unknown)(state) : state
@@ -182,9 +183,9 @@ describe('useBookingFlow — service selection', () => {
     const { result } = renderFlow()
     act(() => result.current.servicesStep.onSelectService(svc1))
 
-    expect(mockOpenAuth).toHaveBeenCalled()
-    // Should close the sheet
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    // Anonymous users browse the merged date+time step on public data; no auth yet.
+    expect(result.current.currentStep).toBe('date')
+    expect(mockOpenAuth).not.toHaveBeenCalled()
   })
 })
 
@@ -205,23 +206,24 @@ describe('useBookingFlow — variant selection', () => {
 })
 
 describe('useBookingFlow — date + slot', () => {
-  it('dateStep.onNext advances to slot step', () => {
+  it('dateStep.onNext keeps the merged date step (slots render inline)', () => {
     const { result } = renderFlow()
     act(() => result.current.servicesStep.onSelectService(svc1))
     act(() => result.current.dateStep.onNext())
-    expect(result.current.currentStep).toBe('slot')
+    expect(result.current.currentStep).toBe('date')
   })
 
-  it('dateStep.onNext opens auth sheet when not authenticated', () => {
+  it('selecting a slot opens auth + closes the sheet when not authenticated', () => {
     vi.mocked(useAuthStore).mockImplementation((sel) => {
       const state = { isAuthenticated: false } as never
       return sel ? (sel as (s: never) => unknown)(state) : state
     })
     const { result } = renderFlow()
     act(() => result.current.servicesStep.onSelectService(svc1))
-    // re-render picks up new auth state — simulate by calling dateStep.onNext
-    act(() => result.current.dateStep.onNext())
+    act(() => result.current.slotStep.onSelectSlot({ startsAt: '2025-06-15T10:00:00Z', endsAt: '2025-06-15T11:00:00Z' }))
     expect(mockOpenAuth).toHaveBeenCalled()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(result.current.currentStep).not.toBe('confirm')
   })
 
   it('selecting slot advances to confirm step', () => {
@@ -234,23 +236,13 @@ describe('useBookingFlow — date + slot', () => {
 })
 
 describe('useBookingFlow — handleBack', () => {
-  it('from slot goes to date', () => {
+  it('from confirm goes back to the merged date step', () => {
     const { result } = renderFlow()
     act(() => result.current.servicesStep.onSelectService(svc1))
-    act(() => result.current.dateStep.onNext())
-    expect(result.current.currentStep).toBe('slot')
-    act(() => result.current.handleBack())
-    expect(result.current.currentStep).toBe('date')
-  })
-
-  it('from confirm goes to slot', () => {
-    const { result } = renderFlow()
-    act(() => result.current.servicesStep.onSelectService(svc1))
-    act(() => result.current.dateStep.onNext())
     act(() => result.current.slotStep.onSelectSlot({ startsAt: 'a', endsAt: 'b' }))
     expect(result.current.currentStep).toBe('confirm')
     act(() => result.current.handleBack())
-    expect(result.current.currentStep).toBe('slot')
+    expect(result.current.currentStep).toBe('date')
   })
 
   it('from date without variants resets and closes', () => {

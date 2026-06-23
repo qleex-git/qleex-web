@@ -7,6 +7,7 @@ vi.mock('@/hooks/useMasters', () => ({
   useMaster: vi.fn(),
   useMasterBySlug: vi.fn().mockReturnValue({ data: undefined, isLoading: false }),
   useMasterSlots: vi.fn().mockReturnValue({ data: [], isLoading: false }),
+  useNextSlot: vi.fn().mockReturnValue({ data: null }),
 }))
 vi.mock('@/hooks/useReviews', () => ({
   useMasterReviews: vi.fn(),

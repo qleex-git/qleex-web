@@ -1,6 +1,7 @@
 import type { MasterService, ServiceVariant, PaymentMode, SavedPaymentMethod } from '@/types/api'
 
-export type Step = 'service' | 'variant' | 'date' | 'slot' | 'confirm' | 'done'
+// 'date' is the merged date+time step (calendar + inline slots); the old standalone 'slot' step is gone.
+export type Step = 'service' | 'variant' | 'date' | 'confirm' | 'done'
 
 export interface ConfirmViewModel {
   masterName: string

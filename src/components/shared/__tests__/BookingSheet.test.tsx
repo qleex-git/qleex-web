@@ -18,6 +18,7 @@ vi.mock('@/hooks/useMasters', () => ({
     ],
     isLoading: false,
   }),
+  useNextSlot: () => ({ data: null }),
 }))
 
 vi.mock('@/hooks/useBookings', () => ({
@@ -201,9 +202,9 @@ describe('BookingSheet', () => {
 
   it('navigates to date step after selecting service', async () => {
     renderSheet({ initialServiceId: 's1' })
-    // With initialServiceId, component starts directly on date step
+    // With initialServiceId, component starts directly on the merged date+time step.
     await waitFor(() => {
-      expect(screen.getByText('Выберите дату')).toBeInTheDocument()
+      expect(screen.getByText('Выберите дату и время')).toBeInTheDocument()
     })
   })
 

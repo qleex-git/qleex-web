@@ -135,8 +135,7 @@ export function useBookingFlow({
       if (service?.variants && service.variants.length > 0) setStep('variant')
       else { reset(); onOpenChange(false) }
     }
-    else if (step === 'slot') setStep('date')
-    else if (step === 'confirm') setStep('slot')
+    else if (step === 'confirm') setStep('date')
   }
 
   // ── Derived selectors ───────────────────────────────────────────────────
@@ -173,8 +172,7 @@ export function useBookingFlow({
   const titles: Record<Step, string> = {
     service: 'Выберите услугу',
     variant: 'Выберите вариант',
-    date: 'Выберите дату',
-    slot: 'Выберите время',
+    date: 'Выберите дату и время',
     confirm: 'Подтверждение',
     done: 'Запись создана!',
   }
@@ -210,11 +208,8 @@ export function useBookingFlow({
     setSelectedVariant(null)
     setAdditionalServiceIds([])
     track('service_selected', { serviceId: s.id, serviceTitle: s.title, masterId: master.id })
-    if (!isAuthenticated) {
-      handleOpenChange(false)
-      openAuth()
-      return
-    }
+    // Auth is deferred to slot-pick (merged date+time flow): anonymous users browse services,
+    // variants, dates and slots on public endpoints, and only sign in to commit to a time.
     track('booking_started', { masterId: master.id })
     setStep(s.variants && s.variants.length > 0 ? 'variant' : 'date')
   }
@@ -233,19 +228,22 @@ export function useBookingFlow({
     setSlot(null)
   }
 
+  // Merged date+time step: picking a date just reveals its slots inline (no step change, no auth).
   function handleDateNext() {
     track('date_selected', { date, masterId: master.id })
-    if (!isAuthenticated) {
-      handleOpenChange(false)
-      openAuth()
-      return
-    }
-    setStep('slot')
   }
 
   function handleSelectSlot(s: { startsAt: string; endsAt: string }) {
-    setSlot(s)
     track('slot_selected', { startsAt: s.startsAt, masterId: master.id })
+    // Auth gate lives here now (commit point). Anonymous users browse freely up to this tap.
+    // Close cleanly (confirmClose, no abandon-prompt — this is a gate redirect, not a user close)
+    // then hand off to the auth sheet.
+    if (!isAuthenticated) {
+      confirmClose()
+      openAuth()
+      return
+    }
+    setSlot(s)
     setStep('confirm')
   }
 

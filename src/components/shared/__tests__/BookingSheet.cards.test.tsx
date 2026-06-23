@@ -70,6 +70,7 @@ vi.mock('@/hooks/useMasters', () => ({
     data: [{ startsAt: '2099-06-01T10:00:00Z', endsAt: '2099-06-01T11:00:00Z' }],
     isLoading: false,
   }),
+  useNextSlot: () => ({ data: null }),
 }))
 
 vi.mock('@/hooks/usePublicAvailability', () => ({
