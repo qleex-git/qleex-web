@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Search, User, UserPlus, Check, Sparkles } from 'lucide-react'
+import { Search, User, UserPlus, Check, Sparkles, AlertTriangle } from 'lucide-react'
 import { useClients } from '@/hooks/useClientCrm'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useClientLookup } from '@/hooks/useWalkIn'
@@ -111,17 +111,34 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
             className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
           />
           {dup && (
-            <button
-              type="button"
-              onClick={() => onSelect({ kind: 'existing', clientId: dup.clientId, name: dup.name ?? 'Клиент', lastServiceId: dup.lastServiceId ?? undefined })}
-              className="flex w-full items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-left text-sm"
-            >
-              <Sparkles size={14} className="shrink-0 text-emerald-600" />
-              <span>
-                Это <b>{dup.name ?? 'клиент'}</b>?
-                {dup.lastVisitAt && <span className="text-text-muted"> · был {format(new Date(dup.lastVisitAt), 'd MMM', { locale: ru })}</span>}
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onSelect({ kind: 'existing', clientId: dup.clientId, name: dup.name ?? 'Клиент', lastServiceId: dup.lastServiceId ?? undefined })}
+                className="flex w-full items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-left text-sm"
+              >
+                <Sparkles size={14} className="shrink-0 text-emerald-600" />
+                <span>
+                  Это <b>{dup.name ?? 'клиент'}</b>?
+                  {dup.lastVisitAt && <span className="text-text-muted"> · был {format(new Date(dup.lastVisitAt), 'd MMM', { locale: ru })}</span>}
+                </span>
+              </button>
+              {/* feature #1 «Депозит по риску» — reliability badge. Shown only when the backend feature
+                  is on (the fields are null otherwise) and the client is not LOW-risk. */}
+              {dup.reliabilityRisk && dup.reliabilityRisk !== 'LOW' && (
+                <div className={cn(
+                  'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs',
+                  dup.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
+                )}>
+                  <AlertTriangle size={13} className="shrink-0" />
+                  <span>
+                    {dup.reliabilityRisk === 'HIGH' ? 'Высокий риск неявки' : 'Средний риск неявки'}
+                    {(dup.noShowCount ?? 0) > 0 && ` · неявок: ${dup.noShowCount}`}
+                    {(dup.recommendedDepositPercent ?? 0) > 0 && ` · депозит ${dup.recommendedDepositPercent}%`}
+                  </span>
+                </div>
+              )}
+            </>
           )}
           <input
             value={newName}

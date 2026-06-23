@@ -75,6 +75,25 @@ describe('ClientPicker', () => {
     expect(onSelect).toHaveBeenCalledWith({ kind: 'existing', clientId: 'c9', name: 'Пётр', lastServiceId: 's1' })
   })
 
+  it('shows the deposit-risk reliability badge for a high-risk returning client (#1)', async () => {
+    lookupData = { clientId: 'c9', name: 'Пётр', reliabilityRisk: 'HIGH', noShowCount: 2, recommendedDepositPercent: 50 }
+    const user = userEvent.setup()
+    render(<ClientPicker selected={null} onSelect={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /Новый/ }))
+    await user.type(screen.getByLabelText('Телефон клиента'), '89990000000')
+    expect(await screen.findByText(/Высокий риск неявки.*неявок: 2.*депозит 50%/)).toBeInTheDocument()
+  })
+
+  it('hides the reliability badge for a LOW-risk client (or when the feature is off)', async () => {
+    lookupData = { clientId: 'c9', name: 'Пётр', reliabilityRisk: 'LOW' }
+    const user = userEvent.setup()
+    render(<ClientPicker selected={null} onSelect={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /Новый/ }))
+    await user.type(screen.getByLabelText('Телефон клиента'), '89990000000')
+    await screen.findByRole('button', { name: /Это/ }) // dup chip present
+    expect(screen.queryByText(/риск неявки/)).not.toBeInTheDocument()
+  })
+
   it('shows the selected client and clears it on «Изменить»', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()

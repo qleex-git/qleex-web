@@ -122,6 +122,13 @@ export interface ClientLookup {
   lastVisitAt?: string
   completedVisits: number
   lastServiceId?: string
+  // feature #1 «Депозит по риску» — booking-time reliability signal. All null when the backend
+  // deposit-risk feature is off (app.deposit.risk.enabled). recommendedDepositPercent = what a
+  // deposit WOULD be (charged only once payments are live).
+  reliabilityRisk?: 'LOW' | 'MEDIUM' | 'HIGH' | null
+  noShowCount?: number | null
+  lateCancelCount?: number | null
+  recommendedDepositPercent?: number | null
 }
 
 export const crmApi = {
