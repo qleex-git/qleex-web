@@ -103,6 +103,17 @@ describe('ClientCardSheet', () => {
       .toHaveTextContent(/Высокий риск неявки.*неявок: 2.*отмен: 1.*депозит 50%/)
   })
 
+  it('renders the reliability badge for a MEDIUM-risk client (amber branch, отмен hidden at 0)', () => {
+    reliabilityData = { reliabilityRisk: 'MEDIUM', noShowCount: 1, lateCancelCount: 0, recommendedDepositPercent: 20 }
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    const badge = screen.getByTestId('client-card-reliability')
+    expect(badge).toHaveTextContent(/Средний риск неявки.*неявок: 1.*депозит 20%/)
+    expect(badge).not.toHaveTextContent(/отмен/) // lateCancelCount 0 → отмен segment omitted
+  })
+
   it('hides the reliability badge for a LOW-risk client (or when the feature is off → null)', () => {
     reliabilityData = { reliabilityRisk: 'LOW', noShowCount: 0, lateCancelCount: 0, recommendedDepositPercent: 0 }
     render(
