@@ -213,6 +213,16 @@ export function isFinanceEnabled(): boolean {
 }
 
 /**
+ * Salon payroll (Фаза 4) — staff earnings schemes + расчётные ведомости (/master/payroll).
+ * Salon-owner only (the backend is owner-scoped + 404s non-owners). Build-time only (NEXT_PUBLIC_*);
+ * the runtime kill-switch is the backend `app.finance.payroll.enabled` (env `APP_FINANCE_PAYROLL_ENABLED`).
+ * Turn both on together. The actual payout stays gated by app.payments.enabled — this is management accounting.
+ */
+export function isPayrollEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PAYROLL_ENABLED === 'true'
+}
+
+/**
  * Tier 2 #6 «Налоговая копилка» — the master's НПД reserve estimate (/master/tax).
  * Build-time only (NEXT_PUBLIC_*); the runtime kill-switch is the backend `app.tax.enabled`
  * (env `APP_TAX_ENABLED`), which 404s every tax endpoint. Turn both on together.

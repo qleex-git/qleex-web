@@ -48,6 +48,10 @@ import type {
   UpsertExpense,
   MasterOccupancy,
   MonthlyPnlPoint,
+  StaffPayrollRow,
+  PayrollConfig,
+  UpsertPayrollConfig,
+  PayrollStatement,
 } from '@/types/api'
 
 /**
@@ -467,4 +471,21 @@ export const mastersApi = {
 
   deleteExpense: (id: string) =>
     api.delete<ApiResponse<void>>(`/app/masters/me/expenses/${id}`),
+
+  // Payroll (Фаза 4) — salon-owner only, gated by app.finance.payroll.enabled (404 when off)
+  getPayrollStaff: () =>
+    api.get<ApiResponse<StaffPayrollRow[]>>('/app/masters/me/payroll/staff').then(r => r.data.data),
+
+  setPayrollConfig: (salonMasterId: string, data: UpsertPayrollConfig) =>
+    api.put<ApiResponse<PayrollConfig>>(`/app/masters/me/payroll/staff/${salonMasterId}/config`, data),
+
+  generatePayrollStatement: (salonMasterId: string, from: string, to: string) =>
+    api.post<ApiResponse<PayrollStatement>>('/app/masters/me/payroll/statements', null, {
+      params: { salonMasterId, from: dayToInstant(from), to: dayToInstant(to, true) },
+    }),
+
+  getPayrollStatements: (salonMasterId: string) =>
+    api.get<ApiResponse<PayrollStatement[]>>('/app/masters/me/payroll/statements', {
+      params: { salonMasterId },
+    }).then(r => r.data.data),
 }

@@ -1032,3 +1032,41 @@ export interface MonthlyPnlPoint {
   netProfitKopecks: number
   incomeKopecks: number
 }
+
+// ─── Salon payroll (Фаза 4) ─────────────────────────────────────────────────
+export type PayrollSchemeType = 'PERCENT_OF_REVENUE' | 'SALARY'
+
+export interface PayrollConfig {
+  salonMasterId: string
+  schemeType: PayrollSchemeType
+  /** Basis points (4000 = 40%) for PERCENT_OF_REVENUE; null for SALARY. */
+  percentBps?: number | null
+  salaryKopecks?: number | null
+}
+
+export interface StaffPayrollRow {
+  salonMasterId: string
+  displayName: string
+  isActive: boolean
+  config?: PayrollConfig | null
+}
+
+export interface UpsertPayrollConfig {
+  schemeType: PayrollSchemeType
+  percentBps?: number | null
+  salaryKopecks?: number | null
+}
+
+export interface PayrollStatement {
+  id: string
+  salonMasterId: string
+  periodFrom: string
+  periodTo: string
+  schemeType: PayrollSchemeType
+  percentBps?: number | null
+  salaryKopecks?: number | null
+  serviceRevenueKopecks: number
+  completedBookings: number
+  earnedKopecks: number
+  generatedAt: string
+}

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins, Search,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins, Search, HandCoins,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { useQuery } from '@tanstack/react-query'
@@ -18,7 +18,7 @@ import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
-import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled, isFinanceEnabled } from '@/lib/features'
+import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 interface NavGroup { section: string | null; items: NavItem[] }
@@ -69,6 +69,7 @@ const SALON_GROUPS: NavGroup[] = [
   ] },
   { section: 'Команда', items: [
     { href: '/salon', icon: UsersRound, label: 'Мастера' },
+    { href: '/payroll', icon: HandCoins, label: 'ЗП', visible: isPayrollEnabled },
     { href: '/team-chat', icon: MessageSquare, label: 'Чат команды' },
   ] },
   { section: 'Витрина', items: [

@@ -13,6 +13,7 @@ import {
   ImageIcon,
   TrendingUp,
   Coins,
+  HandCoins,
   UsersRound,
   Wallet,
   Sparkles,
@@ -29,7 +30,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
-import { isInventoryEnabled, isFinanceEnabled } from '@/lib/features'
+import { isInventoryEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
 
 // ── Individual Master ──
 
@@ -78,7 +79,10 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
     { shortPath: '/bookings', icon: CalendarDays, label: 'Записи' },
     { shortPath: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
-  { label: 'Команда', items: [{ shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' }] },
+  { label: 'Команда', items: [
+    { shortPath: '/payroll', icon: HandCoins, label: 'ЗП', visible: isPayrollEnabled() },
+    { shortPath: '/team-chat', icon: MessageSquare, label: 'Чат команды' },
+  ] },
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
   ] },
