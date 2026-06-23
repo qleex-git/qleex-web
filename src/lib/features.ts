@@ -221,6 +221,17 @@ export function isContentEnabled(): boolean {
 }
 
 /**
+ * Tier 2 #8 «Абонементы» — the master «Выдать абонемент» (issue a cash/off-platform package to a
+ * client) action on the CRM client card. Independent of the payments-gated packages page so it works
+ * before the payments rail. Build-time only; the runtime kill-switch is the backend
+ * `app.packages.manual-issue.enabled` (env `APP_PACKAGES_MANUAL_ISSUE_ENABLED`), which 404s the issue
+ * endpoint. Turn both on together.
+ */
+export function isPackageIssueEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED === 'true'
+}
+
+/**
  * Master client-base import (T1.2): the /master/clients/import wizard — upload a CSV → dry-run
  * preview → commit (create clients) → revert. Default OFF.
  *

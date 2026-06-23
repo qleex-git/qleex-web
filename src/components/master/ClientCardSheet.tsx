@@ -14,7 +14,8 @@ import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { useCallback, useState, useRef, useEffect } from 'react'
 import { AlertTriangle, CalendarPlus, MessageCircle } from 'lucide-react'
-import { isPairChatEnabled } from '@/lib/features'
+import { isPairChatEnabled, isPackageIssueEnabled } from '@/lib/features'
+import { useMyMasterPackages, useIssuePackage } from '@/hooks/usePackageIssue'
 import { PairChatSheet } from '@/components/shared/PairChatSheet'
 import type { MasterClient, ClientSegment, ClientRiskLevel } from '@/types/api'
 
@@ -168,6 +169,9 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
             every appointment; кросс-таб edits now share one editor. */}
         <ClientCardAlertField clientId={clientId} />
 
+        {/* Tier 2 #8 — issue a cash/off-platform abonement to this client (flag-gated, payments-independent). */}
+        {isPackageIssueEnabled() && <IssuePackageSection clientId={clientId} />}
+
         {/* Tabs */}
         <Tabs defaultValue="overview">
           <TabsList className="w-full">
@@ -253,6 +257,48 @@ function ClientCardAlertField({ clientId }: { clientId: string }) {
           }
         }}
       />
+    </div>
+  )
+}
+
+/**
+ * «Выдать абонемент» — issue one of the master's packages to this client as a cash/off-platform
+ * abonement (no online payment). Renders nothing if the master has no active packages. Gated by the
+ * caller (NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED); the backend re-checks app.packages.manual-issue.enabled.
+ */
+function IssuePackageSection({ clientId }: { clientId: string }) {
+  const { data: packages } = useMyMasterPackages()
+  const issue = useIssuePackage()
+  const [selected, setSelected] = useState('')
+  const active = (packages ?? []).filter((p) => p.active)
+
+  if (active.length === 0) return null
+
+  return (
+    <div data-testid="client-card-issue-package" className="rounded-2xl border border-border-rest bg-white p-3 space-y-2">
+      <p className="text-[13px] font-semibold text-foreground">Выдать абонемент</p>
+      <div className="flex gap-2">
+        { }
+        <select
+          aria-label="Абонемент"
+          data-testid="issue-package-select"
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+          className="min-w-0 flex-1 rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+        >
+          <option value="">Выберите абонемент</option>
+          {active.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.sessionsTotal} сеансов</option>)}
+        </select>
+        <button
+          type="button"
+          data-testid="issue-package-btn"
+          disabled={!selected || issue.isPending}
+          onClick={() => issue.mutate({ packageId: selected, clientId }, { onSuccess: () => setSelected('') })}
+          className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+        >
+          Выдать
+        </button>
+      </div>
     </div>
   )
 }

@@ -289,3 +289,25 @@ describe('isContentEnabled', () => {
     },
   )
 })
+
+describe('isPackageIssueEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isPackageIssueEnabled } = await loadFeatures()
+    expect(isPackageIssueEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED', 'true')
+    const { isPackageIssueEnabled } = await loadFeatures()
+    expect(isPackageIssueEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED', val)
+      const { isPackageIssueEnabled } = await loadFeatures()
+      expect(isPackageIssueEnabled()).toBe(false)
+    },
+  )
+})

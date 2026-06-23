@@ -9,16 +9,21 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
-// Pair-chat flag — overridable per test; default OFF mirrors production.
+// Feature flags — overridable per test; default OFF mirrors production.
 vi.mock('@/lib/features', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/features')>()
-  return { ...actual, isPairChatEnabled: vi.fn(() => false) }
+  return { ...actual, isPairChatEnabled: vi.fn(() => false), isPackageIssueEnabled: vi.fn(() => false) }
 })
 // Stub the pair-chat sheet so the gating test needn't wire useChat/network.
 vi.mock('@/components/shared/PairChatSheet', () => ({
   PairChatSheet: ({ open }: { open: boolean }) => (open ? <div data-testid="pair-chat-sheet-stub" /> : null),
 }))
-import { isPairChatEnabled } from '@/lib/features'
+// Tier 2 #8 — manual package issue hooks (default: one active package available).
+vi.mock('@/hooks/usePackageIssue', () => ({
+  useMyMasterPackages: () => ({ data: [{ id: 'p1', name: '5 маникюров', sessionsTotal: 5, active: true }] }),
+  useIssuePackage: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+import { isPairChatEnabled, isPackageIssueEnabled } from '@/lib/features'
 
 vi.mock('@/hooks/useMediaQuery', () => ({
   useMediaQuery: () => false,
@@ -197,5 +202,23 @@ describe('ClientCardSheet — «Написать» (pair-chat)', () => {
     expect(screen.queryByTestId('pair-chat-sheet-stub')).not.toBeInTheDocument()
     fireEvent.click(btn)
     expect(screen.getByTestId('pair-chat-sheet-stub')).toBeInTheDocument()
+  })
+})
+
+describe('ClientCardSheet — Выдать абонемент (#8)', () => {
+  const flag = vi.mocked(isPackageIssueEnabled)
+
+  it('hides the issue section when the flag is OFF', () => {
+    flag.mockReturnValue(false)
+    render(<ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />, { wrapper })
+    expect(screen.queryByTestId('client-card-issue-package')).not.toBeInTheDocument()
+  })
+
+  it('shows the package picker when the flag is ON and the master has active packages', () => {
+    flag.mockReturnValue(true)
+    render(<ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />, { wrapper })
+    expect(screen.getByTestId('client-card-issue-package')).toBeInTheDocument()
+    expect(screen.getByTestId('issue-package-select')).toBeInTheDocument()
+    expect(screen.getByTestId('issue-package-btn')).toBeInTheDocument()
   })
 })

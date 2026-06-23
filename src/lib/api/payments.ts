@@ -84,6 +84,11 @@ export const packagesApi = {
   myMasterPackages: () =>
     api.get<ApiResponse<ServicePackage[]>>('/app/masters/me/packages'),
 
+  // Tier 2 #8 — master issues a package to an existing client as a cash/off-platform abonement
+  // (no online payment). 404s while app.packages.manual-issue.enabled is off.
+  issue: (packageId: string, clientId: string) =>
+    api.post<ApiResponse<ClientPackage>>(`/app/masters/me/packages/${packageId}/issue`, { clientId }),
+
   // Client
   purchase: (packageId: string) =>
     api.post<ApiResponse<ClientPackage>>(`/app/packages/${packageId}/purchase`),
