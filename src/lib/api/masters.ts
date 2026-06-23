@@ -37,6 +37,9 @@ import type {
   AnyMasterSlot,
   MasterWaitlistEntry,
   ManualOfferResult,
+  CalendarSyncAccount,
+  ConnectCalendarRequest,
+  CalendarPullOutcome,
 } from '@/types/api'
 
 export const mastersApi = {
@@ -312,6 +315,16 @@ export const mastersApi = {
   // T2.1 — offer an idle gap on `date` to the top eligible client in the queue (engine ranks). No body.
   offerWaitlistForDate: (date: string) =>
     api.post<ApiResponse<ManualOfferResult>>('/app/masters/me/waitlist/offer', null, { params: { date } }),
+
+  // ─── Calendar sync (T2.2) — gated by backend app.calendarsync.enabled (404 when off) ──
+  listCalendarSync: () =>
+    api.get<ApiResponse<CalendarSyncAccount[]>>('/app/masters/me/calendar-sync'),
+  connectCalendarSync: (data: ConnectCalendarRequest) =>
+    api.post<ApiResponse<CalendarSyncAccount>>('/app/masters/me/calendar-sync/connect', data),
+  disconnectCalendarSync: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/calendar-sync/${id}`),
+  syncCalendarNow: (id: string) =>
+    api.post<ApiResponse<CalendarPullOutcome>>(`/app/masters/me/calendar-sync/${id}/sync`, null),
 
   // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
   // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override

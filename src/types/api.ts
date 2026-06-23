@@ -419,6 +419,44 @@ export interface MasterWaitlistEntry {
   createdAt: string
 }
 
+// ─── Calendar sync (T2.2) ────────────────────────────────────────────────────
+
+export type CalendarProvider = 'YANDEX_360' | 'APPLE_ICLOUD' | 'GOOGLE' | 'GENERIC_CALDAV'
+export type CalendarPiiLocality = 'RU_RESIDENT' | 'FOREIGN'
+export type CalendarSyncDirection = 'PULL' | 'PUSH' | 'BOTH'
+export type CalendarSyncStatus = 'ACTIVE' | 'ERROR' | 'DISABLED'
+
+export interface CalendarSyncAccount {
+  id: string
+  provider: CalendarProvider
+  piiLocality: CalendarPiiLocality
+  direction: CalendarSyncDirection
+  status: CalendarSyncStatus
+  caldavUrl?: string
+  username?: string
+  lastSyncedAt?: string
+  lastError?: string
+}
+
+export interface ConnectCalendarRequest {
+  provider: CalendarProvider
+  caldavUrl?: string
+  username?: string
+  secret: string
+  // The connect form always selects a direction (default BOTH) → required FE-side for type-safety,
+  // even though the BE DTO defaults it.
+  direction: CalendarSyncDirection
+}
+
+export interface CalendarPullOutcome {
+  status: CalendarSyncStatus
+  inserted: number
+  updated: number
+  deleted: number
+  skipped: number
+  error?: string
+}
+
 // ─── Push Notifications (T3-2) ──────────────────────────────────────────────
 
 export interface ChannelPreference {

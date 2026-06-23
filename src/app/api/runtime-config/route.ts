@@ -12,6 +12,7 @@ import {
   isInventoryEnabled,
   isClientImportEnabled,
   isWaitlistEnabled,
+  isCalendarSyncEnabled,
 } from '@/lib/features'
 
 /**
@@ -50,6 +51,8 @@ export async function GET() {
       clientImportEnabled: isClientImportEnabled(),
       // T2.1 — gates the NEW waitlist UI only; the backend waitlist + auto-offer run regardless.
       waitlistEnabled: isWaitlistEnabled(),
+      // T2.2 — must agree with backend app.calendarsync.enabled (the controller 404s when off).
+      calendarSyncEnabled: isCalendarSyncEnabled(),
     },
     {
       headers: {
