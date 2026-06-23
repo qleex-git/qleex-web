@@ -13,6 +13,10 @@ import {
   isClientImportEnabled,
   isWaitlistEnabled,
   isCalendarSyncEnabled,
+  isTaxEnabled,
+  isContentEnabled,
+  isDemandEnabled,
+  isPackageIssueEnabled,
 } from '@/lib/features'
 
 /**
@@ -53,6 +57,11 @@ export async function GET() {
       waitlistEnabled: isWaitlistEnabled(),
       // T2.2 — must agree with backend app.calendarsync.enabled (the controller 404s when off).
       calendarSyncEnabled: isCalendarSyncEnabled(),
+      // Tier 2 — each must agree with its backend app.*.enabled (drift = page/section hits 404).
+      taxEnabled: isTaxEnabled(),
+      contentEnabled: isContentEnabled(),
+      demandEnabled: isDemandEnabled(),
+      packageIssueEnabled: isPackageIssueEnabled(),
     },
     {
       headers: {

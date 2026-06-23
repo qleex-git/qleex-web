@@ -50,6 +50,21 @@ describe('GET /api/runtime-config', () => {
     expect((await (await GET()).json()).clientImportEnabled).toBe(false)
   })
 
+  it.each([
+    ['taxEnabled', 'NEXT_PUBLIC_TAX_ENABLED'],
+    ['contentEnabled', 'NEXT_PUBLIC_CONTENT_ENABLED'],
+    ['demandEnabled', 'NEXT_PUBLIC_DEMAND_ENABLED'],
+    ['packageIssueEnabled', 'NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED'],
+  ])('exposes Tier 2 flag %s: present, default false, true only for exactly "true"', async (key, env) => {
+    expect(await (await GET()).json()).toHaveProperty(key, false)
+
+    vi.stubEnv(env, 'true')
+    expect((await (await GET()).json())[key]).toBe(true)
+
+    vi.stubEnv(env, '1')
+    expect((await (await GET()).json())[key]).toBe(false)
+  })
+
   it('never lands in a shared CDN cache (private Cache-Control)', async () => {
     const res = await GET()
     expect(res.headers.get('Cache-Control')).toContain('private')
