@@ -9,6 +9,8 @@ export {
   mastersApi,
   bookingsApi,
   reviewsApi,
+  type ReviewSummary,
+  type RatingCount,
   payoutsApi,
   salonsApi,
   salonMastersApi,

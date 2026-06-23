@@ -25,6 +25,16 @@ export function useMyReviews(params?: { page?: number; size?: number }) {
   })
 }
 
+/** Aggregated rating stats (avg / 1-5 distribution / reply-rate) for the master's own dashboard header. */
+export function useReviewSummary(masterId: string | undefined) {
+  return useQuery({
+    queryKey: ['reviews', 'summary', masterId],
+    queryFn: () => reviewsApi.getSummary(masterId!).then((r) => r.data.data),
+    enabled: !!masterId,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function useReplyToReview() {
   const qc = useQueryClient()
   return useMutation({

@@ -36,9 +36,20 @@ const mixedReviews = [
   },
 ]
 
+// Partial mock — keep every real '@/lib/api' export (MasterReviewCard depends on them) but make the
+// dashboard's profile lookup (for the summary masterId) resolve deterministically.
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>()
+  return {
+    ...actual,
+    mastersApi: { ...actual.mastersApi, getMyProfile: vi.fn(() => Promise.resolve({ data: { data: { id: 'm1' } } })) },
+  }
+})
+
 vi.mock('@/hooks/useReviews', () => ({
   useMyReviews: vi.fn(() => ({ data: mockReviews, isLoading: false })),
   useReplyToReview: () => ({ mutate: vi.fn(), isPending: false }),
+  useReviewSummary: vi.fn(() => ({ data: undefined })),
 }))
 
 import MasterReviewsPage from '../page'
@@ -99,5 +110,41 @@ describe('MasterReviewsPage', () => {
     expect(chip).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText('Без фото отзыв')).not.toBeInTheDocument()
     expect(screen.getByText('Отзыв с фото')).toBeInTheDocument()
+  })
+
+  it('renders the rating summary header when stats are available', async () => {
+    const { useMyReviews, useReviewSummary } = await import('@/hooks/useReviews')
+    vi.mocked(useMyReviews).mockReturnValue({ data: mockReviews, isLoading: false } as never)
+    vi.mocked(useReviewSummary).mockReturnValue({
+      data: {
+        averageRating: 4.8, totalCount: 12, replyRate: 0.75, withTextCount: 8,
+        distribution: [{ rating: 5, count: 9 }, { rating: 4, count: 2 }, { rating: 3, count: 1 }, { rating: 2, count: 0 }, { rating: 1, count: 0 }],
+      },
+    } as never)
+
+    renderPage()
+    const summary = screen.getByTestId('master-reviews-summary')
+    expect(summary).toHaveTextContent('4.8')
+    expect(summary).toHaveTextContent('12 отз.')
+    expect(summary).toHaveTextContent(/ответили на 75%/i) // replyRate fraction → percent
+  })
+
+  it('filters to unanswered reviews via the "Без ответа" chip', async () => {
+    const userEvent = (await import('@testing-library/user-event')).default
+    const user = userEvent.setup()
+    const { useMyReviews } = await import('@/hooks/useReviews')
+    vi.mocked(useMyReviews).mockReturnValue({
+      data: [
+        { ...mockReviews[0], id: 'r1', text: 'Жду ответа', masterReply: null },
+        { ...mockReviews[0], id: 'r2', text: 'Уже отвечен', masterReply: 'Спасибо!' },
+      ],
+      isLoading: false,
+    } as never)
+
+    renderPage()
+    const chip = screen.getByRole('button', { name: /Без ответа \(1\)/ })
+    await user.click(chip)
+    expect(screen.getByText('Жду ответа')).toBeInTheDocument()
+    expect(screen.queryByText('Уже отвечен')).not.toBeInTheDocument()
   })
 })

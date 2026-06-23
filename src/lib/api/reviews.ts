@@ -1,12 +1,28 @@
 import { api } from './helpers'
 import type { ApiResponse, Review } from '@/types/api'
 
+/** Aggregated rating stats (APPROVED reviews only) — for the master reviews-dashboard header. */
+export interface RatingCount {
+  rating: number
+  count: number
+}
+export interface ReviewSummary {
+  averageRating: number | null
+  totalCount: number
+  distribution: RatingCount[]
+  replyRate: number | null
+  withTextCount: number
+}
+
 export const reviewsApi = {
   create: (bookingId: string, data: { rating: number; text?: string; photoStorageKeys?: string[] }) =>
     api.post<ApiResponse<Review>>(`/app/bookings/${bookingId}/review`, data),
 
   getForMaster: (masterId: string) =>
     api.get<ApiResponse<Review[]>>(`/public/masters/${masterId}/reviews`),
+
+  getSummary: (masterId: string) =>
+    api.get<ApiResponse<ReviewSummary>>(`/public/masters/${masterId}/reviews/summary`),
 
   replyToReview: (reviewId: string, data: { text: string }) =>
     api.post<ApiResponse<Review>>(`/app/masters/me/reviews/${reviewId}/reply`, data),
