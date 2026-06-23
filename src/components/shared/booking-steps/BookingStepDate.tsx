@@ -72,6 +72,14 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
     return set
   }, [availability])
 
+  // feature #13 — days the master has filled to their daily cap. Non-bookable, but shown
+  // distinctly from a day off ("занято" vs "выходной") so clients understand it's demand, not closure.
+  const fullyBookedDates = useMemo(() => {
+    const set = new Set<string>()
+    availability?.forEach(a => { if (a.status === 'FULLY_BOOKED') set.add(a.date) })
+    return set
+  }, [availability])
+
   /* Build calendar grid */
   const calendarDays = useMemo(() => {
     const firstDay = new Date(viewYear, viewMonth, 1)
@@ -191,7 +199,8 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
           {calendarDays.map(({ dateStr, date: cellDate, inMonth }) => {
           const isPast = dateStr < minDate
           const isClosed = closedDates.has(dateStr)
-          const isDisabled = isPast || !inMonth || isClosed
+          const isFullyBooked = fullyBookedDates.has(dateStr)
+          const isDisabled = isPast || !inMonth || isClosed || isFullyBooked
           const isSelected = dateStr === date
           const isToday = dateStr === today
 
@@ -201,18 +210,25 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
                 data-testid={isSelected ? 'booking-date-selected' : undefined}
                 onClick={() => !isDisabled && handleSelectDay(dateStr)}
                 disabled={isDisabled}
+                title={isFullyBooked ? 'Всё занято' : undefined}
+                aria-label={isFullyBooked ? `${cellDate.getDate()} — всё занято` : undefined}
                 className={cn(
                   'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
                   isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
-                  !isSelected && isToday && inMonth && !isClosed && 'border border-primary/30 text-primary',
-                  !isSelected && !isToday && inMonth && !isPast && !isClosed && 'text-foreground hover:bg-surface-tinted',
+                  !isSelected && isToday && inMonth && !isClosed && !isFullyBooked && 'border border-primary/30 text-primary',
+                  !isSelected && !isToday && inMonth && !isPast && !isClosed && !isFullyBooked && 'text-foreground hover:bg-surface-tinted',
                   isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',
+                  // Fully booked: muted amber, NO line-through (it's a working day, just full).
+                  isFullyBooked && inMonth && !isPast && !isClosed && 'text-amber-600/60 cursor-default',
                   (isPast || !inMonth) && 'text-text-placeholder/30 cursor-default',
                 )}
               >
                 {cellDate.getDate()}
-                {isToday && !isSelected && inMonth && !isClosed && (
+                {isToday && !isSelected && inMonth && !isClosed && !isFullyBooked && (
                   <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
+                )}
+                {isFullyBooked && inMonth && !isPast && (
+                  <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber-500/70" />
                 )}
               </button>
             )
@@ -230,6 +246,12 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
           <span className="h-2 w-2 rounded-full bg-text-placeholder/30" />
           Нет записи
         </span>
+        {fullyBookedDates.size > 0 && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amber-500/70" />
+            Занято
+          </span>
+        )}
       </div>
     </div>
   )
