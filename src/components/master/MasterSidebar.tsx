@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins, Search,
 } from 'lucide-react'
+import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -183,6 +184,18 @@ export function MasterSidebar() {
           <p className="truncate text-[10px] text-muted-foreground mt-0.5">{user?.phone ?? user?.email ?? ''}</p>
         </div>
       </div>
+
+      {/* Quick-jump — opens the ⌘K command palette (keyboard works app-wide; this is discoverability). */}
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(COMMAND_PALETTE_EVENT))}
+        aria-label="Быстрый переход"
+        className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border-rest bg-surface-tinted/60 px-3 py-2 text-[12px] text-muted-foreground transition-colors hover:bg-surface-tinted"
+      >
+        <Search size={14} className="shrink-0" />
+        <span className="flex-1 text-left">Поиск…</span>
+        <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
+      </button>
 
       {/* Main nav — grouped into labelled sections */}
       <nav className="flex-1 space-y-2 overflow-y-auto px-2 py-1">
