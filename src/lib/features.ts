@@ -250,6 +250,16 @@ export function isDemandEnabled(): boolean {
 }
 
 /**
+ * Public marketing /reviews testimonial showcase. Default OFF → the page hides the showcase entirely
+ * (no fabricated reviews) and shows just hero + CTA. Flip ON once there's enough real APPROVED review
+ * volume to look credible; the showcase then pulls real, moderated, name-masked reviews from the BE.
+ * Build-time only (NEXT_PUBLIC_*). The endpoint `/public/reviews/showcase` is always live + honest.
+ */
+export function isPublicReviewsEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED === 'true'
+}
+
+/**
  * Tier 2 #8 «Абонементы» — the master «Выдать абонемент» (issue a cash/off-platform package to a
  * client) action on the CRM client card. Independent of the payments-gated packages page so it works
  * before the payments rail. Build-time only; the runtime kill-switch is the backend

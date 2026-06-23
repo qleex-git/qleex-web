@@ -2,25 +2,14 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { useReviewShowcase } from '@/hooks/useReviews'
+import { isPublicReviewsEnabled } from '@/lib/features'
+import type { ShowcaseReview } from '@/lib/api'
 
-/* ── Featured Reviews (editorial, not live aggregation) ─────────────── */
-
-const FEATURED_REVIEWS = [
-  { rating: 5, text: 'Записалась за 30 секунд, без звонков. Мастер подтвердила моментально. Наконец-то удобный сервис!', client: 'Анна К.', master: 'Мария Иванова', service: 'Маникюр', date: 'Март 2026' },
-  { rating: 5, text: 'Перенесла запись прямо из приложения, без лишних вопросов. Депозит автоматически перешёл на новую дату.', client: 'Елена С.', master: 'Ольга Петрова', service: 'Окрашивание', date: 'Февраль 2026' },
-  { rating: 5, text: 'Нашла мастера рядом с домом, посмотрела портфолио и отзывы — всё прозрачно. Результат превзошёл ожидания.', client: 'Дарья М.', master: 'Алина Козлова', service: 'Стрижка', date: 'Март 2026' },
-  { rating: 4, text: 'Удобно что напоминание приходит за час. Не забыла о записи, хотя день был загруженный.', client: 'Ирина В.', master: 'Светлана Новикова', service: 'Брови', date: 'Январь 2026' },
-  { rating: 5, text: 'Подарила сертификат подруге через Qleex — она выбрала мастера сама. Очень удобный подарок!', client: 'Мария Т.', master: 'Екатерина Соколова', service: 'Подарочный сертификат', date: 'Февраль 2026' },
-  { rating: 5, text: 'Как мастер — наконец перестала тратить время на переписки в WhatsApp. Клиенты записываются сами, расписание всегда актуальное.', client: 'Виктория Л.', master: 'Мастер на Qleex', service: 'Ногтевой сервис', date: 'Март 2026' },
-  { rating: 5, text: 'Оплата картой, чаевые прямо в приложении — всё цивилизованно. Никакого кэша и неловких моментов.', client: 'Полина Д.', master: 'Наталья Белова', service: 'Укладка', date: 'Март 2026' },
-  { rating: 4, text: 'Отменила запись за сутки — возврат пришёл на следующий день. Быстро и без вопросов.', client: 'Ксения Р.', master: 'Анастасия Морозова', service: 'Массаж лица', date: 'Январь 2026' },
-]
-
-const STATS = [
-  { value: '4.9', label: 'Средняя оценка' },
-  { value: '30 сек', label: 'Среднее время записи' },
-  { value: '0', label: 'Звонков для записи' },
-]
+/* ── Real testimonial showcase ───────────────────────────────────────────
+   Default-OFF behind NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED: until flipped, the page shows only hero + CTA
+   (NO fabricated testimonials/stats). When ON, it pulls real, moderated (APPROVED-only), name-masked
+   reviews + real aggregate stats from GET /public/reviews/showcase. */
 
 function Stars({ count }: { count: number }) {
   return (
@@ -43,9 +32,56 @@ function Stars({ count }: { count: number }) {
   )
 }
 
+function ReviewCard({ review }: { review: ShowcaseReview }) {
+  const date = new Date(review.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
+  return (
+    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-white p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]">
+      <Stars count={review.rating} />
+      <p className="mt-3 text-sm leading-relaxed text-foreground">&laquo;{review.text}&raquo;</p>
+      {review.photos.length > 0 && (
+        <div className="mt-3 flex gap-2">
+          {review.photos.slice(0, 3).map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.id} src={p.photoUrl} alt="" loading="lazy" className="h-16 w-16 rounded-lg object-cover" />
+          ))}
+        </div>
+      )}
+      <div className="mt-4 flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium">{review.clientName}</p>
+          <p className="text-xs text-text-muted">
+            {review.serviceName} —{' '}
+            {review.masterSlug ? (
+              <Link href={`/m/${review.masterSlug}`} className="hover:text-primary">{review.masterName}</Link>
+            ) : (
+              review.masterName
+            )}
+          </p>
+        </div>
+        <span className="shrink-0 text-xs text-text-muted">{date}</span>
+      </div>
+    </div>
+  )
+}
+
 /* ── Page ────────────────────────────────────────────────────────────── */
 
 export function ReviewsPage() {
+  const enabled = isPublicReviewsEnabled()
+  const { data: showcase } = useReviewShowcase(enabled)
+  const stats = showcase?.stats
+  const reviews = showcase?.reviews ?? []
+  const hasStats = enabled && !!stats && stats.totalReviews > 0
+  const hasReviews = enabled && reviews.length > 0
+
+  const statCards = hasStats
+    ? [
+        { value: stats!.averageRating != null ? stats!.averageRating.toFixed(1) : '—', label: 'Средняя оценка' },
+        { value: String(stats!.totalReviews), label: 'Отзывов' },
+        { value: String(stats!.mastersCount), label: 'Мастеров' },
+      ]
+    : []
+
   return (
     <div className="relative min-h-dvh text-foreground">
       {/* Full-page background */}
@@ -72,51 +108,38 @@ export function ReviewsPage() {
         </div>
       </section>
 
-      {/* Mini-proof stats — glass cards */}
-      <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          {STATS.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-white/60 bg-white/75 p-5 text-center shadow-sm backdrop-blur-sm">
-              <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>
-              <div className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured label */}
-      <section className="mx-auto max-w-5xl px-5 pb-4 sm:px-8">
-        <p className="text-xs font-medium uppercase tracking-wider text-text-muted">
-          Избранные отзывы клиентов
-        </p>
-      </section>
-
-      {/* Reviews grid */}
-      <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
-        <div className="columns-1 gap-4 space-y-4 sm:columns-2">
-          {FEATURED_REVIEWS.map((review, i) => (
-            <div
-              key={i}
-              className="break-inside-avoid rounded-2xl border border-border-rest bg-white p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]"
-            >
-              <Stars count={review.rating} />
-              <p className="mt-3 text-sm leading-relaxed text-foreground">
-                &laquo;{review.text}&raquo;
-              </p>
-              <div className="mt-4 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium">{review.client}</p>
-                  <p className="text-xs text-text-muted">{review.service} — {review.master}</p>
-                </div>
-                <span className="text-xs text-text-muted">{review.date}</span>
+      {/* Mini-proof stats — real aggregate numbers (only when there's review volume) */}
+      {hasStats && (
+        <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            {statCards.map((s) => (
+              <div key={s.label} className="rounded-2xl border border-white/60 bg-white/75 p-5 text-center shadow-sm backdrop-blur-sm">
+                <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>
+                <div className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</div>
               </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Reviews grid — real, moderated testimonials */}
+      {hasReviews && (
+        <>
+          <section className="mx-auto max-w-5xl px-5 pb-4 sm:px-8">
+            <p className="text-xs font-medium uppercase tracking-wider text-text-muted">
+              Избранные отзывы клиентов
+            </p>
+          </section>
+          <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
+            <div className="columns-1 gap-4 space-y-4 sm:columns-2">
+              {reviews.map((review) => <ReviewCard key={review.id} review={review} />)}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {/* CTA */}
-      <section className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 pb-20 pt-4 sm:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-white p-8 text-center sm:p-10">
           <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }} />
           <div className="relative">

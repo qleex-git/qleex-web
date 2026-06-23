@@ -25,6 +25,16 @@ export function useMyReviews(params?: { page?: number; size?: number }) {
   })
 }
 
+/** Platform-wide public testimonial showcase for the marketing /reviews page (gated by `enabled`). */
+export function useReviewShowcase(enabled = true) {
+  return useQuery({
+    queryKey: ['reviews', 'showcase'],
+    queryFn: () => reviewsApi.getShowcase().then((r) => r.data.data),
+    enabled,
+    staleTime: 10 * 60 * 1000,
+  })
+}
+
 /** Aggregated rating stats (avg / 1-5 distribution / reply-rate) for the master's own dashboard header. */
 export function useReviewSummary(masterId: string | undefined) {
   return useQuery({

@@ -6,7 +6,7 @@ export { authApi } from './auth'
 export { citiesApi, type CityDto } from './cities'
 export { mastersApi } from './masters'
 export { bookingsApi } from './bookings'
-export { reviewsApi, type ReviewSummary, type RatingCount } from './reviews'
+export { reviewsApi, type ReviewSummary, type RatingCount, type ReviewShowcase, type ShowcaseReview, type ReviewStats } from './reviews'
 export { payoutsApi } from './payouts'
 export {
   salonsApi,

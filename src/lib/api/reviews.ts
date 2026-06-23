@@ -14,6 +14,28 @@ export interface ReviewSummary {
   withTextCount: number
 }
 
+/** Platform-wide public testimonial showcase (marketing /reviews page). Names already masked by the BE. */
+export interface ShowcaseReview {
+  id: string
+  clientName: string
+  rating: number
+  text: string
+  serviceName: string
+  masterName: string
+  masterSlug: string | null
+  photos: { id: string; photoUrl: string; sortOrder: number }[]
+  createdAt: string
+}
+export interface ReviewStats {
+  averageRating: number | null
+  totalReviews: number
+  mastersCount: number
+}
+export interface ReviewShowcase {
+  stats: ReviewStats
+  reviews: ShowcaseReview[]
+}
+
 export const reviewsApi = {
   create: (bookingId: string, data: { rating: number; text?: string; photoStorageKeys?: string[] }) =>
     api.post<ApiResponse<Review>>(`/app/bookings/${bookingId}/review`, data),
@@ -23,6 +45,9 @@ export const reviewsApi = {
 
   getSummary: (masterId: string) =>
     api.get<ApiResponse<ReviewSummary>>(`/public/masters/${masterId}/reviews/summary`),
+
+  getShowcase: (limit = 12) =>
+    api.get<ApiResponse<ReviewShowcase>>('/public/reviews/showcase', { params: { limit } }),
 
   replyToReview: (reviewId: string, data: { text: string }) =>
     api.post<ApiResponse<Review>>(`/app/masters/me/reviews/${reviewId}/reply`, data),
