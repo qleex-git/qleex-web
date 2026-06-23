@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -67,5 +68,37 @@ describe('Master Finance Page', () => {
     // «Расходы» appears twice (KPI card + section) — assert the unique add-expense button instead.
     expect(await screen.findByText('Добавить')).toBeInTheDocument()
     expect(screen.getAllByText('Расходы').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('drills the Касса down to a P&L line and back', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FINANCE_ENABLED', 'true')
+    mockPnl.mockResolvedValue({
+      incomeKopecks: 100000, retailIncomeKopecks: 0, materialCostKopecks: 0,
+      expensesKopecks: 30000, netProfitKopecks: 70000, expensesByCategory: {},
+      deltaIncomePercent: null, deltaNetProfitPercent: null, deltaExpensesPercent: null,
+    } as never)
+    mockJournal.mockResolvedValue({
+      entries: [
+        { occurredAt: '2026-06-11T10:00:00Z', type: 'SERVICE_INCOME', direction: 'IN', amountKopecks: 100000, label: 'Маникюр', refId: 'b1' },
+        { occurredAt: '2026-06-10T10:00:00Z', type: 'EXPENSE', direction: 'OUT', amountKopecks: 30000, label: 'RENT', refId: 'e1' },
+      ],
+      totalInKopecks: 100000, totalOutKopecks: 30000, netKopecks: 70000,
+    } as never)
+    mockExpenses.mockResolvedValue([] as never)
+
+    render(<MasterFinancePage />, { wrapper })
+
+    // Both operations visible initially; the expense row shows its RU label, never the raw enum 'RENT'.
+    expect(await screen.findByText('Маникюр')).toBeInTheDocument()
+    expect(screen.queryByText('RENT')).not.toBeInTheDocument()
+
+    // Tap the «Расходы» waterfall segment → Касса drops the income row.
+    const expenseDrill = screen.getAllByRole('button', { name: /Расходы/ })[0]!
+    await userEvent.click(expenseDrill)
+    expect(screen.queryByText('Маникюр')).not.toBeInTheDocument()
+
+    // Tapping the «Чистыми» segment resets the filter to ALL → income returns.
+    await userEvent.click(screen.getByRole('button', { name: /Чистыми/ }))
+    expect(await screen.findByText('Маникюр')).toBeInTheDocument()
   })
 })
