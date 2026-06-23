@@ -415,6 +415,8 @@ export function useBookingFlow({
       date,
       minDate: today(),
       masterId: master.id,
+      serviceId: service?.id,
+      formatTime,
       onDateChange: handleSelectDate,
       onNext: handleDateNext,
       comboServices,

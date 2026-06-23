@@ -17,6 +17,13 @@ vi.mock('@/hooks/usePublicAvailability', () => ({
   usePublicAvailability: () => ({ data: [] }),
 }))
 
+// BookingStepDate now reads useNextSlot (real useQuery) — stub just that export so the
+// provider-less date-step renders don't need a QueryClient; keep every other useMasters hook real.
+vi.mock('@/hooks/useMasters', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useMasters')>()),
+  useNextSlot: () => ({ data: null }),
+}))
+
 vi.mock('@/lib/payments-enabled', () => ({
   isPaymentsEnabled: () => true,
 }))

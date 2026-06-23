@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Zap } from 'lucide-react'
 import { usePublicAvailability } from '@/hooks/usePublicAvailability'
+import { useNextSlot } from '@/hooks/useMasters'
 import { useToday } from '@/hooks/useToday'
 import type { MasterService } from '@/types/api'
 
@@ -35,6 +36,10 @@ interface BookingStepDateProps {
   date: string
   minDate: string
   masterId?: string
+  /** Selected service — gates the «nearest free slot» pin (next-slot needs a duration). */
+  serviceId?: string
+  /** Master-timezone time formatter, shared with the slot step. */
+  formatTime?: (iso: string) => string
   className?: string
   onDateChange: (date: string) => void
   onNext: () => void
@@ -45,7 +50,7 @@ interface BookingStepDateProps {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function BookingStepDate({ date, minDate, masterId, className, onDateChange, onNext, comboServices = [], selectedComboIds = [], onToggleCombo = () => {} }: BookingStepDateProps) {
+export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime, className, onDateChange, onNext, comboServices = [], selectedComboIds = [], onToggleCombo = () => {} }: BookingStepDateProps) {
   // F14 — `useToday()` keeps SSR / first-client-render consistent and
   // also refreshes at local midnight, so a long-lived "select date" step
   // doesn't lock the user out of today's slots after midnight.
@@ -79,6 +84,26 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
     availability?.forEach(a => { if (a.status === 'FULLY_BOOKED') set.add(a.date) })
     return set
   }, [availability])
+
+  // «Ближайшее свободное» — surface the master's next free slot so a client can skip straight to it.
+  // Gated on serviceId (next-slot needs a duration); hidden when the master has no upcoming availability.
+  const { data: nextSlot } = useNextSlot(masterId ?? '', serviceId)
+  const nextSlotInfo = useMemo(() => {
+    if (!serviceId || !nextSlot?.startsAt) return null
+    const d = new Date(nextSlot.startsAt)
+    const dateStr = toDateStr(d)
+    // Relative label uses the browser's day basis (matches the grid keys we jump to); the TIME uses
+    // the master-tz formatTime so it reads identically to the slot list.
+    const tomorrow = new Date(todayDate ?? new Date())
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const dayLabel = dateStr === today
+      ? 'Сегодня'
+      : dateStr === toDateStr(tomorrow)
+        ? 'Завтра'
+        : d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })
+    const timeLabel = formatTime ? formatTime(nextSlot.startsAt) : d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    return { dateStr, year: d.getFullYear(), month: d.getMonth(), label: `${dayLabel} в ${timeLabel}` }
+  }, [serviceId, nextSlot, today, todayDate, formatTime])
 
   /* Build calendar grid */
   const calendarDays = useMemo(() => {
@@ -127,8 +152,34 @@ export function BookingStepDate({ date, minDate, masterId, className, onDateChan
     setTimeout(() => onNext(), 150)
   }
 
+  function jumpToNextSlot() {
+    if (!nextSlotInfo) return
+    setViewYear(nextSlotInfo.year)
+    setViewMonth(nextSlotInfo.month)
+    handleSelectDay(nextSlotInfo.dateStr)
+  }
+
   return (
     <div key="date" className={cn('space-y-4', className)}>
+      {/* «Ближайшее свободное» fast-path — jump straight to the master's next free slot. */}
+      {nextSlotInfo && (
+        <button
+          type="button"
+          onClick={jumpToNextSlot}
+          data-testid="next-slot-pin"
+          className="flex w-full items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-left transition-colors hover:bg-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Zap size={17} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-medium text-primary">Ближайшее свободное</span>
+            <span className="block truncate text-[14px] font-semibold text-foreground">{nextSlotInfo.label}</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-primary" aria-hidden />
+        </button>
+      )}
+
       {/* Combo — add variant-less services before picking a slot so availability
           reflects the combined duration. */}
       {comboServices.length > 0 && (

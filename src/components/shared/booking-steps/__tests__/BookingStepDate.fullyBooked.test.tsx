@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import React from 'react'
 import { BookingStepDate } from '../BookingStepDate'
 
 // feature #13 — inject a capped-full day (today) so the fully-booked branch renders.
@@ -15,8 +17,12 @@ const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart
 
 describe('BookingStepDate — fully booked (feature #13)', () => {
   function renderStep() {
+    // No masterId → useNextSlot is disabled, but useQuery still needs a client in scope.
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     return render(
-      <BookingStepDate date="" minDate={todayStr} onDateChange={vi.fn()} onNext={vi.fn()} />,
+      React.createElement(QueryClientProvider, { client: qc },
+        <BookingStepDate date="" minDate={todayStr} onDateChange={vi.fn()} onNext={vi.fn()} />,
+      ),
     )
   }
 

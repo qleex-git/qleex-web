@@ -74,6 +74,10 @@ export interface BookingFlowReturn {
     date: string
     minDate: string
     masterId?: string
+    /** Selected service — lets the date step surface the master's nearest free slot. */
+    serviceId?: string
+    /** Master-timezone time formatter (shared with the slot step) for the «nearest free» pin. */
+    formatTime: (iso: string) => string
     onDateChange: (d: string) => void
     onNext: () => void
     /** Combo — variant-less services the client can add before picking a slot. */
