@@ -35,6 +35,7 @@ import type {
   TimeBlock,
   VisitPhoto,
   AnyMasterSlot,
+  MasterWaitlistEntry,
 } from '@/types/api'
 
 export const mastersApi = {
@@ -302,6 +303,10 @@ export const mastersApi = {
   // `useStepUp().runWithStepUp(...)` callback (a fresh OTP marker has to be planted first).
   exportClientsFull: () =>
     api.get<ArrayBuffer>('/app/masters/me/clients/export/full', { responseType: 'arraybuffer' }),
+
+  // T2.1 — the master's own waitlist queue for one day (ACTIVE + OFFERED, FIFO). `date` = 'yyyy-MM-dd'.
+  getWaitlistForDate: (date: string) =>
+    api.get<ApiResponse<MasterWaitlistEntry[]>>('/app/masters/me/waitlist', { params: { date } }),
 
   // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
   // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override

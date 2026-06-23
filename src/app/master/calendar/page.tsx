@@ -2,8 +2,11 @@
 
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { addDays, startOfWeek } from 'date-fns'
+import { addDays, startOfWeek, format } from 'date-fns'
 import { mastersApi } from '@/lib/api'
+import { isWaitlistEnabled } from '@/lib/features'
+import { useMasterWaitlist } from '@/hooks/useMasterWaitlist'
+import { MasterWaitlistSheet } from '@/components/master/calendar/MasterWaitlistSheet'
 import { useCalendarBookings } from '@/hooks/useCalendarBookings'
 import { useSalonCalendarBookings } from '@/hooks/useSalonCalendarBookings'
 import { CalendarDateNav } from '@/components/master/calendar/CalendarDateNav'
@@ -24,7 +27,7 @@ import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFi
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
 import { WalkInBookingSheet } from '@/components/master/calendar/WalkInBookingSheet'
-import { CalendarDays, AlertCircle, Loader2, Users } from 'lucide-react'
+import { CalendarDays, AlertCircle, Loader2, Users, ListOrdered } from 'lucide-react'
 import Link from 'next/link'
 import type { Booking } from '@/types/api'
 
@@ -61,6 +64,11 @@ export default function MasterCalendarPage() {
     setWalkInOpen(true)
   }, [])
 
+  // T2.1 — waitlist queue (solo masters). selectedDateStr drives both the «Очередь (N)» badge and the
+  // sheet (shared React Query key). The hook self-gates on isWaitlistEnabled(); salon owners pass null.
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const selectedDateStr = useMemo(() => format(selectedDate, 'yyyy-MM-dd'), [selectedDate])
+
   // Master profile → schedule + timezone + profileType
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -70,6 +78,11 @@ export default function MasterCalendarPage() {
   })
 
   const isSalonOwner = profile?.profileType === 'SALON_OWNER'
+
+  // T2.1 — waitlist count for the «Очередь (N)» badge (solo masters; salon → null → no fetch). The
+  // hook also gates on isWaitlistEnabled(), so this is a no-op when the surface is dark-launched.
+  const { data: waitlistEntries } = useMasterWaitlist(isSalonOwner ? null : selectedDateStr)
+  const waitlistCount = waitlistEntries?.length ?? 0
 
   // Individual calendar bookings (only for INDIVIDUAL)
   const { data: bookings = [], isLoading: bookingsLoading, error } = useCalendarBookings(
@@ -238,6 +251,21 @@ export default function MasterCalendarPage() {
               <CalendarMoveNotifyToggle checked={notifyOnMove} onChange={setNotifyOnMove} />
             </>
           )}
+          {!isSalonOwner && isWaitlistEnabled() && (
+            <button
+              onClick={() => setWaitlistOpen(true)}
+              data-testid="waitlist-btn"
+              aria-label="Очередь ожидания"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-3 py-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+            >
+              <ListOrdered size={14} /> Очередь
+              {waitlistCount > 0 && (
+                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white" data-testid="waitlist-count">
+                  {waitlistCount}
+                </span>
+              )}
+            </button>
+          )}
           <CalendarStatusLegend />
           <CalendarViewToggle view={view} onViewChange={setView} hide3Day={isSalonOwner} />
         </div>
@@ -345,6 +373,16 @@ export default function MasterCalendarPage() {
           onOpenChange={setWalkInOpen}
           startsAt={walkInTime}
           services={walkInServices}
+        />
+      )}
+
+      {/* T2.1 — waitlist queue for the selected day (solo master, flag-gated). */}
+      {!isSalonOwner && isWaitlistEnabled() && (
+        <MasterWaitlistSheet
+          open={waitlistOpen}
+          onOpenChange={setWaitlistOpen}
+          date={selectedDateStr}
+          dateLabel={dateLabel}
         />
       )}
     </div>

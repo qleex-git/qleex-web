@@ -201,3 +201,25 @@ describe('isInventoryEnabled', () => {
     },
   )
 })
+
+describe('isWaitlistEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isWaitlistEnabled } = await loadFeatures()
+    expect(isWaitlistEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_WAITLIST_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_WAITLIST_ENABLED', 'true')
+    const { isWaitlistEnabled } = await loadFeatures()
+    expect(isWaitlistEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_WAITLIST_ENABLED', val)
+      const { isWaitlistEnabled } = await loadFeatures()
+      expect(isWaitlistEnabled()).toBe(false)
+    },
+  )
+})

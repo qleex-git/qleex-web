@@ -11,6 +11,7 @@ import {
   isOffPlatformBookEnabled,
   isInventoryEnabled,
   isClientImportEnabled,
+  isWaitlistEnabled,
 } from '@/lib/features'
 
 /**
@@ -47,6 +48,8 @@ export async function GET() {
       inventoryEnabled: isInventoryEnabled(),
       // T1.2 — must agree with backend app.clients.import.enabled (flag drift = wizard hits blocked endpoints).
       clientImportEnabled: isClientImportEnabled(),
+      // T2.1 — gates the NEW waitlist UI only; the backend waitlist + auto-offer run regardless.
+      waitlistEnabled: isWaitlistEnabled(),
     },
     {
       headers: {

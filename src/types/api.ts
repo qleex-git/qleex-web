@@ -394,6 +394,24 @@ export interface AddToWaitlistRequest {
   desiredTimeTo?: string
 }
 
+// T2.1 — master-facing view of one queue entry (mirrors backend MasterWaitlistEntryDto): the master
+// sees WHO is waiting (clientName/avatar) + their FIFO position; phone/email are intentionally absent.
+export interface MasterWaitlistEntry {
+  id: string
+  position: number
+  clientId: string
+  clientName?: string
+  clientAvatarUrl?: string
+  serviceId: string
+  serviceName: string
+  desiredDate: string
+  desiredTimeFrom?: string
+  desiredTimeTo?: string
+  status: WaitlistEntryStatus
+  offerExpiresAt?: string
+  createdAt: string
+}
+
 // ─── Push Notifications (T3-2) ──────────────────────────────────────────────
 
 export interface ChannelPreference {

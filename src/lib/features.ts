@@ -216,6 +216,16 @@ export function isClientImportEnabled(): boolean {
 }
 
 /**
+ * Waitlist surfaces (T2.1): the master calendar «Очередь» queue panel + the client «встать в
+ * очередь» sheet on a full day. Default OFF. The waitlist BACKEND is enabled by default
+ * (app.waitlist.enabled) and the auto-offer engine already runs; this flag only gates the NEW UI so
+ * we can dark-launch the surfaces. Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild.
+ */
+export function isWaitlistEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_WAITLIST_ENABLED === 'true'
+}
+
+/**
  * Enables the «Маршрут» (directions) button for masters that have a typed
  * address but were never geocoded (no lat/lng). When on, the button routes via
  * the provider's free-text address search (Яндекс Карты / Google / Apple /
