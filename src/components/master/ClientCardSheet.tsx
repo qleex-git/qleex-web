@@ -9,7 +9,7 @@ import { ClientCardOverviewTab } from '@/components/master/ClientCardOverviewTab
 import { ClientCardNotesTab } from '@/components/master/ClientCardNotesTab'
 import { ClientCardVisitsTab } from '@/components/master/ClientCardVisitsTab'
 import { ClientCardPhotosTab } from '@/components/master/ClientCardPhotosTab'
-import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
+import { useClientNote, useUpsertClientNote, useClientReliability } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { useCallback, useState, useRef, useEffect } from 'react'
@@ -32,6 +32,9 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
   // C1 «Написать» — direct pair-chat with this client. Build-time flag; default OFF.
   const pairChatEnabled = isPairChatEnabled()
   const [chatOpen, setChatOpen] = useState(false)
+  // feature #1 «Депозит по риску» — no-show reliability signal, lazily fetched while the card is
+  // open. Null (→ no badge) when the deposit-risk feature is off (BE-gated) — no separate FE flag.
+  const { data: reliability } = useClientReliability(clientId ?? undefined, open)
 
   const handleRatingChange = useCallback(
     (rating: number | null) => {
@@ -96,6 +99,26 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
               </Badge>
             )}
           </div>
+
+          {/* feature #1 «Депозит по риску» — no-show reliability (lazy, BE-flag-gated → absent when
+              off). Mirrors the booking-time ClientPicker badge so the signal reads the same here. */}
+          {reliability && reliability.reliabilityRisk !== 'LOW' && (
+            <div
+              data-testid="client-card-reliability"
+              className={cn(
+                'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs',
+                reliability.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
+              )}
+            >
+              <AlertTriangle size={13} className="shrink-0" />
+              <span>
+                {reliability.reliabilityRisk === 'HIGH' ? 'Высокий риск неявки' : 'Средний риск неявки'}
+                {reliability.noShowCount > 0 && ` · неявок: ${reliability.noShowCount}`}
+                {reliability.lateCancelCount > 0 && ` · отмен: ${reliability.lateCancelCount}`}
+                {reliability.recommendedDepositPercent > 0 && ` · депозит ${reliability.recommendedDepositPercent}%`}
+              </span>
+            </div>
+          )}
 
           {client.referralSource && (
             <p data-testid="client-card-referral" className="text-xs text-text-muted">

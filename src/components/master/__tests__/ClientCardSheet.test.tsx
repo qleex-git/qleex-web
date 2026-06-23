@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -51,6 +51,10 @@ const mockClient: MasterClient = {
   hasFormula: false,
 }
 
+// feature #1 «Депозит по риску» reliability signal — mutable per test (mirrors the ClientPicker
+// test's lookupData pattern). null = feature off / not-this-master's-client → no badge.
+let reliabilityData: { reliabilityRisk: 'LOW' | 'MEDIUM' | 'HIGH'; noShowCount: number; lateCancelCount: number; recommendedDepositPercent: number } | null = null
+
 vi.mock('@/hooks/useClientCrm', () => ({
   useClientNote: () => ({
     data: { clientId: 'c1', note: 'Prefers short hair', alert: null, tags: [{ id: 't1', name: 'VIP', color: '#EF4444' }], birthday: '1990-06-03', internalRating: 4, referralSource: 'Instagram', updatedAt: '2025-06-01T10:00:00Z' },
@@ -59,7 +63,10 @@ vi.mock('@/hooks/useClientCrm', () => ({
   useTags: () => ({ data: [{ id: 't1', name: 'VIP', color: '#EF4444' }, { id: 't2', name: 'Аллергик', color: '#F59E0B' }] }),
   useAssignTag: () => ({ mutate: vi.fn(), isPending: false }),
   useRemoveTag: () => ({ mutate: vi.fn(), isPending: false }),
+  useClientReliability: () => ({ data: reliabilityData }),
 }))
+
+beforeEach(() => { reliabilityData = null })
 
 import { ClientCardSheet } from '../ClientCardSheet'
 
@@ -84,6 +91,25 @@ describe('ClientCardSheet', () => {
       { wrapper },
     )
     expect(screen.getByTestId('client-card-risk')).toBeInTheDocument()
+  })
+
+  it('renders the deposit-risk reliability badge for a HIGH-risk client (#1)', () => {
+    reliabilityData = { reliabilityRisk: 'HIGH', noShowCount: 2, lateCancelCount: 1, recommendedDepositPercent: 50 }
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.getByTestId('client-card-reliability'))
+      .toHaveTextContent(/Высокий риск неявки.*неявок: 2.*отмен: 1.*депозит 50%/)
+  })
+
+  it('hides the reliability badge for a LOW-risk client (or when the feature is off → null)', () => {
+    reliabilityData = { reliabilityRisk: 'LOW', noShowCount: 0, lateCancelCount: 0, recommendedDepositPercent: 0 }
+    render(
+      <ClientCardSheet clientId="c1" open={true} onOpenChange={vi.fn()} client={mockClient} />,
+      { wrapper },
+    )
+    expect(screen.queryByTestId('client-card-reliability')).not.toBeInTheDocument()
   })
 
   it('hides «Записать» when onBook is absent, fires it with the client when present (C1)', async () => {

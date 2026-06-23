@@ -131,6 +131,19 @@ export interface ClientLookup {
   recommendedDepositPercent?: number | null
 }
 
+/**
+ * feature #1 «Депозит по риску» — the no-show reliability signal for a single client, for the CRM
+ * card. The API returns null (→ no badge) when the deposit-risk feature is off or the client isn't
+ * one of this master's. Fields are non-null here (unlike the optional ones on {@link ClientLookup})
+ * because the object only exists when there IS a signal to show.
+ */
+export interface ClientReliability {
+  reliabilityRisk: 'LOW' | 'MEDIUM' | 'HIGH'
+  noShowCount: number
+  lateCancelCount: number
+  recommendedDepositPercent: number
+}
+
 export const crmApi = {
   // Client list
   getClients: (params?: { tagId?: string; q?: string; segment?: ClientSegment; sort?: ClientSort; page?: number; size?: number }) =>
@@ -183,6 +196,10 @@ export const crmApi = {
 
   getClientVisits: (clientId: string) =>
     api.get<ApiResponse<ClientVisit[]>>(`/app/masters/me/clients/${clientId}/visits`),
+
+  // feature #1 «Депозит по риску» — lazy no-show reliability signal for the CRM client card.
+  getClientReliability: (clientId: string) =>
+    api.get<ApiResponse<ClientReliability | null>>(`/app/masters/me/clients/${clientId}/reliability`),
 }
 
 // ─── Retention / «Возврат клиентов» ──────────────────────────────────────────

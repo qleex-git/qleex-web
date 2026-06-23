@@ -11,6 +11,7 @@ export const crmKeys = {
   birthdays: (days: number) => ['crm', 'birthdays', days] as const,
   clientNote: (clientId: string) => ['crm', 'clientNote', clientId] as const,
   clientVisits: (clientId: string) => ['crm', 'clientVisits', clientId] as const,
+  clientReliability: (clientId: string) => ['crm', 'clientReliability', clientId] as const,
   tags: () => ['crm', 'tags'] as const,
 }
 
@@ -65,6 +66,24 @@ export function useClientNote(clientId: string | undefined) {
       return data.data ?? null
     },
     enabled: !!clientId,
+  })
+}
+
+// ─── Client reliability (feature #1 «Депозит по риску») ───────────────────────
+
+/**
+ * Lazy no-show reliability signal for the CRM client card. Returns null when the deposit-risk
+ * feature is off (BE-gated) or the client isn't one of this master's — so the badge auto-hides
+ * with no separate FE flag. `enabled` lets the card fetch only while it's open.
+ */
+export function useClientReliability(clientId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: crmKeys.clientReliability(clientId!),
+    queryFn: async () => {
+      const { data } = await crmApi.getClientReliability(clientId!)
+      return data.data ?? null
+    },
+    enabled: !!clientId && enabled,
   })
 }
 
