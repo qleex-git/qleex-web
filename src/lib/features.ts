@@ -212,6 +212,15 @@ export function isTaxEnabled(): boolean {
 }
 
 /**
+ * Tier 2 #2 «AI-контент-студия» — the caption generator (/master/content).
+ * Build-time only (NEXT_PUBLIC_*); the runtime kill-switch is the backend `app.content.enabled`
+ * (env `APP_CONTENT_ENABLED`), which 404s the generate endpoint. Turn both on together.
+ */
+export function isContentEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_CONTENT_ENABLED === 'true'
+}
+
+/**
  * Master client-base import (T1.2): the /master/clients/import wizard — upload a CSV → dry-run
  * preview → commit (create clients) → revert. Default OFF.
  *
@@ -222,6 +231,16 @@ export function isTaxEnabled(): boolean {
  */
 export function isClientImportEnabled(): boolean {
   return process.env.NEXT_PUBLIC_CLIENT_IMPORT_ENABLED === 'true'
+}
+
+/**
+ * CalDAV calendar sync (T2.2): the /master/calendar-sync page (connect Yandex 360 / Apple / generic
+ * CalDAV → external busy blocks your Qleex availability + bookings publish there). Default OFF. The
+ * server gate is `app.calendarsync.enabled` (the controller 404s when off); the two MUST move together.
+ * Build-time only (NEXT_PUBLIC_*).
+ */
+export function isCalendarSyncEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_CALENDAR_SYNC_ENABLED === 'true'
 }
 
 /**

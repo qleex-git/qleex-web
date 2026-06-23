@@ -224,6 +224,28 @@ describe('isWaitlistEnabled', () => {
   )
 })
 
+describe('isCalendarSyncEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isCalendarSyncEnabled } = await loadFeatures()
+    expect(isCalendarSyncEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_CALENDAR_SYNC_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_CALENDAR_SYNC_ENABLED', 'true')
+    const { isCalendarSyncEnabled } = await loadFeatures()
+    expect(isCalendarSyncEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_CALENDAR_SYNC_ENABLED', val)
+      const { isCalendarSyncEnabled } = await loadFeatures()
+      expect(isCalendarSyncEnabled()).toBe(false)
+    },
+  )
+})
+
 describe('isTaxEnabled', () => {
   it('returns false by default (no env var)', async () => {
     const { isTaxEnabled } = await loadFeatures()
@@ -242,6 +264,28 @@ describe('isTaxEnabled', () => {
       vi.stubEnv('NEXT_PUBLIC_TAX_ENABLED', val)
       const { isTaxEnabled } = await loadFeatures()
       expect(isTaxEnabled()).toBe(false)
+    },
+  )
+})
+
+describe('isContentEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isContentEnabled } = await loadFeatures()
+    expect(isContentEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_CONTENT_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTENT_ENABLED', 'true')
+    const { isContentEnabled } = await loadFeatures()
+    expect(isContentEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_CONTENT_ENABLED', val)
+      const { isContentEnabled } = await loadFeatures()
+      expect(isContentEnabled()).toBe(false)
     },
   )
 })
