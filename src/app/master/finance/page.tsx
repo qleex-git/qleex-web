@@ -8,7 +8,7 @@ import { useDateRange } from '@/hooks/admin/useDateRange'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import {
-  useFinancePnl, useFinanceJournal, useExpenses, useCreateExpense, useDeleteExpense,
+  useFinancePnl, useFinanceJournal, useExpenses, useCreateExpense, useDeleteExpense, useFinancePnlMonthly,
 } from '@/hooks/useMasterFinance'
 import { formatKopecks, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -95,6 +95,7 @@ export default function MasterFinancePage() {
       </div>
 
       <PnlSection from={range.from} to={range.to} active={filter} onDrill={drill} />
+      <TrendSection />
       <ExpensesSection from={range.from} to={range.to} />
       <JournalSection from={range.from} to={range.to} filter={filter} onClear={() => setFilter('ALL')} />
     </div>
@@ -193,6 +194,47 @@ function PnlWaterfall(
             </button>
           )
         })}
+      </div>
+    </section>
+  )
+}
+
+/* ── Чистая прибыль · тренд (Фаза 7 sparkline) ───────────────────────────────── */
+
+const monthLabel = (m: string) => {
+  const [y, mo] = m.split('-')
+  return `${mo}.${(y ?? '').slice(2)}`
+}
+
+/** 12-month net-profit sparkline — «растёт ли бизнес» on the finance page, no separate report (vs YCLIENTS). */
+function TrendSection() {
+  const { data, isLoading } = useFinancePnlMonthly(12)
+  if (isLoading || !data || data.length === 0) return null
+
+  const maxAbs = Math.max(1, ...data.map((p) => Math.abs(p.netProfitKopecks)))
+  const first = data[0]
+  const last = data[data.length - 1]
+  return (
+    <section className="rounded-2xl border bg-white p-4">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">Чистая прибыль · {data.length} мес</h2>
+      <div className="flex h-24 items-end gap-1">
+        {data.map((p) => {
+          const h = Math.max(2, Math.round((Math.abs(p.netProfitKopecks) / maxAbs) * 100))
+          const pos = p.netProfitKopecks >= 0
+          return (
+            <div
+              key={p.month}
+              className="flex flex-1 flex-col justify-end"
+              title={`${monthLabel(p.month)}: ${formatKopecks(p.netProfitKopecks)}`}
+            >
+              <div className={cn('w-full rounded-t', pos ? 'bg-emerald-500' : 'bg-red-400')} style={{ height: `${h}%` }} />
+            </div>
+          )
+        })}
+      </div>
+      <div className="mt-1 flex justify-between text-[10px] text-text-muted">
+        <span>{first ? monthLabel(first.month) : ''}</span>
+        <span className="font-medium text-foreground">{last ? formatKopecks(last.netProfitKopecks) : ''}</span>
       </div>
     </section>
   )

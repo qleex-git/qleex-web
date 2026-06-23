@@ -24,6 +24,15 @@ export function useFinanceJournal(from: string, to: string) {
   })
 }
 
+/** Net-profit trend for the last N months — for the dashboard sparkline. */
+export function useFinancePnlMonthly(months = 12) {
+  return useQuery({
+    queryKey: ['master', 'finance', 'monthly', months],
+    queryFn: () => mastersApi.getFinancePnlMonthly(months),
+    staleTime: 60_000,
+  })
+}
+
 export function useExpenses(from: string, to: string) {
   return useQuery({
     queryKey: ['master', 'finance', 'expenses', from, to],

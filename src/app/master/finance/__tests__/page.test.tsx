@@ -8,6 +8,7 @@ vi.mock('@/lib/api/masters', () => ({
   mastersApi: {
     getFinancePnl: vi.fn(),
     getFinanceJournal: vi.fn(),
+    getFinancePnlMonthly: vi.fn(),
     getExpenses: vi.fn(),
     createExpense: vi.fn(),
     updateExpense: vi.fn(),
@@ -28,6 +29,7 @@ import { notFound } from 'next/navigation'
 
 const mockPnl = vi.mocked(mastersApi.getFinancePnl)
 const mockJournal = vi.mocked(mastersApi.getFinanceJournal)
+const mockMonthly = vi.mocked(mastersApi.getFinancePnlMonthly)
 const mockExpenses = vi.mocked(mastersApi.getExpenses)
 const mockNotFound = vi.mocked(notFound)
 
@@ -57,12 +59,17 @@ describe('Master Finance Page', () => {
     mockJournal.mockResolvedValue({
       entries: [], totalInKopecks: 100000, totalOutKopecks: 35000, netKopecks: 65000,
     } as never)
+    mockMonthly.mockResolvedValue([
+      { month: '2026-05', netProfitKopecks: 50000, incomeKopecks: 80000 },
+      { month: '2026-06', netProfitKopecks: 65000, incomeKopecks: 100000 },
+    ] as never)
     mockExpenses.mockResolvedValue([] as never)
 
     render(<MasterFinancePage />, { wrapper })
 
     expect(await screen.findByText('Финансы')).toBeInTheDocument()
     expect(await screen.findByText('Откуда прибыль')).toBeInTheDocument() // waterfall
+    expect(await screen.findByText('Чистая прибыль · 2 мес')).toBeInTheDocument() // sparkline
     expect(await screen.findByText('Чистая прибыль')).toBeInTheDocument()
     expect(await screen.findByText('Касса')).toBeInTheDocument()
     // «Расходы» appears twice (KPI card + section) — assert the unique add-expense button instead.
@@ -87,6 +94,7 @@ describe('Master Finance Page', () => {
       ],
       totalInKopecks: 100000, totalOutKopecks: 30000, netKopecks: 70000,
     } as never)
+    mockMonthly.mockResolvedValue([] as never)
     mockExpenses.mockResolvedValue([] as never)
 
     render(<MasterFinancePage />, { wrapper })

@@ -1025,3 +1025,10 @@ export interface MasterOccupancy {
   workloadState: WorkloadState
   deltaOccupancyPoints?: number | null
 }
+
+/** One month of the net-profit trend (sparkline). `month` is "YYYY-MM" (UTC). */
+export interface MonthlyPnlPoint {
+  month: string
+  netProfitKopecks: number
+  incomeKopecks: number
+}

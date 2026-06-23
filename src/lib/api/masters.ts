@@ -47,6 +47,7 @@ import type {
   MasterExpense,
   UpsertExpense,
   MasterOccupancy,
+  MonthlyPnlPoint,
 } from '@/types/api'
 
 /**
@@ -446,6 +447,11 @@ export const mastersApi = {
   getFinanceJournal: (from: string, to: string) =>
     api.get<ApiResponse<FinanceJournal>>('/app/masters/me/finance/journal', {
       params: { from: dayToInstant(from), to: dayToInstant(to, true) },
+    }).then(r => r.data.data),
+
+  getFinancePnlMonthly: (months = 12) =>
+    api.get<ApiResponse<MonthlyPnlPoint[]>>('/app/masters/me/finance/pnl/monthly', {
+      params: { months },
     }).then(r => r.data.data),
 
   getExpenses: (from: string, to: string) =>
