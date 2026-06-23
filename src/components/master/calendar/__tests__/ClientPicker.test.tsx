@@ -76,12 +76,12 @@ describe('ClientPicker', () => {
   })
 
   it('shows the deposit-risk reliability badge for a high-risk returning client (#1)', async () => {
-    lookupData = { clientId: 'c9', name: 'Пётр', reliabilityRisk: 'HIGH', noShowCount: 2, recommendedDepositPercent: 50 }
+    lookupData = { clientId: 'c9', name: 'Пётр', reliabilityRisk: 'HIGH', noShowCount: 2, lateCancelCount: 1, recommendedDepositPercent: 50 }
     const user = userEvent.setup()
     render(<ClientPicker selected={null} onSelect={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: /Новый/ }))
     await user.type(screen.getByLabelText('Телефон клиента'), '89990000000')
-    expect(await screen.findByText(/Высокий риск неявки.*неявок: 2.*депозит 50%/)).toBeInTheDocument()
+    expect(await screen.findByText(/Высокий риск неявки.*неявок: 2.*отмен: 1.*депозит 50%/)).toBeInTheDocument()
   })
 
   it('hides the reliability badge for a LOW-risk client (or when the feature is off)', async () => {

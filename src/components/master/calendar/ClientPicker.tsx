@@ -134,6 +134,7 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
                   <span>
                     {dup.reliabilityRisk === 'HIGH' ? 'Высокий риск неявки' : 'Средний риск неявки'}
                     {(dup.noShowCount ?? 0) > 0 && ` · неявок: ${dup.noShowCount}`}
+                    {(dup.lateCancelCount ?? 0) > 0 && ` · отмен: ${dup.lateCancelCount}`}
                     {(dup.recommendedDepositPercent ?? 0) > 0 && ` · депозит ${dup.recommendedDepositPercent}%`}
                   </span>
                 </div>
