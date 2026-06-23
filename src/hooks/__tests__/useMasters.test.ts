@@ -123,19 +123,24 @@ describe('useMasterSlots', () => {
 })
 
 describe('useNextSlot', () => {
-  it('returns data when masterId provided', async () => {
+  it('returns data when masterId + serviceId provided', async () => {
     mockGetNextSlot.mockResolvedValue({
       data: { success: true, data: { startsAt: '2099-01-15T10:00:00Z', endsAt: '2099-01-15T11:00:00Z' } },
     } as never)
 
-    const { result } = renderHook(() => useNextSlot('m1'), { wrapper })
+    const { result } = renderHook(() => useNextSlot('m1', 's1'), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data).toEqual({ startsAt: '2099-01-15T10:00:00Z', endsAt: '2099-01-15T11:00:00Z' })
-    expect(mockGetNextSlot).toHaveBeenCalledWith('m1', undefined)
+    expect(mockGetNextSlot).toHaveBeenCalledWith('m1', 's1')
   })
 
   it('is disabled without masterId', () => {
-    const { result } = renderHook(() => useNextSlot(''), { wrapper })
+    const { result } = renderHook(() => useNextSlot('', 's1'), { wrapper })
+    expect(result.current.fetchStatus).toBe('idle')
+  })
+
+  it('is disabled without serviceId (next slot needs a duration)', () => {
+    const { result } = renderHook(() => useNextSlot('m1'), { wrapper })
     expect(result.current.fetchStatus).toBe('idle')
   })
 })

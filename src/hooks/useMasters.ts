@@ -141,7 +141,9 @@ export function useNextSlot(masterId: string, serviceId?: string) {
   return useQuery({
     queryKey: ['next-slot', masterId, serviceId],
     queryFn: () => mastersApi.getNextSlot(masterId, serviceId).then((r) => r.data.data ?? null),
-    enabled: !!masterId,
+    // serviceId is required for a meaningful answer (next slot depends on the service duration);
+    // without it the call would return a duration-less slot, so stay idle until both are known.
+    enabled: !!masterId && !!serviceId,
     staleTime: 2 * 60_000,
   })
 }
