@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 vi.mock('@/lib/api', () => ({
   mastersApi: {
     getInventoryItems: vi.fn(),
+    getInventoryMovements: vi.fn(),
     getMyProfile: vi.fn(),
     createInventoryItem: vi.fn(),
     updateInventoryItem: vi.fn(),
@@ -56,13 +57,13 @@ beforeEach(() => {
 })
 
 describe('Master Inventory Page', () => {
-  it('renders "Инвентарь" + section headings when flag is on', async () => {
+  it('renders "Склад" + section headings when flag is on', async () => {
     mockGetItems.mockResolvedValue({ data: { success: true, data: [item] } } as never)
 
     await act(async () => { render(<MasterInventoryPage />, { wrapper }) })
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Инвентарь' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Склад' })).toBeInTheDocument()
     })
     expect(screen.getByRole('heading', { name: 'Материалы' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Состав услуг' })).toBeInTheDocument()

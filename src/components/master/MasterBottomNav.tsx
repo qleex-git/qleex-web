@@ -57,7 +57,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
     { shortPath: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi() },
-    { shortPath: '/inventory', icon: Boxes, label: 'Инвентарь', visible: isInventoryEnabled() },
+    { shortPath: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled() },
     { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   ] },
   { label: 'Аналитика и финансы', items: [

@@ -18,9 +18,11 @@ import {
 import { Plus, Pencil, Trash2, X, Boxes, AlertTriangle, Scissors } from 'lucide-react'
 import {
   useInventoryItems, useCreateInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem,
-  useServiceMaterials, useSetServiceMaterials,
+  useServiceMaterials, useSetServiceMaterials, useInventoryMovements,
 } from '@/hooks/useInventory'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
+import { formatDateTime } from '@/lib/format'
 import type { InventoryItem, MasterService } from '@/types/api'
 
 /* ── kopecks ↔ ₽ and milliunits ↔ unit conversions (integer-precise wire format) ── */
@@ -50,17 +52,92 @@ const optionalNumber = (v: unknown): number | undefined => {
 
 type ItemForm = z.infer<typeof itemSchema>
 
+type StockTab = 'stock' | 'movements'
+
 export default function MasterInventoryPage() {
   // Build-time flag guard — mirrors the backend app.inventory.enabled 404 gate so a
   // deep-linked URL doesn't render a half-feature when the surface is off.
   if (!isInventoryEnabled()) notFound()
 
+  const [tab, setTab] = useState<StockTab>('stock')
+
   return (
     <div className="space-y-6">
-      <PageHeader title="Инвентарь" description="Материалы и их расход по услугам" />
-      <ItemsSection />
-      <ServicesBomSection />
+      <PageHeader title="Склад" description="Материалы, их расход по услугам и движения остатков" />
+
+      <div className="flex gap-1 rounded-xl bg-surface-tinted/50 p-1">
+        {([['stock', 'Остатки'], ['movements', 'Движения']] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-pressed={tab === key}
+            className={cn(
+              'flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition',
+              tab === key ? 'bg-white text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'stock' ? (
+        <>
+          <ItemsSection />
+          <ServicesBomSection />
+        </>
+      ) : (
+        <MovementsSection />
+      )}
     </div>
+  )
+}
+
+/* ── Движения остатков (Склад · Движения) ─────────────────────────────────────── */
+
+const MOVEMENT_LABELS: Record<string, string> = {
+  RECEIPT: 'Приёмка',
+  CONSUMPTION: 'Списание',
+  ADJUSTMENT: 'Корректировка',
+  SALE: 'Продажа',
+}
+
+function MovementsSection() {
+  const { data, isLoading, isError } = useInventoryMovements()
+  return (
+    <section className="rounded-2xl border bg-white p-4">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">Движения остатков</h2>
+      {isLoading ? (
+        <p className="text-sm text-text-muted">Загрузка…</p>
+      ) : isError ? (
+        <p className="text-sm text-text-muted">Не удалось загрузить движения</p>
+      ) : !data || data.length === 0 ? (
+        <p className="text-sm text-text-muted">Пока нет движений по складу</p>
+      ) : (
+        <ul className="divide-y divide-border-rest">
+          {data.map((m) => {
+            const up = m.quantityDeltaMilliunits >= 0
+            return (
+              <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <div className="min-w-0">
+                  <span className="font-medium text-foreground">{m.itemName}</span>
+                  <span className="ml-2 text-xs text-text-muted">
+                    {MOVEMENT_LABELS[m.type] ?? m.type} · {formatDateTime(m.createdAt)}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
+                  <span className={cn('font-medium', up ? 'text-state-success' : 'text-state-error')}>
+                    {up ? '+' : '−'}{fmtUnits(Math.abs(m.quantityDeltaMilliunits))}
+                  </span>
+                  <span className="text-text-muted">ост. {fmtUnits(m.balanceAfterMilliunits)}</span>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }
 

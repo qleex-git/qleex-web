@@ -1070,3 +1070,20 @@ export interface PayrollStatement {
   earnedKopecks: number
   generatedAt: string
 }
+
+// ─── Inventory movements ledger (Склад · Движения) ──────────────────────────
+export type StockMovementType = 'RECEIPT' | 'CONSUMPTION' | 'ADJUSTMENT' | 'SALE'
+
+export interface InventoryMovement {
+  id: string
+  itemId: string
+  itemName: string
+  type: StockMovementType
+  /** Signed quantity change in milliunits (1 unit = 1000). */
+  quantityDeltaMilliunits: number
+  balanceAfterMilliunits: number
+  unitCostKopecks?: number | null
+  supplierId?: string | null
+  note?: string | null
+  createdAt: string
+}

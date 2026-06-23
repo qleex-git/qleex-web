@@ -17,6 +17,15 @@ export function useInventoryItems(enabled = true) {
   })
 }
 
+/** Stock-movements ledger (Склад · Движения) — receipts / consumption / adjustments / sales. */
+export function useInventoryMovements() {
+  return useQuery({
+    queryKey: ['master', 'inventory', 'movements'],
+    queryFn: () => mastersApi.getInventoryMovements(),
+    staleTime: 30_000,
+  })
+}
+
 export function useCreateInventoryItem() {
   const qc = useQueryClient()
   return useMutation({

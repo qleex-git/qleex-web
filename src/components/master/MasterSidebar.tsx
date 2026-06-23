@@ -41,7 +41,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
-    { href: '/inventory', icon: Boxes, label: 'Инвентарь', visible: isInventoryEnabled },
+    { href: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled },
     { href: '/content', icon: Wand2, label: 'Контент-студия', visible: isContentEnabled },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   ] },

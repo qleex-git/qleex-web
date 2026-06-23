@@ -52,6 +52,7 @@ import type {
   PayrollConfig,
   UpsertPayrollConfig,
   PayrollStatement,
+  InventoryMovement,
 } from '@/types/api'
 
 /**
@@ -402,6 +403,9 @@ export const mastersApi = {
   // ─── Inventory / materials (#11) — gated by backend app.inventory.enabled ──
   getInventoryItems: () =>
     api.get<ApiResponse<InventoryItem[]>>('/app/masters/me/inventory/items'),
+
+  getInventoryMovements: () =>
+    api.get<ApiResponse<InventoryMovement[]>>('/app/masters/me/inventory/movements').then(r => r.data.data),
 
   createInventoryItem: (data: UpsertInventoryItem) =>
     api.post<ApiResponse<InventoryItem>>('/app/masters/me/inventory/items', data),
