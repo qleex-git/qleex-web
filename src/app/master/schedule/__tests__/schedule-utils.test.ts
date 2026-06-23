@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest'
 import {
   DAYS,
   BUFFER_PRESETS,
+  WEEKDAY_KEYS,
   defaultSchedule,
+  applyHoursToSchedule,
   todayStr,
   addDays,
   formatDate,
@@ -24,6 +26,46 @@ describe('schedule-utils', () => {
 
     it('BUFFER_PRESETS has expected values', () => {
       expect(BUFFER_PRESETS).toEqual([0, 5, 10, 15, 30, 60])
+    })
+
+    it('WEEKDAY_KEYS is Mon–Fri in order (no weekend)', () => {
+      expect(WEEKDAY_KEYS).toEqual(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'])
+    })
+  })
+
+  describe('applyHoursToSchedule', () => {
+    it('copies source hours onto all days and enables them', () => {
+      const base = defaultSchedule()
+      base.MONDAY = { enabled: true, startTime: '10:00', endTime: '20:00' }
+      const next = applyHoursToSchedule(base, 'MONDAY', DAYS.map((d) => d.key))
+      for (const { key } of DAYS) {
+        expect(next[key]).toEqual({ enabled: true, startTime: '10:00', endTime: '20:00' })
+      }
+    })
+
+    it('copies onto weekdays only, leaving the weekend untouched', () => {
+      const base = defaultSchedule()
+      base.TUESDAY = { enabled: true, startTime: '08:30', endTime: '17:30' }
+      const next = applyHoursToSchedule(base, 'TUESDAY', WEEKDAY_KEYS)
+      for (const key of WEEKDAY_KEYS) {
+        expect(next[key]).toEqual({ enabled: true, startTime: '08:30', endTime: '17:30' })
+      }
+      // Weekend stays at the disabled default — not flipped on by a weekday copy.
+      expect(next.SATURDAY).toEqual({ enabled: false, startTime: '09:00', endTime: '18:00' })
+      expect(next.SUNDAY).toEqual({ enabled: false, startTime: '09:00', endTime: '18:00' })
+    })
+
+    it('does not mutate the input schedule', () => {
+      const base = defaultSchedule()
+      base.MONDAY = { enabled: true, startTime: '10:00', endTime: '20:00' }
+      const snapshot = JSON.stringify(base)
+      applyHoursToSchedule(base, 'MONDAY', DAYS.map((d) => d.key))
+      expect(JSON.stringify(base)).toBe(snapshot)
+    })
+
+    it('is a no-op (same reference) when the source day is absent', () => {
+      const base = defaultSchedule()
+      expect(applyHoursToSchedule(base, 'NOPE', WEEKDAY_KEYS)).toBe(base)
     })
   })
 

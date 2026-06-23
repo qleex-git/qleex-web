@@ -33,6 +33,30 @@ export function defaultSchedule(): Schedule {
   )
 }
 
+/** Day-enum keys for the Mon–Fri weekday block, in calendar order (DAYS is Mon…Sun). */
+export const WEEKDAY_KEYS: string[] = DAYS.slice(0, 5).map(({ key }) => key)
+
+/**
+ * Copy one day's working hours onto a set of target days, enabling each target.
+ * Pure — returns a NEW Schedule and never mutates its input (including the
+ * source entry). Backs the weekly-editor "применить на все дни / на будни" bulk
+ * action: the source is the row the master tapped; targets are all days or the
+ * weekday block. No-op (returns the same reference) when the source day is absent.
+ */
+export function applyHoursToSchedule(
+  schedule: Schedule,
+  sourceKey: string,
+  targetKeys: readonly string[],
+): Schedule {
+  const source = schedule[sourceKey]
+  if (!source) return schedule
+  const next: Schedule = { ...schedule }
+  for (const key of targetKeys) {
+    next[key] = { enabled: true, startTime: source.startTime, endTime: source.endTime }
+  }
+  return next
+}
+
 export function todayStr(): string {
   // Wave 11a — `String.prototype.split` always returns at least one
   // element; under `noUncheckedIndexedAccess` `[0]` is `string | undefined`

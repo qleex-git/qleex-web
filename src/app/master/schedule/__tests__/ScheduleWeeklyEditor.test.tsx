@@ -62,4 +62,40 @@ describe('ScheduleWeeklyEditor', () => {
     const saveBtn = screen.getByRole('button', { name: /Сохраняем|Сохранить/i })
     expect(saveBtn).toBeDisabled()
   })
+
+  describe('bulk-apply (copy hours)', () => {
+    const enabledMon = makeSchedule({ MONDAY: { enabled: true, startTime: '10:00', endTime: '20:00' } })
+
+    it('shows copy buttons on enabled rows only when the handler is wired', () => {
+      const { rerender } = render(
+        <ScheduleWeeklyEditor schedule={enabledMon} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={false} />
+      )
+      // No onApplyToAll → no bulk row.
+      expect(screen.queryByLabelText(/на все дни недели/i)).not.toBeInTheDocument()
+
+      rerender(
+        <ScheduleWeeklyEditor schedule={enabledMon} onToggle={vi.fn()} onSetTime={vi.fn()} onApplyToAll={vi.fn()} onApplyToWeekdays={vi.fn()} onSave={vi.fn()} isSaving={false} />
+      )
+      expect(screen.getByLabelText(/Скопировать часы \(Пн\) на все дни недели/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/Скопировать часы \(Пн\) на будни/i)).toBeInTheDocument()
+    })
+
+    it('does not show copy buttons on a disabled (day-off) row', () => {
+      // All days off by default → even with the handler wired, no bulk row renders.
+      render(<ScheduleWeeklyEditor schedule={makeSchedule()} onToggle={vi.fn()} onSetTime={vi.fn()} onApplyToAll={vi.fn()} onApplyToWeekdays={vi.fn()} onSave={vi.fn()} isSaving={false} />)
+      expect(screen.queryByLabelText(/на все дни недели/i)).not.toBeInTheDocument()
+    })
+
+    it('calls onApplyToAll / onApplyToWeekdays with the source day key', () => {
+      const onApplyToAll = vi.fn()
+      const onApplyToWeekdays = vi.fn()
+      render(
+        <ScheduleWeeklyEditor schedule={enabledMon} onToggle={vi.fn()} onSetTime={vi.fn()} onApplyToAll={onApplyToAll} onApplyToWeekdays={onApplyToWeekdays} onSave={vi.fn()} isSaving={false} />
+      )
+      fireEvent.click(screen.getByLabelText(/на все дни недели/i))
+      expect(onApplyToAll).toHaveBeenCalledWith('MONDAY')
+      fireEvent.click(screen.getByLabelText(/на будни/i))
+      expect(onApplyToWeekdays).toHaveBeenCalledWith('MONDAY')
+    })
+  })
 })

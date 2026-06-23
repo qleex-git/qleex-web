@@ -8,11 +8,15 @@ interface ScheduleWeeklyEditorProps {
   schedule: Schedule
   onToggle: (key: string) => void
   onSetTime: (key: string, field: 'startTime' | 'endTime', value: string) => void
+  /** Copy this day's hours onto every day (and enable them). Hides the bulk row when omitted. */
+  onApplyToAll?: (key: string) => void
+  /** Copy this day's hours onto the Mon–Fri block. Optional alongside onApplyToAll. */
+  onApplyToWeekdays?: (key: string) => void
   onSave: () => void
   isSaving: boolean
 }
 
-export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, isSaving }: ScheduleWeeklyEditorProps) {
+export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToAll, onApplyToWeekdays, onSave, isSaving }: ScheduleWeeklyEditorProps) {
   return (
     <Section title="Рабочее расписание" description="Укажите рабочие дни и часы">
 
@@ -84,6 +88,35 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onSave, is
                   <span className="ml-auto text-xs text-muted-foreground">Выходной</span>
                 )}
               </div>
+
+              {/* Bulk-apply: copy THIS row's hours to all days / weekdays. Only on
+                  enabled rows, and only when the parent wired the handlers. */}
+              {day.enabled && onApplyToAll && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-14 text-[12px]">
+                  <span className="text-muted-foreground">Скопировать:</span>
+                  <button
+                    type="button"
+                    onClick={() => onApplyToAll(key)}
+                    aria-label={`Скопировать часы (${label}) на все дни недели`}
+                    className="font-semibold text-primary hover:underline focus:outline-none focus-visible:underline"
+                  >
+                    на все дни
+                  </button>
+                  {onApplyToWeekdays && (
+                    <>
+                      <span aria-hidden className="text-foreground/20">·</span>
+                      <button
+                        type="button"
+                        onClick={() => onApplyToWeekdays(key)}
+                        aria-label={`Скопировать часы (${label}) на будни, Пн–Пт`}
+                        className="font-semibold text-primary hover:underline focus:outline-none focus-visible:underline"
+                      >
+                        на будни
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}

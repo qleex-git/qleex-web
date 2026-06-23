@@ -31,7 +31,7 @@ import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor
 import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
 import { StatCard } from '@/components/master/dashboard/shared'
-import { DAYS, defaultSchedule, todayStr, addDays, type Schedule, type ExceptionEntry } from '@/app/master/schedule/schedule-utils'
+import { DAYS, defaultSchedule, todayStr, addDays, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule, type ExceptionEntry } from '@/app/master/schedule/schedule-utils'
 import { useTodayDateString } from '@/hooks/useToday'
 import type { RevenueByDay, ScheduleExceptionType } from '@/types/api'
 
@@ -308,6 +308,8 @@ export default function SalonMasterDetailPage() {
         // DAYS list, all of which defaultSchedule() seeds.
         onToggle={(key) => setSchedule(s => ({ ...s, [key]: { ...s[key]!, enabled: !s[key]!.enabled } }))}
         onSetTime={(key, field, value) => setSchedule(s => ({ ...s, [key]: { ...s[key]!, [field]: value } }))}
+        onApplyToAll={(key) => setSchedule(s => applyHoursToSchedule(s, key, DAYS.map(d => d.key)))}
+        onApplyToWeekdays={(key) => setSchedule(s => applyHoursToSchedule(s, key, WEEKDAY_KEYS))}
         onSave={handleSaveSchedule}
         isSaving={replaceSchedule.isPending}
       />

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 
 import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor'
-import { DAYS, defaultSchedule, type Schedule } from '@/app/master/schedule/schedule-utils'
+import { DAYS, defaultSchedule, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule } from '@/app/master/schedule/schedule-utils'
 import type { SalonMasterData, SalonMasterSchedulePayload } from '@/lib/api'
 
 interface SalonMasterScheduleSheetProps {
@@ -44,6 +44,14 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
     setSchedule((prev) => ({ ...prev, [key]: { ...prev[key]!, [field]: value } }))
   }
 
+  function handleApplyToAll(key: string) {
+    setSchedule((prev) => applyHoursToSchedule(prev, key, DAYS.map((d) => d.key)))
+  }
+
+  function handleApplyToWeekdays(key: string) {
+    setSchedule((prev) => applyHoursToSchedule(prev, key, WEEKDAY_KEYS))
+  }
+
   function handleSave() {
     const slots: SalonMasterSchedulePayload[] = DAYS
       .filter(({ key }) => schedule[key]!.enabled)
@@ -67,6 +75,8 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
           schedule={schedule}
           onToggle={handleToggle}
           onSetTime={handleSetTime}
+          onApplyToAll={handleApplyToAll}
+          onApplyToWeekdays={handleApplyToWeekdays}
           onSave={handleSave}
           isSaving={isPending}
         />

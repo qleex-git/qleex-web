@@ -17,7 +17,7 @@ import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 // F21 — `ScheduleExceptionType` was previously imported for the `as` casts
 // inline below; literals now narrow directly so the import is no longer
 // needed.
-import { DAYS, defaultSchedule, todayStr, addDays, type Schedule } from './schedule-utils'
+import { DAYS, defaultSchedule, todayStr, addDays, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule } from './schedule-utils'
 import { ScheduleWeeklyEditor } from './ScheduleWeeklyEditor'
 import { BufferSelector } from './BufferSelector'
 import { MaxBookingsSelector } from './MaxBookingsSelector'
@@ -287,6 +287,17 @@ export default function MasterSchedulePage() {
     }))
   }
 
+  // Bulk-apply: copy one day's hours onto every day / the weekday block. Local
+  // state only — the master still taps "Сохранить расписание" to persist.
+  function applyToAll(key: string) {
+    setSchedule((prev) => applyHoursToSchedule(prev, key, DAYS.map((d) => d.key)))
+    toast.success('Часы скопированы на все дни')
+  }
+  function applyToWeekdays(key: string) {
+    setSchedule((prev) => applyHoursToSchedule(prev, key, WEEKDAY_KEYS))
+    toast.success('Часы скопированы на будни (Пн–Пт)')
+  }
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -306,6 +317,8 @@ export default function MasterSchedulePage() {
         schedule={schedule}
         onToggle={toggle}
         onSetTime={setTime}
+        onApplyToAll={applyToAll}
+        onApplyToWeekdays={applyToWeekdays}
         onSave={() => save.mutate()}
         isSaving={save.isPending}
       />
