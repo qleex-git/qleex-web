@@ -85,7 +85,7 @@ function Studio() {
               <Info size={14} className="mt-0.5 shrink-0" /> Создайте короткую ссылку (vanity URL) в профиле — тогда она автоматически подставится в пост.
             </p>
           )}
-          {result.variants.map((v, i) => <VariantCard key={i} variant={v} bookingUrl={bookingUrl} />)}
+          {result.variants.map((v) => <VariantCard key={v.label} variant={v} bookingUrl={bookingUrl} />)}
           {bookingUrl && (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border-rest bg-white p-4">
               <StyledQr data={bookingUrl} size={140} />
@@ -123,7 +123,7 @@ function Segmented<T extends string>({ label, options, value, onChange }: { labe
 function VariantCard({ variant, bookingUrl }: { variant: ContentVariant; bookingUrl: string | null }) {
   const [copied, setCopied] = useState(false)
   // Substitute the {link} token with the real booking URL (or strip it when the master has no slug).
-  const text = variant.text.replace('{link}', bookingUrl ?? '').replace(/[ \t]+$/gm, '').trim()
+  const text = variant.text.replaceAll('{link}', bookingUrl ?? '').replace(/[ \t]+$/gm, '').trim()
 
   function copy() {
     navigator.clipboard?.writeText(text).then(

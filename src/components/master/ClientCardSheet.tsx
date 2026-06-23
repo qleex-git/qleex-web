@@ -278,7 +278,6 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
     <div data-testid="client-card-issue-package" className="rounded-2xl border border-border-rest bg-white p-3 space-y-2">
       <p className="text-[13px] font-semibold text-foreground">Выдать абонемент</p>
       <div className="flex gap-2">
-        { }
         <select
           aria-label="Абонемент"
           data-testid="issue-package-select"

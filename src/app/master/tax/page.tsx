@@ -90,7 +90,7 @@ function CeilingCard({ data }: { data: TaxReserve }) {
       <div className="h-2 w-full overflow-hidden rounded-full bg-surface-tinted">
         <div
           className={`h-full rounded-full ${over ? 'bg-state-error' : data.ceilingUsedPercent >= 80 ? 'bg-amber-500' : 'bg-primary'}`}
-          style={{ width: `${Math.max(2, data.ceilingUsedPercent)}%` }}
+          style={{ width: `${Math.min(100, Math.max(2, data.ceilingUsedPercent))}%` }}
         />
       </div>
       {over ? (
