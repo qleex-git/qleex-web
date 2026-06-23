@@ -21,3 +21,11 @@ export function useMasterPeakTimes(from: string, to: string) {
     queryFn: () => mastersApi.getAnalyticsPeakTimes(from, to),
   })
 }
+
+/** Occupancy / загрузка KPI (booked vs available time) — Фаза 7. */
+export function useMasterOccupancy(from: string, to: string) {
+  return useQuery({
+    queryKey: ['master-analytics-occupancy', from, to],
+    queryFn: () => mastersApi.getMasterOccupancy(from, to),
+  })
+}

@@ -61,6 +61,7 @@ describe('Master Finance Page', () => {
     render(<MasterFinancePage />, { wrapper })
 
     expect(await screen.findByText('Финансы')).toBeInTheDocument()
+    expect(await screen.findByText('Откуда прибыль')).toBeInTheDocument() // waterfall
     expect(await screen.findByText('Чистая прибыль')).toBeInTheDocument()
     expect(await screen.findByText('Касса')).toBeInTheDocument()
     // «Расходы» appears twice (KPI card + section) — assert the unique add-expense button instead.

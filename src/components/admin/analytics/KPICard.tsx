@@ -8,9 +8,15 @@ interface KPICardProps {
   delta?: number | null
   icon?: React.ReactNode
   className?: string
+  /** Suffix after the delta number. Default '%' (relative change); pass ' пп' for percentage-points. */
+  deltaUnit?: string
+  /** Cost metrics: an increase is bad → colour an UP delta red and a DOWN delta green. Default false. */
+  invertColor?: boolean
 }
 
-export function KPICard({ title, value, delta, icon, className }: KPICardProps) {
+export function KPICard({ title, value, delta, icon, className, deltaUnit = '%', invertColor = false }: KPICardProps) {
+  const good = invertColor ? (delta != null && delta < 0) : (delta != null && delta > 0)
+  const bad = invertColor ? (delta != null && delta > 0) : (delta != null && delta < 0)
   return (
     <div className={cn('rounded-2xl border bg-white p-4', className)}>
       <div className="flex items-center justify-between">
@@ -22,11 +28,11 @@ export function KPICard({ title, value, delta, icon, className }: KPICardProps) 
         <p
           className={cn(
             'mt-0.5 text-xs font-medium',
-            delta > 0 ? 'text-emerald-600' : delta < 0 ? 'text-red-500' : 'text-text-muted'
+            good ? 'text-emerald-600' : bad ? 'text-red-500' : 'text-text-muted'
           )}
         >
           {delta > 0 ? '+' : ''}
-          {delta.toFixed(1)}%
+          {delta.toFixed(1)}{deltaUnit}
         </p>
       )}
     </div>

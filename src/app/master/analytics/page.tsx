@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import { useMasterDashboard, useMasterServiceBreakdown, useMasterPeakTimes } from '@/hooks/useMasterAnalytics'
+import { useMasterDashboard, useMasterServiceBreakdown, useMasterPeakTimes, useMasterOccupancy } from '@/hooks/useMasterAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineChart'
@@ -10,7 +10,7 @@ import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChar
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
 import { SalonAnalyticsPage } from '@/components/master/analytics/SalonAnalyticsPage'
-import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat, Boxes, Wallet } from 'lucide-react'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat, Boxes, Wallet, Gauge } from 'lucide-react'
 import { isInventoryEnabled } from '@/lib/features'
 import { cn } from '@/lib/utils'
 
@@ -43,6 +43,7 @@ function IndividualAnalyticsPage() {
   const { data: dashboard, isLoading } = useMasterDashboard(range.from, range.to)
   const { data: services } = useMasterServiceBreakdown(range.from, range.to)
   const { data: peakTimes } = useMasterPeakTimes(range.from, range.to)
+  const { data: occupancy } = useMasterOccupancy(range.from, range.to)
 
   if (isLoading) {
     return (
@@ -94,6 +95,15 @@ function IndividualAnalyticsPage() {
         )}
         <KPICard title="Клиентов" value={dashboard.uniqueClients} icon={<Users size={16} />} />
         <KPICard title="Completion" value={dashboard.completionRate != null ? `${Math.round(dashboard.completionRate)}%` : '—'} delta={dashboard.deltaCompletionRate} />
+        {occupancy && (
+          <KPICard
+            title="Загрузка"
+            value={occupancy.occupancyPercent != null ? `${Math.round(occupancy.occupancyPercent)}%` : '—'}
+            delta={occupancy.deltaOccupancyPoints}
+            deltaUnit=" пп"
+            icon={<Gauge size={16} />}
+          />
+        )}
         <KPICard title="Рейтинг" value={dashboard.avgRating != null ? dashboard.avgRating.toFixed(1) : '—'} delta={dashboard.deltaAvgRating} icon={<Star size={16} />} />
         <KPICard title="Отзывов" value={dashboard.reviewCount} />
         {dashboard.lifetimeRepeatClientRate != null && (

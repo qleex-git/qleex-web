@@ -56,24 +56,53 @@ function PnlSection({ from, to }: { from: string; to: string }) {
 
   const income = data.incomeKopecks + data.retailIncomeKopecks
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {/* Доход и Чистая прибыль show a MoM delta (рост = хорошо = зелёный). Себестоимость и
-          Расходы omit it — an increase there is not unambiguously good, so a green "+" would mislead. */}
-      <KPICard
-        title="Доход"
-        value={formatKopecks(income)}
-        delta={data.deltaIncomePercent}
-        icon={<TrendingUp size={16} />}
-      />
-      <KPICard title="Себестоимость" value={formatKopecks(data.materialCostKopecks)} icon={<Package size={16} />} />
-      <KPICard title="Расходы" value={formatKopecks(data.expensesKopecks)} icon={<Receipt size={16} />} />
-      <KPICard
-        title="Чистая прибыль"
-        value={formatKopecks(data.netProfitKopecks)}
-        delta={data.deltaNetProfitPercent}
-        icon={<Wallet size={16} />}
-      />
+    <div className="space-y-3">
+      {/* Waterfall «откуда прибыль» — the visual bridge Доход → −Себест → −Расходы → Чистыми that a
+          flat KPI grid (or YCLIENTS' P&L table) doesn't show. Beauty/mobile-first edge. */}
+      <PnlWaterfall income={income} cogs={data.materialCostKopecks} expenses={data.expensesKopecks} net={data.netProfitKopecks} />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* Доход/Чистая прибыль: рост = хорошо = зелёный. Расходы: invertColor → рост = плохо = красный. */}
+        <KPICard title="Доход" value={formatKopecks(income)} delta={data.deltaIncomePercent} icon={<TrendingUp size={16} />} />
+        <KPICard title="Себестоимость" value={formatKopecks(data.materialCostKopecks)} icon={<Package size={16} />} />
+        <KPICard title="Расходы" value={formatKopecks(data.expensesKopecks)} delta={data.deltaExpensesPercent} invertColor icon={<Receipt size={16} />} />
+        <KPICard title="Чистая прибыль" value={formatKopecks(data.netProfitKopecks)} delta={data.deltaNetProfitPercent} icon={<Wallet size={16} />} />
+      </div>
     </div>
+  )
+}
+
+/** Horizontal waterfall: each bar's width is its share of Доход; deductions in red, net in violet/red. */
+function PnlWaterfall({ income, cogs, expenses, net }: { income: number; cogs: number; expenses: number; net: number }) {
+  const base = Math.max(income, 1)
+  const rows = [
+    { label: 'Доход', value: income, kind: 'in' as const },
+    { label: 'Себестоимость', value: cogs, kind: 'out' as const },
+    { label: 'Расходы', value: expenses, kind: 'out' as const },
+    { label: 'Чистыми', value: net, kind: 'net' as const },
+  ]
+  return (
+    <section className="rounded-2xl border bg-white p-4">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">Откуда прибыль</h2>
+      <div className="space-y-2">
+        {rows.map((r) => {
+          const pct = Math.min(100, (Math.abs(r.value) / base) * 100)
+          const color = r.kind === 'in' ? 'bg-emerald-500' : r.kind === 'out' ? 'bg-red-400' : net >= 0 ? 'bg-violet-500' : 'bg-red-500'
+          const strong = r.kind === 'net'
+          return (
+            <div key={r.label} className="flex items-center gap-3">
+              <span className={cn('w-28 shrink-0 text-xs', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>{r.label}</span>
+              <div className="h-5 flex-1 overflow-hidden rounded bg-surface-tinted/40">
+                <div className={cn('h-5 rounded', color)} style={{ width: `${pct}%` }} />
+              </div>
+              <span className={cn('w-24 shrink-0 text-right text-xs tabular-nums', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>
+                {r.kind === 'out' ? '−' : ''}{formatKopecks(Math.abs(r.value))}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
@@ -99,7 +128,8 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
     create.mutate(
       {
         category,
-        amountKopecks: Math.round(rub * 100),
+        // + EPSILON guards the binary-float multiply (1.005 * 100 = 100.4999… → 100 without it).
+        amountKopecks: Math.round((rub + Number.EPSILON) * 100),
         incurredAt: new Date().toISOString(),
         note: note.trim() || null,
       },
