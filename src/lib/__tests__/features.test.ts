@@ -223,3 +223,25 @@ describe('isWaitlistEnabled', () => {
     },
   )
 })
+
+describe('isTaxEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isTaxEnabled } = await loadFeatures()
+    expect(isTaxEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_TAX_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_TAX_ENABLED', 'true')
+    const { isTaxEnabled } = await loadFeatures()
+    expect(isTaxEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_TAX_ENABLED', val)
+      const { isTaxEnabled } = await loadFeatures()
+      expect(isTaxEnabled()).toBe(false)
+    },
+  )
+})

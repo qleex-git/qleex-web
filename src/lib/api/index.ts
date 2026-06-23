@@ -41,3 +41,4 @@ export {
   intakeApi,
   retentionApi,
 } from './misc'
+export { taxApi, type TaxReserve, type UpdateTaxSettings } from './tax'

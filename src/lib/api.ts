@@ -37,4 +37,7 @@ export {
   chatApi,
   quickRepliesApi,
   intakeApi,
+  taxApi,
+  type TaxReserve,
+  type UpdateTaxSettings,
 } from './api/index'

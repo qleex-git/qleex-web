@@ -373,6 +373,7 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/email-campaigns' }, action: 'reject' },
     { match: { type: 'exact', value: '/fns-partner' }, action: 'reject' },
     { match: { type: 'exact', value: '/inventory' }, action: 'reject' },
+    { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/location-quality' }, action: 'reject' },
     { match: { type: 'exact', value: '/onboarding' }, action: 'reject' },
     { match: { type: 'exact', value: '/packages' }, action: 'reject' },
@@ -411,6 +412,7 @@ const MASTER_POLICY: HostPolicy = {
     '/dashboard': '/master/dashboard',
     '/services': '/master/services',
     '/inventory': '/master/inventory',
+    '/tax': '/master/tax',
     '/schedule': '/master/schedule',
     '/bookings': '/master/bookings',
     '/calendar': '/master/calendar',
@@ -534,6 +536,7 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/settings/privacy' }, action: 'reject' },
     { match: { type: 'exact', value: '/services' }, action: 'reject' },
     { match: { type: 'exact', value: '/inventory' }, action: 'reject' },
+    { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     // prefix — the master-owned /clients subtree (incl. /clients/import, T1.2) 404s on the admin host
@@ -593,6 +596,7 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/settings/privacy' }, action: 'reject' },
     { match: { type: 'exact', value: '/services' }, action: 'reject' },
     { match: { type: 'exact', value: '/inventory' }, action: 'reject' },
+    { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     // prefix so the /clients subtree (e.g. /clients/import, T1.2) 404s on the support host.
@@ -812,7 +816,7 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   maxLength: 256,
   allowedPrefixes: {
     client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets', '/settings/privacy'],
-    master: ['/dashboard', '/calendar', '/services', '/inventory', '/schedule', '/bookings',
+    master: ['/dashboard', '/calendar', '/services', '/inventory', '/tax', '/schedule', '/bookings',
              '/portfolio', '/profile', '/salon', '/notifications', '/tickets', '/settings/privacy'],
     admin: ['/dashboard'],
     support: ['/dashboard'],

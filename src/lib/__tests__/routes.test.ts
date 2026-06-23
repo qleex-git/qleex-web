@@ -231,6 +231,13 @@ describe('findRewrite', () => {
     }
   })
 
+  it('/tax rewrites on master (Tier 2 #6 налог-копилка) and is rejected (404) on every non-master host', () => {
+    expect(findRewrite(rewrites, '/tax')).toBe('/master/tax')
+    for (const ctx of ['client', 'admin', 'support'] as const) {
+      expect(matchDenyRule(getPolicy(ctx).denyRules, '/tax')?.action).toBe('reject')
+    }
+  })
+
   it('/clients/import (T1.2 import wizard) carries through the /clients master rewrite + is rejected (404) on every non-master host', () => {
     // /clients is already a master rewrite, so the import sub-path carries through automatically.
     expect(findRewrite(rewrites, '/clients/import')).toBe('/master/clients/import')

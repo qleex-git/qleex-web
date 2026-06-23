@@ -203,6 +203,15 @@ export function isInventoryEnabled(): boolean {
 }
 
 /**
+ * Tier 2 #6 «Налоговая копилка» — the master's НПД reserve estimate (/master/tax).
+ * Build-time only (NEXT_PUBLIC_*); the runtime kill-switch is the backend `app.tax.enabled`
+ * (env `APP_TAX_ENABLED`), which 404s every tax endpoint. Turn both on together.
+ */
+export function isTaxEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_TAX_ENABLED === 'true'
+}
+
+/**
  * Master client-base import (T1.2): the /master/clients/import wizard — upload a CSV → dry-run
  * preview → commit (create clients) → revert. Default OFF.
  *
