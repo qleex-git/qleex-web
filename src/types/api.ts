@@ -953,137 +953,25 @@ export interface ApiResponse<T = unknown> {
   details?: Record<string, string>
 }
 
-// ─── Master finance module (Фазы 3/6/7) ────────────────────────────────────
-// Hand-written until the next `npm run gen:schema` regen folds these into
-// generated `components['schemas']` aliases (see the User/PendingRegistration
-// precedent above). Field shapes mirror the backend DTOs exactly.
+// ─── Master finance module (Фазы 3/6/7) — generated aliases (folded after gen:schema) ──
+export type ExpenseCategory = components['schemas']['ExpenseDto']['category']
+export type MasterExpense = components['schemas']['ExpenseDto']
+export type UpsertExpense = components['schemas']['UpsertExpenseDto']
+export type MasterPnl = components['schemas']['ProfitLossDto']
+export type JournalEntryType = components['schemas']['JournalEntryDto']['type']
+export type FinanceJournalEntry = components['schemas']['JournalEntryDto']
+export type FinanceJournal = components['schemas']['FinanceJournalDto']
+export type WorkloadState = components['schemas']['MasterOccupancyDto']['workloadState']
+export type MasterOccupancy = components['schemas']['MasterOccupancyDto']
+export type MonthlyPnlPoint = components['schemas']['MonthlyPnlPointDto']
 
-export type ExpenseCategory =
-  | 'MATERIALS'
-  | 'RENT'
-  | 'EDUCATION'
-  | 'MARKETING'
-  | 'TAX'
-  | 'OTHER'
+// ─── Salon payroll (Фаза 4) — generated aliases ──
+export type PayrollSchemeType = components['schemas']['PayrollConfigDto']['schemeType']
+export type PayrollConfig = components['schemas']['PayrollConfigDto']
+export type StaffPayrollRow = components['schemas']['StaffPayrollRowDto']
+export type UpsertPayrollConfig = components['schemas']['UpsertPayrollConfigDto']
+export type PayrollStatement = components['schemas']['PayrollStatementDto']
 
-export interface MasterExpense {
-  id: string
-  category: ExpenseCategory
-  amountKopecks: number
-  incurredAt: string
-  note?: string | null
-}
-
-export interface UpsertExpense {
-  category: ExpenseCategory
-  amountKopecks: number
-  incurredAt: string
-  note?: string | null
-}
-
-/** P&L over a period: чистая = доход + retail − себестоимость − расходы, with MoM deltas. */
-export interface MasterPnl {
-  incomeKopecks: number
-  retailIncomeKopecks: number
-  materialCostKopecks: number
-  expensesKopecks: number
-  netProfitKopecks: number
-  expensesByCategory: Partial<Record<ExpenseCategory, number>>
-  deltaIncomePercent?: number | null
-  deltaNetProfitPercent?: number | null
-  deltaExpensesPercent?: number | null
-}
-
-export type JournalEntryType =
-  | 'SERVICE_INCOME'
-  | 'RETAIL_INCOME'
-  | 'MATERIAL_COST'
-  | 'EXPENSE'
-
-export interface FinanceJournalEntry {
-  occurredAt: string
-  type: JournalEntryType
-  direction: 'IN' | 'OUT'
-  amountKopecks: number
-  label: string
-  refId?: string | null
-}
-
-export interface FinanceJournal {
-  entries: FinanceJournalEntry[]
-  totalInKopecks: number
-  totalOutKopecks: number
-  netKopecks: number
-}
-
-export type WorkloadState = 'UNDERUTILIZED' | 'NORMAL' | 'HIGH_LOAD' | 'UNKNOWN'
-
-export interface MasterOccupancy {
-  availableMinutes: number
-  bookedMinutes: number
-  occupancyPercent?: number | null
-  workloadState: WorkloadState
-  deltaOccupancyPoints?: number | null
-}
-
-/** One month of the net-profit trend (sparkline). `month` is "YYYY-MM" (UTC). */
-export interface MonthlyPnlPoint {
-  month: string
-  netProfitKopecks: number
-  incomeKopecks: number
-}
-
-// ─── Salon payroll (Фаза 4) ─────────────────────────────────────────────────
-export type PayrollSchemeType = 'PERCENT_OF_REVENUE' | 'SALARY'
-
-export interface PayrollConfig {
-  salonMasterId: string
-  schemeType: PayrollSchemeType
-  /** Basis points (4000 = 40%) for PERCENT_OF_REVENUE; null for SALARY. */
-  percentBps?: number | null
-  salaryKopecks?: number | null
-}
-
-export interface StaffPayrollRow {
-  salonMasterId: string
-  displayName: string
-  isActive: boolean
-  config?: PayrollConfig | null
-}
-
-export interface UpsertPayrollConfig {
-  schemeType: PayrollSchemeType
-  percentBps?: number | null
-  salaryKopecks?: number | null
-}
-
-export interface PayrollStatement {
-  id: string
-  salonMasterId: string
-  periodFrom: string
-  periodTo: string
-  schemeType: PayrollSchemeType
-  percentBps?: number | null
-  salaryKopecks?: number | null
-  serviceRevenueKopecks: number
-  completedBookings: number
-  earnedKopecks: number
-  generatedAt: string
-}
-
-// ─── Inventory movements ledger (Склад · Движения) ──────────────────────────
-export type StockMovementType = 'RECEIPT' | 'CONSUMPTION' | 'ADJUSTMENT' | 'SALE'
-
-export interface InventoryMovement {
-  id: string
-  itemId: string
-  itemName: string
-  type: StockMovementType
-  /** Signed quantity change in milliunits (1 unit = 1000). */
-  quantityDeltaMilliunits: number
-  balanceAfterMilliunits: number
-  unitCostKopecks?: number | null
-  supplierId?: string | null
-  note?: string | null
-  createdAt: string
-}
+// ─── Inventory movements ledger (Склад · Движения) — generated alias ──
+export type StockMovementType = components['schemas']['StockMovementDto']['type']
+export type InventoryMovement = components['schemas']['StockMovementDto']

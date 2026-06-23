@@ -667,9 +667,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -686,10 +686,10 @@ export interface paths {
         get: operations["get"];
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/admin/email-campaigns/{id}/approve": {
@@ -923,7 +923,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -971,7 +971,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1403,9 +1403,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1739,9 +1739,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2093,7 +2093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3012,6 +3012,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/analytics/occupancy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["occupancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/analytics/peak-times": {
         parameters: {
             query?: never;
@@ -3188,6 +3204,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/clients/export/full": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportClientsFull"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/clients/import/preview": {
         parameters: {
             query?: never;
@@ -3198,6 +3246,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/import/{batchId}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revert"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3243,7 +3307,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3278,7 +3342,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3294,6 +3358,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["confirmUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{clientId}/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getClientReliability"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3348,6 +3428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/content/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["generate_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/deactivate": {
         parameters: {
             query?: never;
@@ -3357,6 +3453,22 @@ export interface paths {
         };
         get?: never;
         put: operations["deactivateProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["heatmap"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3412,6 +3524,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post: operations["create_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_3"];
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/fee-status": {
         parameters: {
             query?: never;
@@ -3420,6 +3564,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMyFeeStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/finance/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["journal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/finance/pnl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["profitLoss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/finance/pnl/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["monthly"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3508,6 +3700,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/inventory/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/inventory/items": {
         parameters: {
             query?: never;
@@ -3540,6 +3748,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/inventory/items/{id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adjustStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/items/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receiveStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/items/{id}/sell": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sellRetail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/low-stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lowStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/inventory/services/{serviceId}/materials": {
         parameters: {
             query?: never;
@@ -3549,6 +3853,70 @@ export interface paths {
         };
         get: operations["getServiceMaterials"];
         put: operations["setServiceMaterials"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSuppliers"];
+        put?: never;
+        post: operations["createSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/suppliers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSupplier"];
+        post?: never;
+        delete: operations["deleteSupplier"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/inventory/suppliers/{id}/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supplierPurchases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/max-bookings-per-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateMaxBookingsPerDay"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3583,6 +3951,22 @@ export interface paths {
         put: operations["update_1"];
         post?: never;
         delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/packages/{packageId}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3646,6 +4030,54 @@ export interface paths {
         get: operations["getPayoutSummary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/payroll/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/payroll/staff/{salonMasterId}/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/payroll/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["statements"];
+        put?: never;
+        post: operations["generate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3726,7 +4158,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4036,6 +4468,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/tax/reserve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReserve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/tax/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/time-blocks": {
         parameters: {
             query?: never;
@@ -4062,7 +4526,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4078,6 +4542,38 @@ export interface paths {
         get?: never;
         put: operations["setVacation"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getQueueForDate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/waitlist/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["offerToQueue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4235,7 +4731,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4331,7 +4827,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4523,7 +5019,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4603,7 +5099,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4827,7 +5323,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6706,6 +7202,11 @@ export interface components {
             /** Format: uuid */
             serviceId: string;
         };
+        AdjustStockDto: {
+            /** Format: int64 */
+            newStockMilliunits: number;
+            note?: string;
+        };
         AdminActionDto: {
             reason: string;
         };
@@ -7317,6 +7818,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseClientReliabilityDto: {
+            data?: components["schemas"]["ClientReliabilityDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseClientSelfStatsDto: {
             data?: components["schemas"]["ClientSelfStatsDto"];
             details?: {
@@ -7359,6 +7870,16 @@ export interface components {
         };
         ApiResponseCrossMasterRecoveryDto: {
             data?: components["schemas"]["CrossMasterRecoveryDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseDemandHeatmapDto: {
+            data?: components["schemas"]["DemandHeatmapDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7417,6 +7938,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseExpenseDto: {
+            data?: components["schemas"]["ExpenseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseFeaturedMasterDto: {
             data?: components["schemas"]["FeaturedMasterDto"];
             details?: {
@@ -7429,6 +7960,16 @@ export interface components {
         };
         ApiResponseFeeStatusDto: {
             data?: components["schemas"]["FeeStatusDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseFinanceJournalDto: {
+            data?: components["schemas"]["FinanceJournalDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7459,6 +8000,16 @@ export interface components {
         };
         ApiResponseFunnelDto: {
             data?: components["schemas"]["FunnelDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseGeneratedContentDto: {
+            data?: components["schemas"]["GeneratedContentDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7529,6 +8080,26 @@ export interface components {
         };
         ApiResponseImportPreviewDto: {
             data?: components["schemas"]["ImportPreviewDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseImportResultDto: {
+            data?: components["schemas"]["ImportResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseImportRevertResultDto: {
+            data?: components["schemas"]["ImportRevertResultDto"];
             details?: {
                 [key: string]: string;
             };
@@ -7757,6 +8328,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListExpenseDto: {
+            data?: components["schemas"]["ExpenseDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListFavoriteMasterCardDto: {
             data?: components["schemas"]["FavoriteMasterCardDto"][];
             details?: {
@@ -7859,6 +8440,36 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListMasterWaitlistEntryDto: {
+            data?: components["schemas"]["MasterWaitlistEntryDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListMonthlyPnlPointDto: {
+            data?: components["schemas"]["MonthlyPnlPointDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListPayrollStatementDto: {
+            data?: components["schemas"]["PayrollStatementDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListPortfolioPhotoDto: {
             data?: components["schemas"]["PortfolioPhotoDto"][];
             details?: {
@@ -7891,6 +8502,16 @@ export interface components {
         };
         ApiResponseListRecurringBookingDto: {
             data?: components["schemas"]["RecurringBookingDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListRetailSaleDto: {
+            data?: components["schemas"]["RetailSaleDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -8119,6 +8740,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListStaffPayrollRowDto: {
+            data?: components["schemas"]["StaffPayrollRowDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListStaffRoleGrantDto: {
             data?: components["schemas"]["StaffRoleGrantDto"][];
             details?: {
@@ -8129,8 +8760,28 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListStockMovementDto: {
+            data?: components["schemas"]["StockMovementDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListString: {
             data?: string[];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListSupplierDto: {
+            data?: components["schemas"]["SupplierDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -8260,6 +8911,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseManualOfferResultDto: {
+            data?: components["schemas"]["ManualOfferResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseMapStringBoolean: {
             data?: {
                 [key: string]: boolean;
@@ -8328,6 +8989,16 @@ export interface components {
         };
         ApiResponseMasterDashboardDto: {
             data?: components["schemas"]["MasterDashboardDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseMasterOccupancyDto: {
+            data?: components["schemas"]["MasterOccupancyDto"];
             details?: {
                 [key: string]: string;
             };
@@ -8556,6 +9227,26 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePayrollConfigDto: {
+            data?: components["schemas"]["PayrollConfigDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponsePayrollStatementDto: {
+            data?: components["schemas"]["PayrollStatementDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePendingCountsDto: {
             data?: components["schemas"]["PendingCountsDto"];
             details?: {
@@ -8656,6 +9347,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseProfitLossDto: {
+            data?: components["schemas"]["ProfitLossDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePromoValidationResultDto: {
             data?: components["schemas"]["PromoValidationResultDto"];
             details?: {
@@ -8738,6 +9439,16 @@ export interface components {
         };
         ApiResponseRescheduleResultDto: {
             data?: components["schemas"]["RescheduleResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseRetailSaleDto: {
+            data?: components["schemas"]["RetailSaleDto"];
             details?: {
                 [key: string]: string;
             };
@@ -9136,6 +9847,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseSupplierDto: {
+            data?: components["schemas"]["SupplierDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseSupportAnalyticsDto: {
             data?: components["schemas"]["SupportAnalyticsDto"];
             details?: {
@@ -9168,6 +9889,16 @@ export interface components {
         };
         ApiResponseTagDto: {
             data?: components["schemas"]["TagDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseTaxReserveDto: {
+            data?: components["schemas"]["TaxReserveDto"];
             details?: {
                 [key: string]: string;
             };
@@ -9889,8 +10620,16 @@ export interface components {
             lastServiceId?: string;
             /** Format: date-time */
             lastVisitAt?: string;
+            /** Format: int32 */
+            lateCancelCount?: number;
             maskedPhone: string;
             name?: string;
+            /** Format: int32 */
+            noShowCount?: number;
+            /** Format: int32 */
+            recommendedDepositPercent?: number;
+            /** @enum {string} */
+            reliabilityRisk?: "LOW" | "MEDIUM" | "HIGH";
         };
         ClientNoteDto: {
             alert?: string;
@@ -9925,6 +10664,16 @@ export interface components {
             sessionsTotal: number;
             /** @enum {string} */
             status: "ACTIVE" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+        };
+        ClientReliabilityDto: {
+            /** Format: int32 */
+            lateCancelCount: number;
+            /** Format: int32 */
+            noShowCount: number;
+            /** Format: int32 */
+            recommendedDepositPercent: number;
+            /** @enum {string} */
+            reliabilityRisk: "LOW" | "MEDIUM" | "HIGH";
         };
         ClientSelfStatsDto: {
             /** Format: int64 */
@@ -9997,6 +10746,10 @@ export interface components {
             marketing: "UNDECIDED" | "GRANTED" | "DENIED";
             /** Format: date-time */
             updatedAt: string;
+        };
+        ContentVariant: {
+            label: string;
+            text: string;
         };
         CreateAbuseReportDto: {
             /** Format: uuid */
@@ -10239,7 +10992,7 @@ export interface components {
             /** Format: date */
             date: string;
             /** @enum {string} */
-            status: "OPEN" | "CLOSED";
+            status: "OPEN" | "CLOSED" | "FULLY_BOOKED";
         };
         DayCount: {
             /** Format: int64 */
@@ -10250,6 +11003,24 @@ export interface components {
             inn: string;
             /** @enum {string} */
             taxStatus: "NOT_SET" | "NPD" | "IP" | "OOO";
+        };
+        DemandCell: {
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** Format: int32 */
+            hour: number;
+        };
+        DemandHeatmapDto: {
+            busiest: components["schemas"]["DemandCell"][];
+            cells: components["schemas"]["DemandCell"][];
+            /** Format: int32 */
+            peakDayOfWeek?: number;
+            /** Format: int32 */
+            totalBookings: number;
+            /** Format: int32 */
+            windowDays: number;
         };
         EarningsDto: {
             /** Format: int64 */
@@ -10398,6 +11169,17 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        ExpenseDto: {
+            /** Format: int64 */
+            amountKopecks: number;
+            /** @enum {string} */
+            category: "MATERIALS" | "RENT" | "EDUCATION" | "MARKETING" | "TAX" | "OTHER";
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            incurredAt: string;
+            note?: string;
+        };
         FavoriteMasterCardDto: {
             canBookAgain: boolean;
             /** Format: int32 */
@@ -10433,6 +11215,15 @@ export interface components {
             /** Format: date-time */
             feePromotionEndsAt?: string;
             platformFeePercent: number;
+        };
+        FinanceJournalDto: {
+            entries: components["schemas"]["JournalEntryDto"][];
+            /** Format: int64 */
+            netKopecks: number;
+            /** Format: int64 */
+            totalInKopecks: number;
+            /** Format: int64 */
+            totalOutKopecks: number;
         };
         FnsBindIntentResponse: {
             /** Format: date-time */
@@ -10474,6 +11265,19 @@ export interface components {
             /** Format: int64 */
             count: number;
             name: string;
+        };
+        GenerateContentRequestDto: {
+            /** @enum {string} */
+            platform: "VK" | "TELEGRAM" | "AVITO";
+            /** Format: uuid */
+            serviceId?: string;
+            /** @enum {string} */
+            tone: "FRIENDLY" | "PROFESSIONAL" | "SALES";
+        };
+        GeneratedContentDto: {
+            bookingPath?: string;
+            provider: string;
+            variants: components["schemas"]["ContentVariant"][];
         };
         GeocodeBackfillResult: {
             dryRun: boolean;
@@ -10592,6 +11396,29 @@ export interface components {
             /** Format: int32 */
             rowNumber: number;
         };
+        ImportResultDto: {
+            /** Format: uuid */
+            batchId: string;
+            /** Format: int32 */
+            created: number;
+            /** Format: int32 */
+            linked: number;
+            /** Format: int32 */
+            skippedDuplicateInFile: number;
+            /** Format: int32 */
+            skippedEmpty: number;
+            /** Format: int32 */
+            skippedExistingAccount: number;
+        };
+        ImportRevertResultDto: {
+            alreadyReverted: boolean;
+            /** Format: uuid */
+            batchId: string;
+            /** Format: int32 */
+            deleted: number;
+            /** Format: int32 */
+            skipped: number;
+        };
         InboxNotificationDto: {
             body: string;
             /** Format: date-time */
@@ -10605,7 +11432,7 @@ export interface components {
             read: boolean;
             title: string;
             /** @enum {string} */
-            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "REBOOK_REMINDER" | "REVIEW_REQUEST";
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "LOW_STOCK" | "REBOOK_REMINDER" | "REVIEW_REQUEST";
         };
         IntakeAnswerDto: {
             booleanValue?: boolean;
@@ -10640,6 +11467,8 @@ export interface components {
             submittedAt: string;
         };
         InventoryItemDto: {
+            /** Format: date-time */
+            expiresAt?: string;
             /** Format: uuid */
             id: string;
             isActive: boolean;
@@ -10647,11 +11476,31 @@ export interface components {
             /** Format: int64 */
             lowStockThresholdMilliunits?: number;
             name: string;
+            needsReorder: boolean;
+            /** Format: int64 */
+            reorderPointMilliunits?: number;
             /** Format: int64 */
             stockMilliunits: number;
             unit: string;
             /** Format: int64 */
             unitCostKopecks: number;
+        };
+        IssuePackageDto: {
+            /** Format: uuid */
+            clientId: string;
+        };
+        JournalEntryDto: {
+            /** Format: int64 */
+            amountKopecks: number;
+            /** @enum {string} */
+            direction: "IN" | "OUT";
+            label: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: uuid */
+            refId?: string;
+            /** @enum {string} */
+            type: "SERVICE_INCOME" | "RETAIL_INCOME" | "MATERIAL_COST" | "EXPENSE";
         };
         KillSwitchesDto: {
             booking: boolean;
@@ -10733,6 +11582,11 @@ export interface components {
             deviceId?: string;
             registrationData?: components["schemas"]["RegistrationDataDto"];
             token: string;
+        };
+        ManualOfferResultDto: {
+            offeredClientName?: string;
+            /** @enum {string} */
+            status: "OFFERED" | "NO_MATCH" | "OFFER_PENDING" | "PAST_DATE" | "DISABLED";
         };
         MarkReadRequestDto: {
             ids?: string[];
@@ -10827,6 +11681,8 @@ export interface components {
             /** Format: int64 */
             materialCostKopecks: number;
             meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: int64 */
+            retailIncomeKopecks: number;
             revenueTimeline: components["schemas"]["TimelinePoint"][];
             /** Format: int64 */
             reviewCount: number;
@@ -10834,6 +11690,19 @@ export interface components {
             totalBookings: number;
             /** Format: int64 */
             uniqueClients: number;
+        };
+        MasterOccupancyDto: {
+            /** Format: int64 */
+            availableMinutes: number;
+            /** Format: int64 */
+            bookedMinutes: number;
+            /** Format: double */
+            deltaOccupancyPoints?: number;
+            meta: components["schemas"]["AnalyticsResponseMeta"];
+            /** Format: double */
+            occupancyPercent?: number;
+            /** @enum {string} */
+            workloadState: "UNDERUTILIZED" | "NORMAL" | "HIGH_LOAD" | "UNKNOWN";
         };
         MasterOccupancyRow: {
             /** Format: int64 */
@@ -10916,6 +11785,8 @@ export interface components {
             longitude?: number;
             /** Format: int32 */
             maxAdvanceDays: number;
+            /** Format: int32 */
+            maxBookingsPerDay?: number;
             /** Format: int32 */
             minAdvanceMinutes: number;
             moderationReasonCategory?: string;
@@ -11118,6 +11989,29 @@ export interface components {
             /** Format: date-time */
             memberSince: string;
         };
+        MasterWaitlistEntryDto: {
+            clientAvatarUrl?: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            desiredDate: string;
+            desiredTimeFrom?: string;
+            desiredTimeTo?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            offerExpiresAt?: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            serviceId: string;
+            serviceName: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "OFFERED" | "BOOKED" | "EXPIRED" | "CANCELLED";
+        };
         MinAppVersionDto: {
             hard: components["schemas"]["PlatformVersionsDto"];
             soft: components["schemas"]["PlatformVersionsDto"];
@@ -11150,6 +12044,13 @@ export interface components {
             reviewsOldestPendingAt?: string;
             /** Format: int64 */
             reviewsPending: number;
+        };
+        MonthlyPnlPointDto: {
+            /** Format: int64 */
+            incomeKopecks: number;
+            month: string;
+            /** Format: int64 */
+            netProfitKopecks: number;
         };
         MoveBookingDto: {
             /** Format: int32 */
@@ -11423,6 +12324,40 @@ export interface components {
             /** Format: int64 */
             pendingAmountKopecks: number;
         };
+        PayrollConfigDto: {
+            /** Format: int32 */
+            percentBps?: number;
+            /** Format: int64 */
+            salaryKopecks?: number;
+            /** Format: uuid */
+            salonMasterId: string;
+            /** @enum {string} */
+            schemeType: "PERCENT_OF_REVENUE" | "SALARY";
+        };
+        PayrollStatementDto: {
+            /** Format: int32 */
+            completedBookings: number;
+            /** Format: int64 */
+            earnedKopecks: number;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            percentBps?: number;
+            /** Format: date-time */
+            periodFrom: string;
+            /** Format: date-time */
+            periodTo: string;
+            /** Format: int64 */
+            salaryKopecks?: number;
+            /** Format: uuid */
+            salonMasterId: string;
+            /** @enum {string} */
+            schemeType: "PERCENT_OF_REVENUE" | "SALARY";
+            /** Format: int64 */
+            serviceRevenueKopecks: number;
+        };
         PendingCountsDto: {
             /** Format: int64 */
             addressesNeedingVerification: number;
@@ -11604,6 +12539,27 @@ export interface components {
             publicUrl: string;
             uploadUrl: string;
         };
+        ProfitLossDto: {
+            /** Format: double */
+            deltaExpensesPercent?: number;
+            /** Format: double */
+            deltaIncomePercent?: number;
+            /** Format: double */
+            deltaNetProfitPercent?: number;
+            expensesByCategory: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            expensesKopecks: number;
+            /** Format: int64 */
+            incomeKopecks: number;
+            /** Format: int64 */
+            materialCostKopecks: number;
+            /** Format: int64 */
+            netProfitKopecks: number;
+            /** Format: int64 */
+            retailIncomeKopecks: number;
+        };
         PromoValidationResultDto: {
             code: string;
             /** Format: int64 */
@@ -11710,6 +12666,15 @@ export interface components {
             amount: number;
             label: string;
             type: string;
+        };
+        ReceiveStockDto: {
+            note?: string;
+            /** Format: int64 */
+            quantityMilliunits: number;
+            /** Format: uuid */
+            supplierId?: string;
+            /** Format: int64 */
+            unitCostKopecks?: number;
         };
         RecordAcceptancesRequest: {
             documentIds: string[];
@@ -11833,6 +12798,23 @@ export interface components {
             paymentAction: "NONE" | "REFUNDED_AND_RECHARGED" | "RETAINED_AND_RECHARGED";
             refundExpected: boolean;
             requiresNewDeposit: boolean;
+        };
+        RetailSaleDto: {
+            /** Format: uuid */
+            clientId?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemName: string;
+            /** Format: int64 */
+            quantityMilliunits: number;
+            /** Format: date-time */
+            soldAt: string;
+            /** Format: int64 */
+            totalKopecks: number;
+            /** Format: int64 */
+            unitPriceKopecks: number;
         };
         RetentionCohort: {
             /** Format: int64 */
@@ -12383,6 +13365,14 @@ export interface components {
             /** Format: double */
             searchCategoryCoverage: number;
         };
+        SellRetailDto: {
+            /** Format: uuid */
+            clientId?: string;
+            /** Format: int64 */
+            quantityMilliunits: number;
+            /** Format: int64 */
+            unitPriceKopecks: number;
+        };
         SendChatMessageDto: {
             attachmentContentType?: string;
             /** Format: int32 */
@@ -12529,6 +13519,10 @@ export interface components {
             oldCategory?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
             service: components["schemas"]["MasterServiceDto"];
         };
+        SetMaxBookingsPerDayDto: {
+            /** Format: int32 */
+            maxBookingsPerDay: number;
+        };
         SetRoleExpiryDto: {
             /** Format: date-time */
             expiresAt?: string;
@@ -12674,6 +13668,13 @@ export interface components {
             label?: string;
             response: string;
         };
+        StaffPayrollRowDto: {
+            config?: components["schemas"]["PayrollConfigDto"];
+            displayName: string;
+            isActive: boolean;
+            /** Format: uuid */
+            salonMasterId: string;
+        };
         StaffRecoveryLoginDto: {
             deviceId?: string;
             preAuthToken: string;
@@ -12707,8 +13708,35 @@ export interface components {
             /** Format: int64 */
             totalUsers: number;
         };
+        StockMovementDto: {
+            /** Format: int64 */
+            balanceAfterMilliunits: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: string;
+            itemName: string;
+            note?: string;
+            /** Format: int64 */
+            quantityDeltaMilliunits: number;
+            /** Format: uuid */
+            supplierId?: string;
+            /** @enum {string} */
+            type: "RECEIPT" | "CONSUMPTION" | "ADJUSTMENT" | "SALE";
+            /** Format: int64 */
+            unitCostKopecks?: number;
+        };
         SubmitIntakeResponseDto: {
             answers: components["schemas"]["IntakeAnswerDto"][];
+        };
+        SupplierDto: {
+            contact?: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            note?: string;
         };
         SupportAnalyticsDto: {
             agentWorkload: components["schemas"]["AgentWorkloadDto"][];
@@ -12825,6 +13853,26 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        TaxReserveDto: {
+            /** Format: int64 */
+            annualCeilingRubles: number;
+            /** Format: int32 */
+            ceilingUsedPercent: number;
+            /** Format: int64 */
+            currentMonthIncomeRubles: number;
+            /** Format: int64 */
+            currentMonthReserveRubles: number;
+            /** Format: int64 */
+            deductionRemainingRubles: number;
+            /** Format: int32 */
+            effectiveRatePercent: number;
+            /** Format: date */
+            nextPaymentDeadline: string;
+            npdEnabled: boolean;
+            overCeiling: boolean;
+            /** Format: int64 */
+            ytdIncomeRubles: number;
         };
         TeamChatMessageDto: {
             /** Format: uuid */
@@ -13101,6 +14149,12 @@ export interface components {
             color?: string;
             name?: string;
         };
+        UpdateTaxSettingsDto: {
+            clearDeduction?: boolean;
+            /** Format: int64 */
+            deductionRemainingRubles?: number;
+            npdEnabled?: boolean;
+        };
         UpdateTicketStatusDto: {
             /** @enum {string} */
             status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
@@ -13133,10 +14187,23 @@ export interface components {
             note?: string;
             referralSource?: string;
         };
+        UpsertExpenseDto: {
+            /** Format: int64 */
+            amountKopecks: number;
+            /** @enum {string} */
+            category: "MATERIALS" | "RENT" | "EDUCATION" | "MARKETING" | "TAX" | "OTHER";
+            /** Format: date-time */
+            incurredAt: string;
+            note?: string;
+        };
         UpsertInventoryItemDto: {
+            /** Format: date-time */
+            expiresAt?: string;
             /** Format: int64 */
             lowStockThresholdMilliunits?: number;
             name: string;
+            /** Format: int64 */
+            reorderPointMilliunits?: number;
             /** Format: int64 */
             stockMilliunits: number;
             unit: string;
@@ -13171,6 +14238,8 @@ export interface components {
             /** Format: int32 */
             maxAdvanceDays?: number;
             /** Format: int32 */
+            maxBookingsPerDay?: number;
+            /** Format: int32 */
             minAdvanceMinutes?: number;
             /** @enum {string} */
             precisionLevel?: "EXACT" | "GENERALIZED" | "AREA" | "NONE";
@@ -13188,6 +14257,14 @@ export interface components {
             website?: string;
             /** Format: int32 */
             workingSince?: number;
+        };
+        UpsertPayrollConfigDto: {
+            /** Format: int32 */
+            percentBps?: number;
+            /** Format: int64 */
+            salaryKopecks?: number;
+            /** @enum {string} */
+            schemeType: "PERCENT_OF_REVENUE" | "SALARY";
         };
         UpsertSavedAddressDto: {
             accessNotes?: {
@@ -13214,6 +14291,11 @@ export interface components {
         };
         UpsertScheduleDto: {
             slots: components["schemas"]["ScheduleSlotDto"][];
+        };
+        UpsertSupplierDto: {
+            contact?: string;
+            name: string;
+            note?: string;
         };
         UserAnalyticsDto: {
             activeUsersTimeline: components["schemas"]["TimelinePoint"][];
@@ -14364,7 +15446,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "SCHEDULED" | "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED" | "FAILED";
@@ -14388,7 +15470,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -14434,7 +15516,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14456,7 +15538,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14823,7 +15905,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query?: {
                 page?: number;
@@ -14892,7 +15974,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query?: {
                 threshold?: number;
@@ -15542,7 +16624,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 page?: number;
@@ -15565,7 +16647,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -16062,7 +17144,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -16082,7 +17164,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -16612,7 +17694,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -18188,6 +19270,29 @@ export interface operations {
             };
         };
     };
+    occupancy: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterOccupancyDto"];
+                };
+            };
+        };
+    };
     peakTimes: {
         parameters: {
             query?: {
@@ -18507,6 +19612,55 @@ export interface operations {
             };
         };
     };
+    exportClientsFull: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    commit: {
+        parameters: {
+            query: {
+                idempotencyKey: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportResultDto"];
+                };
+            };
+        };
+    };
     preview: {
         parameters: {
             query?: never;
@@ -18530,6 +19684,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseImportPreviewDto"];
+                };
+            };
+        };
+    };
+    revert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportRevertResultDto"];
                 };
             };
         };
@@ -18582,7 +19758,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query?: {
                 bookingId?: string;
@@ -18632,7 +19808,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -18672,6 +19848,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVisitPhotoDto"];
+                };
+            };
+        };
+    };
+    getClientReliability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClientReliabilityDto"];
                 };
             };
         };
@@ -18773,6 +19971,30 @@ export interface operations {
             };
         };
     };
+    generate_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateContentRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGeneratedContentDto"];
+                };
+            };
+        };
+    };
     deactivateProfile: {
         parameters: {
             query?: never;
@@ -18789,6 +20011,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
+    heatmap: {
+        parameters: {
+            query?: {
+                windowDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDemandHeatmapDto"];
                 };
             };
         };
@@ -18862,6 +20106,101 @@ export interface operations {
             };
         };
     };
+    list_4: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListExpenseDto"];
+                };
+            };
+        };
+    };
+    create_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertExpenseDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExpenseDto"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertExpenseDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExpenseDto"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
     getMyFeeStatus: {
         parameters: {
             query?: never;
@@ -18878,6 +20217,74 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseFeeStatusDto"];
+                };
+            };
+        };
+    };
+    journal: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFinanceJournalDto"];
+                };
+            };
+        };
+    };
+    profitLoss: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfitLossDto"];
+                };
+            };
+        };
+    };
+    monthly: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMonthlyPnlPointDto"];
                 };
             };
         };
@@ -19032,6 +20439,28 @@ export interface operations {
             };
         };
     };
+    attention: {
+        parameters: {
+            query?: {
+                expiryDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListInventoryItemDto"];
+                };
+            };
+        };
+    };
     listItems: {
         parameters: {
             query?: never;
@@ -19124,6 +20553,146 @@ export interface operations {
             };
         };
     };
+    adjustStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustStockDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInventoryItemDto"];
+                };
+            };
+        };
+    };
+    receiveStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveStockDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInventoryItemDto"];
+                };
+            };
+        };
+    };
+    sellRetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellRetailDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRetailSaleDto"];
+                };
+            };
+        };
+    };
+    lowStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListInventoryItemDto"];
+                };
+            };
+        };
+    };
+    listMovements: {
+        parameters: {
+            query?: {
+                itemId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStockMovementDto"];
+                };
+            };
+        };
+    };
+    listSales: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRetailSaleDto"];
+                };
+            };
+        };
+    };
     getServiceMaterials: {
         parameters: {
             query?: never;
@@ -19168,6 +20737,144 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListServiceMaterialDto"];
+                };
+            };
+        };
+    };
+    listSuppliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSupplierDto"];
+                };
+            };
+        };
+    };
+    createSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertSupplierDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSupplierDto"];
+                };
+            };
+        };
+    };
+    updateSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertSupplierDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSupplierDto"];
+                };
+            };
+        };
+    };
+    deleteSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    supplierPurchases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStockMovementDto"];
+                };
+            };
+        };
+    };
+    updateMaxBookingsPerDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMaxBookingsPerDayDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
                 };
             };
         };
@@ -19259,6 +20966,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssuePackageDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClientPackageDto"];
+                };
             };
         };
     };
@@ -19369,6 +21102,98 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePayoutSummaryDto"];
+                };
+            };
+        };
+    };
+    staff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListStaffPayrollRowDto"];
+                };
+            };
+        };
+    };
+    setConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salonMasterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertPayrollConfigDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayrollConfigDto"];
+                };
+            };
+        };
+    };
+    statements: {
+        parameters: {
+            query: {
+                salonMasterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPayrollStatementDto"];
+                };
+            };
+        };
+    };
+    generate: {
+        parameters: {
+            query: {
+                salonMasterId: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePayrollStatementDto"];
                 };
             };
         };
@@ -19513,7 +21338,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -20118,6 +21943,50 @@ export interface operations {
             };
         };
     };
+    getReserve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTaxReserveDto"];
+                };
+            };
+        };
+    };
+    updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaxSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTaxReserveDto"];
+                };
+            };
+        };
+    };
     list_1: {
         parameters: {
             query: {
@@ -20165,7 +22034,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -20205,6 +22074,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSetVacationResultDto"];
+                };
+            };
+        };
+    };
+    getQueueForDate: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMasterWaitlistEntryDto"];
+                };
+            };
+        };
+    };
+    offerToQueue: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseManualOfferResultDto"];
                 };
             };
         };
@@ -20495,7 +22408,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -20625,7 +22538,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -20887,7 +22800,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -20995,7 +22908,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: {
                 page?: number;
@@ -21326,7 +23239,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: never;
             header?: never;

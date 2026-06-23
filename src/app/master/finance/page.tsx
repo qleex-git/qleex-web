@@ -265,7 +265,7 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
         // + EPSILON guards the binary-float multiply (1.005 * 100 = 100.4999… → 100 without it).
         amountKopecks: Math.round((rub + Number.EPSILON) * 100),
         incurredAt: new Date().toISOString(),
-        note: note.trim() || null,
+        note: note.trim() || undefined,
       },
       { onSuccess: () => { setAmount(''); setNote('') } },
     )

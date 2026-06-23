@@ -183,6 +183,25 @@
         ],
         "type": "object"
       },
+      "AdjustStockDto": {
+        "properties": {
+          "newStockMilliunits": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "note": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "newStockMilliunits"
+        ],
+        "type": "object"
+      },
       "AdminActionDto": {
         "properties": {
           "reason": {
@@ -1959,6 +1978,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseClientReliabilityDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClientReliabilityDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseClientSelfStatsDto": {
         "properties": {
           "data": {
@@ -2079,6 +2127,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CrossMasterRecoveryDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseDemandHeatmapDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DemandHeatmapDto"
           },
           "details": {
             "additionalProperties": {
@@ -2249,6 +2326,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseExpenseDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ExpenseDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseFeaturedMasterDto": {
         "properties": {
           "data": {
@@ -2282,6 +2388,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/FeeStatusDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseFinanceJournalDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FinanceJournalDto"
           },
           "details": {
             "additionalProperties": {
@@ -2369,6 +2504,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/FunnelDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseGeneratedContentDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GeneratedContentDto"
           },
           "details": {
             "additionalProperties": {
@@ -2572,6 +2736,64 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ImportPreviewDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseImportResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseImportRevertResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportRevertResultDto"
           },
           "details": {
             "additionalProperties": {
@@ -3292,6 +3514,38 @@
         ],
         "type": "object"
       },
+      "ApiResponseListExpenseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ExpenseDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListFavoriteMasterCardDto": {
         "properties": {
           "data": {
@@ -3613,6 +3867,102 @@
         ],
         "type": "object"
       },
+      "ApiResponseListMasterWaitlistEntryDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MasterWaitlistEntryDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListMonthlyPnlPointDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyPnlPointDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListPayrollStatementDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollStatementDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListPortfolioPhotoDto": {
         "properties": {
           "data": {
@@ -3714,6 +4064,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/RecurringBookingDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListRetailSaleDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RetailSaleDto"
             },
             "type": "array"
           },
@@ -4445,6 +4827,38 @@
         ],
         "type": "object"
       },
+      "ApiResponseListStaffPayrollRowDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StaffPayrollRowDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListStaffRoleGrantDto": {
         "properties": {
           "data": {
@@ -4477,11 +4891,75 @@
         ],
         "type": "object"
       },
+      "ApiResponseListStockMovementDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StockMovementDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListString": {
         "properties": {
           "data": {
             "items": {
               "type": "string"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListSupplierDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierDto"
             },
             "type": "array"
           },
@@ -4888,6 +5366,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseManualOfferResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ManualOfferResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseMapStringBoolean": {
         "properties": {
           "data": {
@@ -5073,6 +5580,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/MasterDashboardDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseMasterOccupancyDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterOccupancyDto"
           },
           "details": {
             "additionalProperties": {
@@ -5734,6 +6270,64 @@
         ],
         "type": "object"
       },
+      "ApiResponsePayrollConfigDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayrollConfigDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponsePayrollStatementDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayrollStatementDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponsePendingCountsDto": {
         "properties": {
           "data": {
@@ -6024,6 +6618,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseProfitLossDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProfitLossDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponsePromoValidationResultDto": {
         "properties": {
           "data": {
@@ -6260,6 +6883,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RescheduleResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseRetailSaleDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RetailSaleDto"
           },
           "details": {
             "additionalProperties": {
@@ -7436,6 +8088,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseSupplierDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupplierDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseSupportAnalyticsDto": {
         "properties": {
           "data": {
@@ -7527,6 +8208,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/TagDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseTaxReserveDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TaxReserveDto"
           },
           "details": {
             "additionalProperties": {
@@ -9770,10 +10480,30 @@
             "format": "date-time",
             "type": "string"
           },
+          "lateCancelCount": {
+            "format": "int32",
+            "type": "integer"
+          },
           "maskedPhone": {
             "type": "string"
           },
           "name": {
+            "type": "string"
+          },
+          "noShowCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "recommendedDepositPercent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reliabilityRisk": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
             "type": "string"
           }
         },
@@ -9884,6 +10614,37 @@
           "sessionsRemaining",
           "sessionsTotal",
           "status"
+        ],
+        "type": "object"
+      },
+      "ClientReliabilityDto": {
+        "properties": {
+          "lateCancelCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "noShowCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "recommendedDepositPercent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reliabilityRisk": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "lateCancelCount",
+          "noShowCount",
+          "recommendedDepositPercent",
+          "reliabilityRisk"
         ],
         "type": "object"
       },
@@ -10116,6 +10877,21 @@
           "isOutdated",
           "marketing",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ContentVariant": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
         ],
         "type": "object"
       },
@@ -11006,7 +11782,8 @@
           "status": {
             "enum": [
               "OPEN",
-              "CLOSED"
+              "CLOSED",
+              "FULLY_BOOKED"
             ],
             "type": "string"
           }
@@ -11054,6 +11831,63 @@
         "required": [
           "inn",
           "taxStatus"
+        ],
+        "type": "object"
+      },
+      "DemandCell": {
+        "properties": {
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "dayOfWeek": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "hour": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "dayOfWeek",
+          "hour"
+        ],
+        "type": "object"
+      },
+      "DemandHeatmapDto": {
+        "properties": {
+          "busiest": {
+            "items": {
+              "$ref": "#/components/schemas/DemandCell"
+            },
+            "type": "array"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/DemandCell"
+            },
+            "type": "array"
+          },
+          "peakDayOfWeek": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalBookings": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "windowDays": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "busiest",
+          "cells",
+          "totalBookings",
+          "windowDays"
         ],
         "type": "object"
       },
@@ -11506,6 +12340,43 @@
         ],
         "type": "object"
       },
+      "ExpenseDto": {
+        "properties": {
+          "amountKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "MATERIALS",
+              "RENT",
+              "EDUCATION",
+              "MARKETING",
+              "TAX",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "incurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountKopecks",
+          "category",
+          "id",
+          "incurredAt"
+        ],
+        "type": "object"
+      },
       "FavoriteMasterCardDto": {
         "properties": {
           "canBookAgain": {
@@ -11617,6 +12488,35 @@
         "required": [
           "effectivePercent",
           "platformFeePercent"
+        ],
+        "type": "object"
+      },
+      "FinanceJournalDto": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryDto"
+            },
+            "type": "array"
+          },
+          "netKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalInKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalOutKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entries",
+          "netKopecks",
+          "totalInKopecks",
+          "totalOutKopecks"
         ],
         "type": "object"
       },
@@ -11766,6 +12666,56 @@
         "required": [
           "count",
           "name"
+        ],
+        "type": "object"
+      },
+      "GenerateContentRequestDto": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "VK",
+              "TELEGRAM",
+              "AVITO"
+            ],
+            "type": "string"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "FRIENDLY",
+              "PROFESSIONAL",
+              "SALES"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "tone"
+        ],
+        "type": "object"
+      },
+      "GeneratedContentDto": {
+        "properties": {
+          "bookingPath": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/ContentVariant"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "provider",
+          "variants"
         ],
         "type": "object"
       },
@@ -12164,6 +13114,69 @@
         ],
         "type": "object"
       },
+      "ImportResultDto": {
+        "properties": {
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "created": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "linked": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedDuplicateInFile": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedEmpty": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skippedExistingAccount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batchId",
+          "created",
+          "linked",
+          "skippedDuplicateInFile",
+          "skippedEmpty",
+          "skippedExistingAccount"
+        ],
+        "type": "object"
+      },
+      "ImportRevertResultDto": {
+        "properties": {
+          "alreadyReverted": {
+            "type": "boolean"
+          },
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "deleted": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "skipped": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alreadyReverted",
+          "batchId",
+          "deleted",
+          "skipped"
+        ],
+        "type": "object"
+      },
       "InboxNotificationDto": {
         "properties": {
           "body": {
@@ -12219,6 +13232,7 @@
               "REVIEW_CREATED",
               "REVIEW_REPLY",
               "TIP_RECEIVED",
+              "LOW_STOCK",
               "REBOOK_REMINDER",
               "REVIEW_REQUEST"
             ],
@@ -12353,6 +13367,10 @@
       },
       "InventoryItemDto": {
         "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -12369,6 +13387,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "needsReorder": {
+            "type": "boolean"
+          },
+          "reorderPointMilliunits": {
+            "format": "int64",
+            "type": "integer"
           },
           "stockMilliunits": {
             "format": "int64",
@@ -12387,9 +13412,65 @@
           "isActive",
           "lowStock",
           "name",
+          "needsReorder",
           "stockMilliunits",
           "unit",
           "unitCostKopecks"
+        ],
+        "type": "object"
+      },
+      "IssuePackageDto": {
+        "properties": {
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "type": "object"
+      },
+      "JournalEntryDto": {
+        "properties": {
+          "amountKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "direction": {
+            "enum": [
+              "IN",
+              "OUT"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "SERVICE_INCOME",
+              "RETAIL_INCOME",
+              "MATERIAL_COST",
+              "EXPENSE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountKopecks",
+          "direction",
+          "label",
+          "occurredAt",
+          "type"
         ],
         "type": "object"
       },
@@ -12685,6 +13766,27 @@
         ],
         "type": "object"
       },
+      "ManualOfferResultDto": {
+        "properties": {
+          "offeredClientName": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "OFFERED",
+              "NO_MATCH",
+              "OFFER_PENDING",
+              "PAST_DATE",
+              "DISABLED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
       "MarkReadRequestDto": {
         "properties": {
           "ids": {
@@ -12953,6 +14055,10 @@
           "meta": {
             "$ref": "#/components/schemas/AnalyticsResponseMeta"
           },
+          "retailIncomeKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
           "revenueTimeline": {
             "items": {
               "$ref": "#/components/schemas/TimelinePoint"
@@ -12979,10 +14085,50 @@
           "marginKopecks",
           "materialCostKopecks",
           "meta",
+          "retailIncomeKopecks",
           "revenueTimeline",
           "reviewCount",
           "totalBookings",
           "uniqueClients"
+        ],
+        "type": "object"
+      },
+      "MasterOccupancyDto": {
+        "properties": {
+          "availableMinutes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "bookedMinutes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "deltaOccupancyPoints": {
+            "format": "double",
+            "type": "number"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/AnalyticsResponseMeta"
+          },
+          "occupancyPercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "workloadState": {
+            "enum": [
+              "UNDERUTILIZED",
+              "NORMAL",
+              "HIGH_LOAD",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "availableMinutes",
+          "bookedMinutes",
+          "meta",
+          "workloadState"
         ],
         "type": "object"
       },
@@ -13194,6 +14340,10 @@
             "type": "number"
           },
           "maxAdvanceDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxBookingsPerDay": {
             "format": "int32",
             "type": "integer"
           },
@@ -13829,6 +14979,74 @@
         ],
         "type": "object"
       },
+      "MasterWaitlistEntryDto": {
+        "properties": {
+          "clientAvatarUrl": {
+            "type": "string"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "desiredDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "desiredTimeFrom": {
+            "type": "string"
+          },
+          "desiredTimeTo": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "offerExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "position": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serviceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "OFFERED",
+              "BOOKED",
+              "EXPIRED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "createdAt",
+          "desiredDate",
+          "id",
+          "position",
+          "serviceId",
+          "serviceName",
+          "status"
+        ],
+        "type": "object"
+      },
       "MinAppVersionDto": {
         "properties": {
           "hard": {
@@ -13946,6 +15164,27 @@
           "portfolioPending",
           "portfolioRejected",
           "reviewsPending"
+        ],
+        "type": "object"
+      },
+      "MonthlyPnlPointDto": {
+        "properties": {
+          "incomeKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "month": {
+            "type": "string"
+          },
+          "netProfitKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "incomeKopecks",
+          "month",
+          "netProfitKopecks"
         ],
         "type": "object"
       },
@@ -14742,6 +15981,97 @@
         ],
         "type": "object"
       },
+      "PayrollConfigDto": {
+        "properties": {
+          "percentBps": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "salaryKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "salonMasterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "schemeType": {
+            "enum": [
+              "PERCENT_OF_REVENUE",
+              "SALARY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "salonMasterId",
+          "schemeType"
+        ],
+        "type": "object"
+      },
+      "PayrollStatementDto": {
+        "properties": {
+          "completedBookings": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "earnedKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "percentBps": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "periodFrom": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periodTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "salaryKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "salonMasterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "schemeType": {
+            "enum": [
+              "PERCENT_OF_REVENUE",
+              "SALARY"
+            ],
+            "type": "string"
+          },
+          "serviceRevenueKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completedBookings",
+          "earnedKopecks",
+          "generatedAt",
+          "id",
+          "periodFrom",
+          "periodTo",
+          "salonMasterId",
+          "schemeType",
+          "serviceRevenueKopecks"
+        ],
+        "type": "object"
+      },
       "PendingCountsDto": {
         "properties": {
           "addressesNeedingVerification": {
@@ -15313,6 +16643,58 @@
         ],
         "type": "object"
       },
+      "ProfitLossDto": {
+        "properties": {
+          "deltaExpensesPercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "deltaIncomePercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "deltaNetProfitPercent": {
+            "format": "double",
+            "type": "number"
+          },
+          "expensesByCategory": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "expensesKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "incomeKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "materialCostKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "netProfitKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "retailIncomeKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expensesByCategory",
+          "expensesKopecks",
+          "incomeKopecks",
+          "materialCostKopecks",
+          "netProfitKopecks",
+          "retailIncomeKopecks"
+        ],
+        "type": "object"
+      },
       "PromoValidationResultDto": {
         "properties": {
           "code": {
@@ -15681,6 +17063,35 @@
           "amount",
           "label",
           "type"
+        ],
+        "type": "object"
+      },
+      "ReceiveStockDto": {
+        "properties": {
+          "note": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "quantityMilliunits": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "supplierId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unitCostKopecks": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quantityMilliunits"
         ],
         "type": "object"
       },
@@ -16115,6 +17526,51 @@
           "paymentAction",
           "refundExpected",
           "requiresNewDeposit"
+        ],
+        "type": "object"
+      },
+      "RetailSaleDto": {
+        "properties": {
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "quantityMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "soldAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "totalKopecks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unitPriceKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "itemId",
+          "itemName",
+          "quantityMilliunits",
+          "soldAt",
+          "totalKopecks",
+          "unitPriceKopecks"
         ],
         "type": "object"
       },
@@ -17813,6 +19269,31 @@
         ],
         "type": "object"
       },
+      "SellRetailDto": {
+        "properties": {
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantityMilliunits": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "unitPriceKopecks": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quantityMilliunits",
+          "unitPriceKopecks"
+        ],
+        "type": "object"
+      },
       "SendChatMessageDto": {
         "properties": {
           "attachmentContentType": {
@@ -18050,6 +19531,7 @@
           },
           "quantityMilliunits": {
             "format": "int64",
+            "maximum": 100000000,
             "minimum": 1,
             "type": "integer"
           }
@@ -18265,6 +19747,20 @@
         "required": [
           "newCategory",
           "service"
+        ],
+        "type": "object"
+      },
+      "SetMaxBookingsPerDayDto": {
+        "properties": {
+          "maxBookingsPerDay": {
+            "format": "int32",
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxBookingsPerDay"
         ],
         "type": "object"
       },
@@ -18764,6 +20260,29 @@
         ],
         "type": "object"
       },
+      "StaffPayrollRowDto": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/PayrollConfigDto"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "salonMasterId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName",
+          "isActive",
+          "salonMasterId"
+        ],
+        "type": "object"
+      },
       "StaffRecoveryLoginDto": {
         "properties": {
           "deviceId": {
@@ -18866,6 +20385,63 @@
         ],
         "type": "object"
       },
+      "StockMovementDto": {
+        "properties": {
+          "balanceAfterMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "quantityDeltaMilliunits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "supplierId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "RECEIPT",
+              "CONSUMPTION",
+              "ADJUSTMENT",
+              "SALE"
+            ],
+            "type": "string"
+          },
+          "unitCostKopecks": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "balanceAfterMilliunits",
+          "createdAt",
+          "id",
+          "itemId",
+          "itemName",
+          "quantityDeltaMilliunits",
+          "type"
+        ],
+        "type": "object"
+      },
       "SubmitIntakeResponseDto": {
         "properties": {
           "answers": {
@@ -18879,6 +20455,28 @@
         },
         "required": [
           "answers"
+        ],
+        "type": "object"
+      },
+      "SupplierDto": {
+        "properties": {
+          "contact": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ],
         "type": "object"
       },
@@ -19246,6 +20844,61 @@
         "required": [
           "id",
           "name"
+        ],
+        "type": "object"
+      },
+      "TaxReserveDto": {
+        "properties": {
+          "annualCeilingRubles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ceilingUsedPercent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "currentMonthIncomeRubles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "currentMonthReserveRubles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "deductionRemainingRubles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "effectiveRatePercent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "nextPaymentDeadline": {
+            "format": "date",
+            "type": "string"
+          },
+          "npdEnabled": {
+            "type": "boolean"
+          },
+          "overCeiling": {
+            "type": "boolean"
+          },
+          "ytdIncomeRubles": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "annualCeilingRubles",
+          "ceilingUsedPercent",
+          "currentMonthIncomeRubles",
+          "currentMonthReserveRubles",
+          "deductionRemainingRubles",
+          "effectiveRatePercent",
+          "nextPaymentDeadline",
+          "npdEnabled",
+          "overCeiling",
+          "ytdIncomeRubles"
         ],
         "type": "object"
       },
@@ -20179,6 +21832,23 @@
         },
         "type": "object"
       },
+      "UpdateTaxSettingsDto": {
+        "properties": {
+          "clearDeduction": {
+            "type": "boolean"
+          },
+          "deductionRemainingRubles": {
+            "format": "int64",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "npdEnabled": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "UpdateTicketStatusDto": {
         "properties": {
           "status": {
@@ -20291,10 +21961,51 @@
         },
         "type": "object"
       },
+      "UpsertExpenseDto": {
+        "properties": {
+          "amountKopecks": {
+            "format": "int64",
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "MATERIALS",
+              "RENT",
+              "EDUCATION",
+              "MARKETING",
+              "TAX",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "incurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountKopecks",
+          "category",
+          "incurredAt"
+        ],
+        "type": "object"
+      },
       "UpsertInventoryItemDto": {
         "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "lowStockThresholdMilliunits": {
             "format": "int64",
+            "maximum": 100000000,
             "minimum": 0,
             "type": "integer"
           },
@@ -20303,8 +22014,15 @@
             "minLength": 0,
             "type": "string"
           },
+          "reorderPointMilliunits": {
+            "format": "int64",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          },
           "stockMilliunits": {
             "format": "int64",
+            "maximum": 100000000,
             "minimum": 0,
             "type": "integer"
           },
@@ -20315,6 +22033,7 @@
           },
           "unitCostKopecks": {
             "format": "int64",
+            "maximum": 100000000,
             "minimum": 0,
             "type": "integer"
           }
@@ -20419,6 +22138,12 @@
             "minimum": 1,
             "type": "integer"
           },
+          "maxBookingsPerDay": {
+            "format": "int32",
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer"
+          },
           "minAdvanceMinutes": {
             "format": "int32",
             "maximum": 10080,
@@ -20500,6 +22225,33 @@
         "required": [
           "city",
           "displayName"
+        ],
+        "type": "object"
+      },
+      "UpsertPayrollConfigDto": {
+        "properties": {
+          "percentBps": {
+            "format": "int32",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "salaryKopecks": {
+            "format": "int64",
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schemeType": {
+            "enum": [
+              "PERCENT_OF_REVENUE",
+              "SALARY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemeType"
         ],
         "type": "object"
       },
@@ -20604,6 +22356,29 @@
         },
         "required": [
           "slots"
+        ],
+        "type": "object"
+      },
+      "UpsertSupplierDto": {
+        "properties": {
+          "contact": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -22887,7 +24662,7 @@
     },
     "/api/v1/admin/email-campaigns": {
       "get": {
-        "operationId": "list_6",
+        "operationId": "list_7",
         "parameters": [
           {
             "in": "query",
@@ -22944,7 +24719,7 @@
         ]
       },
       "post": {
-        "operationId": "create_8",
+        "operationId": "create_9",
         "requestBody": {
           "content": {
             "application/json": {
@@ -22974,7 +24749,7 @@
     },
     "/api/v1/admin/email-campaigns/{id}": {
       "delete": {
-        "operationId": "delete_3",
+        "operationId": "delete_4",
         "parameters": [
           {
             "in": "path",
@@ -23032,7 +24807,7 @@
         ]
       },
       "patch": {
-        "operationId": "update_3",
+        "operationId": "update_4",
         "parameters": [
           {
             "in": "path",
@@ -23614,7 +25389,7 @@
     },
     "/api/v1/admin/email-suppressions": {
       "get": {
-        "operationId": "list_14",
+        "operationId": "list_15",
         "parameters": [
           {
             "in": "query",
@@ -23741,7 +25516,7 @@
     },
     "/api/v1/admin/location-quality": {
       "get": {
-        "operationId": "list_13",
+        "operationId": "list_14",
         "parameters": [
           {
             "in": "query",
@@ -24832,7 +26607,7 @@
     },
     "/api/v1/admin/promo-codes": {
       "get": {
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
             "in": "query",
@@ -24872,7 +26647,7 @@
         ]
       },
       "post": {
-        "operationId": "create_7",
+        "operationId": "create_8",
         "requestBody": {
           "content": {
             "application/json": {
@@ -25631,7 +27406,7 @@
     },
     "/api/v1/admin/staff": {
       "get": {
-        "operationId": "list_4",
+        "operationId": "list_5",
         "responses": {
           "200": {
             "content": {
@@ -25649,7 +27424,7 @@
         ]
       },
       "post": {
-        "operationId": "create_6",
+        "operationId": "create_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -26452,7 +28227,7 @@
     },
     "/api/v1/app/booking-intents": {
       "post": {
-        "operationId": "create_5",
+        "operationId": "create_6",
         "requestBody": {
           "content": {
             "application/json": {
@@ -28666,6 +30441,46 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/analytics/occupancy": {
+      "get": {
+        "operationId": "occupancy",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterOccupancyDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-analytics-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/analytics/peak-times": {
       "get": {
         "operationId": "peakTimes",
@@ -29176,6 +30991,75 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/clients/export/full": {
+      "get": {
+        "operationId": "exportClientsFull",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/import/commit": {
+      "post": {
+        "operationId": "commit",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "idempotencyKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImportResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-import-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/clients/import/preview": {
       "post": {
         "operationId": "preview",
@@ -29203,6 +31087,37 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseImportPreviewDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-import-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/import/{batchId}/revert": {
+      "post": {
+        "operationId": "revert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImportRevertResultDto"
                 }
               }
             },
@@ -29287,7 +31202,7 @@
     },
     "/api/v1/app/masters/me/clients/{clientId}/photos": {
       "get": {
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "in": "path",
@@ -29368,7 +31283,7 @@
     },
     "/api/v1/app/masters/me/clients/{clientId}/photos/{photoId}": {
       "delete": {
-        "operationId": "delete_6",
+        "operationId": "delete_7",
         "parameters": [
           {
             "in": "path",
@@ -29436,6 +31351,37 @@
         },
         "tags": [
           "visit-photo-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/{clientId}/reliability": {
+      "get": {
+        "operationId": "getClientReliability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseClientReliabilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
         ]
       }
     },
@@ -29590,6 +31536,36 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/content/generate": {
+      "post": {
+        "operationId": "generate_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateContentRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGeneratedContentDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "content-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/deactivate": {
       "put": {
         "operationId": "deactivateProfile",
@@ -29607,6 +31583,38 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/demand": {
+      "get": {
+        "operationId": "heatmap",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "windowDays",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDemandHeatmapDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "demand-controller"
         ]
       }
     },
@@ -29731,6 +31739,144 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/expenses": {
+      "get": {
+        "operationId": "list_4",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListExpenseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "expense-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create_5",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertExpenseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseExpenseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "expense-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/expenses/{id}": {
+      "delete": {
+        "operationId": "delete_3",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "expense-controller"
+        ]
+      },
+      "put": {
+        "operationId": "update_3",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertExpenseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseExpenseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "expense-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/fee-status": {
       "get": {
         "operationId": "getMyFeeStatus",
@@ -29748,6 +31894,118 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/finance/journal": {
+      "get": {
+        "operationId": "journal",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFinanceJournalDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "finance-journal-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/finance/pnl": {
+      "get": {
+        "operationId": "profitLoss",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseProfitLossDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "finance-report-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/finance/pnl/monthly": {
+      "get": {
+        "operationId": "monthly",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMonthlyPnlPointDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "finance-report-controller"
         ]
       }
     },
@@ -29922,6 +32180,38 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/inventory/attention": {
+      "get": {
+        "operationId": "attention",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "expiryDays",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/inventory/items": {
       "get": {
         "operationId": "listItems",
@@ -30040,6 +32330,200 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/inventory/items/{id}/adjust": {
+      "post": {
+        "operationId": "adjustStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/items/{id}/receive": {
+      "post": {
+        "operationId": "receiveStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/items/{id}/sell": {
+      "post": {
+        "operationId": "sellRetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellRetailDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRetailSaleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/low-stock": {
+      "get": {
+        "operationId": "lowStock",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListInventoryItemDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/movements": {
+      "get": {
+        "operationId": "listMovements",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "itemId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStockMovementDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/sales": {
+      "get": {
+        "operationId": "listSales",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListRetailSaleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/inventory/services/{serviceId}/materials": {
       "get": {
         "operationId": "getServiceMaterials",
@@ -30107,6 +32591,185 @@
         },
         "tags": [
           "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/suppliers": {
+      "get": {
+        "operationId": "listSuppliers",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSupplierDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createSupplier",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSupplierDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSupplierDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/suppliers/{id}": {
+      "delete": {
+        "operationId": "deleteSupplier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateSupplier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSupplierDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSupplierDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/inventory/suppliers/{id}/purchases": {
+      "get": {
+        "operationId": "supplierPurchases",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStockMovementDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "inventory-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/max-bookings-per-day": {
+      "put": {
+        "operationId": "updateMaxBookingsPerDay",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMaxBookingsPerDayDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterProfileDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
         ]
       }
     },
@@ -30218,6 +32881,47 @@
         },
         "tags": [
           "package-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/packages/{packageId}/issue": {
+      "post": {
+        "operationId": "issue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "packageId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuePackageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseClientPackageDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "package-issue-controller"
         ]
       }
     },
@@ -30358,6 +33062,145 @@
         },
         "tags": [
           "payout-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/payroll/staff": {
+      "get": {
+        "operationId": "staff",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStaffPayrollRowDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "payroll-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/payroll/staff/{salonMasterId}/config": {
+      "put": {
+        "operationId": "setConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "salonMasterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPayrollConfigDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePayrollConfigDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "payroll-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/payroll/statements": {
+      "get": {
+        "operationId": "statements",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "salonMasterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPayrollStatementDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "payroll-controller"
+        ]
+      },
+      "post": {
+        "operationId": "generate",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "salonMasterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePayrollStatementDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "payroll-controller"
         ]
       }
     },
@@ -30541,7 +33384,7 @@
     },
     "/api/v1/app/masters/me/quick-replies/{id}": {
       "delete": {
-        "operationId": "delete_5",
+        "operationId": "delete_6",
         "parameters": [
           {
             "in": "path",
@@ -31369,6 +34212,56 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/tax/reserve": {
+      "get": {
+        "operationId": "getReserve",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTaxReserveDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "tax-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/tax/settings": {
+      "put": {
+        "operationId": "updateSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaxSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTaxReserveDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "tax-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/time-blocks": {
       "get": {
         "operationId": "list_1",
@@ -31439,7 +34332,7 @@
     },
     "/api/v1/app/masters/me/time-blocks/{id}": {
       "delete": {
-        "operationId": "delete_4",
+        "operationId": "delete_5",
         "parameters": [
           {
             "in": "path",
@@ -31488,6 +34381,68 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/waitlist": {
+      "get": {
+        "operationId": "getQueueForDate",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMasterWaitlistEntryDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-waitlist-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/waitlist/offer": {
+      "post": {
+        "operationId": "offerToQueue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseManualOfferResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-waitlist-controller"
         ]
       }
     },
@@ -31833,7 +34788,7 @@
     },
     "/api/v1/app/me/identities": {
       "get": {
-        "operationId": "list_11",
+        "operationId": "list_12",
         "responses": {
           "200": {
             "content": {
@@ -31983,7 +34938,7 @@
     },
     "/api/v1/app/me/mfa/credentials": {
       "get": {
-        "operationId": "list_10",
+        "operationId": "list_11",
         "responses": {
           "200": {
             "content": {
@@ -32284,7 +35239,7 @@
     },
     "/api/v1/app/me/sessions": {
       "get": {
-        "operationId": "list_9",
+        "operationId": "list_10",
         "responses": {
           "200": {
             "content": {
@@ -32406,7 +35361,7 @@
     },
     "/api/v1/app/notifications": {
       "get": {
-        "operationId": "list_8",
+        "operationId": "list_9",
         "parameters": [
           {
             "in": "query",
@@ -32829,7 +35784,7 @@
     },
     "/api/v1/app/recurring-bookings": {
       "get": {
-        "operationId": "list_7",
+        "operationId": "list_8",
         "responses": {
           "200": {
             "content": {
