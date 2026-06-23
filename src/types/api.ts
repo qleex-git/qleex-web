@@ -334,7 +334,9 @@ export type TimeBlock = components['schemas']['TimeBlockDto']
 // ─── Schedule Exceptions (T1-1) ──────────────────────────────────────────
 
 export type ScheduleExceptionType = 'DAY_OFF' | 'CUSTOM_HOURS'
-export type DayAvailabilityStatus = 'OPEN' | 'CLOSED'
+// FULLY_BOOKED — working day whose per-master daily cap (feature #13) is reached; treat as
+// non-bookable like CLOSED, but surface it distinctly ("занято" vs "выходной").
+export type DayAvailabilityStatus = 'OPEN' | 'CLOSED' | 'FULLY_BOOKED'
 
 export interface ScheduleException {
   id: string
@@ -928,4 +930,77 @@ export interface ApiResponse<T = unknown> {
    * dispatch on `details.action`.
    */
   details?: Record<string, string>
+}
+
+// ─── Master finance module (Фазы 3/6/7) ────────────────────────────────────
+// Hand-written until the next `npm run gen:schema` regen folds these into
+// generated `components['schemas']` aliases (see the User/PendingRegistration
+// precedent above). Field shapes mirror the backend DTOs exactly.
+
+export type ExpenseCategory =
+  | 'MATERIALS'
+  | 'RENT'
+  | 'EDUCATION'
+  | 'MARKETING'
+  | 'TAX'
+  | 'OTHER'
+
+export interface MasterExpense {
+  id: string
+  category: ExpenseCategory
+  amountKopecks: number
+  incurredAt: string
+  note?: string | null
+}
+
+export interface UpsertExpense {
+  category: ExpenseCategory
+  amountKopecks: number
+  incurredAt: string
+  note?: string | null
+}
+
+/** P&L over a period: чистая = доход + retail − себестоимость − расходы, with MoM deltas. */
+export interface MasterPnl {
+  incomeKopecks: number
+  retailIncomeKopecks: number
+  materialCostKopecks: number
+  expensesKopecks: number
+  netProfitKopecks: number
+  expensesByCategory: Partial<Record<ExpenseCategory, number>>
+  deltaIncomePercent?: number | null
+  deltaNetProfitPercent?: number | null
+  deltaExpensesPercent?: number | null
+}
+
+export type JournalEntryType =
+  | 'SERVICE_INCOME'
+  | 'RETAIL_INCOME'
+  | 'MATERIAL_COST'
+  | 'EXPENSE'
+
+export interface FinanceJournalEntry {
+  occurredAt: string
+  type: JournalEntryType
+  direction: 'IN' | 'OUT'
+  amountKopecks: number
+  label: string
+  refId?: string | null
+}
+
+export interface FinanceJournal {
+  entries: FinanceJournalEntry[]
+  totalInKopecks: number
+  totalOutKopecks: number
+  netKopecks: number
+}
+
+export type WorkloadState = 'UNDERUTILIZED' | 'NORMAL' | 'HIGH_LOAD' | 'UNKNOWN'
+
+export interface MasterOccupancy {
+  availableMinutes: number
+  bookedMinutes: number
+  occupancyPercent?: number | null
+  workloadState: WorkloadState
+  deltaOccupancyPoints?: number | null
 }

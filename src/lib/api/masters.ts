@@ -40,7 +40,24 @@ import type {
   CalendarSyncAccount,
   ConnectCalendarRequest,
   CalendarPullOutcome,
+  MasterPnl,
+  FinanceJournal,
+  MasterExpense,
+  UpsertExpense,
+  MasterOccupancy,
 } from '@/types/api'
+
+/**
+ * Master finance endpoints take Instant query params (DATE_TIME), but the
+ * shared date-range picker yields `YYYY-MM-DD`. Convert a day to a UTC instant;
+ * `endExclusive` advances to the next midnight so [from, to) covers the whole
+ * `to` day (matching the inclusive-day semantics of the analytics endpoints).
+ */
+function dayToInstant(day: string, endExclusive = false): string {
+  const d = new Date(`${day}T00:00:00.000Z`)
+  if (endExclusive) d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString()
+}
 
 export const mastersApi = {
   list: (params: {
@@ -404,4 +421,32 @@ export const mastersApi = {
 
   getAnalyticsPeakTimes: (from: string, to: string) =>
     api.get<ApiResponse<MasterPeakTimes>>('/app/masters/me/analytics/peak-times', { params: { from, to } }).then(r => r.data.data),
+
+  getMasterOccupancy: (from: string, to: string) =>
+    api.get<ApiResponse<MasterOccupancy>>('/app/masters/me/analytics/occupancy', { params: { from, to } }).then(r => r.data.data),
+
+  // Finance (Фазы 3/6) — gated by app.finance.expenses.enabled (404 when off)
+  getFinancePnl: (from: string, to: string) =>
+    api.get<ApiResponse<MasterPnl>>('/app/masters/me/finance/pnl', {
+      params: { from: dayToInstant(from), to: dayToInstant(to, true) },
+    }).then(r => r.data.data),
+
+  getFinanceJournal: (from: string, to: string) =>
+    api.get<ApiResponse<FinanceJournal>>('/app/masters/me/finance/journal', {
+      params: { from: dayToInstant(from), to: dayToInstant(to, true) },
+    }).then(r => r.data.data),
+
+  getExpenses: (from: string, to: string) =>
+    api.get<ApiResponse<MasterExpense[]>>('/app/masters/me/expenses', {
+      params: { from: dayToInstant(from), to: dayToInstant(to, true) },
+    }).then(r => r.data.data),
+
+  createExpense: (data: UpsertExpense) =>
+    api.post<ApiResponse<MasterExpense>>('/app/masters/me/expenses', data),
+
+  updateExpense: (id: string, data: UpsertExpense) =>
+    api.put<ApiResponse<MasterExpense>>(`/app/masters/me/expenses/${id}`, data),
+
+  deleteExpense: (id: string) =>
+    api.delete<ApiResponse<void>>(`/app/masters/me/expenses/${id}`),
 }

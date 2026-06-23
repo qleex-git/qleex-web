@@ -203,6 +203,16 @@ export function isInventoryEnabled(): boolean {
 }
 
 /**
+ * Финмодуль (Фазы 3/6/7) — расходы / P&L / касса-журнал (/master/finance).
+ * Build-time only (NEXT_PUBLIC_*); the runtime kill-switch is the backend
+ * `app.finance.expenses.enabled` (env `APP_FINANCE_EXPENSES_ENABLED`), which 404s
+ * every finance endpoint. Turn both on together. Verify via `GET /api/runtime-config`.
+ */
+export function isFinanceEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_FINANCE_ENABLED === 'true'
+}
+
+/**
  * Tier 2 #6 «Налоговая копилка» — the master's НПД reserve estimate (/master/tax).
  * Build-time only (NEXT_PUBLIC_*); the runtime kill-switch is the backend `app.tax.enabled`
  * (env `APP_TAX_ENABLED`), which 404s every tax endpoint. Turn both on together.

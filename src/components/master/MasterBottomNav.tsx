@@ -12,6 +12,7 @@ import {
   Clock,
   ImageIcon,
   TrendingUp,
+  Coins,
   UsersRound,
   Wallet,
   Sparkles,
@@ -28,7 +29,7 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
-import { isInventoryEnabled } from '@/lib/features'
+import { isInventoryEnabled, isFinanceEnabled } from '@/lib/features'
 
 // ── Individual Master ──
 
@@ -60,6 +61,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { shortPath: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled() },
     { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
     { shortPath: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi() },
   ] },
@@ -82,6 +84,7 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { shortPath: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled() },
     { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
   ] },
   { label: 'Аккаунт', items: [

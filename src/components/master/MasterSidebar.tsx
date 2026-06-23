@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -17,7 +17,7 @@ import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
-import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled } from '@/lib/features'
+import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled, isFinanceEnabled } from '@/lib/features'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 interface NavGroup { section: string | null; items: NavItem[] }
@@ -46,6 +46,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { href: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled },
     { href: '/demand', icon: Activity, label: 'Карта спроса', visible: isDemandEnabled },
     { href: '/tax', icon: PiggyBank, label: 'Налоги', visible: isTaxEnabled },
     { href: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi },
@@ -74,6 +75,7 @@ const SALON_GROUPS: NavGroup[] = [
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
+    { href: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled },
     { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
   ] },
 ]
