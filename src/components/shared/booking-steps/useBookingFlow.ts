@@ -338,6 +338,9 @@ export function useBookingFlow({
   // vs other) so the user sees that email-add succeeded even when the
   // booking failed — not currently scheduled.
   function handleEmailVerified() {
+    // Defence-in-depth: booking creation is authed-only. Unreachable while anon today (this path
+    // follows a server EMAIL_REQUIRED error, which needs a Bearer token), but re-assert the gate.
+    if (!isAuthenticated) return
     emailInterstitialRef.current = false
     setEmailDialogOpen(false)
     handleConfirm()

@@ -238,6 +238,22 @@ describe('BookingSheet', () => {
     expect(screen.getAllByText(/1[\s\u00a0]?500/).length).toBeGreaterThan(0)
   })
 
+  it('anonymous slot-pick bounces to auth and never creates a booking', async () => {
+    // The core security property of the merged flow: anon browses date+slots, but picking a time
+    // closes the sheet (→ auth) WITHOUT reaching confirm or calling createBooking.
+    useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false } as never)
+    const onOpenChange = vi.fn()
+    renderSheet({ initialServiceId: 's1', onOpenChange })
+
+    await clickCalendarDay()
+    await waitFor(() => expect(screen.getAllByTestId('booking-slot-btn').length).toBeGreaterThan(0))
+    fireEvent.click(screen.getAllByTestId('booking-slot-btn')[0]!)
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(mockMutateAsync).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('booking-confirm-btn')).not.toBeInTheDocument()
+  })
+
   it('confirm button calls createBooking', async () => {
     mockMutateAsync.mockResolvedValue({ data: { success: true } })
     renderSheet({ initialServiceId: 's1' })
