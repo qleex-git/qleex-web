@@ -50,3 +50,4 @@ export {
   type GeneratedContent,
   type GenerateContentRequest,
 } from './content'
+export { demandApi, type DemandCell, type DemandHeatmap } from './demand'

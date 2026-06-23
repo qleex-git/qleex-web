@@ -46,4 +46,7 @@ export {
   type ContentVariant,
   type GeneratedContent,
   type GenerateContentRequest,
+  demandApi,
+  type DemandCell,
+  type DemandHeatmap,
 } from './api/index'

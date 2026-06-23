@@ -376,6 +376,7 @@ const CLIENT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/calendar-sync' }, action: 'reject' },
     { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/content' }, action: 'reject' },
+    { match: { type: 'exact', value: '/demand' }, action: 'reject' },
     { match: { type: 'exact', value: '/location-quality' }, action: 'reject' },
     { match: { type: 'exact', value: '/onboarding' }, action: 'reject' },
     { match: { type: 'exact', value: '/packages' }, action: 'reject' },
@@ -417,6 +418,7 @@ const MASTER_POLICY: HostPolicy = {
     '/calendar-sync': '/master/calendar-sync',
     '/tax': '/master/tax',
     '/content': '/master/content',
+    '/demand': '/master/demand',
     '/schedule': '/master/schedule',
     '/bookings': '/master/bookings',
     '/calendar': '/master/calendar',
@@ -543,6 +545,7 @@ const ADMIN_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/calendar-sync' }, action: 'reject' },
     { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/content' }, action: 'reject' },
+    { match: { type: 'exact', value: '/demand' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     // prefix — the master-owned /clients subtree (incl. /clients/import, T1.2) 404s on the admin host
@@ -605,6 +608,7 @@ const SUPPORT_POLICY: HostPolicy = {
     { match: { type: 'exact', value: '/calendar-sync' }, action: 'reject' },
     { match: { type: 'exact', value: '/tax' }, action: 'reject' },
     { match: { type: 'exact', value: '/content' }, action: 'reject' },
+    { match: { type: 'exact', value: '/demand' }, action: 'reject' },
     { match: { type: 'exact', value: '/schedule' }, action: 'reject' },
     { match: { type: 'exact', value: '/salon' }, action: 'reject' },
     // prefix so the /clients subtree (e.g. /clients/import, T1.2) 404s on the support host.
@@ -824,7 +828,7 @@ export const RETURN_TO_POLICY: ReturnToPolicy = {
   maxLength: 256,
   allowedPrefixes: {
     client: ['/masters', '/bookings', '/profile', '/salons', '/notifications', '/tickets', '/settings/privacy'],
-    master: ['/dashboard', '/calendar', '/calendar-sync', '/services', '/inventory', '/tax', '/content', '/schedule', '/bookings',
+    master: ['/dashboard', '/calendar', '/calendar-sync', '/services', '/inventory', '/tax', '/content', '/demand', '/schedule', '/bookings',
              '/portfolio', '/profile', '/salon', '/notifications', '/tickets', '/settings/privacy'],
     admin: ['/dashboard'],
     support: ['/dashboard'],

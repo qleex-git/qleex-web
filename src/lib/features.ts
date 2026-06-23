@@ -221,6 +221,15 @@ export function isContentEnabled(): boolean {
 }
 
 /**
+ * Tier 2 #10 «Demand heatmap» — the booking-density view (/master/demand).
+ * Build-time only; the runtime kill-switch is the backend `app.demand.enabled`
+ * (env `APP_DEMAND_ENABLED`), which 404s the endpoint. Turn both on together.
+ */
+export function isDemandEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_DEMAND_ENABLED === 'true'
+}
+
+/**
  * Tier 2 #8 «Абонементы» — the master «Выдать абонемент» (issue a cash/off-platform package to a
  * client) action on the CRM client card. Independent of the payments-gated packages page so it works
  * before the payments rail. Build-time only; the runtime kill-switch is the backend
