@@ -1,7 +1,11 @@
 'use client'
 
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { Button } from '@/components/ui/button'
 import { useMasterWaitlist } from '@/hooks/useMasterWaitlist'
+import { mastersApi } from '@/lib/api'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Loader2, Users, Clock } from 'lucide-react'
 import type { MasterWaitlistEntry } from '@/types/api'
 
@@ -46,6 +50,35 @@ function initials(name?: string): string {
 export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: MasterWaitlistSheetProps) {
   // Only fetch while the sheet is open (the header badge keeps its own copy of the same query key).
   const { data: entries, isLoading } = useMasterWaitlist(open ? date : null)
+  const queryClient = useQueryClient()
+
+  // Manual "offer the idle gap to the queue now" — the engine ranks + offers the top eligible client.
+  const offerMutation = useMutation({
+    mutationFn: () => mastersApi.offerWaitlistForDate(date).then((r) => r.data.data),
+    onSuccess: (result) => {
+      switch (result?.status) {
+        case 'OFFERED':
+          toast.success(`Слот предложен: ${result.offeredClientName ?? 'клиенту из очереди'}`)
+          break
+        case 'NO_MATCH':
+          toast('Сейчас нет клиентов, которым подходит свободный слот')
+          break
+        case 'OFFER_PENDING':
+          toast('Предложение уже отправлено — ждём ответа клиента')
+          break
+        case 'PAST_DATE':
+          toast.error('Нельзя предложить слот на прошедший день')
+          break
+        default:
+          toast.error('Не удалось предложить слот')
+      }
+      // The offered entry flips to OFFERED → refetch so the badge + row status update.
+      queryClient.invalidateQueries({ queryKey: ['master-waitlist', date] })
+    },
+    onError: () => toast.error('Не удалось предложить слот'),
+  })
+
+  const hasActiveWaiters = (entries ?? []).some((e) => e.status === 'ACTIVE')
 
   return (
     <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Очередь ожидания" context="waitlist">
@@ -108,6 +141,18 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
               )
             })}
           </ul>
+        )}
+
+        {hasActiveWaiters && (
+          <Button
+            className="w-full"
+            onClick={() => offerMutation.mutate()}
+            disabled={offerMutation.isPending}
+            data-testid="offer-waitlist-btn"
+          >
+            {offerMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Предложить свободный слот
+          </Button>
         )}
       </div>
     </ResponsiveSheet>

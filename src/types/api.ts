@@ -394,6 +394,13 @@ export interface AddToWaitlistRequest {
   desiredTimeTo?: string
 }
 
+// T2.1 — outcome of a master-initiated "offer the idle gap to the queue" (mirrors ManualOfferResultDto).
+export type ManualOfferStatus = 'OFFERED' | 'NO_MATCH' | 'OFFER_PENDING' | 'PAST_DATE' | 'DISABLED'
+export interface ManualOfferResult {
+  status: ManualOfferStatus
+  offeredClientName?: string
+}
+
 // T2.1 — master-facing view of one queue entry (mirrors backend MasterWaitlistEntryDto): the master
 // sees WHO is waiting (clientName/avatar) + their FIFO position; phone/email are intentionally absent.
 export interface MasterWaitlistEntry {

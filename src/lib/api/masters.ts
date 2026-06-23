@@ -36,6 +36,7 @@ import type {
   VisitPhoto,
   AnyMasterSlot,
   MasterWaitlistEntry,
+  ManualOfferResult,
 } from '@/types/api'
 
 export const mastersApi = {
@@ -307,6 +308,10 @@ export const mastersApi = {
   // T2.1 — the master's own waitlist queue for one day (ACTIVE + OFFERED, FIFO). `date` = 'yyyy-MM-dd'.
   getWaitlistForDate: (date: string) =>
     api.get<ApiResponse<MasterWaitlistEntry[]>>('/app/masters/me/waitlist', { params: { date } }),
+
+  // T2.1 — offer an idle gap on `date` to the top eligible client in the queue (engine ranks). No body.
+  offerWaitlistForDate: (date: string) =>
+    api.post<ApiResponse<ManualOfferResult>>('/app/masters/me/waitlist/offer', null, { params: { date } }),
 
   // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
   // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override
