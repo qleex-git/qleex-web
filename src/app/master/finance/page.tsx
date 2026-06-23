@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { notFound } from 'next/navigation'
-import { Plus, Trash2, TrendingUp, Wallet, Package, Receipt, X } from 'lucide-react'
+import { Plus, Trash2, TrendingUp, Wallet, Package, Receipt, X, Download, Wallet2 } from 'lucide-react'
 import { isFinanceEnabled, isInventoryEnabled } from '@/lib/features'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
@@ -41,6 +41,33 @@ function scrollToKassa() {
     const el = document.getElementById('kassa')
     if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
+}
+
+/** CSV-quote a cell if it contains the delimiter, a quote, or a newline. */
+function csvCell(v: string): string {
+  return /[";\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+/** Download the period's Касса as a `;`-delimited, BOM-prefixed CSV (Excel-RU + accountant friendly). */
+function exportJournalCsv(entries: FinanceJournalEntry[], from: string, to: string) {
+  const rub = (k: number) => (k / 100).toFixed(2).replace('.', ',')
+  const rows = [
+    ['Дата', 'Операция', 'Приход, ₽', 'Расход, ₽'],
+    ...entries.map((e) => [
+      formatDateTime(e.occurredAt),
+      journalLabel(e),
+      e.direction === 'IN' ? rub(e.amountKopecks) : '',
+      e.direction === 'OUT' ? rub(e.amountKopecks) : '',
+    ]),
+  ]
+  const csv = rows.map((r) => r.map(csvCell).join(';')).join('\r\n')
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }) // BOM → Excel-RU reads Cyrillic
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `kassa_${from}_${to}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default function MasterFinancePage() {
@@ -294,8 +321,19 @@ function JournalSection({ from, to, filter, onClear }: { from: string; to: strin
   const totalIn = entries.filter((e) => e.direction === 'IN').reduce((s, e) => s + e.amountKopecks, 0)
   const totalOut = entries.filter((e) => e.direction === 'OUT').reduce((s, e) => s + e.amountKopecks, 0)
 
+  const exportBtn = (
+    <button
+      type="button"
+      onClick={() => exportJournalCsv(data.entries, from, to)}
+      disabled={data.entries.length === 0}
+      className="inline-flex items-center gap-1 rounded-lg border border-border-rest px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-40"
+    >
+      <Download size={14} /> CSV
+    </button>
+  )
+
   return (
-    <SectionShell title="Касса" id="kassa">
+    <SectionShell title="Касса" id="kassa" action={exportBtn}>
       {filter !== 'ALL' && (
         <button
           type="button"
@@ -311,7 +349,17 @@ function JournalSection({ from, to, filter, onClear }: { from: string; to: strin
         <span className="font-semibold text-foreground">Итого {formatKopecks(totalIn - totalOut)}</span>
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-text-muted">Нет операций за выбранный период</p>
+        <div className="flex flex-col items-center py-8 text-center">
+          <Wallet2 size={28} className="mb-2 text-foreground/20" />
+          <p className="text-sm font-medium text-foreground/60">
+            {filter === 'ALL' ? 'Пока нет операций' : 'Нет операций по этому фильтру'}
+          </p>
+          <p className="mt-1 text-xs text-text-muted">
+            {filter === 'ALL'
+              ? 'Завершите запись или добавьте расход — операции появятся здесь'
+              : 'Сбросьте фильтр, чтобы увидеть все операции'}
+          </p>
+        </div>
       ) : (
         <ul className="divide-y divide-border-rest">
           {entries.map((e, i) => (
@@ -348,10 +396,13 @@ function JournalRow({ entry }: { entry: FinanceJournalEntry }) {
 
 /* ── shared bits ─────────────────────────────────────────────────────────────── */
 
-function SectionShell({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
+function SectionShell({ title, children, id, action }: { title: string; children: React.ReactNode; id?: string; action?: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-4 rounded-2xl border bg-white p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">{title}</h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   )

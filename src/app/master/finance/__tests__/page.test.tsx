@@ -68,6 +68,9 @@ describe('Master Finance Page', () => {
     // «Расходы» appears twice (KPI card + section) — assert the unique add-expense button instead.
     expect(await screen.findByText('Добавить')).toBeInTheDocument()
     expect(screen.getAllByText('Расходы').length).toBeGreaterThanOrEqual(1)
+    // empty period → warm Касса empty-state + a disabled CSV export button
+    expect(await screen.findByText('Пока нет операций')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /CSV/ })).toBeDisabled()
   })
 
   it('drills the Касса down to a P&L line and back', async () => {
