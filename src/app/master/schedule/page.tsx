@@ -24,6 +24,8 @@ import { MaxBookingsSelector } from './MaxBookingsSelector'
 import { ExceptionCalendar } from './ExceptionCalendar'
 import { VacationSection } from './VacationSection'
 import { TimeBlocksSection } from './TimeBlocksSection'
+import { RecurringBreaksSection } from './RecurringBreaksSection'
+import { isRecurringBreaksEnabled } from '@/lib/features'
 
 export default function MasterSchedulePage() {
   const qc = useQueryClient()
@@ -366,6 +368,9 @@ export default function MasterSchedulePage() {
         calendarDays={calendarDays}
         onOpenSheet={openBlockSheet}
       />
+
+      {/* T1.5 — recurring weekly breaks (dark-launched; section absent when the flag is off). */}
+      {isRecurringBreaksEnabled() && <RecurringBreaksSection />}
 
       <TimeBlockSheet
         open={blockSheetOpen}

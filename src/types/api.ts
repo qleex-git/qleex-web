@@ -355,6 +355,27 @@ export interface CreateScheduleExceptionRequest {
   note?: string
 }
 
+// ─── Recurring breaks (T1.5) ─────────────────────────────────────────────
+
+export type WeekdayKey = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+
+/** A recurring weekly break window (e.g. MONDAY 13:00–14:00 lunch). Times are "HH:mm"/"HH:mm:ss". */
+export interface RecurringBreak {
+  id: string
+  dayOfWeek: WeekdayKey
+  startTime: string
+  endTime: string
+  note?: string | null
+}
+
+/** Create a break across one or more weekdays in one request (lunch Mon–Fri). Times sent as "HH:mm". */
+export interface CreateRecurringBreakRequest {
+  daysOfWeek: WeekdayKey[]
+  startTime: string
+  endTime: string
+  note?: string
+}
+
 export interface SetVacationRequest {
   vacationStart?: string
   vacationEnd?: string

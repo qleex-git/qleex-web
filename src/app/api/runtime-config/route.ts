@@ -13,6 +13,7 @@ import {
   isClientImportEnabled,
   isWaitlistEnabled,
   isCalendarSyncEnabled,
+  isRecurringBreaksEnabled,
   isTaxEnabled,
   isContentEnabled,
   isDemandEnabled,
@@ -57,6 +58,8 @@ export async function GET() {
       waitlistEnabled: isWaitlistEnabled(),
       // T2.2 — must agree with backend app.calendarsync.enabled (the controller 404s when off).
       calendarSyncEnabled: isCalendarSyncEnabled(),
+      // T1.5 — must agree with backend app.scheduling.recurring-breaks.enabled (404 + inert slot-engine when off).
+      recurringBreaksEnabled: isRecurringBreaksEnabled(),
       // Tier 2 — each must agree with its backend app.*.enabled (drift = page/section hits 404).
       taxEnabled: isTaxEnabled(),
       contentEnabled: isContentEnabled(),

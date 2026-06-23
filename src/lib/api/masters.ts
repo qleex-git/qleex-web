@@ -33,6 +33,8 @@ import type {
   SlotDto,
   SlugCheck,
   TimeBlock,
+  RecurringBreak,
+  CreateRecurringBreakRequest,
   VisitPhoto,
   AnyMasterSlot,
   MasterWaitlistEntry,
@@ -301,6 +303,16 @@ export const mastersApi = {
 
   deleteTimeBlock: (id: string) =>
     api.delete('/app/masters/me/time-blocks/' + id),
+
+  // T1.5 — recurring breaks (create returns one row per selected weekday)
+  listRecurringBreaks: () =>
+    api.get<ApiResponse<RecurringBreak[]>>('/app/masters/me/recurring-breaks'),
+
+  createRecurringBreak: (data: CreateRecurringBreakRequest) =>
+    api.post<ApiResponse<RecurringBreak[]>>('/app/masters/me/recurring-breaks', data),
+
+  deleteRecurringBreak: (id: string) =>
+    api.delete('/app/masters/me/recurring-breaks/' + id),
 
   // Visit photos
   requestPhotoUpload: (clientId: string, data: { bookingId: string; type: 'BEFORE' | 'AFTER'; contentType: string }) =>

@@ -284,6 +284,17 @@ export function isWaitlistEnabled(): boolean {
 }
 
 /**
+ * Recurring breaks (T1.5): the master schedule «Повторяющиеся перерывы» section (e.g. lunch every
+ * weekday). Default OFF. Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT the
+ * kill-switch. The server-side gate is the backend `app.scheduling.recurring-breaks.enabled`
+ * (env `APP_SCHEDULING_RECURRING_BREAKS_ENABLED`), which 404s the endpoints AND keeps the slot-engine
+ * expansion inert regardless of a stale frontend. Turn both on together; verify via `/api/runtime-config`.
+ */
+export function isRecurringBreaksEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_RECURRING_BREAKS_ENABLED === 'true'
+}
+
+/**
  * Enables the «Маршрут» (directions) button for masters that have a typed
  * address but were never geocoded (no lat/lng). When on, the button routes via
  * the provider's free-text address search (Яндекс Карты / Google / Apple /
