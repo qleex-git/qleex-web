@@ -975,3 +975,8 @@ export type PayrollStatement = components['schemas']['PayrollStatementDto']
 // ─── Inventory movements ledger (Склад · Движения) — generated alias ──
 export type StockMovementType = components['schemas']['StockMovementDto']['type']
 export type InventoryMovement = components['schemas']['StockMovementDto']
+
+// ─── Inventory receiving + suppliers (Склад · Приёмка/Поставщики) — generated aliases ──
+export type ReceiveStock = components['schemas']['ReceiveStockDto']
+export type Supplier = components['schemas']['SupplierDto']
+export type UpsertSupplier = components['schemas']['UpsertSupplierDto']

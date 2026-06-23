@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
-import type { UpsertInventoryItem, ServiceMaterialLine } from '@/types/api'
+import type { UpsertInventoryItem, ServiceMaterialLine, ReceiveStock, UpsertSupplier } from '@/types/api'
 
 /** #11 Инкр.4 — master inventory items + per-service BOM. Gated by NEXT_PUBLIC_INVENTORY_ENABLED. */
 
@@ -23,6 +23,48 @@ export function useInventoryMovements() {
     queryKey: ['master', 'inventory', 'movements'],
     queryFn: () => mastersApi.getInventoryMovements(),
     staleTime: 30_000,
+  })
+}
+
+const SUPPLIERS_KEY = ['master', 'inventory', 'suppliers'] as const
+
+export function useSuppliers(enabled = true) {
+  return useQuery({
+    queryKey: SUPPLIERS_KEY,
+    queryFn: () => mastersApi.getSuppliers(),
+    staleTime: 60_000,
+    enabled,
+  })
+}
+
+export function useReceiveStock() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ itemId, data }: { itemId: string; data: ReceiveStock }) => mastersApi.receiveStock(itemId, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ITEMS_KEY })
+      qc.invalidateQueries({ queryKey: ['master', 'inventory', 'movements'] })
+      toast.success('Приёмка проведена')
+    },
+    onError: (err) => handleMutationError(err),
+  })
+}
+
+export function useCreateSupplier() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: UpsertSupplier) => mastersApi.createSupplier(data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: SUPPLIERS_KEY }); toast.success('Поставщик добавлен') },
+    onError: (err) => handleMutationError(err),
+  })
+}
+
+export function useDeleteSupplier() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => mastersApi.deleteSupplier(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: SUPPLIERS_KEY }); toast.success('Поставщик удалён') },
+    onError: (err) => handleMutationError(err),
   })
 }
 

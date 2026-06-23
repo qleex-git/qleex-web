@@ -9,6 +9,10 @@ vi.mock('@/lib/api', () => ({
   mastersApi: {
     getInventoryItems: vi.fn(),
     getInventoryMovements: vi.fn(),
+    getSuppliers: vi.fn(),
+    receiveStock: vi.fn(),
+    createSupplier: vi.fn(),
+    deleteSupplier: vi.fn(),
     getMyProfile: vi.fn(),
     createInventoryItem: vi.fn(),
     updateInventoryItem: vi.fn(),
@@ -131,5 +135,18 @@ describe('Master Inventory Page', () => {
 
     expect(toast.error).toHaveBeenCalled()
     expect(mockSetMaterials).not.toHaveBeenCalled()
+  })
+
+  it('switches to the «Поставщики» tab and shows its add form', async () => {
+    mockGetItems.mockResolvedValue({ data: { success: true, data: [item] } } as never)
+    vi.mocked(mastersApi.getSuppliers).mockResolvedValue([] as never)
+    const user = userEvent.setup()
+
+    await act(async () => { render(<MasterInventoryPage />, { wrapper }) })
+
+    await user.click(await screen.findByRole('button', { name: 'Поставщики' }))
+
+    expect(await screen.findByRole('heading', { name: 'Поставщики' })).toBeInTheDocument()
+    expect(await screen.findByText('Пока нет поставщиков')).toBeInTheDocument()
   })
 })

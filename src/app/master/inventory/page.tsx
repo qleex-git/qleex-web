@@ -19,6 +19,7 @@ import { Plus, Pencil, Trash2, X, Boxes, AlertTriangle, Scissors } from 'lucide-
 import {
   useInventoryItems, useCreateInventoryItem, useUpdateInventoryItem, useDeleteInventoryItem,
   useServiceMaterials, useSetServiceMaterials, useInventoryMovements,
+  useReceiveStock, useSuppliers, useCreateSupplier, useDeleteSupplier,
 } from '@/hooks/useInventory'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -52,7 +53,11 @@ const optionalNumber = (v: unknown): number | undefined => {
 
 type ItemForm = z.infer<typeof itemSchema>
 
-type StockTab = 'stock' | 'movements'
+type StockTab = 'stock' | 'receive' | 'movements' | 'suppliers'
+
+const STOCK_TABS: ReadonlyArray<readonly [StockTab, string]> = [
+  ['stock', 'Остатки'], ['receive', 'Приёмка'], ['movements', 'Движения'], ['suppliers', 'Поставщики'],
+]
 
 export default function MasterInventoryPage() {
   // Build-time flag guard — mirrors the backend app.inventory.enabled 404 gate so a
@@ -63,17 +68,17 @@ export default function MasterInventoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Склад" description="Материалы, их расход по услугам и движения остатков" />
+      <PageHeader title="Склад" description="Материалы, приёмка, движения остатков и поставщики" />
 
-      <div className="flex gap-1 rounded-xl bg-surface-tinted/50 p-1">
-        {([['stock', 'Остатки'], ['movements', 'Движения']] as const).map(([key, label]) => (
+      <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface-tinted/50 p-1">
+        {STOCK_TABS.map(([key, label]) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
             aria-pressed={tab === key}
             className={cn(
-              'flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition',
+              'flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition',
               tab === key ? 'bg-white text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >
@@ -82,15 +87,130 @@ export default function MasterInventoryPage() {
         ))}
       </div>
 
-      {tab === 'stock' ? (
+      {tab === 'stock' && (
         <>
           <ItemsSection />
           <ServicesBomSection />
         </>
-      ) : (
-        <MovementsSection />
       )}
+      {tab === 'receive' && <ReceiveSection />}
+      {tab === 'movements' && <MovementsSection />}
+      {tab === 'suppliers' && <SuppliersSection />}
     </div>
+  )
+}
+
+/* ── Приёмка (receive stock) ───────────────────────────────────────────────── */
+
+function ReceiveSection() {
+  const { data: items } = useInventoryItems()
+  const { data: suppliers } = useSuppliers()
+  const receive = useReceiveStock()
+
+  const [itemId, setItemId] = useState('')
+  const [qty, setQty] = useState('')
+  const [cost, setCost] = useState('')
+  const [supplierId, setSupplierId] = useState('')
+  const [note, setNote] = useState('')
+
+  const activeItems = (items ?? []).filter((i) => i.isActive)
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const q = Number(qty)
+    if (!itemId || !Number.isFinite(q) || q <= 0) return
+    const c = Number(cost)
+    receive.mutate(
+      {
+        itemId,
+        data: {
+          quantityMilliunits: unitsToMilli(q),
+          unitCostKopecks: cost.trim() && Number.isFinite(c) && c >= 0 ? rubToKopecks(c) : undefined,
+          supplierId: supplierId || undefined,
+          note: note.trim() || undefined,
+        },
+      },
+      { onSuccess: () => { setQty(''); setCost(''); setNote('') } },
+    )
+  }
+
+  return (
+    <section className="rounded-2xl border bg-white p-4">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">Приёмка материалов</h2>
+      {activeItems.length === 0 ? (
+        <p className="text-sm text-text-muted">Сначала добавьте материалы во вкладке «Остатки»</p>
+      ) : (
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+          <select aria-label="Материал" value={itemId} onChange={(e) => setItemId(e.target.value)} className="h-9 min-w-40 rounded-lg border border-border-rest bg-white px-2 text-sm">
+            <option value="">Материал…</option>
+            {activeItems.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+          </select>
+          <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-9 w-24 rounded-lg border border-border-rest px-2 text-sm" />
+          <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-9 w-28 rounded-lg border border-border-rest px-2 text-sm" />
+          <select aria-label="Поставщик" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-9 rounded-lg border border-border-rest bg-white px-2 text-sm">
+            <option value="">Без поставщика</option>
+            {(suppliers ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+          <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+            <Plus size={16} /> Принять
+          </button>
+        </form>
+      )}
+      <p className="mt-2 text-xs text-text-muted">Приёмка обновляет остаток и пересчитывает среднюю себестоимость (weighted-average).</p>
+    </section>
+  )
+}
+
+/* ── Поставщики (suppliers CRUD) ───────────────────────────────────────────── */
+
+function SuppliersSection() {
+  const { data, isLoading } = useSuppliers()
+  const create = useCreateSupplier()
+  const remove = useDeleteSupplier()
+
+  const [name, setName] = useState('')
+  const [contact, setContact] = useState('')
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!name.trim()) return
+    create.mutate(
+      { name: name.trim(), contact: contact.trim() || undefined },
+      { onSuccess: () => { setName(''); setContact('') } },
+    )
+  }
+
+  return (
+    <section className="rounded-2xl border bg-white p-4">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">Поставщики</h2>
+      <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
+        <input type="text" aria-label="Название поставщика" placeholder="Название" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className="h-9 min-w-40 rounded-lg border border-border-rest px-2 text-sm" />
+        <input type="text" aria-label="Контакт" placeholder="Контакт (тел./e-mail)" value={contact} maxLength={200} onChange={(e) => setContact(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+        <button type="submit" disabled={create.isPending || !name.trim()} className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+          <Plus size={16} /> Добавить
+        </button>
+      </form>
+      {isLoading ? (
+        <p className="text-sm text-text-muted">Загрузка…</p>
+      ) : !data || data.length === 0 ? (
+        <p className="text-sm text-text-muted">Пока нет поставщиков</p>
+      ) : (
+        <ul className="divide-y divide-border-rest">
+          {data.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <div className="min-w-0">
+                <span className="font-medium text-foreground">{s.name}</span>
+                {s.contact && <span className="ml-2 text-text-muted">{s.contact}</span>}
+              </div>
+              <button type="button" onClick={() => remove.mutate(s.id)} disabled={remove.isPending} aria-label="Удалить поставщика" className="text-text-muted hover:text-state-error disabled:opacity-50">
+                <Trash2 size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 

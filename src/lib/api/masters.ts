@@ -53,6 +53,9 @@ import type {
   UpsertPayrollConfig,
   PayrollStatement,
   InventoryMovement,
+  ReceiveStock,
+  Supplier,
+  UpsertSupplier,
 } from '@/types/api'
 
 /**
@@ -406,6 +409,18 @@ export const mastersApi = {
 
   getInventoryMovements: () =>
     api.get<ApiResponse<InventoryMovement[]>>('/app/masters/me/inventory/movements').then(r => r.data.data),
+
+  receiveStock: (itemId: string, data: ReceiveStock) =>
+    api.post<ApiResponse<InventoryItem>>(`/app/masters/me/inventory/items/${itemId}/receive`, data),
+
+  getSuppliers: () =>
+    api.get<ApiResponse<Supplier[]>>('/app/masters/me/inventory/suppliers').then(r => r.data.data),
+
+  createSupplier: (data: UpsertSupplier) =>
+    api.post<ApiResponse<Supplier>>('/app/masters/me/inventory/suppliers', data),
+
+  deleteSupplier: (id: string) =>
+    api.delete<ApiResponse<void>>(`/app/masters/me/inventory/suppliers/${id}`),
 
   createInventoryItem: (data: UpsertInventoryItem) =>
     api.post<ApiResponse<InventoryItem>>('/app/masters/me/inventory/items', data),
