@@ -17,6 +17,9 @@ interface BookingStepSlotProps {
   formatTime: (iso: string) => string
   onSelectSlot: (slot: Slot) => void
   onBackToDate: () => void
+  // T2.1 — when provided, the no-slots state offers «встать в очередь» (the parent owns the sheet +
+  // the flag/auth gate, so this is just a callback). Absent → only the «другую дату» fallback shows.
+  onJoinWaitlist?: () => void
 }
 
 export function BookingStepSlot({
@@ -27,6 +30,7 @@ export function BookingStepSlot({
   formatTime,
   onSelectSlot,
   onBackToDate,
+  onJoinWaitlist,
 }: BookingStepSlotProps) {
   return (
     <div key="slot" className={cn('space-y-3', className)}>
@@ -37,8 +41,13 @@ export function BookingStepSlot({
           ))}
         </div>
       ) : !slots || slots.length === 0 ? (
-        <div data-testid="booking-no-slots" className="text-center py-8">
+        <div data-testid="booking-no-slots" className="flex flex-col items-center py-8">
           <p className="text-text-muted">Нет свободных слотов на этот день</p>
+          {onJoinWaitlist && (
+            <Button size="sm" className="mt-3" onClick={onJoinWaitlist} data-testid="join-waitlist-btn">
+              Встать в очередь
+            </Button>
+          )}
           <Button variant="ghost" size="sm" className="mt-2" onClick={onBackToDate}>
             Выбрать другую дату
           </Button>

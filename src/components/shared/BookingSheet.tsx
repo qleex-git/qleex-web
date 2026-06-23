@@ -22,9 +22,12 @@ import {
 } from '@/components/shared/booking-steps'
 import { useBookingFlow } from '@/components/shared/booking-steps/useBookingFlow'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
+import { WaitlistSheet } from '@/components/shared/WaitlistSheet'
+import { isWaitlistEnabled } from '@/lib/features'
+import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
-import type { RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 
 const STEP_ORDER: Step[] = ['variant', 'date', 'slot', 'confirm', 'done']
 
@@ -62,6 +65,7 @@ export function BookingSheet({
     variantStep,
     dateStep,
     slotStep,
+    waitlistContext,
     confirmStep,
     doneStep,
     showCloseAlert,
@@ -71,6 +75,12 @@ export function BookingSheet({
     handleBack,
     emailDialog,
   } = useBookingFlow({ master, open, onOpenChange, initialServiceId })
+
+  // T2.1 — offer «встать в очередь» from the no-slots state (flag-gated, authenticated clients only;
+  // the join endpoint needs auth, so we don't dangle a button that would 401). Default OFF → dark.
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const canJoinWaitlist = isWaitlistEnabled() && isAuthenticated && !!waitlistContext
 
   return (
     <>
@@ -108,6 +118,7 @@ export function BookingSheet({
           {currentStep === 'slot' && (
             <BookingStepSlot
               {...slotStep}
+              onJoinWaitlist={canJoinWaitlist ? () => setWaitlistOpen(true) : undefined}
               className={stepMotion.className}
             />
           )}
@@ -168,6 +179,19 @@ export function BookingSheet({
         onVerified={emailDialog.onVerified}
         reason={emailDialog.reason}
       />
+
+      {/* T2.1 — join-the-queue sheet, opened from the no-slots state (flag + auth gated above). */}
+      {canJoinWaitlist && waitlistContext && (
+        <WaitlistSheet
+          open={waitlistOpen}
+          onOpenChange={setWaitlistOpen}
+          masterId={waitlistContext.masterId}
+          masterDisplayName={waitlistContext.masterDisplayName}
+          serviceId={waitlistContext.serviceId}
+          serviceName={waitlistContext.serviceName}
+          desiredDate={waitlistContext.desiredDate}
+        />
+      )}
     </>
   )
 }

@@ -89,6 +89,15 @@ export interface BookingFlowReturn {
     onSelectSlot: (s: Slot) => void
     onBackToDate: () => void
   }
+  // T2.1 — context for the client WaitlistSheet (join the queue from the no-slots state). Null until a
+  // service is chosen. `desiredDate` is 'yyyy-MM-dd'. Flag/auth gating happens in the consumer.
+  waitlistContext: {
+    masterId: string
+    masterDisplayName: string
+    serviceId: string
+    serviceName: string
+    desiredDate: string
+  } | null
   confirmStep: {
     viewModel: ConfirmViewModel | null
     payment: PaymentViewModel

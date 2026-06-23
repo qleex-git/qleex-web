@@ -429,6 +429,16 @@ export function useBookingFlow({
       onSelectSlot: handleSelectSlot,
       onBackToDate: () => setStep('date'),
     },
+    // T2.1 — everything the client WaitlistSheet needs to join the queue from the no-slots state
+    // (service + the chosen day). Null until a service is picked. `date` is already 'yyyy-MM-dd'.
+    // The flag gate + auth gate live in the consumer (BookingSheet), not here.
+    waitlistContext: service?.id ? {
+      masterId: master.id,
+      masterDisplayName: master.displayName,
+      serviceId: service.id,
+      serviceName: service.title,
+      desiredDate: date,
+    } : null,
     confirmStep: {
       viewModel: service && slot ? {
         masterName: master.displayName,

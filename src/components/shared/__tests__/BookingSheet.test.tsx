@@ -32,6 +32,7 @@ vi.mock('@/lib/features', () => ({
   isFullCardEnabled: () => false,
   canSelectPaymentMode: () => mockCanSelectPaymentMode,
   getDefaultPaymentMode: () => 'DEPOSIT_PLUS_CASH' as const,
+  isWaitlistEnabled: () => false,
 }))
 
 vi.mock('@/hooks/usePayment', () => ({

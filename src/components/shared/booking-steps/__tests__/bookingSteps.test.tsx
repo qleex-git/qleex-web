@@ -98,6 +98,20 @@ describe('BookingStepSlot', () => {
     const text = document.body.textContent ?? ''
     expect(text.length).toBeGreaterThan(10) // should have some message
   })
+
+  it('hides the waitlist CTA in the no-slots state when no onJoinWaitlist is passed', () => {
+    render(<BookingStepSlot slots={[]} isLoading={false} selectedSlot={null} formatTime={(s: string) => s} onSelectSlot={vi.fn()} onBackToDate={vi.fn()} />)
+    expect(screen.queryByTestId('join-waitlist-btn')).not.toBeInTheDocument()
+  })
+
+  it('offers «встать в очередь» in the no-slots state and fires onJoinWaitlist', () => {
+    const onJoin = vi.fn()
+    render(<BookingStepSlot slots={[]} isLoading={false} selectedSlot={null} formatTime={(s: string) => s} onSelectSlot={vi.fn()} onBackToDate={vi.fn()} onJoinWaitlist={onJoin} />)
+    const btn = screen.getByTestId('join-waitlist-btn')
+    expect(btn).toBeInTheDocument()
+    fireEvent.click(btn)
+    expect(onJoin).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('BookingStepDone', () => {
