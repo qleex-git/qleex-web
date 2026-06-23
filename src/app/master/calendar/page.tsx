@@ -79,10 +79,17 @@ export default function MasterCalendarPage() {
 
   const isSalonOwner = profile?.profileType === 'SALON_OWNER'
 
-  // T2.1 — waitlist count for the «Очередь (N)» badge (solo masters; salon → null → no fetch). The
-  // hook also gates on isWaitlistEnabled(), so this is a no-op when the surface is dark-launched.
-  const { data: waitlistEntries } = useMasterWaitlist(isSalonOwner ? null : selectedDateStr)
-  const waitlistCount = waitlistEntries?.length ?? 0
+  // T2.1 — waitlist count for the «Очередь (N)» badge (solo masters; salon → null → no fetch). Wait for
+  // the profile to resolve before deciding, else a salon owner fires one wasted request mid-load (while
+  // profile is undefined, isSalonOwner is false). The hook also gates on isWaitlistEnabled(), so this is
+  // a no-op when the surface is dark-launched.
+  const { data: waitlistEntries } = useMasterWaitlist(
+    !isSalonOwner && !profileLoading ? selectedDateStr : null,
+  )
+  // Count only live queue entries (ACTIVE/OFFERED), mirroring hasActiveWaiters in the sheet — the
+  // backend returns only those today, but keep the badge correct if that ever widens.
+  const waitlistCount =
+    waitlistEntries?.filter((e) => e.status === 'ACTIVE' || e.status === 'OFFERED').length ?? 0
 
   // Individual calendar bookings (only for INDIVIDUAL)
   const { data: bookings = [], isLoading: bookingsLoading, error } = useCalendarBookings(

@@ -11,9 +11,11 @@ import type { MasterProfile } from '@/types/api'
 interface Props {
   initialMaster: MasterProfile
   slug: string
+  /** T2.3 — service-scoped share link (/m/{slug}?serviceId=…) pre-selects this service in the sheet. */
+  initialServiceId?: string
 }
 
-export function MasterProfileClient({ initialMaster, slug }: Props) {
+export function MasterProfileClient({ initialMaster, slug, initialServiceId }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectedRef = useRef(false)
@@ -34,5 +36,13 @@ export function MasterProfileClient({ initialMaster, slug }: Props) {
     router.replace(qs ? `/m/${masterSlug}?${qs}` : `/m/${masterSlug}`)
   }, [currentMaster.slug, slug, router, currentMaster.id, searchParams])
 
-  return <MasterProfilePage master={currentMaster} reviews={reviews} masterId={currentMaster.id} source="vanity" />
+  return (
+    <MasterProfilePage
+      master={currentMaster}
+      reviews={reviews}
+      masterId={currentMaster.id}
+      source="vanity"
+      initialServiceId={initialServiceId}
+    />
+  )
 }

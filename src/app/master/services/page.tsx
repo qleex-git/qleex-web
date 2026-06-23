@@ -20,6 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useCreateVariant, useUpdateVariant, useDeleteVariant } from '@/hooks/useServiceVariants'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { ServiceShareButton } from '@/components/master/ServiceShareButton'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -220,7 +221,7 @@ export default function MasterServicesPage() {
           <SortableContext items={services.map(s => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-2">
               {services.map((s) => (
-                <SortableServiceCard key={s.id} s={s} onEdit={openEdit} onDelete={handleDelete} isDeleting={remove.isPending} showHandle={!showForm} />
+                <SortableServiceCard key={s.id} s={s} slug={profile?.slug} onEdit={openEdit} onDelete={handleDelete} isDeleting={remove.isPending} showHandle={!showForm} />
               ))}
             </div>
           </SortableContext>
@@ -249,8 +250,8 @@ export default function MasterServicesPage() {
   )
 }
 
-function SortableServiceCard({ s, onEdit, onDelete, isDeleting, showHandle }: {
-  s: MasterService; onEdit: (s: MasterService) => void; onDelete: (id: string) => void; isDeleting: boolean; showHandle: boolean
+function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle }: {
+  s: MasterService; slug?: string | null; onEdit: (s: MasterService) => void; onDelete: (id: string) => void; isDeleting: boolean; showHandle: boolean
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: s.id })
   const style = { transform: CSS.Transform.toString(transform), transition }
@@ -279,6 +280,7 @@ function SortableServiceCard({ s, onEdit, onDelete, isDeleting, showHandle }: {
         </div>
       </div>
       <div className="flex gap-1 shrink-0">
+        <ServiceShareButton slug={slug} serviceId={s.id} serviceTitle={s.title} />
         <button onClick={() => onEdit(s)} aria-label="Редактировать"
           className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
           <Pencil size={16} />

@@ -69,6 +69,10 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
         case 'PAST_DATE':
           toast.error('Нельзя предложить слот на прошедший день')
           break
+        case 'DISABLED':
+          // Backend flag off (not a transient error) — don't show the generic failure toast.
+          toast('Очередь ожидания сейчас недоступна')
+          break
         default:
           toast.error('Не удалось предложить слот')
       }

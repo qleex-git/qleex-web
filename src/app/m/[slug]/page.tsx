@@ -84,6 +84,7 @@ export default async function MasterBySlugPage(
   }
 ) {
   const { slug } = await params
+  const sp = await searchParams
   const result = await fetchMasterBySlug(slug)
 
   if (!result) notFound()
@@ -92,7 +93,6 @@ export default async function MasterBySlugPage(
     // Preserve the query string across the canonical-slug redirect (e.g.
     // `?serviceId=…&source=rebook`) so a pre-selected service / booking context
     // survives. Mirrors the client guard in ./client.tsx.
-    const sp = await searchParams
     const qs = new URLSearchParams()
     for (const [key, value] of Object.entries(sp)) {
       if (Array.isArray(value)) value.forEach((v) => qs.append(key, v))
@@ -101,6 +101,11 @@ export default async function MasterBySlugPage(
     const query = qs.toString()
     redirect(query ? `/m/${result._redirect}?${query}` : `/m/${result._redirect}`)
   }
+
+  // T2.3 — a service-scoped share link (/m/{slug}?source=shared&serviceId=…) pre-selects that service
+  // in the booking sheet, matching /masters/[id]. The slug route previously dropped serviceId entirely
+  // (read only inside the canonical-redirect branch), so the existing initialServiceId prop was dead here.
+  const serviceIdParam = Array.isArray(sp.serviceId) ? sp.serviceId[0] : sp.serviceId
 
   // JSON-LD только на индексируемом хосте и только для активного профиля
   // (зеркалит robots:noindex для master.active === false выше).
@@ -121,7 +126,7 @@ export default async function MasterBySlugPage(
           ]}
         />
       )}
-      <MasterProfileClient initialMaster={result} slug={slug} />
+      <MasterProfileClient initialMaster={result} slug={slug} initialServiceId={serviceIdParam} />
     </>
   )
 }
