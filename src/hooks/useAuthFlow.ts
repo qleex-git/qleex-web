@@ -14,7 +14,8 @@ import { useAuthStore } from '@/stores/auth'
 import { createSession } from '@/lib/auth-session'
 import { isAdult } from '@/lib/age'
 import { track } from '@/lib/analytics'
-import { isPhoneAuthEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isStubClaimEnabled } from '@/lib/features'
+import type { ClaimableStub } from '@/types/api'
 import { isCaptchaEnabled, getCaptchaProvider, captchaErrorMessage } from '@/lib/captcha'
 import { extractError } from '@/app/auth/utils'
 import {
@@ -28,7 +29,7 @@ import {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'consent' | 'name' | 'magic-link' | 'magic-link-sent'
+export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'claim-stub' | 'consent' | 'name' | 'magic-link' | 'magic-link-sent'
 export type AuthMode = 'phone' | 'email'
 
 const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
@@ -53,6 +54,8 @@ export interface AuthFlow {
   canSubmitOtp: boolean
   phone: string | null
   phoneReady: boolean
+  /** T2.4 — set when phone-OTP verify returned a claimable off-platform record (drives the «Вы [имя]?» step). */
+  claimableStub: ClaimableStub | null
   legalAcceptance: LegalAcceptanceState
   demographics: DemographicsState
 
@@ -79,6 +82,8 @@ export interface AuthFlow {
   verifyMagicLinkToken: (token: string) => Promise<void>
   submitOtp: (data: OtpForm) => Promise<void>
   submitTelegramOtp: (data: OtpForm) => Promise<void>
+  /** T2.4 — record the «Вы [имя]?» answer and advance to consent. */
+  confirmClaim: (claim: boolean) => void
   submitConsent: () => Promise<void>
   submitName: () => Promise<void>
   startTelegramLogin: () => Promise<void>
@@ -122,6 +127,10 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [phone, setPhone] = useState<string | null>(null)
   const [phoneReady, setPhoneReady] = useState(false)
+  // T2.4 — claimable off-platform record matched at phone-verify (drives the «Вы [имя]?» step), and the
+  // user's Yes/No answer carried to /registration/complete. Held in React state only (like pendingToken).
+  const [claimableStub, setClaimableStub] = useState<ClaimableStub | null>(null)
+  const [claimDecision, setClaimDecision] = useState(false)
   const [legalAcceptance, setLegalAcceptance] = useState<LegalAcceptanceState>(
     initialLegalAcceptanceState,
   )
@@ -360,9 +369,19 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       const tokens = res.data.data
       if (!tokens) throw new Error('Auth response missing tokens')
 
-      // New user → pending-registration handoff to the consent step.
+      // New user → pending-registration handoff.
       if (tokens.result === 'registration_pending' && tokens.pendingRegistration) {
         setPendingToken(tokens.pendingRegistration.pendingToken)
+        // T2.4 — if this verified number matches an off-platform record a master logged, show the
+        // «Вы [имя]?» plate FIRST (phone path + flag on), then continue into consent. The user proved
+        // possession of the number via the OTP just verified, so the preview describes their own data.
+        if (usePhone && isStubClaimEnabled() && tokens.claimableStub) {
+          setClaimableStub(tokens.claimableStub)
+          setClaimDecision(false)
+          track('auth_claim_step_shown', { mode })
+          setStep('claim-stub')
+          return
+        }
         track('auth_consent_step_shown', { mode })
         setStep('consent')
         return
@@ -400,6 +419,17 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
   }
 
   /**
+   * T2.4 — record the «Вы [имя]?» answer and advance to consent. «Да» (claim=true) folds the
+   * off-platform bookings into the new account on /complete; «Нет» transfers nothing. Both answers
+   * continue into the normal consent → name flow so the user enters their own data either way.
+   */
+  function confirmClaim(claim: boolean) {
+    setClaimDecision(claim)
+    track('auth_claim_decision', { mode, claim })
+    setStep('consent')
+  }
+
+  /**
    * Stage 2 of the two-stage registration flow. Called from `AuthConsentStep`
    * after the user ticks the 4 mandatory checkboxes (+ optional marketing).
    *
@@ -434,6 +464,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
         pendingToken,
         regData,
         legalAcceptance.marketingOptIn,
+        claimDecision, // T2.4 — «Да, это я» → claim the off-platform bookings on this number
       )
       const tokens = res.data.data
       if (!tokens || !tokens.accessToken || !tokens.refreshToken) {
@@ -442,6 +473,9 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
       await createSession(tokens.refreshToken)
       setTokens(tokens.accessToken, tokens.refreshToken)
       setPendingToken(null)
+      // T2.4 — claimed bookings were merged server-side; they surface on the first /bookings fetch
+      // after signup (a brand-new account has no cached bookings query to go stale), so no explicit
+      // cache invalidation is needed here.
       track('auth_success', { mode, via: 'consent' })
       // Server-driven next step — default to 'name' for new users.
       setStep(tokens.next === 'home' ? 'identifier' : 'name')
@@ -666,6 +700,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     setTurnstileToken(null)
     setPhone(null)
     setPhoneReady(false)
+    setClaimableStub(null)
+    setClaimDecision(false)
     setLegalAcceptance(initialLegalAcceptanceState)
     setDemographics(initialDemographicsState)
     setPendingToken(null)
@@ -700,6 +736,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     canSubmitOtp,
     phone,
     phoneReady,
+    claimableStub,
     legalAcceptance,
     demographics,
     emailForm,
@@ -713,6 +750,7 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     verifyMagicLinkToken,
     submitOtp,
     submitTelegramOtp,
+    confirmClaim,
     submitConsent,
     submitName,
     startTelegramLogin,

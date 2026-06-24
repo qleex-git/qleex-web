@@ -180,6 +180,28 @@ describe('isOffPlatformBookEnabled', () => {
   )
 })
 
+describe('isStubClaimEnabled', () => {
+  it('returns false by default (no env var)', async () => {
+    const { isStubClaimEnabled } = await loadFeatures()
+    expect(isStubClaimEnabled()).toBe(false)
+  })
+
+  it('returns true only when NEXT_PUBLIC_STUB_CLAIM_ENABLED is exactly "true"', async () => {
+    vi.stubEnv('NEXT_PUBLIC_STUB_CLAIM_ENABLED', 'true')
+    const { isStubClaimEnabled } = await loadFeatures()
+    expect(isStubClaimEnabled()).toBe(true)
+  })
+
+  it.each(['false', '1', 'yes', 'on', 'TRUE', 'enabled', ''])(
+    'returns false for ambiguous value "%s"',
+    async (val) => {
+      vi.stubEnv('NEXT_PUBLIC_STUB_CLAIM_ENABLED', val)
+      const { isStubClaimEnabled } = await loadFeatures()
+      expect(isStubClaimEnabled()).toBe(false)
+    },
+  )
+})
+
 describe('isInventoryEnabled', () => {
   it('returns false by default (no env var)', async () => {
     const { isInventoryEnabled } = await loadFeatures()

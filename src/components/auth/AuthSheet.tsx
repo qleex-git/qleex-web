@@ -24,6 +24,7 @@ import {
   AuthIdentifierStep,
   AuthOtpStep,
   AuthTelegramOtpStep,
+  AuthClaimStubStep,
   AuthConsentStep,
   AuthNameStep,
   AuthMagicLinkStep,
@@ -42,14 +43,16 @@ interface AuthSheetProps {
 const DOT_STEPS = ['identifier', 'otp', 'consent', 'name'] as const // visual dots (telegram-otp shares the OTP dot)
 
 function StepDots({ step }: { step: string }) {
-  // telegram-otp shares the OTP dot; magic-link / magic-link-sent are an
-  // alternative branch off identifier (the user finishes via the email link),
-  // so they map to the identifier dot rather than leaving every dot unlit.
+  // telegram-otp shares the OTP dot; claim-stub (T2.4) is an interstitial before consent so it shares
+  // the consent dot; magic-link / magic-link-sent are an alternative branch off identifier (the user
+  // finishes via the email link), so they map to the identifier dot rather than leaving every dot unlit.
   const currentIdx = step === 'telegram-otp'
     ? 1
-    : step === 'magic-link' || step === 'magic-link-sent'
-      ? 0
-      : DOT_STEPS.indexOf(step as typeof DOT_STEPS[number])
+    : step === 'claim-stub'
+      ? 2
+      : step === 'magic-link' || step === 'magic-link-sent'
+        ? 0
+        : DOT_STEPS.indexOf(step as typeof DOT_STEPS[number])
 
   return (
     <div className="flex items-center justify-center gap-2 py-3">
@@ -256,6 +259,14 @@ export function AuthSheet({
           loading={flow.loading}
           onSubmit={flow.submitTelegramOtp}
           onBack={flow.handleOtpBack}
+        />
+      )}
+
+      {flow.step === 'claim-stub' && flow.claimableStub && (
+        <AuthClaimStubStep
+          name={flow.claimableStub.name ?? null}
+          bookingCount={flow.claimableStub.bookingCount}
+          onConfirm={flow.confirmClaim}
         />
       )}
 

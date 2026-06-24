@@ -188,6 +188,20 @@ export function isOffPlatformBookEnabled(): boolean {
 }
 
 /**
+ * Registration-time stub claim (T2.4): the «Вы [имя]?» plate shown during phone-OTP signup when the
+ * number matches an off-platform record a master logged. On «Да» the person's existing bookings merge
+ * into their fresh account. Default OFF.
+ *
+ * Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT the kill-switch. The
+ * server-side gate is the backend `app.clients.stub-claim.enabled` (env `STUB_CLAIM_ENABLED`), which
+ * also flips the walk-in path to create phone-stubs. The two MUST be turned on together — a phone-stub
+ * whose owner's UI can't claim it would never surface to that user. Verify via `GET /api/runtime-config`.
+ */
+export function isStubClaimEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_STUB_CLAIM_ENABLED === 'true'
+}
+
+/**
  * Master inventory / materials surface (feature #11 Инкр.4): the /master/inventory
  * page (materials CRUD + per-service BOM editor) + the Себестоимость/Маржа columns
  * in master analytics. Default OFF.

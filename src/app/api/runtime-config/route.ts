@@ -9,6 +9,7 @@ import {
   isGpsCityDetectEnabled,
   isGeoAutoDetectEnabled,
   isOffPlatformBookEnabled,
+  isStubClaimEnabled,
   isInventoryEnabled,
   isClientImportEnabled,
   isWaitlistEnabled,
@@ -50,6 +51,8 @@ export async function GET() {
       routeAddressFallbackEnabled: isRouteAddressFallbackEnabled(),
       // T1.1 — must agree with backend app.clients.stub-contacts.enabled (flag drift = broken «без телефона»).
       offPlatformBookEnabled: isOffPlatformBookEnabled(),
+      // T2.4 — must agree with backend app.clients.stub-claim.enabled (drift = phone-stub never claimable).
+      stubClaimEnabled: isStubClaimEnabled(),
       // #11 Инкр.4 — must agree with backend app.inventory.enabled (flag drift = page hits 404 endpoints).
       inventoryEnabled: isInventoryEnabled(),
       // T1.2 — must agree with backend app.clients.import.enabled (flag drift = wizard hits blocked endpoints).

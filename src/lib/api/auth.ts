@@ -182,12 +182,15 @@ export const authApi = {
     pendingToken: string,
     registrationData: RegistrationData,
     marketingOptIn: boolean,
+    /** T2.4 — the user's answer to «Вы [имя]?». true → claim the off-platform bookings on this number. */
+    claimStub = false,
   ) =>
     api.post<ApiResponse<TokenResponse>>('/auth/registration/complete', {
       pendingToken,
       deviceId: getDeviceId(),
       registrationData,
       marketingOptIn,
+      claimStub,
     }),
 
   /**

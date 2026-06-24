@@ -37,6 +37,15 @@ export type PendingRegistration = {
   pendingToken: string
   expiresInSeconds: number
 }
+/**
+ * T2.4 — present on a `registration_pending` verify response when the phone matches an off-platform
+ * record a master logged. Drives the «Вы [имя]?» plate. Privacy-minimised by the backend: first name
+ * + booking count only (never the master / services) until the user confirms. Widen until regen.
+ */
+export type ClaimableStub = {
+  name?: string | null
+  bookingCount: number
+}
 export type TokenResponse        = components['schemas']['TokenResponseDto'] & {
   /** "authenticated" | "registration_pending" — discriminator field. */
   result?: 'authenticated' | 'registration_pending'
@@ -44,6 +53,8 @@ export type TokenResponse        = components['schemas']['TokenResponseDto'] & {
   pendingRegistration?: PendingRegistration
   /** Server-driven next-step hint: "consent" | "name" | "home". */
   next?: 'consent' | 'name' | 'home'
+  /** T2.4 — present iff a claimable off-platform record matched this phone (PHONE signup only). */
+  claimableStub?: ClaimableStub
 }
 export type CreateBookingDto     = components['schemas']['CreateBookingDto']
 export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto']
