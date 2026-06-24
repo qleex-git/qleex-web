@@ -38,11 +38,19 @@ const resolve = (data: typeof reserve) => ({ data: { success: true, data } }) as
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('NEXT_PUBLIC_TAX_ENABLED', 'true')
+  vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'true')
 })
 
 describe('Master Tax Page', () => {
   it('calls notFound() when the tax flag is off', () => {
     vi.stubEnv('NEXT_PUBLIC_TAX_ENABLED', 'false')
+    mockGetReserve.mockResolvedValue(resolve(reserve))
+    expect(() => render(<MasterTaxPage />, { wrapper })).toThrow()
+    expect(mockNotFound).toHaveBeenCalled()
+  })
+
+  it('calls notFound() when payments are off — tax is payments-gated', () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
     mockGetReserve.mockResolvedValue(resolve(reserve))
     expect(() => render(<MasterTaxPage />, { wrapper })).toThrow()
     expect(mockNotFound).toHaveBeenCalled()

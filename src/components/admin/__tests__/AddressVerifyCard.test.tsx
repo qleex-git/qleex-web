@@ -73,4 +73,19 @@ describe('AddressVerifyCard — Исправить адрес (SNAP)', () => {
     // No point chosen yet → Save disabled.
     expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
   })
+
+  it('after the address is confirmed, explains the reason is required instead of a silent disabled Save', async () => {
+    render(<AddressVerifyCard masterId="m1" profile={profile} canModerate />, { wrapper })
+    fireEvent.click(screen.getByRole('button', { name: 'Исправить адрес' }))
+    await act(async () => { fireEvent.click(screen.getByTestId('mock-pick')) })
+
+    // Address + point are set but the reason is still empty → Save stays disabled WITH a hint.
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
+    expect(screen.getByText(/Укажите причину/i)).toBeInTheDocument()
+
+    // Filling the reason clears the hint and enables Save.
+    fireEvent.change(screen.getByLabelText('Причина'), { target: { value: 'ручная правка' } })
+    expect(screen.queryByText(/Укажите причину/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toBeEnabled()
+  })
 })

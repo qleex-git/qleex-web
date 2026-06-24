@@ -12,6 +12,7 @@ export interface MasterModerationMeta {
  * `status` stays ACTIVE while moderation is PENDING/REJECTED/BLOCKED).
  */
 const REGISTRY: Record<MasterModerationStatus, MasterModerationMeta> = {
+  DRAFT:    { label: 'Черновик профиля',     colorClass: 'bg-gray-100 text-gray-600' },
   PENDING:  { label: 'Мастер на проверке',  colorClass: 'bg-amber-100 text-amber-700' },
   APPROVED: { label: 'Мастер одобрен',      colorClass: 'bg-green-100 text-green-700' },
   REJECTED: { label: 'Мастер отклонён',     colorClass: 'bg-orange-100 text-orange-700' },

@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { ExternalLink, User as UserIcon, ArrowDown } from 'lucide-react'
 import type { AdminMasterProfile } from '@/types/admin'
 import { MOD_STATUS_COLORS, usePublicProfileHref } from '@/lib/master-profile-ui'
+import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
 
 /**
  * Compact master quick-summary shown at the TOP of the admin user-detail page
@@ -38,7 +39,7 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-lg font-semibold">{profile.displayName}</p>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${MOD_STATUS_COLORS[profile.moderationStatus] ?? 'bg-gray-100 text-gray-700'}`}>
-              {pending ? 'Нужно подтвердить' : profile.moderationStatus}
+              {pending ? 'Нужно подтвердить' : getMasterModerationMeta(profile.moderationStatus).label}
             </span>
           </div>
           <p className="text-sm text-text-muted">

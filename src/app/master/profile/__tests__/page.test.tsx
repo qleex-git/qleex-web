@@ -71,7 +71,7 @@ const profileData = {
   services: [],
   schedule: [],
   portfolio: [],
-  isActive: true,
+  active: true,
   averageRating: null,
   reviewCount: 0,
   timezone: 'Europe/Moscow',
@@ -165,15 +165,15 @@ describe('Master Profile Page', () => {
     expect(screen.getByText(/Профиль на проверке/i)).toBeInTheDocument()
   })
 
-  it('shows the rejected banner with category + note when moderationStatus is REJECTED', async () => {
+  it('does NOT render a rejected/blocked banner inline — those are global (MasterModerationAlert in the layout)', async () => {
     mockGetMyProfile.mockResolvedValue({
       data: {
         success: true,
         data: {
           ...profileData,
-          moderationStatus: 'REJECTED',
-          moderationReasonCategory: 'PHOTO_QUALITY',
-          moderationReasonNote: 'Фото слишком тёмное',
+          moderationStatus: 'BLOCKED',
+          moderationReasonCategory: 'CONTACT_INFO_IN_PROFILE',
+          moderationReasonNote: 'Контакты в описании',
         },
       },
     } as never)
@@ -181,23 +181,12 @@ describe('Master Profile Page', () => {
     await act(async () => { render(<ProfilePage />, { wrapper }) })
 
     await waitFor(() => {
-      expect(screen.getByTestId('moderation-banner-rejected')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('Анна')).toBeInTheDocument()
     })
-    expect(screen.getByText(/Качество фото/)).toBeInTheDocument()
-    expect(screen.getByText(/Фото слишком тёмное/)).toBeInTheDocument()
-  })
-
-  it('shows the terminal blocked banner when moderationStatus is BLOCKED', async () => {
-    mockGetMyProfile.mockResolvedValue({
-      data: { success: true, data: { ...profileData, moderationStatus: 'BLOCKED' } },
-    } as never)
-
-    await act(async () => { render(<ProfilePage />, { wrapper }) })
-
-    await waitFor(() => {
-      expect(screen.getByTestId('moderation-banner-blocked')).toBeInTheDocument()
-    })
-    expect(screen.getByText(/Профиль заблокирован/i)).toBeInTheDocument()
+    // The page itself no longer renders the rejected/blocked banner — the layout's MasterModerationAlert
+    // owns those business-blocking states so they show above every page, not buried in one tab.
+    expect(screen.queryByTestId('moderation-banner-rejected')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('moderation-banner-blocked')).not.toBeInTheDocument()
   })
 
   it('renders NO moderation banner when status is APPROVED', async () => {

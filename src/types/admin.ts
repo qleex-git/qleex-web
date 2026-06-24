@@ -104,7 +104,7 @@ export interface AdminMasterAddress {
 // Hand-written until the next `npm run gen:api` regen subsumes the BE
 // AdminMasterModerationDto into the OpenAPI snapshot.
 
-export type MasterModerationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
+export type MasterModerationStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
 
 export interface AdminMasterModerationDto {
   id: string

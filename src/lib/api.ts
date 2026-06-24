@@ -46,8 +46,6 @@ export {
   type TaxReserve,
   type UpdateTaxSettings,
   contentApi,
-  type ContentPlatform,
-  type ContentTone,
   type ContentVariant,
   type GeneratedContent,
   type GenerateContentRequest,

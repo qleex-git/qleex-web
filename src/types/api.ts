@@ -138,7 +138,8 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   chatResponseMinutes?: number
   deletionRequestedAt?: string | null
   deletionFinalizedAt?: string | null
-  isActive?: boolean
+  // NB: the own-profile self-pause flag is `active` (from MasterProfileDto, @JsonProperty("active")),
+  // NOT `isActive` — that key only exists on AdminMasterProfileDto. Don't re-add an `isActive?` here.
   // Location OS (Phase 2+) — see comment above.
   precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
   shortAddress?: string
@@ -151,7 +152,7 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   // Profile moderation (admin approval before public). Populated ONLY on the
   // master's own private endpoint (GET /app/masters/me); nulled on the public
   // path. OpenAPI regen will subsume these.
-  moderationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
+  moderationStatus?: 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
   moderationReasonCategory?: string | null
   moderationReasonNote?: string | null
   // V41 — tax status declaration. OpenAPI snapshot regen will subsume these

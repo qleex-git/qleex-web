@@ -9,9 +9,8 @@ import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCar
 import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
-import { ProfileCompleteness, isGoLiveReady } from '@/components/master/ProfileCompleteness'
+import { ProfileSetupCard } from '@/components/master/ProfileSetupCard'
 import { ModerationStatusCard } from '@/components/master/ModerationStatusCard'
-import { FirstRunWelcome } from '@/components/master/FirstRunWelcome'
 import { ShareProfileCard } from '@/components/master/ShareProfileCard'
 import { ProfileCompleteCelebration } from '@/components/master/ProfileCompleteCelebration'
 import { MasterPromoCelebration } from '@/components/master/MasterPromoCelebration'
@@ -32,7 +31,7 @@ export function DashboardIndividual() {
   const { user } = useAuthStore()
   const { data: bookings, isLoading } = useBookings()
   const { data: stats } = useMasterStats()
-  const { data: myProfile } = useQuery({
+  const { data: myProfile, isFetched: profileFetched } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then(r => r.data.data),
     retry: false,
@@ -41,8 +40,10 @@ export function DashboardIndividual() {
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
 
+  // Use the SAME completeness source as the card (myProfile, not stats) so the 100%-celebration fires
+  // in lock-step with the card hitting 100% — the two figures diverge otherwise.
   const { visible: showCelebration, dismiss: dismissCelebration } = useOnboardingCelebration(
-    user?.id, stats?.profileCompleteness,
+    user?.id, myProfile?.profileCompleteness,
   )
 
   const { data: feeStatus } = useFeeStatus()
@@ -118,17 +119,14 @@ export function DashboardIndividual() {
         </Link>
       </div>
 
-      {/* ═══ SETUP / GO-LIVE HUB (persistent while not bookable or low strength) ═══
-          Shown above earnings/stats so the first screen is action, not zeros. */}
+      {/* ═══ SETUP / GO-LIVE HUB — one merged card (welcome + progress + checklist). ═══
+          Shown above earnings/stats so the first screen is action, not zeros. Handles the no-profile
+          first-step too; the wrapper gates on isFetched so the shared query is settled here (no flash).
+          Self-retires at 100% + go-live-ready. */}
       {showCelebration && <ProfileCompleteCelebration visible onDismiss={dismissCelebration} />}
-      {!showCelebration && myProfile && stats != null && (stats.profileCompleteness < 100 || !isGoLiveReady(myProfile)) && (
-        <ProfileCompleteness completeness={stats.profileCompleteness} profile={myProfile} source="dashboard" />
-      )}
-
-      {/* ═══ FIRST-RUN WELCOME (one-time warm greeting) ═══ */}
-      {myProfile && stats != null && (stats.profileCompleteness < 100 || !isGoLiveReady(myProfile)) && (
-        <FirstRunWelcome userId={user?.id} profile={myProfile} />
-      )}
+      {/* Guard on profileFetched so a still-loading query (myProfile === undefined) doesn't flash the
+          no-profile "create profile" first-step at an existing master before the query settles. */}
+      {!showCelebration && profileFetched && <ProfileSetupCard profile={myProfile ?? null} source="dashboard" />}
 
       {/* ═══ MODERATION STATUS — timeline + what-you-can-do (non-approved) ═══ */}
       {myProfile && <ModerationStatusCard profile={myProfile} />}

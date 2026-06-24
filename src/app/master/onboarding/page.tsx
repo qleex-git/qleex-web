@@ -645,8 +645,8 @@ export default function MasterOnboardingPage() {
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-state-success/10 text-state-success"><Check size={28} /></div>
             <div>
-              <h1 className="font-display text-[24px] font-semibold text-foreground">Вы в каталоге! 🎉</h1>
-              <p className="mt-1 text-[14px] text-foreground/50">Клиенты уже могут вас найти и записаться. Заполните профиль, чтобы получать больше записей.</p>
+              <h1 className="font-display text-[24px] font-semibold text-foreground">Профиль готов! 🎉</h1>
+              <p className="mt-1 text-[14px] text-foreground/50">Мы проверим его и опубликуем в каталоге — обычно в течение 1 рабочего дня. После публикации клиенты смогут вас найти и записаться.</p>
             </div>
             <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
               <p className="mb-2 text-[13px] font-medium text-foreground/70">Что улучшит профиль:</p>

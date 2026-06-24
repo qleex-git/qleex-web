@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useMasterStats } from '@/hooks/useMasterStats'
 import { ShareProfileCard } from '@/components/master/ShareProfileCard'
-import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ProfileSetupCard } from '@/components/master/ProfileSetupCard'
 import { MasterPublicPreview } from '@/components/master/MasterPublicPreview'
 import { CollectReviewsCard } from '@/components/master/CollectReviewsCard'
 import { MasterBehavioralBadges } from '@/components/master/MasterBehavioralBadges'
@@ -13,7 +13,9 @@ import { SharedLinkStatsCard } from '@/components/master/SharedLinkStatsCard'
 import { ShareAssetsCard } from '@/components/master/ShareAssetsCard'
 import { PromoSlotCard } from '@/components/master/PromoSlotCard'
 import { ModerationBanner } from '@/components/master/ModerationBanner'
+import { ContentStudio } from '@/components/master/ContentStudio'
 import { useMilestoneToasts } from '@/hooks/useMilestoneToasts'
+import { isContentEnabled } from '@/lib/features'
 import { track } from '@/lib/analytics'
 import Link from 'next/link'
 import { Star, MessageSquare, CheckCircle2, Heart, Clock, Rocket } from 'lucide-react'
@@ -83,9 +85,11 @@ export default function PromotePage() {
             <h2 className="font-display text-[17px] font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
           </div>
           <p className="mt-1.5 text-[13px] text-foreground/60">
-            {notApproved
-              ? 'Профиль на проверке (обычно ≤1 рабочего дня). После публикации он появится в каталоге, а ссылку и QR-код можно будет отправлять клиентам. Пока подготовьте услуги, расписание и портфолио.'
-              : 'Поделитесь ссылкой на профиль — первые отзывы и бейджи появятся после первых записей.'}
+            {profile.moderationStatus === 'DRAFT'
+              ? 'Заполните профиль — после этого мы отправим его на проверку. Подготовьте услуги, расписание и адрес.'
+              : notApproved
+                ? 'Профиль на проверке (обычно ≤1 рабочего дня). После публикации он появится в каталоге, а ссылку и QR-код можно будет отправлять клиентам.'
+                : 'Поделитесь ссылкой на профиль — первые отзывы и бейджи появятся после первых записей.'}
           </p>
           {completeness != null && completeness < 100 && (
             <Link
@@ -139,9 +143,11 @@ export default function PromotePage() {
       {/* Visual share assets — branded QR + one-tap story image (unified card). */}
       {profile && !notApproved && <ShareAssetsCard profile={profile} />}
 
-      {isFetched && profile && completeness != null && completeness < 100 && (
-        <ProfileCompleteness completeness={completeness} profile={profile} source="promote" />
-      )}
+      {/* Контент-студия — ready-to-post captions for the booking link (moved here from a standalone
+          page). Share-adjacent, so it sits with the other promotion assets and only once approved. */}
+      {isContentEnabled() && profile && !notApproved && <ContentStudio />}
+
+      {isFetched && profile && <ProfileSetupCard profile={profile} source="promote" />}
     </div>
   )
 }

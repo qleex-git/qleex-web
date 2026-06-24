@@ -171,11 +171,19 @@ function SnapDialog({
             <p className="text-[12px] text-amber-600">Поставьте точку на карте — для сохранения нужны координаты.</p>
           )}
           <label htmlFor="snap-reason" className="block text-sm">
-            Причина
+            Причина <span className="text-state-error" aria-hidden>*</span>
             <textarea id="snap-reason" aria-label="Причина"
               className="mt-1 w-full rounded-lg border border-border-rest p-3 text-sm" rows={3}
               value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Минимум 5 символов" />
           </label>
+          {/* Make the disabled «Сохранить» self-explanatory. After «Подтвердить адрес» the picker toasts
+              "нажмите Сохранить", but a SNAP override also needs an audit reason — without this hint the
+              greyed-out Save button (address already confirmed) reads as a bug. */}
+          {coordsValid && addressValid && !reasonValid && (
+            <p className="text-[12px] text-amber-600">
+              Укажите причину (минимум 5 символов), чтобы сохранить — действие попадёт в аудит.
+            </p>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>Отмена</Button>

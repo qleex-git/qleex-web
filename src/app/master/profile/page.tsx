@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { buildProfileSchema, type ProfileFormData } from './schema'
 import { mastersApi } from '@/lib/api'
 import { SlugEditor } from '@/components/master/SlugEditor'
-import { ProfileCompleteness } from '@/components/master/ProfileCompleteness'
+import { ProfileSetupCard } from '@/components/master/ProfileSetupCard'
 import { FALLBACK_CITIES } from '@/stores/city'
 import { useCities } from '@/hooks/useCities'
 import { toast } from 'sonner'
@@ -267,9 +267,8 @@ export default function MasterProfilePage() {
         </div>
       )}
 
-      {profile && profile.profileCompleteness != null && profile.profileCompleteness < 100 && (
-        <ProfileCompleteness completeness={profile.profileCompleteness} profile={profile} />
-      )}
+      {/* Same merged setup card as the dashboard (non-dismissible) — self-retires at 100% + go-live. */}
+      {profile && <ProfileSetupCard profile={profile} source="profile" />}
 
       {profile && (
         <ModerationBanner

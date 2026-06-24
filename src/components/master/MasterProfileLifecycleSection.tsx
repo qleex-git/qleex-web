@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 import { PendingProfileDeletionBanner } from '@/components/shared/PendingProfileDeletionBanner'
 import { DeleteProfileDialog } from '@/components/shared/DeleteProfileDialog'
 
+const SUPPORT_BLOCKED_MAILTO = 'mailto:hello@qleex.com?subject=' + encodeURIComponent('Разблокировка профиля')
+
 /** Master profile lifecycle — pause/resume + delete (30-day grace). Lives in the Приватность tab. */
 export function MasterProfileLifecycleSection() {
   const qc = useQueryClient()
@@ -35,6 +37,16 @@ export function MasterProfileLifecycleSection() {
     ? new Date(new Date(profile.deletionRequestedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
     : null
 
+  // The own-profile DTO serializes its self-pause flag as JSON `active` (backend
+  // @JsonProperty("active")) — NOT `isActive` (that key only exists on the ADMIN dto). Reading the wrong
+  // key made the card always think the profile was paused and offer a «Возобновить» the backend then
+  // rejected with «Профиль уже активен». This is the field-name bug behind that toast.
+  const active = profile.active
+  // Admin moderation BLOCKED is a SEPARATE axis from self-pause: a master can't self-resume an admin
+  // block, so the pause/resume toggle is meaningless there. Show a support route instead of a button
+  // that no-ops/erros against the block (the global MasterModerationAlert carries the full details).
+  const blockedByAdmin = profile.moderationStatus === 'BLOCKED'
+
   return (
     <div className="space-y-3">
       {hasDeletionPending && deletionScheduledAt && (
@@ -46,28 +58,45 @@ export function MasterProfileLifecycleSection() {
         />
       )}
 
-      {!hasDeletionPending && (
+      {!hasDeletionPending && blockedByAdmin && (
+        <div data-testid="lifecycle-blocked" className="rounded-2xl border border-state-error/20 bg-state-error/5 p-4">
+          <p className="text-[14px] font-medium text-state-error">Профиль заблокирован администрацией</p>
+          <p className="mt-0.5 text-[12px] text-foreground/60">
+            Профиль скрыт из каталога, новые записи недоступны. Снять блокировку может только поддержка —
+            самостоятельное возобновление недоступно.
+          </p>
+          <a
+            href={SUPPORT_BLOCKED_MAILTO}
+            className="mt-3 inline-flex items-center rounded-full border border-state-error/30 px-4 py-2 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10"
+          >
+            Написать в поддержку
+          </a>
+        </div>
+      )}
+
+      {!hasDeletionPending && !blockedByAdmin && (
         <div className="rounded-2xl border border-border-rest bg-white p-4 flex items-center justify-between">
           <div>
             <p className="text-[14px] font-medium text-foreground">
-              {profile.isActive ? 'Профиль активен' : 'Профиль приостановлен'}
+              {active ? 'Профиль активен' : 'Профиль приостановлен'}
             </p>
             <p className="text-[12px] text-foreground/50">
-              {profile.isActive
+              {active
                 ? 'Профиль виден в каталоге, слоты доступны для записи'
                 : 'Профиль скрыт из каталога, новые записи недоступны'}
             </p>
           </div>
           <button
-            onClick={() => profile.isActive ? deactivate.mutate() : activate.mutate()}
+            data-testid="lifecycle-toggle"
+            onClick={() => (active ? deactivate.mutate() : activate.mutate())}
             disabled={deactivate.isPending || activate.isPending}
             className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-50 ${
-              profile.isActive
+              active
                 ? 'border border-border-rest text-foreground/60 hover:bg-surface-tinted'
                 : 'bg-primary text-white hover:bg-primary/90'
             }`}
           >
-            {profile.isActive ? 'Приостановить' : 'Возобновить'}
+            {active ? 'Приостановить' : 'Возобновить'}
           </button>
         </div>
       )}

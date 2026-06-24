@@ -33,6 +33,8 @@ const REJECTION_CATEGORIES: { value: string; label: string }[] = [
 ]
 
 const STATUS_META: Record<MasterModerationStatus, { label: string; badge: 'secondary' | 'status-success' | 'status-error'; colorClass: string }> = {
+  // DRAFT never reaches the moderation queue (it's off-queue until auto-submit → PENDING); kept for type completeness.
+  DRAFT: { label: 'Черновик', badge: 'secondary', colorClass: 'bg-gray-100 text-gray-600' },
   PENDING: { label: 'На проверке', badge: 'secondary', colorClass: 'bg-amber-100 text-amber-700' },
   APPROVED: { label: 'Одобрен', badge: 'status-success', colorClass: 'bg-state-success/10 text-state-success' },
   REJECTED: { label: 'Отклонён', badge: 'status-error', colorClass: 'bg-state-error/10 text-state-error' },
@@ -40,7 +42,8 @@ const STATUS_META: Record<MasterModerationStatus, { label: string; badge: 'secon
 }
 
 // Status filter options for the moderation queue toolbar (label shown to admin).
-const STATUS_FILTERS: { value: MasterModerationStatus; label: string }[] = [
+// DRAFT is excluded — drafts are off the queue, the admin only filters submittable statuses.
+const STATUS_FILTERS: { value: Exclude<MasterModerationStatus, 'DRAFT'>; label: string }[] = [
   { value: 'PENDING', label: 'На проверке' },
   { value: 'REJECTED', label: 'Отклонённые' },
   { value: 'BLOCKED', label: 'Заблокированные' },

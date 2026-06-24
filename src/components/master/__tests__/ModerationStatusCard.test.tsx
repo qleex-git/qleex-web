@@ -36,10 +36,12 @@ describe('ModerationStatusCard', () => {
     expect(screen.getByText(/после публикации/i)).toBeInTheDocument()
   })
 
-  it('shows fix-it guidance for REJECTED', () => {
-    render(<ModerationStatusCard profile={{ ...base, moderationStatus: 'REJECTED', moderationReasonNote: 'Фото размытое' }} />)
-    expect(screen.getByTestId('moderation-status-rejected')).toBeInTheDocument()
-    expect(screen.getByText('Фото размытое')).toBeInTheDocument()
-    expect(screen.getByText(/Исправить профиль/i)).toBeInTheDocument()
+  it('renders nothing for DRAFT / REJECTED / BLOCKED — only PENDING shows here', () => {
+    const draft = render(<ModerationStatusCard profile={{ ...base, moderationStatus: 'DRAFT' }} />)
+    expect(draft.container.innerHTML).toBe('')
+    const rejected = render(<ModerationStatusCard profile={{ ...base, moderationStatus: 'REJECTED', moderationReasonNote: 'Фото размытое' }} />)
+    expect(rejected.container.innerHTML).toBe('')
+    const blocked = render(<ModerationStatusCard profile={{ ...base, moderationStatus: 'BLOCKED' }} />)
+    expect(blocked.container.innerHTML).toBe('')
   })
 })

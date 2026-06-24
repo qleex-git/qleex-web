@@ -112,7 +112,7 @@ describe('master onboarding wizard', () => {
     )
   })
 
-  it('skips through to the photo step then the "you are in the catalog" done screen', async () => {
+  it('skips through to the photo step then the "profile ready / under review" done screen', async () => {
     const user = userEvent.setup()
     api.getMyProfile.mockResolvedValue({ data: { data: null } })
     api.createProfile.mockResolvedValue({ data: { data: {} } })
@@ -138,7 +138,7 @@ describe('master onboarding wizard', () => {
 
     // step 6 = photos → "Пропустить" → step 7 (done)
     await user.click(screen.getByRole('button', { name: 'Пропустить' }))
-    expect(await screen.findByText('Вы в каталоге! 🎉')).toBeInTheDocument()
+    expect(await screen.findByText('Профиль готов! 🎉')).toBeInTheDocument()
     confirmSpy.mockRestore()
   })
 })

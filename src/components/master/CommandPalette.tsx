@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search, LayoutDashboard, Calendar, CalendarDays, MessageSquare, Users, UserRoundCheck,
-  Clock, UsersRound, Briefcase, Package, Boxes, Wand2, ImageIcon, TrendingUp, Coins,
+  Clock, UsersRound, Briefcase, Package, Boxes, ImageIcon, TrendingUp, Coins,
   Activity, PiggyBank, Wallet, Sparkles, Bell, User, CornerDownLeft,
 } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -13,8 +13,9 @@ import { mastersApi } from '@/lib/api'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { cn } from '@/lib/utils'
-import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled, isFinanceEnabled } from '@/lib/features'
+import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled } from '@/lib/features'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 
 /** Window event a sidebar/header trigger can dispatch to open the palette (keeps the two decoupled). */
 export const COMMAND_PALETTE_EVENT = 'qleex:command-palette'
@@ -45,12 +46,11 @@ function buildCommands(isSalon: boolean): Command[] {
     { id: 'services', label: 'Услуги', hint: 'services прайс', icon: Briefcase, href: '/services' },
     { id: 'packages', label: 'Пакеты', hint: 'абонементы packages', icon: Package, href: '/packages', visible: showPackagesUi },
     { id: 'inventory', label: 'Инвентарь', hint: 'склад stock', icon: Boxes, href: '/inventory', visible: isInventoryEnabled },
-    { id: 'content', label: 'Контент-студия', hint: 'посты content ai', icon: Wand2, href: '/content', visible: isContentEnabled },
     !isSalon && { id: 'portfolio', label: 'Портфолио', hint: 'фото работы portfolio', icon: ImageIcon, href: '/portfolio' },
     { id: 'analytics', label: 'Аналитика', hint: 'статистика analytics', icon: TrendingUp, href: '/analytics' },
     { id: 'finance', label: 'Финансы', hint: 'pnl расходы касса finance', icon: Coins, href: '/finance', visible: isFinanceEnabled },
     { id: 'demand', label: 'Карта спроса', hint: 'demand heatmap спрос', icon: Activity, href: '/demand', visible: isDemandEnabled },
-    { id: 'tax', label: 'Налоги', hint: 'налог tax копилка', icon: PiggyBank, href: '/tax', visible: isTaxEnabled },
+    { id: 'tax', label: 'Налоги', hint: 'налог tax копилка', icon: PiggyBank, href: '/tax', visible: () => isTaxEnabled() && isPaymentsEnabled() },
     { id: 'payouts', label: 'Выплаты', hint: 'payouts вывод', icon: Wallet, href: '/payouts', visible: showPayoutUi },
     { id: 'promote', label: 'Продвижение', hint: 'promote реклама ссылка qr', icon: Sparkles, href: '/promote' },
     { id: 'notifications', label: 'Уведомления', hint: 'notifications', icon: Bell, href: '/notifications' },

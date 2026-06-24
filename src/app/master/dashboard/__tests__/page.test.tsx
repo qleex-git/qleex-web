@@ -13,12 +13,9 @@ vi.mock('@/hooks/useBookings', () => ({
 vi.mock('@/hooks/useMasterStats', () => ({
   useMasterStats: vi.fn(),
 }))
-vi.mock('@/components/master/ProfileCompleteness', () => ({
-  ProfileCompleteness: ({ completeness }: { completeness: number }) =>
-    React.createElement('div', { 'data-testid': 'profile-completeness' }, `${completeness}%`),
-  // DashboardIndividual imports this helper alongside the component.
-  isGoLiveReady: (p: { services?: unknown[]; schedule?: unknown[]; address?: string }) =>
-    (p?.services?.length ?? 0) > 0 && (p?.schedule?.length ?? 0) > 0 && !!p?.address,
+vi.mock('@/components/master/ProfileSetupCard', () => ({
+  ProfileSetupCard: ({ profile }: { profile: { profileCompleteness?: number } | null }) =>
+    React.createElement('div', { 'data-testid': 'profile-setup' }, profile ? `${profile.profileCompleteness ?? 0}%` : 'create'),
 }))
 vi.mock('@/components/master/ProfileCompleteCelebration', () => ({
   ProfileCompleteCelebration: ({ onDismiss }: { visible: boolean; onDismiss: () => void }) =>
@@ -230,7 +227,7 @@ describe('Master Dashboard Page', () => {
     })
 
     await waitFor(() => {
-      expect(screen.getByTestId('profile-completeness')).toBeInTheDocument()
+      expect(screen.getByTestId('profile-setup')).toBeInTheDocument()
     })
   })
 
@@ -284,7 +281,7 @@ describe('Master Dashboard Page', () => {
     await waitFor(() => {
       expect(screen.getByTestId('profile-complete-celebration')).toBeInTheDocument()
     })
-    expect(screen.queryByTestId('profile-completeness')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('profile-setup')).not.toBeInTheDocument()
   })
 })
 

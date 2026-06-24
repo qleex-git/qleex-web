@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Wand2, Activity, Coins, Search, HandCoins,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { useQuery } from '@tanstack/react-query'
@@ -18,7 +18,8 @@ import { useUnreadCount } from '@/hooks/useNotifications'
 import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
-import { isInventoryEnabled, isTaxEnabled, isContentEnabled, isDemandEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
+import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 interface NavGroup { section: string | null; items: NavItem[] }
@@ -42,14 +43,13 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
     { href: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled },
-    { href: '/content', icon: Wand2, label: 'Контент-студия', visible: isContentEnabled },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
     { href: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled },
     { href: '/demand', icon: Activity, label: 'Карта спроса', visible: isDemandEnabled },
-    { href: '/tax', icon: PiggyBank, label: 'Налоги', visible: isTaxEnabled },
+    { href: '/tax', icon: PiggyBank, label: 'Налоги', visible: () => isTaxEnabled() && isPaymentsEnabled() },
     { href: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi },
     { href: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi },
   ] },

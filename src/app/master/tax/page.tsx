@@ -6,6 +6,7 @@ import { format, parseISO } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { PiggyBank, CalendarClock, TrendingUp, Info, AlertTriangle } from 'lucide-react'
 import { isTaxEnabled } from '@/lib/features'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { useTaxReserve, useUpdateTaxSettings } from '@/hooks/useTax'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Field, FormInput } from '@/components/master/MasterForm'
@@ -15,8 +16,9 @@ const fmtRub = (n: number) => n.toLocaleString('ru-RU')
 
 export default function MasterTaxPage() {
   // Build-time flag guard — mirrors the backend app.tax.enabled 404 so a deep link doesn't render
-  // a half-feature when the surface is off.
-  if (!isTaxEnabled()) notFound()
+  // a half-feature when the surface is off. The tax pocket is money-domain, so it also stays hidden
+  // until the payments rail is live (gated behind the payments flag, like payouts/«Мой налог»).
+  if (!isTaxEnabled() || !isPaymentsEnabled()) notFound()
 
   return (
     <div className="space-y-6">
