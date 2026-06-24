@@ -22,7 +22,7 @@ function getItems(profile: MasterProfile): ChecklistItem[] {
   return [
     { key: 'services', label: 'Услуги', done: (profile.services?.length ?? 0) > 0, cta: 'Добавить услуги', href: '/master/services', hint: 'Добавьте услуги, чтобы клиенты могли записываться', required: true },
     { key: 'schedule', label: 'Расписание', done: (profile.schedule?.length ?? 0) > 0, cta: 'Настроить расписание', href: '/master/schedule', hint: 'Укажите рабочие часы, чтобы открыть запись', required: true },
-    { key: 'address', label: 'Адрес', done: !!profile.address, cta: 'Указать адрес', href: '/master/profile', hint: 'Клиенты увидят, где вас найти, и смогут построить маршрут', required: true },
+    { key: 'address', label: 'Адрес', done: !!profile.address || (profile.serviceRadiusKm ?? 0) > 0, cta: 'Указать адрес', href: '/master/profile', hint: 'Укажите адрес — или зону выезда, если работаете на выезде', required: true },
     { key: 'bio', label: 'О себе', done: !!profile.bio, cta: 'Добавить описание', href: '/master/profile', hint: 'Расскажите о себе — это повысит доверие клиентов', required: false },
     { key: 'portfolio', label: 'Портфолио', done: (profile.portfolio?.length ?? 0) > 0, cta: 'Добавить фото', href: '/master/portfolio', hint: 'Добавьте фото работ — так вам будут доверять больше', required: false },
     { key: 'avatar', label: 'Фото профиля', done: !!profile.avatarUrl, cta: 'Загрузить фото', href: '/master/profile', hint: 'Загрузите фото профиля — клиенты увидят вас в каталоге', required: false },
@@ -35,7 +35,9 @@ function getItems(profile: MasterProfile): ChecklistItem[] {
  * master is at 90% and the last 10% is the optional "strengthen" work.
  */
 export function isGoLiveReady(profile: MasterProfile): boolean {
-  return (profile.services?.length ?? 0) > 0 && (profile.schedule?.length ?? 0) > 0 && !!profile.address
+  // Location is satisfied by a fixed address OR a service radius (at-home / выезд masters).
+  const hasLocation = !!profile.address || (profile.serviceRadiusKm ?? 0) > 0
+  return (profile.services?.length ?? 0) > 0 && (profile.schedule?.length ?? 0) > 0 && hasLocation
 }
 
 function getMilestone(completeness: number): string {
