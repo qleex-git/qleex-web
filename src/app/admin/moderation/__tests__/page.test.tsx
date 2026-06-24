@@ -15,9 +15,11 @@ vi.mock('@/lib/admin-api', () => ({
     approveMaster: vi.fn(),
     rejectMaster: vi.fn(),
     blockMaster: vi.fn(),
+    unblockMaster: vi.fn(),
   },
   handleStaffError: vi.fn(),
 }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/stores/auth', () => ({
   useAuthStore: (sel: (s: { user: { role: string } }) => unknown) => sel({ user: { role: 'ADMIN' } }),
 }))
@@ -109,5 +111,30 @@ describe('AdminModerationPage', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/Очередь пуста/).length).toBeGreaterThanOrEqual(1)
     })
+  })
+
+  it('shows «Разблокировать» (and hides «Заблокировать»/«Одобрить») for a BLOCKED row', async () => {
+    const blocked = { ...pending, id: 'm3', displayName: 'Кри', moderationStatus: 'BLOCKED' as const }
+    mockList.mockResolvedValue({ data: { success: true, data: [blocked] } } as never)
+    render(<AdminModerationPage />, { wrapper })
+    await waitFor(() => expect(screen.getAllByText('Кри').length).toBeGreaterThanOrEqual(1))
+    expect(screen.getAllByText('Разблокировать').length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByText('Заблокировать')).toBeNull()
+    expect(screen.queryByText('Одобрить')).toBeNull()
+  })
+
+  it('unblocks a BLOCKED master via the reason dialog', async () => {
+    const blocked = { ...pending, id: 'm3', displayName: 'Кри', moderationStatus: 'BLOCKED' as const }
+    mockList.mockResolvedValue({ data: { success: true, data: [blocked] } } as never)
+    vi.mocked(adminApi.unblockMaster).mockResolvedValue({ data: { success: true, data: blocked } } as never)
+    render(<AdminModerationPage />, { wrapper })
+    await waitFor(() => expect(screen.getAllByText('Кри').length).toBeGreaterThanOrEqual(1))
+
+    fireEvent.click(screen.getAllByText('Разблокировать')[0]!)
+    // Reason is required (≥5 chars) — fill it, then confirm.
+    fireEvent.change(screen.getByTestId('reason-textarea'), { target: { value: 'апелляция одобрена' } })
+    fireEvent.click(screen.getByTestId('reason-confirm-button'))
+
+    await waitFor(() => expect(adminApi.unblockMaster).toHaveBeenCalledWith('m3', 'апелляция одобрена'))
   })
 })

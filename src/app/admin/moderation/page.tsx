@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModerateMasters } from '@/lib/permissions'
 import type { AdminMasterModerationDto, MasterModerationStatus } from '@/types/admin'
-import { Check, X, Ban, Clock, ExternalLink } from 'lucide-react'
+import { Check, X, Ban, Clock, ExternalLink, Unlock } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -60,7 +60,7 @@ function ageInQueue(submittedAt: string | null): string {
   return `${days} дн`
 }
 
-type ReasonTarget = { id: string; action: 'REJECT' | 'BLOCK' }
+type ReasonTarget = { id: string; action: 'REJECT' | 'BLOCK' | 'UNBLOCK' }
 
 function AdminModerationContent() {
   const qc = useQueryClient()
@@ -115,7 +115,13 @@ function AdminModerationContent() {
     onError: (err) => { handleStaffError(err); setReasonTarget(null) },
   })
 
-  const mutating = approve.isPending || reject.isPending || block.isPending
+  const unblock = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => adminApi.unblockMaster(id, reason),
+    onSuccess: () => { invalidate(); toast.success('Профиль разблокирован'); setReasonTarget(null) },
+    onError: (err) => { handleStaffError(err); setReasonTarget(null) },
+  })
+
+  const mutating = approve.isPending || reject.isPending || block.isPending || unblock.isPending
 
   if (isError && !masters) return <QueryErrorCard onRetry={() => void refetch()} />
 
@@ -144,10 +150,14 @@ function AdminModerationContent() {
         { label: 'Отклонить', icon: X, variant: 'outline' as const, onClick: () => setReasonTarget({ id: m.id, action: 'REJECT' }) },
       )
     }
-    // Block is allowed on any non-blocked profile.
+    // Block is allowed on any non-blocked profile; unblock only on a blocked one (reverses the block).
     if (m.moderationStatus !== 'BLOCKED') {
       actions.push(
         { label: 'Заблокировать', icon: Ban, variant: 'destructive' as const, onClick: () => setReasonTarget({ id: m.id, action: 'BLOCK' }) },
+      )
+    } else {
+      actions.push(
+        { label: 'Разблокировать', icon: Unlock, variant: 'outline' as const, onClick: () => setReasonTarget({ id: m.id, action: 'UNBLOCK' }) },
       )
     }
     return actions
@@ -225,10 +235,15 @@ function AdminModerationContent() {
                                 </Button>
                               </>
                             )}
-                            {m.moderationStatus !== 'BLOCKED' && (
+                            {m.moderationStatus !== 'BLOCKED' ? (
                               <Button variant="destructive" size="sm" className="rounded-lg h-8 text-xs"
                                 disabled={mutating} onClick={() => setReasonTarget({ id: m.id, action: 'BLOCK' })}>
                                 <Ban size={13} className="mr-1" /> Заблокировать
+                              </Button>
+                            ) : (
+                              <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-green-600 border-green-200"
+                                disabled={mutating} onClick={() => setReasonTarget({ id: m.id, action: 'UNBLOCK' })}>
+                                <Unlock size={13} className="mr-1" /> Разблокировать
                               </Button>
                             )}
                             </>
@@ -247,16 +262,35 @@ function AdminModerationContent() {
       <ReasonDialog
         open={reasonTarget !== null}
         onOpenChange={(v) => { if (!v) setReasonTarget(null) }}
-        title={reasonTarget?.action === 'BLOCK' ? 'Заблокировать профиль' : 'Отклонить профиль'}
-        description={reasonTarget?.action === 'BLOCK'
-          ? 'Блокировка необратима: мастер не сможет повторно отправить профиль, а будущие записи будут отменены. Укажите категорию и причину.'
-          : 'Мастер увидит причину и сможет исправить профиль — после сохранения он снова уйдёт на проверку. Укажите категорию и причину.'}
-        actionLabel={reasonTarget?.action === 'BLOCK' ? 'Заблокировать' : 'Отклонить'}
-        actionVariant="destructive"
-        isPending={reject.isPending || block.isPending}
-        categories={REJECTION_CATEGORIES}
+        title={
+          reasonTarget?.action === 'BLOCK' ? 'Заблокировать профиль'
+            : reasonTarget?.action === 'UNBLOCK' ? 'Разблокировать профиль'
+              : 'Отклонить профиль'
+        }
+        description={
+          reasonTarget?.action === 'BLOCK'
+            ? 'Будущие записи мастера будут отменены. Профиль можно разблокировать позже. Укажите категорию и причину.'
+            : reasonTarget?.action === 'UNBLOCK'
+              ? 'Профиль снова станет виден в каталоге (статус «Одобрен»). Ранее отменённые записи не восстановятся. Укажите причину.'
+              : 'Мастер увидит причину и сможет исправить профиль — после сохранения он снова уйдёт на проверку. Укажите категорию и причину.'
+        }
+        actionLabel={
+          reasonTarget?.action === 'BLOCK' ? 'Заблокировать'
+            : reasonTarget?.action === 'UNBLOCK' ? 'Разблокировать'
+              : 'Отклонить'
+        }
+        actionVariant={reasonTarget?.action === 'UNBLOCK' ? 'default' : 'destructive'}
+        isPending={
+          reasonTarget?.action === 'BLOCK' ? block.isPending
+            : reasonTarget?.action === 'UNBLOCK' ? unblock.isPending
+              : reject.isPending
+        }
+        // Unblock takes a free-text reason only (no rejection category).
+        categories={reasonTarget?.action === 'UNBLOCK' ? undefined : REJECTION_CATEGORIES}
         onConfirm={(note, category) => {
-          if (!reasonTarget || !category) return
+          if (!reasonTarget) return
+          if (reasonTarget.action === 'UNBLOCK') { unblock.mutate({ id: reasonTarget.id, reason: note }); return }
+          if (!category) return
           if (reasonTarget.action === 'BLOCK') block.mutate({ id: reasonTarget.id, category, note })
           else reject.mutate({ id: reasonTarget.id, category, note })
         }}

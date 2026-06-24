@@ -153,6 +153,10 @@ export const adminApi = {
     api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/reject`, body),
   blockMaster: (id: string, body: { category: string; note: string }) =>
     api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/block`, body),
+  // BLOCKED → APPROVED. Reverses a block (the only non-terminal path out of BLOCKED). Reason ≥ 5
+  // chars is required by the backend (AdminActionDto) and recorded in the audit chain.
+  unblockMaster: (id: string, reason: string) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/unblock`, { reason }),
 
   // Stuck payments
   listStuckPayments: (hours = 6) =>
