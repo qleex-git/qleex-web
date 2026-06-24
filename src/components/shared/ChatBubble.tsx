@@ -30,6 +30,9 @@ interface ChatBubbleProps {
 
 export function ChatBubble({ message, isMe, senderName, time, status = 'sent', onRetry, variant = 'message', actions, read, imageUrl }: ChatBubbleProps) {
   const [zoom, setZoom] = useState(false)
+  // Defence-in-depth: only ever render an image from an http(s) URL — never a javascript:/data:/
+  // other-scheme `src` smuggled through the (backend-trusted) message payload.
+  const safeImageUrl = imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl : null
 
   // Close the lightbox on Escape.
   useEffect(() => {
@@ -86,12 +89,12 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
         {!isMe && senderName && (
           <p className="text-xs font-medium mb-0.5 opacity-70">{senderName}</p>
         )}
-        {imageUrl && (
+        {safeImageUrl && (
           <>
             <button type="button" onClick={() => setZoom(true)} className="mb-1 block" aria-label="Открыть фото">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={imageUrl}
+                src={safeImageUrl}
                 alt="Фото"
                 className="max-h-60 w-auto cursor-zoom-in rounded-lg object-cover"
                 data-testid="bubble-image"
@@ -106,7 +109,7 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
                 data-testid="image-lightbox"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imageUrl} alt="Фото" className="max-h-full max-w-full rounded-lg object-contain" />
+                <img src={safeImageUrl} alt="Фото" className="max-h-full max-w-full rounded-lg object-contain" />
               </button>
             )}
           </>

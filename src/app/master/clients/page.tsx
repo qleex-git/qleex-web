@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState, useMemo, useCallback, useEffect } from 'react'
+import axios from 'axios'
 import dynamic from 'next/dynamic'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -142,8 +143,8 @@ function IndividualClientsPage() {
       const a = document.createElement('a'); a.href = url; a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`; a.click()
       URL.revokeObjectURL(url); toast.success('Экспорт загружен')
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { status?: number } }
-      if (axiosErr?.response?.status === 409) toast.error('Экспорт доступен раз в час')
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined
+      if (status === 409) toast.error('Экспорт доступен раз в час')
       else toast.error('Ошибка экспорта')
     } finally { setExporting(false) }
   }
@@ -162,7 +163,7 @@ function IndividualClientsPage() {
         const a = document.createElement('a'); a.href = url; a.download = `clients_full_${new Date().toISOString().split('T')[0]}.csv`; a.click()
         URL.revokeObjectURL(url); toast.success('Полная база загружена')
       } catch (err: unknown) {
-        const status = (err as { response?: { status?: number } })?.response?.status
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined
         if (status === 409) toast.error('Экспорт доступен раз в час')
         else if (status === 401 || status === 403) toast.error('Не удалось подтвердить — попробуйте ещё раз')
         else toast.error('Ошибка экспорта')
