@@ -13,6 +13,7 @@
     "test:e2e:ui": "npx playwright test --ui",
     "test:e2e:visual": "npx playwright test --project=visual",
     "test:e2e:update-snapshots": "npx playwright test --project=visual --update-snapshots",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs",
     "gen:schema": "node scripts/fetch-openapi.mjs",
     "gen:api": "openapi-typescript src/openapi.json -o src/types/api-generated.ts",
     "check:api-sync": "npm run gen:api && git diff --exit-code src/openapi.json src/types/api-generated.ts",

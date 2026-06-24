@@ -139,6 +139,29 @@ canonical). Что влияет дальше — **только время и т
 после чистой индексации. Ускорить нельзя; «убрать плохой sitelink» можно
 только косвенно (в старой GSC был demote — сейчас убран).
 
+## IndexNow (Yandex / Bing / Seznam / Naver)
+
+Новый домен без входящих ссылок поисковики находят медленно — обход надо
+активно инициировать. IndexNow пушит список URL прямо движку.
+
+- **Ключ**: `public/3b6d6b78e2e65171506aedf36f471966.txt` (отдаётся как
+  `https://qleex.com/3b6d…966.txt`; в IndexNow ключ публичен by design).
+- **Скрипт**: `npm run indexnow:submit` (`scripts/indexnow-submit.mjs`) —
+  тянет live `/sitemap.xml` (поддерживает и `sitemapindex`), батчит по 10k,
+  POST на `https://yandex.com/indexnow` (общий пул всех IndexNow-движков),
+  ретраит 429.
+- **Авто**: шаг `Notify IndexNow` в `deploy-frontend.yml` гоняет скрипт после
+  каждого успешного деплоя (`continue-on-error` — пинг не валит деплой).
+- **Заработает только после деплоя** этого образа (ключ-файл должен быть
+  живым на проде). Ручной разовый прогон: `npm run indexnow:submit`.
+- **Google IndexNow не использует** — для него только GSC: Sitemaps +
+  «Запросить индексирование» (URL inspection), ~10 URL/день.
+
+Проверка ключа после деплоя:
+```bash
+curl -s https://qleex.com/3b6d6b78e2e65171506aedf36f471966.txt   # → сам ключ
+```
+
 ## Регресс / откат
 
 - Снять verification мета-теги: очистить CI-vars и передеплоить (DNS-TXT

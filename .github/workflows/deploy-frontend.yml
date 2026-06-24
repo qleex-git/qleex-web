@@ -220,3 +220,12 @@ jobs:
                 || echo "$(date -Is) [ROLLBACK-FE] FAILED" >> deployments.log
             fi
             exit 1
+
+      # Notify IndexNow (Yandex/Bing/Seznam/Naver) of the live URL set so the
+      # crawlers fetch/refresh promptly — the durable counterpart to manual
+      # "Переобход" in Webmaster. Google ignores IndexNow (use GSC for it).
+      # continue-on-error: an SEO ping must never fail or roll back a good deploy.
+      - name: Notify IndexNow
+        if: steps.vars.outputs.infra_ready == 'true'
+        continue-on-error: true
+        run: node scripts/indexnow-submit.mjs

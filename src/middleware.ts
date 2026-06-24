@@ -648,6 +648,8 @@ async function detectCityServerSide(
 
 export const config = {
   matcher: [
-    '/((?!_next/|api/|icons/|manifest|sitemap|robots\\.txt|favicon\\.ico|sw\\.js|~offline|healthz|monitoring|__nextjs|\\.well-known/).*)',
+    // [a-f0-9]{32}\.txt — IndexNow key files in public/ are served as pure
+    // static assets (no middleware cookies/host-context wrapping), like robots.
+    '/((?!_next/|api/|icons/|manifest|sitemap|robots\\.txt|[a-f0-9]{32}\\.txt|favicon\\.ico|sw\\.js|~offline|healthz|monitoring|__nextjs|\\.well-known/).*)',
   ],
 }
