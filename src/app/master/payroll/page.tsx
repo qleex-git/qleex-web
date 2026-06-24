@@ -63,7 +63,14 @@ export default function MasterPayrollPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {staff.map((s) => <StaffCard key={s.salonMasterId} staff={s} from={range.from} to={range.to} />)}
+          {/* Key on the config so a save → refetch remounts the card and re-inits its inputs from the
+              fresh server state — idiomatic «reset state on prop change», no setState-in-effect. */}
+          {staff.map((s) => (
+            <StaffCard
+              key={`${s.salonMasterId}:${s.config?.schemeType ?? ''}:${s.config?.percentBps ?? ''}:${s.config?.salaryKopecks ?? ''}`}
+              staff={s} from={range.from} to={range.to}
+            />
+          ))}
         </div>
       )}
 
