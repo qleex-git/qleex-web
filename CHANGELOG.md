@@ -13,6 +13,35 @@ _No unreleased changes._
 
 ---
 
+## [1.5.0](https://github.com/qleex-git/qleex-web/compare/v1.4.1...v1.5.0) (2026-06-25)
+
+Consolidated June release (release-please CI was down since May — manual cut).
+Highlights below; full detail in the git log `v1.4.1..v1.5.0`.
+
+### Features
+
+- **Master finance page** (`/master/finance`) — P&L waterfall + MoM badges, expenses CRUD,
+  «касса» journal, 12-month net-profit sparkline, drill-down, occupancy KPI, CSV export.
+- **Payroll page** (`/master/payroll`, salon-gated) and **Склад** tabs — inventory, movements
+  ledger, «Приёмка» (weighted-average receive), suppliers.
+- **Calendar** — «Новая запись» button + editable date + name-first/phone-optional live offline
+  client; «Дублировать запись»; nearest-free-slot pin; merged date+slot booking screen.
+- **⌘K command palette**; **demand heatmap**; **calendar-sync** («Внешние календари») UI;
+  recurring-breaks UI; public `/reviews` showcase; «Разблокировать» admin action; bulk-apply
+  schedule hours; service-scoped share links; AI-content studio + QR; cash abonement issue.
+- **IndexNow** crawler integration; runtime-config exposure of Tier-2 feature flags.
+
+### Bug Fixes
+
+- Stale calendar note after edit (missing CALENDAR_KEY invalidation); silent favorite-undo
+  desync (no `.catch`); sidebar no longer scrolls inside itself.
+- Analytics `staleTime` (no refetch-storm on focus); chat image-src `https?:` guard;
+  `axios.isAxiosError` instead of unchecked casts on the clients export.
+- Booking date+slot ts-review follow-ups; finance/inventory review fixes (CSV filter, EPSILON,
+  stable keys); payroll StaffCard re-sync via key remount.
+
+---
+
 ## [1.4.1](https://github.com/qleex-git/qleex-web/compare/v1.4.0...v1.4.1) (2026-05-05)
 
 

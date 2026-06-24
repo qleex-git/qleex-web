@@ -1,6 +1,6 @@
 # Qleex Web
 
-**Current version: `1.4.1`** ([CHANGELOG](CHANGELOG.md))
+**Current version: `1.5.0`** ([CHANGELOG](CHANGELOG.md))
 
 [![Frontend CI](https://github.com/qleex-git/qleex-web/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/qleex-git/qleex-web/actions/workflows/frontend-ci.yml)
 
