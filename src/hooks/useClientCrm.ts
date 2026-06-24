@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query'
 import { crmApi } from '@/lib/api'
+import { CALENDAR_KEY } from '@/hooks/useCalendarBookings'
 import type { ClientSegment, ClientSort } from '@/types/api'
 
 // ─── Query Keys ─────────────────────────────────────────────────────────────
@@ -190,6 +191,9 @@ export function useUpdateBookingNote() {
       crmApi.updateBookingNote(bookingId, { note }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['bookings'] })
+      // masterNote is embedded in the calendar Booking DTO too — without this the calendar tile /
+      // re-opened detail sheet keeps showing the old note until the 60s refetch.
+      qc.invalidateQueries({ queryKey: CALENDAR_KEY })
     },
   })
 }

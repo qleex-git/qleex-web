@@ -33,6 +33,7 @@ vi.mock('sonner', () => ({
 import { useFavoriteIds, useFavoritesList, useToggleFavorite } from '../useFavorites'
 import { favoritesApi } from '@/lib/api'
 import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
 
 const mockIds = vi.mocked(favoritesApi.ids)
 const mockList = vi.mocked(favoritesApi.list)
@@ -110,5 +111,29 @@ describe('useToggleFavorite', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(mockRemove).toHaveBeenCalledWith('m1')
     expect(mockTrack).toHaveBeenCalledWith('favorite_removed', { masterId: 'm1', source: 'profile' })
+  })
+
+  it('reconciles and warns when the undo re-add fails', async () => {
+    queryClient.setQueryData(['favorite-ids'], new Set(['m1']))
+    mockRemove.mockResolvedValue({ data: { success: true } } as never)
+    mockAdd.mockRejectedValue(new Error('network')) // the «Отменить» re-add fails
+
+    const { result } = renderHook(() => useToggleFavorite(), { wrapper })
+    await act(async () => {
+      result.current.mutate({ masterId: 'm1', isFavorite: true, source: 'profile' })
+    })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+    // The success toast carried an «Отменить» action — invoke its onClick to drive the re-add path.
+    const undoCall = vi.mocked(toast).mock.calls.find(
+      (c) => (c[1] as { action?: unknown } | undefined)?.action,
+    )
+    expect(undoCall).toBeDefined()
+    const onClick = (undoCall![1] as { action: { onClick: () => void } }).action.onClick
+    await act(async () => { onClick() })
+
+    // Re-add was attempted, failed, and the catch reconciled + surfaced the error (no silent desync).
+    await waitFor(() => expect(mockAdd).toHaveBeenCalledWith('m1'))
+    await waitFor(() => expect(vi.mocked(toast.error)).toHaveBeenCalledWith('Не удалось восстановить'))
   })
 })

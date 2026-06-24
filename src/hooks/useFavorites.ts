@@ -95,11 +95,19 @@ export function useToggleFavorite() {
                 next.add(ctx.masterId)
                 return next
               })
-              favoritesApi.add(ctx.masterId).then(() => {
-                qc.invalidateQueries({ queryKey: [...FAVORITE_IDS_KEY] })
-                qc.invalidateQueries({ queryKey: [...FAVORITES_KEY] })
-      qc.invalidateQueries({ queryKey: [...FAVORITES_ENRICHED_KEY] })
-              })
+              favoritesApi.add(ctx.masterId)
+                .then(() => {
+                  qc.invalidateQueries({ queryKey: [...FAVORITE_IDS_KEY] })
+                  qc.invalidateQueries({ queryKey: [...FAVORITES_KEY] })
+                  qc.invalidateQueries({ queryKey: [...FAVORITES_ENRICHED_KEY] })
+                })
+                .catch(() => {
+                  // Re-add failed: the optimistic setQueryData above already put the master back into
+                  // the cache, so reconcile with the server (drop the phantom) and surface the failure
+                  // instead of silently desyncing on the next refetch.
+                  qc.invalidateQueries({ queryKey: [...FAVORITE_IDS_KEY] })
+                  toast.error('Не удалось восстановить')
+                })
             },
           },
         })
