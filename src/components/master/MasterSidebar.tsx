@@ -150,7 +150,7 @@ export function MasterSidebar() {
   const initials = displayName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
 
   return (
-    <aside className="hidden md:flex sticky top-0 h-dvh w-[208px] shrink-0 flex-col overflow-hidden rounded-br-[22px] border-r border-border-rest bg-white">
+    <aside className="hidden md:flex sticky top-0 h-dvh w-[208px] shrink-0 flex-col overflow-y-auto rounded-br-[22px] border-r border-border-rest bg-white">
 
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 px-4">
@@ -198,8 +198,9 @@ export function MasterSidebar() {
         <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
       </button>
 
-      {/* Main nav — grouped into labelled sections */}
-      <nav className="flex-1 space-y-2 overflow-y-auto px-2 py-1">
+      {/* Main nav — grouped into labelled sections. No nested scroll: the items lay out fixed and
+          the whole sidebar (<aside>) scrolls as one unit if the viewport is too short to fit them. */}
+      <nav className="flex-1 space-y-2 px-2 py-1">
         {(isSalonOwner ? SALON_GROUPS : INDIVIDUAL_GROUPS).map((group) => {
           const items = group.items.filter((it) => it.visible == null || it.visible())
           if (items.length === 0) return null
