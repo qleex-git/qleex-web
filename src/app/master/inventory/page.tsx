@@ -306,7 +306,10 @@ function ItemsSection() {
       unit: d.unit.trim(),
       unitCostKopecks: rubToKopecks(d.costRub),
       stockMilliunits: unitsToMilli(d.stockUnits),
-      lowStockThresholdMilliunits: d.lowStockUnits != null ? unitsToMilli(d.lowStockUnits) : null,
+      // Omit (undefined) to clear — matches the generated schema (number | undefined); the backend's
+      // updateItem assigns the field unconditionally and the Kotlin DTO default is null, so an omitted
+      // field clears the threshold exactly like an explicit null did.
+      lowStockThresholdMilliunits: d.lowStockUnits != null ? unitsToMilli(d.lowStockUnits) : undefined,
     }
     if (editing) {
       update.mutate({ id: editing.id, data: payload }, { onSuccess: closeForm })
