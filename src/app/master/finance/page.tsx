@@ -366,8 +366,8 @@ function JournalSection({ from, to, filter, onClear }: { from: string; to: strin
   const exportBtn = (
     <button
       type="button"
-      onClick={() => exportJournalCsv(data.entries, from, to)}
-      disabled={data.entries.length === 0}
+      onClick={() => exportJournalCsv(entries, from, to)}
+      disabled={entries.length === 0}
       className="inline-flex items-center gap-1 rounded-lg border border-border-rest px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-40"
     >
       <Download size={14} /> CSV
@@ -405,7 +405,7 @@ function JournalSection({ from, to, filter, onClear }: { from: string; to: strin
       ) : (
         <ul className="divide-y divide-border-rest">
           {entries.map((e, i) => (
-            <JournalRow key={`${e.refId ?? 'na'}-${i}`} entry={e} />
+            <JournalRow key={`${e.type}-${e.refId ?? e.occurredAt}-${e.amountKopecks}-${i}`} entry={e} />
           ))}
         </ul>
       )}

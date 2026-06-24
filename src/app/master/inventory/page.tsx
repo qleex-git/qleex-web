@@ -31,7 +31,8 @@ const KOPECKS = 100
 const MILLI = 1000
 const fmtRub = (kopecks: number) => (kopecks / KOPECKS).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 const fmtUnits = (milliunits: number) => (milliunits / MILLI).toLocaleString('ru-RU', { maximumFractionDigits: 3 })
-const rubToKopecks = (rub: number) => Math.round(rub * KOPECKS)
+// + EPSILON guards the binary-float multiply (1.005 * 100 = 100.4999… → 100 without it).
+const rubToKopecks = (rub: number) => Math.round(rub * KOPECKS + Number.EPSILON)
 const unitsToMilli = (units: number) => Math.round(units * MILLI)
 
 const itemSchema = z.object({

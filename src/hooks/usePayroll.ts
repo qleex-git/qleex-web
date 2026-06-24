@@ -20,6 +20,7 @@ export function usePayrollStatements(salonMasterId: string | null) {
     queryKey: ['master', 'payroll', 'statements', salonMasterId],
     queryFn: () => mastersApi.getPayrollStatements(salonMasterId!),
     enabled: !!salonMasterId,
+    staleTime: 30_000,
   })
 }
 
