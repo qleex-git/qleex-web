@@ -103,4 +103,58 @@ describe('ClientPicker', () => {
     await user.click(screen.getByRole('button', { name: /Изменить клиента/ }))
     expect(onSelect).toHaveBeenCalledWith(null)
   })
+
+  describe('offline (walk-in) mode — name required, phone optional', () => {
+    it('renders the name field before the phone field', async () => {
+      const user = userEvent.setup()
+      render(<ClientPicker selected={null} onSelect={vi.fn()} offline />)
+      await user.click(screen.getByRole('button', { name: /Новый/ }))
+      const inputs = screen.getAllByRole('textbox')
+      expect(inputs[0]).toHaveAttribute('aria-label', 'Имя клиента')
+      expect(inputs[1]).toHaveAttribute('aria-label', 'Телефон клиента')
+    })
+
+    it('commits the new client live as you type — no extra confirm button', async () => {
+      const user = userEvent.setup()
+      const onSelect = vi.fn()
+      render(<ClientPicker selected={null} onSelect={onSelect} offline />)
+      await user.click(screen.getByRole('button', { name: /Новый/ }))
+      // No intermediate «Добавить клиента»/«Использовать этот телефон» step in the walk-in.
+      expect(screen.queryByRole('button', { name: /Добавить клиента|Использовать этот телефон/ })).not.toBeInTheDocument()
+      await user.type(screen.getByLabelText('Имя клиента'), 'Гость')
+      // name-only is allowed; the phone is omitted
+      expect(onSelect).toHaveBeenLastCalledWith({ kind: 'new', name: 'Гость', phone: undefined })
+    })
+
+    it('clears the selection when the name is emptied (name stays mandatory)', async () => {
+      const user = userEvent.setup()
+      const onSelect = vi.fn()
+      render(<ClientPicker selected={null} onSelect={onSelect} offline />)
+      await user.click(screen.getByRole('button', { name: /Новый/ }))
+      await user.type(screen.getByLabelText('Имя клиента'), 'Х')
+      await user.clear(screen.getByLabelText('Имя клиента'))
+      expect(onSelect).toHaveBeenLastCalledWith(null)
+    })
+
+    it('attaches an optional phone when a valid one is entered', async () => {
+      const user = userEvent.setup()
+      const onSelect = vi.fn()
+      render(<ClientPicker selected={null} onSelect={onSelect} offline />)
+      await user.click(screen.getByRole('button', { name: /Новый/ }))
+      await user.type(screen.getByLabelText('Имя клиента'), 'Аня')
+      await user.type(screen.getByLabelText('Телефон клиента'), '89991234567')
+      expect(onSelect).toHaveBeenLastCalledWith({ kind: 'new', name: 'Аня', phone: '89991234567' })
+    })
+
+    it('still surfaces the returning-client dup chip from the phone', async () => {
+      lookupData = { clientId: 'c9', name: 'Пётр', lastServiceId: 's1' }
+      const user = userEvent.setup()
+      const onSelect = vi.fn()
+      render(<ClientPicker selected={null} onSelect={onSelect} offline />)
+      await user.click(screen.getByRole('button', { name: /Новый/ }))
+      await user.type(screen.getByLabelText('Телефон клиента'), '89990000000')
+      await user.click(await screen.findByRole('button', { name: /Это/ }))
+      expect(onSelect).toHaveBeenLastCalledWith({ kind: 'existing', clientId: 'c9', name: 'Пётр', lastServiceId: 's1' })
+    })
+  })
 })

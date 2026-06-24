@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Loader2, X } from 'lucide-react'
+import { CalendarIcon, ChevronDown, Loader2, X } from 'lucide-react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { Calendar } from '@/components/ui/calendar'
 import { TimeInput } from '@/components/master/TimeInput'
 import { useWalkInBooking } from '@/hooks/useWalkIn'
 import { ClientPicker, type SelectedClient } from './ClientPicker'
@@ -32,6 +33,10 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   const walkIn = useWalkInBooking()
 
   const [time, setTime] = useState('10:00')
+  // Editable booking date — seeded from the tapped slot (or today for the «Новая запись» button),
+  // then freely changeable via the calendar popover so the master can re-date without re-opening.
+  const [date, setDate] = useState<Date>(() => startsAt ?? new Date())
+  const [datePickerOpen, setDatePickerOpen] = useState(false)
   const [serviceId, setServiceId] = useState<string | null>(null)
   const [additionalServiceIds, setAdditionalServiceIds] = useState<string[]>([])
   const [selected, setSelected] = useState<SelectedClient | null>(null)
@@ -44,6 +49,8 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   useEffect(() => {
     if (!open) return // only (re)seed while the sheet is open; ignore background prop churn
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
+    setDate(startsAt ?? new Date())
+    setDatePickerOpen(false)
     setNotifyClient(false)
     setAdditionalServiceIds([])
     if (presetClient) {
@@ -57,13 +64,12 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const computedStartsAt = useMemo(() => {
-    if (!startsAt) return null
     const [h, m] = time.split(':').map(Number)
     if (h == null || Number.isNaN(h)) return null
-    const d = new Date(startsAt)
+    const d = new Date(date)
     d.setHours(h, m ?? 0, 0, 0)
     return d.toISOString()
-  }, [startsAt, time])
+  }, [date, time])
 
   // T0.5 — combo walk-in: a primary service + optional additional services. The backend already
   // accepts additionalServiceIds (ServiceBundleResolver sums duration + price).
@@ -101,12 +107,34 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   return (
     <ResponsiveSheet open={open} onOpenChange={onOpenChange} title="Запись вживую" context="walk-in-booking">
       <div className="space-y-4 py-2">
-        {/* Time */}
-        <Field label="Время">
-          <div className="flex items-center gap-2">
+        {/* When — editable time + date. The date toggles an INLINE calendar (no portal), so it works
+            identically inside the desktop dialog and the mobile drawer (vaul + a portaled popover fight
+            over focus/drag). */}
+        <Field label="Когда">
+          <div className="flex flex-wrap items-center gap-2">
             <TimeInput id="walkin-time" value={time} onChange={setTime} step={15} aria-label="Время записи" />
-            {startsAt && <span className="text-xs text-muted-foreground">{format(startsAt, 'd MMMM, EEEE', { locale: ru })}</span>}
+            <button
+              type="button"
+              aria-label="Дата записи"
+              aria-expanded={datePickerOpen}
+              onClick={() => setDatePickerOpen((v) => !v)}
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-rest bg-surface-base px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted focus:outline-none focus:ring-2 focus:ring-primary/10"
+            >
+              <CalendarIcon size={15} className="text-text-muted" />
+              <span className="capitalize">{format(date, 'd MMMM, EEEE', { locale: ru })}</span>
+              <ChevronDown size={14} className={cn('text-text-muted transition-transform', datePickerOpen && 'rotate-180')} />
+            </button>
           </div>
+          {datePickerOpen && (
+            <div className="mt-2 inline-block rounded-xl border border-border-rest bg-surface-base">
+              <Calendar
+                mode="single"
+                selected={date}
+                onSelect={(d) => { if (d) { setDate(d); setDatePickerOpen(false) } }}
+                defaultMonth={date}
+              />
+            </div>
+          )}
         </Field>
 
         {/* Service(s) — primary + optional additional (combo walk-in) */}
@@ -186,6 +214,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
             selected={selected}
             onSelect={handleClientSelect}
             lastServiceTitleFor={(id) => services.find((s) => s.id === id)?.title}
+            offline
           />
         </Field>
 

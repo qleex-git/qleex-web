@@ -70,17 +70,39 @@ describe('WalkInBookingSheet', () => {
     expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', additionalServiceIds: ['s2'], clientId: 'c1' })
   })
 
-  it('creates a walk-in for a new client by phone', async () => {
+  it('creates a walk-in for a new offline client live — name required, phone optional, no confirm step', async () => {
     const user = userEvent.setup()
     renderSheet()
     await user.selectOptions(screen.getByLabelText('Услуга'), 's1')
     await user.click(screen.getByRole('button', { name: /Новый/ }))
-    await user.type(screen.getByLabelText('Телефон клиента'), '89991234567')
     await user.type(screen.getByLabelText('Имя клиента'), 'Аня')
-    await user.click(screen.getByRole('button', { name: 'Использовать этот телефон' }))
+    await user.type(screen.getByLabelText('Телефон клиента'), '89991234567')
+    // No intermediate confirm button — go straight to creating the booking.
     await user.click(screen.getByRole('button', { name: 'Создать запись' }))
 
     expect(mutate.mock.calls[0]![0]).toMatchObject({ serviceId: 's1', clientPhone: '89991234567', clientName: 'Аня' })
+  })
+
+  it('creates a name-only offline walk-in (no phone)', async () => {
+    const user = userEvent.setup()
+    renderSheet()
+    await user.selectOptions(screen.getByLabelText('Услуга'), 's1')
+    await user.click(screen.getByRole('button', { name: /Новый/ }))
+    await user.type(screen.getByLabelText('Имя клиента'), 'Гость')
+    await user.click(screen.getByRole('button', { name: 'Создать запись' }))
+
+    const payload = mutate.mock.calls[0]![0]
+    expect(payload).toMatchObject({ serviceId: 's1', clientName: 'Гость' })
+    expect(payload.clientPhone).toBeUndefined()
+  })
+
+  it('expands an inline calendar so the booking date can be changed', async () => {
+    const user = userEvent.setup()
+    renderSheet()
+    const dateBtn = screen.getByLabelText('Дата записи')
+    expect(dateBtn).toHaveAttribute('aria-expanded', 'false')
+    await user.click(dateBtn)
+    expect(dateBtn).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('pre-selects the client + last service from presetClient (C1 «Записать»)', async () => {

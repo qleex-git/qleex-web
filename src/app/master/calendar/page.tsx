@@ -27,7 +27,7 @@ import { SalonMasterFilterBar } from '@/components/master/calendar/SalonMasterFi
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { QuickAddBookingSheet } from '@/components/master/calendar/QuickAddBookingSheet'
 import { WalkInBookingSheet } from '@/components/master/calendar/WalkInBookingSheet'
-import { CalendarDays, AlertCircle, Loader2, Users, ListOrdered } from 'lucide-react'
+import { CalendarDays, AlertCircle, Loader2, Users, ListOrdered, Plus } from 'lucide-react'
 import Link from 'next/link'
 import type { Booking } from '@/types/api'
 
@@ -154,6 +154,14 @@ export default function MasterCalendarPage() {
     setQuickAddOpen(true)
   }, [])
 
+  // «Новая запись» header button — opens the same quick-add the master gets by tapping a slot,
+  // pre-seeded at the current time (the date/time stay editable inside the sheet). Salon owners
+  // get the salon quick-add (unassigned column); solo masters get the walk-in sheet.
+  const openNewBooking = useCallback(() => {
+    if (isSalonOwner) handleSlotClick(new Date(), null)
+    else openWalkIn(new Date())
+  }, [isSalonOwner, handleSlotClick, openWalkIn])
+
   // Keyboard navigation
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -269,6 +277,15 @@ export default function MasterCalendarPage() {
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 border-b border-border-rest/40">
         <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openNewBooking}
+            data-testid="new-booking-btn"
+            aria-label="Новая запись"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+          >
+            <Plus size={15} /> Новая запись
+          </button>
           {!isSalonOwner && view === 'day' && (
             <>
               <CalendarDensityToggle value={density} onChange={setDensity} />

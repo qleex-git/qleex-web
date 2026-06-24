@@ -155,4 +155,13 @@ describe('MasterCalendarPage', () => {
       expect(screen.getByText('День')).toBeInTheDocument()
     })
   })
+
+  it('renders the «Новая запись» quick-add button', async () => {
+    render(<MasterCalendarPage />, { wrapper })
+
+    await waitFor(() => {
+      expect(screen.getByText('День')).toBeInTheDocument()
+    })
+    expect(screen.getByTestId('new-booking-btn')).toBeInTheDocument()
+  })
 })

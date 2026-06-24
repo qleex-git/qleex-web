@@ -24,6 +24,12 @@ interface ClientPickerProps {
   onSelect: (client: SelectedClient | null) => void
   /** Resolve a service title for the rebook hint on existing-client rows (optional). */
   lastServiceTitleFor?: (serviceId: string) => string | undefined
+  /**
+   * Offline / walk-in mode: the client is physically present, so the **name is the required
+   * identifier and the phone is optional** — and the name field is shown first. Used by the
+   * «Запись вживую» sheet. Default (false) keeps the phone-first behavior for the salon quick-add.
+   */
+  offline?: boolean
 }
 
 /**
@@ -33,7 +39,7 @@ interface ClientPickerProps {
  * carries their last service for one-tap rebook (T0.6). Selection is controlled by the parent;
  * the search/mode/phone inputs are local.
  */
-export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: ClientPickerProps) {
+export function ClientPicker({ selected, onSelect, lastServiceTitleFor, offline = false }: ClientPickerProps) {
   const [mode, setMode] = useState<'existing' | 'new'>('existing')
   const [query, setQuery] = useState('')
   const [newName, setNewName] = useState('')
@@ -47,7 +53,9 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
   const debouncedPhone = useDebounce(newPhone, 350)
   const { data: dup } = useClientLookup(mode === 'new' ? debouncedPhone : null)
 
-  if (selected) {
+  // Existing picks (and any committed selection in the salon flow) collapse to a confirmed chip.
+  // In the offline walk-in the new client is committed live as you type, so it stays editable.
+  if (selected && !(offline && selected.kind === 'new')) {
     return (
       <div className="flex items-center justify-between rounded-lg border border-primary/40 bg-primary/5 px-3 py-2">
         <span className="flex items-center gap-2 text-sm font-medium">
@@ -66,11 +74,74 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
     )
   }
 
+  // New-client fields — defined once, then ordered per mode below (offline = name-first).
+  const phoneValid = newPhone.replace(/\D/g, '').length >= 10
+  // Offline only: commit the typed draft to the parent live (no confirm tap). Empty name ⇒ no
+  // selection, so «Создать запись» stays disabled until a name is entered (name is mandatory).
+  const emitNew = (name: string, phone: string) => {
+    const trimmed = name.trim()
+    const digits = phone.replace(/\D/g, '')
+    onSelect(trimmed ? { kind: 'new', name: trimmed, phone: digits.length >= 10 ? phone : undefined } : null)
+  }
+  const nameInput = (
+    <input
+      value={newName}
+      onChange={(e) => { setNewName(e.target.value); if (offline) emitNew(e.target.value, newPhone) }}
+      placeholder={offline ? 'Имя' : 'Имя (необязательно)'}
+      aria-label="Имя клиента"
+      maxLength={120}
+      className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+    />
+  )
+  const phoneInput = (
+    <input
+      value={newPhone}
+      onChange={(e) => { setNewPhone(e.target.value); if (offline) emitNew(newName, e.target.value) }}
+      placeholder={offline ? 'Телефон (+7…) — необязательно' : 'Телефон (+7…)'}
+      inputMode="tel"
+      aria-label="Телефон клиента"
+      className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+    />
+  )
+  // Phone-driven dup-detection: surfaces a returning client (+ deposit-risk badge) regardless of
+  // field order, so the master can pick the existing record instead of creating a duplicate stub.
+  const dupBlock = dup && (
+    <>
+      <button
+        type="button"
+        onClick={() => onSelect({ kind: 'existing', clientId: dup.clientId, name: dup.name ?? 'Клиент', lastServiceId: dup.lastServiceId ?? undefined })}
+        className="flex w-full items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-left text-sm"
+      >
+        <Sparkles size={14} className="shrink-0 text-emerald-600" />
+        <span>
+          Это <b>{dup.name ?? 'клиент'}</b>?
+          {dup.lastVisitAt && <span className="text-text-muted"> · был {format(new Date(dup.lastVisitAt), 'd MMM', { locale: ru })}</span>}
+        </span>
+      </button>
+      {/* feature #1 «Депозит по риску» — reliability badge. Shown only when the backend feature
+          is on (the fields are null otherwise) and the client is not LOW-risk. */}
+      {dup.reliabilityRisk && dup.reliabilityRisk !== 'LOW' && (
+        <div className={cn(
+          'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs',
+          dup.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
+        )}>
+          <AlertTriangle size={13} className="shrink-0" />
+          <span>
+            {dup.reliabilityRisk === 'HIGH' ? 'Высокий риск неявки' : 'Средний риск неявки'}
+            {(dup.noShowCount ?? 0) > 0 && ` · неявок: ${dup.noShowCount}`}
+            {(dup.lateCancelCount ?? 0) > 0 && ` · отмен: ${dup.lateCancelCount}`}
+            {(dup.recommendedDepositPercent ?? 0) > 0 && ` · депозит ${dup.recommendedDepositPercent}%`}
+          </span>
+        </div>
+      )}
+    </>
+  )
+
   return (
     <div className="space-y-2">
       <div className="flex gap-1.5" role="group" aria-label="Тип клиента">
-        <ModeChip active={mode === 'existing'} onClick={() => setMode('existing')} icon={<User size={13} />}>Из базы</ModeChip>
-        <ModeChip active={mode === 'new'} onClick={() => setMode('new')} icon={<UserPlus size={13} />}>Новый</ModeChip>
+        <ModeChip active={mode === 'existing'} onClick={() => { setMode('existing'); if (offline) onSelect(null) }} icon={<User size={13} />}>Из базы</ModeChip>
+        <ModeChip active={mode === 'new'} onClick={() => { setMode('new'); if (offline) emitNew(newName, newPhone) }} icon={<UserPlus size={13} />}>Новый</ModeChip>
       </div>
 
       {mode === 'existing' ? (
@@ -100,67 +171,32 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor }: Client
             {clients.length === 0 && <p className="px-1 py-2 text-sm text-muted-foreground">Не найдено</p>}
           </div>
         </div>
-      ) : (
+      ) : offline ? (
+        // Offline / walk-in: name required (first), phone optional — committed live as you type, so
+        // there's no extra confirm button; «Создать запись» finalises straight from these fields.
         <div className="space-y-2">
-          <input
-            value={newPhone}
-            onChange={(e) => setNewPhone(e.target.value)}
-            placeholder="Телефон (+7…)"
-            inputMode="tel"
-            aria-label="Телефон клиента"
-            className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-          />
-          {dup && (
-            <>
-              <button
-                type="button"
-                onClick={() => onSelect({ kind: 'existing', clientId: dup.clientId, name: dup.name ?? 'Клиент', lastServiceId: dup.lastServiceId ?? undefined })}
-                className="flex w-full items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-left text-sm"
-              >
-                <Sparkles size={14} className="shrink-0 text-emerald-600" />
-                <span>
-                  Это <b>{dup.name ?? 'клиент'}</b>?
-                  {dup.lastVisitAt && <span className="text-text-muted"> · был {format(new Date(dup.lastVisitAt), 'd MMM', { locale: ru })}</span>}
-                </span>
-              </button>
-              {/* feature #1 «Депозит по риску» — reliability badge. Shown only when the backend feature
-                  is on (the fields are null otherwise) and the client is not LOW-risk. */}
-              {dup.reliabilityRisk && dup.reliabilityRisk !== 'LOW' && (
-                <div className={cn(
-                  'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs',
-                  dup.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
-                )}>
-                  <AlertTriangle size={13} className="shrink-0" />
-                  <span>
-                    {dup.reliabilityRisk === 'HIGH' ? 'Высокий риск неявки' : 'Средний риск неявки'}
-                    {(dup.noShowCount ?? 0) > 0 && ` · неявок: ${dup.noShowCount}`}
-                    {(dup.lateCancelCount ?? 0) > 0 && ` · отмен: ${dup.lateCancelCount}`}
-                    {(dup.recommendedDepositPercent ?? 0) > 0 && ` · депозит ${dup.recommendedDepositPercent}%`}
-                  </span>
-                </div>
-              )}
-            </>
-          )}
-          <input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Имя (необязательно)"
-            aria-label="Имя клиента"
-            maxLength={120}
-            className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-          />
+          {nameInput}
+          {phoneInput}
+          {dupBlock}
+        </div>
+      ) : (
+        // Default (salon quick-add): phone is the required identifier, name optional — phone first.
+        <div className="space-y-2">
+          {phoneInput}
+          {dupBlock}
+          {nameInput}
           <button
             type="button"
-            disabled={newPhone.replace(/\D/g, '').length < 10}
+            disabled={!phoneValid}
             onClick={() => onSelect({ kind: 'new', name: newName, phone: newPhone })}
             className={cn(
               'w-full rounded-lg py-2 text-sm font-medium transition-colors',
-              newPhone.replace(/\D/g, '').length >= 10 ? 'bg-surface-tinted hover:bg-border-rest/40' : 'bg-surface-tinted text-muted-foreground cursor-not-allowed',
+              phoneValid ? 'bg-surface-tinted hover:bg-border-rest/40' : 'bg-surface-tinted text-muted-foreground cursor-not-allowed',
             )}
           >
             Использовать этот телефон
           </button>
-          {offPlatformEnabled && newPhone.replace(/\D/g, '').length < 10 && newName.trim().length > 0 && (
+          {offPlatformEnabled && !phoneValid && newName.trim().length > 0 && (
             <button
               type="button"
               onClick={() => onSelect({ kind: 'new', name: newName.trim(), phone: undefined })}
