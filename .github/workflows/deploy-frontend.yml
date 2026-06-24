@@ -118,6 +118,23 @@ jobs:
             NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED=${{ secrets.NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED || '' }}
             NEXT_PUBLIC_PAYMENTS_ENABLED=${{ secrets.NEXT_PUBLIC_PAYMENTS_ENABLED || '' }}
             NEXT_PUBLIC_FULL_CARD_ENABLED=${{ secrets.NEXT_PUBLIC_FULL_CARD_ENABLED || '' }}
+            # Product feature flags (2026-06-24) — each must agree with backend app.<feature>.enabled.
+            # Set as repo secrets; absent secret → '' → false (feature dark).
+            NEXT_PUBLIC_PAIR_CHAT_ENABLED=${{ secrets.NEXT_PUBLIC_PAIR_CHAT_ENABLED || '' }}
+            NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED=${{ secrets.NEXT_PUBLIC_OFF_PLATFORM_BOOK_ENABLED || '' }}
+            NEXT_PUBLIC_STUB_CLAIM_ENABLED=${{ secrets.NEXT_PUBLIC_STUB_CLAIM_ENABLED || '' }}
+            NEXT_PUBLIC_INVENTORY_ENABLED=${{ secrets.NEXT_PUBLIC_INVENTORY_ENABLED || '' }}
+            NEXT_PUBLIC_FINANCE_ENABLED=${{ secrets.NEXT_PUBLIC_FINANCE_ENABLED || '' }}
+            NEXT_PUBLIC_PAYROLL_ENABLED=${{ secrets.NEXT_PUBLIC_PAYROLL_ENABLED || '' }}
+            NEXT_PUBLIC_TAX_ENABLED=${{ secrets.NEXT_PUBLIC_TAX_ENABLED || '' }}
+            NEXT_PUBLIC_CONTENT_ENABLED=${{ secrets.NEXT_PUBLIC_CONTENT_ENABLED || '' }}
+            NEXT_PUBLIC_DEMAND_ENABLED=${{ secrets.NEXT_PUBLIC_DEMAND_ENABLED || '' }}
+            NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED=${{ secrets.NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED || '' }}
+            NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED=${{ secrets.NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED || '' }}
+            NEXT_PUBLIC_CLIENT_IMPORT_ENABLED=${{ secrets.NEXT_PUBLIC_CLIENT_IMPORT_ENABLED || '' }}
+            NEXT_PUBLIC_CALENDAR_SYNC_ENABLED=${{ secrets.NEXT_PUBLIC_CALENDAR_SYNC_ENABLED || '' }}
+            NEXT_PUBLIC_WAITLIST_ENABLED=${{ secrets.NEXT_PUBLIC_WAITLIST_ENABLED || '' }}
+            NEXT_PUBLIC_RECURRING_BREAKS_ENABLED=${{ secrets.NEXT_PUBLIC_RECURRING_BREAKS_ENABLED || '' }}
             NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
 
       # Trivy IMAGE scan: blocks deploy if pushed image has HIGH/CRITICAL
