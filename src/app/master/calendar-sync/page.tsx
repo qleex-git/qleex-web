@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { notFound } from 'next/navigation'
+import { isCalendarSyncEnabled } from '@/lib/features'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -37,6 +39,8 @@ function SyncedAtLabel({ iso }: { iso?: string }) {
 }
 
 export default function CalendarSyncPage() {
+  if (!isCalendarSyncEnabled()) notFound()
+
   const qc = useQueryClient()
   const { data: accounts, isLoading } = useQuery({
     queryKey: ['calendar-sync'],

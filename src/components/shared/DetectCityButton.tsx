@@ -49,6 +49,9 @@ export function DetectCityButton({ onDetected, className }: DetectCityButtonProp
           onDetected(city, confidence)
           setStatus('idle')
         } else {
+          // Re-check mounted: it may have changed between the await resolution and
+          // this branch (the guard above only covers the truthy path otherwise).
+          if (!mounted.current) return
           trackCityDetect({ outcome: 'notfound' })
           setStatus('notfound')
         }

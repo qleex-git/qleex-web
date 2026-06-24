@@ -118,6 +118,9 @@ export function useDeferredMove(undoMs: number = DEFAULT_UNDO_MS) {
     if (!p) return
     clearTimeout(p.timer)
     pending.current.delete(bookingId)
+    // Dismiss the "Отменить" toast so it's not shown after the commit completes (e.g. on view-switch
+    // unmount the toast would otherwise stay visible with a now-meaningless undo action).
+    toast.dismiss(bookingId)
     try {
       await bookingsApi.move(p.bookingId, { startsAt: p.startsAt, moveId: p.moveId, notifyClient: p.notifyClient })
       hapticSuccess()
@@ -145,6 +148,9 @@ export function useDeferredMove(undoMs: number = DEFAULT_UNDO_MS) {
     if (!p) return
     clearTimeout(p.timer)
     pending.current.delete(bookingId)
+    // Dismiss the addressable undo toast (it carries id=bookingId) so its now-inert "Отменить" action
+    // doesn't linger on screen for the rest of the undo window after the user already undid the move.
+    toast.dismiss(bookingId)
     revert(p)
   }, [revert])
 
@@ -180,6 +186,7 @@ export function useDeferredMove(undoMs: number = DEFAULT_UNDO_MS) {
     pending.current.set(bookingId, { bookingId, moveId, startsAt, notifyClient, bookingsSnapshot, calSnapshot, timer })
 
     toast.success('Запись перенесена', {
+      id: bookingId,
       action: { label: 'Отменить', onClick: () => undo(bookingId) },
       duration: undoMs,
     })

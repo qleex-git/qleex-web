@@ -10,6 +10,7 @@ export interface ReviewSummary {
   averageRating: number | null
   totalCount: number
   distribution: RatingCount[]
+  /** Fraction in [0, 1] — e.g. 0.4 means 40% of reviews have a reply. Multiply by 100 to display as %. */
   replyRate: number | null
   withTextCount: number
 }

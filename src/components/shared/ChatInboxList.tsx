@@ -51,12 +51,15 @@ export function ChatInboxList({ openThreadId }: { openThreadId?: string | null }
   const handleOpen = useCallback((row: Row) => { setSelected(row); setSheetOpen(true) }, [])
 
   // Deep-link (?thread=… from a CHAT_THREAD notification): open the matching row once it has loaded.
-  const deepLinkOpenedRef = useRef(false)
+  // Track the last openThreadId we acted on so a NEW thread param (e.g. ?thread=Y after ?thread=X)
+  // resets the guard and opens the new conversation rather than silently dropping it.
+  const deepLinkOpenedForRef = useRef<string | null>(null)
   useEffect(() => {
-    if (!openThreadId || deepLinkOpenedRef.current || rows.length === 0) return
+    if (!openThreadId || rows.length === 0) return
+    if (deepLinkOpenedForRef.current === openThreadId) return // already opened this thread
     const row = rows.find((r) => r.threadId === openThreadId)
     if (row) {
-      deepLinkOpenedRef.current = true
+      deepLinkOpenedForRef.current = openThreadId
       setSelected(row)
       setSheetOpen(true)
     }

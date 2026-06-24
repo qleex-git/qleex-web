@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Client, type IMessage } from '@stomp/stompjs'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/auth'
@@ -25,6 +25,12 @@ export function useChatSocket() {
   const qc = useQueryClient()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
+  // Ref to the currently active client — used inside onConnect to detect and discard
+  // callbacks from a superseded client (e.g. stale onConnect from an old Client whose
+  // async deactivate() fires after the new Client has already connected and set its
+  // own typing publisher).
+  const clientRef = useRef<InstanceType<typeof Client> | null>(null)
+
   useEffect(() => {
     if (!REALTIME_ENABLED || !isAuthenticated) return
     if (typeof window === 'undefined') return
@@ -39,6 +45,10 @@ export function useChatSocket() {
         client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {}
       },
       onConnect: () => {
+        // Guard: if this client was superseded (cleanup ran + new effect started)
+        // before onConnect fired (possible with @stomp/stompjs v7 async deactivate),
+        // discard this stale callback to prevent overwriting the new client's publisher.
+        if (clientRef.current !== client) return
         client.subscribe('/user/queue/chat', (frame: IMessage) => {
           try {
             // For a pair-chat (bookingless) thread the backend carries the threadId in `bookingId`
@@ -78,8 +88,10 @@ export function useChatSocket() {
       },
     })
 
+    clientRef.current = client
     client.activate()
     return () => {
+      clientRef.current = null
       setTypingPublisher(null)
       void client.deactivate()
     }

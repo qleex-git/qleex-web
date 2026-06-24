@@ -19,6 +19,7 @@ export function MaxBookingsSelector({ value, onSelect }: MaxBookingsSelectorProp
         {MAX_BOOKINGS_PRESETS.map((val) => (
           <button
             key={val}
+            type="button"
             onClick={() => onSelect(val)}
             className={cn(
               'rounded-xl border px-4 py-2 text-sm font-medium transition-colors',

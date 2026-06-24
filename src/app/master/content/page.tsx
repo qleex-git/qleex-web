@@ -85,7 +85,7 @@ function Studio() {
               <Info size={14} className="mt-0.5 shrink-0" /> Создайте короткую ссылку (vanity URL) в профиле — тогда она автоматически подставится в пост.
             </p>
           )}
-          {result.variants.map((v) => <VariantCard key={v.label} variant={v} bookingUrl={bookingUrl} />)}
+          {(result.variants ?? []).map((v) => <VariantCard key={v.label} variant={v} bookingUrl={bookingUrl} />)}
           {bookingUrl && (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border-rest bg-white p-4">
               <StyledQr data={bookingUrl} size={140} />
