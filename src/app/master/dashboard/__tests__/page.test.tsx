@@ -44,6 +44,8 @@ vi.mock('@/components/master/PeriodSelector', () => ({
     next: vi.fn(),
     isCurrentPeriod: true,
   }),
+  // The dashboards now seed their period state from computePeriod (they own preset/offset).
+  computePeriod: () => ({ from: '2026-03-01', to: '2026-03-31', label: 'март 2026' }),
 }))
 vi.mock('@/hooks/useSalonStats', () => ({
   useSalonStats: vi.fn(),

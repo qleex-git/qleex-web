@@ -16,7 +16,8 @@ export function ReviewReplyForm({ reviewId }: ReviewReplyFormProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!text.trim() || isPending) return
-    mutate({ reviewId, text: text.trim() })
+    // Clear the draft on success so the textarea doesn't keep showing the sent reply.
+    mutate({ reviewId, text: text.trim() }, { onSuccess: () => setText('') })
   }
 
   return (

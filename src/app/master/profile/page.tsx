@@ -333,7 +333,7 @@ export default function MasterProfilePage() {
             </div>
           </Field>
 
-          <Field label="Адрес" error={errors.address?.message} required hint="Клиенты увидят адрес в вашем профиле">
+          <Field label="Адрес" error={errors.address?.message} hint="Укажите адрес — или включите зону выезда (радиус ниже), если работаете у клиента">
             <MasterAddressPicker
               key={profile?.id ?? 'new'}
               value={watch('address') ?? ''}

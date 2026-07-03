@@ -7,7 +7,7 @@ import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Wallet, ArrowRight, AlertCircle, Check, Clock, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { formatDateShort } from '@/lib/format'
+import { formatDateShort, formatKopecks } from '@/lib/format'
 import type { UpdatePayoutSettings, PayoutSettingsDto } from '@/types/api'
 
 /* ── Status config ────────────────────────────────────────────────── */
@@ -24,10 +24,6 @@ const METHOD_OPTIONS = [
   { value: 'BANK_ACCOUNT', label: 'Расчётный счёт' },
   { value: 'SBP', label: 'СБП (по телефону)' },
 ]
-
-function formatKopecks(k: number): string {
-  return (k / 100).toLocaleString('ru-RU') + ' ₽'
-}
 
 /* ── Page ─────────────────────────────────────────────────────────── */
 

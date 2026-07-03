@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CalendarIcon } from 'lucide-react'
 import { addDays, isSameDay, format, startOfWeek } from 'date-fns'
 import { ru } from 'date-fns/locale'
+import { useToday } from '@/hooks/useToday'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
 import type { CalendarView } from './CalendarViewToggle'
@@ -18,7 +19,10 @@ interface CalendarDateNavProps {
 export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const step = view === 'week' ? 7 : view === '3day' ? 3 : 1
-  const isToday = isSameDay(date, new Date())
+  // F106: useToday returns null until hydration → isToday=false on the server
+  // and initial client render, avoiding the SSR mismatch from `new Date()`.
+  const today = useToday()
+  const isToday = today != null && isSameDay(date, today)
 
   // Week view snaps to Monday for consistent labeling
   const monday = startOfWeek(date, { weekStartsOn: 1 })
@@ -82,7 +86,7 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
       {/* Today button */}
       {!isToday && (
         <button
-          onClick={() => onDateChange(new Date())}
+          onClick={() => onDateChange(today ?? new Date())}
           className="ml-1 rounded-lg bg-primary/8 px-3 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
         >
           Сегодня

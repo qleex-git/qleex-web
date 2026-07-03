@@ -158,7 +158,9 @@ function PnlWaterfall(
   { income, cogs, expenses, net, active, onDrill }:
   { income: number; cogs: number; expenses: number; net: number; active: JournalFilter; onDrill: (f: JournalFilter) => void },
 ) {
-  const base = Math.max(income, 1)
+  // Scale bars by the largest magnitude in the bridge, not just income: in a loss
+  // (cogs + expenses > income) the deductions must not overflow/misrepresent the bar widths.
+  const base = Math.max(income, cogs + expenses, 1)
   const rows = [
     { label: 'Доход', value: income, kind: 'in', filter: 'INCOME' },
     { label: 'Себестоимость', value: cogs, kind: 'out', filter: 'COGS' },

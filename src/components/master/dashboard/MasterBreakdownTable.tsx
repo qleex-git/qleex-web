@@ -110,7 +110,7 @@ export function MasterBreakdownTable({ rows }: Props) {
                     )}
                     onClick={() => router.push(`/master/salon/${row.salonMasterId}`)}
                     tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') router.push(`/master/salon/${row.salonMasterId}`) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/master/salon/${row.salonMasterId}`) }}
                     data-testid={`breakdown-row-${row.salonMasterId}`}
                   >
                     <td className="px-4 py-3">
@@ -174,7 +174,7 @@ export function MasterBreakdownTable({ rows }: Props) {
               )}
               onClick={() => router.push(`/master/salon/${row.salonMasterId}`)}
               tabIndex={0} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
-              onKeyDown={(e) => { if (e.key === 'Enter') router.push(`/master/salon/${row.salonMasterId}`) }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/master/salon/${row.salonMasterId}`) }}
               data-testid={`breakdown-card-${row.salonMasterId}`}
             >
               <div className="flex items-center gap-2.5 mb-3">

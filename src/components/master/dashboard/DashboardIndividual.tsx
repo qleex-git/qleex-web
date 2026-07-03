@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
 import { useToday, useTodayDateString } from '@/hooks/useToday'
@@ -22,7 +22,7 @@ import Link from 'next/link'
 import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2, BadgeCheck } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
-import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
+import { PeriodSelector, computePeriod, type Period } from '@/components/master/PeriodSelector'
 import { EarningsChart } from '@/components/master/EarningsChart'
 import type { Booking } from '@/types/api'
 import { StatCard, QuickAction } from './shared'
@@ -67,16 +67,19 @@ export function DashboardIndividual() {
     [bookings, today],
   )
 
-  const upcoming = useMemo(
+  // Future-only bookings (excludes today, which the «Сегодня» card already covers) — the
+  // same set the «Ближайшие» section renders. `upcoming` is just this list capped at 5.
+  const upcomingAll = useMemo(
     () =>
       today == null
         ? []
         : (bookings ?? [])
           .filter(b => new Date(b.startsAt).toDateString() !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
-          .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-          .slice(0, 5),
+          .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
     [bookings, today],
   )
+
+  const upcoming = useMemo(() => upcomingAll.slice(0, 5), [upcomingAll])
 
   return (
     <div className="space-y-6">
@@ -99,10 +102,10 @@ export function DashboardIndividual() {
           {myProfile != null && (
             myProfile.innVerified ? (
               <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2.5 py-1 text-[12px] font-medium text-state-success">
-                <BadgeCheck size={13} /> \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D
+                <BadgeCheck size={13} /> Профиль подтверждён
               </span>
             ) : (
-              // No INN-verification UI exists yet \u2014 the prior CTA linked to
+              // No INN-verification UI exists yet — the prior CTA linked to
               // /master/profile, which has no INN flow (dead-end affordance).
               // Hide it until the verification entry point ships; the verified
               // badge above still renders once innVerified flips true.
@@ -153,7 +156,7 @@ export function DashboardIndividual() {
         <StatCard label="Сегодня" value={todayBookings.length} sub="записей" icon={<CalendarDays size={16} />} color="text-primary" />
         <StatCard
           label="Предстоящие"
-          value={(bookings ?? []).filter(b => b.status === 'PENDING' || b.status === 'CONFIRMED').length}
+          value={upcomingAll.length}
           sub="всего"
           icon={<CalendarDays size={16} />}
           color="text-accent"
@@ -242,7 +245,7 @@ export function DashboardIndividual() {
 /* ── Earnings Section ─────────────────────────────────────────────── */
 
 function EarningsSection() {
-  const { period, onChangePreset } = usePeriodSelector('month')
+  const [period, setPeriod] = useState<Period>(() => computePeriod('month', 0))
 
   const { from, to } = period
   const { data: earnings, isLoading } = useEarnings(from, to)
@@ -254,8 +257,8 @@ function EarningsSection() {
   const promoActive = (feeStatus?.daysRemaining ?? 0) > 0
   const commissionLabel = promoActive ? 'Комиссия (0% промо)' : 'Комиссия'
 
-  const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
-    onChangePreset(newPreset)
+  const handlePeriodChange = (p: Period) => {
+    setPeriod(p)
   }
 
   return (

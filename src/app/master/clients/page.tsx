@@ -178,7 +178,7 @@ function IndividualClientsPage() {
         actions={
           <div className="flex gap-1.5">
             {isClientImportEnabled() ? (
-              <Link href="/clients/import" data-testid="import-btn"
+              <Link href="/master/clients/import" data-testid="import-btn"
                 className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
                 <Upload size={14} /> Импорт
               </Link>

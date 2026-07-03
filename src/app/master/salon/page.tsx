@@ -278,8 +278,14 @@ function SalonMastersTab() {
           onEdit={() => openEdit(master)}
           onEditSchedule={() => setScheduleSheetMaster(master)}
           onEditServices={() => setServicesSheetMaster(master)}
-          onDelete={() => deactivateMaster.mutate(master.id)}
-          isDeleting={deactivateMaster.isPending}
+          onDelete={() => {
+            // Destructive: drops the master from booking flow. Confirm before firing.
+            if (window.confirm('Деактивировать этого мастера? Он(а) перестанет принимать записи через салон.')) {
+              deactivateMaster.mutate(master.id)
+            }
+          }}
+          // Per-card spinner — don't disable every card while one is being deactivated.
+          isDeleting={deactivateMaster.isPending && deactivateMaster.variables === master.id}
         />
       ))}
 

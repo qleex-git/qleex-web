@@ -4,13 +4,12 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useToday } from '@/hooks/useToday'
 import { CalendarDays, Settings, Star, TrendingUp, Users, UserX, User } from 'lucide-react'
-import { usePeriodSelector } from '@/components/master/PeriodSelector'
+import { computePeriod, type Period } from '@/components/master/PeriodSelector'
 import { PeriodSelector } from '@/components/master/PeriodSelector'
 import { EarningsChart } from '@/components/master/EarningsChart'
 import { useSalonStats } from '@/hooks/useSalonStats'
 import { useSalonMasters } from '@/hooks/useSalonMasters'
 import type { RevenueByDay } from '@/types/api'
-import type { PeriodPreset } from '@/components/master/PeriodSelector'
 import { QuickAction, DeltaBadge } from './shared'
 import { MasterBreakdownTable } from './MasterBreakdownTable'
 import { ModerationBanner } from '@/components/master/ModerationBanner'
@@ -20,7 +19,7 @@ import { mastersApi } from '@/lib/api'
 type ChartMode = 'revenue' | 'bookings'
 
 export function DashboardSalon() {
-  const { period, onChangePreset } = usePeriodSelector('month')
+  const [period, setPeriod] = useState<Period>(() => computePeriod('month', 0))
   const [chartMode, setChartMode] = useState<ChartMode>('revenue')
 
   const { from, to } = period
@@ -34,8 +33,8 @@ export function DashboardSalon() {
     retry: false,
   })
 
-  const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
-    onChangePreset(newPreset)
+  const handlePeriodChange = (p: Period) => {
+    setPeriod(p)
   }
 
   // Map timeline data to EarningsChart format

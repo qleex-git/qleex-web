@@ -41,6 +41,9 @@ export function ContentStudio() {
   const gen = useGenerateContent()
   const result = gen.data
   const bookingUrl = result?.bookingPath ? toClient(result.bookingPath) : null
+  // Attribute bookings made from these posts / the QR to the master's shared link
+  // (matches ShareProfileCard / ShareAssetsCard / ServiceShareButton).
+  const sharedUrl = bookingUrl ? `${bookingUrl}?source=shared` : null
 
   return (
     <section className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
@@ -94,11 +97,11 @@ export function ContentStudio() {
             </p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            {(result.variants ?? []).map((v) => <VariantCard key={v.label} variant={v} bookingUrl={bookingUrl} />)}
+            {(result.variants ?? []).map((v) => <VariantCard key={v.label} variant={v} bookingUrl={sharedUrl} />)}
           </div>
           {bookingUrl && (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border-rest bg-surface-tinted/40 p-4">
-              <StyledQr data={bookingUrl} size={140} />
+              <StyledQr data={sharedUrl ?? bookingUrl} size={140} />
               <span className="text-[12px] text-muted-foreground">QR на запись — для сторис или визитки</span>
             </div>
           )}

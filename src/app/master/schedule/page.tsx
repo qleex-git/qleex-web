@@ -151,9 +151,6 @@ export default function MasterSchedulePage() {
   const { data: exceptions = [] } = useScheduleExceptions()
   const upsertException = useUpsertScheduleException()
   const deleteException = useDeleteScheduleException()
-  const [customHoursDate, setCustomHoursDate] = useState<string | null>(null)
-  const [customStart, setCustomStart] = useState('10:00')
-  const [customEnd, setCustomEnd] = useState('18:00')
 
   const calendarStart = todayStr()
   const calendarDays = Array.from({ length: 30 }, (_, i) => addDays(calendarStart, i))
@@ -173,38 +170,6 @@ export default function MasterSchedulePage() {
         { onError: () => toast.error('Ошибка сохранения') },
       )
     }
-  }
-
-  function openCustomHours(dateStr: string) {
-    const existing = exceptionMap.get(dateStr)
-    if (existing?.type === 'CUSTOM_HOURS') {
-      setCustomStart(existing.startTime ?? '10:00')
-      setCustomEnd(existing.endTime ?? '18:00')
-    } else {
-      setCustomStart('10:00')
-      setCustomEnd('18:00')
-    }
-    setCustomHoursDate(dateStr)
-  }
-
-  function saveCustomHours() {
-    if (!customHoursDate) return
-    upsertException.mutate(
-      {
-        date: customHoursDate,
-        // F21 — literal narrows; explicit cast was a no-op.
-        type: 'CUSTOM_HOURS',
-        startTime: customStart,
-        endTime: customEnd,
-      },
-      {
-        onSuccess: () => {
-          setCustomHoursDate(null)
-          toast.success('Особые часы сохранены')
-        },
-        onError: () => toast.error('Ошибка сохранения'),
-      },
-    )
   }
 
   // ── Vacation ──
@@ -339,16 +304,7 @@ export default function MasterSchedulePage() {
       <ExceptionCalendar
         calendarDays={calendarDays}
         exceptionMap={exceptionMap}
-        customHoursDate={customHoursDate}
-        customStart={customStart}
-        customEnd={customEnd}
         onToggleDayOff={toggleDayOff}
-        onOpenCustomHours={openCustomHours}
-        onCustomStartChange={setCustomStart}
-        onCustomEndChange={setCustomEnd}
-        onSaveCustomHours={saveCustomHours}
-        onCloseCustomHours={() => setCustomHoursDate(null)}
-        isSaving={upsertException.isPending}
       />
 
       <VacationSection

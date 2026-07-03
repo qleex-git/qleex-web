@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import axios from 'axios'
 import dynamic from 'next/dynamic'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useInfiniteSalonClients, useSalonBirthdays } from '@/hooks/useSalonClientCrm'
@@ -84,8 +85,8 @@ export function SalonClientsPage() {
       URL.revokeObjectURL(url)
       toast.success('Экспорт загружен')
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { status?: number } }
-      if (axiosErr?.response?.status === 409) toast.error('Экспорт доступен раз в час')
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined
+      if (status === 409) toast.error('Экспорт доступен раз в час')
       else toast.error('Ошибка экспорта')
     } finally {
       setExporting(false)

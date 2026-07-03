@@ -147,7 +147,14 @@ export function MasterSidebar() {
   }
 
   const displayName = user?.name ?? 'Мастер'
-  const initials = displayName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
+  const initials =
+    displayName
+      .split(' ')
+      .filter(Boolean)
+      .map(w => w[0] ?? '')
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'М'
 
   return (
     <aside className="hidden md:flex sticky top-0 h-dvh w-[208px] shrink-0 flex-col overflow-y-auto rounded-br-[22px] border-r border-border-rest bg-white">

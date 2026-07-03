@@ -11,7 +11,10 @@ export function buildProfileSchema() {
     displayName: z.string().min(1, 'Введите имя'),
     bio: z.string().optional(),
     city: z.string().min(1, 'Выберите город'),
-    address: z.string().min(1, 'Укажите адрес').max(500),
+    // Optional on its own — at-home/выезд masters satisfy "location" with a service radius
+    // instead of a street address. The cross-field .refine() below requires one of the two
+    // (mirrors the backend hasLocation()), so this isn't a free pass.
+    address: z.string().max(500).optional(),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
     geoSource: z.enum(['MANUAL', 'BROWSER', 'GEOCODER', 'IMPORT']).optional(),
@@ -39,7 +42,12 @@ export function buildProfileSchema() {
     tags: z.array(z.string()).optional(),
     minAdvanceMinutes: z.union([z.number().int().min(0).max(10080), z.nan().transform(() => undefined)]).optional(),
     maxAdvanceDays: z.union([z.number().int().min(1).max(365), z.nan().transform(() => undefined)]).optional(),
-  })
+  }).refine(
+    // Bookable masters need a location: a street address OR a travel radius (выезд). Require at
+    // least one so an at-home master with only a radius can save (the backend allows this).
+    (d) => (d.address?.trim().length ?? 0) > 0 || (d.serviceRadiusKm ?? 0) > 0,
+    { message: 'Укажите адрес или включите выезд (радиус ≥ 1 км)', path: ['address'] },
+  )
 }
 
 export type ProfileFormData = z.infer<ReturnType<typeof buildProfileSchema>>

@@ -87,6 +87,9 @@ export default function MasterServicesPage() {
   })
 
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; message: string } | null>(null)
+  // The initial (non-force) soft-delete fires outside the `remove` mutation, so track its in-flight
+  // id here to disable that card's trash button → no double-click sending two DELETEs.
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const remove = useMutation({
     mutationFn: ({ id, force }: { id: string; force: boolean }) => mastersApi.deleteService(id, force),
@@ -95,6 +98,8 @@ export default function MasterServicesPage() {
   })
 
   function handleDelete(id: string) {
+    if (deletingId) return
+    setDeletingId(id)
     mastersApi.deleteService(id, false).then(() => {
       qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success('Услуга скрыта')
     }).catch((err) => {
@@ -102,7 +107,7 @@ export default function MasterServicesPage() {
         const msg = err?.response?.data?.message ?? err?.response?.data?.error ?? 'Есть предстоящие записи'
         setDeleteConfirm({ id, message: msg })
       } else { toast.error('Ошибка') }
-    })
+    }).finally(() => setDeletingId(null))
   }
 
   const reorder = useMutation({
@@ -113,6 +118,9 @@ export default function MasterServicesPage() {
       qc.setQueryData<MasterProfile | undefined>(['master', 'me'], (old) => {
         if (!old?.services) return old
         const map = new Map(old.services.map((s) => [s.id, s]))
+        // A concurrent delete can drop an id from the cache between drag-start and drop —
+        // bail rather than crash on `map.get(id)!` (mirrors the portfolio reorder guard).
+        if (!ids.every((id) => map.has(id))) return old
         return { ...old, services: ids.map((id, i) => ({ ...map.get(id)!, sortOrder: i })) }
       })
       return { prev }
@@ -187,9 +195,10 @@ export default function MasterServicesPage() {
               <FormTextarea {...register('aftercareText')} placeholder="Инструкции для клиента после визита" rows={3} maxLength={1000} />
               <p className="text-[11px] text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
             </Field>
-            {/* Variants — only for existing services */}
+            {/* Variants — only for existing services. Derive from the live cache, not the `editing`
+                snapshot taken at open-time, so create/update/delete reflect immediately. */}
             {editing && (
-              <VariantsSection serviceId={editing.id} variants={editing.variants ?? []} />
+              <VariantsSection serviceId={editing.id} variants={profile?.services.find((s) => s.id === editing.id)?.variants ?? []} />
             )}
 
             <div className="flex gap-2 pt-1">
@@ -221,7 +230,7 @@ export default function MasterServicesPage() {
           <SortableContext items={services.map(s => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-2">
               {services.map((s) => (
-                <SortableServiceCard key={s.id} s={s} slug={profile?.slug} onEdit={openEdit} onDelete={handleDelete} isDeleting={remove.isPending} showHandle={!showForm} />
+                <SortableServiceCard key={s.id} s={s} slug={profile?.slug} onEdit={openEdit} onDelete={handleDelete} isDeleting={deletingId === s.id || (remove.isPending && remove.variables?.id === s.id)} showHandle={!showForm} />
               ))}
             </div>
           </SortableContext>

@@ -166,7 +166,18 @@ export function CalendarSalonDayView({
           onSuccess: () => {
             if (columnChanged) {
               const newMasterId = targetColumnId === UNASSIGNED_KEY ? null : targetColumnId
-              assign.mutate({ bookingId, salonMasterId: newMasterId })
+              // The reschedule already landed; if the master reassignment fails we
+              // must surface it and refetch so the column move doesn't silently
+              // revert in the UI (mirrors the outer reschedule error handler).
+              assign.mutate(
+                { bookingId, salonMasterId: newMasterId },
+                {
+                  onError: () => {
+                    toast.error('Не удалось сменить мастера')
+                    invalidate()
+                  },
+                },
+              )
             }
             toast.success('Запись перенесена')
           },

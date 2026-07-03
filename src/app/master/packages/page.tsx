@@ -69,6 +69,16 @@ export default function PackagesPage() {
       toast.error('Заполните все обязательные поля: название, услуга и цена')
       return
     }
+    // Empty fields become NaN via Number(''); the backend requires ≥2 sessions / ≥7 days, so
+    // catch it here with a clear message instead of a raw 400 toast.
+    if (Number.isNaN(data.sessionsTotal) || data.sessionsTotal < 2) {
+      toast.error('Количество сеансов — минимум 2')
+      return
+    }
+    if (Number.isNaN(data.validDays) || data.validDays < 7) {
+      toast.error('Срок действия — минимум 7 дней')
+      return
+    }
 
     if (editing) {
       update.mutate({ id: editing.id, data }, { onSuccess: closeForm })

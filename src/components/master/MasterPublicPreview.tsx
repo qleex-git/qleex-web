@@ -11,7 +11,9 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
  */
 export function MasterPublicPreview({ profile }: { profile: MasterProfile }) {
   const activeServices = (profile.services ?? []).filter((s) => s.active !== false)
-  const minPrice = activeServices.length ? Math.min(...activeServices.map((s) => s.price)) : null
+  // Guard against a null/undefined price yielding NaN from Math.min.
+  const pricedServices = activeServices.filter((s) => typeof s.price === 'number')
+  const minPrice = pricedServices.length ? Math.min(...pricedServices.map((s) => s.price)) : null
   const initials = profile.displayName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 
   return (

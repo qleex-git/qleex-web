@@ -128,7 +128,9 @@ export function MasterBottomNav() {
     href: toCtxPath('master', shortPath, ctx),
     icon,
     label,
-    badge: shortPath === '/chats' ? (chatUnread ?? 0) : undefined,
+    badge: shortPath === '/chats' ? (chatUnread ?? 0)
+      : shortPath === '/bookings' ? (unread ?? 0)
+        : undefined,
   }))
 
   // Resolve hrefs, drop flag-hidden items, then drop any section left empty.

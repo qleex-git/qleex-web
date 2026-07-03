@@ -39,14 +39,16 @@ function errMessage(e: unknown, fallback: string): string {
 
 export default function ClientImportPage() {
   // Build-time flag guard — mirrors the backend app.clients.import.enabled gate so a deep-linked URL
-  // doesn't render a half-feature when the surface is off.
+  // doesn't render a half-feature when the surface is off. notFound() is valid inside a Client
+  // Component (the App Router renders the nearest not-found boundary) — same pattern as the
+  // calendar-sync page.
   if (!isClientImportEnabled()) notFound()
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Импорт базы клиентов"
-        description="Загрузите CSV из YCLIENTS / DIKIDI / Excel — проверьте — импортируйте"
+        description="Загрузите CSV из YCLIENTS / DIKIDI — проверьте — импортируйте"
       />
       <ImportWizard />
     </div>
@@ -162,7 +164,7 @@ function UploadStep({
           Проверить файл
         </Button>
         <Button asChild variant="outline">
-          <Link href="/clients">Отмена</Link>
+          <Link href="/master/clients">Отмена</Link>
         </Button>
       </div>
     </div>
@@ -268,7 +270,7 @@ function ResultStep({
 
       <div className="flex gap-2">
         <Button asChild>
-          <Link href="/clients" data-testid="import-done-btn">Готово</Link>
+          <Link href="/master/clients" data-testid="import-done-btn">Готово</Link>
         </Button>
         {!reverted ? (
           <AlertDialog>

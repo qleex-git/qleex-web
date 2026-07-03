@@ -501,7 +501,7 @@ function ServicesBomSection() {
 type BomLine = { inventoryItemId: string; name: string; unit: string; qty: string }
 
 function ServiceBomEditor({ service, items }: { service: MasterService; items: InventoryItem[] }) {
-  const { data: materials, isLoading } = useServiceMaterials(service.id)
+  const { data: materials, isLoading, isError } = useServiceMaterials(service.id)
   const save = useSetServiceMaterials()
   const [lines, setLines] = useState<BomLine[] | null>(null)
   const [pickId, setPickId] = useState('')
@@ -549,6 +549,16 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
 
   if (isLoading && lines === null) {
     return <div className="border-t border-border-rest p-4"><div className="h-10 w-full rounded-xl motion-shimmer" /></div>
+  }
+
+  // BOM load failed → don't render an empty editor (looks like "no materials"); saving from it would
+  // overwrite the real, unseen BOM. Block until a reload succeeds.
+  if (isError && lines === null) {
+    return (
+      <div className="border-t border-border-rest p-4">
+        <p className="text-[12px] text-state-error">Не удалось загрузить состав. Обновите страницу перед изменением — иначе сохранение перезапишет материалы.</p>
+      </div>
+    )
   }
 
   return (

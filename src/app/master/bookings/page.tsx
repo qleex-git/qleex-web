@@ -47,7 +47,7 @@ function MasterBookingsPageInner() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const apiStatus = statusFilter === 'all' ? undefined : statusFilter
-  const { data: bookings, isLoading, refetch } = useBookings(apiStatus)
+  const { data: bookings, isLoading, isFetching, refetch } = useBookings(apiStatus)
   const confirm = useConfirmBooking()
   const complete = useCompleteBooking()
   const noShow = useNoShow()
@@ -55,7 +55,11 @@ function MasterBookingsPageInner() {
 
   useOpenBookingFromQuery({ bookings, isLoading, setSelectedBooking, activeStatuses: [] })
 
-  const filtered = (bookings ?? [])
+  // Switching the status filter swaps the query key; if that key was cached the
+  // refetch keeps `isLoading` false, so the OLD rows linger. Gate the skeleton on
+  // isFetching too and suppress the stale list while the new status loads.
+  const showSkeleton = isLoading || isFetching
+  const filtered = (showSkeleton ? [] : (bookings ?? []))
     .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
 
   return (
@@ -84,7 +88,7 @@ function MasterBookingsPageInner() {
 
         {/* Mobile cards */}
         <div className="space-y-3 md:hidden">
-          {isLoading && Array.from({ length: 4 }).map((_, i) => (
+          {showSkeleton && Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-28 w-full rounded-2xl motion-shimmer" />
           ))}
           {filtered.map((b) => (
@@ -102,7 +106,7 @@ function MasterBookingsPageInner() {
               noShowing={noShow.isPending && noShow.variables === b.id}
             />
           ))}
-          {!isLoading && filtered.length === 0 && (
+          {!showSkeleton && filtered.length === 0 && (
             <EmptyState
               icon={<CalendarDays size={24} />}
               title="Записей пока нет"
@@ -126,7 +130,7 @@ function MasterBookingsPageInner() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-rest">
-                {isLoading && Array.from({ length: 6 }).map((_, i) => (
+                {showSkeleton && Array.from({ length: 6 }).map((_, i) => (
                   <tr key={i}>{Array.from({ length: 4 }).map((_, j) => (
                     // eslint-disable-next-line jsx-a11y/control-has-associated-label
                     <td key={j} className="px-5 py-3"><div className="h-4 w-24 rounded motion-shimmer" /></td>
@@ -182,7 +186,7 @@ function MasterBookingsPageInner() {
               </tbody>
             </table>
           </div>
-          {!isLoading && filtered.length === 0 && (
+          {!showSkeleton && filtered.length === 0 && (
             <EmptyState icon={<CalendarDays size={24} />} title="Записей пока нет"
               description="Заполните профиль и добавьте услуги"
               primaryAction={{ label: 'Заполнить профиль', href: '/master/profile' }}

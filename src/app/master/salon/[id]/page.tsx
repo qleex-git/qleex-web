@@ -21,7 +21,7 @@ import {
   useSalonMasterDetailStats,
 } from '@/hooks/useSalonMasterSchedule'
 import { useReplaceSalonMasterSchedule, useReplaceSalonMasterServices } from '@/hooks/useSalonMasters'
-import { PeriodSelector, usePeriodSelector, type PeriodPreset } from '@/components/master/PeriodSelector'
+import { PeriodSelector, computePeriod, type Period } from '@/components/master/PeriodSelector'
 import { EarningsChart } from '@/components/master/EarningsChart'
 import { BufferSelector } from '@/app/master/schedule/BufferSelector'
 import { ExceptionCalendar } from '@/app/master/schedule/ExceptionCalendar'
@@ -42,17 +42,17 @@ export default function SalonMasterDetailPage() {
   const params = useParams<{ id: string }>()
   const smId = params.id
   // ── Data ──
-  const { data: masters } = useSalonMasters()
+  const { data: masters, isLoading: mastersLoading } = useSalonMasters()
   const master = masters?.find(m => m.id === smId)
 
   // ── Stats ──
-  const { period, onChangePreset } = usePeriodSelector('month')
+  const [period, setPeriod] = useState<Period>(() => computePeriod('month', 0))
   const [chartMode, setChartMode] = useState<ChartMode>('revenue')
   const { from, to } = period
   const { data: stats, isLoading: statsLoading } = useSalonMasterDetailStats(smId, from, to)
 
-  const handlePeriodChange = (_p: typeof period, newPreset: PeriodPreset) => {
-    onChangePreset(newPreset)
+  const handlePeriodChange = (p: Period) => {
+    setPeriod(p)
   }
 
   const chartData: RevenueByDay[] = useMemo(() => {
@@ -130,10 +130,6 @@ export default function SalonMasterDetailPage() {
     [todayKey], // eslint-disable-line react-hooks/exhaustive-deps
   )
 
-  const [customHoursDate, setCustomHoursDate] = useState<string | null>(null)
-  const [customStart, setCustomStart] = useState('09:00')
-  const [customEnd, setCustomEnd] = useState('18:00')
-
   const handleToggleDayOff = useCallback((date: string) => {
     const existing = exceptionMap.get(date)
     if (existing?.type === 'DAY_OFF') {
@@ -146,14 +142,6 @@ export default function SalonMasterDetailPage() {
     }
   }, [exceptionMap, upsertException, deleteException])
 
-  const handleSaveCustomHours = useCallback(() => {
-    if (!customHoursDate) return
-    upsertException.mutate(
-      // F21 — literal narrows; explicit cast was a no-op.
-      { date: customHoursDate, type: 'CUSTOM_HOURS', startTime: customStart, endTime: customEnd },
-      { onSuccess: () => setCustomHoursDate(null) },
-    )
-  }, [customHoursDate, customStart, customEnd, upsertException])
 
   // ── Vacation ──
   const setVacation = useSetSalonMasterVacation(smId)
@@ -206,11 +194,23 @@ export default function SalonMasterDetailPage() {
   if (!auth) return null
 
   if (!master) {
+    // Still loading the owner's roster → skeleton. Loaded but this id isn't in it (foreign salon /
+    // deleted / no access) → not-found, not a perpetual shimmer. useSalonMasters is owner-scoped,
+    // so this also covers a non-owner deep-linking by UUID.
+    if (mastersLoading) {
+      return (
+        <div className="space-y-4">
+          <div className="h-8 w-40 rounded-xl motion-shimmer" />
+          <div className="h-24 rounded-2xl motion-shimmer" />
+          <div className="h-64 rounded-2xl motion-shimmer" />
+        </div>
+      )
+    }
     return (
-      <div className="space-y-4">
-        <div className="h-8 w-40 rounded-xl motion-shimmer" />
-        <div className="h-24 rounded-2xl motion-shimmer" />
-        <div className="h-64 rounded-2xl motion-shimmer" />
+      <div className="py-16 text-center">
+        <p className="text-[15px] font-medium text-foreground">Мастер не найден</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Возможно, он удалён или у вас нет доступа.</p>
+        <Link href="/master/salon" className="mt-4 inline-block text-[13px] font-medium text-primary hover:underline">← К салону</Link>
       </div>
     )
   }
@@ -319,16 +319,7 @@ export default function SalonMasterDetailPage() {
       <ExceptionCalendar
         calendarDays={calendarDays}
         exceptionMap={exceptionMap}
-        customHoursDate={customHoursDate}
-        customStart={customStart}
-        customEnd={customEnd}
         onToggleDayOff={handleToggleDayOff}
-        onOpenCustomHours={(date) => { setCustomHoursDate(date); setCustomStart('09:00'); setCustomEnd('18:00') }}
-        onCustomStartChange={setCustomStart}
-        onCustomEndChange={setCustomEnd}
-        onSaveCustomHours={handleSaveCustomHours}
-        onCloseCustomHours={() => setCustomHoursDate(null)}
-        isSaving={upsertException.isPending}
       />
 
       <VacationSection

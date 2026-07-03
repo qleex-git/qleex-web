@@ -130,7 +130,7 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
         </select>
         {scheme === 'PERCENT_OF_REVENUE' ? (
           <input
-            type="number" inputMode="decimal" min="0" max="100" step="1"
+            type="number" inputMode="decimal" min="0" max="100" step="0.01"
             aria-label="Процент от выручки" placeholder="%"
             value={percent} onChange={(e) => setPercent(e.target.value)}
             className="h-9 w-24 rounded-lg border border-border-rest px-2 text-sm"

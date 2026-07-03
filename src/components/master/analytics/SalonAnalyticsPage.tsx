@@ -69,7 +69,7 @@ export function SalonAnalyticsPage() {
               type KpiDef = { id: string; el: React.ReactNode; visible: boolean }
               const kpis: KpiDef[] = [
                 { id: 'bookings',  visible: true,              el: <KPICard title="Записей"   value={d.totalBookings}                                                                     icon={<CalendarDays size={16} />} delta={d.deltaBookingsPercent} /> },
-                { id: 'gmv',       visible: true,              el: <KPICard title="Выручка"   value={`${(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`}                                 icon={<TrendingUp  size={16} />} delta={d.deltaGmvPercent} /> },
+                { id: 'gmv',       visible: true,              el: <KPICard title="Выручка"   value={`${Math.round(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`}                                 icon={<TrendingUp  size={16} />} delta={d.deltaGmvPercent} /> },
                 { id: 'completed', visible: true,              el: <KPICard title="Завершено" value={`${d.completedBookings}${d.completionRate != null ? ` (${Math.round(d.completionRate)}%)` : ''}`} icon={<CheckCircle size={16} />} /> },
                 { id: 'rating',    visible: true,              el: <KPICard title="Рейтинг"   value={d.avgRating?.toFixed(1) ?? '—'}                                                       icon={<Star        size={16} />} /> },
                 { id: 'clients',   visible: true,              el: <KPICard title="Клиенты"   value={d.uniqueClients}                                                                     icon={<Users       size={16} />} /> },
@@ -180,7 +180,7 @@ export function SalonAnalyticsPage() {
                     <p className="text-[13px] font-medium text-foreground truncate">{m.displayName}</p>
                     <div className="flex items-center gap-2 text-[11px] text-foreground/50">
                       <span>{m.totalBookings} записей</span>
-                      <span>{(m.gmvKopecks / 100).toLocaleString('ru-RU')} ₽</span>
+                      <span>{Math.round(m.gmvKopecks / 100).toLocaleString('ru-RU')} ₽</span>
                       {m.avgRating != null && <span>{m.avgRating.toFixed(1)} ★</span>}
                     </div>
                   </div>
@@ -300,7 +300,7 @@ export function SalonAnalyticsPage() {
                         <tr key={s.serviceId} className="border-b border-border-rest last:border-0">
                           <td className="py-2 pr-3 text-foreground font-medium">{s.name}</td>
                           <td className="py-2 pr-3 text-right text-foreground/60">{s.bookings}</td>
-                          <td className="py-2 pr-3 text-right text-foreground/60">{(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
+                          <td className="py-2 pr-3 text-right text-foreground/60">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
                           <td className="py-2 pr-3 text-right text-foreground/60">{s.completionRate != null ? `${Math.round(s.completionRate)}%` : '—'}</td>
                           <td className="py-2 text-right text-foreground/60">{s.avgRating?.toFixed(1) ?? '—'}</td>
                         </tr>
@@ -337,7 +337,7 @@ export function SalonAnalyticsPage() {
                   </div>
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
                     <p className="text-[11px] text-foreground/50">К выплате</p>
-                    <p className="text-[14px] font-semibold text-accent">{((d.gmvKopecks - d.platformFeeKopecks) / 100).toLocaleString('ru-RU')} ₽</p>
+                    <p className="text-[14px] font-semibold text-accent">{Math.round((d.gmvKopecks - d.platformFeeKopecks) / 100).toLocaleString('ru-RU')} ₽</p>
                   </div>
                 </div>
               </div>

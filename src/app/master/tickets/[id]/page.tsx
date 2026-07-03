@@ -3,10 +3,11 @@
 import { useTicket, useAddReply } from '@/hooks/useTickets'
 import { TicketDetail } from '@/components/shared/TicketDetail'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 
 export default function MasterTicketDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const router = useRouter()
   const { data: detail, isLoading } = useTicket(id)
   const addReply = useAddReply()
 
@@ -19,7 +20,15 @@ export default function MasterTicketDetailPage() {
     )
   }
 
-  if (!detail) return null
+  if (!detail) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-[15px] font-medium text-foreground">Обращение не найдено</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Возможно, оно было удалено или ссылка устарела.</p>
+        <button onClick={() => router.back()} className="mt-4 text-[13px] font-medium text-primary hover:underline">← Назад</button>
+      </div>
+    )
+  }
 
   return (
     <div className="h-[calc(100dvh-8rem)]">

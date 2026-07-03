@@ -53,7 +53,7 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
           uploading={upload.isPending}
           onUpload={(file) => bookingId && upload.mutate({ clientId, bookingId, type: 'BEFORE', file })}
           onDelete={(photoId) => remove.mutate({ clientId, photoId })}
-          deleting={remove.isPending}
+          deleting={remove.isPending && remove.variables?.photoId === beforePhotos[beforePhotos.length - 1]?.id}
         />
         <PhotoSlot
           label="После"
@@ -64,7 +64,7 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
           uploading={upload.isPending}
           onUpload={(file) => bookingId && upload.mutate({ clientId, bookingId, type: 'AFTER', file })}
           onDelete={(photoId) => remove.mutate({ clientId, photoId })}
-          deleting={remove.isPending}
+          deleting={remove.isPending && remove.variables?.photoId === afterPhotos[afterPhotos.length - 1]?.id}
         />
       </div>
     </div>

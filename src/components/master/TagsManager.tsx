@@ -63,6 +63,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
     }
     updateTag.mutate({ tagId: editId, data: { name: trimmed, color: editColor || undefined } }, {
       onSuccess: () => setEditId(null),
+      onError: () => toast.error('Не удалось сохранить тег'),
     })
   }
 
@@ -70,6 +71,7 @@ export function TagsManager({ open, onOpenChange }: TagsManagerProps) {
     if (!deleteId) return
     deleteTag.mutate(deleteId, {
       onSuccess: () => setDeleteId(null),
+      onError: () => toast.error('Не удалось удалить тег'),
     })
   }
 

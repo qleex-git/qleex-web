@@ -110,6 +110,11 @@ vi.mock('next/navigation', () => ({
   }),
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({}),
+  // No-op so a feature-flag-off page that calls notFound() in a test (e.g. calendar-sync,
+  // which is default-off) doesn't crash with "No notFound export on the mock". Tests that
+  // assert notFound() behaviour override this with their own per-file mock.
+  notFound: vi.fn(),
 }))
 
 // Mock next/image

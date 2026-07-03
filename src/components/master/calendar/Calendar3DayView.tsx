@@ -25,6 +25,8 @@ interface Calendar3DayViewProps {
 
 export function Calendar3DayView({ date, bookings, nextWeekBookings, schedule, onSelectBooking }: Calendar3DayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  // The visible range we've already auto-scrolled — so booking refetches don't re-scroll.
+  const scrolledKeyRef = useRef('')
   // F106: SSR-safe today via the shared hook. Returns null during the initial
   // render and refreshes at local midnight thereafter.
   const today = useToday()
@@ -90,13 +92,36 @@ export function Calendar3DayView({ date, bookings, nextWeekBookings, schedule, o
     if (booking) onSelectBooking(booking)
   }
 
+  // Auto-scroll: to current time when today is in the visible 3-day window, else
+  // to the first booking. Mirrors CalendarDayView's two-branch guard so we never
+  // scroll to "now" on a window that doesn't contain today.
   useEffect(() => {
-    if (!scrollRef.current) return
-    const now = new Date()
-    const nowMinutes = now.getHours() * 60 + now.getMinutes()
-    const targetPx = (nowMinutes - gridConfig.startHour * 60) * (HOUR_HEIGHT_PX / 60) - scrollRef.current.clientHeight * 0.4
-    scrollRef.current.scrollTo({ top: Math.max(0, targetPx), behavior: 'smooth' })
-  }, [gridConfig.startHour])
+    const container = scrollRef.current
+    if (!container) return
+    // Auto-scroll ONCE per visible 3-day window — dayColumns is in the deps for the "first booking"
+    // branch but changes on every booking refetch, so guard against re-scrolling the user's view.
+    const key = days[0]?.toDateString() ?? ''
+    if (scrolledKeyRef.current === key) return
+
+    let targetPx: number
+    if (todayIndex >= 0) {
+      const now = new Date()
+      const nowMinutes = now.getHours() * 60 + now.getMinutes()
+      targetPx = (nowMinutes - gridConfig.startHour * 60) * (HOUR_HEIGHT_PX / 60) - container.clientHeight * 0.4
+    } else {
+      const firstBlock = dayColumns
+        .flat()
+        .reduce<CalendarBlock | null>(
+          (earliest, b) => (earliest === null || b.startsAt < earliest.startsAt ? b : earliest),
+          null,
+        )
+      if (!firstBlock) return // bookings not loaded yet — retry next render, don't mark done
+      targetPx = bookingTopPx(firstBlock.startsAt, gridConfig.startHour) - HOUR_HEIGHT_PX
+    }
+
+    scrolledKeyRef.current = key
+    container.scrollTo({ top: Math.max(0, targetPx), behavior: 'smooth' })
+  }, [days, gridConfig.startHour, todayIndex, dayColumns])
 
   return (
     <div ref={scrollRef} className="overflow-y-auto flex-1" style={{ scrollBehavior: 'smooth' }}>

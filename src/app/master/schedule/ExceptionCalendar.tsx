@@ -5,16 +5,7 @@ import { formatDate, formatWeekday, type ExceptionEntry } from './schedule-utils
 interface ExceptionCalendarProps {
   calendarDays: string[]
   exceptionMap: Map<string, ExceptionEntry>
-  customHoursDate: string | null
-  customStart: string
-  customEnd: string
   onToggleDayOff: (date: string) => void
-  onOpenCustomHours: (date: string) => void
-  onCustomStartChange: (value: string) => void
-  onCustomEndChange: (value: string) => void
-  onSaveCustomHours: () => void
-  onCloseCustomHours: () => void
-  isSaving: boolean
 }
 
 export function ExceptionCalendar({

@@ -26,7 +26,7 @@ function toDateStr(d: Date) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-function computePeriod(preset: PeriodPreset, offset: number): Period {
+export function computePeriod(preset: PeriodPreset, offset: number): Period {
   const now = new Date()
   let from: Date
   let to: Date
@@ -99,6 +99,11 @@ export function usePeriodSelector(defaultPreset: PeriodPreset = 'month') {
 }
 
 export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
+  // This picker OWNS preset/offset — it is the source of truth for navigation and reports every
+  // change via onChange(period, preset). Parents must STORE what onChange reports and feed it back
+  // as `value` (which is display-only, for the label). A parent that instead recomputes/resets on
+  // change (e.g. via usePeriodSelector.onChangePreset) makes Prev/Next snap back to the current
+  // period — so keep the store-what-you-get contract.
   const [preset, setPresetState] = useState<PeriodPreset>('month')
   const [offset, setOffset] = useState(0)
 

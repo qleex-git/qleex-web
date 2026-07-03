@@ -107,23 +107,26 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                 assigned ? 'border-primary/30' : 'border-border-rest',
               )}
             >
-              {/* Checkbox row */}
-              <button
-                onClick={() => toggleService(svc.id)}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left"
-              >
-                <div className={cn(
-                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
-                  assigned ? 'border-primary bg-primary' : 'border-border-rest',
-                )}>
-                  {assigned && <Check size={12} className="text-white" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-foreground truncate">{svc.title}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {svc.price.toLocaleString('ru-RU')} ₽ · {svc.durationMinutes} мин
-                  </p>
-                </div>
+              {/* Checkbox row — the chevron is a sibling of the toggle button, not nested inside it
+                  (a <button> inside a <button> is invalid HTML). */}
+              <div className="flex w-full items-center gap-3 px-4 py-3">
+                <button
+                  onClick={() => toggleService(svc.id)}
+                  className="flex flex-1 min-w-0 items-center gap-3 text-left"
+                >
+                  <div className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
+                    assigned ? 'border-primary bg-primary' : 'border-border-rest',
+                  )}>
+                    {assigned && <Check size={12} className="text-white" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold text-foreground truncate">{svc.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {svc.price.toLocaleString('ru-RU')} ₽ · {svc.durationMinutes} мин
+                    </p>
+                  </div>
+                </button>
                 {assigned && (
                   <button
                     onClick={(e) => { e.stopPropagation(); setExpandedId(expanded ? null : svc.id) }}
@@ -133,7 +136,7 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                     <ChevronDown size={14} className={cn('transition-transform', expanded && 'rotate-180')} />
                   </button>
                 )}
-              </button>
+              </div>
 
               {/* Override fields */}
               {expanded && assignment && (

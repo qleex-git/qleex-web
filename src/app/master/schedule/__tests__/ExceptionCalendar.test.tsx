@@ -15,15 +15,7 @@ describe('ExceptionCalendar', () => {
       <ExceptionCalendar
         calendarDays={calendarDays}
         exceptionMap={new Map()}
-        customHoursDate={null}
-        customStart="" customEnd=""
         onToggleDayOff={vi.fn()}
-        onOpenCustomHours={vi.fn()}
-        onCustomStartChange={vi.fn()}
-        onCustomEndChange={vi.fn()}
-        onSaveCustomHours={vi.fn()}
-        onCloseCustomHours={vi.fn()}
-        isSaving={false}
       />,
     )
     // Should render 7 day buttons
@@ -37,15 +29,7 @@ describe('ExceptionCalendar', () => {
       <ExceptionCalendar
         calendarDays={calendarDays}
         exceptionMap={new Map()}
-        customHoursDate={null}
-        customStart="" customEnd=""
         onToggleDayOff={onToggle}
-        onOpenCustomHours={vi.fn()}
-        onCustomStartChange={vi.fn()}
-        onCustomEndChange={vi.fn()}
-        onSaveCustomHours={vi.fn()}
-        onCloseCustomHours={vi.fn()}
-        isSaving={false}
       />,
     )
     const buttons = screen.getAllByRole('button')
@@ -62,15 +46,7 @@ describe('ExceptionCalendar', () => {
       <ExceptionCalendar
         calendarDays={calendarDays}
         exceptionMap={exceptions}
-        customHoursDate={null}
-        customStart="" customEnd=""
         onToggleDayOff={vi.fn()}
-        onOpenCustomHours={vi.fn()}
-        onCustomStartChange={vi.fn()}
-        onCustomEndChange={vi.fn()}
-        onSaveCustomHours={vi.fn()}
-        onCloseCustomHours={vi.fn()}
-        isSaving={false}
       />,
     )
     // Day-off should have line-through or error styling
