@@ -173,10 +173,12 @@ export const mastersApi = {
 
   getMyFeeStatus: () => api.get<ApiResponse<FeeStatus>>('/app/masters/me/fee-status'),
 
-  createProfile: (data: UpsertMasterProfileDto) =>
+  // `cityPending` ("моего города нет в списке") isn't in the generated schema yet —
+  // widen here so the off-platform waitlist flow can send it type-safely.
+  createProfile: (data: UpsertMasterProfileDto & { cityPending?: boolean }) =>
     api.post<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
-  updateProfile: (data: UpsertMasterProfileDto) =>
+  updateProfile: (data: UpsertMasterProfileDto & { cityPending?: boolean }) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me', data),
 
   /**

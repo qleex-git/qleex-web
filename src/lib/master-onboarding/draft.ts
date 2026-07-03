@@ -33,6 +33,12 @@ export interface OnboardingDraft {
   // addService с category=OTHER.
   customServices: { title: string; price: number; durationMinutes: number }[]
   address: string
+  // Off-platform city ("моего города нет в списке") flag — additive optional (no
+  // version bump). Persisted so a refresh between picking the off-platform city and
+  // pressing «Далее» doesn't drop the pending intent (which would strand the master on
+  // an unsupported city the supported-list guard then rejects). Older drafts lack it →
+  // restored as false.
+  cityPending?: boolean
   // Geocoded point for the address — persisted so a refresh doesn't drop the
   // map-pin precision (resuming with null coords would re-grade the address as
   // MANUAL/NEEDS_VERIFICATION instead of the geocoded EXACT it had).

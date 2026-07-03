@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { Sparkles, Check, Circle, ArrowRight, ChevronDown, Rocket, MapPin, Store, User, CheckCircle2 } from 'lucide-react'
+import { Sparkles, Check, Circle, ArrowRight, ChevronDown, Rocket, Store, User, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import type { MasterProfile } from '@/types/api'
@@ -108,7 +108,7 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
           data-testid="profile-setup-create-cta"
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
         >
-          <MapPin size={15} /> Создать профиль
+          Создать профиль <ArrowRight size={15} />
         </Link>
       </div>
     )

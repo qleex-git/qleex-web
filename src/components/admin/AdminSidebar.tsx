@@ -21,6 +21,7 @@ import {
   ClipboardCheck,
   Mail,
   MapPinned,
+  Globe,
   AlertTriangle,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
@@ -51,6 +52,7 @@ function buildAdminNav(): NavItem[] {
     { shortPath: '/payments',         icon: CreditCard,      label: 'Платежи',      permission: 'VIEW_PAYMENTS', visible: showPaymentProcessingUi },
     { shortPath: '/payouts',          icon: Banknote,        label: 'Выплаты',      permission: 'VIEW_PAYOUTS',  visible: showPayoutUi },
     { shortPath: '/moderation',       icon: ShieldCheck,     label: 'Модерация',    permission: 'MODERATE_MASTERS' },
+    { shortPath: '/city-requests',    icon: Globe,           label: 'Заявки городов', permission: 'MODERATE_MASTERS' },
     { shortPath: '/location-quality', icon: MapPinned,       label: 'Качество адресов', permission: 'MODERATE_PORTFOLIO' },
     { shortPath: '/email-campaigns',  icon: Mail,            label: 'Email-рассылки', permission: 'MANAGE_EMAIL_CAMPAIGNS' },
     { shortPath: '/audit',            icon: ScrollText,      label: 'Аудит',        permission: 'VIEW_AUDIT_LOG' },

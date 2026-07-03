@@ -158,6 +158,13 @@ export const adminApi = {
   unblockMaster: (id: string, reason: string) =>
     api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/unblock`, { reason }),
 
+  // Off-platform city requests — masters who chose "моего города нет в списке"
+  // (city_id IS NULL). Read-only; surfaces demand to decide which city to launch next.
+  listCityRequests: (page = 0, size = 100) =>
+    api.get<ApiResponse<AdminMasterModerationDto[]>>('/admin/masters/city-requests', {
+      params: { page, size },
+    }),
+
   // Stuck payments
   listStuckPayments: (hours = 6) =>
     api.get<ApiResponse<StuckPayment[]>>('/admin/payments/stuck', { params: { hours } }),

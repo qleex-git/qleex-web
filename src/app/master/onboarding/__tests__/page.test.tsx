@@ -13,6 +13,13 @@ vi.mock('@/hooks/useCities', () => ({
   useCities: () => ({ data: [{ id: 'c1', name: 'Москва' }] }),
 }))
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
+// CityAutocomplete's "моего города нет в списке" mode searches DaData for a city.
+// Default to [] so the unrelated step-5 address picker (useMapReverse) never sees
+// `undefined.then`; the waitlist test overrides it with a city suggestion.
+vi.mock('@/lib/location/geocoding', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/location/geocoding')>()),
+  searchAddress: vi.fn(async () => []),
+}))
 
 const draftMock = { value: null as unknown }
 vi.mock('@/lib/master-onboarding/draft', () => ({
@@ -33,6 +40,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/lib/api', () => ({ mastersApi: api }))
 
 import MasterOnboardingPage from '../page'
+import { searchAddress } from '@/lib/location/geocoding'
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -140,5 +148,39 @@ describe('master onboarding wizard', () => {
     await user.click(screen.getByRole('button', { name: 'Пропустить' }))
     expect(await screen.findByText('Профиль готов! 🎉')).toBeInTheDocument()
     confirmSpy.mockRestore()
+  })
+
+  it('off-platform city: «Моего города нет» → DaData pick → waitlist → «город скоро появится» (no dead-end)', async () => {
+    const user = userEvent.setup()
+    api.getMyProfile.mockResolvedValue({ data: { data: null } })
+    api.createProfile.mockResolvedValue({ data: { data: {} } })
+    vi.mocked(searchAddress).mockResolvedValue([
+      { value: 'г Урюпинск', data: { city: 'Урюпинск', fias_id: 'fias-uru' } },
+    ] as never)
+
+    renderPage()
+    await screen.findByText('Кто вы?')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // step 0 → 1
+
+    await user.type(await screen.findByLabelText('Имя или название'), 'Мастер')
+
+    // Open the city picker and switch to the off-platform ("нет в списке") mode.
+    await user.click(screen.getByLabelText('Город'))
+    await user.click(await screen.findByRole('button', { name: /Моего города нет в списке/ }))
+
+    // Type the city → a DaData suggestion appears → pick it (verifies the city).
+    await user.type(screen.getByLabelText('Город'), 'Урюпинск')
+    await user.click(await screen.findByText('г Урюпинск'))
+
+    // Proceed → backend gets the waitlist flag, and we land on the "город скоро" screen
+    // (NOT a dead-end, and NOT the normal step-2 «Чем вы занимаетесь?»).
+    await user.click(screen.getByRole('button', { name: 'Далее' }))
+
+    await waitFor(() =>
+      expect(api.createProfile).toHaveBeenCalledWith(
+        expect.objectContaining({ city: 'Урюпинск', cityPending: true }),
+      ),
+    )
+    expect(await screen.findByText(/Ваш город скоро появится/)).toBeInTheDocument()
   })
 })

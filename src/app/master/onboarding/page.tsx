@@ -7,9 +7,12 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { mastersApi } from '@/lib/api'
 import { useCities } from '@/hooks/useCities'
+import { FALLBACK_CITIES } from '@/stores/city'
 import { track } from '@/lib/analytics'
 import { isAxiosError } from 'axios'
+import { isApiError } from '@/lib/api-error'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
+import { CityAutocomplete, normalizeCityName } from '@/components/master/CityAutocomplete'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useUpload } from '@/hooks/useUpload'
@@ -18,7 +21,7 @@ import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
-import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard } from 'lucide-react'
+import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard, MapPin } from 'lucide-react'
 
 import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/location/geo-source'
 import Image from 'next/image'
@@ -29,6 +32,9 @@ import { GradientText } from '@/components/shared/GradientText'
 // 3 = services, 4 = schedule, 5 = location, 6 = photos, 7 = done.
 const TOTAL_STEPS = 7 // steps shown in the progress bar (done screen excluded)
 const MAX_ONBOARDING_PHOTOS = 3
+// Terminal screen for an off-platform city ("моего города нет в списке") — reached
+// straight after step 1 (no services/schedule/address for a not-yet-launched city).
+const STEP_CITY_PENDING = 8
 
 type DraftServices = Record<string, { selected: boolean; price: number; durationMinutes: number }>
 // Своя услуга для «Другое» — без шаблона; уходит через тот же addService с category=OTHER.
@@ -39,6 +45,18 @@ const SCHEDULE_PRESETS: { label: string; days: string[]; start: string; end: str
   { label: 'Пн–Сб, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], start: '10:00', end: '20:00' },
   { label: 'Каждый день, 10:00–20:00', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'], start: '10:00', end: '20:00' },
 ]
+
+// Pull the human-readable reason out of a failed save so the master sees *why*
+// (e.g. «Город … не поддерживается») instead of the dead-end generic toast.
+// Covers both error shapes: ApiError (envelope guard on) and AxiosError (off).
+function saveErrorMessage(e: unknown): string | undefined {
+  if (isApiError(e)) return e.message
+  if (isAxiosError(e)) {
+    const d = e.response?.data as { error?: string; message?: string } | undefined
+    return d?.error ?? d?.message
+  }
+  return undefined
+}
 
 export default function MasterOnboardingPage() {
   const router = useRouter()
@@ -54,6 +72,9 @@ export default function MasterOnboardingPage() {
   const [profileType, setProfileType] = useState<ProfileType | null>('INDIVIDUAL')
   const [displayName, setDisplayName] = useState('')
   const [city, setCity] = useState('')
+  // Off-platform city ("моего города нет в списке") — DaData-verified but not on the
+  // platform yet → waitlist path (no address, "ваш город скоро появится").
+  const [cityPending, setCityPending] = useState(false)
   const [categories, setCategories] = useState<ServiceCategory[]>([])
   const [specializations, setSpecializations] = useState<string[]>([])
   const [services, setServices] = useState<DraftServices>({})
@@ -94,6 +115,7 @@ export default function MasterOnboardingPage() {
         setProfileType(draft.profileType ?? 'INDIVIDUAL')
         setDisplayName(draft.displayName || profile?.displayName || user.name || '')
         setCity(draft.city || '')
+        setCityPending(draft.cityPending ?? false)
         setCategories(draft.categories || [])
         setSpecializations(draft.specializations || [])
         setServices(draft.services || {})
@@ -129,6 +151,7 @@ export default function MasterOnboardingPage() {
       profileType,
       displayName,
       city,
+      cityPending,
       categories,
       specializations,
       services,
@@ -143,9 +166,7 @@ export default function MasterOnboardingPage() {
       hasProfile: hasProfileRef.current,
     }
     saveDraft(user.id, draft)
-  }, [ready, user?.id, step, profileType, displayName, city, categories, specializations, services, customServices, address, coords, geoSource, fiasId, kladrId, accessNotes, photos])
-
-  const cityNames = useMemo(() => (cities ?? []).map((c) => c.name), [cities])
+  }, [ready, user?.id, step, profileType, displayName, city, cityPending, categories, specializations, services, customServices, address, coords, geoSource, fiasId, kladrId, accessNotes, photos])
 
   function go(next: number, action: 'next' | 'skip' | 'back' | 'complete') {
     if (action !== 'back') track('master_onboarding_step', { step, action })
@@ -154,19 +175,32 @@ export default function MasterOnboardingPage() {
 
   // ── Step 1: create (or update) the profile — idempotent/resumable ──
   async function saveProfileStep() {
-    if (!displayName.trim() || !city.trim()) {
-      toast.error('Укажите имя и город')
+    const trimmedName = displayName.trim()
+    const trimmedCity = city.trim()
+    if (!trimmedName || !trimmedCity) {
+      // In manual ("нет в списке") mode the city only commits once a DaData suggestion is
+      // picked — guide the master to pick rather than the generic "укажите город".
+      toast.error(cityPending && trimmedName ? 'Выберите ваш город из подсказок' : 'Укажите имя и город')
+      return
+    }
+    // Resolve the typed city to a supported registry entry (case/ё-insensitive) so we
+    // send a real `cityId` + canonical name. The backend's resolveCity rejects anything
+    // outside the registry with «не поддерживается», which used to surface as the dead-end
+    // "Не удалось сохранить профиль". For an off-platform city the master deliberately
+    // picked via «Моего города нет в списке», we skip that gate and waitlist them instead.
+    // Use the same source the picker shows (real list, or FALLBACK_CITIES while it loads)
+    // so the guard can't reject a city the picker just offered, or pass one it didn't.
+    const list = cities ?? FALLBACK_CITIES
+    const matched = list.find((c) => normalizeCityName(c.name) === normalizeCityName(trimmedCity))
+    if (!cityPending && list.length > 0 && !matched) {
+      toast.error('Выберите город из списка — или нажмите «Моего города нет в списке»')
       return
     }
     setBusy(true)
     try {
-      const matched = (cities ?? []).find((c) => c.name === city)
-      const payload: UpsertMasterProfileDto = {
-        displayName: displayName.trim(),
-        city,
-        cityId: matched?.id,
-        profileType: profileType ?? 'INDIVIDUAL',
-      }
+      const payload: UpsertMasterProfileDto & { cityPending?: boolean } = cityPending
+        ? { displayName: trimmedName, city: trimmedCity, cityPending: true, profileType: profileType ?? 'INDIVIDUAL' }
+        : { displayName: trimmedName, city: matched?.name ?? trimmedCity, cityId: matched?.id, profileType: profileType ?? 'INDIVIDUAL' }
 
       if (hasProfileRef.current) {
         await mastersApi.updateProfile(payload)
@@ -186,15 +220,24 @@ export default function MasterOnboardingPage() {
       hasProfileRef.current = true
       // The display name is the master's single source of truth — the backend mirrors it onto the
       // account name, so refresh the cached store too (updates the sidebar name immediately).
-      if (user && displayName.trim() && displayName.trim() !== user.name) {
-        setUser({ ...user, name: displayName.trim() })
+      if (user && trimmedName && trimmedName !== user.name) {
+        setUser({ ...user, name: trimmedName })
+      }
+      // Off-platform city → short waitlist path: no services/schedule/address, just the
+      // "ваш город скоро появится" screen. Nothing to resume, so clear the draft.
+      if (cityPending) {
+        track('master_onboarding_step', { step: 1, action: 'city_waitlist' })
+        if (user?.id) clearDraft(user.id)
+        await qc.invalidateQueries({ queryKey: ['master', 'me'] })
+        setStep(STEP_CITY_PENDING)
+        return
       }
       // Persist synchronously so a tab-close right after create can still resume.
-      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: displayName.trim(), city, categories, specializations, services, customServices, address, coords: { lat: coords.lat ?? null, lng: coords.lng ?? null }, geoSource, photos, hasProfile: true })
+      if (user?.id) saveDraft(user.id, { step: 2, profileType, displayName: trimmedName, city: payload.city, categories, specializations, services, customServices, address, coords: { lat: coords.lat ?? null, lng: coords.lng ?? null }, geoSource, photos, hasProfile: true })
       await qc.invalidateQueries({ queryKey: ['master', 'me'] })
       go(2, 'next')
-    } catch {
-      toast.error('Не удалось сохранить профиль. Попробуйте ещё раз')
+    } catch (e) {
+      toast.error(saveErrorMessage(e) || 'Не удалось сохранить профиль. Попробуйте ещё раз')
     } finally {
       setBusy(false)
     }
@@ -448,8 +491,15 @@ export default function MasterOnboardingPage() {
               <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
             </Field>
             <Field label="Город">
-              <input aria-label="Город" list="onb-cities" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Начните вводить город" className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
-              <datalist id="onb-cities">{cityNames.map((n) => <option key={n} value={n}>{n}</option>)}</datalist>
+              <CityAutocomplete
+                value={city}
+                onChange={(sel) => {
+                  setCity(sel.name)
+                  setCityPending(sel.pending)
+                }}
+                ariaLabel="Город"
+                placeholder="Начните вводить город"
+              />
             </Field>
             <PrimaryButton onClick={saveProfileStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
           </Section>
@@ -662,6 +712,25 @@ export default function MasterOnboardingPage() {
             </div>
           </div>
         )}
+
+        {/* ── City pending: off-platform city ("моего города нет в списке") waitlist ── */}
+        {step === STEP_CITY_PENDING && (
+          <div className="space-y-5 text-center">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MapPin size={28} /></div>
+            <div>
+              <h1 className="font-display text-[24px] font-semibold text-foreground">Ваш город скоро появится 🌍</h1>
+              <p className="mt-1 text-[14px] text-foreground/50">
+                {city ? `Qleex пока не работает в городе «${city}».` : 'Qleex пока не работает в вашем городе.'} Мы сохранили вашу заявку и добавим ваш профиль в каталог, как только запустим город — и напишем вам на почту.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
+              <p className="text-[13px] text-foreground/60">
+                Хотите ускорить запуск? Расскажите о Qleex знакомым мастерам из вашего города — чем больше заявок, тем быстрее мы откроемся.
+              </p>
+            </div>
+            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -682,7 +751,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <div className="space-y-1.5"><span className="block text-[13px] font-medium text-foreground/70">{label}</span>{children}</div>
 }
 function PrimaryButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
-  return <button onClick={onClick} disabled={disabled} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-60">{children}</button>
+  // `w-full` makes a lone button span the row (steps 0/1); `flex-1` keeps the
+  // two-button rows (with GhostButton) an even 50/50 split (flex-basis 0% wins).
+  return <button onClick={onClick} disabled={disabled} className="flex w-full flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100">{children}</button>
 }
 function GhostButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return <button onClick={onClick} className="flex flex-1 items-center justify-center rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/70 hover:bg-surface-tinted">{children}</button>
