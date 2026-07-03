@@ -8,6 +8,7 @@ import { usePayment } from '@/hooks/usePayment'
 import { track } from '@/lib/analytics'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { Loader2, AlertCircle, Sparkles } from 'lucide-react'
 import axios from 'axios'
 import { useRescheduleSuggestions } from '@/hooks/useRescheduleSuggestions'
@@ -268,21 +269,26 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
             </div>
           </div>
 
-          <div data-testid="reschedule-payment-info" className="rounded-lg bg-surface-tinted px-3 py-2 text-xs text-text-muted space-y-1">
-            {booking.reschedule?.canRescheduleFree ? (
-              <>
-                <p>Депозит за текущую запись будет возвращён</p>
-                <p>Возврат обычно занимает 1–3 рабочих дня</p>
-              </>
-            ) : booking.reschedule?.message ? (
-              <>
-                <p>Депозит за текущую запись не возвращается (поздний перенос)</p>
-                <p>Потребуется оплата нового депозита</p>
-              </>
-            ) : (
-              <p>Депозит не требуется</p>
-            )}
-          </div>
+          {/* Offline Settlement Mode: every branch here talks about a deposit
+              (refund / forfeit / not-required). Without payments there is no
+              deposit, so the whole block only confuses — gate it on the flag. */}
+          {isPaymentsEnabled() && (
+            <div data-testid="reschedule-payment-info" className="rounded-lg bg-surface-tinted px-3 py-2 text-xs text-text-muted space-y-1">
+              {booking.reschedule?.canRescheduleFree ? (
+                <>
+                  <p>Депозит за текущую запись будет возвращён</p>
+                  <p>Возврат обычно занимает 1–3 рабочих дня</p>
+                </>
+              ) : booking.reschedule?.message ? (
+                <>
+                  <p>Депозит за текущую запись не возвращается (поздний перенос)</p>
+                  <p>Потребуется оплата нового депозита</p>
+                </>
+              ) : (
+                <p>Депозит не требуется</p>
+              )}
+            </div>
+          )}
 
           <p className="text-xs text-text-muted text-center">
             Текущая запись отменится только после успешного переноса

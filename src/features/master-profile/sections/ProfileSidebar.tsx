@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
+import { freeCancellationLabel } from '@/lib/cancellation-policy'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
 import { InstagramLogo, TikTokLogo } from '../icons/SocialLogos'
@@ -61,7 +62,7 @@ export function ProfileSidebar({
           </button>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-text-muted">
             <ShieldCheck size={13} className="text-primary/60" />
-            {master.cancellationWindowHours === 0 ? 'Бесплатная отмена в любое время' : `Бесплатная отмена за ${master.cancellationWindowHours} ч`}
+            {freeCancellationLabel(master.cancellationWindowHours)}
           </p>
         </div>
 

@@ -1,10 +1,17 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Booking } from '@/types/api'
 
-vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
+// Controllable payments flag — defaults ON so legacy assertions hold; the
+// Offline-Settlement case below flips it OFF and resets in afterEach.
+const payments = vi.hoisted(() => ({ on: true }))
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => payments.on }))
+
+afterEach(() => {
+  payments.on = true
+})
 
 vi.mock('@/hooks/useBookings', () => ({
   useCancelBooking: () => ({
@@ -174,6 +181,13 @@ describe('BookingCard', () => {
   it('shows cancellation message for active booking', () => {
     render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
     expect(screen.getByText('Бесплатная отмена до 14.03 10:00')).toBeInTheDocument()
+  })
+
+  it('hides cancellation message when payments are off (deposit language would confuse)', () => {
+    payments.on = false
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Бесплатная отмена до 14.03 10:00')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('booking-card-cancel-info')).not.toBeInTheDocument()
   })
 
   it('shows master avatar', () => {

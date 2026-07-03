@@ -42,6 +42,14 @@ export function resolveStatusModel(booking: Booking): StatusModel {
     ? PAYMENT_STATUS_META[booking.paymentStatus]
     : undefined
 
+  // Offline Settlement Mode: the cancellation message hardcodes deposit /
+  // free-cancellation-deadline language ("Бесплатная отмена до …", "Поздняя
+  // отмена: депозит удерживается") regardless of the payments flag. Without
+  // payments there is no deposit to forfeit, so the plate only confuses —
+  // gate it (and the message it carries) on payments being enabled so no
+  // consumer can surface the deposit text in Offline Settlement Mode.
+  const showCancellationInfo = !!(booking.cancellation?.message && isActive && isPaymentsEnabled())
+
   return {
     statusLabel: BOOKING_STATUS_META[booking.status].label,
     statusVariant: BOOKING_STATUS_META[booking.status].variant,
@@ -53,8 +61,8 @@ export function resolveStatusModel(booking: Booking): StatusModel {
     endTime,
     bookingNumber: booking.bookingNumber,
     isActive,
-    showCancellationInfo: !!(booking.cancellation?.message && isActive),
-    cancellationMessage: booking.cancellation?.message,
+    showCancellationInfo,
+    cancellationMessage: showCancellationInfo ? booking.cancellation?.message : undefined,
     showLateCancellation: booking.status === 'CANCELLED' && !!booking.lateCancellation,
     clientRequest: booking.clientRequest,
   }

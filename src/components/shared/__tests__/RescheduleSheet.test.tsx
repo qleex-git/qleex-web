@@ -194,6 +194,30 @@ describe('RescheduleSheet', () => {
     expect(screen.getByTestId('reschedule-payment-info')).toHaveTextContent('не возвращается')
   })
 
+  it('hides the deposit block on confirm when payments are off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PAYMENTS_ENABLED', 'false')
+    render(
+      <RescheduleSheet booking={baseBooking} masterTimezone="UTC" onSuccess={vi.fn()} />,
+      { wrapper }
+    )
+
+    fireEvent.change(screen.getByTestId('reschedule-date-input'), { target: { value: '2099-06-03' } })
+    fireEvent.click(screen.getByTestId('reschedule-date-next'))
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
+    })
+    fireEvent.click(screen.getAllByRole('button')[0]!)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reschedule-confirm-btn')).toBeInTheDocument()
+    })
+    // No deposit exists without payments — the whole block is gated away.
+    expect(screen.queryByTestId('reschedule-payment-info')).not.toBeInTheDocument()
+    // The reschedule-mechanics note stays (it is not payment-related).
+    expect(screen.getByText('Текущая запись отменится только после успешного переноса')).toBeInTheDocument()
+  })
+
   // --- Commit 9.3: conflict recovery, disabled slot, abandon tracking ---
 
   it('conflict recovery: mutation error → returns to slot step with inline banner', async () => {

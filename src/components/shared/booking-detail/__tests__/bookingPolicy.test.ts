@@ -1,8 +1,15 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { resolveStatusModel, resolvePaymentModel, resolveActionsModel } from '../bookingPolicy'
 import type { Booking } from '@/types/api'
 
-vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
+// Controllable payments flag — defaults ON so legacy assertions hold; the
+// Offline-Settlement cases below flip it to OFF and reset in afterEach.
+const payments = vi.hoisted(() => ({ on: true }))
+vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => payments.on }))
+
+afterEach(() => {
+  payments.on = true
+})
 
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
   return {
@@ -65,6 +72,26 @@ describe('resolveStatusModel', () => {
   it('returns formatted endTime as HH:MM', () => {
     const m = resolveStatusModel(makeBooking())
     expect(m.endTime).toMatch(/^\d{2}:\d{2}$/)
+  })
+
+  it('shows cancellation info for an active booking with a message when payments are ON', () => {
+    const m = resolveStatusModel(makeBooking({
+      status: 'CONFIRMED',
+      cancellation: { canCancelFree: true, freeUntil: '2025-06-14T10:00:00Z', message: 'Бесплатная отмена до 14.06 13:00' },
+    } as never))
+    expect(m.showCancellationInfo).toBe(true)
+    expect(m.cancellationMessage).toBe('Бесплатная отмена до 14.06 13:00')
+  })
+
+  it('hides cancellation info when payments are OFF — no deposit to forfeit', () => {
+    payments.on = false
+    const m = resolveStatusModel(makeBooking({
+      status: 'CONFIRMED',
+      cancellation: { canCancelFree: true, freeUntil: '2025-06-14T10:00:00Z', message: 'Бесплатная отмена до 14.06 13:00' },
+    } as never))
+    expect(m.showCancellationInfo).toBe(false)
+    // The deposit-language message must not leak through the model either.
+    expect(m.cancellationMessage).toBeUndefined()
   })
 })
 

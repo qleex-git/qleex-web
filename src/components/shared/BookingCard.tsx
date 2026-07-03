@@ -216,7 +216,9 @@ export function BookingCard({
       )}
 
       {/* ═══ CANCELLATION INFO ═══ */}
-      {booking.cancellation?.message && (booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
+      {/* Offline Settlement Mode: the message carries deposit / free-deadline
+          language that is meaningless without payments — gate it on the flag. */}
+      {isPaymentsEnabled() && booking.cancellation?.message && (booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
         <p data-testid="booking-card-cancel-info" className="text-[12px] text-text-muted">
           {booking.cancellation.message}
         </p>

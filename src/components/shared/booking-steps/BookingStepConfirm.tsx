@@ -11,6 +11,7 @@ import { ShieldCheck, Calendar, Clock, CreditCard, Banknote, Sparkles, ChevronDo
 import { cn } from '@/lib/utils'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { showPaymentProcessingUi } from '@/lib/payment-visibility'
+import { freeCancellationLabel } from '@/lib/cancellation-policy'
 import type { ConfirmViewModel, PaymentViewModel, PaymentActions } from './types'
 
 interface BookingStepConfirmProps {
@@ -289,9 +290,7 @@ export function BookingStepConfirm({
       {/* ═══ POLICY ═══ */}
       <div className="flex items-center gap-2 px-1 text-[11px] text-text-muted">
         <ShieldCheck size={13} className="shrink-0 text-primary" />
-        {viewModel.cancellationWindowHours === 0
-          ? 'Бесплатная отмена в любое время'
-          : `Бесплатная отмена за ${viewModel.cancellationWindowHours} ч до записи`}
+        {freeCancellationLabel(viewModel.cancellationWindowHours, ' до записи')}
       </div>
 
       {/* ═══ ЗоЗПП ст.10 — seller disclosure (payments only) ═══

@@ -12,6 +12,7 @@ import { InnVerifiedBadge } from '@/components/shared/InnVerifiedBadge'
 import { Instagram, MapPin, Music2, ShieldCheck, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
+import { freeCancellationLabel } from '@/lib/cancellation-policy'
 import type { MasterProfile, PortfolioPhoto } from '@/types/api'
 
 /* ── Badge config ─────────────────────────────────────────────────── */
@@ -234,9 +235,7 @@ export function MasterProfileHeader({
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-surface-tinted px-4 py-3">
           <ShieldCheck size={16} className="shrink-0 text-primary" />
           <span className="text-sm font-medium text-text-deep">
-            {cancellationWindowHours === 0
-              ? 'Бесплатная отмена в любое время'
-              : `Бесплатная отмена за ${cancellationWindowHours} ч`}
+            {freeCancellationLabel(cancellationWindowHours)}
           </span>
         </div>
 

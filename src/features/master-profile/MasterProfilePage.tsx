@@ -33,6 +33,7 @@ import { masterFullAddress } from '@/lib/location/master-address'
 import { readinessForLocation } from '@/lib/location/arrival-readiness'
 import { useMasterProfilePageState } from '@/components/shared/MasterProfileView'
 import { isContextualHeaderEnabled } from '@/lib/contextual-header-enabled'
+import { freeCancellationLabel } from '@/lib/cancellation-policy'
 import {
   useMasterProfileData,
   DAY_SHORT,
@@ -469,7 +470,7 @@ export function MasterProfilePage({
                 </button>
                 <p className="mt-2 flex items-center justify-center gap-1.5 text-[12px] text-text-muted">
                   <ShieldCheck size={13} className="text-primary/60" />
-                  {master.cancellationWindowHours === 0 ? 'Бесплатная отмена в любое время' : `Бесплатная отмена за ${master.cancellationWindowHours} ч`}
+                  {freeCancellationLabel(master.cancellationWindowHours)}
                 </p>
             </div>
 
