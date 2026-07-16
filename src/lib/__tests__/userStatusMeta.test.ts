@@ -12,6 +12,6 @@ describe('getUserStatusMeta', () => {
     const meta = getUserStatusMeta('NEW_STATUS')
     expect(meta.label).toBe('NEW_STATUS')
     expect(meta.badgeVariant).toBe('outline')
-    expect(meta.colorClass).toBe('bg-gray-100 text-gray-700')
+    expect(meta.colorClass).toContain('bg-gray-100 text-gray-700')
   })
 })

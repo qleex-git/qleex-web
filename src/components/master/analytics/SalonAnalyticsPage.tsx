@@ -16,6 +16,7 @@ import { CalendarDays, TrendingUp, Users, Star, CheckCircle, UserX, Repeat, BarC
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { showCommissionUi } from '@/lib/payment-visibility'
+import { formatKopecks } from '@/lib/format'
 
 const WORKLOAD_META = {
   UNDERUTILIZED: { label: 'Низкая', className: 'bg-amber-50 text-amber-700' },
@@ -69,13 +70,13 @@ export function SalonAnalyticsPage() {
               type KpiDef = { id: string; el: React.ReactNode; visible: boolean }
               const kpis: KpiDef[] = [
                 { id: 'bookings',  visible: true,              el: <KPICard title="Записей"   value={d.totalBookings}                                                                     icon={<CalendarDays size={16} />} delta={d.deltaBookingsPercent} /> },
-                { id: 'gmv',       visible: true,              el: <KPICard title="Выручка"   value={`${Math.round(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`}                                 icon={<TrendingUp  size={16} />} delta={d.deltaGmvPercent} /> },
+                { id: 'gmv',       visible: true,              el: <KPICard title="Выручка"   value={formatKopecks(d.gmvKopecks)}                                                          icon={<TrendingUp  size={16} />} delta={d.deltaGmvPercent} /> },
                 { id: 'completed', visible: true,              el: <KPICard title="Завершено" value={`${d.completedBookings}${d.completionRate != null ? ` (${Math.round(d.completionRate)}%)` : ''}`} icon={<CheckCircle size={16} />} /> },
                 { id: 'rating',    visible: true,              el: <KPICard title="Рейтинг"   value={d.avgRating?.toFixed(1) ?? '—'}                                                       icon={<Star        size={16} />} /> },
                 { id: 'clients',   visible: true,              el: <KPICard title="Клиенты"   value={d.uniqueClients}                                                                     icon={<Users       size={16} />} /> },
                 { id: 'masters',   visible: true,              el: <KPICard title="Мастера"   value={d.activeMasterCount}                                                                 icon={<Users       size={16} />} /> },
                 { id: 'noshow',    visible: true,              el: <KPICard title="Неявки"    value={d.noShowCount}                                                                       icon={<UserX       size={16} />} /> },
-                { id: 'fee',       visible: showCommissionUi(), el: <KPICard title="Комиссия" value={`${(d.platformFeeKopecks / 100).toLocaleString('ru-RU')} ₽`}                          icon={<TrendingUp  size={16} />} /> },
+                { id: 'fee',       visible: showCommissionUi(), el: <KPICard title="Комиссия" value={formatKopecks(d.platformFeeKopecks)}                                   icon={<TrendingUp  size={16} />} /> },
               ]
               const visible = kpis.filter(k => k.visible)
               return (
@@ -166,7 +167,7 @@ export function SalonAnalyticsPage() {
                 // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                 <div
                   key={m.salonMasterId}
-                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-white p-3 cursor-pointer hover:bg-surface-tinted/30 transition-colors"
+                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3 cursor-pointer hover:bg-surface-tinted/30 transition-colors"
                   onClick={() => router.push(`/master/salon/${m.salonMasterId}`)}
                 >
                   {m.avatarUrl ? (
@@ -180,7 +181,7 @@ export function SalonAnalyticsPage() {
                     <p className="text-[13px] font-medium text-foreground truncate">{m.displayName}</p>
                     <div className="flex items-center gap-2 text-[11px] text-foreground/50">
                       <span>{m.totalBookings} записей</span>
-                      <span>{Math.round(m.gmvKopecks / 100).toLocaleString('ru-RU')} ₽</span>
+                      <span>{formatKopecks(m.gmvKopecks)}</span>
                       {m.avgRating != null && <span>{m.avgRating.toFixed(1)} ★</span>}
                     </div>
                   </div>
@@ -252,7 +253,7 @@ export function SalonAnalyticsPage() {
       )}
 
       {/* ═══ BLOCK 5: CLIENTS + SERVICES (collapsed) ═══ */}
-      <div className="rounded-2xl border border-border-rest bg-white overflow-hidden">
+      <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
         <button
           onClick={() => setDetailsOpen(o => !o)}
           className="flex w-full items-center justify-between p-4 text-left hover:bg-surface-tinted/30 transition-colors"
@@ -300,7 +301,7 @@ export function SalonAnalyticsPage() {
                         <tr key={s.serviceId} className="border-b border-border-rest last:border-0">
                           <td className="py-2 pr-3 text-foreground font-medium">{s.name}</td>
                           <td className="py-2 pr-3 text-right text-foreground/60">{s.bookings}</td>
-                          <td className="py-2 pr-3 text-right text-foreground/60">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</td>
+                          <td className="py-2 pr-3 text-right text-foreground/60">{formatKopecks(s.revenueKopecks)}</td>
                           <td className="py-2 pr-3 text-right text-foreground/60">{s.completionRate != null ? `${Math.round(s.completionRate)}%` : '—'}</td>
                           <td className="py-2 text-right text-foreground/60">{s.avgRating?.toFixed(1) ?? '—'}</td>
                         </tr>
@@ -310,10 +311,10 @@ export function SalonAnalyticsPage() {
                 </div>
                 <div className="sm:hidden space-y-2">
                   {services.data.services.map(s => (
-                    <div key={s.serviceId} className="rounded-xl border border-border-rest bg-white p-3">
+                    <div key={s.serviceId} className="rounded-xl border border-border-rest bg-card p-3">
                       <p className="text-[12px] font-medium text-foreground truncate">{s.name}</p>
                       <div className="flex items-center gap-3 mt-1 text-[11px] text-foreground/60">
-                        <span>{(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</span>
+                        <span>{formatKopecks(s.revenueKopecks)}</span>
                         <span>{s.completionRate != null ? `${Math.round(s.completionRate)}%` : '—'}</span>
                       </div>
                     </div>
@@ -329,15 +330,15 @@ export function SalonAnalyticsPage() {
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
                     <p className="text-[11px] text-foreground/50">GMV</p>
-                    <p className="text-[14px] font-semibold text-foreground">{(d.gmvKopecks / 100).toLocaleString('ru-RU')} ₽</p>
+                    <p className="text-[14px] font-semibold text-foreground">{formatKopecks(d.gmvKopecks)}</p>
                   </div>
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
                     <p className="text-[11px] text-foreground/50">Комиссия</p>
-                    <p className="text-[14px] font-semibold text-foreground/50">{(d.platformFeeKopecks / 100).toLocaleString('ru-RU')} ₽</p>
+                    <p className="text-[14px] font-semibold text-foreground/50">{formatKopecks(d.platformFeeKopecks)}</p>
                   </div>
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
                     <p className="text-[11px] text-foreground/50">К выплате</p>
-                    <p className="text-[14px] font-semibold text-accent">{Math.round((d.gmvKopecks - d.platformFeeKopecks) / 100).toLocaleString('ru-RU')} ₽</p>
+                    <p className="text-[14px] font-semibold text-accent">{formatKopecks(d.gmvKopecks - d.platformFeeKopecks)}</p>
                   </div>
                 </div>
               </div>
@@ -352,7 +353,7 @@ export function SalonAnalyticsPage() {
 function MixCard({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
   const pct = total > 0 ? Math.round(value / total * 100) : 0
   return (
-    <div className="rounded-xl border border-border-rest bg-white p-3">
+    <div className="rounded-xl border border-border-rest bg-card p-3">
       <div className="flex items-center gap-1.5 mb-1">
         <div className={cn('h-2 w-2 rounded-full', color)} />
         <p className="text-[11px] text-foreground/50">{label}</p>

@@ -110,7 +110,7 @@ export default function CalendarSyncPage() {
       ) : accounts && accounts.length > 0 ? (
         <ul className="space-y-2" data-testid="calendar-sync-list">
           {accounts.map((a: CalendarSyncAccount) => (
-            <li key={a.id} data-testid="calendar-sync-row" className="flex items-center gap-3 rounded-xl border border-border-rest bg-white p-3">
+            <li key={a.id} data-testid="calendar-sync-row" className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3">
               <CalendarSync size={18} className="shrink-0 text-text-secondary" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
@@ -160,7 +160,7 @@ export default function CalendarSyncPage() {
         <label htmlFor="cs-provider" className="block text-xs font-medium text-text-secondary">
           Сервис
           <select id="cs-provider" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value as CalendarProvider })}
-            className="mt-1 w-full rounded-xl border border-border-rest bg-white px-3 py-2 text-sm" data-testid="provider-select">
+            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="provider-select">
             {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}{p.ru ? ' (РФ)' : ''}</option>)}
           </select>
         </label>
@@ -169,21 +169,21 @@ export default function CalendarSyncPage() {
           Адрес CalDAV-коллекции
           <input id="cs-url" aria-label="Адрес CalDAV-коллекции" value={form.caldavUrl ?? ''} onChange={(e) => setForm({ ...form, caldavUrl: e.target.value })}
             placeholder="https://caldav.yandex.ru/calendars/you/events-default/"
-            className="mt-1 w-full rounded-xl border border-border-rest bg-white px-3 py-2 text-sm" data-testid="caldav-url" />
+            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="caldav-url" />
         </label>
 
         <label htmlFor="cs-username" className="block text-xs font-medium text-text-secondary">
           Логин (email)
           <input id="cs-username" aria-label="Логин" value={form.username ?? ''} onChange={(e) => setForm({ ...form, username: e.target.value })}
             autoComplete="username"
-            className="mt-1 w-full rounded-xl border border-border-rest bg-white px-3 py-2 text-sm" data-testid="username" />
+            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="username" />
         </label>
 
         <label htmlFor="cs-secret" className="block text-xs font-medium text-text-secondary">
           Пароль приложения
           <input id="cs-secret" aria-label="Пароль приложения" type="password" value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })}
             autoComplete="off"
-            className="mt-1 w-full rounded-xl border border-border-rest bg-white px-3 py-2 text-sm" data-testid="secret" />
+            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="secret" />
           <span className="mt-1 block text-[11px] font-normal text-text-muted">
             Создайте отдельный пароль приложения в настройках {selectedProvider?.label ?? 'календаря'} — не основной пароль.
           </span>
@@ -192,7 +192,7 @@ export default function CalendarSyncPage() {
         <label htmlFor="cs-direction" className="block text-xs font-medium text-text-secondary">
           Направление
           <select id="cs-direction" value={form.direction} onChange={(e) => setForm({ ...form, direction: e.target.value as CalendarSyncDirection })}
-            className="mt-1 w-full rounded-xl border border-border-rest bg-white px-3 py-2 text-sm" data-testid="direction-select">
+            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="direction-select">
             {DIRECTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
           </select>
         </label>

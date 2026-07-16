@@ -91,7 +91,7 @@ export default function MasterReviewsPage() {
 function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
   const avg = summary.averageRating
   return (
-    <div data-testid="master-reviews-summary" className="rounded-2xl border border-border-rest bg-white p-4 sm:p-5">
+    <div data-testid="master-reviews-summary" className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5">
       <div className="flex items-center gap-5">
         <div className="shrink-0 text-center">
           <p className="font-display text-[34px] font-bold leading-none text-foreground">{avg != null ? avg.toFixed(1) : '—'}</p>

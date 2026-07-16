@@ -109,7 +109,7 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
                 <li
                   key={e.id}
                   data-testid="master-waitlist-row"
-                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-white p-3"
+                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-text-secondary">
                     {e.position}

@@ -115,7 +115,7 @@ export function DashboardSalon() {
         </div>
       ) : stats ? (
         <div data-testid="salon-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <CalendarDays size={16} className="text-primary" />
               <p className="text-[13px] font-medium text-foreground/70">Записей</p>
@@ -127,7 +127,7 @@ export function DashboardSalon() {
             <p className="text-[13px] text-foreground/50">за период</p>
           </div>
 
-          <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-accent" />
               <p className="text-[13px] font-medium text-foreground/70">Выручка</p>
@@ -140,7 +140,7 @@ export function DashboardSalon() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-state-success" />
               <p className="text-[13px] font-medium text-foreground/70">Завершено</p>
@@ -151,7 +151,7 @@ export function DashboardSalon() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
               <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
@@ -172,7 +172,7 @@ export function DashboardSalon() {
 
       {/* ═══ CHART SECTION ═══ */}
       {stats && (
-        <section className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+        <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">

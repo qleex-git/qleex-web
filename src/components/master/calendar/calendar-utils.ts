@@ -99,13 +99,39 @@ export interface WorkingInterval {
   endMinute: number
 }
 
+// ── Timezone-aware wall-clock helpers ────────────────────────────────
+// The calendar positions bookings by their wall-clock time. When the master's
+// profile timezone differs from the browser's (travel, misconfigured OS, DST
+// edge) reading getHours()/getMinutes() — browser-local — misplaces every block
+// and can bucket a boundary booking on the wrong day. These read the wall clock
+// in a given IANA zone; passing no zone falls back to browser-local so every
+// existing caller (salon / week / 3-day views) is byte-for-byte unchanged.
+
+/** Minutes since local midnight of `date` as read in `timeZone` (browser-local when omitted). */
+export function wallMinutes(date: Date, timeZone?: string): number {
+  if (!timeZone) return date.getHours() * 60 + date.getMinutes()
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(date)
+  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? '0')
+  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? '0')
+  return h * 60 + m
+}
+
+/** Calendar-day key (YYYY-MM-DD) of `date` in `timeZone` (browser-local when omitted). */
+export function dateKeyInTz(date: Date, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date)
+}
+
 // ── Position math ────────────────────────────────────────────────────
 
 // `hourHeight` parametrises the vertical density (B4). It defaults to the canonical
 // HOUR_HEIGHT_PX so every existing caller (salon / 3-day / week views) is unchanged;
 // only the solo day view passes a density-derived value.
-export function bookingTopPx(startsAt: Date, gridStartHour: number, hourHeight: number = HOUR_HEIGHT_PX): number {
-  const minutesSinceGridStart = (startsAt.getHours() * 60 + startsAt.getMinutes()) - (gridStartHour * 60)
+export function bookingTopPx(startsAt: Date, gridStartHour: number, hourHeight: number = HOUR_HEIGHT_PX, timeZone?: string): number {
+  const minutesSinceGridStart = wallMinutes(startsAt, timeZone) - (gridStartHour * 60)
   return Math.max(0, minutesSinceGridStart * (hourHeight / 60))
 }
 
@@ -189,6 +215,7 @@ export function computeGridConfig(
   schedule: { startTime: string; endTime: string } | null,
   bookings: { startsAt: Date; endsAt: Date }[],
   hourHeight: number = HOUR_HEIGHT_PX,
+  timeZone?: string,
 ): GridConfig {
   let startHour = DEFAULT_START_HOUR
   let endHour = DEFAULT_END_HOUR
@@ -206,8 +233,10 @@ export function computeGridConfig(
   }
 
   for (const b of bookings) {
-    const bStart = b.startsAt.getHours()
-    const bEnd = b.endsAt.getHours() + (b.endsAt.getMinutes() > 0 ? 1 : 0)
+    const bStartMin = wallMinutes(b.startsAt, timeZone)
+    const bEndMin = wallMinutes(b.endsAt, timeZone)
+    const bStart = Math.floor(bStartMin / 60)
+    const bEnd = Math.floor(bEndMin / 60) + (bEndMin % 60 > 0 ? 1 : 0)
     startHour = Math.min(startHour, Math.max(0, bStart - 1))
     endHour = Math.max(endHour, Math.min(24, bEnd + 1))
   }

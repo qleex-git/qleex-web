@@ -13,6 +13,7 @@ import { useClientNote, useUpsertClientNote, useClientReliability } from '@/hook
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
 import { useCallback, useState, useRef, useEffect } from 'react'
+import { toast } from 'sonner'
 import { AlertTriangle, CalendarPlus, MessageCircle } from 'lucide-react'
 import { isPairChatEnabled, isPackageIssueEnabled } from '@/lib/features'
 import { useMyMasterPackages, useIssuePackage } from '@/hooks/usePackageIssue'
@@ -275,7 +276,7 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
   if (active.length === 0) return null
 
   return (
-    <div data-testid="client-card-issue-package" className="rounded-2xl border border-border-rest bg-white p-3 space-y-2">
+    <div data-testid="client-card-issue-package" className="rounded-2xl border border-border-rest bg-card p-3 space-y-2">
       <p className="text-[13px] font-semibold text-foreground">Выдать абонемент</p>
       <div className="flex gap-2">
         <select
@@ -292,7 +293,10 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
           type="button"
           data-testid="issue-package-btn"
           disabled={!selected || issue.isPending}
-          onClick={() => issue.mutate({ packageId: selected, clientId }, { onSuccess: () => setSelected('') })}
+          onClick={() => issue.mutate({ packageId: selected, clientId }, {
+            onSuccess: () => { setSelected(''); toast.success('Абонемент выдан') },
+            onError: () => toast.error('Не удалось выдать абонемент'),
+          })}
           className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
         >
           Выдать

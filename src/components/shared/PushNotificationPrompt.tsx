@@ -45,7 +45,7 @@ export function PushNotificationPrompt() {
   // iOS Safari non-PWA: show hint
   if (isIOS() && !isStandalone() && !dismissed) {
     return (
-      <div className="mx-4 mb-4 rounded-2xl border bg-white p-4">
+      <div className="mx-4 mb-4 rounded-2xl border bg-card p-4">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <Bell size={18} className="text-primary" />
@@ -68,7 +68,7 @@ export function PushNotificationPrompt() {
   if (!isSupported || permission === 'denied' || isSubscribed || dismissed) return null
 
   return (
-    <div className="mx-4 mb-4 rounded-2xl border bg-white p-4">
+    <div className="mx-4 mb-4 rounded-2xl border bg-card p-4">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
           <Bell size={18} className="text-primary" />

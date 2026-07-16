@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { User, LogOut, CalendarDays, Heart, Bell, LayoutDashboard, Briefcase, X } from 'lucide-react'
 import { GradientText } from '@/components/shared/GradientText'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
@@ -92,9 +93,12 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
       ref={headerRef}
       className="fixed left-0 right-0 top-0 z-40"
       style={{
-        // When the mobile menu is open, force a solid white bar so it doesn't
-        // sit transparently over the hero (which looked disjointed).
-        background: menuOpen ? '#ffffff' : `rgba(255, 255, 255, ${bgOpacity})`,
+        // When the mobile menu is open, force a solid bar so it doesn't sit
+        // transparently over the hero (which looked disjointed). Uses the
+        // card token via color-mix so the scroll-fade is theme-aware (dark too).
+        background: menuOpen
+          ? 'var(--q-surface-card)'
+          : `color-mix(in srgb, var(--q-surface-card) ${bgOpacity * 100}%, transparent)`,
         borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${menuOpen ? 0.12 : borderOpacity})`,
         backdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
         WebkitBackdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
@@ -125,6 +129,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
 
         {/* Right side */}
         <div className="flex items-center gap-3">
+          <ThemeToggle variant="icon" />
           {authResolving ? (
             // Same shape as the "Войти" button below — invisible content
             // reserves the layout slot so the eventual avatar/button swap-in
@@ -151,7 +156,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
               >
                 {/* User card header */}
                 <div className="p-4 pb-3">
@@ -181,7 +186,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                 </div>
 
                 {/* Nav */}
-                <nav className="border-t border-rest px-2 py-1 space-y-0.5">
+                <nav className="border-t border-border-rest px-2 py-1 space-y-0.5">
                   {POPOVER_ITEMS.map(({ href, icon: Icon, label }) => (
                     <Link
                       key={href}
@@ -228,13 +233,18 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                   )}
                 </nav>
 
+                {/* Theme */}
+                <div className="border-t border-border-rest px-2 py-1">
+                  <ThemeToggle variant="menuItem" />
+                </div>
+
                 {/* Logout */}
-                <div className="border-t border-rest px-2 py-1">
+                <div className="border-t border-border-rest px-2 py-1">
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-state-error/10">
                       <LogOut size={18} />
                     </span>
                     Выйти
@@ -253,7 +263,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
 
           {/* Mobile hamburger */}
           <button
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-primary md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-interactive bg-card/80 text-primary md:hidden"
             onClick={toggleMenu}
             aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
             aria-expanded={menuOpen}
@@ -274,7 +284,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
       {/* Mobile menu — solid panel with a backdrop scrim so the hero behind it
           is dimmed and tapping outside closes it. */}
       {menuOpen && (
-        <div className="border-t border-border-interactive bg-white px-5 pb-6 pt-4 shadow-[0_12px_24px_rgba(0,0,0,0.08)] md:hidden">
+        <div className="border-t border-border-interactive bg-card px-5 pb-6 pt-4 shadow-[0_12px_24px_rgba(0,0,0,0.08)] md:hidden">
           <nav className="flex flex-col gap-1">
             {([
               { label: 'Мастера', href: '/masters' },
@@ -290,6 +300,9 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                 {item.label}
               </Link>
             ))}
+            <div className="mt-1 border-t border-border-rest pt-1">
+              <ThemeToggle variant="menuItem" />
+            </div>
           </nav>
         </div>
       )}

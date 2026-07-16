@@ -84,7 +84,7 @@ function DemandContent() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border-rest bg-white p-3">
+      <div className="overflow-x-auto rounded-2xl border border-border-rest bg-card p-3">
         <div data-testid="master-demand-grid" className="inline-grid gap-1" style={{ gridTemplateColumns: `auto repeat(${hours.length}, 28px)` }}>
           <div />
           {hours.map((h) => <div key={h} className="text-center text-[10px] text-muted-foreground">{h}</div>)}

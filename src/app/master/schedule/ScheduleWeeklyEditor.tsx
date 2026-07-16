@@ -1,8 +1,19 @@
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { cn } from '@/lib/utils'
 import { Section } from '@/components/master/MasterForm'
 import { TimeInput } from '@/components/master/TimeInput'
-import { DAYS, type Schedule } from './schedule-utils'
+import { DAYS, validateWeeklySchedule, type Schedule } from './schedule-utils'
 
 interface ScheduleWeeklyEditorProps {
   schedule: Schedule
@@ -17,6 +28,12 @@ interface ScheduleWeeklyEditorProps {
 }
 
 export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToAll, onApplyToWeekdays, onSave, isSaving }: ScheduleWeeklyEditorProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // Client-side gate: block Save (and never open the destructive confirm) until
+  // the schedule is valid — ≥1 working day, each enabled row end>start. Mirrors
+  // the mobile editor + backend @NotEmpty/interval contract.
+  const validation = validateWeeklySchedule(schedule)
+
   return (
     <Section title="Рабочее расписание" description="Укажите рабочие дни и часы">
 
@@ -33,10 +50,11 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToA
               key={key}
               className={cn(
                 'rounded-2xl border p-4 transition-colors',
-                day.enabled ? 'bg-white' : 'bg-surface-tinted/50'
+                day.enabled ? 'bg-card' : 'bg-surface-tinted/50'
               )}
             >
               <div className="flex items-center gap-3">
+                {/* min-h tap area (≥44px) wraps the small 24px visual switch (a11y). */}
                 <button
                   role="switch"
                   aria-checked={day.enabled}
@@ -45,21 +63,25 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToA
                   onKeyDown={(e) => {
                     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggle(key) }
                   }}
-                  className={cn(
-                    'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
-                    day.enabled
-                      ? 'bg-primary'
-                      : 'bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/10'
-                  )}
+                  className="inline-flex min-h-[var(--tap)] shrink-0 cursor-pointer items-center"
                 >
                   <span
                     className={cn(
-                      'pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm transition duration-200',
+                      'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
                       day.enabled
-                        ? 'translate-x-[22px] bg-white'
-                        : 'translate-x-0.5 bg-white ring-1 ring-black/5'
+                        ? 'bg-primary'
+                        : 'bg-muted-foreground/20 ring-1 ring-inset ring-muted-foreground/10'
                     )}
-                  />
+                  >
+                    <span
+                      className={cn(
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm transition duration-200',
+                        day.enabled
+                          ? 'translate-x-[22px] bg-white'
+                          : 'translate-x-0.5 bg-white ring-1 ring-black/5'
+                      )}
+                    />
+                  </span>
                 </button>
                 <span className={cn('text-sm font-medium w-6', !day.enabled && 'text-muted-foreground')}>
                   {label}
@@ -122,13 +144,41 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToA
         })}
       </div>
 
+      {/* Inline validation hint — explains WHY Save is disabled. */}
+      {!validation.valid && (
+        <p data-testid="schedule-validation-error" className="text-[13px] text-state-error">
+          {validation.error}
+        </p>
+      )}
+
       <Button
         className="w-full rounded-2xl h-11 font-semibold"
-        onClick={onSave}
-        disabled={isSaving}
+        data-testid="schedule-save-btn"
+        onClick={() => setConfirmOpen(true)}
+        disabled={isSaving || !validation.valid}
       >
         {isSaving ? 'Сохраняем...' : 'Сохранить расписание'}
       </Button>
+
+      {/* Destructive-confirm: replacing the schedule auto-cancels bookings/breaks
+          that fall outside the new hours (server-side). Warn before that happens. */}
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent data-testid="schedule-confirm-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Сохранить расписание?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Сохранение может отменить записи вне новых рабочих часов и связанные
+              повторяющиеся перерывы. Отменить это действие будет нельзя.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <AlertDialogAction data-testid="schedule-confirm-save" onClick={() => onSave()}>
+              Сохранить
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Section>
   )
 }

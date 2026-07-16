@@ -4,6 +4,7 @@
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsRevenue, useAnalyticsOverview } from '@/hooks/admin/useAnalytics'
@@ -99,8 +100,8 @@ export default function RevenuePage() {
           data={data.revenueTimeline}
           xKey="date"
           lines={[
-            { dataKey: 'masterRevenueGrossKopecks', color: '#6366f1', name: 'Выручка (броней)' },
-            { dataKey: 'gmvKopecks', color: '#10b981', name: 'GMV (платежи)' },
+            { dataKey: 'masterRevenueGrossKopecks', color: chartColor.indigo, name: 'Выручка (броней)' },
+            { dataKey: 'gmvKopecks', color: chartColor.success, name: 'GMV (платежи)' },
           ]}
         />
       </AnalyticsCard>

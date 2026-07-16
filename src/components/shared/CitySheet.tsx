@@ -81,7 +81,7 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
             placeholder="Поиск города..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-10 rounded-xl border-none bg-[#F4F2F7] pl-9 text-sm shadow-none placeholder:text-text-muted/60 focus-visible:bg-[#EEEAF4] focus-visible:ring-0 transition-all duration-200"
+            className="h-10 rounded-xl border-none bg-surface-tinted pl-9 text-sm shadow-none placeholder:text-text-muted/60 focus-visible:bg-border-rest focus-visible:ring-0 transition-all duration-200"
           />
         </div>
       </div>

@@ -9,6 +9,7 @@ import { useCities } from '@/hooks/useCities'
 import { CityListBody } from '@/components/shared/CitySheet'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { GradientText } from '@/components/shared/GradientText'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 
 /**
  * Slim, per-page mobile header (Phase 3, flag-gated by
@@ -104,7 +105,7 @@ export function ClientMobileHeader() {
     <>
       <header
         ref={headerRef}
-        className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-white pt-[var(--sai-top)] md:hidden"
+        className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-card pt-[var(--sai-top)] md:hidden"
       >
         <div className="flex items-center gap-2 px-4 py-3">
           {/* Left: back or logo */}
@@ -132,13 +133,14 @@ export function ClientMobileHeader() {
           )}
           {isRoot && <div className="flex-1" />}
 
-          {/* Right: city + search shortcuts */}
+          {/* Right: theme + city + search shortcuts */}
+          <ThemeToggle variant="icon" />
           <button
             type="button"
             onClick={() => setCityOpen(true)}
             aria-label={`Город: ${selectedCity.name}. Сменить город`}
             data-testid="mobile-header-city"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4F2F7] text-primary transition-colors hover:bg-[#EEEAF4] active:scale-[0.97]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-tinted text-primary transition-colors hover:bg-border-rest active:scale-[0.97]"
           >
             <MapPin size={18} />
           </button>
@@ -146,7 +148,7 @@ export function ClientMobileHeader() {
             href="/masters"
             aria-label="Поиск мастеров"
             data-testid="mobile-header-search"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4F2F7] text-primary transition-colors hover:bg-[#EEEAF4] active:scale-[0.97]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-tinted text-primary transition-colors hover:bg-border-rest active:scale-[0.97]"
           >
             <Search size={18} />
           </Link>

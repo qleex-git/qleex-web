@@ -50,7 +50,9 @@ function IndividualAnalyticsPage() {
       <div className="space-y-6">
         <div className="h-8 w-40 rounded-lg bg-muted animate-pulse" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: isInventoryEnabled() ? 10 : 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
+          {/* Fixed full-row counts (multiples of 4) avoid a settle-time layout jump when
+              optional KPIs (occupancy / repeat-rate) resolve independently of inventory. */}
+          {Array.from({ length: isInventoryEnabled() ? 12 : 8 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="h-64 rounded-2xl bg-muted animate-pulse" />
@@ -132,7 +134,9 @@ function IndividualAnalyticsPage() {
       {/* ═══ SERVICE BREAKDOWN — expanded table ═══ */}
       {services && services.services.length > 0 && (
         <Section title="Разбивка по услугам">
-          <div className="overflow-x-auto">
+          {/* Desktop: full table. Mobile: stacked cards (mirrors SalonAnalyticsPage) — a 9-col
+              table forces long horizontal scroll on a 320px screen otherwise. */}
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b border-border-rest">
@@ -179,6 +183,40 @@ function IndividualAnalyticsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile stacked cards */}
+          <div className="space-y-2 sm:hidden">
+            {services.services.map(s => (
+              <div key={s.serviceId} className="rounded-xl border border-border-rest p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{s.name}</p>
+                  {s.avgRating != null && (
+                    <span className="flex shrink-0 items-center gap-1 text-[12px] text-foreground/70">
+                      <Star size={11} className="fill-accent text-accent" />{s.avgRating.toFixed(1)}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-foreground/60">
+                  <span>{s.bookings} записей</span>
+                  <span className="text-state-success">{s.completed} заверш.</span>
+                  <span className="text-state-error">{s.cancelled} отмен.</span>
+                  {s.completionRate != null && (
+                    <span className={cn(
+                      'font-medium',
+                      s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-amber-600' : 'text-state-error',
+                    )}>
+                      {Math.round(s.completionRate)}%
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+                  <span className="font-medium text-foreground">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</span>
+                  {showMargin && <span className="text-foreground/60">Себест. {Math.round(s.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽</span>}
+                  {showMargin && <span className={cn('font-medium', s.marginKopecks < 0 ? 'text-state-error' : 'text-foreground')}>Маржа {Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</span>}
+                </div>
+              </div>
+            ))}
           </div>
         </Section>
       )}

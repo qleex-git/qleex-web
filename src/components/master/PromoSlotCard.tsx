@@ -47,7 +47,7 @@ export function PromoSlotCard() {
         type="button"
         onClick={dismiss}
         aria-label="Скрыть"
-        className="absolute right-2.5 top-2.5 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-white hover:text-foreground"
+        className="absolute right-2.5 top-2.5 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
       >
         <X size={15} />
       </button>

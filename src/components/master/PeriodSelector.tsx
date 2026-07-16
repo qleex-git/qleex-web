@@ -146,7 +146,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <button
           onClick={handlePrev}
           aria-label="Предыдущий период"
-          className="flex size-8 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors"
+          className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ChevronLeft size={16} />
         </button>
@@ -155,7 +155,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           onClick={handleNext}
           disabled={offset >= 0}
           aria-label="Следующий период"
-          className="flex size-8 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors disabled:opacity-30"
+          className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30"
         >
           <ChevronRight size={16} />
         </button>

@@ -80,7 +80,7 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
   const hasNote = visit.masterNote && visit.masterNote.trim().length > 0
 
   return (
-    <div className="rounded-xl border border-border-rest bg-white overflow-hidden">
+    <div className="rounded-xl border border-border-rest bg-card overflow-hidden">
       <button
         onClick={() => hasNote && setExpanded(e => !e)}
         className={cn(

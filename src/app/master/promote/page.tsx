@@ -108,7 +108,7 @@ export default function PromotePage() {
       {hasActivity && proof.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {proof.map(({ icon: Icon, value, label, delta }) => (
-            <div key={label} className="relative rounded-2xl border border-border-rest bg-white p-3 text-center">
+            <div key={label} className="relative rounded-2xl border border-border-rest bg-card p-3 text-center">
               {delta != null && delta > 0 && (
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-state-success/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-state-success">
                   +{delta}

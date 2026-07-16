@@ -17,6 +17,7 @@ vi.mock('@/lib/admin-api', () => ({
     changeStatus: vi.fn(),
   },
   handleStaffError: vi.fn(),
+  ADMIN_PAGE_SIZE: 50,
 }))
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
 
@@ -88,14 +89,17 @@ describe('AdminUsersPage', () => {
     expect(labels).toContain('ADMIN')
   })
 
-  it('filters users by the role param from the URL', async () => {
+  it('filters users by the role param from the URL (server-side)', async () => {
     mockSearchParams = new URLSearchParams('role=MASTER')
+    // Role filtering is server-side: the backend returns only masters for role=MASTER.
     mockListUsers.mockResolvedValue({
-      data: { success: true, data: [activeUser, suspendedUser] },
+      data: { success: true, data: [suspendedUser] },
     } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1))
 
+    // The role is passed through to the API, not filtered client-side.
+    expect(mockListUsers).toHaveBeenCalledWith(0, 'MASTER', false)
     expect(screen.queryByText('+79001234567')).not.toBeInTheDocument()
   })
 

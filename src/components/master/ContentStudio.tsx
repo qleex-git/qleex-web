@@ -46,7 +46,7 @@ export function ContentStudio() {
   const sharedUrl = bookingUrl ? `${bookingUrl}?source=shared` : null
 
   return (
-    <section className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
+    <section className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Sparkles size={18} />
@@ -125,7 +125,7 @@ function VariantCard({ variant, bookingUrl }: { variant: ContentVariant; booking
   }
 
   return (
-    <div data-testid="content-variant" className="flex flex-col rounded-2xl border border-border-rest bg-white p-4">
+    <div data-testid="content-variant" className="flex flex-col rounded-2xl border border-border-rest bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
         <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', accent)}>{variant.label}</span>
         <button type="button" data-testid="content-copy-btn" onClick={copy} className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:text-primary/80">

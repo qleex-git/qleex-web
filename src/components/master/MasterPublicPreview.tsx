@@ -19,7 +19,7 @@ export function MasterPublicPreview({ profile }: { profile: MasterProfile }) {
   return (
     <div>
       <p className="mb-2 text-[12px] font-medium text-muted-foreground">Так вас видят клиенты</p>
-      <div className="rounded-2xl border border-border-rest bg-white p-4">
+      <div className="rounded-2xl border border-border-rest bg-card p-4">
         <div className="flex gap-3">
           <Avatar className="h-14 w-14 shrink-0 rounded-xl">
             {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={profile.displayName} className="object-cover" />}

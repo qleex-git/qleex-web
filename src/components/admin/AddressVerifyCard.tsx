@@ -49,7 +49,7 @@ export function AddressVerifyCard({
     <div
       className={
         'rounded-2xl border p-5 space-y-3 ' +
-        (needsVerification ? 'border-state-warning/40 bg-state-warning/5' : 'bg-white')
+        (needsVerification ? 'border-state-warning/40 bg-state-warning/5' : 'bg-card')
       }
     >
       <div className="flex items-center justify-between gap-2">
@@ -80,12 +80,12 @@ export function AddressVerifyCard({
 
       {canModerate && (
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-green-600 border-green-200"
+          <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-state-success border-state-success/30"
             disabled={verify.isPending || !needsVerification}
             onClick={() => setReasonAction('APPROVE')}>
             Подтвердить
           </Button>
-          <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-red-600 border-red-200"
+          <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-state-error border-state-error/30"
             disabled={verify.isPending}
             onClick={() => setReasonAction('REJECT')}>
             Отклонить

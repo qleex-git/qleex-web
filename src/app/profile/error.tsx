@@ -29,8 +29,8 @@ export default function ProfileError({
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center px-5 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF2F2]">
-        <AlertTriangle size={28} className="text-red-400" />
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-state-error/10">
+        <AlertTriangle size={28} className="text-state-error" />
       </div>
       <h2 className="font-display text-[18px] font-semibold text-foreground">
         Не удалось загрузить

@@ -159,7 +159,7 @@ export function PromoCodeInput({
         <button
           data-testid="promo-apply-suggested"
           onClick={handleApplySuggested}
-          className="shrink-0 rounded-lg border border-primary/30 bg-white px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/5"
+          className="shrink-0 rounded-lg border border-primary/30 bg-card px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/5"
         >
           Применить
         </button>
@@ -209,13 +209,13 @@ export function PromoCodeInput({
             }
           }}
           placeholder="Промокод"
-          className="flex-1 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
         <button
           data-testid="promo-apply-btn"
           onClick={handleManualSubmit}
           disabled={!inputValue.trim() || validatePromo.isPending}
-          className="shrink-0 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
+          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
         >
           {validatePromo.isPending ? (
             <Loader2 size={14} className="animate-spin" />

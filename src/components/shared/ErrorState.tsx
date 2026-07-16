@@ -41,7 +41,7 @@ export function ErrorState({
   return (
     <div className={cn('flex min-h-[50vh] flex-col items-center justify-center px-5 text-center', className)}>
       <div ref={iconRef} className="relative mb-6">
-        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#FEF2F2]">
+        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-state-error/10">
           <AlertTriangle size={36} className="text-red-400" />
         </div>
         <div className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-red-100 ring-4 ring-surface-base" />

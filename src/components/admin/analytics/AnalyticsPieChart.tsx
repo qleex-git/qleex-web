@@ -2,13 +2,15 @@
 
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts'
 
+import { chartSeries } from './chartPalette'
+
 interface PieDataItem {
   name: string
   value: number
   color?: string
 }
 
-const DEFAULT_COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6366f1']
+const DEFAULT_COLORS = chartSeries
 
 interface AnalyticsPieChartProps {
   data: PieDataItem[]
@@ -41,8 +43,8 @@ export function AnalyticsPieChart({ data, height = 280 }: AnalyticsPieChartProps
         <Tooltip
           contentStyle={{
             borderRadius: 12,
-            border: '1px solid hsl(var(--border))',
-            backgroundColor: 'hsl(var(--card))',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--card)',
             fontSize: 12,
           }}
         />

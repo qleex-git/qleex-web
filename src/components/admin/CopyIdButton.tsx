@@ -37,7 +37,7 @@ export function CopyIdButton({ id }: { id: string }) {
       title={id}
     >
       {shortId(id)}
-      {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} className="opacity-50" />}
+      {copied ? <Check size={14} className="text-state-success" /> : <Copy size={14} className="opacity-50" />}
     </button>
   )
 }

@@ -53,7 +53,7 @@ function AdminTicketsContent() {
       {data && data.length === 0 && <p className="text-sm text-text-muted">Тикетов нет</p>}
 
       {data && data.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border bg-white">
+        <div className="overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-text-muted">
@@ -71,7 +71,7 @@ function AdminTicketsContent() {
                     <Link href={`/admin/tickets/${t.id}`} className="hover:underline">
                       {t.subject || t.lastReplyPreview || `Тикет ${t.id.slice(0, 8)}`}
                     </Link>
-                    {t.severity === 'SAFETY' && <span className="ml-2 text-xs text-red-600">SAFETY</span>}
+                    {t.severity === 'SAFETY' && <span className="ml-2 text-xs text-state-error">SAFETY</span>}
                   </td>
                   <td className="py-2.5 px-3 text-text-muted">{t.category}</td>
                   <td className="py-2.5 px-3">{STATUS_LABEL[t.status] ?? t.status}</td>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 // Skeleton replaced with motion-shimmer
@@ -37,10 +37,15 @@ export default function MasterSchedulePage() {
     staleTime: 30_000,
   })
 
-  const [synced, setSynced] = useState(false)
+  // Dirty-tracking: once the master edits a row, stop re-hydrating from the
+  // shared ['master','me'] query so a background refetch can't wipe unsaved
+  // edits. When NOT dirty, an external change (schedule edited on another
+  // device/tab) DOES re-sync — the old one-shot flag left the editor stale.
+  const [scheduleDirty, setScheduleDirty] = useState(false)
+  const serverScheduleKey = useMemo(() => JSON.stringify(profile?.schedule ?? null), [profile?.schedule])
 
-  if (profile?.schedule && !synced) {
-    setSynced(true)
+  useEffect(() => {
+    if (!profile?.schedule || scheduleDirty) return
     const next = defaultSchedule()
     for (const slot of profile.schedule) {
       next[slot.dayOfWeek] = {
@@ -50,7 +55,24 @@ export default function MasterSchedulePage() {
       }
     }
     setSchedule(next)
-  }
+    // Re-hydrate ONLY when the SERVER schedule content changes (keyed on the
+    // serialized value to avoid a refetch-identity loop). `scheduleDirty` is read
+    // in the guard above but deliberately NOT a dependency: including it made the
+    // effect re-fire the instant dirty cleared on save — while the ['master','me']
+    // refetch was still in flight — re-hydrating from the STALE pre-save profile
+    // and snapping saved→old→saved for a frame. Firing only on the fresh
+    // serverScheduleKey goes straight to the saved value with no flash.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverScheduleKey])
+
+  // Warn before losing unsaved schedule edits on tab-close / reload. (In-app
+  // route changes aren't covered by beforeunload — acceptable stop-gap.)
+  useEffect(() => {
+    if (!scheduleDirty) return
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [scheduleDirty])
 
   const save = useMutation({
     mutationFn: () => {
@@ -67,6 +89,9 @@ export default function MasterSchedulePage() {
       return mastersApi.replaceSchedule(slots)
     },
     onSuccess: () => {
+      // Edits are now persisted → allow the effect to re-hydrate from the
+      // freshly-invalidated server value (they match, so no visual jump).
+      setScheduleDirty(false)
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
       toast.success('Расписание сохранено')
     },
@@ -237,6 +262,7 @@ export default function MasterSchedulePage() {
   // ── Render ──
 
   function toggle(key: string) {
+    setScheduleDirty(true)
     setSchedule((prev) => ({
       ...prev,
       // Wave 11a — `prev[key]` is `DaySchedule | undefined` under
@@ -248,6 +274,7 @@ export default function MasterSchedulePage() {
   }
 
   function setTime(key: string, field: 'startTime' | 'endTime', value: string) {
+    setScheduleDirty(true)
     setSchedule((prev) => ({
       ...prev,
       [key]: { ...prev[key]!, [field]: value },
@@ -257,10 +284,12 @@ export default function MasterSchedulePage() {
   // Bulk-apply: copy one day's hours onto every day / the weekday block. Local
   // state only — the master still taps "Сохранить расписание" to persist.
   function applyToAll(key: string) {
+    setScheduleDirty(true)
     setSchedule((prev) => applyHoursToSchedule(prev, key, DAYS.map((d) => d.key)))
     toast.success('Часы скопированы на все дни')
   }
   function applyToWeekdays(key: string) {
+    setScheduleDirty(true)
     setSchedule((prev) => applyHoursToSchedule(prev, key, WEEKDAY_KEYS))
     toast.success('Часы скопированы на будни (Пн–Пт)')
   }

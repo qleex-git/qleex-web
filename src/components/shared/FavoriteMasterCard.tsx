@@ -101,7 +101,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
+        'group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
         'border-rest',
         'hover:shadow-[var(--shadow-lifted)]',
         pressable({ motionOK }),

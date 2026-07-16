@@ -53,7 +53,7 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
           <button
             type="button"
             onClick={() => setPreviewOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-rest bg-white px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <Eye size={13} /> Как вас видят клиенты
             <ChevronDown size={12} className={cn('transition-transform', previewOpen && 'rotate-180')} />
@@ -88,7 +88,7 @@ function TimelineStep({
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
           state === 'done' && 'bg-state-success text-white',
           state === 'active' && 'bg-amber-500 text-white',
-          state === 'todo' && 'border border-border-rest bg-white text-foreground/30',
+          state === 'todo' && 'border border-border-rest bg-card text-foreground/30',
         )}
       >
         {state === 'done' ? <Check size={12} /> : state === 'active' ? <Clock size={12} /> : <Circle size={8} />}
@@ -105,7 +105,7 @@ function MeanwhileLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center rounded-lg border border-border-rest bg-white px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+      className="inline-flex items-center rounded-lg border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
     >
       {label}
     </Link>

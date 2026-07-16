@@ -2,6 +2,7 @@
 
 import type { UseFormReturn } from 'react-hook-form'
 import { ChevronLeft } from 'lucide-react'
+import { ResendCodeButton } from './ResendCodeButton'
 
 type OtpForm = { code: string }
 
@@ -10,9 +11,10 @@ interface AuthTelegramOtpStepProps {
   loading: boolean
   onSubmit: (data: OtpForm) => void
   onBack: () => void
+  onResend: () => Promise<void>
 }
 
-export function AuthTelegramOtpStep({ otpForm, loading, onSubmit, onBack }: AuthTelegramOtpStepProps) {
+export function AuthTelegramOtpStep({ otpForm, loading, onSubmit, onBack, onResend }: AuthTelegramOtpStepProps) {
   return (
     <>
       {/* Navigation + Title */}
@@ -20,7 +22,7 @@ export function AuthTelegramOtpStep({ otpForm, loading, onSubmit, onBack }: Auth
         <button
           onClick={onBack}
           aria-label="Назад"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
         >
           <ChevronLeft size={18} />
         </button>
@@ -63,6 +65,8 @@ export function AuthTelegramOtpStep({ otpForm, loading, onSubmit, onBack }: Auth
           >
             {loading ? 'Проверяем...' : 'Подтвердить'}
           </button>
+
+          <ResendCodeButton onResend={onResend} label="Отправить код повторно" />
         </form>
       </div>
     </>

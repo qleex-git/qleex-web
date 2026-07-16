@@ -79,7 +79,7 @@ export function HomeMasterCard({
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
+        'group flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
         'hover:shadow-[var(--shadow-lifted)]',
         pressable({ motionOK }),
         motion.className,
@@ -168,7 +168,7 @@ export function HomeMasterCard({
 
 export function HomeMasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-rest bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm">
       <div className="h-40 motion-shimmer sm:h-44" />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">

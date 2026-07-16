@@ -75,7 +75,7 @@ export function MasterProfileAdminSection({
       <div
         className={
           'rounded-2xl border p-5 space-y-2 ' +
-          (pending ? 'border-state-warning/40 bg-state-warning/5' : 'bg-white')
+          (pending ? 'border-state-warning/40 bg-state-warning/5' : 'bg-card')
         }
       >
         <div className="flex items-center justify-between gap-2">
@@ -100,7 +100,7 @@ export function MasterProfileAdminSection({
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl text-green-600 border-green-200 hover:bg-green-50"
+              className="rounded-xl text-state-success border-state-success/30 hover:bg-state-success/10"
               disabled={unblock.isPending}
               onClick={() => setUnblockOpen(true)}
             >

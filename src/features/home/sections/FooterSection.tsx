@@ -114,13 +114,13 @@ export function FooterSection() {
             {/* Social */}
             <div className="mt-5 flex gap-3">
               {/* Telegram */}
-              <a href="https://t.me/qleex_com" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
+              <a href="https://t.me/qleex_com" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-card text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
                 <svg width="18" height="18" viewBox="40 60 170 140" fill="none">
                   <path d="M100 156.4l48.4 35.7c5.5 3 9.5 1.5 10.9-5.1l19.7-92.8c2-8.1-3.1-11.7-8.4-9.3L67 127.6c-7.9 3.2-7.8 7.6-1.4 9.6l29.7 9.3 68.7-43.3c3.2-2 6.2-.9 3.8 1.3L100 156.4z" fill="currentColor" />
                 </svg>
               </a>
               {/* Instagram */}
-              <a href="https://instagram.com/qleex.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
+              <a href="https://instagram.com/qleex.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-card text-text-secondary transition-colors hover:border-border-focus hover:text-primary">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
               </a>
             </div>

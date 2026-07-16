@@ -5,6 +5,7 @@ import {
   WEEKDAY_KEYS,
   defaultSchedule,
   applyHoursToSchedule,
+  validateWeeklySchedule,
   todayStr,
   addDays,
   formatDate,
@@ -132,6 +133,40 @@ describe('schedule-utils', () => {
     it('formats ISO timestamp to HH:MM', () => {
       const result = formatBlockTime('2025-06-15T14:30:00Z')
       expect(result).toMatch(/^\d{2}:\d{2}$/)
+    })
+  })
+
+  describe('validateWeeklySchedule', () => {
+    it('is invalid when no day is enabled', () => {
+      const res = validateWeeklySchedule(defaultSchedule())
+      expect(res.valid).toBe(false)
+      expect(res.error).toMatch(/хотя бы один рабочий день/i)
+    })
+
+    it('is invalid when an enabled day has end <= start', () => {
+      const s = { ...defaultSchedule(), MONDAY: { enabled: true, startTime: '18:00', endTime: '09:00' } }
+      expect(validateWeeklySchedule(s).valid).toBe(false)
+    })
+
+    it('is invalid for a zero-length enabled day', () => {
+      const s = { ...defaultSchedule(), TUESDAY: { enabled: true, startTime: '10:00', endTime: '10:00' } }
+      expect(validateWeeklySchedule(s).valid).toBe(false)
+    })
+
+    it('is valid for at least one well-formed working day', () => {
+      const s = { ...defaultSchedule(), MONDAY: { enabled: true, startTime: '09:00', endTime: '18:00' } }
+      const res = validateWeeklySchedule(s)
+      expect(res.valid).toBe(true)
+      expect(res.error).toBe('')
+    })
+
+    it('ignores disabled days with inverted times', () => {
+      const s = {
+        ...defaultSchedule(),
+        MONDAY: { enabled: true, startTime: '09:00', endTime: '18:00' },
+        SUNDAY: { enabled: false, startTime: '20:00', endTime: '08:00' },
+      }
+      expect(validateWeeklySchedule(s).valid).toBe(true)
     })
   })
 })

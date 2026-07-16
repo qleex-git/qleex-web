@@ -8,6 +8,7 @@ import {
   LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -157,7 +158,7 @@ export function MasterSidebar() {
       .toUpperCase() || 'М'
 
   return (
-    <aside className="hidden md:flex sticky top-0 h-dvh w-[208px] shrink-0 flex-col overflow-y-auto rounded-br-[22px] border-r border-border-rest bg-white">
+    <aside className="hidden md:flex sticky top-0 h-dvh w-[208px] shrink-0 flex-col overflow-y-auto rounded-br-[22px] border-r border-border-rest bg-card">
 
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 px-4">
@@ -202,7 +203,7 @@ export function MasterSidebar() {
       >
         <Search size={14} className="shrink-0" />
         <span className="flex-1 text-left">Поиск…</span>
-        <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
+        <kbd className="rounded bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
       </button>
 
       {/* Main nav — grouped into labelled sections. No nested scroll: the items lay out fixed and
@@ -224,13 +225,15 @@ export function MasterSidebar() {
         })}
       </nav>
 
-      {/* Bottom section — account/settings + logout */}
+      {/* Bottom section — account/settings + theme + logout */}
       <div className="border-t border-border-rest px-2 py-2 space-y-0.5">
         {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread))}
 
+        <ThemeToggle variant="sidebar" className="py-2 text-[13px]" />
+
         <button
           onClick={() => { logout(); router.replace('/auth') }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-red-400 transition-colors hover:bg-red-50 hover:text-red-500"
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10"
         >
           <LogOut size={16} className="shrink-0" />
           Выйти

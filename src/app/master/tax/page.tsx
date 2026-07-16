@@ -82,7 +82,7 @@ function ReserveCard({ data }: { data: TaxReserve }) {
 function CeilingCard({ data }: { data: TaxReserve }) {
   const over = data.overCeiling
   return (
-    <div data-testid="master-tax-ceiling" className="rounded-2xl border border-border-rest bg-white p-4 sm:p-5 space-y-2">
+    <div data-testid="master-tax-ceiling" className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5 space-y-2">
       <div className="flex items-center justify-between text-[13px]">
         <span className="font-medium text-foreground">Годовой доход (лимит НПД)</span>
         <span className={over ? 'font-semibold text-state-error' : 'text-foreground/60'}>
@@ -108,7 +108,7 @@ function CeilingCard({ data }: { data: TaxReserve }) {
 
 function OnboardingCard() {
   return (
-    <div data-testid="master-tax-onboarding" className="rounded-2xl border border-border-rest bg-white p-5 text-center">
+    <div data-testid="master-tax-onboarding" className="rounded-2xl border border-border-rest bg-card p-5 text-center">
       <PiggyBank size={28} className="mx-auto text-primary/40" />
       <p className="mt-3 font-display text-[15px] font-semibold text-foreground">Вы самозанятый?</p>
       <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted-foreground">
@@ -123,7 +123,7 @@ function SettingsCard({ data }: { data: TaxReserve }) {
   const [deduction, setDeduction] = useState('')
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[14px] font-semibold text-foreground">Я самозанятый (НПД)</p>

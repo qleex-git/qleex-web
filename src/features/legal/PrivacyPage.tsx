@@ -240,7 +240,7 @@ function PrivacyOperatorBlock() {
   }
 
   return (
-    <div className="mt-14 rounded-2xl border border-border-rest bg-white p-6">
+    <div className="mt-14 rounded-2xl border border-border-rest bg-card p-6">
       <h3 className="text-lg font-bold">Оператор персональных данных</h3>
       <dl className="mt-4 space-y-2 text-sm leading-relaxed text-text-secondary">
         <div>
@@ -387,7 +387,7 @@ export function PrivacyPage() {
 
       {/* Mobile TOC */}
       <div className="mx-auto max-w-6xl px-5 pb-8 md:hidden sm:px-8">
-        <div className="rounded-2xl border border-border-rest bg-white p-5">
+        <div className="rounded-2xl border border-border-rest bg-card p-5">
           <TableOfContents sections={sections} activeId={activeId} />
         </div>
       </div>

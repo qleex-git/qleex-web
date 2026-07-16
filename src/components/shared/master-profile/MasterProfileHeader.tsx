@@ -201,7 +201,7 @@ export function MasterProfileHeader({
                 href={instagramUrl(socialInstagram)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-card text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
               >
                 <Instagram size={16} />
               </a>
@@ -211,7 +211,7 @@ export function MasterProfileHeader({
                 href={tiktokUrl(socialTiktok)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border-interactive bg-card text-text-secondary transition-colors hover:border-border-focus hover:text-primary"
               >
                 <Music2 size={16} />
               </a>

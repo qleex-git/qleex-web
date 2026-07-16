@@ -161,7 +161,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                   background: 'var(--gradient-brand)',
                 }}
               >
-                <div className="overflow-hidden rounded-3xl bg-white">
+                <div className="overflow-hidden rounded-3xl bg-card">
 
                 {/* Photo area — 5:3 aspect */}
                 <div className="relative aspect-[5/3] overflow-hidden">
@@ -231,7 +231,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                     </span>
                   )}
                 </div>
-                </div>{/* close bg-white inner */}
+                </div>{/* close bg-card inner */}
               </article>
             )
           })}

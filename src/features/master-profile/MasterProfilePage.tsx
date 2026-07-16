@@ -190,7 +190,7 @@ export function MasterProfilePage({
         <div className={cn("mx-auto max-w-[1200px] px-5 pt-4 sm:px-8 lg:px-10", ownBackClass || 'flex')}>
           <button
             onClick={handleBack}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-white text-text-secondary shadow-sm transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-interactive bg-card text-text-secondary shadow-sm transition-colors hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Назад"
           >
             <ChevronLeft size={20} />
@@ -502,7 +502,7 @@ export function MasterProfilePage({
             {/* Mobile-only: Schedule */}
             <div className="mt-8 pb-4 lg:hidden">
               <h2 className="font-display mb-4 text-[20px] font-semibold text-foreground">Расписание</h2>
-              <div className="rounded-2xl border border-border-rest bg-white overflow-hidden">
+              <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
                 {renderScheduleRows('mobile')}
               </div>
             </div>

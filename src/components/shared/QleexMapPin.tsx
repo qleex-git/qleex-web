@@ -17,8 +17,8 @@ export function PricePillPin({ label, isSelected = false, isHovered = false }: P
           isSelected
             ? 'bg-primary text-white border-primary shadow-lg scale-110'
             : isHovered
-              ? 'bg-white text-foreground border-primary/40 shadow-lg scale-110'
-              : 'bg-white text-foreground border-border-rest',
+              ? 'bg-card text-foreground border-primary/40 shadow-lg scale-110'
+              : 'bg-card text-foreground border-border-rest',
         )}
       >
         {label}

@@ -40,7 +40,7 @@ const PLACEHOLDER_CARDS = [
 function PlaceholderCard({ label, gradient }: { label: string; gradient: string }) {
   return (
     <div
-      className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-white shadow-sm"
+      className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm"
       aria-disabled="true"
     >
       <div className="relative h-40 sm:h-44" style={{ background: gradient }} />

@@ -149,7 +149,7 @@ export default function MasterPortfolioPage() {
 
       {/* Upload area */}
       {canAdd && (
-        <div className="rounded-2xl border border-border-rest bg-white p-5 space-y-3">
+        <div className="rounded-2xl border border-border-rest bg-card p-5 space-y-3">
           <h2 className="text-[14px] font-medium text-foreground">Добавить фото работ</h2>
           <ImageUpload
             multiple

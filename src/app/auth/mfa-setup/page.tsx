@@ -9,8 +9,19 @@ import { mfaApi, type StaffCredential } from '@/lib/api/mfa'
 import { useAuthStore } from '@/stores/auth'
 import { extractError } from '@/app/auth/utils'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { useStepUp } from '@/hooks/useStepUp'
+
+interface ConfirmState {
+  title: string
+  description: string
+  confirmLabel: string
+  onConfirm: () => void
+}
 
 /**
  * Staff passkey enrollment + management. Reached voluntarily from the security banner, or forced
@@ -28,6 +39,8 @@ export default function MfaSetupPage() {
   // backend (Phase 2a). Adding the first passkey is intentionally NOT gated (bootstrap).
   const stepUp = useStepUp()
   const [stepUpLabel, setStepUpLabel] = useState<string>()
+  // Destructive-action confirmation (shared AlertDialog — project convention over window.confirm).
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -59,31 +72,43 @@ export default function MfaSetupPage() {
   }, [load])
 
   const remove = useCallback((id: string) => {
-    if (!confirm('Удалить этот passkey? Если он последний — вход вернётся к коду на почту.')) return
-    setStepUpLabel('Удалить passkey')
-    stepUp.runWithStepUp(async () => {
-      setBusy(true)
-      try {
-        await mfaApi.removeCredential(id)
-        toast.success('Passkey удалён')
-        await load()
-      } catch (err) {
-        toast.error(extractError(err, 'Не удалось удалить passkey'))
-      } finally { setBusy(false) }
+    setConfirmState({
+      title: 'Удалить passkey?',
+      description: 'Если он последний — вход вернётся к коду на почту.',
+      confirmLabel: 'Удалить',
+      onConfirm: () => {
+        setStepUpLabel('Удалить passkey')
+        stepUp.runWithStepUp(async () => {
+          setBusy(true)
+          try {
+            await mfaApi.removeCredential(id)
+            toast.success('Passkey удалён')
+            await load()
+          } catch (err) {
+            toast.error(extractError(err, 'Не удалось удалить passkey'))
+          } finally { setBusy(false) }
+        })
+      },
     })
   }, [load, stepUp])
 
   const genRecovery = useCallback(() => {
-    if (!confirm('Сгенерировать новые коды восстановления? Старые перестанут работать.')) return
-    setStepUpLabel('Перевыпустить коды восстановления')
-    stepUp.runWithStepUp(async () => {
-      setBusy(true)
-      try {
-        const r = await mfaApi.regenerateRecoveryCodes()
-        setRecoveryCodes(r.data.data ?? [])
-      } catch (err) {
-        toast.error(extractError(err, 'Не удалось сгенерировать коды'))
-      } finally { setBusy(false) }
+    setConfirmState({
+      title: 'Сгенерировать новые коды восстановления?',
+      description: 'Старые коды перестанут работать.',
+      confirmLabel: 'Сгенерировать',
+      onConfirm: () => {
+        setStepUpLabel('Перевыпустить коды восстановления')
+        stepUp.runWithStepUp(async () => {
+          setBusy(true)
+          try {
+            const r = await mfaApi.regenerateRecoveryCodes()
+            setRecoveryCodes(r.data.data ?? [])
+          } catch (err) {
+            toast.error(extractError(err, 'Не удалось сгенерировать коды'))
+          } finally { setBusy(false) }
+        })
+      },
     })
   }, [stepUp])
 
@@ -99,7 +124,7 @@ export default function MfaSetupPage() {
 
   return (
     <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border border-border-rest bg-white p-7 shadow-sm">
+      <div className="rounded-2xl border border-border-rest bg-card p-7 shadow-sm">
         <div className="mb-1 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" />
           <h1 className="text-xl font-semibold text-foreground">Passkey</h1>
@@ -161,6 +186,26 @@ export default function MfaSetupPage() {
         </div>
       </div>
       <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
+
+      <AlertDialog open={confirmState !== null} onOpenChange={(o) => { if (!o) setConfirmState(null) }}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-bold">{confirmState?.title}</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-text-secondary">
+              {confirmState?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl font-semibold">Отмена</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { confirmState?.onConfirm(); setConfirmState(null) }}
+              className="rounded-xl bg-state-error font-semibold text-white hover:bg-state-error/90"
+            >
+              {confirmState?.confirmLabel}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   )
 }

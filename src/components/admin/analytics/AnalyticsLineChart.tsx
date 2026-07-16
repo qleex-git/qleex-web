@@ -38,8 +38,8 @@ export function AnalyticsLineChart({ data, xKey, lines, height = 300 }: Analytic
         <Tooltip
           contentStyle={{
             borderRadius: 12,
-            border: '1px solid hsl(var(--border))',
-            backgroundColor: 'hsl(var(--card))',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--card)',
             fontSize: 12,
           }}
         />

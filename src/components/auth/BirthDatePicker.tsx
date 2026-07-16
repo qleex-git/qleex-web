@@ -305,7 +305,7 @@ export function BirthDatePicker({
             <button
               type="button"
               data-testid={`${testId}-trigger`}
-              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
+              className="absolute right-1.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
             >
               <CalendarIcon className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">Открыть календарь</span>

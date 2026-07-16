@@ -150,7 +150,7 @@ export function DesktopFilterDrawer({
                         'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                         isActive
                           ? 'border-border-focus bg-surface-tinted text-primary'
-                          : 'border-border-interactive bg-white text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
+                          : 'border-border-interactive bg-card text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
                       )}
                     >
                       {cat.label}
@@ -203,7 +203,7 @@ export function DesktopFilterDrawer({
                       'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                       filters.minRating
                         ? 'border-border-gold bg-surface-gold text-text-gold'
-                        : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
+                        : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                     )}
                   >
                     4+
@@ -215,7 +215,7 @@ export function DesktopFilterDrawer({
                       'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                       filters.availableToday
                         ? 'border-border-focus bg-surface-tinted text-primary'
-                        : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
+                        : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                     )}
                   >
                     Сегодня
@@ -227,7 +227,7 @@ export function DesktopFilterDrawer({
                         'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
                         nearbyActive
                           ? 'border-border-focus bg-surface-tinted text-primary'
-                          : 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
+                          : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
                       )}
                     >
                       <MapPin size={13} />

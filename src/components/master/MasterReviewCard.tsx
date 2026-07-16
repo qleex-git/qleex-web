@@ -41,7 +41,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
   }
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4 space-y-2">
+    <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />
@@ -88,7 +88,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
                 onChange={e => setEditText(e.target.value)}
                 maxLength={500}
                 rows={3}
-                className="w-full resize-none rounded-lg border border-border-rest bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                className="w-full resize-none rounded-lg border border-border-rest bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
                 autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               />
               <div className="flex gap-2">

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -124,8 +124,6 @@ describe('master onboarding wizard', () => {
     const user = userEvent.setup()
     api.getMyProfile.mockResolvedValue({ data: { data: null } })
     api.createProfile.mockResolvedValue({ data: { data: {} } })
-    // Schedule-skip soft-guard confirms before advancing.
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     renderPage()
     await screen.findByText('Кто вы?')
@@ -137,8 +135,10 @@ describe('master onboarding wizard', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // categories → 3
     await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // services → 4
-    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // schedule → 5 (guarded)
-    expect(confirmSpy).toHaveBeenCalled()
+    // schedule step: "Пропустить" opens a confirm dialog (soft-guard) instead of advancing
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' }))
+    const skipDialog = await screen.findByRole('alertdialog')
+    await user.click(within(skipDialog).getByRole('button', { name: 'Пропустить' })) // confirm → step 5
 
     // step 5 = location → "Заполнить позже" → step 6 (photos)
     await user.click(await screen.findByRole('button', { name: 'Заполнить позже' }))
@@ -147,7 +147,6 @@ describe('master onboarding wizard', () => {
     // step 6 = photos → "Пропустить" → step 7 (done)
     await user.click(screen.getByRole('button', { name: 'Пропустить' }))
     expect(await screen.findByText('Профиль готов! 🎉')).toBeInTheDocument()
-    confirmSpy.mockRestore()
   })
 
   it('off-platform city: «Моего города нет» → DaData pick → waitlist → «город скоро появится» (no dead-end)', async () => {

@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
 import { canModerateMasters } from '@/lib/permissions'
+import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
 import type { AdminMasterModerationDto, MasterModerationStatus } from '@/types/admin'
 import { Check, X, Ban, Clock, ExternalLink, Unlock } from 'lucide-react'
 import Link from 'next/link'
@@ -32,13 +33,14 @@ const REJECTION_CATEGORIES: { value: string; label: string }[] = [
   { value: 'OTHER', label: 'Другое' },
 ]
 
-const STATUS_META: Record<MasterModerationStatus, { label: string; badge: 'secondary' | 'status-success' | 'status-error'; colorClass: string }> = {
-  // DRAFT never reaches the moderation queue (it's off-queue until auto-submit → PENDING); kept for type completeness.
-  DRAFT: { label: 'Черновик', badge: 'secondary', colorClass: 'bg-gray-100 text-gray-600' },
-  PENDING: { label: 'На проверке', badge: 'secondary', colorClass: 'bg-amber-100 text-amber-700' },
-  APPROVED: { label: 'Одобрен', badge: 'status-success', colorClass: 'bg-state-success/10 text-state-success' },
-  REJECTED: { label: 'Отклонён', badge: 'status-error', colorClass: 'bg-state-error/10 text-state-error' },
-  BLOCKED: { label: 'Заблокирован', badge: 'secondary', colorClass: 'bg-gray-200 text-gray-700' },
+// Label + badge color come from the shared getMasterModerationMeta registry (do
+// not re-declare inline — the map used to drift, e.g. "На проверке" vs registry
+// "Мастер на проверке"). Only the MobileDataCard badge *variant* is derived here,
+// since the registry carries a colorClass but no design-system badge variant.
+function moderationBadgeVariant(status: MasterModerationStatus): 'secondary' | 'status-success' | 'status-error' {
+  if (status === 'APPROVED') return 'status-success'
+  if (status === 'REJECTED' || status === 'BLOCKED') return 'status-error'
+  return 'secondary'
 }
 
 // Status filter options for the moderation queue toolbar (label shown to admin).
@@ -178,13 +180,13 @@ function AdminModerationContent() {
         ariaLabel="Очередь модерации мастеров"
         emptyState={<div className="py-12 text-center text-text-muted">Очередь пуста — все профили проверены</div>}
         renderCard={(m) => {
-          const meta = STATUS_META[m.moderationStatus]
+          const meta = getMasterModerationMeta(m.moderationStatus)
           return (
             <MobileDataCard
               key={m.id}
               title={m.displayName}
               subtitle={m.city ?? '— без города —'}
-              status={{ label: meta.label, variant: meta.badge }}
+              status={{ label: meta.label, variant: moderationBadgeVariant(m.moderationStatus) }}
               metadata={[
                 { icon: Clock, label: `В очереди: ${ageInQueue(m.submittedAt)}` },
                 { label: `Заполнен: ${m.profileCompleteness ?? 0}%` },
@@ -194,7 +196,7 @@ function AdminModerationContent() {
           )
         }}
         renderTable={() => (
-          <div className="rounded-2xl border overflow-hidden">
+          <div className="rounded-2xl border overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-surface-tinted">
                 <tr>
@@ -205,7 +207,7 @@ function AdminModerationContent() {
               </thead>
               <tbody className="divide-y">
                 {sorted.map((m) => {
-                  const meta = STATUS_META[m.moderationStatus]
+                  const meta = getMasterModerationMeta(m.moderationStatus)
                   return (
                     <tr key={m.id} className="hover:bg-surface-tinted/50 transition-colors">
                       <td className="px-3 py-2 font-medium text-sm">{m.displayName}</td>
@@ -228,11 +230,11 @@ function AdminModerationContent() {
                             <>
                             {m.moderationStatus === 'PENDING' && (
                               <>
-                                <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-green-600 border-green-200"
+                                <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-state-success border-state-success/30"
                                   disabled={mutating} onClick={() => approve.mutate(m.id)}>
                                   <Check size={13} className="mr-1" /> Одобрить
                                 </Button>
-                                <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-red-600 border-red-200"
+                                <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-state-error border-state-error/30"
                                   disabled={mutating} onClick={() => setReasonTarget({ id: m.id, action: 'REJECT' })}>
                                   <X size={13} className="mr-1" /> Отклонить
                                 </Button>
@@ -244,7 +246,7 @@ function AdminModerationContent() {
                                 <Ban size={13} className="mr-1" /> Заблокировать
                               </Button>
                             ) : (
-                              <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-green-600 border-green-200"
+                              <Button variant="outline" size="sm" className="rounded-lg h-8 text-xs text-state-success border-state-success/30"
                                 disabled={mutating} onClick={() => setReasonTarget({ id: m.id, action: 'UNBLOCK' })}>
                                 <Unlock size={13} className="mr-1" /> Разблокировать
                               </Button>

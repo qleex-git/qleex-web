@@ -33,14 +33,14 @@ export default function SupportDashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-border-rest bg-white p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+        <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-accent" />
             <span className="text-[13px] text-text-muted">Ожидают подтверждения</span>
           </div>
           {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-[28px] font-bold text-foreground">{pending.length}</p>}
         </div>
-        <div className="rounded-2xl border border-border-rest bg-white p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+        <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-state-success" />
             <span className="text-[13px] text-text-muted">Подтверждённых</span>
@@ -57,7 +57,7 @@ export default function SupportDashboardPage() {
           { href: '/support/tickets', icon: MessageSquare, title: 'Тикеты', sub: 'Обращения пользователей' },
         ].map(({ href, icon: Icon, title, sub }) => (
           <Link key={href} href={href}>
-            <div className="flex items-center gap-3.5 rounded-2xl border border-border-rest bg-white p-4 transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+            <div className="flex items-center gap-3.5 rounded-2xl border border-border-rest bg-card p-4 transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
                 <Icon size={18} className="text-primary" />
               </div>

@@ -155,7 +155,7 @@ export default function ProfileAddressesPage() {
         <button
           type="button"
           onClick={() => openAdd('OTHER')}
-          className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-white px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
+          className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest bg-card px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-surface-tinted"
         >
           <Plus size={16} /> Добавить адрес
         </button>
@@ -210,7 +210,7 @@ export default function ProfileAddressesPage() {
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="mt-8 rounded-2xl border border-border-rest bg-white p-6 text-center">
+    <div className="mt-8 rounded-2xl border border-border-rest bg-card p-6 text-center">
       <h2 className="text-base font-semibold">Сохраните часто используемые адреса</h2>
       <p className="mt-2 text-sm text-text-muted">
         Быстрый доступ к нужным адресам в каталоге и при записи.
@@ -238,7 +238,7 @@ function AddressRow({
   deleting: boolean
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-3">
+    <div className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-3">
       <SavedAddressChip
         variant="row"
         label={row.label}

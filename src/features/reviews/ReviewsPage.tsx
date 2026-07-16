@@ -35,7 +35,7 @@ function Stars({ count }: { count: number }) {
 function ReviewCard({ review }: { review: ShowcaseReview }) {
   const date = new Date(review.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
   return (
-    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-white p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]">
+    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-card p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]">
       <Stars count={review.rating} />
       <p className="mt-3 text-sm leading-relaxed text-foreground">&laquo;{review.text}&raquo;</p>
       {review.photos.length > 0 && (
@@ -140,7 +140,7 @@ export function ReviewsPage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-5xl px-5 pb-20 pt-4 sm:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-white p-8 text-center sm:p-10">
+        <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-card p-8 text-center sm:p-10">
           <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }} />
           <div className="relative">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Найдите своего мастера</h2>
@@ -156,7 +156,7 @@ export function ReviewsPage() {
               </Link>
               <Link
                 href="/bookings"
-                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-white px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
+                className="inline-flex h-12 items-center rounded-full border border-border-interactive bg-card px-8 text-sm font-semibold text-primary transition-colors hover:bg-surface-tinted"
               >
                 Мои записи
               </Link>

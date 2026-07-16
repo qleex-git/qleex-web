@@ -40,7 +40,7 @@ export default async function CategoriesPage() {
           <li key={c.value}>
             <Link
               href={`/categories/${categoryToSlug(c.value)}`}
-              className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-interactive bg-white px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
+              className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-interactive bg-card px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
             >
               <CategoryIcon category={c.value} size={22} className="shrink-0 text-primary" />
               <span className="min-w-0 truncate text-sm font-medium">{c.label}</span>

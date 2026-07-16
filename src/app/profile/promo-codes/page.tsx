@@ -71,7 +71,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
     <div
       data-testid={`promo-card-${code.id}`}
       className={`rounded-2xl border p-4 space-y-2 ${
-        isActive ? 'bg-white' : 'bg-surface-tinted/30 opacity-70'
+        isActive ? 'bg-card' : 'bg-surface-tinted/30 opacity-70'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -87,7 +87,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
           className="flex h-11 w-11 items-center justify-center rounded-xl border hover:bg-surface-tinted transition-colors shrink-0"
           aria-label="Скопировать код"
         >
-          {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+          {copied ? <Check size={14} className="text-state-success" /> : <Copy size={14} />}
         </button>
       </div>
 

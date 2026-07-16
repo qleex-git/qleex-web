@@ -130,7 +130,7 @@ export function NotificationPreferencesCard() {
 
   if (isLoading || !prefs) {
     return (
-      <div className="rounded-2xl border bg-white divide-y">
+      <div className="rounded-2xl border bg-card divide-y">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={`skeleton-channel-${i}`} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
@@ -185,7 +185,7 @@ export function NotificationPreferencesCard() {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border bg-white divide-y">
+      <div className="rounded-2xl border bg-card divide-y">
         {/* Telegram channel hidden behind a flag until Telegram delivery is live. */}
         {isTelegramNotificationsEnabled() && (
           <ChannelRow
@@ -218,7 +218,7 @@ export function NotificationPreferencesCard() {
       </div>
 
       {/* Stage 5 — Тихие часы */}
-      <div data-testid="quiet-hours-section" className="rounded-2xl border bg-white">
+      <div data-testid="quiet-hours-section" className="rounded-2xl border bg-card">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
@@ -305,7 +305,7 @@ export function NotificationPreferencesCard() {
       </div>
 
       {/* Stage 5 — Категории */}
-      <div className="rounded-2xl border bg-white divide-y">
+      <div className="rounded-2xl border bg-card divide-y">
         <div className="px-4 py-2">
           <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Категории</p>
         </div>

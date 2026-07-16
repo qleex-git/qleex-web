@@ -62,7 +62,7 @@ export function AdminPortfolioGallery({
   const list = photos ?? []
 
   return (
-    <div className="rounded-2xl border bg-white p-5 space-y-3">
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Портфолио</p>
         <span className="text-xs text-text-muted">{list.length} фото</span>
@@ -117,7 +117,7 @@ export function AdminPortfolioGallery({
                   <button
                     type="button"
                     aria-label="Предыдущее"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-card/80 p-2 shadow"
                     onClick={() => setLightboxIndex((p) => p == null ? p : (p - 1 + list.length) % list.length)}
                   >
                     <ChevronLeft size={18} />
@@ -125,7 +125,7 @@ export function AdminPortfolioGallery({
                   <button
                     type="button"
                     aria-label="Следующее"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-card/80 p-2 shadow"
                     onClick={() => setLightboxIndex((p) => p == null ? p : (p + 1) % list.length)}
                   >
                     <ChevronRight size={18} />
@@ -140,19 +140,19 @@ export function AdminPortfolioGallery({
               {canModerate && (
                 <div className="flex gap-2">
                   {current.moderationStatus === 'APPROVED' ? (
-                    <Button variant="outline" size="sm" className="h-9 text-xs text-red-600 border-red-200"
+                    <Button variant="outline" size="sm" className="h-9 text-xs text-state-error border-state-error/30"
                       disabled={moderate.isPending}
                       onClick={() => setModerateTarget({ photoId: current.id, status: 'REJECTED' })}>
                       Отклонить
                     </Button>
                   ) : (
-                    <Button variant="outline" size="sm" className="h-9 text-xs text-green-600 border-green-200"
+                    <Button variant="outline" size="sm" className="h-9 text-xs text-state-success border-state-success/30"
                       disabled={moderate.isPending}
                       onClick={() => setModerateTarget({ photoId: current.id, status: 'APPROVED' })}>
                       {current.moderationStatus === 'PENDING' ? 'Одобрить' : 'Восстановить'}
                     </Button>
                   )}
-                  <Button variant="outline" size="sm" className="h-9 text-xs text-red-600 border-red-200"
+                  <Button variant="outline" size="sm" className="h-9 text-xs text-state-error border-state-error/30"
                     disabled={remove.isPending}
                     onClick={() => setDeleteTarget(current.id)}>
                     <Trash2 size={14} className="mr-1" /> Удалить

@@ -49,16 +49,35 @@ describe('ScheduleWeeklyEditor', () => {
     expect(onToggle).toHaveBeenCalledWith('MONDAY')
   })
 
-  it('calls onSave when save button clicked', () => {
+  const validMon = makeSchedule({ MONDAY: { enabled: true, startTime: '09:00', endTime: '18:00' } })
+
+  it('save button disabled (no working day) for the default all-off schedule', () => {
+    render(<ScheduleWeeklyEditor schedule={makeSchedule()} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={false} />)
+    expect(screen.getByTestId('schedule-save-btn')).toBeDisabled()
+    expect(screen.getByTestId('schedule-validation-error')).toHaveTextContent(/хотя бы один рабочий день/i)
+  })
+
+  it('save button disabled + error when an enabled day has end <= start', () => {
+    const bad = makeSchedule({ MONDAY: { enabled: true, startTime: '18:00', endTime: '09:00' } })
+    render(<ScheduleWeeklyEditor schedule={bad} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={false} />)
+    expect(screen.getByTestId('schedule-save-btn')).toBeDisabled()
+    expect(screen.getByTestId('schedule-validation-error')).toBeInTheDocument()
+  })
+
+  it('valid schedule: Save opens confirm dialog, and only confirming calls onSave', () => {
     const onSave = vi.fn()
-    render(<ScheduleWeeklyEditor schedule={makeSchedule()} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={onSave} isSaving={false} />)
-    const saveBtn = screen.getByRole('button', { name: /Сохранить/i })
+    render(<ScheduleWeeklyEditor schedule={validMon} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={onSave} isSaving={false} />)
+    const saveBtn = screen.getByTestId('schedule-save-btn')
+    expect(saveBtn).not.toBeDisabled()
+    // Clicking Save must NOT save directly — it opens the destructive confirm.
     fireEvent.click(saveBtn)
-    expect(onSave).toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('schedule-confirm-save'))
+    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('save button disabled when isSaving', () => {
-    render(<ScheduleWeeklyEditor schedule={makeSchedule()} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={true} />)
+    render(<ScheduleWeeklyEditor schedule={validMon} onToggle={vi.fn()} onSetTime={vi.fn()} onSave={vi.fn()} isSaving={true} />)
     const saveBtn = screen.getByRole('button', { name: /Сохраняем|Сохранить/i })
     expect(saveBtn).toBeDisabled()
   })

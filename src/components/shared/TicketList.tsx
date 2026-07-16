@@ -102,7 +102,7 @@ export function TicketList({ tickets, onSelect, showAuthor, onCreate }: TicketLi
           key={ticket.id}
           data-testid="ticket-item"
           onClick={() => onSelect(ticket.id)}
-          className="w-full text-left rounded-2xl border bg-white p-4 hover:bg-surface-tinted transition-colors"
+          className="w-full text-left rounded-2xl border bg-card p-4 hover:bg-surface-tinted transition-colors"
         >
           <div className="flex items-start justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 flex-wrap">

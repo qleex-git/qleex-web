@@ -115,7 +115,7 @@ export function MasterModerationAlert() {
             </Link>
             <a
               href={mailto}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-white px-4 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-4 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
             >
               <LifeBuoy size={14} /> {blocked ? 'Оспорить решение' : 'Написать в поддержку'}
             </a>

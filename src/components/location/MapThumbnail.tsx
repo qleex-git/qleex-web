@@ -62,6 +62,12 @@ export function MapThumbnail({
   const handleActivate = () => {
     if (!interactive) return
     setActive(true)
+    // A tap means the element is on screen — guarantee hydration regardless of
+    // observer timing. Without this, tapping before the IntersectionObserver
+    // has fired renders the button branch (active && inView === false), so
+    // divRef is null, the observer has nothing to watch, and the map stays
+    // stuck on the placeholder forever.
+    setInView(true)
     onActivate?.()
   }
 

@@ -141,7 +141,7 @@ export default function SupportPayoutsPage() {
                       <td className="px-3 py-2">{formatKopecks(p.platformFeeKopecks)}</td>
                       <td className="px-3 py-2">{formatKopecks(p.netAmountKopecks)}</td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-surface-tinted text-text-secondary'}`}>
                           {meta?.label ?? p.status}
                         </span>
                       </td>

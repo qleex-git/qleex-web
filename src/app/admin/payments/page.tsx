@@ -148,11 +148,11 @@ export default function AdminPaymentsPage() {
                         <div className="flex gap-1">
                           <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs" onClick={() => setProviderSheetId(p.paymentId)}>Детали</Button>
                           {canCapture && !isTerminalProviderStatus(p.providerRawStatus ?? undefined) && (
-                            <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-green-600 border-green-200"
+                            <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-state-success border-state-success/30"
                               onClick={() => setActionTarget({ id: p.paymentId, type: 'capture' })} disabled={forceAction.isPending}>Захватить</Button>
                           )}
                           {canCancel && !isTerminalProviderStatus(p.providerRawStatus ?? undefined) && (
-                            <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-red-600 border-red-200"
+                            <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs text-state-error border-state-error/30"
                               onClick={() => setActionTarget({ id: p.paymentId, type: 'cancel' })} disabled={forceAction.isPending}>Отменить</Button>
                           )}
                         </div>

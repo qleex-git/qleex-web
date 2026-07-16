@@ -24,14 +24,19 @@ const buttonVariants = cva(
           "border border-interactive text-text-secondary hover:bg-surface-tinted hover:border-focus",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        // Coarse-pointer (touch) floor: min-h/min-w lift the effective hit
+        // area to 44px (WCAG 2.5.5 / iOS HIG) WITHOUT changing desktop density
+        // or the visual box. min-* never conflicts with the h-/size- utilities,
+        // so there is no cascade ambiguity. `xs`/`icon-xs` stay intentionally
+        // compact (inline chips) and are exempt.
+        default: "h-9 px-4 py-2 has-[>svg]:px-3 [@media(pointer:coarse)]:min-h-11",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
+        sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5 [@media(pointer:coarse)]:min-h-11",
         lg: "h-11 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
+        icon: "size-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        "icon-sm": "size-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
+        "icon-lg": "size-10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
       },
     },
     defaultVariants: {

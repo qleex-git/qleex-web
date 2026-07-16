@@ -581,7 +581,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                   <button
                     disabled={availPage === 0}
                     onClick={() => { setAvailPage((p) => Math.max(0, p - 1)); window.scrollTo({ top: 0 }) }}
-                    className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
+                    className="rounded-full border border-border-interactive bg-card px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
                   >
                     Назад
                   </button>
@@ -592,7 +592,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                     // page means there's nothing after it.
                     disabled={availPage + 1 >= totalPages || rest.length < AVAIL_PAGE_SIZE}
                     onClick={() => { setAvailPage((p) => p + 1); window.scrollTo({ top: 0 }) }}
-                    className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
+                    className="rounded-full border border-border-interactive bg-card px-5 py-2.5 text-sm font-medium text-text-deep transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-40"
                   >
                     Вперёд
                   </button>

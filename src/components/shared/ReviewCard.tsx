@@ -5,7 +5,7 @@ import type { Review } from '@/types/api'
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="rounded-2xl border border-rest bg-white p-5 space-y-3">
+    <div className="rounded-2xl border border-rest bg-card p-5 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />

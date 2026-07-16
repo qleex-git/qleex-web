@@ -23,7 +23,7 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
     : 0
 
   return (
-    <div className="rounded-2xl border bg-white p-5">
+    <div className="rounded-2xl border bg-card p-5">
       <div className="flex items-start gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-tinted ring-1 ring-border-rest">
           {profile.avatarUrl ? (

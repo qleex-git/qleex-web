@@ -2,6 +2,7 @@
 
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useSupportAnalytics } from '@/hooks/admin/useAnalytics'
@@ -64,19 +65,19 @@ export default function SupportAnalyticsPage() {
         <AnalyticsLineChart
           data={data.timeline}
           xKey="date"
-          lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Тикеты' }]}
+          lines={[{ dataKey: 'value', color: chartColor.blue, name: 'Тикеты' }]}
         />
       </AnalyticsCard>
 
       {Object.keys(data.byCategory).length > 0 && (
         <AnalyticsCard title="По категориям">
-          <AnalyticsBarChart data={mapToBars(data.byCategory)} xKey="name" bars={[{ dataKey: 'value', color: '#6366f1', name: 'Тикеты' }]} />
+          <AnalyticsBarChart data={mapToBars(data.byCategory)} xKey="name" bars={[{ dataKey: 'value', color: chartColor.indigo, name: 'Тикеты' }]} />
         </AnalyticsCard>
       )}
 
       {Object.keys(data.bySeverity).length > 0 && (
         <AnalyticsCard title="По важности">
-          <AnalyticsBarChart data={mapToBars(data.bySeverity)} xKey="name" bars={[{ dataKey: 'value', color: '#f59e0b', name: 'Тикеты' }]} />
+          <AnalyticsBarChart data={mapToBars(data.bySeverity)} xKey="name" bars={[{ dataKey: 'value', color: chartColor.amber, name: 'Тикеты' }]} />
         </AnalyticsCard>
       )}
 

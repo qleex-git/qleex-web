@@ -106,7 +106,7 @@ export function SeoCatalogLanding({
                   <li key={l.href}>
                     <Link
                       href={l.href}
-                      className="inline-flex min-h-[var(--tap)] items-center rounded-full border border-border-interactive bg-white px-4 py-2 text-sm font-medium transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.97]"
+                      className="inline-flex min-h-[var(--tap)] items-center rounded-full border border-border-interactive bg-card px-4 py-2 text-sm font-medium transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.97]"
                     >
                       {l.name}
                     </Link>
@@ -121,7 +121,7 @@ export function SeoCatalogLanding({
               <h2 className="text-lg font-semibold">Частые вопросы</h2>
               <dl className="mt-4 space-y-4">
                 {faq.map((item) => (
-                  <div key={item.q} className="rounded-2xl border border-border-interactive bg-white p-4">
+                  <div key={item.q} className="rounded-2xl border border-border-interactive bg-card p-4">
                     <dt className="font-medium">{item.q}</dt>
                     <dd className="mt-1 text-sm text-text-secondary">{item.a}</dd>
                   </div>

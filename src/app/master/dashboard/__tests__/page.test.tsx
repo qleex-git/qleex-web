@@ -8,7 +8,9 @@ vi.mock('@/stores/auth', () => ({ useAuthStore: vi.fn() }))
 vi.mock('@/hooks/useBookings', () => ({
   useBookings: vi.fn(),
   useConfirmBooking: () => ({ mutate: vi.fn(), isPending: false }),
+  useArriveBooking: () => ({ mutate: vi.fn(), isPending: false }),
   useCompleteBooking: () => ({ mutate: vi.fn(), isPending: false }),
+  useNoShow: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/hooks/useMasterStats', () => ({
   useMasterStats: vi.fn(),

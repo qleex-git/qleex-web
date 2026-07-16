@@ -249,7 +249,7 @@ export function HeroSection({
                       onKeyDown={e => { if (e.key === 'Enter') { setSvcOpen(false); onSearch() } }}
                       aria-label="Поиск мастеров"
                       placeholder="Что ищете?"
-                      className="h-10 w-full rounded-xl border-none bg-[#F4F2F7] px-4 text-sm font-medium text-foreground placeholder:text-text-muted/60 focus:bg-[#EEEAF4] focus:outline-none"
+                      className="h-10 w-full rounded-xl border-none bg-surface-tinted px-4 text-sm font-medium text-foreground placeholder:text-text-muted/60 focus:bg-border-rest focus:outline-none"
                       autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                     />
                   </div>
@@ -266,7 +266,7 @@ export function HeroSection({
                         onClick={() => pickService(s.label)}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted active:scale-[0.98]"
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F4F2F7] text-base">{s.emoji}</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-base">{s.emoji}</span>
                         {s.label}
                       </button>
                     ))}
@@ -320,7 +320,7 @@ export function HeroSection({
                           onClick={() => { setSelDate(q.date); setDateOpen(false) }}
                           className={cn(
                             'flex-1 rounded-xl py-2 text-[12px] font-semibold transition-colors',
-                            active ? 'bg-primary text-white' : 'bg-[#F4F2F7] text-foreground hover:bg-[#EEEAF4]',
+                            active ? 'bg-primary text-white' : 'bg-surface-tinted text-foreground hover:bg-border-rest',
                           )}
                         >
                           {q.label}
@@ -395,7 +395,7 @@ export function HeroSection({
                 onClick={handleOpenTelegramBot}
                 disabled={tgBusy}
                 data-testid="hero-open-telegram-bot"
-                className="relative inline-flex max-w-full items-center rounded-full border border-border-interactive bg-white py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative inline-flex max-w-full items-center rounded-full border border-border-interactive bg-card py-3 pl-14 pr-7 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <svg width="44" height="44" viewBox="0 0 240 240" fill="none" className="absolute left-0 top-1/2 -translate-y-1/2 shrink-0">
                   <circle cx="120" cy="120" r="120" fill="url(#tgGrad)" />

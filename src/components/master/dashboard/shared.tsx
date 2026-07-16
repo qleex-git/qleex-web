@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 export function StatCard({ label, value, sub, icon, color }: { label: string; value: number | string; sub: string; icon?: React.ReactNode; color?: string }) {
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4">
       <div className="flex items-center gap-2">
         {icon && <span className={color ?? 'text-primary'}>{icon}</span>}
         <p className="text-[13px] font-medium text-foreground/70">{label}</p>
@@ -19,7 +19,7 @@ export function StatCard({ label, value, sub, icon, color }: { label: string; va
 export function QuickAction({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <Link href={href}>
-      <div className="flex items-center gap-2.5 rounded-2xl border border-border-rest bg-white px-4 py-3 transition-all duration-200 hover:shadow-[var(--shadow-elevated)]">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-border-rest bg-card px-4 py-3 transition-all duration-200 hover:shadow-[var(--shadow-elevated)]">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-primary">
           {icon}
         </div>

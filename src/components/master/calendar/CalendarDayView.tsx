@@ -20,7 +20,7 @@ import {
   toCalendarBlock, resolveOverlaps, computeGridConfig, getDayRange,
   getWorkingIntervals, clipBlockToDay, bookingTopPx, bookingHeightPx,
   countHiddenInCluster, snapToGrid, pxToMinutes, formatBlockTime,
-  hasIntervalConflict,
+  hasIntervalConflict, wallMinutes,
   HOUR_HEIGHT_PX, SLOT_SNAP_MINUTES,
   type CalendarBlock, type BookingInterval,
 } from './calendar-utils'
@@ -47,11 +47,13 @@ interface CalendarDayViewProps {
   onNavigateDay?: (dir: 1 | -1) => void
   /** Pinch out (+1, comfortable) / in (-1, compact) → density step (B4 gestures). */
   onPinchStep?: (dir: 1 | -1) => void
+  /** Master's IANA timezone — positions/labels read wall-clock here, not the browser zone. */
+  timeZone?: string
 }
 
 export function CalendarDayView({
   date, bookings, schedule, onSelectBooking, onSlotClick,
-  notifyClientOnMove = true, hourHeight = HOUR_HEIGHT_PX, onNavigateDay, onPinchStep,
+  notifyClientOnMove = true, hourHeight = HOUR_HEIGHT_PX, onNavigateDay, onPinchStep, timeZone,
 }: CalendarDayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const didScroll = useRef(false)
@@ -94,6 +96,19 @@ export function CalendarDayView({
   // In-flight gate so a duplicate resize (e.g. a ghost pointerup) can't fire a second /move before
   // the first settles. A ref keeps it out of render state (no re-render of every block per resize).
   const resizingRef = useRef(false)
+  // Same idea for the hover-preview quick actions: a fast double-click before the
+  // popover unmounts could otherwise double-submit a status transition. Only one
+  // preview is open at a time, so a single shared gate is enough.
+  const quickActionRef = useRef(false)
+  const runQuickAction = useCallback(
+    (mutate: (id: string, opts: { onSettled: () => void }) => void, id: string) => {
+      if (quickActionRef.current) return
+      quickActionRef.current = true
+      mutate(id, { onSettled: () => { quickActionRef.current = false } })
+      setPreviewBlockId(null)
+    },
+    [],
+  )
 
   // Cleanup hover timer on unmount
   useEffect(() => {
@@ -130,10 +145,10 @@ export function CalendarDayView({
       .map(b => clipBlockToDay(b, dayStart, dayEnd))
       .filter((b): b is CalendarBlock => b !== null)
 
-    const config = computeGridConfig(daySchedule, dayBlocks, hourHeight)
+    const config = computeGridConfig(daySchedule, dayBlocks, hourHeight, timeZone)
     resolveOverlaps(dayBlocks)
     return { blocks: dayBlocks, gridConfig: config }
-  }, [bookings, dayStart, dayEnd, daySchedule, hourHeight])
+  }, [bookings, dayStart, dayEnd, daySchedule, hourHeight, timeZone])
 
   const bookingMap = useMemo(
     () => new Map(bookings.map(b => [b.id, b])),
@@ -250,13 +265,12 @@ export function CalendarDayView({
     let targetPx: number
 
     if (isToday) {
-      const now = new Date()
-      const nowMinutes = now.getHours() * 60 + now.getMinutes()
+      const nowMinutes = wallMinutes(new Date(), timeZone)
       targetPx = (nowMinutes - gridConfig.startHour * 60) * (hourHeight / 60) - container.clientHeight * 0.4
       didScroll.current = true
     } else if (blocks.length > 0) {
       // Wave 11a — length>0 proves index 0 is defined.
-      targetPx = bookingTopPx(blocks[0]!.startsAt, gridConfig.startHour, hourHeight) - hourHeight
+      targetPx = bookingTopPx(blocks[0]!.startsAt, gridConfig.startHour, hourHeight, timeZone) - hourHeight
       didScroll.current = true
     } else {
       // No bookings loaded yet — don't lock out future scroll attempts
@@ -264,7 +278,7 @@ export function CalendarDayView({
     }
 
     container.scrollTo({ top: Math.max(0, targetPx), behavior: 'smooth' })
-  }, [isToday, blocks, gridConfig.startHour, hourHeight])
+  }, [isToday, blocks, gridConfig.startHour, hourHeight, timeZone])
 
   useEffect(() => { didScroll.current = false }, [date])
   // A density change rescales the grid; re-anchor (to now / first booking) so the
@@ -357,7 +371,7 @@ export function CalendarDayView({
   )
 
   const hiddenCount = countHiddenInCluster(blocks)
-  const candidateTopPx = candidateStart ? bookingTopPx(candidateStart, gridConfig.startHour, hourHeight) : 0
+  const candidateTopPx = candidateStart ? bookingTopPx(candidateStart, gridConfig.startHour, hourHeight, timeZone) : 0
 
   return (
     <DndContext
@@ -394,6 +408,7 @@ export function CalendarDayView({
             workingIntervals={workingIntervals}
             showNowLine={isToday}
             hourHeight={hourHeight}
+            timeZone={timeZone}
           >
             {/* Clickable grid background for empty slot creation */}
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
@@ -431,7 +446,7 @@ export function CalendarDayView({
             )}
 
             {blocks.filter(b => !b.hidden).map(block => {
-              const topPx = bookingTopPx(block.startsAt, gridConfig.startHour, hourHeight)
+              const topPx = bookingTopPx(block.startsAt, gridConfig.startHour, hourHeight, timeZone)
               const heightPx = bookingHeightPx(block.startsAt, block.endsAt, hourHeight)
 
               // On desktop, wrap in Popover for hover preview
@@ -478,22 +493,10 @@ export function CalendarDayView({
                     >
                       <CalendarBlockPreview
                         block={block}
-                        onConfirm={block.status === 'PENDING' ? () => {
-                          confirmMut.mutate(block.id)
-                          setPreviewBlockId(null)
-                        } : undefined}
-                        onArrive={block.status === 'CONFIRMED' ? () => {
-                          arriveMut.mutate(block.id)
-                          setPreviewBlockId(null)
-                        } : undefined}
-                        onComplete={block.status === 'CLIENT_ARRIVED' ? () => {
-                          completeMut.mutate(block.id)
-                          setPreviewBlockId(null)
-                        } : undefined}
-                        onNoShow={(block.status === 'CONFIRMED' || block.status === 'CLIENT_ARRIVED') ? () => {
-                          noShowMut.mutate(block.id)
-                          setPreviewBlockId(null)
-                        } : undefined}
+                        onConfirm={block.status === 'PENDING' ? () => runQuickAction(confirmMut.mutate, block.id) : undefined}
+                        onArrive={block.status === 'CONFIRMED' ? () => runQuickAction(arriveMut.mutate, block.id) : undefined}
+                        onComplete={block.status === 'CLIENT_ARRIVED' ? () => runQuickAction(completeMut.mutate, block.id) : undefined}
+                        onNoShow={(block.status === 'CONFIRMED' || block.status === 'CLIENT_ARRIVED') ? () => runQuickAction(noShowMut.mutate, block.id) : undefined}
                         onOpenDetail={() => handleOpenDetail(block.id)}
                       />
                     </PopoverContent>
@@ -518,7 +521,7 @@ export function CalendarDayView({
             {hiddenCount > 0 && (
               <CalendarOverflowBadge
                 hiddenBlocks={blocks.filter(b => b.hidden)}
-                topPx={bookingTopPx(blocks.find(b => b.hidden)!.startsAt, gridConfig.startHour, hourHeight)}
+                topPx={bookingTopPx(blocks.find(b => b.hidden)!.startsAt, gridConfig.startHour, hourHeight, timeZone)}
                 onSelect={handleSelect}
               />
             )}

@@ -70,11 +70,11 @@ export default function SupportTicketDetailPage() {
             data-testid="status-resolved"
             size="sm"
             variant="outline"
-            className="rounded-xl text-green-600 border-green-500/30"
+            className="rounded-xl text-state-success border-state-success/30"
             onClick={() => changeStatus.mutate('RESOLVED')}
             disabled={changeStatus.isPending}
           >
-            Решено
+            Решён
           </Button>
         )}
         {detail.ticket.status !== 'CLOSED' && (

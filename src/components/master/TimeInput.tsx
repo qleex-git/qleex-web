@@ -265,7 +265,7 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, id,
 
       {/* Dropdown presets */}
       {open && (
-        <div ref={listRef} className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 max-h-48 overflow-y-auto rounded-xl border border-border-rest bg-white py-1 shadow-lg">
+        <div ref={listRef} className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 max-h-48 overflow-y-auto rounded-xl border border-border-rest bg-card py-1 shadow-lg">
           {presets.map(time => (
             <button
               key={time}

@@ -12,7 +12,7 @@ describe('getRoleMeta', () => {
     const meta = getRoleMeta('UNKNOWN_ROLE')
     expect(meta.label).toBe('UNKNOWN_ROLE')
     expect(meta.badgeVariant).toBe('outline')
-    expect(meta.colorClass).toBe('bg-gray-100 text-gray-700')
+    expect(meta.colorClass).toContain('bg-gray-100 text-gray-700')
   })
 
   it('KNOWN_ROLES includes all expected roles', () => {

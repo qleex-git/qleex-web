@@ -263,7 +263,7 @@ export function CityAutocomplete({
         onKeyDown={handleKeyDown}
         onFocus={() => setOpen(true)}
         className={cn(
-          'w-full rounded-xl border bg-white px-3.5 py-2.5 pr-10 text-[15px] text-foreground outline-none transition-colors focus:border-primary',
+          'w-full rounded-xl border bg-card px-3.5 py-2.5 pr-10 text-[15px] text-foreground outline-none transition-colors focus:border-primary',
           error ? 'border-state-error' : 'border-border-rest',
         )}
       />
@@ -276,7 +276,7 @@ export function CityAutocomplete({
         <div
           id={listboxId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-border-rest bg-white py-1 shadow-lg"
+          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-border-rest bg-card py-1 shadow-lg"
         >
           {manualMode ? (
             <>

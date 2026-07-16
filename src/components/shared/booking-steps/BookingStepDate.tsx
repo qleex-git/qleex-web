@@ -198,7 +198,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                     'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors',
                     isSelected
                       ? 'border-primary bg-primary text-white'
-                      : 'border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
+                      : 'border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
                   )}
                 >
                   {s.title}{s.price > 0 ? ` · ${s.price.toLocaleString('ru-RU')} ₽` : ''}
@@ -261,8 +261,14 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                 data-testid={isSelected ? 'booking-date-selected' : undefined}
                 onClick={() => !isDisabled && handleSelectDay(dateStr)}
                 disabled={isDisabled}
-                title={isFullyBooked ? 'Всё занято' : undefined}
-                aria-label={isFullyBooked ? `${cellDate.getDate()} — всё занято` : undefined}
+                title={isFullyBooked ? 'Всё занято' : isClosed ? 'Выходной' : undefined}
+                aria-label={
+                  isFullyBooked
+                    ? `${cellDate.getDate()} — всё занято`
+                    : isClosed
+                      ? `${cellDate.getDate()} — выходной`
+                      : undefined
+                }
                 className={cn(
                   'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
                   isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',

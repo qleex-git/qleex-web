@@ -80,7 +80,7 @@ export default function AdminEmailCampaignsPage() {
           title="Email-рассылки"
           description="Маркетинговые рассылки по подписавшимся пользователям."
         />
-        <div className="rounded-2xl border bg-white p-6">
+        <div className="rounded-2xl border bg-card p-6">
           <div className="flex items-start gap-3">
             <Mail className="h-5 w-5 mt-0.5 text-text-muted" aria-hidden />
             <div>

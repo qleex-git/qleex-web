@@ -30,7 +30,7 @@ export function CategoriesSection() {
             <Link
               key={cat.value}
               href={categoryHref(cat.value, { citySlug: selectedCity.slug })}
-              className="rounded-full border border-border-interactive bg-white px-5 py-2.5 text-sm font-medium text-text-deep transition-all hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm"
+              className="rounded-full border border-border-interactive bg-card px-5 py-2.5 text-sm font-medium text-text-deep transition-all hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm"
             >
               {cat.label}
             </Link>

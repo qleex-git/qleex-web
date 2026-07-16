@@ -2,7 +2,7 @@
 
 import { useEffect, useState, memo } from 'react'
 import { cn } from '@/lib/utils'
-import { HOUR_HEIGHT_PX, type GridConfig, type WorkingInterval } from './calendar-utils'
+import { HOUR_HEIGHT_PX, wallMinutes, type GridConfig, type WorkingInterval } from './calendar-utils'
 
 interface CalendarTimeGridProps {
   config: GridConfig
@@ -12,6 +12,8 @@ interface CalendarTimeGridProps {
   showNowLine?: boolean
   /** Vertical density px-per-hour (B4). Defaults to HOUR_HEIGHT_PX. */
   hourHeight?: number
+  /** Master's IANA timezone — the now-line reads wall-clock here, not the browser zone. */
+  timeZone?: string
   children: React.ReactNode
 }
 
@@ -22,6 +24,7 @@ export function CalendarTimeGrid({
   workingIntervals,
   showNowLine = false,
   hourHeight = HOUR_HEIGHT_PX,
+  timeZone,
   children,
 }: CalendarTimeGridProps) {
   const { startHour, endHour, heightPx } = config
@@ -116,14 +119,14 @@ export function CalendarTimeGrid({
       </div>
 
       {/* Now indicator */}
-      {showNowLine && <NowLine startHour={startHour} endHour={endHour} hourHeight={hourHeight} />}
+      {showNowLine && <NowLine startHour={startHour} endHour={endHour} hourHeight={hourHeight} timeZone={timeZone} />}
     </div>
   )
 }
 
 // ── Now line (memoized, self-updating) ───────────────────────────────
 
-const NowLine = memo(function NowLine({ startHour, endHour, hourHeight = HOUR_HEIGHT_PX }: { startHour: number; endHour: number; hourHeight?: number }) {
+const NowLine = memo(function NowLine({ startHour, endHour, hourHeight = HOUR_HEIGHT_PX, timeZone }: { startHour: number; endHour: number; hourHeight?: number; timeZone?: string }) {
   // Initialise null on first render so server and client render the same (no line)
   // pre-hydration; swap in real time post-mount. Same pattern as the project-wide
   // useToday hook. `useState(new Date())` produced a hydration mismatch in any
@@ -142,7 +145,7 @@ const NowLine = memo(function NowLine({ startHour, endHour, hourHeight = HOUR_HE
 
   if (now === null) return null
 
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const nowMinutes = wallMinutes(now, timeZone)
   const gridStartMinutes = startHour * 60
   const gridEndMinutes = endHour * 60
 

@@ -35,7 +35,7 @@ export function CalendarDensityToggle({ value, onChange }: CalendarDensityToggle
             className={cn(
               'h-6 w-6 rounded-full text-[11px] font-bold transition-colors',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-              active ? 'bg-white text-primary shadow-sm' : 'text-text-muted hover:text-foreground',
+              active ? 'bg-card text-primary shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >
             {opt.label}

@@ -46,7 +46,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
           <span>{STATUS_LABEL[ticket.status] ?? ticket.status}</span>
           <span>· {ticket.category}</span>
           <span>· {ticket.type}</span>
-          {ticket.severity === 'SAFETY' && <span className="text-red-600 font-medium">· SAFETY</span>}
+          {ticket.severity === 'SAFETY' && <span className="text-state-error font-medium">· SAFETY</span>}
           <span>· {ROLE_LABEL[ticket.authorRole] ?? ticket.authorRole} {ticket.authorName ?? ''}</span>
         </div>
       </div>
@@ -56,7 +56,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
         {replies.map((r) => (
           <div
             key={r.id}
-            className={`rounded-2xl border p-3 ${r.isInternal ? 'border-amber-300 bg-amber-50' : 'bg-white'}`}
+            className={`rounded-2xl border p-3 ${r.isInternal ? 'border-amber-300 bg-amber-50' : 'bg-card'}`}
           >
             <div className="flex items-center gap-2 text-sm">
               <span className="font-medium">{ROLE_LABEL[r.authorRole] ?? r.authorRole}</span>

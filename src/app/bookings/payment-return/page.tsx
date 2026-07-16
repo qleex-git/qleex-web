@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Clock, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { bookingsApi } from '@/lib/api'
 import { usePayment, isAllowedPaymentUrl } from '@/hooks/usePayment'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import { track } from '@/lib/analytics'
 
 const POLLING_TIMEOUT_MS = 30_000
@@ -34,6 +35,13 @@ export default function PaymentReturnPage() {
   useEffect(() => {
     handleTimeoutRef.current = handleTimeout
   })
+
+  // Payments-disabled guard: with the flag off no depositConfirmationUrl is ever
+  // produced, so this route is unreachable organically. A stray/direct link would
+  // otherwise sit on an empty polling/idle screen — redirect back to «Мои записи».
+  useEffect(() => {
+    if (!isPaymentsEnabled()) router.replace('/bookings')
+  }, [router])
 
   useEffect(() => {
     const id = initPolling()
@@ -95,6 +103,9 @@ export default function PaymentReturnPage() {
 
   const goToBookings = () => router.push('/bookings')
 
+  // Render nothing while the payments-disabled redirect above is in flight.
+  if (!isPaymentsEnabled()) return null
+
   // No pendingPayment in sessionStorage (expired, different browser, or direct navigation)
   if (state === 'idle') {
     return (
@@ -120,7 +131,7 @@ export default function PaymentReturnPage() {
   if (state === 'success') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60dvh] px-4 text-center gap-4">
-        <CheckCircle2 size={48} className="text-green-500" />
+        <CheckCircle2 size={48} className="text-state-success" />
         <h1 className="text-xl font-semibold">Оплата прошла!</h1>
         <p className="text-text-muted text-sm">Запись подтверждена</p>
         <Button className="rounded-2xl" onClick={goToBookings}>Мои записи</Button>

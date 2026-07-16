@@ -65,7 +65,7 @@ export default function StaffConfirmEmailPage() {
   if (phase === 'done') {
     return (
       <Centered>
-        <CheckCircle2 className="h-12 w-12 text-green-600" />
+        <CheckCircle2 className="h-12 w-12 text-state-success" />
         <h1 className="text-xl font-semibold">Почта подтверждена</h1>
         <p className="text-muted-foreground">
           Теперь вы можете войти, используя email, временный пароль и код из письма.

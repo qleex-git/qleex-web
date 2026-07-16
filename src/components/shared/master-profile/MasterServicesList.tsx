@@ -28,7 +28,7 @@ export function MasterServicesList({ services }: MasterServicesListProps) {
         <div
           key={s.id}
           data-testid="master-profile-service-item"
-          className="rounded-2xl border border-rest bg-white p-4 cursor-pointer transition-all hover:shadow-md hover:bg-surface-tinted"
+          className="rounded-2xl border border-border-rest bg-card p-4"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">

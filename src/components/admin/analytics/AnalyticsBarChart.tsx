@@ -27,8 +27,8 @@ export function AnalyticsBarChart({ data, xKey, bars, height = 300 }: AnalyticsB
         <Tooltip
           contentStyle={{
             borderRadius: 12,
-            border: '1px solid hsl(var(--border))',
-            backgroundColor: 'hsl(var(--card))',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--card)',
             fontSize: 12,
           }}
         />

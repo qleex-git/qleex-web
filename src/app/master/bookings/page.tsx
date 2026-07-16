@@ -78,7 +78,7 @@ function MasterBookingsPageInner() {
                 'rounded-full px-4 py-2 text-[13px] font-medium transition-all',
                 statusFilter === s
                   ? 'bg-primary text-white'
-                  : 'border border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
+                  : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
               )}
             >
               {s === 'all' ? 'Все' : STATUS_LABELS[s]}
@@ -156,7 +156,7 @@ function MasterBookingsPageInner() {
                       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
                       <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                         {b.status === 'PENDING' && (
-                          <button data-testid="master-bookings-confirm-btn" onClick={() => confirm.mutate(b.id)} disabled={confirm.isPending}
+                          <button data-testid="master-bookings-confirm-btn" onClick={() => confirm.mutate(b.id)} disabled={confirm.isPending && confirm.variables === b.id}
                             className="rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50">
                             Подтвердить
                           </button>
@@ -224,7 +224,7 @@ function BookingMobileCard({
       tabIndex={onTap ? 0 : undefined}
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
-      className={cn('rounded-2xl border border-border-rest bg-white p-4 space-y-3', onTap && 'cursor-pointer transition-all hover:shadow-[var(--shadow-elevated)]')}
+      className={cn('rounded-2xl border border-border-rest bg-card p-4 space-y-3', onTap && 'cursor-pointer transition-all hover:shadow-[var(--shadow-elevated)]')}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">

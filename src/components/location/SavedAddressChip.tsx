@@ -51,7 +51,7 @@ export function SavedAddressChip({
     return (
       <div
         className={cn(
-          'flex items-center gap-3 rounded-xl border border-border-rest bg-white px-3 py-2.5',
+          'flex items-center gap-3 rounded-xl border border-border-rest bg-card px-3 py-2.5',
           className,
         )}
       >
@@ -89,7 +89,7 @@ export function SavedAddressChip({
         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
         selected
           ? 'border-primary bg-primary/10 text-primary'
-          : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',
+          : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
         className,
       )}
     >

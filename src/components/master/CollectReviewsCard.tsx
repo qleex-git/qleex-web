@@ -25,7 +25,7 @@ export function CollectReviewsCard() {
   if (unreviewed.length === 0) return null
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4">
       <p className="text-[14px] font-semibold text-foreground">Соберите отзывы</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">
         Отзывы поднимают вас в каталоге. Попросите клиентов оценить недавние визиты.

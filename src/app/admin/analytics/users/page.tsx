@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsUsers } from '@/hooks/admin/useAnalytics'
@@ -48,7 +49,7 @@ export default function UsersAnalyticsPage() {
         <AnalyticsLineChart
           data={data.newUsersTimeline}
           xKey="date"
-          lines={[{ dataKey: 'value', color: '#8b5cf6', name: 'Новые' }]}
+          lines={[{ dataKey: 'value', color: chartColor.brand, name: 'Новые' }]}
         />
       </AnalyticsCard>
 
@@ -57,7 +58,7 @@ export default function UsersAnalyticsPage() {
         <AnalyticsLineChart
           data={data.activeUsersTimeline}
           xKey="date"
-          lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Активные' }]}
+          lines={[{ dataKey: 'value', color: chartColor.blue, name: 'Активные' }]}
         />
       </AnalyticsCard>
 
@@ -66,7 +67,7 @@ export default function UsersAnalyticsPage() {
         <AnalyticsBarChart
           data={providerData}
           xKey="name"
-          bars={[{ dataKey: 'count', color: '#8b5cf6', name: 'Пользователи' }]}
+          bars={[{ dataKey: 'count', color: chartColor.brand, name: 'Пользователи' }]}
           height={250}
         />
       </AnalyticsCard>

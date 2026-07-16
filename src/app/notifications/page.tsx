@@ -26,11 +26,19 @@ function groupByDate(items: InboxNotification[], now: Date | null) {
   const yesterday = new Date(today)
   yesterday.setDate(yesterday.getDate() - 1)
 
+  // Sort newest-first before the single-pass grouping. The grouping only closes
+  // a group when the label changes, so unsorted input could split one label
+  // ("Сегодня") across two non-adjacent groups → duplicate React keys. Sorting
+  // here makes the grouping independent of any backend ordering contract.
+  const sorted = [...items].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  )
+
   const groups: { label: string; items: InboxNotification[] }[] = []
   let currentLabel = ''
   let currentItems: InboxNotification[] = []
 
-  for (const item of items) {
+  for (const item of sorted) {
     const d = new Date(item.createdAt)
     d.setHours(0, 0, 0, 0)
     const label = d >= today ? 'Сегодня' : d >= yesterday ? 'Вчера' : 'Ранее'
@@ -124,7 +132,7 @@ export default function NotificationsPage() {
                 {hasUnread && (
                   <button
                     onClick={() => markRead(undefined)}
-                    className="text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+                    className="min-h-[var(--tap)] text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
                   >
                     Прочитать все
                   </button>

@@ -104,22 +104,37 @@ export const useConsentStore = create<ConsentState>()(
         consentVersion: state.consentVersion,
         policyVersion: state.policyVersion,
       }),
-      // Bump when the persisted shape changes. Older payloads get the UNDECIDED
-      // baseline so the banner re-prompts the user on the next mount.
+      // Bump when the persisted shape changes. Route by `version` (mirrors the
+      // auth store's additive migration): preserve valid prior-version consent
+      // rather than wiping it — a blanket UNDECIDED reset on any bump would
+      // re-prompt every user (a consent-churn / 152-ФЗ-adjacent UX regression).
+      // Only genuinely unknown/corrupt payloads fall through to the baseline.
       version: 1,
-      migrate: (_persisted: unknown, version: number) => {
-        // Drop anything that is not the current version — including future
-        // downgrades or corrupted stores. Without this switch a pre-versioned
-        // payload with unknown `version` would fall through to the generic
-        // reset silently; now the contract is explicit.
-        void version
-        return {
+      migrate: (persisted: unknown, version: number) => {
+        const baseline = {
           functional: 'UNDECIDED' as ConsentDecision,
           analytics: 'UNDECIDED' as ConsentDecision,
           analyticsMode: 'OFF' as AnalyticsConsentMode,
           marketing: 'UNDECIDED' as ConsentDecision,
           consentVersion: 0,
           policyVersion: 1,
+        }
+        // Keep the fields that are shape-compatible with the current store;
+        // fall back to the baseline for any missing/corrupt field.
+        const preserved = (): Partial<ConsentState> => {
+          const p = persisted as Partial<ConsentState> | null
+          if (!p || typeof p !== 'object') return baseline
+          return { ...baseline, ...p }
+        }
+        switch (version) {
+          case 0: // pre-versioning payload — same shape rules as v1
+            return preserved()
+          case 1: // current
+            return preserved()
+          default:
+            // Unknown/future version (corrupted store, downgrade, manual
+            // edit). Reset to baseline rather than trust an unknown shape.
+            return baseline
         }
       },
       onRehydrateStorage: () => (state) => {

@@ -82,7 +82,7 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
             {PLACEHOLDER_CARDS.map((c) => (
               <div
                 key={c.label}
-                className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-white shadow-sm"
+                className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm"
                 aria-disabled="true"
               >
                 <div className="relative h-36 sm:h-40" style={{ background: c.gradient }} />
@@ -124,7 +124,7 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
   return (
     <Link
       href={m.slug ? `/m/${m.slug}` : `/masters/${m.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
       style={{ border: '1px solid var(--q-border-rest)' }}
     >
       <div className="relative h-36 overflow-hidden sm:h-40">

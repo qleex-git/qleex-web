@@ -3,6 +3,7 @@
 // Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useGeographicAnalytics } from '@/hooks/admin/useAnalytics'
@@ -41,7 +42,7 @@ export default function GeographicPage() {
           <AnalyticsBarChart
             data={data.cities}
             xKey="city"
-            bars={[{ dataKey: 'bookings', color: '#6366f1', name: 'Записи' }]}
+            bars={[{ dataKey: 'bookings', color: chartColor.indigo, name: 'Записи' }]}
           />
         </AnalyticsCard>
       )}

@@ -167,7 +167,7 @@ function BookingsPageInner() {
               value={masterQuery}
               onChange={(e) => setMasterQuery(e.target.value)}
               placeholder="Поиск по мастеру"
-              className="w-full rounded-xl border border-border-rest bg-white py-2.5 pl-9 pr-9 text-[13px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+              className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-9 text-[13px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
             />
             {masterQuery && (
               <button
@@ -233,7 +233,7 @@ function BookingsPageInner() {
                   userRole="CLIENT"
                   index={i}
                   onCancel={(id) => cancelMutation.mutate({ id })}
-                  cancelPending={cancelMutation.isPending}
+                  cancelPending={cancelMutation.isPending && cancelMutation.variables?.id === b.id}
                   onTap={() => setSelectedBooking(b)}
                 />
               ))}

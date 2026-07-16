@@ -112,14 +112,14 @@ export function AuthIdentifierStep({
           <button
             onClick={onBack}
             aria-label="Закрыть"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
           >
             <ChevronLeft size={20} />
           </button>
           <div className="flex-1">
             <GradientText as="p" className="text-4xl font-semibold">Qleex</GradientText>
           </div>
-          <div className="w-10 shrink-0" />
+          <div className="w-11 shrink-0" />
         </div>
         <p className="text-sm text-text-secondary">
           {ctx === 'master' ? 'Вход для мастеров' : 'Войти или создать профиль'}
@@ -176,6 +176,7 @@ export function AuthIdentifierStep({
             <input
               type="email"
               inputMode="email"
+              autoComplete="email"
               placeholder="you@example.com"
               autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               data-testid="auth-email-input"

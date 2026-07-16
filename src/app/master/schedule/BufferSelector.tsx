@@ -19,7 +19,7 @@ export function BufferSelector({ buffer, onSelect }: BufferSelectorProps) {
               'rounded-xl border px-4 py-2 text-sm font-medium transition-colors',
               buffer === val
                 ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-white border-border-rest hover:bg-surface-tinted',
+                : 'bg-card border-border-rest hover:bg-surface-tinted',
             )}
           >
             {val === 0 ? 'Без перерыва' : `${val} мин`}

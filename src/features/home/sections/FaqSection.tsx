@@ -18,7 +18,7 @@ export function FaqSection() {
           {FAQ_ITEMS.map((item, i) => (
             <details
               key={i}
-              className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors open:border-border-interactive open:shadow-sm"
+              className="group overflow-hidden rounded-2xl border border-border-rest bg-card transition-colors open:border-border-interactive open:shadow-sm"
             >
               <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
                 {item.q}

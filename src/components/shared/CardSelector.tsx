@@ -51,7 +51,7 @@ export function CardSelector({
             selectedCardId === card.id ? 'border-primary bg-primary' : 'border-muted-foreground/30'
           }`}>
             {selectedCardId === card.id && (
-              <div className="h-full w-full rounded-full bg-white scale-[0.4]" />
+              <div className="h-full w-full rounded-full bg-card scale-[0.4]" />
             )}
           </div>
         </label>
@@ -79,7 +79,7 @@ export function CardSelector({
           selectedCardId === null ? 'border-primary bg-primary' : 'border-muted-foreground/30'
         }`}>
           {selectedCardId === null && (
-            <div className="h-full w-full rounded-full bg-white scale-[0.4]" />
+            <div className="h-full w-full rounded-full bg-card scale-[0.4]" />
           )}
         </div>
       </label>

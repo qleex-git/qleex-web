@@ -143,7 +143,7 @@ export default function MasterSignupPage() {
                 aria-pressed={selected}
                 aria-label={form.title}
                 className={cn(
-                  'block w-full rounded-2xl border bg-white p-5 text-left transition-all',
+                  'block w-full rounded-2xl border bg-card p-5 text-left transition-all',
                   selected
                     ? 'border-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.12)]'
                     : 'border-border-rest hover:border-border-interactive',
@@ -260,7 +260,7 @@ export default function MasterSignupPage() {
           </div>
           <label
             htmlFor="master-terms-accept"
-            className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border-rest bg-white p-3.5 hover:border-border-focus"
+            className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border-rest bg-card p-3.5 hover:border-border-focus"
           >
             {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
             <input

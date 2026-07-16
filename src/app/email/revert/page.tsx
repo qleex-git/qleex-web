@@ -153,7 +153,7 @@ function Layout({ children }: { children: ReactNode }) {
         without moving focus, so without aria-live the change is silent.
       */}
       <div
-        className="space-y-5 rounded-2xl border border-border-rest bg-white p-6 shadow-[var(--shadow-elevated)]"
+        className="space-y-5 rounded-2xl border border-border-rest bg-card p-6 shadow-[var(--shadow-elevated)]"
         aria-live="polite"
       >
         {children}

@@ -240,7 +240,7 @@ const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(
           'shrink-0 rounded-full h-9 px-3 text-sm font-medium transition-colors inline-flex items-center gap-1.5 border',
           active
             ? 'bg-surface-tinted border-focus text-primary'
-            : 'bg-white text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
+            : 'bg-card text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
         )}
       >
         {icon}

@@ -233,6 +233,50 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* ══ Qleex semantic tokens — DARK remap ═══════════════════════
+   * This is the layer components actually consume (via bg-surface-*,
+   * text-muted, border-rest, text-state-*, …). The shadcn tokens above
+   * are largely shadowed by the --q-* → --color-* mappings in @theme
+   * inline, so dark mode MUST remap this layer to take effect.
+   *
+   * --q-primary / --q-accent are deliberately kept at their brand
+   * values: countless surfaces render `bg-primary text-white`, and a
+   * lightened violet would drop white-on-primary below AA. The violet
+   * still reads on the dark ground; only surfaces/borders/text/states
+   * are re-grounded for dark.
+   * ═══════════════════════════════════════════════════════════ */
+  --q-primary: var(--raw-violet);
+  --q-accent: var(--raw-gold);
+
+  /* Surfaces */
+  --q-surface-base: #16131C;
+  --q-surface-card: #201B2A;
+  --q-surface-tinted: #221A30;
+  --q-surface-gold: #2A2416;
+  --q-surface-footer: #141019;
+
+  /* Borders */
+  --q-border-rest: #2B2540;
+  --q-border-interactive: #372F54;
+  --q-border-focus: #8B5CF6;
+  --q-border-gold: #453A20;
+
+  /* Text (contrast verified on the #16131C / #201B2A dark surface pair) */
+  --q-text-deep: #F1ECF9;        /* ~15:1 — headings */
+  --q-text-secondary: #C6BCDA;   /* ~9:1 */
+  --q-text-muted: #9E93B6;       /* ~5:1 AA */
+  --q-text-placeholder: #887C9F;
+  --q-text-gold: #E0BC4E;
+
+  /* States */
+  --q-state-success: #34D399;
+  --q-state-error: #F87171;
+
+  /* Shadows read as depth on dark grounds (the light rgba(0,0,0,.06)
+     shadows are invisible against a dark surface). */
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lifted: 0 10px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* Keyframes moved to src/styles/motion.css */

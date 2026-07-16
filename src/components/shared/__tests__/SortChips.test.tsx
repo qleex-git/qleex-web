@@ -18,7 +18,7 @@ describe('SortChips', () => {
     const ratingChip = screen.getByText('По рейтингу')
     expect(ratingChip.className).toContain('bg-foreground')
     const defaultChip = screen.getByText('Лучшие')
-    expect(defaultChip.className).toContain('bg-white')
+    expect(defaultChip.className).toContain('bg-card')
   })
 
   it('calls onChange with sort value on click', async () => {

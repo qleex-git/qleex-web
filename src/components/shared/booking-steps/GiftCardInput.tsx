@@ -85,13 +85,13 @@ export function GiftCardInput({
           onChange={(e) => { setCode(e.target.value); setError(null) }}
           placeholder="Код сертификата"
           disabled={disabled || checking}
-          className="flex-1 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50"
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50"
         />
         <button
           data-testid="gift-card-apply-btn"
           onClick={handleCheck}
           disabled={!code.trim() || checking || disabled}
-          className="shrink-0 rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
+          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
         >
           {checking ? <Loader2 size={14} className="animate-spin" /> : 'Применить'}
         </button>

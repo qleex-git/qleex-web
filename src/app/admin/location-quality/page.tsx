@@ -120,7 +120,7 @@ export default function AdminLocationQualityPage() {
         </div>
       )}
       {!query.isLoading && !query.isError && rows.length === 0 && (
-        <div className="rounded-xl border border-border-rest bg-white p-6 text-center text-[13px] text-text-muted">
+        <div className="rounded-xl border border-border-rest bg-card p-6 text-center text-[13px] text-text-muted">
           Нет профилей со score &lt; {threshold}
         </div>
       )}
@@ -151,7 +151,7 @@ function Filters({
   onCityChange: (v: string) => void
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-rest bg-white p-3">
+    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-rest bg-card p-3">
       <label htmlFor="lq-threshold" className="flex flex-col gap-1 text-[12px] text-text-muted">
         Порог
         <input
@@ -210,7 +210,7 @@ function TotalsBanner({ data }: { data: PageDto | undefined }) {
 function RowCard({ row }: { row: RowDto }) {
   const { breakdown, suggestions, arrivalReadiness, kind } = row
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-3">
+    <div className="rounded-2xl border border-border-rest bg-card p-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

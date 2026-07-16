@@ -104,6 +104,13 @@ export function track(eventName: string, properties?: Record<string, unknown>) {
   if (typeof window === 'undefined') return
 
   const consent = useConsentStore.getState()
+  // INTENTIONAL (audit 08 MEDIUM, documented-not-changed): this gate drops
+  // every event when analytics consent isn't GRANTED. On staff hosts
+  // (master/admin/support) the ConsentProvider isn't mounted, so consent stays
+  // UNDECIDED and operational SLIs (auth_bootstrap, auth_force_logout,
+  // api_error) never emit from a staff session. This is a design decision —
+  // staff telemetry routing is deferred, not a bug to silently "fix" here by
+  // relaxing the consent gate. Revisit if staff-surface SLIs become required.
   if (consent.analytics !== 'GRANTED') return
 
   warnPii(properties)
@@ -143,7 +150,11 @@ export function initAnalytics() {
   // reload, Next.js module re-eval) would otherwise stack listeners.
   if (timer) return
 
-  // Periodic flush
+  // Periodic flush. INTENTIONAL (audit 08 LOW, documented-not-changed): this
+  // interval + the visibilitychange handler are process-lifetime singletons
+  // with no teardown. They are meant to live for the tab's entire life; after
+  // logout the interval keeps firing but is harmless (queue is empty and
+  // events are consent-gated). No stopAnalytics() is exposed by design.
   timer = setInterval(flush, FLUSH_INTERVAL)
 
   // Flush on page hide (sendBeacon fallback)

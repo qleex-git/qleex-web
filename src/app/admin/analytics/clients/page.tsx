@@ -3,6 +3,7 @@
 // Skeleton replaced with motion-shimmer
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsClients } from '@/hooks/admin/useAnalytics'
@@ -51,7 +52,7 @@ export default function ClientInsightsPage() {
         <AnalyticsLineChart
           data={data.registrationTimeline}
           xKey="date"
-          lines={[{ dataKey: 'value', color: '#3b82f6', name: 'Новые клиенты' }]}
+          lines={[{ dataKey: 'value', color: chartColor.blue, name: 'Новые клиенты' }]}
         />
       </AnalyticsCard>
 

@@ -34,7 +34,7 @@ export function ProfileSidebar({
   return (
     <aside className="hidden w-[380px] shrink-0 lg:block">
       <div className="sticky top-6 space-y-4">
-        <div className="rounded-2xl border border-border-rest bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+        <div className="rounded-2xl border border-border-rest bg-card p-6 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
           {!selectedService && <p className="text-[13px] text-text-muted">от</p>}
           <p className="text-[28px] font-bold text-foreground">
             {selectedService
@@ -66,7 +66,7 @@ export function ProfileSidebar({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border-rest bg-white p-5">
+        <div className="rounded-2xl border border-border-rest bg-card p-5">
           <h3 className="font-display text-[15px] font-semibold text-foreground">Расписание</h3>
           <div className="mt-3 space-y-0.5">
             {renderScheduleRows()}
@@ -74,7 +74,7 @@ export function ProfileSidebar({
         </div>
 
         {(master.socialInstagram || master.socialTiktok) && (
-          <div className="rounded-2xl border border-border-rest bg-white p-5">
+          <div className="rounded-2xl border border-border-rest bg-card p-5">
             <h3 className="text-[13px] font-medium text-text-muted">Социальные сети</h3>
             <div className="mt-3 flex gap-2">
               {master.socialInstagram && (

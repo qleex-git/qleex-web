@@ -4,6 +4,10 @@ const reportedRoutes = new Set<string>()
 let inpMax = 0
 let clsTotal = 0
 let sessionReported = false
+// Idempotency guard (same shape as analytics.ts / chunk-reload-guard.ts): a
+// second call would otherwise stack duplicate PerformanceObservers +
+// visibilitychange listeners → double-counted vitals + leaked listeners.
+let installed = false
 
 /**
  * Reset web-vitals dedup state on logout. Without this, the next user
@@ -19,6 +23,8 @@ export function clearReportedRoutes() {
 
 export function initWebVitals() {
   if (typeof window === 'undefined' || typeof PerformanceObserver === 'undefined') return
+  if (installed) return
+  installed = true
 
   // LCP
   try {

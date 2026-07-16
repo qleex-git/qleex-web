@@ -21,11 +21,11 @@ function Calendar({
         nav: 'absolute top-3 inset-x-3 flex items-center justify-between z-10',
         button_previous: cn(
           'inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors',
-          'border border-border-rest bg-white hover:bg-surface-tinted active:bg-surface-tinted',
+          'border border-border-rest bg-card hover:bg-surface-tinted active:bg-surface-tinted',
         ),
         button_next: cn(
           'inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors',
-          'border border-border-rest bg-white hover:bg-surface-tinted active:bg-surface-tinted',
+          'border border-border-rest bg-card hover:bg-surface-tinted active:bg-surface-tinted',
         ),
         month_grid: 'w-full border-collapse',
         weekdays: 'flex',

@@ -74,8 +74,8 @@ export function SaveStudioSuggestion({
       }}
       disabled={saved || mutation.isPending}
       className={cn(
-        'flex w-full items-center gap-3 rounded-2xl border border-border-rest bg-white p-3 text-left transition-colors',
-        'hover:bg-surface-tinted disabled:cursor-default disabled:hover:bg-white',
+        'flex w-full items-center gap-3 rounded-2xl border border-border-rest bg-card p-3 text-left transition-colors',
+        'hover:bg-surface-tinted disabled:cursor-default disabled:hover:bg-card',
         className,
       )}
     >

@@ -183,7 +183,7 @@ export default function EmailCampaignDetailPage() {
       />
 
       {/* Status + approval surface */}
-      <div className="rounded-2xl border bg-white p-4 space-y-3">
+      <div className="rounded-2xl border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant={STATUS_BADGE[c.status]}>{STATUS_LABEL[c.status]}</Badge>
           {!isApproved && c.status === 'DRAFT' && (
@@ -225,7 +225,7 @@ export default function EmailCampaignDetailPage() {
       </div>
 
       {/* Action bar */}
-      <div className="rounded-2xl border bg-white p-4">
+      <div className="rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
@@ -283,7 +283,7 @@ export default function EmailCampaignDetailPage() {
 
       {/* Audience preview */}
       {preview && (
-        <div className="rounded-2xl border bg-white p-4">
+        <div className="rounded-2xl border bg-card p-4">
           <h2 className="font-medium mb-2">Аудитория</h2>
           <p className="text-sm">
             Размер:{' '}
@@ -305,7 +305,7 @@ export default function EmailCampaignDetailPage() {
       )}
 
       {/* Stats */}
-      <div className="rounded-2xl border bg-white p-4">
+      <div className="rounded-2xl border bg-card p-4">
         <h2 className="font-medium mb-3">Статистика</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <Stat label="Аудитория" value={c.audienceSize} />
@@ -316,7 +316,7 @@ export default function EmailCampaignDetailPage() {
       </div>
 
       {/* Audience filter (raw JSON) */}
-      <div className="rounded-2xl border bg-white p-4">
+      <div className="rounded-2xl border bg-card p-4">
         <h2 className="font-medium mb-2">Фильтр аудитории</h2>
         <pre className="text-xs bg-surface-tinted p-3 rounded overflow-x-auto">{c.audienceFilter}</pre>
       </div>
@@ -328,13 +328,13 @@ export default function EmailCampaignDetailPage() {
           payload, `sandbox=""` (empty allow-list) blocks JS, forms, top-level
           navigation, and same-origin access. Bonus: closer to how the recipient
           mail client will render the body. */}
-      <div className="rounded-2xl border bg-white p-4">
+      <div className="rounded-2xl border bg-card p-4">
         <h2 className="font-medium mb-2">Тело письма (после sanitize)</h2>
         <iframe
           title="Превью тела письма"
           sandbox=""
           srcDoc={c.bodyHtml}
-          className="w-full min-h-[360px] border rounded bg-white"
+          className="w-full min-h-[360px] border rounded bg-card"
         />
       </div>
 

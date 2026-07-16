@@ -105,7 +105,7 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
   const hasConfig = staff.config != null
 
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-foreground">{staff.displayName}{!staff.isActive && <span className="ml-2 text-xs text-text-muted">(неактивен)</span>}</h2>
         {hasConfig && (
@@ -123,7 +123,7 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
           aria-label="Схема оплаты"
           value={scheme}
           onChange={(e) => setScheme(e.target.value as PayrollSchemeType)}
-          className="h-9 rounded-lg border border-border-rest bg-white px-2 text-sm"
+          className="h-9 rounded-lg border border-border-rest bg-card px-2 text-sm"
         >
           <option value="PERCENT_OF_REVENUE">% от выручки</option>
           <option value="SALARY">Оклад</option>

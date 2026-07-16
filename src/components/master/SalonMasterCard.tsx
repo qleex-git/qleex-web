@@ -22,7 +22,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
   const serviceCount = master.services.length
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4 space-y-3">
+    <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center gap-3">
         {master.avatarUrl ? (

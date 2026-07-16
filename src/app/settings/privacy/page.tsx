@@ -65,7 +65,7 @@ export default function PrivacySettingsPage() {
       {/* ═══ EXPORT ═══ */}
       <section
         data-testid="privacy-export-section"
-        className="mt-6 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-6 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -89,7 +89,7 @@ export default function PrivacySettingsPage() {
       {/* ═══ DELETION ═══ */}
       <section
         data-testid="privacy-delete-section"
-        className="mt-3 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-3 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-state-error/10">
@@ -134,7 +134,7 @@ export default function PrivacySettingsPage() {
       */}
       <section
         data-testid="privacy-cookies-section"
-        className="mt-3 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-3 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -203,7 +203,7 @@ export default function PrivacySettingsPage() {
       {/* ═══ POLICY DETAILS ═══ */}
       <section
         data-testid="privacy-policy-section"
-        className="mt-3 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-3 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -230,7 +230,7 @@ export default function PrivacySettingsPage() {
       </section>
 
       {/* ═══ DOCS / DPO ═══ */}
-      <section className="mt-3 rounded-2xl border border-border-rest bg-white p-5">
+      <section className="mt-3 rounded-2xl border border-border-rest bg-card p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
             <FileText size={18} className="text-primary" />

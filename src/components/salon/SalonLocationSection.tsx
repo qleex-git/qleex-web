@@ -99,7 +99,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-rest bg-white px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+          className="inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
         >
           <Pencil size={12} /> {location ? 'Изменить' : 'Добавить адрес'}
         </button>

@@ -75,7 +75,7 @@ export function MasterProfileLifecycleSection() {
       )}
 
       {!hasDeletionPending && !blockedByAdmin && (
-        <div className="rounded-2xl border border-border-rest bg-white p-4 flex items-center justify-between">
+        <div className="rounded-2xl border border-border-rest bg-card p-4 flex items-center justify-between">
           <div>
             <p className="text-[14px] font-medium text-foreground">
               {active ? 'Профиль активен' : 'Профиль приостановлен'}

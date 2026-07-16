@@ -27,7 +27,7 @@ export function AdminAvatarCard({
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
-    <div className="rounded-2xl border bg-white p-5 space-y-3">
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
       <p className="font-semibold">{title}</p>
       <div className="flex items-center gap-4">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-surface-tinted ring-1 ring-border-rest">
@@ -43,7 +43,7 @@ export function AdminAvatarCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-9 text-xs text-red-600 border-red-200"
+            className="h-9 text-xs text-state-error border-state-error/30"
             disabled={isPending}
             onClick={() => setConfirmOpen(true)}
           >

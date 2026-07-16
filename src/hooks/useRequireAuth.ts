@@ -13,7 +13,12 @@ export function useRequireAuth() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
-  const { accessToken, hydrated, sessionStatus } = useAuthStore()
+  // Field selectors (not the whole-store subscription) so this guard-bearing
+  // hook doesn't re-render on unrelated auth-store mutations (refreshing /
+  // bootstrapPending toggles during the bootstrap sequence).
+  const accessToken = useAuthStore((s) => s.accessToken)
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const sessionStatus = useAuthStore((s) => s.sessionStatus)
   const ctx = useHostContext()
   const { isTMA, rawInitData } = useTMA()
   const attemptedRef = useRef(false)

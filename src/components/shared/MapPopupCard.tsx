@@ -38,7 +38,7 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
     : false
 
   return (
-    <div className="w-[280px] overflow-hidden rounded-xl bg-white shadow-xl">
+    <div className="w-[280px] overflow-hidden rounded-xl bg-card shadow-xl">
       {/* Photo */}
       <button
         type="button"

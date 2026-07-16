@@ -35,7 +35,7 @@ export function SortChips({ value, onChange, hasGeoOrigin }: SortChipsProps) {
             'shrink-0 rounded-full h-11 px-4 py-2 text-sm font-medium transition-colors border',
             value === option.value
               ? 'bg-foreground text-white border-foreground'
-              : 'bg-white text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
+              : 'bg-card text-deep border-interactive hover:border-focus hover:bg-surface-tinted',
           )}
         >
           {option.label}

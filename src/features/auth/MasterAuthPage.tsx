@@ -41,7 +41,20 @@ interface MasterAuthPageProps {
 
 /* ── Styles ──────────────────────────────────────────────────────── */
 
-const INPUT_STYLE = { background: '#0f0f14', border: '1px solid rgba(255,255,255,0.1)' }
+// Bespoke always-dark "glass" surface palette for the staff portal. This page
+// renders fixed inset-0 with its own dark gradient and does NOT participate in
+// next-themes light/dark theming, so it is not a dark-parity risk. Brand hues
+// map to raw tokens (violet/gold/dark); the near-black surface + white-alpha
+// glass overlays have no semantic token (a dedicated dark-surface token set
+// would need to live in globals.css) and are centralized here instead of being
+// scattered as inline literals.
+const GLASS = {
+  pageBg: 'linear-gradient(180deg, #0a0a0f 0%, #020203 100%)',
+  inputBg: '#0f0f14',
+  hairline: 'rgba(255,255,255,0.1)',
+} as const
+
+const INPUT_STYLE = { background: GLASS.inputBg, border: `1px solid ${GLASS.hairline}` }
 const BTN = 'w-full rounded-full py-3.5 text-[15px] font-bold text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed'
 const BTN_STYLE = { background: 'var(--raw-violet)', boxShadow: '0 4px 20px rgba(var(--raw-violet-rgb), 0.35)' }
 
@@ -422,7 +435,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
   /* ── Render ─────────────────────────────────────────────────────── */
 
   return (
-    <div className="fixed inset-0 overflow-y-auto" style={{ background: 'linear-gradient(180deg, #0a0a0f 0%, #020203 100%)' }}>
+    <div className="fixed inset-0 overflow-y-auto" style={{ background: GLASS.pageBg }}>
       {/* Ambient glow */}
       <div className="pointer-events-none fixed left-1/2 top-0 -translate-x-1/2 h-[600px] w-[800px] opacity-[0.07]"
         style={{ background: 'radial-gradient(ellipse at center, var(--raw-violet) 0%, transparent 70%)', filter: 'blur(80px)' }} />
@@ -445,7 +458,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <span className="font-display block text-[30px] font-bold text-white">Qleex</span>
                   <div className="mt-2">
                     <span className="inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-                      style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: '#1A1625' }}>Master</span>
+                      style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: 'var(--raw-dark)' }}>Master</span>
                   </div>
                   <p className="mt-2 text-[14px] text-white/40">Портал для мастеров красоты</p>
                 </div>

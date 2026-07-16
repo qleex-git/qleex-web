@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface StickyActionBarProps {
@@ -8,13 +9,31 @@ interface StickyActionBarProps {
 }
 
 export function StickyActionBar({ children, className }: StickyActionBarProps) {
+  const barRef = useRef<HTMLDivElement>(null)
+  // Spacer must match the fixed bar's ACTUAL height, not a hardcoded guess —
+  // a taller CTA (size="lg", two-line content) would otherwise overlap the
+  // last page content. 60px is only the pre-measure SSR fallback (py-3 ×2 +
+  // a default-height button) so there's no layout jump before the observer runs.
+  const [barH, setBarH] = useState(60)
+
+  useEffect(() => {
+    const el = barRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const update = () => setBarH(el.offsetHeight)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   return (
     <>
-      {/* Spacer: exact match for bar height (py-3 × 2 = 24px + button h-9 = 36px = 60px) */}
-      <div className="h-[60px] md:hidden" aria-hidden />
+      {/* Spacer: mirrors the fixed bar's measured height (mobile only). */}
+      <div style={{ height: barH }} className="md:hidden" aria-hidden />
 
       {/* Mobile: fixed above BottomNav. Desktop: static block. */}
       <div
+        ref={barRef}
         role="toolbar"
         aria-label="Actions"
         className={cn(

@@ -47,7 +47,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
 
       {/* Rating summary — the brass plaque */}
       {averageRating != null && reviewCount > 0 && (
-        <div className="mt-5 flex items-center gap-5 rounded-2xl border border-border-rest bg-white p-5">
+        <div className="mt-5 flex items-center gap-5 rounded-2xl border border-border-rest bg-card p-5">
           {/* Big number */}
           <span className="font-display text-[42px] font-bold leading-none text-foreground">
             {averageRating.toFixed(1)}
@@ -76,7 +76,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
       {reviews.length > 0 ? (
         <div className="mt-4 space-y-3">
           {reviews.map((review) => (
-            <div key={review.id} className="rounded-2xl border border-border-rest bg-white p-5">
+            <div key={review.id} className="rounded-2xl border border-border-rest bg-card p-5">
               {/* Header — name, date, stars */}
               <div className="flex items-start justify-between gap-3">
                 <div>

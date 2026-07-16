@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useState, useEffect } from 'react'
-import { Navigation2, Car, Bus, Footprints, Landmark, Home, Briefcase, CircleDot } from 'lucide-react'
+import { Navigation2, Car, Bus, Footprints, CarTaxiFront, Home, Briefcase, CircleDot } from 'lucide-react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import type { LatLng } from '@/lib/location/types'
 import { trackDirectionsOpened, type LocationContext, type RouteProvider } from '@/lib/location/analytics'
@@ -97,7 +97,7 @@ const MODES: Array<{ id: TransportMode; label: string; icon: typeof Car }> = [
   { id: 'car', label: 'На машине', icon: Car },
   { id: 'public', label: 'Транспорт', icon: Bus },
   { id: 'walk', label: 'Пешком', icon: Footprints },
-  { id: 'taxi', label: 'Такси', icon: Landmark },
+  { id: 'taxi', label: 'Такси', icon: CarTaxiFront },
 ]
 
 export function RouteChoiceSheet({
@@ -224,7 +224,7 @@ export function RouteChoiceSheet({
                     'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[13px] transition-colors',
                     selected
                       ? 'border-primary bg-primary/5 text-foreground'
-                      : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',
+                      : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
                   )}
                 >
                   <Icon size={14} className={cn('shrink-0', selected ? 'text-primary' : 'text-text-muted')} />
@@ -255,7 +255,7 @@ export function RouteChoiceSheet({
                     'flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-medium transition-colors min-h-[44px]',
                     selected
                       ? 'border-primary bg-primary/5 text-primary'
-                      : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',
+                      : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
                   )}
                 >
                   <Icon size={16} aria-hidden="true" />
@@ -279,7 +279,7 @@ export function RouteChoiceSheet({
                 <button
                   key={provider.id}
                   onClick={() => openProvider(provider, false)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border-rest bg-white px-4 py-3 text-left transition-colors hover:bg-surface-tinted active:scale-[0.99]"
+                  className="flex w-full items-center gap-3 rounded-xl border border-border-rest bg-card px-4 py-3 text-left transition-colors hover:bg-surface-tinted active:scale-[0.99]"
                 >
                   <span className="text-[20px]" aria-hidden="true">
                     {provider.emoji ?? '🧭'}

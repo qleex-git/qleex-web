@@ -359,6 +359,7 @@ export default function MasterCalendarPage() {
             hourHeight={hourHeight}
             onNavigateDay={navigateDay}
             onPinchStep={stepDensity}
+            timeZone={profile?.timezone}
           />
         )
       ) : view === '3day' ? (

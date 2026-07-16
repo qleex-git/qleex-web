@@ -19,7 +19,7 @@ function CollectionCard({ collection }: { collection: CollectionData }) {
       aria-disabled="true"
     >
       <div className="relative h-36 sm:h-40" style={{ background: collection.gradient }} />
-      <div className="flex flex-1 flex-col bg-white p-5">
+      <div className="flex flex-1 flex-col bg-card p-5">
         <h3 className="font-display text-base font-bold text-foreground sm:text-lg">
           {collection.title}
         </h3>

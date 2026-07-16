@@ -89,7 +89,7 @@ function Accordion({ item, defaultOpen }: { item: FaqItem; defaultOpen?: boolean
       // visible without an extra tap. `key` (set by the parent) remounts the
       // element when the search toggles so native open-state stays in sync.
       open={defaultOpen || undefined}
-      className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors hover:border-border-interactive open:border-border-interactive open:shadow-sm"
+      className="group overflow-hidden rounded-2xl border border-border-rest bg-card transition-colors hover:border-border-interactive open:border-border-interactive open:shadow-sm"
     >
       <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
         {item.q}
@@ -180,7 +180,7 @@ export function HelpCenterPage() {
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
             Ответы на частые вопросы для клиентов и мастеров.
           </p>
-          <div className="mx-auto mt-7 flex max-w-md items-center gap-2.5 rounded-full border border-border-interactive bg-white px-4 py-3 text-left shadow-sm focus-within:border-border-focus">
+          <div className="mx-auto mt-7 flex max-w-md items-center gap-2.5 rounded-full border border-border-interactive bg-card px-4 py-3 text-left shadow-sm focus-within:border-border-focus">
             <Search size={18} className="shrink-0 text-text-muted" />
             <input
               type="text"
@@ -272,7 +272,7 @@ export function HelpCenterPage() {
             </Link>
             <a
               href="mailto:hello@qleex.com"
-              className="rounded-full border border-[#D4D0E0] bg-white px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="rounded-full border border-[#D4D0E0] bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               hello@qleex.com
             </a>

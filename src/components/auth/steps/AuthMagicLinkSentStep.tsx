@@ -1,11 +1,14 @@
 'use client'
 
 import { ChevronLeft, MailCheck } from 'lucide-react'
+import { ResendCodeButton } from './ResendCodeButton'
 
 interface AuthMagicLinkSentStepProps {
   /** The email the link was sent to (shown for reassurance). */
   email: string
   onBack: () => void
+  /** Re-request the magic-link email without leaving the step. */
+  onResend: () => Promise<void>
 }
 
 /**
@@ -13,14 +16,14 @@ interface AuthMagicLinkSentStepProps {
  * whether the email belongs to an existing account (the request endpoint always
  * succeeds — unified sign-in/sign-up, no enumeration).
  */
-export function AuthMagicLinkSentStep({ email, onBack }: AuthMagicLinkSentStepProps) {
+export function AuthMagicLinkSentStep({ email, onBack, onResend }: AuthMagicLinkSentStepProps) {
   return (
     <>
       <div className="flex items-center gap-3">
         <button
           onClick={onBack}
           aria-label="Назад"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted"
         >
           <ChevronLeft size={18} />
         </button>
@@ -37,8 +40,11 @@ export function AuthMagicLinkSentStep({ email, onBack }: AuthMagicLinkSentStepPr
           и нажмите кнопку — ссылка действует ограниченное время и работает один раз.
         </p>
         <p className="text-xs text-text-muted">
-          Не пришло? Проверьте «Спам» или вернитесь и запросите ссылку ещё раз.
+          Не пришло? Проверьте «Спам» или отправьте ссылку ещё раз.
         </p>
+        <div className="w-full pt-1">
+          <ResendCodeButton onResend={onResend} label="Отправить ссылку повторно" />
+        </div>
       </div>
     </>
   )

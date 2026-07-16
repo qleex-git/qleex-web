@@ -65,7 +65,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
       {open && (
         <div
           data-testid="receipt-details"
-          className="mx-1 mt-1 rounded-xl border bg-white px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
+          className="mx-1 mt-1 rounded-xl border bg-card px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
         >
           {/* Line items */}
           <div className="space-y-1.5">
@@ -74,7 +74,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
                 key={i}
                 className={cn(
                   'flex justify-between text-sm',
-                  line.type === 'DISCOUNT' && 'text-green-600',
+                  line.type === 'DISCOUNT' && 'text-state-success',
                   line.type === 'TIP' && 'text-text-muted',
                 )}
               >

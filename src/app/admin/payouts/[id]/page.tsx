@@ -59,7 +59,7 @@ export default function AdminPayoutDetailPage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-6 w-32" />
-        <div className="rounded-2xl border bg-white p-6 space-y-3">
+        <div className="rounded-2xl border bg-card p-6 space-y-3">
           {Array.from({ length: 10 }).map((_, i) => (
             <Skeleton key={i} className="h-5 w-full" />
           ))}
@@ -83,7 +83,7 @@ export default function AdminPayoutDetailPage() {
 
       <h1 className="text-2xl font-bold">Выплата</h1>
 
-      <div className="rounded-2xl border bg-white p-6 divide-y">
+      <div className="rounded-2xl border bg-card p-6 divide-y">
         <Row label="ID"><CopyIdButton id={payout.id} /></Row>
         <Row label="Payment ID"><CopyIdButton id={payout.paymentId} /></Row>
         <Row label="Статус">

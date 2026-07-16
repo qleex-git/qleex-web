@@ -14,7 +14,7 @@ import { ChatRealtimeMount } from '@/components/shared/ChatRealtimeMount'
 import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { track } from '@/lib/analytics'
 import { HostContextProvider } from '@/hooks/useHostContext'
-import { TMAProvider } from '@/hooks/useTelegramApp'
+import { TMAProvider, useTMA } from '@/hooks/useTelegramApp'
 import { registerServiceWorker } from '@/lib/sw-register'
 import { installChunkReloadGuard } from '@/lib/chunk-reload-guard'
 import { refreshSession, subscribeToTokenBroadcast } from '@/lib/auth-session'
@@ -54,6 +54,27 @@ async function revalidateUser(): Promise<void> {
 async function applyRefreshedSession(accessToken: string): Promise<void> {
   useAuthStore.getState().setAccessToken(accessToken)
   await revalidateUser()
+}
+
+// Theme boundary — must live UNDER TMAProvider so it can read `isTMA`.
+// Normal web: system-aware light/dark with a user toggle (next-themes writes
+// the `.dark` class the semantic tokens key off). Inside a Telegram Mini App
+// the theme is driven by Telegram's own params (globals.css `[data-tma]`), so
+// we force `light` there — this keeps the `.dark` class off the html in TMA,
+// making that surface identical to its pre-dark-mode behaviour (no regression).
+function ThemeBoundary({ children }: { children: React.ReactNode }) {
+  const { isTMA } = useTMA()
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+      forcedTheme={isTMA === true ? 'light' : undefined}
+    >
+      {children}
+    </ThemeProvider>
+  )
 }
 
 export function Providers({
@@ -265,7 +286,7 @@ export function Providers({
     <TMAProvider>
       <HostContextProvider value={hostContext}>
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <ThemeBoundary>
             <Suspense>
               <MotionProvider>
                 {isClientHost ? (
@@ -284,7 +305,7 @@ export function Providers({
             <ReacceptanceModal />
             <ChatRealtimeMount />
             <Toaster richColors position="top-center" />
-          </ThemeProvider>
+          </ThemeBoundary>
         </QueryClientProvider>
       </HostContextProvider>
     </TMAProvider>

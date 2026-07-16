@@ -31,7 +31,7 @@ export default function ProfileStatsPage() {
         <div className="mt-10 flex flex-col items-center text-center">
           {/* Illustration */}
           <div className="relative mb-6">
-            <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#F5F0FF]">
+            <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-surface-tinted">
               <BarChart3 size={40} className="text-primary/40" />
             </div>
             <div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent/10">
@@ -80,7 +80,7 @@ export default function ProfileStatsPage() {
     { icon: Coins, label: 'Потрачено', value: `${Math.round(data.totalSpentKopecks / 100).toLocaleString('ru-RU')} \u20BD`, color: 'text-accent' },
     { icon: Users, label: 'Мастеров', value: data.uniqueMasters, color: 'text-primary' },
     { icon: Star, label: 'Отзывов', value: data.reviewsWritten, color: 'text-accent' },
-    { icon: Heart, label: 'Избранное', value: data.favoriteCount, color: 'text-red-500' },
+    { icon: Heart, label: 'Избранное', value: data.favoriteCount, color: 'text-state-error' },
     { icon: Clock, label: 'Дней с нами', value: data.memberSinceDays, color: 'text-primary' },
     { icon: Sparkles, label: 'Любимая услуга', value: data.topServiceName ?? '\u2014', color: 'text-accent' },
   ]
@@ -90,7 +90,7 @@ export default function ProfileStatsPage() {
       <h1 className="font-display text-2xl font-bold text-foreground">Моя статистика</h1>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-2xl border border-border-rest bg-white p-4 transition-shadow hover:shadow-sm">
+          <div key={c.label} className="rounded-2xl border border-border-rest bg-card p-4 transition-shadow hover:shadow-sm">
             <div className="flex items-center gap-2">
               <c.icon size={16} className={c.color} />
               <span className="text-[12px] font-medium text-text-muted">{c.label}</span>

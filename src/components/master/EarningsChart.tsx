@@ -53,7 +53,7 @@ export function EarningsChart({ data }: EarningsChartProps) {
             contentStyle={{
               borderRadius: 12,
               border: '1px solid var(--color-border-rest)',
-              backgroundColor: '#fff',
+              backgroundColor: 'var(--color-card)',
               fontSize: 12,
             }}
             formatter={(value, name) => {

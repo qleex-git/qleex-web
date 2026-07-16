@@ -6,7 +6,18 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema, itemListSchema, SITE_URL } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
 
-export const revalidate = 3600
+// Динамический рендер: publicFetch ходит no-store, а isIndexableHost читает
+// headers() → ISR/static невозможны. Route-level `revalidate` тут был бы
+// no-op (no-store форсит dynamic), поэтому его нет — зеркалит /categories,
+// /cities и /[citySlug]/[categorySlug].
+
+function pluralMasters(n: number): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'мастер'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'мастера'
+  return 'мастеров'
+}
 
 export const metadata: Metadata = {
   title: 'Салоны красоты — Qleex',
@@ -61,11 +72,11 @@ export default async function SalonsIndexPage() {
             <li key={s.id}>
               <Link
                 href={`/salons/${s.id}`}
-                className="block rounded-2xl border border-border-interactive bg-white px-4 py-4 transition-colors hover:border-border-focus"
+                className="block rounded-2xl border border-border-interactive bg-card px-4 py-4 transition-colors hover:border-border-focus"
               >
                 <span className="block text-sm font-semibold">{s.name}</span>
                 <span className="mt-1 block text-xs text-text-secondary">
-                  {[s.city, s.masterCount ? `${s.masterCount} мастеров` : null]
+                  {[s.city, s.masterCount ? `${s.masterCount} ${pluralMasters(s.masterCount)}` : null]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>

@@ -39,7 +39,7 @@ export function ProfileTypeSelector({ value, onChange }: ProfileTypeSelectorProp
               'flex items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-150',
               selected
                 ? 'border-primary bg-primary/5 shadow-sm shadow-primary/10'
-                : 'border-border-rest bg-white hover:border-primary/30 hover:bg-surface-tinted/50',
+                : 'border-border-rest bg-card hover:border-primary/30 hover:bg-surface-tinted/50',
             )}
           >
             <div className={cn(

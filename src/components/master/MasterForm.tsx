@@ -14,7 +14,7 @@ interface SectionProps {
 
 export function Section({ title, description, children, className }: SectionProps) {
   return (
-    <div className={cn('rounded-2xl border border-border-rest bg-white p-4 sm:p-6', className)}>
+    <div className={cn('rounded-2xl border border-border-rest bg-card p-4 sm:p-6', className)}>
       <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
       {description && <p className="mt-1 text-[13px] text-muted-foreground">{description}</p>}
       <div className="mt-5 space-y-4">{children}</div>
@@ -189,7 +189,7 @@ export function ToggleRow({ label, description, checked, onChange }: ToggleRowPr
         checked ? 'bg-primary' : 'bg-border-rest',
       )}>
         <div className={cn(
-          'h-5 w-5 rounded-full bg-white shadow-sm transition-transform',
+          'h-5 w-5 rounded-full bg-card shadow-sm transition-transform',
           checked && 'translate-x-5',
         )} />
       </div>

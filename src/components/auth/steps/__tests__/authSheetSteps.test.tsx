@@ -20,14 +20,16 @@ vi.mock('@/components/shared/GradientText', () => ({
 
 import { AuthOtpStep, AuthTelegramOtpStep, AuthNameStep } from '..'
 
+const noopResend = () => Promise.resolve()
+
 function OtpWrapper({ onSubmit, onBack }: { onSubmit: (d: { code: string }) => void; onBack: () => void }) {
   const form = useForm({ defaultValues: { code: '' } })
-  return React.createElement(AuthOtpStep, { identifier: 'test@mail.ru', otpForm: form, loading: false, onSubmit, onBack })
+  return React.createElement(AuthOtpStep, { identifier: 'test@mail.ru', otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
 }
 
 function TelegramWrapper({ onSubmit, onBack }: { onSubmit: (d: { code: string }) => void; onBack: () => void }) {
   const form = useForm({ defaultValues: { code: '' } })
-  return React.createElement(AuthTelegramOtpStep, { otpForm: form, loading: false, onSubmit, onBack })
+  return React.createElement(AuthTelegramOtpStep, { otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
 }
 
 describe('AuthOtpStep (sheet)', () => {

@@ -145,7 +145,7 @@ export function BookingStatusSection({
 
       {/* Promo discount */}
       {showPromoCodesUi() && pm.showPromo && (
-        <p data-testid="detail-promo-discount" className="text-sm text-green-600 dark:text-green-400 text-center font-medium">
+        <p data-testid="detail-promo-discount" className="text-sm text-state-success text-center font-medium">
           Скидка {pm.promoDiscount} ₽ · {pm.promoCode}
         </p>
       )}

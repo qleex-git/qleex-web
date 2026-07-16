@@ -168,12 +168,12 @@ function PnlWaterfall(
     { label: 'Чистыми', value: net, kind: 'net', filter: 'ALL' },
   ] as const
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Откуда прибыль</h2>
       <div className="space-y-1">
         {rows.map((r) => {
           const pct = Math.min(100, (Math.abs(r.value) / base) * 100)
-          const color = r.kind === 'in' ? 'bg-emerald-500' : r.kind === 'out' ? 'bg-red-400' : net >= 0 ? 'bg-violet-500' : 'bg-red-500'
+          const color = r.kind === 'in' ? 'bg-[var(--color-state-success)]' : r.kind === 'out' ? 'bg-[var(--color-state-error)]' : net >= 0 ? 'bg-[var(--raw-violet)]' : 'bg-[var(--color-state-error)]'
           const strong = r.kind === 'net'
           return (
             <button
@@ -217,7 +217,7 @@ function TrendSection() {
   const first = data[0]
   const last = data[data.length - 1]
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Чистая прибыль · {data.length} мес</h2>
       <div className="flex h-24 items-end gap-1">
         {data.map((p) => {
@@ -229,7 +229,7 @@ function TrendSection() {
               className="flex flex-1 flex-col justify-end"
               title={`${monthLabel(p.month)}: ${formatKopecks(p.netProfitKopecks)}`}
             >
-              <div className={cn('w-full rounded-t', pos ? 'bg-emerald-500' : 'bg-red-400')} style={{ height: `${h}%` }} />
+              <div className={cn('w-full rounded-t', pos ? 'bg-[var(--color-state-success)]' : 'bg-[var(--color-state-error)]')} style={{ height: `${h}%` }} />
             </div>
           )
         })}
@@ -274,7 +274,7 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
   }
 
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Расходы</h2>
 
       <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
@@ -282,7 +282,7 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
           aria-label="Категория расхода"
           value={category}
           onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-          className="h-9 rounded-lg border border-border-rest bg-white px-2 text-sm"
+          className="h-11 rounded-lg border border-border-rest bg-card px-2 text-sm"
         >
           {categories.map((c) => (
             <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
@@ -297,7 +297,7 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
           placeholder="Сумма, ₽"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-9 w-28 rounded-lg border border-border-rest px-2 text-sm"
+          className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm"
         />
         <input
           type="text"
@@ -306,12 +306,12 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
           value={note}
           maxLength={300}
           onChange={(e) => setNote(e.target.value)}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm"
         />
         <button
           type="submit"
           disabled={create.isPending || !amount}
-          className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
+          className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
         >
           <Plus size={16} /> Добавить
         </button>
@@ -442,7 +442,7 @@ function JournalRow({ entry }: { entry: FinanceJournalEntry }) {
 
 function SectionShell({ title, children, id, action }: { title: string; children: React.ReactNode; id?: string; action?: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-4 rounded-2xl border bg-white p-4">
+    <section id={id} className="scroll-mt-4 rounded-2xl border bg-card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-foreground">{title}</h2>
         {action}

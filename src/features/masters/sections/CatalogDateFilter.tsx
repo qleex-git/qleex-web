@@ -29,7 +29,7 @@ function addDays(base: Date, n: number): Date {
 const chipBase =
   'rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all duration-200'
 const chipOn = 'border-border-focus bg-surface-tinted text-primary'
-const chipOff = 'border-border-interactive bg-white text-text-secondary hover:border-border-focus hover:bg-surface-tinted'
+const chipOff = 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted'
 
 export function CatalogDateFilter({ date, timesOfDay, onDateChange, onTimesOfDayChange }: CatalogDateFilterProps) {
   const [calOpen, setCalOpen] = useState(false)

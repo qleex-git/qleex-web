@@ -112,14 +112,14 @@ function PhotoSlot({
             <button
               onClick={() => inputRef.current?.click()}
               disabled={uploading || !bookingId}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-foreground transition-colors hover:bg-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-foreground transition-colors hover:bg-card"
             >
               {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
             </button>
             <button
               onClick={() => onDelete(latestPhoto.id)}
               disabled={deleting}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-state-error transition-colors hover:bg-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-state-error transition-colors hover:bg-card"
             >
               <Trash2 size={16} />
             </button>

@@ -252,7 +252,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
             <div>
               {/* Average rating summary */}
               {master.averageRating != null && master.reviewCount > 0 && (
-                <div className="mb-6 flex items-center gap-4 rounded-2xl border border-border-rest bg-white p-5">
+                <div className="mb-6 flex items-center gap-4 rounded-2xl border border-border-rest bg-card p-5">
                   <span className="font-display text-4xl font-bold text-foreground">
                     {master.averageRating.toFixed(1)}
                   </span>
@@ -297,7 +297,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                         'flex items-center justify-between rounded-2xl border px-5 py-3.5',
                         isToday
                           ? 'border-primary/20 bg-surface-tinted'
-                          : 'border-border-rest bg-white'
+                          : 'border-border-rest bg-card'
                       )}
                     >
                       <span className={cn(

@@ -159,7 +159,7 @@ function NowCard({ block, now }: { block: CalendarBlock; now: Date }) {
 function NextCard({ block, now }: { block: CalendarBlock; now: Date }) {
   const inMin = Math.max(0, Math.round((block.startsAt.getTime() - now.getTime()) / 60_000))
   return (
-    <div className="min-w-[160px] flex-1 rounded-xl border border-border-rest bg-white px-3 py-2">
+    <div className="min-w-[160px] flex-1 rounded-xl border border-border-rest bg-card px-3 py-2">
       <div className="text-[10px] font-semibold uppercase tracking-wide text-text-muted">Далее</div>
       <p className="mt-0.5 truncate text-[13px] font-semibold text-foreground">{block.serviceTitle}</p>
       <p className="text-[11px] text-text-muted">

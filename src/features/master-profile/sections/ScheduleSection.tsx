@@ -76,7 +76,7 @@ export function ScheduleSection({ schedule }: ScheduleSectionProps) {
                   'flex items-center justify-between rounded-2xl px-5 py-4 transition-colors',
                   isToday && !isDayOff && 'border border-primary/15 bg-surface-tinted',
                   isToday && isDayOff && 'border border-border-rest bg-surface-base',
-                  !isToday && !isDayOff && 'border border-border-rest bg-white',
+                  !isToday && !isDayOff && 'border border-border-rest bg-card',
                   !isToday && isDayOff && 'border border-border-rest bg-surface-base',
                 )}
               >

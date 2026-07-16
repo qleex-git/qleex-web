@@ -5,27 +5,16 @@ import type { MasterProfile } from '@/types/api'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { masterSchema, breadcrumbSchema } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
+import { publicFetchMasterBySlug } from '@/lib/server/public-api'
 
 type FetchResult = MasterProfile | { _redirect: string } | null
 
+// Routes through `publicFetchMasterBySlug` so this canonical/most-shared
+// master URL keeps the same server-side trust boundary + 5s timeout as the
+// rest of the zone (audit HIGH — previously hand-rolled a fetch against the
+// public API URL with no timeout).
 async function fetchMasterBySlug(slug: string): Promise<FetchResult> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/public/masters/by-slug/${encodeURIComponent(slug)}`,
-    { redirect: 'manual', next: { revalidate: 300 } },
-  )
-
-  if (res.status === 301) {
-    const location = res.headers.get('Location')
-    const newSlug = location?.split('/').pop() ?? slug
-    return { _redirect: newSlug }
-  }
-
-  if (!res.ok) return null
-
-  const json = await res.json()
-  return json.data ?? null
+  return publicFetchMasterBySlug<MasterProfile>(slug)
 }
 
 export async function generateMetadata(

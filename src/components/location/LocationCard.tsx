@@ -55,12 +55,19 @@ export function LocationCard({
 }: LocationCardProps) {
   const [copied, setCopied] = useState(false)
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!location?.displayAddress) return
-    navigator.clipboard.writeText(location.displayAddress)
-    setCopied(true)
-    toast.success('Адрес скопирован')
-    window.setTimeout(() => setCopied(false), 2000)
+    // Only claim success once the write actually resolves — on insecure
+    // contexts / permission denial / unsupported browsers the copy rejects
+    // and we must not tell the user it worked.
+    try {
+      await navigator.clipboard.writeText(location.displayAddress)
+      setCopied(true)
+      toast.success('Адрес скопирован')
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error('Не удалось скопировать адрес')
+    }
   }
 
   if (!location) {
@@ -95,7 +102,7 @@ export function LocationCard({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-border-rest bg-white',
+        'overflow-hidden rounded-2xl border border-border-rest bg-card',
         compact ? 'p-3' : 'p-4',
         className,
       )}
@@ -164,7 +171,7 @@ export function LocationCard({
           type="button"
           onClick={handleCopy}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full border border-border-interactive bg-white font-medium text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted',
+            'inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-interactive bg-card font-medium text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted',
             compact ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]',
           )}
           aria-label="Скопировать адрес"

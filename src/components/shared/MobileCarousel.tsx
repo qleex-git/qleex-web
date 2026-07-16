@@ -98,7 +98,7 @@ export function MobileCarousel({
             {canPrev && (
               <button
                 onClick={() => emblaApi?.scrollPrev()}
-                className="absolute -left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-border-rest bg-white shadow-md"
+                className="absolute -left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-border-rest bg-card shadow-md"
                 aria-label="Предыдущий"
               >
                 <ChevronLeft size={14} />
@@ -107,7 +107,7 @@ export function MobileCarousel({
             {canNext && (
               <button
                 onClick={() => emblaApi?.scrollNext()}
-                className="absolute -right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-border-rest bg-white shadow-md"
+                className="absolute -right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-border-rest bg-card shadow-md"
                 aria-label="Следующий"
               >
                 <ChevronRight size={14} />

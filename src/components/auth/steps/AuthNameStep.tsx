@@ -41,6 +41,7 @@ export function AuthNameStep({
           data-testid="auth-name-input"
           placeholder="Ваше имя"
           aria-label="Ваше имя"
+          autoComplete="name"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !submitDisabled) { e.preventDefault(); onSubmit() } }}

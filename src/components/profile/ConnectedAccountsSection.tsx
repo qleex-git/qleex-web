@@ -178,7 +178,7 @@ export function ConnectedAccountsSection() {
     return (
       <section
         data-testid="connected-accounts-section"
-        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-4 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="h-6 w-48 motion-shimmer rounded-md" />
       </section>
@@ -206,7 +206,7 @@ export function ConnectedAccountsSection() {
     <>
       <section
         data-testid="connected-accounts-section"
-        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-4 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">

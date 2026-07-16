@@ -85,7 +85,7 @@ export function AboutPage() {
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8">
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {STATS.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-border-rest bg-white p-6 text-center">
+            <div key={s.label} className="rounded-2xl border border-border-rest bg-card p-6 text-center">
               <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>
               <div className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</div>
             </div>
@@ -108,7 +108,7 @@ export function AboutPage() {
         <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">Наши ценности</h2>
         <div className="grid gap-6 sm:grid-cols-2">
           {VALUES.map((v) => (
-            <div key={v.title} className="rounded-2xl border border-border-rest bg-white p-6">
+            <div key={v.title} className="rounded-2xl border border-border-rest bg-card p-6">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-surface-footer text-primary">
                 {v.icon}
               </div>
@@ -134,7 +134,7 @@ export function AboutPage() {
           </Link>
           <Link
             href="/help-center"
-            className="inline-flex h-11 items-center rounded-full border border-border-interactive bg-white px-7 text-sm font-medium text-primary transition-colors hover:bg-surface-footer"
+            className="inline-flex h-11 items-center rounded-full border border-border-interactive bg-card px-7 text-sm font-medium text-primary transition-colors hover:bg-surface-footer"
           >
             Справочный центр
           </Link>

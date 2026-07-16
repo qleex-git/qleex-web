@@ -98,7 +98,7 @@ export default function ProfileEditPage() {
         </h1>
       </div>
 
-      <div className="rounded-2xl border border-border-rest bg-white p-6 space-y-5">
+      <div className="rounded-2xl border border-border-rest bg-card p-6 space-y-5">
         <AvatarUpload
           currentUrl={avatarUrl}
           onUploaded={setAvatarUrl}

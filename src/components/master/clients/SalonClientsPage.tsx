@@ -117,7 +117,7 @@ export function SalonClientsPage() {
           data-testid="staff-filter"
           value={staffFilter}
           onChange={(e) => setStaffFilter(e.target.value)}
-          className="w-full rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         >
           <option value="">Все мастера</option>
           {salonMasters.map((m) => (
@@ -135,7 +135,7 @@ export function SalonClientsPage() {
           placeholder="Поиск..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-border-rest bg-white py-2.5 pl-9 pr-4 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-4 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
       </div>
 
@@ -151,7 +151,7 @@ export function SalonClientsPage() {
                 'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-all',
                 segment === f.value
                   ? 'bg-primary text-white'
-                  : 'border border-border-rest bg-white text-text-secondary hover:bg-surface-tinted',
+                  : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
               )}
             >
               {f.label}
@@ -166,14 +166,14 @@ export function SalonClientsPage() {
         data-testid="sort-select"
         value={sort}
         onChange={(e) => { setSort(e.target.value as ClientSort); updateUrl({ sort: e.target.value }) }}
-        className="w-full rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+        className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
       >
         {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
-        <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-white px-4 py-3 space-y-1.5">
+        <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
           <button className="flex items-center gap-1.5 w-full text-[14px] font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
             <Cake size={14} className="text-pink-500" />
             Дни рождения ({birthdays.length})
@@ -243,7 +243,7 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(client) }
       }}
-      className="cursor-pointer rounded-2xl border border-border-rest bg-white p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="cursor-pointer rounded-2xl border border-border-rest bg-card p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">

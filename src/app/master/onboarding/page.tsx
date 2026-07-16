@@ -27,6 +27,10 @@ import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/locati
 import Image from 'next/image'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 // Step indices. Step 0 = type, 1 = profile (creates), 2 = categories,
 // 3 = services, 4 = schedule, 5 = location, 6 = photos, 7 = done.
@@ -67,6 +71,8 @@ export default function MasterOnboardingPage() {
   const [step, setStep] = useState(0)
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Soft-guard dialog for skipping the schedule step (styled, replaces native confirm).
+  const [skipScheduleOpen, setSkipScheduleOpen] = useState(false)
 
   // Draft fields
   const [profileType, setProfileType] = useState<ProfileType | null>('INDIVIDUAL')
@@ -488,7 +494,7 @@ export default function MasterOnboardingPage() {
         {step === 1 && (
           <Section title="Ваш профиль" subtitle="Минимум, чтобы вас могли найти. Остальное — позже">
             <Field label="Имя / название">
-              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
+              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
             </Field>
             <Field label="Город">
               <CityAutocomplete
@@ -553,14 +559,14 @@ export default function MasterOnboardingPage() {
                       {g.items.map((t) => {
                         const s = services[t.title] ?? { selected: false, price: t.suggestedPrice, durationMinutes: t.durationMinutes }
                         return (
-                          <div key={t.title} className={`flex items-center gap-3 rounded-xl border p-3 ${s.selected ? 'border-primary/40 bg-primary/4' : 'border-border-rest'}`}>
+                          <div key={t.title} className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 sm:flex-nowrap ${s.selected ? 'border-primary/40 bg-primary/4' : 'border-border-rest'}`}>
                             <button aria-label={`Выбрать услугу ${t.title}`} onClick={() => setServices((p) => ({ ...p, [t.title]: { ...s, selected: !s.selected } }))} className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${s.selected ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>
                               {s.selected && <Check size={13} />}
                             </button>
                             <span className="flex-1 text-[14px] text-foreground">{t.title}</span>
-                            <input aria-label="Длительность в минутах" type="number" value={s.durationMinutes} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } }))} className="w-14 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                            <input aria-label="Длительность в минутах" type="number" value={s.durationMinutes} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } }))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
                             <span className="text-[12px] text-foreground/40">мин</span>
-                            <input aria-label="Цена в рублях" type="number" value={s.price} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, price: Math.max(0, +e.target.value || 0) } }))} className="w-20 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                            <input aria-label="Цена в рублях" type="number" value={s.price} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, price: Math.max(0, +e.target.value || 0) } }))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
                             <span className="text-[12px] text-foreground/40">₽</span>
                           </div>
                         )
@@ -574,18 +580,18 @@ export default function MasterOnboardingPage() {
                     <p className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-foreground/40">Другое</p>
                     <div className="space-y-2">
                       {customServices.map((c, i) => (
-                        <div key={i} className="flex items-center gap-3 rounded-xl border border-border-rest p-3">
+                        <div key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-border-rest p-3 sm:flex-nowrap">
                           <input
                             aria-label="Название услуги"
                             value={c.title}
                             onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, title: e.target.value } : row)))}
                             placeholder="Название услуги"
                             maxLength={200}
-                            className="min-w-0 flex-1 rounded-lg border border-border-rest bg-white px-2 py-1 text-[14px] outline-none focus:border-primary"
+                            className="min-w-0 flex-1 rounded-lg border border-border-rest bg-card px-2 py-2 text-[14px] outline-none focus:border-primary"
                           />
-                          <input aria-label="Длительность в минутах" type="number" value={c.durationMinutes} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } : row)))} className="w-14 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                          <input aria-label="Длительность в минутах" type="number" value={c.durationMinutes} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } : row)))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
                           <span className="text-[12px] text-foreground/40">мин</span>
-                          <input aria-label="Цена в рублях" type="number" value={c.price} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, price: Math.max(0, +e.target.value || 0) } : row)))} className="w-20 rounded-lg border border-border-rest bg-white px-2 py-1 text-right text-[13px] outline-none focus:border-primary" />
+                          <input aria-label="Цена в рублях" type="number" value={c.price} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, price: Math.max(0, +e.target.value || 0) } : row)))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
                           <span className="text-[12px] text-foreground/40">₽</span>
                         </div>
                       ))}
@@ -622,13 +628,26 @@ export default function MasterOnboardingPage() {
               ))}
             </div>
             <div className="flex gap-2">
-              <GhostButton onClick={() => {
-                // Soft-guard: a master with no schedule is un-bookable. Warn before skipping.
-                if (typeof window !== 'undefined' && !window.confirm('Без расписания клиенты не смогут вас найти и записаться. Настроить можно позже в кабинете. Пропустить сейчас?')) return
-                go(5, 'skip')
-              }}>Пропустить</GhostButton>
+              {/* Soft-guard: a master with no schedule is un-bookable. Confirm before skipping. */}
+              <GhostButton onClick={() => setSkipScheduleOpen(true)}>Пропустить</GhostButton>
               <PrimaryButton onClick={saveScheduleStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
             </div>
+            <AlertDialog open={skipScheduleOpen} onOpenChange={setSkipScheduleOpen}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Пропустить расписание?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Без расписания клиенты не смогут вас найти и записаться. Настроить можно позже в кабинете.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Назад</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => { setSkipScheduleOpen(false); go(5, 'skip') }}>
+                    Пропустить
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </Section>
         )}
 
@@ -698,7 +717,7 @@ export default function MasterOnboardingPage() {
               <h1 className="font-display text-[24px] font-semibold text-foreground">Профиль готов! 🎉</h1>
               <p className="mt-1 text-[14px] text-foreground/50">Мы проверим его и опубликуем в каталоге — обычно в течение 1 рабочего дня. После публикации клиенты смогут вас найти и записаться.</p>
             </div>
-            <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
+            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
               <p className="mb-2 text-[13px] font-medium text-foreground/70">Что улучшит профиль:</p>
               <ul className="space-y-1.5 text-[14px] text-foreground/60">
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Добавьте фото работ</li>
@@ -723,7 +742,7 @@ export default function MasterOnboardingPage() {
                 {city ? `Qleex пока не работает в городе «${city}».` : 'Qleex пока не работает в вашем городе.'} Мы сохранили вашу заявку и добавим ваш профиль в каталог, как только запустим город — и напишем вам на почту.
               </p>
             </div>
-            <div className="rounded-2xl border border-border-rest bg-white p-4 text-left">
+            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
               <p className="text-[13px] text-foreground/60">
                 Хотите ускорить запуск? Расскажите о Qleex знакомым мастерам из вашего города — чем больше заявок, тем быстрее мы откроемся.
               </p>

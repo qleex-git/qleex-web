@@ -305,7 +305,13 @@ export function applyDecision(decision: Decision, request: NextRequest, nonce?: 
     }
     case 'rewrite': {
       const target = toUrlFromRelative(request.nextUrl, decision.destination)
-      const res = NextResponse.rewrite(target)
+      // Forward the nonce on the rewritten request exactly like the `next`
+      // branch does — otherwise the rewritten (master/admin canonical) routes
+      // never see `x-qleex-nonce` and the root layout reads null → nonce
+      // undefined, mismatching the `script-src 'nonce-<X>'` response header.
+      const forwardHeaders = new Headers(request.headers)
+      if (nonce) forwardHeaders.set('x-qleex-nonce', nonce)
+      const res = NextResponse.rewrite(target, { request: { headers: forwardHeaders } })
       applyHeaders(res, decision.headers)
       return res
     }

@@ -86,7 +86,7 @@ function PayoutsContent() {
               {payouts.map(p => {
                 const meta = STATUS_META[p.status] ?? { label: p.status, color: 'bg-muted text-foreground/50' }
                 return (
-                  <div key={p.id} className="flex items-center justify-between rounded-xl border border-border-rest bg-white p-3">
+                  <div key={p.id} className="flex items-center justify-between rounded-xl border border-border-rest bg-card p-3">
                     <div className="min-w-0">
                       <p className="text-[14px] font-semibold text-foreground">
                         {formatKopecks(p.netAmountKopecks)}
@@ -145,7 +145,7 @@ export default function PayoutsPage() {
 
 function SummaryCard({ label, value, icon, color }: { label: string; value: string; icon: React.ReactNode; color: string }) {
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4">
       <div className="flex items-center gap-2">
         <span className={color}>{icon}</span>
         <p className="text-[13px] font-medium text-foreground/70">{label}</p>
@@ -180,6 +180,15 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
 
   function handleSubmit() {
     setError(null)
+    // Client-side validation for a clearer message than the raw backend 400.
+    if (method === 'BANK_ACCOUNT') {
+      if (bankAccount.length !== 20) { setError('Расчётный счёт — 20 цифр'); return }
+      if (bik.length !== 9) { setError('БИК — 9 цифр'); return }
+    }
+    if (method === 'SBP' && !/^\+?7\d{10}$/.test(phone.replace(/\s/g, ''))) {
+      setError('Телефон в формате +7XXXXXXXXXX'); return
+    }
+    if (inn && inn.length !== 10 && inn.length !== 12) { setError('ИНН — 10 или 12 цифр'); return }
     const data: UpdatePayoutSettings = {
       method: method as UpdatePayoutSettings['method'],
       isSelfEmployed,
@@ -257,10 +266,10 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       {method === 'BANK_ACCOUNT' && (
         <>
           <Field label="Расчётный счёт" hint="20 цифр">
-            <FormInput type="password" value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="00000000000000000000" maxLength={20} autoComplete="off" />
+            <FormInput type="password" digitsOnly value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="00000000000000000000" maxLength={20} autoComplete="off" />
           </Field>
           <Field label="БИК банка" hint="9 цифр">
-            <FormInput value={bik} onChange={e => setBik(e.target.value)} placeholder="000000000" maxLength={9} />
+            <FormInput digitsOnly value={bik} onChange={e => setBik(e.target.value)} placeholder="000000000" maxLength={9} />
           </Field>
         </>
       )}
@@ -272,7 +281,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       )}
 
       <Field label="ИНН" hint="10 или 12 цифр (необязательно для физлиц)">
-        <FormInput value={inn} onChange={e => setInn(e.target.value)} placeholder="1234567890" maxLength={12} />
+        <FormInput digitsOnly value={inn} onChange={e => setInn(e.target.value)} placeholder="1234567890" maxLength={12} />
       </Field>
 
       {/* eslint-disable-next-line jsx-a11y/label-has-for */}

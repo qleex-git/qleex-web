@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { toast } from 'sonner'
+import { isApiError } from './api-error'
 
 /**
  * Shared mutation error handler for standard CRUD operations.
@@ -11,6 +12,14 @@ export function handleMutationError(error: unknown, fallback = 'Произошл
 }
 
 function extractMutationError(err: unknown, fallback: string): string {
+  // Envelope-guard path: business-rule failures arrive as `ApiError` (a plain
+  // Error subclass), not `AxiosError`, when NEXT_PUBLIC_ENVELOPE_GUARD_ENABLED
+  // is on. Handle it first so the backend message survives instead of degrading
+  // to the generic fallback. `.message` is already PII-scrubbed by ApiError.
+  if (isApiError(err)) {
+    if (err.status === 429) return 'Слишком много попыток. Подождите минуту'
+    return err.message || fallback
+  }
   if (isAxiosError(err)) {
     if (err.response?.status === 429) return 'Слишком много попыток. Подождите минуту'
     const msg = err.response?.data?.error ?? err.response?.data?.message

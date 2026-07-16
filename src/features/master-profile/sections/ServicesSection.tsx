@@ -146,7 +146,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                     'transition-all duration-200 active:scale-[0.99]',
                     isSelected
                       ? 'border-primary bg-primary/5 shadow-sm'
-                      : 'border-border-rest bg-white hover:border-border-interactive hover:shadow-sm',
+                      : 'border-border-rest bg-card hover:border-border-interactive hover:shadow-sm',
                     onSelectService && 'cursor-pointer',
                   )}
                 >

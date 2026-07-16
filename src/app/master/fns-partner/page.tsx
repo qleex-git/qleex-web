@@ -127,7 +127,7 @@ export default function FnsPartnerPage() {
 
       {/* Loading */}
       {loading && (
-        <div className="flex items-center gap-2 rounded-2xl border border-border-rest bg-white p-4 text-sm text-text-secondary">
+        <div className="flex items-center gap-2 rounded-2xl border border-border-rest bg-card p-4 text-sm text-text-secondary">
           <Loader2 size={16} className="animate-spin" />
           Загружаем статус…
         </div>
@@ -156,7 +156,7 @@ export default function FnsPartnerPage() {
       )}
 
       {/* Permission scope explanation */}
-      <details className="mt-6 rounded-2xl border border-border-rest bg-white p-4">
+      <details className="mt-6 rounded-2xl border border-border-rest bg-card p-4">
         <summary className="cursor-pointer text-sm font-medium text-foreground">
           Какие разрешения мы запрашиваем
         </summary>
@@ -223,7 +223,7 @@ function StatusCard({
   const meta = STATUS_LABEL[status.status]
 
   const toneClass = {
-    idle: 'border-border-rest bg-white',
+    idle: 'border-border-rest bg-card',
     pending: 'border-amber-300/40 bg-amber-50/40',
     success: 'border-state-success/30 bg-state-success/5',
     error: 'border-state-error/30 bg-state-error/5',
@@ -316,7 +316,7 @@ function InstructionsCard({ intent }: { intent: BindIntent }) {
           href="https://lknpd.nalog.ru/"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-white px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
+          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-card px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
         >
           Открыть lknpd.nalog.ru <ExternalLink size={11} />
         </a>
@@ -324,7 +324,7 @@ function InstructionsCard({ intent }: { intent: BindIntent }) {
           href="https://apps.apple.com/ru/app/мой-налог/id1437518854"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-white px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
+          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-card px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
         >
           Установить на iPhone <ExternalLink size={11} />
         </a>
@@ -332,7 +332,7 @@ function InstructionsCard({ intent }: { intent: BindIntent }) {
           href="https://play.google.com/store/apps/details?id=com.gnivts.selfemployed"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-white px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
+          className="flex items-center gap-1.5 rounded-full border border-border-rest bg-card px-4 py-2 text-xs font-medium text-foreground hover:border-border-focus"
         >
           Установить на Android <ExternalLink size={11} />
         </a>

@@ -78,7 +78,7 @@ export function DirectionsButton({
             : undefined
         }
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border border-border-interactive bg-white font-medium transition-colors',
+          'inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-interactive bg-card font-medium transition-colors',
           variant === 'compact' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]',
           isUsable
             ? 'text-foreground hover:border-border-focus hover:bg-surface-tinted'

@@ -72,7 +72,7 @@ export function EmailMissingBanner() {
             onClick={handleDismiss}
             aria-label="Скрыть на неделю"
             data-testid="email-missing-banner-dismiss"
-            className="shrink-0 rounded-full p-0.5 text-text-secondary transition-colors hover:bg-white"
+            className="shrink-0 rounded-full p-0.5 text-text-secondary transition-colors hover:bg-surface-tinted"
           >
             <X size={14} />
           </button>

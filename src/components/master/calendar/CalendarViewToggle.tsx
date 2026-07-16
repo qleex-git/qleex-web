@@ -29,7 +29,7 @@ export function CalendarViewToggle({ view, onViewChange, hide3Day }: CalendarVie
               'rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition-all',
               hideOnMobile && 'hidden md:inline-flex',
               view === value
-                ? 'bg-white text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-sm'
                 : 'text-text-muted hover:text-foreground',
             )}
           >

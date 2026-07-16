@@ -31,6 +31,7 @@ import { adminApi } from '@/lib/admin-api'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { hasPermission, type FrontendPermission } from '@/lib/permissions'
 
 interface NavItem {
@@ -127,7 +128,7 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
   }
 
   return (
-    <aside className="hidden md:flex h-full w-56 shrink-0 flex-col border-r bg-white">
+    <aside className="hidden md:flex h-full w-56 shrink-0 flex-col border-r bg-card">
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 border-b px-4">
         <span className="text-lg font-bold text-primary">Qleex</span>
@@ -182,6 +183,8 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
             Поддержка
           </CrossDomainLink>
         )}
+        <ThemeToggle variant="sidebar" />
+
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-text-muted hover:bg-state-error/10 hover:text-state-error transition-colors"

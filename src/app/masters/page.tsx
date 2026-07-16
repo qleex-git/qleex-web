@@ -99,7 +99,6 @@ export default async function MastersPage({
 
   const masters = await publicFetch<MasterProfileSummary[]>(
     buildFetchPath(query),
-    { revalidate: 60 },
   )
 
   // Breadcrumb только на каноничном (нефильтрованном) каталоге — фильтрованные

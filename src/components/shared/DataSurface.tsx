@@ -70,7 +70,7 @@ export function DataSurface<T>({
         <>
           <div className="space-y-3 md:hidden">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border bg-white p-4 space-y-3">
+              <div key={i} className="rounded-2xl border bg-card p-4 space-y-3">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
                 <Skeleton className="h-3 w-2/3" />
@@ -111,7 +111,7 @@ export function DataSurface<T>({
             <div className="space-y-3 md:hidden">
               {items.map((item, i) => renderCard(item, i))}
             </div>
-            <div className="hidden md:block">
+            <div className="hidden md:block overflow-x-auto">
               {renderTable()}
             </div>
           </div>

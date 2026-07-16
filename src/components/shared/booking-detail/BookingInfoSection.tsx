@@ -110,7 +110,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
         )}
 
         {booking.client?.signals?.includes('trusted_regular') && (
-          <Badge data-testid="signal-trusted" className="text-xs bg-green-500/10 text-green-600 border-green-500/20">
+          <Badge data-testid="signal-trusted" className="text-xs bg-state-success/10 text-state-success border-state-success/20">
             Постоянный клиент
           </Badge>
         )}

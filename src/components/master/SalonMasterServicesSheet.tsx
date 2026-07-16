@@ -103,7 +103,7 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
             <div
               key={svc.id}
               className={cn(
-                'rounded-xl border bg-white overflow-hidden transition-all',
+                'rounded-xl border bg-card overflow-hidden transition-all',
                 assigned ? 'border-primary/30' : 'border-border-rest',
               )}
             >

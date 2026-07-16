@@ -33,7 +33,7 @@ function BindReturnContent() {
   if (status?.status === 'COMPLETED') {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center px-4">
-        <CheckCircle className="h-12 w-12 text-green-500" />
+        <CheckCircle className="h-12 w-12 text-state-success" />
         <p className="font-medium">Карта добавлена</p>
         <p className="text-sm text-text-muted">Перенаправляем...</p>
       </div>

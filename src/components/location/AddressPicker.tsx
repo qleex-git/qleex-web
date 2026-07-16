@@ -246,7 +246,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             type="button"
             onClick={handleGeolocate}
             aria-label="Моя геопозиция"
-            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-surface-tinted active:scale-95"
+            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-md transition-colors hover:bg-neutral-100 active:scale-95"
           >
             {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
           </button>
@@ -271,7 +271,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             onChange={(e) => setManualName(e.target.value)}
             placeholder="Например, ЖК «Звёздный», корпус 3, вход со двора"
             maxLength={200}
-            className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
           />
         </div>
       )}
@@ -303,7 +303,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
                   'rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
                   accessNotes.entrance === e.ref
                     ? 'border-primary bg-primary/5 text-primary'
-                    : 'border-border-rest bg-white text-foreground hover:bg-surface-tinted',
+                    : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
                 )}
               >
                 Подъезд {e.ref}
@@ -328,7 +328,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Например, Дача"
             maxLength={100}
-            className="w-full rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
           />
         </div>
       )}

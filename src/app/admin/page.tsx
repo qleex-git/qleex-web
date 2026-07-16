@@ -102,7 +102,7 @@ export default function AdminDashboardPage() {
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {cards.map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="rounded-2xl border border-border-rest bg-white p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+            <div key={label} className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
               <div className="flex items-center gap-2 mb-3">
                 <Icon size={18} className={color} />
                 <span className="text-[13px] text-text-muted">{label}</span>

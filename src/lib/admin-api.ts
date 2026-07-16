@@ -60,6 +60,15 @@ export function handleStaffError(err: unknown) {
 
 // --- Admin ---
 
+// The /admin/users and /admin/staff list endpoints return a bare array with no
+// page metadata (unlike /admin/payouts which returns totalPages), so the UI has
+// to infer "a next page exists" from a full page: length >= ADMIN_PAGE_SIZE.
+// Hoisted here so the requested page size and the Next-page gate can never drift
+// apart. LIMITATION: this is still a heuristic — if the backend page size ever
+// diverges from this value the gate is wrong. The real fix is a paged envelope
+// (content + totalPages/totalElements) like payouts/abuse-reports.
+export const ADMIN_PAGE_SIZE = 50
+
 export const adminApi = {
   stats: () => api.get<ApiResponse<Stats>>('/admin/stats'),
 
@@ -72,9 +81,9 @@ export const adminApi = {
   userRestrictions: (userId: string) =>
     api.get<ApiResponse<UserRestriction[]>>(`/admin/users/${userId}/restrictions`),
 
-  listUsers: (page = 0, role?: string, needsAttention?: boolean) =>
+  listUsers: (page = 0, role?: string, needsAttention?: boolean, size = ADMIN_PAGE_SIZE) =>
     api.get<ApiResponse<AdminUserDetail[]>>('/admin/users', {
-      params: { page, ...(role ? { role } : {}), ...(needsAttention ? { needsAttention: true } : {}) },
+      params: { page, size, ...(role ? { role } : {}), ...(needsAttention ? { needsAttention: true } : {}) },
     }),
   getUser: (id: string) => api.get<ApiResponse<AdminUserDetail>>(`/admin/users/${id}`),
   pendingCounts: () => api.get<ApiResponse<PendingCounts>>('/admin/pending-counts'),

@@ -142,7 +142,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       )}
 
       {/* Info */}
-      <div className="rounded-2xl border bg-white divide-y">
+      <div className="rounded-2xl border bg-card divide-y">
         <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
         <Row
           label="Идентификаторы"
@@ -157,7 +157,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     </span>
                     <span className="text-sm">{i.value}</span>
                     {i.verified ? (
-                      <span className="text-xs text-green-600">✓</span>
+                      <span className="text-xs text-state-success">✓</span>
                     ) : needsVerify ? (
                       <>
                         <span className="rounded px-1 text-xs font-medium bg-state-warning/15 text-state-warning">не подтверждён</span>
@@ -199,7 +199,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change role */}
       {canChangeUserRole(actorRole) && !isSelf && (
-        <div className="rounded-2xl border bg-white p-5 space-y-3">
+        <div className="rounded-2xl border bg-card p-5 space-y-3">
           <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
           <div className="flex flex-wrap gap-2">
             {visibleRoles.map((r) => (
@@ -224,7 +224,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change status */}
       {canChangeUserStatus(actorRole) && (
-        <div className="rounded-2xl border bg-white p-5 space-y-3">
+        <div className="rounded-2xl border bg-card p-5 space-y-3">
           <p className="font-semibold">Статус: <span className="text-primary">{getUserStatusMeta(user.status).label}</span></p>
           <div className="flex flex-wrap gap-2">
             {STATUSES.map((s) => (
@@ -431,7 +431,7 @@ function PlatformFeeSection({
 
   return (
     <>
-      <div className="rounded-2xl border bg-white p-5 space-y-4">
+      <div className="rounded-2xl border bg-card p-5 space-y-4">
         <div className="space-y-3">
           <p className="font-semibold">Комиссия платформы</p>
           <div className="flex items-center gap-3">
@@ -574,7 +574,7 @@ function SessionsAdminSection({ userId }: { userId: string }) {
   })
 
   return (
-    <div className="rounded-2xl border bg-white p-5 space-y-3">
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Активные сессии</p>
         {(sessions?.length ?? 0) > 0 && (
@@ -645,7 +645,7 @@ function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentE
   })
 
   return (
-    <div className="rounded-2xl border bg-white p-5 space-y-3">
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
       <p className="font-semibold">Срок действия роли</p>
       <p className="text-xs text-text-muted">
         {currentExpiry
@@ -695,7 +695,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
   })
 
   return (
-    <div className="rounded-2xl border bg-white p-5 space-y-3" data-testid="featured-section">
+    <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="featured-section">
       <p className="font-semibold">Рекомендация</p>
       <div className="flex flex-wrap gap-2">
         <Button

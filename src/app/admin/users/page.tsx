@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi, handleStaffError } from '@/lib/admin-api'
+import { adminApi, handleStaffError, ADMIN_PAGE_SIZE } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -32,9 +32,11 @@ export default function AdminUsersPage() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   // Pagination + role filter live in the URL so they survive navigation,
-  // browser back, and reload (and the page is shareable). The text `query` is
-  // a purely client-side filter over the fetched page, kept local for instant
-  // feedback without a router write per keystroke.
+  // browser back, and reload (and the page is shareable). Both are applied
+  // SERVER-SIDE (role passed to listUsers, pagination walks the filtered set).
+  // Only the text `query` is a client-side filter over the fetched page, kept
+  // local for instant feedback without a router write per keystroke (its "on
+  // this page" caveat is acceptable; the role filter must be authoritative).
   const page = Math.max(0, Number(searchParams.get('page') ?? '0') || 0)
   const roleFilter = searchParams.get('role') ?? 'all'
   const [query, setQuery] = useState('')
@@ -56,8 +58,11 @@ export default function AdminUsersPage() {
   const needsAttentionFilter = searchParams.get('needsAttention') === 'true'
 
   const { data: users, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'users', page, needsAttentionFilter],
-    queryFn: () => adminApi.listUsers(page, undefined, needsAttentionFilter).then((r) => r.data.data ?? []),
+    queryKey: ['admin', 'users', page, roleFilter, needsAttentionFilter],
+    queryFn: () =>
+      adminApi
+        .listUsers(page, roleFilter === 'all' ? undefined : roleFilter, needsAttentionFilter)
+        .then((r) => r.data.data ?? []),
   })
 
   const changeStatus = useMutation({
@@ -74,14 +79,15 @@ export default function AdminUsersPage() {
   const filtered = useMemo(() => {
     if (!users) return []
     let list = users
-    if (roleFilter !== 'all') list = list.filter((u) => u.role === roleFilter)
+    // Role is filtered server-side (see the query above). Only the free-text
+    // search runs client-side, over the current page.
     if (query.trim()) {
       const q = query.toLowerCase()
       // Match name, email/identifiers, and id (shared haystack).
       list = list.filter((u) => searchHaystack(u).includes(q))
     }
     return list
-  }, [users, query, roleFilter])
+  }, [users, query])
 
   const activeFilterCount = (roleFilter !== 'all' ? 1 : 0) + (query.trim() ? 1 : 0) + (needsAttentionFilter ? 1 : 0)
 
@@ -177,7 +183,7 @@ export default function AdminUsersPage() {
           />
         )}
         renderTable={() => (
-          <div className="rounded-2xl border overflow-hidden">
+          <div className="rounded-2xl border overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-surface-tinted">
                 <tr>
@@ -231,7 +237,7 @@ export default function AdminUsersPage() {
                         {canChangeUserStatus(actorRole) && u.status === 'SUSPENDED' && (
                           <Button
                             variant="outline" size="sm"
-                            className="rounded-lg h-9 text-xs text-green-600 border-green-200"
+                            className="rounded-lg h-9 text-xs text-state-success border-state-success/30"
                             onClick={() => setStatusTarget({ id: u.id, status: 'ACTIVE' })}
                             disabled={changeStatus.isPending}
                           >
@@ -256,7 +262,7 @@ export default function AdminUsersPage() {
         </Button>
         <span className="text-xs text-text-muted">Страница {page + 1}</span>
         <Button variant="outline" size="sm" className="rounded-xl"
-          disabled={(users ?? []).length < 50} onClick={() => setParams({ page: String(page + 1) })}>
+          disabled={(users ?? []).length < ADMIN_PAGE_SIZE} onClick={() => setParams({ page: String(page + 1) })}>
           Вперёд <ChevronRight size={14} className="ml-1" />
         </Button>
       </div>

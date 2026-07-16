@@ -108,7 +108,7 @@ export function BookingCard({
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
       className={cn(
-        'rounded-2xl border border-border-rest bg-white p-5 space-y-4',
+        'rounded-2xl border border-border-rest bg-card p-5 space-y-4',
         onTap && 'cursor-pointer transition-all duration-200 hover:shadow-[var(--shadow-elevated)]',
         motion.className,
         shouldHighlight && statusHighlight(motionOK),
@@ -307,7 +307,7 @@ export function BookingCard({
 
 export function BookingCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
       <div className="flex justify-between">
         <div className="flex gap-3">
           <div className="h-11 w-11 rounded-full motion-shimmer shrink-0" />

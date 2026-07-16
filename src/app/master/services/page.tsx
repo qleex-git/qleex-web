@@ -156,10 +156,10 @@ export default function MasterServicesPage() {
 
       {/* Form */}
       {showForm && (
-        <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+        <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[16px] font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
-            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <X size={18} />
             </button>
           </div>
@@ -266,7 +266,7 @@ function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle
   const style = { transform: CSS.Transform.toString(transform), transition }
   return (
     <div ref={setNodeRef} style={style} data-testid={`master-service-${s.id}`}
-      className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-4">
+      className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-4">
       {showHandle && (
         <button {...attributes} {...listeners} className="cursor-grab touch-none text-muted-foreground hover:text-foreground" aria-label="Перетащить">
           <GripVertical size={16} />
@@ -291,11 +291,11 @@ function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle
       <div className="flex gap-1 shrink-0">
         <ServiceShareButton slug={slug} serviceId={s.id} serviceTitle={s.title} />
         <button onClick={() => onEdit(s)} aria-label="Редактировать"
-          className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground">
+          className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-tinted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Pencil size={16} />
         </button>
         <button onClick={() => onDelete(s.id)} disabled={isDeleting} aria-label="Удалить"
-          className="flex size-11 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50">
+          className="flex size-11 items-center justify-center rounded-lg text-state-error transition-colors hover:bg-state-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-state-error disabled:opacity-50">
           <Trash2 size={16} />
         </button>
       </div>
@@ -386,8 +386,10 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
   function cancel() { setAdding(false); setEditingId(null) }
 
   function handleSave() {
-    const data = { name, price: Number(price), durationMinutes: Number(duration) }
-    if (!name || !price || !duration) return
+    if (!name.trim()) { toast.error('Введите название варианта'); return }
+    if (!(Number(price) > 0)) { toast.error('Укажите цену варианта'); return }
+    if (!(Number(duration) >= 5)) { toast.error('Длительность — минимум 5 минут'); return }
+    const data = { name: name.trim(), price: Number(price), durationMinutes: Number(duration) }
     if (editingId) {
       update.mutate({ serviceId, variantId: editingId, data }, { onSuccess: cancel })
     } else {
@@ -418,11 +420,11 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
             <p className="text-[11px] text-foreground/50">{v.price} ₽ · {v.durationMinutes} мин</p>
           </div>
           <div className="flex gap-1">
-            <button type="button" onClick={() => startEdit(v)} className="flex size-9 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground">
+            <button type="button" onClick={() => startEdit(v)} aria-label="Редактировать вариант" className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Pencil size={14} />
             </button>
-            <button type="button" onClick={() => del.mutate({ serviceId, variantId: v.id })} disabled={del.isPending}
-              className="flex size-9 items-center justify-center rounded-lg text-state-error/50 hover:bg-state-error/10 hover:text-state-error">
+            <button type="button" onClick={() => del.mutate({ serviceId, variantId: v.id })} disabled={del.isPending} aria-label="Удалить вариант"
+              className="flex size-11 items-center justify-center rounded-lg text-state-error/50 hover:bg-state-error/10 hover:text-state-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-state-error">
               <Trash2 size={14} />
             </button>
           </div>

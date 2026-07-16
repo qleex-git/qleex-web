@@ -33,7 +33,7 @@ export default function ProfileAboutPage() {
       {/* ═══ Version ═══ */}
       <section
         data-testid="about-version-section"
-        className="rounded-2xl border border-border-rest bg-white p-5"
+        className="rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
@@ -49,7 +49,7 @@ export default function ProfileAboutPage() {
       </section>
 
       {/* ═══ Legal documents ═══ */}
-      <section className="mt-4 rounded-2xl border border-border-rest bg-white p-5">
+      <section className="mt-4 rounded-2xl border border-border-rest bg-card p-5">
         <h2 className="mb-3 font-medium text-foreground">Юридические документы</h2>
         <ul className="space-y-2">
           <LegalLink href="/terms" icon={FileText} label="Условия использования" />

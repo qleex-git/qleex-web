@@ -98,7 +98,7 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                 type="button"
                 onClick={onCancel}
                 disabled={isPending}
-                className="flex-1 rounded-xl border border-border-rest bg-white py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                className="flex-1 rounded-xl border border-border-rest bg-card py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
               >
                 Отмена
               </button>

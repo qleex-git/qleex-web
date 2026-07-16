@@ -125,7 +125,7 @@ export function BookingActionsSection({
       )}
 
       {showTipsUi() && am.hasTip && (
-        <p data-testid="detail-tip-sent" className="text-xs text-green-600 text-center">
+        <p data-testid="detail-tip-sent" className="text-xs text-state-success text-center">
           Чаевые отправлены
         </p>
       )}

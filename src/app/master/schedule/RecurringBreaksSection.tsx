@@ -42,7 +42,7 @@ export function RecurringBreaksSection() {
   }
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4" data-testid="recurring-breaks-section">
+    <div className="rounded-2xl border border-border-rest bg-card p-4" data-testid="recurring-breaks-section">
       <p className="text-[14px] font-semibold text-foreground">Повторяющиеся перерывы</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">
         Например, обед каждый будний день — это время не предлагается для записи.

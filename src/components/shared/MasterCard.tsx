@@ -84,7 +84,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
+        'group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
         featured ? 'border-accent/30' : 'border-rest',
         'hover:shadow-[var(--shadow-lifted)]',
         pressable({ motionOK }),
@@ -327,7 +327,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
 export function MasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-rest bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-rest bg-card shadow-sm">
       <div className="h-52 motion-shimmer sm:h-60" />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">

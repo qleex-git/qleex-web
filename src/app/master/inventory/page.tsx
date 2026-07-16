@@ -80,7 +80,7 @@ export default function MasterInventoryPage() {
             aria-pressed={tab === key}
             className={cn(
               'flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition',
-              tab === key ? 'bg-white text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
+              tab === key ? 'bg-card text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >
             {label}
@@ -136,24 +136,24 @@ function ReceiveSection() {
   }
 
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Приёмка материалов</h2>
       {activeItems.length === 0 ? (
         <p className="text-sm text-text-muted">Сначала добавьте материалы во вкладке «Остатки»</p>
       ) : (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-          <select aria-label="Материал" value={itemId} onChange={(e) => setItemId(e.target.value)} className="h-9 min-w-40 rounded-lg border border-border-rest bg-white px-2 text-sm">
+          <select aria-label="Материал" value={itemId} onChange={(e) => setItemId(e.target.value)} className="h-11 min-w-40 rounded-lg border border-border-rest bg-card px-2 text-sm">
             <option value="">Материал…</option>
             {activeItems.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
           </select>
-          <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-9 w-24 rounded-lg border border-border-rest px-2 text-sm" />
-          <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-9 w-28 rounded-lg border border-border-rest px-2 text-sm" />
-          <select aria-label="Поставщик" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-9 rounded-lg border border-border-rest bg-white px-2 text-sm">
+          <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-11 w-24 rounded-lg border border-border-rest px-2 text-sm" />
+          <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm" />
+          <select aria-label="Поставщик" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-11 rounded-lg border border-border-rest bg-card px-2 text-sm">
             <option value="">Без поставщика</option>
             {(suppliers ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
-          <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
-          <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+          <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+          <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
             <Plus size={16} /> Принять
           </button>
         </form>
@@ -183,12 +183,12 @@ function SuppliersSection() {
   }
 
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Поставщики</h2>
       <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
-        <input type="text" aria-label="Название поставщика" placeholder="Название" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className="h-9 min-w-40 rounded-lg border border-border-rest px-2 text-sm" />
-        <input type="text" aria-label="Контакт" placeholder="Контакт (тел./e-mail)" value={contact} maxLength={200} onChange={(e) => setContact(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
-        <button type="submit" disabled={create.isPending || !name.trim()} className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+        <input type="text" aria-label="Название поставщика" placeholder="Название" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className="h-11 min-w-40 rounded-lg border border-border-rest px-2 text-sm" />
+        <input type="text" aria-label="Контакт" placeholder="Контакт (тел./e-mail)" value={contact} maxLength={200} onChange={(e) => setContact(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+        <button type="submit" disabled={create.isPending || !name.trim()} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
           <Plus size={16} /> Добавить
         </button>
       </form>
@@ -227,7 +227,7 @@ const MOVEMENT_LABELS: Record<string, string> = {
 function MovementsSection() {
   const { data, isLoading, isError } = useInventoryMovements()
   return (
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border bg-card p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">Движения остатков</h2>
       {isLoading ? (
         <p className="text-sm text-text-muted">Загрузка…</p>
@@ -321,7 +321,7 @@ function ItemsSection() {
   const saving = create.isPending || update.isPending
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-[16px] font-semibold text-foreground">Материалы</h2>
@@ -337,7 +337,7 @@ function ItemsSection() {
         <div data-testid="master-inventory-form" className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-[15px] font-semibold text-foreground">{editing ? 'Редактировать материал' : 'Новый материал'}</h3>
-            <button onClick={closeForm} aria-label="Закрыть" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <X size={18} />
             </button>
           </div>
@@ -397,7 +397,7 @@ function ItemsSection() {
         <div className="space-y-2">
           {items.map((it) => (
             <div key={it.id} data-testid={`master-inventory-item-${it.id}`}
-              className="flex items-center gap-3 rounded-2xl border border-border-rest bg-white p-4">
+              className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="font-display text-[14px] font-semibold text-foreground truncate">{it.name}</p>
@@ -467,7 +467,7 @@ function ServicesBomSection() {
   const [expanded, setExpanded] = useState<string | null>(null)
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4 sm:p-6 space-y-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
       <div>
         <h2 className="text-[16px] font-semibold text-foreground">Состав услуг</h2>
         <p className="mt-0.5 text-[13px] text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
@@ -574,11 +574,11 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
           </div>
           <div className="relative w-28 shrink-0">
             <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={l.qty}
-              onChange={(e) => setQty(l.inventoryItemId, e.target.value)} className="pr-12 h-10" />
+              onChange={(e) => setQty(l.inventoryItemId, e.target.value)} className="pr-12 h-11" />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">{l.unit}</span>
           </div>
           <button type="button" onClick={() => removeLine(l.inventoryItemId)} aria-label="Убрать"
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-state-error/60 hover:bg-state-error/10 hover:text-state-error">
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-state-error/60 hover:bg-state-error/10 hover:text-state-error">
             <Trash2 size={14} />
           </button>
         </div>
@@ -589,14 +589,14 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
         <div className="flex items-center gap-2 pt-1">
           <div className="flex-1 min-w-0">
             <FormSelect value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="Выберите материал"
-              options={available.map((i) => ({ value: i.id, label: `${i.name} (${i.unit})` }))} className="h-10" />
+              options={available.map((i) => ({ value: i.id, label: `${i.name} (${i.unit})` }))} className="h-11" />
           </div>
           <div className="w-24 shrink-0">
             <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={pickQty}
-              onChange={(e) => setPickQty(e.target.value)} placeholder="кол-во" className="h-10" />
+              onChange={(e) => setPickQty(e.target.value)} placeholder="кол-во" className="h-11" />
           </div>
           <button type="button" onClick={addLine} disabled={!pickId || !(Number(pickQty) > 0)} aria-label="Добавить материал"
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40">
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40">
             <Plus size={16} />
           </button>
         </div>

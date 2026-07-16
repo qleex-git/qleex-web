@@ -87,7 +87,7 @@ function SummaryChip({
   variant?: 'default' | 'success' | 'warning' | 'danger'
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-border-rest bg-white px-3 py-2 min-w-fit">
+    <div className="flex items-center gap-2.5 rounded-xl border border-border-rest bg-card px-3 py-2 min-w-fit">
       <div className={cn(
         'flex h-7 w-7 items-center justify-center rounded-lg',
         variant === 'success' && 'bg-emerald-50 text-emerald-600',

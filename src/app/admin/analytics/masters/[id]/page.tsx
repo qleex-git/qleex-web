@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAdminMasterDetail } from '@/hooks/admin/useAnalytics'
@@ -84,7 +85,7 @@ export default function PerMasterDetailPage() {
         <AnalyticsLineChart
           data={data.bookingTimeline}
           xKey="date"
-          lines={[{ dataKey: 'value', color: '#8b5cf6', name: 'Записи' }]}
+          lines={[{ dataKey: 'value', color: chartColor.brand, name: 'Записи' }]}
         />
       </AnalyticsCard>
 

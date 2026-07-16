@@ -146,7 +146,7 @@ function AuthShellDesktop({ open, onOpenChange, step, children }: { open: boolea
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Закрыть"
-          className="absolute right-7 top-16 flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+          className="absolute right-7 top-16 flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
         >
           <X size={20} />
         </button>
@@ -240,7 +240,11 @@ export function AuthSheet({
       )}
 
       {flow.step === 'magic-link-sent' && (
-        <AuthMagicLinkSentStep email={flow.identifier} onBack={flow.handleMagicLinkBack} />
+        <AuthMagicLinkSentStep
+          email={flow.identifier}
+          onBack={flow.handleMagicLinkBack}
+          onResend={flow.resendMagicLink}
+        />
       )}
 
       {flow.step === 'otp' && (
@@ -250,6 +254,7 @@ export function AuthSheet({
           loading={flow.loading}
           onSubmit={flow.submitOtp}
           onBack={flow.handleOtpBack}
+          onResend={flow.resendOtp}
         />
       )}
 
@@ -259,6 +264,7 @@ export function AuthSheet({
           loading={flow.loading}
           onSubmit={flow.submitTelegramOtp}
           onBack={flow.handleOtpBack}
+          onResend={flow.startTelegramLogin}
         />
       )}
 

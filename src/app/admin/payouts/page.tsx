@@ -150,12 +150,12 @@ function AdminPayoutsContent() {
         <div className="space-y-2">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: 'Успешные', value: stats.succeededCount, color: 'text-green-600' },
-              { label: 'Ошибки', value: stats.failedCount, color: 'text-red-600' },
+              { label: 'Успешные', value: stats.succeededCount, color: 'text-state-success' },
+              { label: 'Ошибки', value: stats.failedCount, color: 'text-state-error' },
               { label: 'В обработке', value: stats.processingCount, color: 'text-blue-600' },
               { label: 'Ожидают', value: stats.pendingCount, color: 'text-yellow-600' },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border bg-white p-4">
+              <div key={s.label} className="rounded-2xl border bg-card p-4">
                 <p className="text-sm text-text-muted">{s.label}</p>
                 <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
               </div>

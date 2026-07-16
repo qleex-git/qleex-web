@@ -47,6 +47,10 @@ describe('MfaSetupPage', () => {
     render(<MfaSetupPage />)
     fireEvent.click(screen.getByText('Сгенерировать коды'))
 
+    // Destructive action now confirms via the shared AlertDialog instead of window.confirm.
+    const confirmBtn = await screen.findByRole('button', { name: 'Сгенерировать' })
+    fireEvent.click(confirmBtn)
+
     await waitFor(() => expect(mfaApi.regenerateRecoveryCodes).toHaveBeenCalled())
     await waitFor(() => expect(screen.getByText('aaaa-bbbb')).toBeInTheDocument())
   })

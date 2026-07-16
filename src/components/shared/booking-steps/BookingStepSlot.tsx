@@ -62,7 +62,7 @@ export function BookingStepSlot({
               className={cn(
                 'rounded-xl border min-h-11 py-2.5 text-sm font-medium transition-colors whitespace-nowrap',
                 selectedSlot?.startsAt === s.startsAt
-                  ? 'bg-foreground text-white border-foreground'
+                  ? 'bg-primary text-white border-primary'
                   : 'border-border-interactive hover:bg-surface-tinted',
               )}
             >

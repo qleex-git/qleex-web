@@ -18,8 +18,10 @@ import type { Salon, SalonCatalogService } from '@/types/api'
 import type { SalonMasterData } from '@/lib/api'
 
 function pluralMasters(n: number): string {
-  if (n === 1) return 'мастер'
-  if (n >= 2 && n <= 4) return 'мастера'
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'мастер'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'мастера'
   return 'мастеров'
 }
 
@@ -180,7 +182,7 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
   const isSinglePrice = service.minPriceKopecks === service.maxPriceKopecks
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-border-rest bg-white p-4 transition-all hover:shadow-[var(--shadow-elevated)]">
+    <div className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4 transition-all hover:shadow-[var(--shadow-elevated)]">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground truncate">{service.name}</p>
         <div className="flex items-center gap-2 mt-0.5 text-[12px] text-foreground/50">
@@ -191,7 +193,7 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
       </div>
       <button
         onClick={onBook}
-        className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90"
+        className="inline-flex min-h-[var(--tap)] shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90"
       >
         Записаться
       </button>
@@ -203,7 +205,7 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
   return (
     <button
       onClick={onClick}
-      className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-border-rest bg-white p-3 w-20 transition-all hover:shadow-[var(--shadow-elevated)]"
+      className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-border-rest bg-card p-3 w-20 transition-all hover:shadow-[var(--shadow-elevated)]"
     >
       {master.avatarUrl ? (
         <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />

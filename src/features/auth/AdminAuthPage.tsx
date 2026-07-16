@@ -221,13 +221,13 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border-rest bg-white p-7 shadow-sm">
+          <div className="rounded-xl border border-border-rest bg-card p-7 shadow-sm">
             {step === 'credentials' && (
               <div className="space-y-5">
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor="admin-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-card px-4 py-3">
                     <Mail size={16} className="shrink-0 text-text-muted" />
                     <input id="admin-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
                       placeholder="admin@qleex.com" data-testid="admin-email-input"
@@ -239,7 +239,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor="admin-password-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Пароль</label>
-                  <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-card px-4 py-3">
                     <Lock size={16} className="shrink-0 text-text-muted" />
                     <input id="admin-password-input" type="password" aria-label="Пароль" value={password} onChange={e => setPassword(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') submitCredentials() }} placeholder="••••••••"

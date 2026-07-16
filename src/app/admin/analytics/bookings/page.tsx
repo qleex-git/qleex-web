@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { ChartSkeleton } from '@/components/admin/analytics/ChartSkeleton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsBookings } from '@/hooks/admin/useAnalytics'
@@ -57,9 +58,9 @@ export default function BookingsAnalyticsPage() {
           data={data.timeline}
           xKey="date"
           lines={[
-            { dataKey: 'created', color: '#3b82f6', name: 'Создано' },
-            { dataKey: 'completed', color: '#10b981', name: 'Завершено' },
-            { dataKey: 'cancelled', color: '#ef4444', name: 'Отменено' },
+            { dataKey: 'created', color: chartColor.blue, name: 'Создано' },
+            { dataKey: 'completed', color: chartColor.success, name: 'Завершено' },
+            { dataKey: 'cancelled', color: chartColor.error, name: 'Отменено' },
           ]}
         />
       </AnalyticsCard>
@@ -69,7 +70,7 @@ export default function BookingsAnalyticsPage() {
         <AnalyticsBarChart
           data={data.peakHours.map((h) => ({ hour: `${h.hour}:00`, count: h.count }))}
           xKey="hour"
-          bars={[{ dataKey: 'count', color: '#8b5cf6', name: 'Записи' }]}
+          bars={[{ dataKey: 'count', color: chartColor.brand, name: 'Записи' }]}
           height={250}
         />
       </AnalyticsCard>
@@ -79,7 +80,7 @@ export default function BookingsAnalyticsPage() {
         <AnalyticsBarChart
           data={data.peakDays.map((d) => ({ day: d.day, count: d.count }))}
           xKey="day"
-          bars={[{ dataKey: 'count', color: '#3b82f6', name: 'Записи' }]}
+          bars={[{ dataKey: 'count', color: chartColor.blue, name: 'Записи' }]}
           height={250}
         />
       </AnalyticsCard>

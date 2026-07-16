@@ -239,7 +239,7 @@ export default function MasterProfilePage() {
     return (
       <div className="space-y-4">
         <div className="h-8 w-48 rounded-lg bg-muted animate-pulse" />
-        <div className="rounded-2xl border border-border-rest bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-border-rest bg-card p-6 space-y-4">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-11 w-full rounded-xl bg-muted animate-pulse" />)}
         </div>
       </div>
@@ -260,7 +260,7 @@ export default function MasterProfilePage() {
           <CrossDomainLink
             targetCtx="client"
             path={`/masters/${publicSlug}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <ExternalLink size={15} /> Открыть профиль
           </CrossDomainLink>
@@ -382,7 +382,7 @@ export default function MasterProfilePage() {
               step={1}
               placeholder="0"
               {...register('serviceRadiusKm', { valueAsNumber: true })}
-              className="w-32 rounded-xl border border-border-rest bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-primary"
+              className="w-32 rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-primary"
             />
           </Field>
         </Section>

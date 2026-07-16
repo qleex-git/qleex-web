@@ -19,6 +19,7 @@ import { CityPicker, CityListBody } from '@/components/shared/CitySheet'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { GradientText } from '@/components/shared/GradientText'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
 import { cn } from '@/lib/utils'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -155,7 +156,7 @@ export function TopBar() {
     <>
     <header
       ref={headerRef}
-      className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-white pt-[var(--sai-top)]"
+      className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-card pt-[var(--sai-top)]"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
 
@@ -169,7 +170,7 @@ export function TopBar() {
           <form
             onSubmit={submitSearch}
             role="search"
-            className="flex flex-1 items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white max-w-2xl"
+            className="flex flex-1 items-center gap-2.5 rounded-full border border-interactive bg-card/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-card max-w-2xl"
           >
             <Search size={16} className="shrink-0 text-text-muted" />
             <input
@@ -225,6 +226,9 @@ export function TopBar() {
         {/* Right side */}
         <div className="flex items-center gap-3">
 
+          {/* Theme switch — follows the OS, one tap to override (Yandex-Eda-style) */}
+          <ThemeToggle variant="icon" />
+
           {/* City — desktop: anchored popover */}
           <CityPicker
             open={cityOpen}
@@ -233,7 +237,7 @@ export function TopBar() {
             onSelect={handleCitySelect}
             cities={cities}
           >
-            <button className="hidden items-center gap-1.5 rounded-xl bg-[#F4F2F7] px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-[#EEEAF4] active:scale-[0.97] sm:flex">
+            <button className="hidden items-center gap-1.5 rounded-xl bg-surface-tinted px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-border-rest active:scale-[0.97] sm:flex">
               <MapPin size={14} className="text-primary" />
               {selectedCity.name}
               <ChevronDown size={14} className={cn('text-text-muted transition-transform', cityOpen && 'rotate-180')} />
@@ -246,7 +250,7 @@ export function TopBar() {
             onClick={() => setMobileCityOpen(true)}
             aria-label={`Город: ${selectedCity.name}. Сменить город`}
             data-testid="topbar-city-btn-mobile"
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4F2F7] text-primary transition-colors hover:bg-[#EEEAF4] active:scale-[0.97] sm:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-tinted text-primary transition-colors hover:bg-border-rest active:scale-[0.97] sm:hidden"
           >
             <MapPin size={18} />
           </button>
@@ -278,7 +282,7 @@ export function TopBar() {
                 align="end"
                 side="bottom"
                 sideOffset={8}
-                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
+                className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl border border-border-rest overflow-hidden max-h-[80svh] overflow-y-auto"
               >
                 {/* User card header */}
                 <div className="p-4 pb-3">
@@ -316,7 +320,7 @@ export function TopBar() {
                 </div>
 
                 {/* Popover navigation */}
-                <nav className="border-t border-rest px-2 py-1 space-y-0.5">
+                <nav className="border-t border-border-rest px-2 py-1 space-y-0.5">
                   {POPOVER_ITEMS.map(({ href, icon: Icon, label, auth }) => {
                     if (auth && !isAuthenticated) return null
                     const active = pathname.startsWith(href)
@@ -375,13 +379,18 @@ export function TopBar() {
                   )}
                 </nav>
 
+                {/* Theme */}
+                <div className="border-t border-border-rest px-2 py-1">
+                  <ThemeToggle variant="menuItem" />
+                </div>
+
                 {/* Logout */}
-                <div className="border-t border-rest px-2 py-1">
+                <div className="border-t border-border-rest px-2 py-1">
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-state-error/10">
                       <LogOut size={18} />
                     </span>
                     Выйти
@@ -401,11 +410,11 @@ export function TopBar() {
       </div>
 
       {/* Mobile search bar — present on every page (homepage uses HomeTopBar) */}
-      <div className="border-t border-rest/20 px-4 py-2.5 sm:hidden">
+      <div className="border-t border-border-rest/20 px-4 py-2.5 sm:hidden">
         <form
           onSubmit={submitSearch}
           role="search"
-          className="flex items-center gap-2.5 rounded-full border border-interactive bg-white/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-white"
+          className="flex items-center gap-2.5 rounded-full border border-interactive bg-card/80 px-4 py-2.5 transition-colors focus-within:border-focus focus-within:bg-card"
         >
           <Search size={16} className="shrink-0 text-text-muted" />
           <input

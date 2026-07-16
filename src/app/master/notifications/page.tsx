@@ -27,7 +27,12 @@ function groupByDate(items: InboxNotification[], now: Date | null) {
   let currentLabel = ''
   let currentItems: InboxNotification[] = []
 
-  for (const item of items) {
+  // Sequential grouping only opens a new section when the label changes, so an
+  // unsorted feed (Today, Yesterday, Today…) would emit duplicate headers. Sort
+  // date-desc first instead of trusting backend ordering.
+  const sorted = [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+
+  for (const item of sorted) {
     const d = new Date(item.createdAt)
     d.setHours(0, 0, 0, 0)
     const label = d >= today ? 'Сегодня' : d >= yesterday ? 'Вчера' : 'Ранее'
@@ -104,7 +109,7 @@ export default function MasterNotificationsPage() {
         <h1 className="text-lg font-semibold">Уведомления</h1>
         {hasUnread && (
           <Button variant="ghost" size="sm" onClick={() => markRead(undefined)}>
-            Отметить все прочитанным
+            Отметить все прочитанными
           </Button>
         )}
       </div>

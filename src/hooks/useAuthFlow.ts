@@ -82,6 +82,10 @@ export interface AuthFlow {
   verifyMagicLinkToken: (token: string) => Promise<void>
   submitOtp: (data: OtpForm) => Promise<void>
   submitTelegramOtp: (data: OtpForm) => Promise<void>
+  /** Re-request the OTP for the current identifier (phone/email) without leaving the otp step. */
+  resendOtp: () => Promise<void>
+  /** Re-request the magic-link email for the current identifier without leaving the sent step. */
+  resendMagicLink: () => Promise<void>
   /** T2.4 — record the «Вы [имя]?» answer and advance to consent. */
   confirmClaim: (claim: boolean) => void
   submitConsent: () => Promise<void>
@@ -628,6 +632,24 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     }
   }
 
+  /**
+   * Re-request the OTP for the identifier already captured on the identifier
+   * step, without leaving the otp step. Routes by the active mode and reuses
+   * the same request handlers (captcha execute + "Код отправлен" toast).
+   */
+  async function resendOtp() {
+    if (mode === 'phone' && isPhoneAuthEnabled()) {
+      await submitPhone()
+    } else {
+      await submitEmail({ email: identifier })
+    }
+  }
+
+  /** Re-request the magic-link email for the current identifier without leaving the sent step. */
+  async function resendMagicLink() {
+    await submitMagicLink({ email: identifier })
+  }
+
   // ── OTP auto-submit ────────────────────────────────────────────────────
 
   // Latest callback refs to avoid stale closures in the stable handleOtpAutoSubmit
@@ -750,6 +772,8 @@ export function useAuthFlow(options: UseAuthFlowOptions = {}): AuthFlow {
     verifyMagicLinkToken,
     submitOtp,
     submitTelegramOtp,
+    resendOtp,
+    resendMagicLink,
     confirmClaim,
     submitConsent,
     submitName,

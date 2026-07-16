@@ -94,10 +94,10 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
         </p>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-3 py-2.5 text-[13px] font-medium text-foreground">
+          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-[13px] font-medium text-foreground">
             <User size={16} className="shrink-0 text-primary" /> Индивидуальный мастер
           </span>
-          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-3 py-2.5 text-[13px] font-medium text-foreground">
+          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-[13px] font-medium text-foreground">
             <Store size={16} className="shrink-0 text-primary" /> Салон
           </span>
         </div>

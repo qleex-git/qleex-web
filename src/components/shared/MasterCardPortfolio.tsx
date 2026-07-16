@@ -193,6 +193,9 @@ export function MasterCardPortfolio({
                 aria-label={`Перейти к фото ${i + 1}`}
                 onClick={(e) => scrollTo(e, i)}
                 className={cn(
+                  // bg-white (not bg-card) on purpose: these dots overlay a
+                  // portfolio photo that doesn't theme-switch — white stays legible
+                  // over arbitrary images in both light and dark mode.
                   'pointer-events-auto h-1.5 rounded-full bg-white transition-all',
                   i === selected ? 'w-4 opacity-95' : 'w-1.5 opacity-60',
                 )}

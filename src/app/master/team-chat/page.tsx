@@ -109,7 +109,7 @@ export default function TeamChatPage() {
               key={qa.key}
               onClick={() => handleQuickAction(qa.key, qa.label)}
               disabled={sendMutation.isPending}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-border-rest bg-white px-2.5 py-2 text-[11px] font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50"
+              className="flex shrink-0 items-center gap-1 rounded-full border border-border-rest bg-card px-2.5 py-2 text-[11px] font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50"
             >
               <qa.icon size={10} />
               {qa.label}
@@ -125,7 +125,7 @@ export default function TeamChatPage() {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
             aria-label="Сообщение"
             placeholder="Сообщение..."
-            className="flex-1 rounded-xl border border-border-rest bg-white px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/20"
+            className="flex-1 rounded-xl border border-border-rest bg-card px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/20"
           />
           <button
             onClick={handleSend}

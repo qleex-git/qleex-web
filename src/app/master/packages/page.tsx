@@ -162,7 +162,7 @@ export default function PackagesPage() {
       ) : (
         <div className="space-y-3">
           {packages.map(pkg => (
-            <div key={pkg.id} className="flex items-center justify-between rounded-2xl border border-border-rest bg-white p-4">
+            <div key={pkg.id} className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-[14px] font-semibold text-foreground truncate">{pkg.name}</p>

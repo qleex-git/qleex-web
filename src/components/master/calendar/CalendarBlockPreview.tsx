@@ -8,7 +8,8 @@ import {
   User, Phone, Star, Clock, ShieldAlert, MessageCircle, AlertTriangle,
   Check, UserCheck, CircleCheck, CircleX, Sparkles,
 } from 'lucide-react'
-import { type CalendarBlock, type BookingStatus, formatBlockTime } from './calendar-utils'
+import { getBookingStatusMeta } from '@/features/bookings/statusMeta'
+import { type CalendarBlock, formatBlockTime } from './calendar-utils'
 
 /* ── Segment config ─────────────────────────────────────────────────── */
 
@@ -17,15 +18,6 @@ const SEGMENT_CONFIG: Record<string, { label: string; className: string; icon: R
   RETURNING: { label: 'Повторный', className: 'bg-emerald-50 text-emerald-600 border-emerald-200', icon: UserCheck },
   LOYAL: { label: 'Постоянный', className: 'bg-amber-50 text-amber-700 border-amber-200', icon: Star },
   LAPSED: { label: 'Давно не был', className: 'bg-orange-50 text-orange-600 border-orange-200', icon: Clock },
-}
-
-const STATUS_CONFIG: Record<BookingStatus, { label: string; className: string }> = {
-  PENDING: { label: 'Ожидает подтверждения', className: 'bg-amber-50 text-amber-700' },
-  CONFIRMED: { label: 'Подтверждена', className: 'bg-emerald-50 text-emerald-700' },
-  CLIENT_ARRIVED: { label: 'Клиент на месте', className: 'bg-primary/10 text-primary' },
-  COMPLETED: { label: 'Завершена', className: 'bg-gray-100 text-gray-600' },
-  CANCELLED: { label: 'Отменена', className: 'bg-red-50 text-red-600' },
-  NO_SHOW: { label: 'Неявка', className: 'bg-gray-100 text-gray-500' },
 }
 
 /* ── Props ──────────────────────────────────────────────────────────── */
@@ -52,17 +44,18 @@ export function CalendarBlockPreview({
   const timeStr = formatBlockTime(block.startsAt)
   const endStr = formatBlockTime(block.endsAt)
   const durationMin = Math.round((block.endsAt.getTime() - block.startsAt.getTime()) / 60_000)
-  const statusCfg = STATUS_CONFIG[block.status]
+  // Single source of truth for status label + colour — shared booking-status registry.
+  const statusMeta = getBookingStatusMeta(block.status)
   const segmentCfg = block.clientSegment ? SEGMENT_CONFIG[block.clientSegment] : null
 
   const isActive = block.status === 'PENDING' || block.status === 'CONFIRMED' || block.status === 'CLIENT_ARRIVED'
 
   return (
-    <div className="w-[300px] rounded-xl border border-border-rest bg-white shadow-xl overflow-hidden">
+    <div className="w-[300px] rounded-xl border border-border-rest bg-card shadow-xl overflow-hidden">
 
       {/* ── Header: status + time ── */}
-      <div className={cn('px-3.5 py-2 flex items-center justify-between', statusCfg.className)}>
-        <span className="text-[11px] font-bold">{statusCfg.label}</span>
+      <div className={cn('px-3.5 py-2 flex items-center justify-between', statusMeta.colorClass)}>
+        <span className="text-[11px] font-bold">{statusMeta.label}</span>
         <span className="text-[11px] font-semibold tabular-nums">{timeStr}–{endStr} · {durationMin} мин</span>
       </div>
 

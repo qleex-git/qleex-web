@@ -77,7 +77,7 @@ export function MasterBreakdownTable({ rows }: Props) {
     <>
       {/* Desktop table */}
       <div className="hidden md:block" data-testid="master-breakdown-table">
-        <div className="rounded-2xl border border-border-rest bg-white overflow-hidden">
+        <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-border-rest bg-surface-tinted/50">
@@ -155,7 +155,7 @@ export function MasterBreakdownTable({ rows }: Props) {
           <select
             value={sortKey}
             onChange={e => { setSortKey(e.target.value as SortKey); setSortDesc(true) }}
-            className="rounded-lg border border-border-rest bg-white px-2 py-1 text-[12px] text-foreground"
+            className="rounded-lg border border-border-rest bg-card px-2 py-1 text-[12px] text-foreground"
           >
             {columns.map(col => (
               <option key={col.key} value={col.key}>{col.shortLabel}</option>
@@ -169,7 +169,7 @@ export function MasterBreakdownTable({ rows }: Props) {
             <div
               key={row.salonMasterId}
               className={cn(
-                'rounded-2xl border border-border-rest bg-white p-4 cursor-pointer hover:shadow-[var(--shadow-elevated)] transition-all',
+                'rounded-2xl border border-border-rest bg-card p-4 cursor-pointer hover:shadow-[var(--shadow-elevated)] transition-all',
                 !hasActivity && 'opacity-50',
               )}
               onClick={() => router.push(`/master/salon/${row.salonMasterId}`)}

@@ -88,7 +88,7 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
   const category = CATEGORY_OPTIONS.find(c => c.value === service.category)
 
   return (
-    <div className="rounded-xl border border-border-rest bg-white px-4 py-3 flex items-center gap-3">
+    <div className="rounded-xl border border-border-rest bg-card px-4 py-3 flex items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className="text-[14px] font-semibold text-foreground truncate">{service.title}</p>

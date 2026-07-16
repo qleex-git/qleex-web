@@ -268,7 +268,7 @@ export function CatalogMapView({
                 'rounded-full px-3 py-1.5 text-[12px] font-semibold shadow-md transition-all',
                 (radiusKm ?? 10) === r
                   ? 'bg-primary text-white'
-                  : 'bg-white text-foreground border border-border-rest hover:bg-surface-tinted',
+                  : 'bg-card text-foreground border border-border-rest hover:bg-surface-tinted',
               )}
             >
               {r} км
@@ -457,7 +457,7 @@ export function CatalogMapView({
           <button
             type="button"
             onClick={() => handleNavigate(selectedMaster.id)}
-            className="flex w-full items-center gap-3 rounded-2xl border border-border-rest bg-white p-3 shadow-xl"
+            className="flex w-full items-center gap-3 rounded-2xl border border-border-rest bg-card p-3 shadow-xl"
           >
             {/* Thumbnail */}
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-tinted">

@@ -75,7 +75,7 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
               key={s.category + s.type}
               data-testid="scenario-chip"
               onClick={() => setScenario(s)}
-              className="rounded-xl border bg-white px-4 py-2.5 text-sm font-medium hover:bg-surface-tinted transition-colors"
+              className="rounded-xl border bg-card px-4 py-2.5 text-sm font-medium hover:bg-surface-tinted transition-colors"
             >
               {s.label}
             </button>

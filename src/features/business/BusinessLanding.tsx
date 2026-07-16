@@ -111,7 +111,7 @@ export function BusinessLanding() {
             </BusinessCtaButton>
             <a
               href="#how"
-              className="rounded-full border border-[#D4D0E0] bg-white px-9 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="rounded-full border border-[#D4D0E0] bg-card px-9 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               Как это работает
             </a>
@@ -238,7 +238,7 @@ export function BusinessLanding() {
           </p>
           <BusinessCtaButton
             place="final"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-9 py-3.5 text-sm font-bold text-foreground transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-card px-9 py-3.5 text-sm font-bold text-foreground transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             <CheckCircle2 size={18} />
             Создать профиль
@@ -261,9 +261,9 @@ function FeatureCard({
   badge?: string
 }) {
   return (
-    <div className="relative rounded-2xl border border-border-default bg-white p-6">
+    <div className="relative rounded-2xl border border-border-default bg-card p-6">
       {badge && (
-        <span className="absolute right-4 top-4 rounded-full bg-[#F1F0F4] px-2.5 py-1 text-[11px] font-semibold text-text-muted">
+        <span className="absolute right-4 top-4 rounded-full bg-surface-tinted px-2.5 py-1 text-[11px] font-semibold text-text-muted">
           {badge}
         </span>
       )}
@@ -278,7 +278,7 @@ function FeatureCard({
 
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
-    <li className="flex gap-5 rounded-2xl border border-border-default bg-white p-5">
+    <li className="flex gap-5 rounded-2xl border border-border-default bg-card p-5">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-white">
         {n}
       </div>
@@ -292,7 +292,7 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
 
 function FaqItem({ q, a }: { q: string; a: string }) {
   return (
-    <details className="group overflow-hidden rounded-2xl border border-border-rest bg-white transition-colors open:border-border-interactive open:shadow-sm">
+    <details className="group overflow-hidden rounded-2xl border border-border-rest bg-card transition-colors open:border-border-interactive open:shadow-sm">
       <summary className="flex cursor-pointer items-center justify-between gap-4 px-7 py-5 text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
         <span>{q}</span>
         <ChevronDown

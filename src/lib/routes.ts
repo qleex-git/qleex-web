@@ -864,6 +864,13 @@ export function sanitizeReturnTo(
   // otherwise reject anything carrying a `?`, silently dropping the query.
   const pathOnly = normalized.split(/[?#]/, 1)[0]!
 
+  // INTENTIONAL (audit 08 LOW, documented-not-changed): when `hostContext` is
+  // omitted the per-surface prefix allow-list is skipped and any same-origin
+  // path is accepted. This is same-origin-only (the protocol/`..`/`//`/leading-
+  // `/` guards above already block cross-origin open-redirect), and every live
+  // call site passes a context — so there's no exploitable path today. Left as
+  // a permissive default by design rather than forced non-optional; revisit if
+  // a future caller relies on it without a context.
   if (hostContext) {
     const allowed = RETURN_TO_POLICY.allowedPrefixes[hostContext]
     const isAllowed = allowed.some(prefix => matchesPrefix(pathOnly, prefix) || pathOnly === prefix)

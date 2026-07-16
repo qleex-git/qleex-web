@@ -36,7 +36,7 @@ export function BookingStepServices({
             'w-full text-left rounded-2xl border p-4 transition-colors cursor-pointer',
             selectedServiceId === s.id
               ? 'border-primary bg-surface-tinted'
-              : 'border-border-rest bg-white hover:bg-surface-tinted',
+              : 'border-border-rest bg-card hover:bg-surface-tinted',
           )}
         >
           <div className="flex items-start justify-between gap-3">

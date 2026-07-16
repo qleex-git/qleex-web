@@ -24,7 +24,7 @@ export function SessionsSection() {
     return (
       <section
         data-testid="security-sessions-section"
-        className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+        className="mt-4 rounded-2xl border border-border-rest bg-card p-5"
       >
         <div className="h-6 w-48 motion-shimmer rounded-md" />
         <div className="mt-3 space-y-2">
@@ -44,7 +44,7 @@ export function SessionsSection() {
   return (
     <section
       data-testid="security-sessions-section"
-      className="mt-4 rounded-2xl border border-border-rest bg-white p-5"
+      className="mt-4 rounded-2xl border border-border-rest bg-card p-5"
     >
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
@@ -66,7 +66,7 @@ export function SessionsSection() {
               data-testid={`session-row-${s.id}`}
               className="flex items-center gap-3 rounded-xl border border-border-rest bg-surface-tinted/40 p-3"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-text-muted">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card text-text-muted">
                 <Smartphone size={16} />
               </div>
               <div className="flex-1 min-w-0">

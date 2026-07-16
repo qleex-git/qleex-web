@@ -94,7 +94,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-3xl bg-white transition-all duration-[400ms]',
+        'group relative flex flex-col overflow-hidden rounded-3xl bg-card transition-all duration-[400ms]',
         'hover:-translate-y-1.5 hover:shadow-[0_12px_40px_rgba(var(--raw-violet-rgb),0.1),0_4px_12px_rgba(0,0,0,0.04)]',
         onTap && 'cursor-pointer',
         isFeatured
@@ -241,7 +241,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
 
 export function MasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-border-rest bg-white">
+    <div className="overflow-hidden rounded-3xl border border-border-rest bg-card">
       <div className="h-[200px] motion-shimmer sm:h-[240px]" />
       <div className="space-y-3 px-5 pb-5 pt-[18px]">
         <div className="h-[18px] w-3/5 rounded-full motion-shimmer" />

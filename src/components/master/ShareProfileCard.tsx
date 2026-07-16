@@ -51,7 +51,7 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
   const wa = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${shareUrl}`)}`
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-white p-4">
+    <div className="rounded-2xl border border-border-rest bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[14px] font-semibold text-foreground">Поделитесь профилем</p>

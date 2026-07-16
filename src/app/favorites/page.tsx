@@ -149,7 +149,7 @@ export default function FavoritesPage() {
         {!isLoading && favorites && favorites.length > 0 && (
           <>
             {showSearch && (
-              <div className="mt-6 flex items-center gap-2.5 rounded-full border border-border-interactive bg-white px-4 py-2.5 focus-within:border-border-focus">
+              <div className="mt-6 flex items-center gap-2.5 rounded-full border border-border-interactive bg-card px-4 py-2.5 focus-within:border-border-focus">
                 <Search size={16} className="shrink-0 text-text-muted" />
                 <input
                   type="text"
@@ -165,7 +165,7 @@ export default function FavoritesPage() {
                 />
               </div>
             )}
-            <div className="mt-4 flex gap-1 rounded-xl border border-border-rest bg-white p-1">
+            <div className="mt-4 flex gap-1 rounded-xl border border-border-rest bg-card p-1">
               <button
                 onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
                 className={cn(

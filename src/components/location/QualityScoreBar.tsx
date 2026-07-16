@@ -39,7 +39,7 @@ export function QualityScoreBar({ score, hideSuggestions = false, className }: Q
         : 'text-state-error'
 
   return (
-    <div className={cn('rounded-xl border border-border-rest bg-white p-3', className)}>
+    <div className={cn('rounded-xl border border-border-rest bg-card p-3', className)}>
       <div className="flex items-center gap-2">
         <Sparkles size={14} className={cn('shrink-0', textColour)} />
         <span className="text-[13px] font-medium text-foreground">Качество адреса</span>

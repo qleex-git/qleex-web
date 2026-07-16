@@ -261,7 +261,7 @@ export default function SalonMasterDetailPage() {
           <StatCard label="Записей" value={stats.totalBookings} sub="за период" icon={<CalendarDays size={16} />} color="text-primary" />
           <StatCard label="Выручка" value={`${(stats.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`} sub="за период" icon={<TrendingUp size={16} />} color="text-accent" />
           <StatCard label="Завершено" value={stats.completedBookings} sub={stats.completionRate != null ? `${Math.round(stats.completionRate)}%` : 'мало данных'} icon={<TrendingUp size={16} />} color="text-state-success" />
-          <div className="rounded-2xl border border-border-rest bg-white p-4">
+          <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
               <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
@@ -282,7 +282,7 @@ export default function SalonMasterDetailPage() {
 
       {/* ═══ CHART ═══ */}
       {stats && (
-        <section className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+        <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[16px] font-semibold text-foreground">Динамика</h2>
             <div className="flex gap-1">
@@ -356,7 +356,7 @@ export default function SalonMasterDetailPage() {
       )}
 
       {/* ═══ SERVICES ═══ */}
-      <section className="rounded-2xl border border-border-rest bg-white p-5">
+      <section className="rounded-2xl border border-border-rest bg-card p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display text-[16px] font-semibold text-foreground">Услуги</h2>
           <button

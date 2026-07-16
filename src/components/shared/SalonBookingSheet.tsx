@@ -138,7 +138,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               <button
                 key={service.key}
                 onClick={() => { setServiceId(service.id); setStep('master') }}
-                className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-white p-3 text-left transition-all hover:bg-surface-tinted/30"
+                className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30"
               >
                 <div>
                   <p className="text-[14px] font-medium text-foreground">{service.name}</p>
@@ -180,7 +180,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 disabled={m.onVacation}
                 onClick={() => { setIsAnyMaster(false); setSelectedMaster(m); setStep('time') }}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl border border-border-rest bg-white p-3 text-left transition-all hover:bg-surface-tinted/30',
+                  'flex w-full items-center gap-3 rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30',
                   m.onVacation && 'opacity-50 cursor-not-allowed',
                 )}
               >
@@ -219,7 +219,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 value={date}
                 min={todayStr()}
                 onChange={e => { setDate(e.target.value); setSelectedSlot(null) }}
-                className="w-full rounded-xl border border-border-rest bg-white px-4 py-2.5 text-[14px] text-foreground"
+                className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground"
               />
             </div>
 
@@ -269,7 +269,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                     key={`${slot.salonMasterId}-${slot.startsAt}`}
                     onClick={() => { setSelectedSlot(slot); setStep('confirm') }}
                     className={cn(
-                      'rounded-xl border bg-white p-2.5 text-left transition-all hover:border-primary',
+                      'rounded-xl border bg-card p-2.5 text-left transition-all hover:border-primary',
                       selectedSlot?.startsAt === slot.startsAt && selectedSlot?.salonMasterId === slot.salonMasterId
                         ? 'border-primary bg-primary/5'
                         : 'border-border-rest',
@@ -293,7 +293,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
         {/* ═══ CONFIRM ═══ */}
         {step === 'confirm' && selectedSlot && (
           <div className="space-y-4" data-testid="step-confirm">
-            <div className="rounded-2xl border border-border-rest bg-white p-4 space-y-3">
+            <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-[12px] text-foreground/50">Салон</p>
                 <p className="text-[13px] font-medium text-foreground">{salonName}</p>

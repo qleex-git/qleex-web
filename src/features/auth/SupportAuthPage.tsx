@@ -207,7 +207,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
           </div>
 
           {/* Card — violet outline + soft violet glow shadow */}
-          <div className="rounded-2xl border bg-white p-7"
+          <div className="rounded-2xl border border-border-rest bg-card p-7"
             style={{
               borderColor: 'rgba(124,58,237,0.18)',
               boxShadow: '0 12px 40px rgba(124,58,237,0.10), 0 2px 8px rgba(26,22,37,0.04)',
@@ -217,7 +217,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor="support-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
-                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-4 py-3">
                     <Mail size={16} className="shrink-0 text-text-muted" />
                     <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
                       placeholder="support@qleex.com" data-testid="support-email-input"
@@ -229,7 +229,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor="support-password-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Пароль</label>
-                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-4 py-3">
                     <Lock size={16} className="shrink-0 text-text-muted" />
                     <input id="support-password-input" type="password" aria-label="Пароль" value={password} onChange={e => setPassword(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') submitCredentials() }} placeholder="••••••••"

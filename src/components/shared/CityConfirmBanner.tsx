@@ -109,7 +109,7 @@ export function CityConfirmBanner() {
           >
             <button
               type="button"
-              className="rounded-full border border-violet-300 dark:border-violet-700 bg-white/80 px-3 py-1 text-[11px] font-bold text-violet-900 dark:text-violet-200 dark:bg-violet-950/40 transition-colors hover:bg-white"
+              className="rounded-full border border-violet-300 dark:border-violet-700 bg-white/80 px-3 py-1 text-[11px] font-bold text-violet-900 dark:text-violet-200 dark:bg-violet-950/40 transition-colors hover:bg-card"
             >
               Сменить город
             </button>

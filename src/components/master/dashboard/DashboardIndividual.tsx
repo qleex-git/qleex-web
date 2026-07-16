@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
-import { useBookings, useConfirmBooking, useCompleteBooking } from '@/hooks/useBookings'
-import { useToday, useTodayDateString } from '@/hooks/useToday'
+import { useBookings, useConfirmBooking, useArriveBooking, useCompleteBooking, useNoShow } from '@/hooks/useBookings'
+import { useToday } from '@/hooks/useToday'
 import { cn } from '@/lib/utils'
+import { dateKeyInTz } from '@/components/master/calendar/calendar-utils'
+import { getBookingStatusMeta, getMasterActions } from '@/features/bookings/statusMeta'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
@@ -38,7 +40,9 @@ export function DashboardIndividual() {
   })
 
   const confirm = useConfirmBooking()
+  const arrive = useArriveBooking()
   const complete = useCompleteBooking()
+  const noShow = useNoShow()
 
   // Use the SAME completeness source as the card (myProfile, not stats) so the 100%-celebration fires
   // in lock-step with the card hitting 100% — the two figures diverge otherwise.
@@ -54,17 +58,25 @@ export function DashboardIndividual() {
     user?.id, feeStatus?.feePromotionEndsAt,
   )
 
-  const today = useTodayDateString()
   const todayDate = useToday()
+  // Group by the master's OWN timezone, not the browser's — a device zone that
+  // differs from the salon (travel / DST edge) would otherwise bucket a late/early
+  // booking on the wrong day. dateKeyInTz falls back to browser-local when the
+  // profile hasn't loaded a timezone yet, so same-zone masters are unchanged.
+  const tz = myProfile?.timezone
+  const today = useMemo(() => (todayDate == null ? null : dateKeyInTz(todayDate, tz)), [todayDate, tz])
+
+  // Active lifecycle statuses the «Сегодня»/«Ближайшие» cards can act on.
+  const isActiveStatus = (s: string) => s === 'PENDING' || s === 'CONFIRMED' || s === 'CLIENT_ARRIVED'
 
   const todayBookings = useMemo(
     () =>
       today == null
         ? []
         : (bookings ?? [])
-          .filter(b => new Date(b.startsAt).toDateString() === today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+          .filter(b => dateKeyInTz(new Date(b.startsAt), tz) === today && isActiveStatus(b.status))
           .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
-    [bookings, today],
+    [bookings, today, tz],
   )
 
   // Future-only bookings (excludes today, which the «Сегодня» card already covers) — the
@@ -74,9 +86,9 @@ export function DashboardIndividual() {
       today == null
         ? []
         : (bookings ?? [])
-          .filter(b => new Date(b.startsAt).toDateString() !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
+          .filter(b => dateKeyInTz(new Date(b.startsAt), tz) !== today && (b.status === 'PENDING' || b.status === 'CONFIRMED'))
           .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
-    [bookings, today],
+    [bookings, today, tz],
   )
 
   const upcoming = useMemo(() => upcomingAll.slice(0, 5), [upcomingAll])
@@ -162,7 +174,7 @@ export function DashboardIndividual() {
           color="text-accent"
         />
         <StatCard label="Завершено" value={stats?.completedBookings ?? 0} sub={stats ? 'визитов' : '—'} icon={<TrendingUp size={16} />} color="text-state-success" />
-        <div className="rounded-2xl border border-border-rest bg-white p-4">
+        <div className="rounded-2xl border border-border-rest bg-card p-4">
           <div className="flex items-center gap-2">
             <Star size={16} className="text-accent" />
             <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
@@ -218,9 +230,13 @@ export function DashboardIndividual() {
                 key={b.id}
                 booking={b}
                 onConfirm={() => confirm.mutate(b.id)}
+                onArrive={() => arrive.mutate(b.id)}
                 onComplete={() => complete.mutate(b.id)}
+                onNoShow={() => noShow.mutate(b.id)}
                 confirming={confirm.isPending && confirm.variables === b.id}
+                arriving={arrive.isPending && arrive.variables === b.id}
                 completing={complete.isPending && complete.variables === b.id}
+                noShowing={noShow.isPending && noShow.variables === b.id}
               />
             ))}
           </div>
@@ -262,7 +278,7 @@ function EarningsSection() {
   }
 
   return (
-    <section className="rounded-2xl border border-border-rest bg-white p-5 space-y-4">
+    <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
       <div className="flex items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
           <TrendingUp size={16} />
@@ -356,15 +372,21 @@ function EarningStat({ label, value, muted, accent }: { label: string; value: nu
 }
 
 function MasterBookingCard({
-  booking, onConfirm, onComplete, confirming, completing,
+  booking, onConfirm, onArrive, onComplete, onNoShow, confirming, arriving, completing, noShowing,
 }: {
-  booking: Booking; onConfirm: () => void; onComplete: () => void; confirming: boolean; completing: boolean
+  booking: Booking
+  onConfirm: () => void; onArrive: () => void; onComplete: () => void; onNoShow: () => void
+  confirming: boolean; arriving: boolean; completing: boolean; noShowing: boolean
 }) {
   const startTime = new Date(booking.startsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
   const endTime = new Date(booking.endsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  // Single source of truth for label/color + which actions are legal — same
+  // registry the bookings list uses, so the lifecycle can never drift per surface.
+  const meta = getBookingStatusMeta(booking.status)
+  const actions = getMasterActions(booking.status)
 
   return (
-    <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border border-border-rest bg-white p-4 space-y-3">
+    <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p data-testid="master-booking-service" className="font-display text-[15px] font-semibold text-foreground">{booking.serviceTitle}</p>
@@ -372,38 +394,55 @@ function MasterBookingCard({
         </div>
         <span
           data-testid="master-booking-status"
-          className={cn(
-            'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium',
-            booking.status === 'CONFIRMED'
-              ? 'bg-surface-tinted text-primary'
-              : 'bg-surface-gold text-text-gold',
-          )}
+          className={cn('shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium', meta.colorClass)}
         >
-          {booking.status === 'CONFIRMED' ? 'Подтверждена' : 'Ожидает'}
+          {meta.shortLabel}
         </span>
       </div>
-      <div className="flex gap-2">
-        {booking.status === 'PENDING' && (
-          <button
-            data-testid="master-booking-confirm-btn"
-            onClick={onConfirm}
-            disabled={confirming}
-            className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
-          >
-            Подтвердить
-          </button>
-        )}
-        {booking.status === 'CONFIRMED' && (
-          <button
-            data-testid="master-booking-complete-btn"
-            onClick={onComplete}
-            disabled={completing}
-            className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-white transition-all hover:bg-foreground/90 disabled:opacity-50"
-          >
-            Завершить
-          </button>
-        )}
-      </div>
+      {actions.length > 0 && (
+        <div className="flex gap-2">
+          {actions.includes('confirm') && (
+            <button
+              data-testid="master-booking-confirm-btn"
+              onClick={onConfirm}
+              disabled={confirming}
+              className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+            >
+              Подтвердить
+            </button>
+          )}
+          {actions.includes('arrive') && (
+            <button
+              data-testid="master-booking-arrive-btn"
+              onClick={onArrive}
+              disabled={arriving}
+              className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+            >
+              Пришёл
+            </button>
+          )}
+          {actions.includes('noShow') && (
+            <button
+              data-testid="master-booking-noshow-btn"
+              onClick={onNoShow}
+              disabled={noShowing}
+              className="flex-1 rounded-full border border-border-rest py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
+            >
+              Неявка
+            </button>
+          )}
+          {actions.includes('complete') && (
+            <button
+              data-testid="master-booking-complete-btn"
+              onClick={onComplete}
+              disabled={completing}
+              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-white transition-all hover:bg-foreground/90 disabled:opacity-50"
+            >
+              Завершить
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

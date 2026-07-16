@@ -160,7 +160,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
 
   if (editing) {
     return (
-      <div className="rounded-2xl border bg-white p-4 space-y-3">
+      <div className="rounded-2xl border bg-card p-4 space-y-3">
         <h3 className="text-sm font-semibold">Изменить ссылку</h3>
 
         <div className="flex items-center gap-0">
@@ -231,7 +231,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
   }
 
   return (
-    <div className="rounded-2xl border bg-white p-4 space-y-3">
+    <div className="rounded-2xl border bg-card p-4 space-y-3">
       <h3 className="text-sm font-semibold">Ваша ссылка</h3>
 
       {slug ? (

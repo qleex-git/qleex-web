@@ -3,7 +3,7 @@
 import { useState, type ElementType } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { adminApi, handleStaffError, type StaffEntry, type StaffRoleGrant } from '@/lib/admin-api'
+import { adminApi, handleStaffError, ADMIN_PAGE_SIZE, type StaffEntry, type StaffRoleGrant } from '@/lib/admin-api'
 import type { AdminUserDetail } from '@/types/admin'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -61,7 +61,7 @@ export default function AdminStaffPage() {
             onClick={() => setTab(key)}
             className={cn(
               'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[14px] font-medium',
-              tab === key ? 'bg-white text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
+              tab === key ? 'bg-card text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >
             <Icon size={15} />
@@ -111,7 +111,7 @@ function PendingGrantsSection() {
         Запросы на повышение — нужно одобрение второго SUPER_ADMIN
       </div>
       {grants.map((g: StaffRoleGrant) => (
-        <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-rest bg-white p-3">
+        <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-rest bg-card p-3">
           <div className="min-w-0 text-sm">
             <div className="truncate"><span className="font-medium">{g.requestedRole}</span> для {g.targetEmail ?? g.targetUserId}</div>
             <div className="text-xs text-text-muted">Запросил: {g.requestedByEmail ?? '—'}</div>
@@ -229,6 +229,30 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => setValue('')}>Отмена</AlertDialogCancel>
           <Button disabled={!canSubmit} onClick={() => onConfirm(value.trim())}>{actionLabel}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** Reason-less confirm modal on AlertDialog — replaces native confirm() for
+ *  destructive staff actions. These are StepUp-gated and audited server-side, so
+ *  no free-text reason is captured (unlike ReasonDialog), but the confirm is now
+ *  on-brand, focus-managed and testable. */
+function ConfirmDialog({ open, onOpenChange, title, description, actionLabel, actionVariant = 'destructive', isPending, onConfirm }: {
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string
+  actionLabel: string; actionVariant?: 'default' | 'destructive'; isPending?: boolean; onConfirm: () => void
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Отмена</AlertDialogCancel>
+          <Button variant={actionVariant} disabled={isPending} onClick={onConfirm}>{actionLabel}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -388,6 +412,7 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
 }) {
   const stepUp = useStepUp()
   const [stepUpLabel, setStepUpLabel] = useState<string>()
+  const [confirmKind, setConfirmKind] = useState<null | 'reset' | 'remove'>(null)
   const reinvite = useMutation({
     mutationFn: () => adminApi.reinviteStaff(s.id),
     onSuccess: () => { toast.success('Новый временный пароль отправлен'); invalidate() },
@@ -416,7 +441,7 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         <Link
           href={`/admin/audit?actorId=${s.id}`}
           title="Журнал действий сотрудника"
-          className="inline-flex items-center justify-center rounded-md border border-border-rest px-2 py-1.5 text-text-muted hover:text-foreground"
+          className="inline-flex items-center justify-center rounded-md border border-border-rest px-2 py-1.5 text-text-muted hover:text-foreground [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
         >
           <ScrollText size={14} />
         </Link>
@@ -432,11 +457,7 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         )}
         {!s.invitePending && (
           <Button variant="outline" size="sm" title="Сбросить пароль (отправить новый)"
-            onClick={() => {
-              if (!confirm(`Сбросить пароль ${s.email}? Будет отправлен новый временный пароль.`)) return
-              setStepUpLabel('Сбросить пароль сотрудника')
-              stepUp.runWithStepUp(() => reinvite.mutateAsync())
-            }}
+            onClick={() => setConfirmKind('reset')}
             disabled={reinvite.isPending}>
             <KeyRound size={14} />
           </Button>
@@ -452,16 +473,40 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         <StatusButtons userId={s.id} status={s.status} disabled={isSelf} invalidate={invalidate} />
         {!isSelf && (
           <Button variant="outline" size="sm" title="Удалить"
-            onClick={() => {
-              if (!confirm(`Удалить ${s.email}?`)) return
-              setStepUpLabel('Удалить сотрудника')
-              stepUp.runWithStepUp(() => remove.mutateAsync())
-            }}
+            onClick={() => setConfirmKind('remove')}
             disabled={remove.isPending}>
             <Trash2 size={14} />
           </Button>
         )}
       </div>
+      <ConfirmDialog
+        open={confirmKind === 'reset'}
+        onOpenChange={(o) => { if (!o) setConfirmKind(null) }}
+        title="Сбросить пароль"
+        description={`Сотруднику ${s.email} будет отправлен новый временный пароль. Текущий перестанет действовать.`}
+        actionLabel="Сбросить пароль"
+        actionVariant="default"
+        isPending={reinvite.isPending}
+        onConfirm={() => {
+          setConfirmKind(null)
+          setStepUpLabel('Сбросить пароль сотрудника')
+          stepUp.runWithStepUp(() => reinvite.mutateAsync())
+        }}
+      />
+      <ConfirmDialog
+        open={confirmKind === 'remove'}
+        onOpenChange={(o) => { if (!o) setConfirmKind(null) }}
+        title="Удалить сотрудника"
+        description={`${s.email} потеряет доступ к панели. Действие записывается в аудит.`}
+        actionLabel="Удалить"
+        actionVariant="destructive"
+        isPending={remove.isPending}
+        onConfirm={() => {
+          setConfirmKind(null)
+          setStepUpLabel('Удалить сотрудника')
+          stepUp.runWithStepUp(() => remove.mutateAsync())
+        }}
+      />
       <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
     </div>
   )
@@ -527,7 +572,7 @@ function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | '
           ← Назад
         </Button>
         <span className="text-[13px] text-text-muted">Стр. {page + 1}</span>
-        <Button variant="outline" size="sm" disabled={allRows.length < 50} onClick={() => setPage((p) => p + 1)}>
+        <Button variant="outline" size="sm" disabled={allRows.length < ADMIN_PAGE_SIZE} onClick={() => setPage((p) => p + 1)}>
           Вперёд →
         </Button>
       </div>

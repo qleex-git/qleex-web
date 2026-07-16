@@ -57,6 +57,40 @@ export function applyHoursToSchedule(
   return next
 }
 
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number)
+  return (h ?? 0) * 60 + (m ?? 0)
+}
+
+export interface ScheduleValidation {
+  valid: boolean
+  /** First user-facing problem, ready to render. Empty string when valid. */
+  error: string
+}
+
+/**
+ * Client-side guard mirrored from the KMP mobile editor + the backend contract:
+ * at least one working day, and every enabled day must have endTime strictly
+ * after startTime (no zero-length / inverted rows). The web editor is one
+ * interval per day, so there is no intra-day overlap case to check. Runs before
+ * the confirm dialog so a fat-fingered 18:00–09:00 (or a silently narrowed day)
+ * never reaches replaceSchedule — which server-side auto-cancels out-of-hours
+ * bookings and recurring breaks.
+ */
+export function validateWeeklySchedule(schedule: Schedule): ScheduleValidation {
+  const enabled = DAYS.filter(({ key }) => schedule[key]?.enabled)
+  if (enabled.length === 0) {
+    return { valid: false, error: 'Включите хотя бы один рабочий день' }
+  }
+  for (const { key, label } of enabled) {
+    const day = schedule[key]!
+    if (toMinutes(day.endTime) <= toMinutes(day.startTime)) {
+      return { valid: false, error: `${label}: конец рабочего дня должен быть позже начала` }
+    }
+  }
+  return { valid: true, error: '' }
+}
+
 export function todayStr(): string {
   // Wave 11a — `String.prototype.split` always returns at least one
   // element; under `noUncheckedIndexedAccess` `[0]` is `string | undefined`
