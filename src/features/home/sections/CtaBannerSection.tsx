@@ -21,7 +21,7 @@ export function CtaBannerSection() {
             background: `
               radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
               radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),
-              linear-gradient(180deg, var(--q-surface-base) 0%, var(--raw-violet-light) 15%, #F0E8FF 35%, #FFF5FB 65%, #FFF8F0 85%, var(--q-surface-base) 100%)
+              linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 15%, var(--wash-1) 35%, var(--wash-3) 65%, var(--wash-4) 85%, var(--q-surface-base) 100%)
             `,
           }}
         >

@@ -74,7 +74,7 @@ export function DesktopFilterDrawer({
         <div
           className="overflow-hidden rounded-t-[28px] border-x border-t border-white/40"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.93) 100%)',
+            background: 'linear-gradient(180deg, var(--glass-strong) 0%, var(--glass) 100%)',
             backdropFilter: 'blur(40px) saturate(1.4)',
             boxShadow: '0 -20px 80px -12px rgba(var(--raw-violet-rgb), 0.15), 0 -4px 24px -8px rgba(0,0,0,0.08)',
           }}

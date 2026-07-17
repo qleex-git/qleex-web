@@ -88,7 +88,7 @@ export function BusinessLanding() {
           background: `
             radial-gradient(ellipse 70% 60% at 20% 30%, rgba(var(--raw-violet-rgb), 0.16) 0%, transparent 60%),
             radial-gradient(ellipse 50% 50% at 85% 70%, rgba(var(--raw-gold-rgb), 0.12) 0%, transparent 50%),
-            linear-gradient(180deg, var(--q-surface-base) 0%, var(--raw-violet-light) 50%, #FFF5FB 100%)
+            linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 50%, var(--wash-3) 100%)
           `,
         }}
       >
@@ -167,7 +167,7 @@ export function BusinessLanding() {
         id="how"
         className="px-5 py-16 sm:px-8 sm:py-20"
         style={{
-          background: 'linear-gradient(180deg, var(--q-surface-base) 0%, var(--raw-violet-light) 100%)',
+          background: 'linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 100%)',
         }}
       >
         <div className="mx-auto max-w-3xl">

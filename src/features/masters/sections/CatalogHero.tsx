@@ -105,7 +105,7 @@ export function CatalogHero({
               ? 'border-primary/25 shadow-[0_0_0_4px_rgba(var(--raw-violet-rgb),0.06),0_12px_40px_rgba(0,0,0,0.08)]'
               : 'border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.05)]',
           )}
-          style={{ background: 'rgba(255, 255, 255, 0.8)', maxWidth: 860 }}
+          style={{ background: 'var(--glass)', maxWidth: 860 }}
         >
           <Search
             size={20}

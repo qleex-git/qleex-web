@@ -139,6 +139,19 @@
   --q-state-success: var(--raw-success);
   --q-state-error: var(--raw-error);
 
+  /* Decorative hero/section "wash" palette — soft light lavender→pink stops
+     used inside inline gradient backgrounds on marketing/hero surfaces, plus
+     the frosted-glass search cards. Light values are the historical hexes so
+     light mode is pixel-identical; .dark remaps them to a subtle dark violet
+     so the wash doesn't stay light on a dark page. */
+  --wash-1: #F0E8FF;
+  --wash-2: #F8F0FF;
+  --wash-3: #FFF5FB;
+  --wash-4: #FFF8F0;
+  --wash-tint: var(--raw-violet-light);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.95);
+
   /* Gradients & Shadows */
   --gradient-brand: linear-gradient(90deg, var(--raw-violet), var(--raw-gold));
   --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -272,6 +285,15 @@
   /* States */
   --q-state-success: #34D399;
   --q-state-error: #F87171;
+
+  /* Decorative wash palette — dark remap (subtle violet glow → surface-base) */
+  --wash-1: #1C1630;
+  --wash-2: #191325;
+  --wash-3: #16121E;
+  --wash-4: #191418;
+  --wash-tint: #201A2E;
+  --glass: rgba(32, 27, 42, 0.72);
+  --glass-strong: rgba(28, 24, 38, 0.9);
 
   /* Shadows read as depth on dark grounds (the light rgba(0,0,0,.06)
      shadows are invisible against a dark surface). */
