@@ -134,6 +134,10 @@ export default function MasterProfilePage() {
       const matchedCity = cities.find((c) => c.name === data.city)
       const payload = {
         displayName: data.displayName, bio: data.bio || undefined, city: data.city, cityId: matchedCity?.id,
+        // Preserve off-platform waitlist state: pending only when the city resolves
+        // to neither a matched list entry nor an existing cityId (server-side
+        // cityPending XOR cityId invariant).
+        cityPending: !matchedCity && !profile?.cityId,
         address: data.address || undefined, avatarUrl: data.avatarUrl || undefined, cancellationWindowHours: data.cancellationWindowHours,
         latitude: data.latitude ?? undefined, longitude: data.longitude ?? undefined, geoSource: data.geoSource ?? undefined,
         fiasId: data.fiasId ?? undefined, kladrId: data.kladrId ?? undefined,
@@ -196,6 +200,7 @@ export default function MasterProfilePage() {
         bio: profile.bio || undefined,
         city: profile.city,
         cityId: matchedCity?.id,
+        cityPending: !matchedCity && !profile.cityId,
         address: profile.address || undefined,
         avatarUrl: profile.avatarUrl || undefined,
         cancellationWindowHours: profile.cancellationWindowHours ?? undefined,

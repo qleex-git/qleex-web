@@ -129,7 +129,7 @@ describe('useToggleFavorite', () => {
       (c) => (c[1] as { action?: unknown } | undefined)?.action,
     )
     expect(undoCall).toBeDefined()
-    const onClick = (undoCall![1] as { action: { onClick: () => void } }).action.onClick
+    const onClick = (undoCall![1] as unknown as { action: { onClick: () => void } }).action.onClick
     await act(async () => { onClick() })
 
     // Re-add was attempted, failed, and the catch reconciled + surfaced the error (no silent desync).

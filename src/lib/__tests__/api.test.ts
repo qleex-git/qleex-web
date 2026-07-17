@@ -281,7 +281,7 @@ describe('mastersApi', () => {
         return ok({ id: 'new' })
       })
     )
-    await mastersApi.createProfile({ displayName: 'Alice', city: 'Москва' })
+    await mastersApi.createProfile({ displayName: 'Alice', city: 'Москва', cityPending: false })
     expect(body.displayName).toBe('Alice')
     expect(body.city).toBe('Москва')
   })

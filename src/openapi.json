@@ -6705,6 +6705,35 @@
         ],
         "type": "object"
       },
+      "ApiResponsePublicReviewShowcaseResponseDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicReviewShowcaseResponseDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponsePushEndpointInfoDto": {
         "properties": {
           "data": {
@@ -8964,6 +8993,9 @@
           "accessToken": {
             "type": "string"
           },
+          "claimableStub": {
+            "$ref": "#/components/schemas/ClaimableStubDto"
+          },
           "newUser": {
             "type": "boolean"
           },
@@ -9794,8 +9826,6 @@
               "format": "uuid",
               "type": "string"
             },
-            "maxItems": 100,
-            "minItems": 1,
             "type": "array"
           }
         },
@@ -10396,6 +10426,21 @@
           "city",
           "masters",
           "revenueKopecks"
+        ],
+        "type": "object"
+      },
+      "ClaimableStubDto": {
+        "properties": {
+          "bookingCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookingCount"
         ],
         "type": "object"
       },
@@ -12671,31 +12716,11 @@
       },
       "GenerateContentRequestDto": {
         "properties": {
-          "platform": {
-            "enum": [
-              "VK",
-              "TELEGRAM",
-              "AVITO"
-            ],
-            "type": "string"
-          },
           "serviceId": {
             "format": "uuid",
             "type": "string"
-          },
-          "tone": {
-            "enum": [
-              "FRIENDLY",
-              "PROFESSIONAL",
-              "SALES"
-            ],
-            "type": "string"
           }
         },
-        "required": [
-          "platform",
-          "tone"
-        ],
         "type": "object"
       },
       "GeneratedContentDto": {
@@ -15079,7 +15104,8 @@
             "type": "string"
           },
           "note": {
-            "minLength": 1,
+            "maxLength": 1000,
+            "minLength": 0,
             "type": "string"
           }
         },
@@ -16767,6 +16793,93 @@
         ],
         "type": "object"
       },
+      "PublicReviewShowcaseResponseDto": {
+        "properties": {
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/PublicShowcaseReviewDto"
+            },
+            "type": "array"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/PublicReviewStatsDto"
+          }
+        },
+        "required": [
+          "reviews",
+          "stats"
+        ],
+        "type": "object"
+      },
+      "PublicReviewStatsDto": {
+        "properties": {
+          "averageRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "mastersCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalReviews": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mastersCount",
+          "totalReviews"
+        ],
+        "type": "object"
+      },
+      "PublicShowcaseReviewDto": {
+        "properties": {
+          "clientName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "masterName": {
+            "type": "string"
+          },
+          "masterSlug": {
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPhotoDto"
+            },
+            "type": "array"
+          },
+          "rating": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientName",
+          "createdAt",
+          "id",
+          "masterName",
+          "photos",
+          "rating",
+          "serviceName",
+          "text"
+        ],
+        "type": "object"
+      },
       "PurchaseGiftCardDto": {
         "properties": {
           "amount": {
@@ -17280,14 +17393,35 @@
       "RegisterPushEndpointDto": {
         "properties": {
           "deviceLabel": {
+            "maxLength": 256,
+            "minLength": 0,
             "type": "string"
           },
           "endpoint": {
-            "minLength": 1,
+            "maxLength": 4096,
+            "minLength": 0,
             "type": "string"
           },
           "keys": {
             "$ref": "#/components/schemas/PushKeysDto"
+          },
+          "platform": {
+            "enum": [
+              "WEB",
+              "IOS",
+              "ANDROID"
+            ],
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "WEB_PUSH",
+              "APNS",
+              "FCM",
+              "RUSTORE",
+              "HMS"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -17297,6 +17431,9 @@
       },
       "RegistrationCompleteDto": {
         "properties": {
+          "claimStub": {
+            "type": "boolean"
+          },
           "deviceId": {
             "type": "string"
           },
@@ -17313,6 +17450,7 @@
           }
         },
         "required": [
+          "claimStub",
           "marketingOptIn",
           "pendingToken",
           "registrationData"
@@ -21476,6 +21614,14 @@
           "endpoint": {
             "minLength": 1,
             "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "WEB",
+              "IOS",
+              "ANDROID"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -22089,6 +22235,9 @@
           "cityId": {
             "type": "string"
           },
+          "cityPending": {
+            "type": "boolean"
+          },
           "confidence": {
             "format": "double",
             "maximum": 1,
@@ -22224,6 +22373,7 @@
         },
         "required": [
           "city",
+          "cityPending",
           "displayName"
         ],
         "type": "object"
@@ -25641,6 +25791,48 @@
         ]
       }
     },
+    "/api/v1/admin/masters/city-requests": {
+      "get": {
+        "operationId": "listMasterCityRequests",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/masters/moderation": {
       "get": {
         "operationId": "listMasterModerationQueue",
@@ -25652,6 +25844,7 @@
             "schema": {
               "default": "PENDING",
               "enum": [
+                "DRAFT",
                 "PENDING",
                 "APPROVED",
                 "REJECTED",
@@ -25993,6 +26186,47 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ModerateMasterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/unblock": {
+      "post": {
+        "operationId": "unblockMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminActionDto"
               }
             }
           },
@@ -31546,8 +31780,7 @@
                 "$ref": "#/components/schemas/GenerateContentRequestDto"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -31988,6 +32221,8 @@
             "schema": {
               "default": 12,
               "format": "int32",
+              "maximum": 24,
+              "minimum": 1,
               "type": "integer"
             }
           }
@@ -39592,6 +39827,38 @@
         },
         "tags": [
           "phone-management-controller"
+        ]
+      }
+    },
+    "/api/v1/public/reviews/showcase": {
+      "get": {
+        "operationId": "getPublicShowcase",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePublicReviewShowcaseResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "review-controller"
         ]
       }
     },

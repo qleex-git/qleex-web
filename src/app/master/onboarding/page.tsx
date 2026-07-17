@@ -204,9 +204,9 @@ export default function MasterOnboardingPage() {
     }
     setBusy(true)
     try {
-      const payload: UpsertMasterProfileDto & { cityPending?: boolean } = cityPending
+      const payload: UpsertMasterProfileDto = cityPending
         ? { displayName: trimmedName, city: trimmedCity, cityPending: true, profileType: profileType ?? 'INDIVIDUAL' }
-        : { displayName: trimmedName, city: matched?.name ?? trimmedCity, cityId: matched?.id, profileType: profileType ?? 'INDIVIDUAL' }
+        : { displayName: trimmedName, city: matched?.name ?? trimmedCity, cityId: matched?.id, cityPending: false, profileType: profileType ?? 'INDIVIDUAL' }
 
       if (hasProfileRef.current) {
         await mastersApi.updateProfile(payload)
@@ -260,6 +260,10 @@ export default function MasterOnboardingPage() {
       displayName: current?.displayName ?? displayName.trim(),
       city: current?.city ?? city,
       cityId: matched?.id,
+      // Preserve the off-platform waitlist state: pending only when the city
+      // resolves to neither a matched list entry nor an existing cityId
+      // (keeps the server-side cityPending XOR cityId invariant).
+      cityPending: !matched && !current?.cityId,
       profileType: current?.profileType ?? profileType ?? 'INDIVIDUAL',
       bio: current?.bio || undefined,
       address: current?.address || undefined,

@@ -996,6 +996,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/masters/city-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMasterCityRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/masters/moderation": {
         parameters: {
             query?: never;
@@ -1134,6 +1150,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["rejectMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unblockMaster"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6724,6 +6756,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/reviews/showcase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicShowcase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/salons": {
         parameters: {
             query?: never;
@@ -9377,6 +9425,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponsePublicReviewShowcaseResponseDto: {
+            data?: components["schemas"]["PublicReviewShowcaseResponseDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponsePushEndpointInfoDto: {
             data?: components["schemas"]["PushEndpointInfoDto"];
             details?: {
@@ -10149,6 +10207,7 @@ export interface components {
         };
         AuthVerifyResponseDto: {
             accessToken?: string;
+            claimableStub?: components["schemas"]["ClaimableStubDto"];
             newUser?: boolean;
             next?: string;
             pendingRegistration?: components["schemas"]["PendingRegistrationDto"];
@@ -10587,6 +10646,11 @@ export interface components {
             masters: number;
             /** Format: int64 */
             revenueKopecks: number;
+        };
+        ClaimableStubDto: {
+            /** Format: int32 */
+            bookingCount: number;
+            name?: string;
         };
         ClientInsightsDto: {
             /** Format: double */
@@ -11267,12 +11331,8 @@ export interface components {
             name: string;
         };
         GenerateContentRequestDto: {
-            /** @enum {string} */
-            platform: "VK" | "TELEGRAM" | "AVITO";
             /** Format: uuid */
             serviceId?: string;
-            /** @enum {string} */
-            tone: "FRIENDLY" | "PROFESSIONAL" | "SALES";
         };
         GeneratedContentDto: {
             bookingPath?: string;
@@ -12580,6 +12640,32 @@ export interface components {
             killSwitches: components["schemas"]["KillSwitchesDto"];
             minSupportedAppVersion: components["schemas"]["MinAppVersionDto"];
         };
+        PublicReviewShowcaseResponseDto: {
+            reviews: components["schemas"]["PublicShowcaseReviewDto"][];
+            stats: components["schemas"]["PublicReviewStatsDto"];
+        };
+        PublicReviewStatsDto: {
+            /** Format: double */
+            averageRating?: number;
+            /** Format: int64 */
+            mastersCount: number;
+            /** Format: int64 */
+            totalReviews: number;
+        };
+        PublicShowcaseReviewDto: {
+            clientName: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            masterName: string;
+            masterSlug?: string;
+            photos: components["schemas"]["ReviewPhotoDto"][];
+            /** Format: int32 */
+            rating: number;
+            serviceName: string;
+            text: string;
+        };
         PurchaseGiftCardDto: {
             /** Format: int64 */
             amount: number;
@@ -12735,8 +12821,13 @@ export interface components {
             deviceLabel?: string;
             endpoint: string;
             keys?: components["schemas"]["PushKeysDto"];
+            /** @enum {string} */
+            platform?: "WEB" | "IOS" | "ANDROID";
+            /** @enum {string} */
+            provider?: "WEB_PUSH" | "APNS" | "FCM" | "RUSTORE" | "HMS";
         };
         RegistrationCompleteDto: {
+            claimStub: boolean;
             deviceId?: string;
             marketingOptIn: boolean;
             pendingToken: string;
@@ -14050,6 +14141,8 @@ export interface components {
         };
         UnregisterPushEndpointDto: {
             endpoint: string;
+            /** @enum {string} */
+            platform?: "WEB" | "IOS" | "ANDROID";
         };
         UpdateBookingNoteDto: {
             note?: string;
@@ -14223,6 +14316,7 @@ export interface components {
             cancellationWindowHours?: number;
             city: string;
             cityId?: string;
+            cityPending: boolean;
             /** Format: double */
             confidence?: number;
             displayName: string;
@@ -16024,10 +16118,33 @@ export interface operations {
             };
         };
     };
+    listMasterCityRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
     listMasterModerationQueue: {
         parameters: {
             query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED" | "BLOCKED";
+                status?: "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "BLOCKED";
                 page?: number;
                 size?: number;
             };
@@ -16235,6 +16352,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ModerateMasterDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
+    unblockMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminActionDto"];
             };
         };
         responses: {
@@ -19978,7 +20121,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["GenerateContentRequestDto"];
             };
@@ -25666,6 +25809,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    getPublicShowcase: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicReviewShowcaseResponseDto"];
                 };
             };
         };
