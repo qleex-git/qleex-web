@@ -8,6 +8,7 @@ import { SORT_OPTIONS, GEO_SORT } from '@/features/masters/constants'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
+import { CategoryChip } from '@/components/shared/CategoryChip'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -104,18 +105,13 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
           {CATEGORY_OPTIONS.map((cat) => {
             const isActive = filters.category === cat.value
             return (
-              <button
+              <CategoryChip
                 key={cat.value}
+                active={isActive}
                 onClick={() => onChange({ category: isActive ? undefined : cat.value, specialization: undefined })}
-                className={cn(
-                  'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                  isActive
-                    ? 'border-border-focus bg-surface-tinted text-primary'
-                    : 'border-border-interactive bg-card text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
-                )}
               >
                 {cat.label}
-              </button>
+              </CategoryChip>
             )
           })}
         </div>
@@ -131,18 +127,13 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
             {SPECIALIZATIONS_BY_CATEGORY[filters.category].map((opt) => {
               const isActive = filters.specialization === opt.key
               return (
-                <button
+                <CategoryChip
                   key={opt.key}
+                  active={isActive}
                   onClick={() => onChange({ specialization: isActive ? undefined : opt.key })}
-                  className={cn(
-                    'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                    isActive
-                      ? 'border-border-focus bg-surface-tinted text-primary'
-                      : 'border-border-interactive bg-card text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
-                  )}
                 >
                   {opt.label}
-                </button>
+                </CategoryChip>
               )
             })}
           </div>

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { MapPin, X } from 'lucide-react'
 import { SORT_OPTIONS, GEO_SORT } from '@/features/masters/constants'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
+import { CategoryChip } from '@/components/shared/CategoryChip'
 import { CatalogDateFilter } from '@/features/masters/sections/CatalogDateFilter'
 import type { MasterFilters } from '@/hooks/useMasters'
 import type { MasterSort } from '@/types/api'
@@ -143,18 +144,13 @@ export function DesktopFilterDrawer({
                 {CATEGORY_OPTIONS.map((cat) => {
                   const isActive = filters.category === cat.value
                   return (
-                    <button
+                    <CategoryChip
                       key={cat.value}
+                      active={isActive}
                       onClick={() => onFilterChange({ category: isActive ? undefined : cat.value })}
-                      className={cn(
-                        'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
-                        isActive
-                          ? 'border-border-focus bg-surface-tinted text-primary'
-                          : 'border-border-interactive bg-card text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',
-                      )}
                     >
                       {cat.label}
-                    </button>
+                    </CategoryChip>
                   )
                 })}
               </div>

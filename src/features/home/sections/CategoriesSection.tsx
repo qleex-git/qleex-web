@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useScrollReveal } from '@/features/home/hooks'
 import { CATEGORY_OPTIONS, categoryHref } from '@/lib/categories'
+import { categoryChipClass } from '@/components/shared/CategoryChip'
 import { useCityStore } from '@/stores/city'
 
 // Category chips link straight to the structured `?category=<ENUM>` catalog
@@ -30,7 +31,7 @@ export function CategoriesSection() {
             <Link
               key={cat.value}
               href={categoryHref(cat.value, { citySlug: selectedCity.slug })}
-              className="rounded-full border border-border-interactive bg-card px-5 py-2.5 text-sm font-medium text-text-deep transition-all hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm"
+              className={categoryChipClass(false, 'px-5 text-sm')}
             >
               {cat.label}
             </Link>

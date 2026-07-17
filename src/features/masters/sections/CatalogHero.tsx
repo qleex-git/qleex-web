@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { Search, LayoutGrid, Map } from 'lucide-react'
 import { GradientText } from '@/components/shared/GradientText'
+import { CategoryChip } from '@/components/shared/CategoryChip'
 import { pluralMasters } from '@/features/masters/constants'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
 import type { ServiceCategory } from '@/types/api'
@@ -137,32 +138,19 @@ export function CatalogHero({
           </button>
         </div>
 
-        {/* ── Category chips — static wrap ── */}
+        {/* ── Category chips — static wrap (shared CategoryChip: theme-adaptive) ── */}
         <div className="mt-5 flex flex-wrap gap-2" style={{ maxWidth: 860 }}>
-          <button
-            onClick={() => onCategoryChange(undefined)}
-            className={cn(
-              'whitespace-nowrap rounded-full border px-[18px] py-2.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-200',
-              !activeCategory
-                ? 'border-border-focus/60 bg-surface-tinted/90 text-primary'
-                : 'border-white/60 bg-white/60 text-text-deep hover:border-border-focus hover:bg-surface-tinted',
-            )}
-          >
+          <CategoryChip active={!activeCategory} onClick={() => onCategoryChange(undefined)}>
             Все
-          </button>
+          </CategoryChip>
           {CATEGORY_OPTIONS.map(cat => (
-            <button
+            <CategoryChip
               key={cat.value}
+              active={activeCategory === cat.value}
               onClick={() => onCategoryChange(activeCategory === cat.value ? undefined : cat.value)}
-              className={cn(
-                'whitespace-nowrap rounded-full border px-[18px] py-2.5 text-[13px] font-medium backdrop-blur-sm transition-all duration-200',
-                activeCategory === cat.value
-                  ? 'border-border-focus/60 bg-surface-tinted/90 text-primary'
-                  : 'border-white/60 bg-white/60 text-text-deep hover:border-border-focus hover:bg-surface-tinted',
-              )}
             >
               {cat.label}
-            </button>
+            </CategoryChip>
           ))}
         </div>
       </div>
