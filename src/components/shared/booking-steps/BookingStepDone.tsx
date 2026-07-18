@@ -1,17 +1,77 @@
 'use client'
 
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
-import { Check } from 'lucide-react'
+import { Check, CalendarPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+/** Appointment summary rendered on the success screen + source for the .ics export. */
+interface BookingDoneAppointment {
+  /** Service (with variant, if any) — «Стрижка — Длинные». */
+  serviceTitle: string
+  /** Master display name — used in the calendar event description. */
+  masterName: string
+  /** Localised date («15 июня, воскресенье») for display. */
+  slotDate: string
+  /** Localised time range («10:00 – 11:00») for display. */
+  slotTime: string
+  /** Raw ISO start — for the calendar event. */
+  startsAt: string
+  /** Raw ISO end — for the calendar event. */
+  endsAt: string
+  /** Canonical «г. {city}, {address}» when the master exposes one. */
+  address?: string
+}
 
 interface BookingStepDoneProps {
   masterId: string
   className?: string
   onClose: () => void
   onGoToBookings: () => void
+  /** When present, renders the appointment summary + «Добавить в календарь». */
+  appointment?: BookingDoneAppointment
 }
 
-export function BookingStepDone({ masterId, className, onClose, onGoToBookings }: BookingStepDoneProps) {
+// RFC 5545 date-time in UTC: 20250615T100000Z.
+function toIcsUtc(iso: string): string {
+  return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+// Escape a TEXT value per RFC 5545 §3.3.11 (backslash first, then comma/semicolon, then newline).
+function escapeIcs(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n')
+}
+
+// Build a minimal, universally-importable (Yandex / Apple / Google) .ics and download it.
+// Mirrors the blob → object-URL → <a download> mechanism used by BookingDetailSheet's
+// server-ICS button; here the ICS body is built client-side because the freshly-created
+// booking id is not exposed to this step.
+function downloadCalendar(appt: BookingDoneAppointment) {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Qleex//Booking//RU',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:qleex-${toIcsUtc(appt.startsAt)}@qleex.com`,
+    `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
+    `DTSTART:${toIcsUtc(appt.startsAt)}`,
+    `DTEND:${toIcsUtc(appt.endsAt)}`,
+    `SUMMARY:${escapeIcs(appt.serviceTitle)}`,
+    ...(appt.address ? [`LOCATION:${escapeIcs(appt.address)}`] : []),
+    `DESCRIPTION:${escapeIcs(`Запись к мастеру ${appt.masterName}`)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'qleex-zapis.ics'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+export function BookingStepDone({ masterId, className, onClose, onGoToBookings, appointment }: BookingStepDoneProps) {
   return (
     <div key="done" data-testid="booking-done" className={cn('flex flex-col items-center py-8', className)}>
       {/* Celebration zone — gradient checkmark with decorative blobs */}
@@ -52,6 +112,41 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings }
           Мастер получит уведомление. Напоминание придёт автоматически.
         </p>
       </div>
+
+      {/* Appointment summary + add-to-calendar (only when the flow threads the data) */}
+      {appointment && (
+        <div className="mb-6 w-full space-y-3">
+          <dl className="space-y-2.5 rounded-2xl border border-border-rest bg-card p-4 text-left">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-[13px] text-text-secondary">Услуга</dt>
+              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.serviceTitle}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-[13px] text-text-secondary">Дата</dt>
+              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.slotDate}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-[13px] text-text-secondary">Время</dt>
+              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.slotTime}</dd>
+            </div>
+            {appointment.address && (
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-[13px] text-text-secondary">Адрес</dt>
+                <dd className="text-right text-[13px] font-medium text-foreground">{appointment.address}</dd>
+              </div>
+            )}
+          </dl>
+          <button
+            type="button"
+            data-testid="booking-done-calendar-btn"
+            onClick={() => { if (appointment) downloadCalendar(appointment) }}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+          >
+            <CalendarPlus size={16} />
+            Добавить в календарь
+          </button>
+        </div>
+      )}
 
       {/* Favorite prompt */}
       <div className="mb-6 w-full">

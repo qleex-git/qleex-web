@@ -98,6 +98,10 @@ export function useBookingFlow({
   // /bookings twice — backend would reject one with a slot-conflict, but the user sees a
   // confusing error toast for what looks like a successful booking.
   const confirmingRef = useRef(false)
+  // C1 — set true by the post-auth resume in handleSelectSlot's onComplete so the
+  // service-prefill effect (which re-runs when `open` flips back to true) does not
+  // clobber the restored 'confirm' step back to 'date'/'variant'.
+  const resumeAfterAuthRef = useRef(false)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     master.id, date, service?.id ?? '', selectedVariant?.id, additionalServiceIds,
@@ -235,12 +239,25 @@ export function useBookingFlow({
 
   function handleSelectSlot(s: { startsAt: string; endsAt: string }) {
     track('slot_selected', { startsAt: s.startsAt, masterId: master.id })
-    // Auth gate lives here now (commit point). Anonymous users browse freely up to this tap.
-    // Close cleanly (confirmClose, no abandon-prompt — this is a gate redirect, not a user close)
-    // then hand off to the auth sheet.
+    // Auth gate lives here (commit point). Anonymous users browse freely up to this tap.
+    // C1 — this is the highest-value conversion moment: DO NOT reset/discard the
+    // selection. Keep the picked slot in state and hand off to the global auth sheet
+    // with an onComplete that RESTORES the slot and resumes at the confirm step. The
+    // booking sheet is only closed (its state survives — BookingSheet stays mounted);
+    // we never reset() and never dismissIntent(), because we still intend to finish
+    // this booking.
     if (!isAuthenticated) {
-      confirmClose()
-      openAuth()
+      setSlot(s)
+      openAuth({
+        registrationContext: 'CLIENT',
+        onComplete: () => {
+          resumeAfterAuthRef.current = true
+          setSlot(s)
+          setStep('confirm')
+          onOpenChange(true)
+        },
+      })
+      onOpenChange(false)
       return
     }
     setSlot(s)
@@ -359,6 +376,12 @@ export function useBookingFlow({
 
   // Service prefill — skip service step when initialServiceId is provided
   useEffect(() => {
+    // C1 — the post-auth resume re-opens the sheet with the selection intact and the
+    // step already advanced to 'confirm'; don't let prefill reset it back to 'date'.
+    if (resumeAfterAuthRef.current) {
+      resumeAfterAuthRef.current = false
+      return
+    }
     if (!open || !initialServiceId) return
     const matched = activeServices.find((s) => s.id === initialServiceId)
     if (matched) {

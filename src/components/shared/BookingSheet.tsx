@@ -24,6 +24,7 @@ import { useBookingFlow } from '@/components/shared/booking-steps/useBookingFlow
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { WaitlistSheet } from '@/components/shared/WaitlistSheet'
 import { isWaitlistEnabled } from '@/lib/features'
+import { masterFullAddress } from '@/lib/location/master-address'
 import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
@@ -151,6 +152,20 @@ export function BookingSheet({
           {currentStep === 'done' && (
             <BookingStepDone
               {...doneStep}
+              // At the done step the selection is still in state, so confirmStep.viewModel
+              // (localised copy) + slotStep.selectedSlot (raw ISO) + master (address) give
+              // us everything the summary + .ics export need without a new flow contract.
+              appointment={confirmStep.viewModel && slotStep.selectedSlot ? {
+                serviceTitle: confirmStep.viewModel.variantName
+                  ? `${confirmStep.viewModel.serviceTitle} — ${confirmStep.viewModel.variantName}`
+                  : confirmStep.viewModel.serviceTitle,
+                masterName: confirmStep.viewModel.masterName,
+                slotDate: confirmStep.viewModel.slotDate,
+                slotTime: confirmStep.viewModel.slotTime,
+                startsAt: slotStep.selectedSlot.startsAt,
+                endsAt: slotStep.selectedSlot.endsAt,
+                address: masterFullAddress(master) ?? undefined,
+              } : undefined}
               className={stepMotion.className}
             />
           )}
