@@ -9,6 +9,8 @@ export {
   landmarksApi,
   type LandmarkOption,
   type LandmarkType,
+  cityWaitlistApi,
+  type CityWaitlistSubscription,
   mastersApi,
   bookingsApi,
   reviewsApi,

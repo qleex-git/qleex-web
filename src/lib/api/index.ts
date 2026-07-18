@@ -5,6 +5,7 @@
 export { authApi } from './auth'
 export { citiesApi, type CityDto } from './cities'
 export { landmarksApi, type LandmarkOption, type LandmarkType } from './landmarks'
+export { cityWaitlistApi, type CityWaitlistSubscription } from './city-waitlist'
 export { mastersApi } from './masters'
 export { bookingsApi } from './bookings'
 export { reviewsApi, type ReviewSummary, type RatingCount, type ReviewShowcase, type ShowcaseReview, type ReviewStats } from './reviews'

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { TimeInput } from '@/components/master/TimeInput'
 import { useAddToWaitlist, useClaimWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
 import { track } from '@/lib/analytics'
+import { cityWaitlistApi } from '@/lib/api'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
@@ -37,9 +38,9 @@ type WaitlistSheetProps = MasterSlotWaitlistProps | CitySupplyWaitlistProps
  * Client waitlist sheet — two shapes discriminated by `mode`:
  *  - default / `mode="master"` — the original per-slot queue (BookingSheet uses this).
  *  - `mode="city-supply"`      — empty-catalog demand-capture CTA when a city has no
- *                                masters yet. Analytics-only today: there is NO backend
- *                                city-waitlist endpoint, so it records the intent + softly
- *                                confirms. Wire a real endpoint before promising email/push.
+ *                                masters yet. Persists the demand server-side via
+ *                                `cityWaitlistApi.subscribe` (public, anonymous-friendly)
+ *                                and records analytics; a soft toast confirms.
  *
  * The dispatcher deliberately calls no hooks so each arm can call its own
  * hooks unconditionally (rules-of-hooks).
@@ -51,10 +52,20 @@ export function WaitlistSheet(props: WaitlistSheetProps) {
 }
 
 function CitySupplyWaitlistSheet({ open, onOpenChange, cityName, query }: CitySupplyWaitlistProps) {
-  const handleNotify = () => {
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleNotify = async () => {
+    if (submitting) return
+    setSubmitting(true)
     track('catalog_supply_waitlist_requested', { city: cityName, ...(query ? { query } : {}) })
-    toast.success(`Спасибо! Мы сообщим, когда в городе ${cityName} появятся мастера.`)
-    onOpenChange(false)
+    try {
+      await cityWaitlistApi.subscribe({ cityName, ...(query ? { query } : {}) })
+      toast.success(`Спасибо! Мы сообщим, когда в городе ${cityName} появятся мастера.`)
+      onOpenChange(false)
+    } catch {
+      toast.error('Не удалось сохранить заявку. Попробуйте ещё раз.')
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -69,7 +80,8 @@ function CitySupplyWaitlistSheet({ open, onOpenChange, cityName, query }: CitySu
           В городе {cityName} пока нет мастеров{query ? ` по запросу «${query}»` : ''}. Оставьте
           заявку — как только они появятся, мы откроем запись.
         </p>
-        <Button className="w-full" onClick={handleNotify} data-testid="supply-waitlist-notify">
+        <Button className="w-full" onClick={handleNotify} disabled={submitting} data-testid="supply-waitlist-notify">
+          {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Сообщить, когда появятся мастера
         </Button>
       </div>
