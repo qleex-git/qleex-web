@@ -6,7 +6,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { ResponsiveSheet } from './ResponsiveSheet'
-import { StepProgressBar, BookingStepDone } from '@/components/shared/booking-steps'
+import { StepProgressBar, BookingStepDone, BookingStepDate } from '@/components/shared/booking-steps'
 import { useSalonCatalog, useSalonServiceMasters, useSalonAnySlots } from '@/hooks/useSalonBooking'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi } from '@/lib/api'
@@ -65,6 +65,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   // Synchronous re-entrancy guard for the commit mutation (isPending updates a
   // tick late, so a fast double-tap could otherwise fire two bookings).
   const submittingRef = useRef(false)
+  // Scroll target: after a date is picked in the calendar, bring the slots into view.
+  const slotsAnchorRef = useRef<HTMLDivElement>(null)
 
   // Reset state when the sheet transitions from closed → open, re-seeding from props.
   // Tracking the previous-open state via ref avoids resetting on every re-render while
@@ -297,17 +299,19 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
         {/* ═══ STEP 3: TIME ═══ */}
         {step === 'time' && (
           <div className="space-y-4" data-testid="step-time">
-            {/* Date picker */}
-            <div>
-              <input
-                aria-label="Дата записи"
-                type="date"
-                value={date}
-                min={todayStr()}
-                onChange={e => { setDate(e.target.value); setSelectedSlot(null) }}
-                className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground"
-              />
-            </div>
+            {/* Date — reuses the master month-calendar (BookingStepDate) in place of a
+                bare <input type=date>. No masterId is passed, so the per-master
+                availability shading + next-slot pin stay inert (their hooks are
+                guarded on !!masterId); onNext scrolls the slot list into view. */}
+            <BookingStepDate
+              date={date}
+              minDate={todayStr()}
+              formatTime={formatTime}
+              onDateChange={(d) => { setDate(d); setSelectedSlot(null) }}
+              onNext={() => slotsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+            />
+
+            <div ref={slotsAnchorRef} className="scroll-mt-2" />
 
             {/* Sort tabs (for any master) */}
             {isAnyMaster && (

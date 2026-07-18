@@ -47,6 +47,14 @@ vi.mock('@/stores/auth-sheet', () => ({
 }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
+// The salon date step reuses the master month-calendar (BookingStepDate), which
+// pulls in useQuery-backed availability hooks needing a QueryClientProvider.
+// These tests exercise the slot / confirm / auth flow, not the calendar — stub it.
+vi.mock('@/components/shared/booking-steps', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>
+  return { ...actual, BookingStepDate: () => null }
+})
+
 vi.mock('../ResponsiveSheet', () => ({
   ResponsiveSheet: ({ children, open, title }: { children: React.ReactNode; open: boolean; title: string }) =>
     open ? <div data-testid="sheet"><h2>{title}</h2>{children}</div> : null,
