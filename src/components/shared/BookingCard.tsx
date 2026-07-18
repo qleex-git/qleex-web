@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import dynamic from 'next/dynamic'
 
 const ReviewForm = dynamic(
@@ -25,6 +26,7 @@ import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { AlertTriangle, CalendarDays, Clock, CreditCard, Loader2, MessageCircle, Star } from 'lucide-react'
 import { initials } from '@/lib/format'
+import { toast } from 'sonner'
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
@@ -78,6 +80,7 @@ export function BookingCard({
   const cancel = useCancelBooking()
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { motionOK } = useMotion()
   const { isSeen, markSeen } = useSeenIds('bookings')
@@ -225,17 +228,38 @@ export function BookingCard({
       )}
 
       {/* ═══ ACTIONS ═══ */}
+      {/* HIGH-fix: route cancel through a confirmation dialog that surfaces the
+          cancellation policy — no more one-tap irreversible cancel. The policy
+          message is shown in the dialog regardless of the card's payments gate. */}
       {canCancel && (
-        <button
-          data-testid="booking-card-cancel-btn"
-          className="w-full rounded-full border border-state-error/20 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/5"
-          onClick={(e) => { e.stopPropagation(); cancel.mutate({ id: booking.id }) }}
-          disabled={locked || cancel.isPending}
-        >
-          {getAction(booking.id) === 'cancel'
-            ? <span className="flex items-center justify-center gap-1.5"><Loader2 className="size-4 animate-spin" />Отменяем…</span>
-            : 'Отменить запись'}
-        </button>
+        <>
+          <button
+            data-testid="booking-card-cancel-btn"
+            className="w-full rounded-full border border-state-error/20 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+            onClick={(e) => { e.stopPropagation(); setCancelConfirmOpen(true) }}
+            disabled={locked || cancel.isPending}
+          >
+            {getAction(booking.id) === 'cancel'
+              ? <span className="flex items-center justify-center gap-1.5"><Loader2 className="size-4 animate-spin" />Отменяем…</span>
+              : 'Отменить запись'}
+          </button>
+          <ConfirmDestructiveDialog
+            open={cancelConfirmOpen}
+            onOpenChange={setCancelConfirmOpen}
+            title="Отменить запись?"
+            description={booking.cancellation?.message ?? 'Это действие нельзя отменить.'}
+            confirmLabel="Да, отменить"
+            pendingLabel="Отменяем…"
+            cancelLabel="Назад"
+            pending={cancel.isPending}
+            onConfirm={() => cancel.mutate(
+              { id: booking.id },
+              // No un-cancel endpoint → success toast only (no UNDO action).
+              { onSuccess: () => { toast.success('Запись отменена'); setCancelConfirmOpen(false) } },
+            )}
+            testId="booking-card-cancel"
+          />
+        </>
       )}
 
       {isPaymentsEnabled() && userRole === 'CLIENT' &&

@@ -8,12 +8,14 @@ import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCar
 import { SwipeableBookingCard } from '@/components/shared/SwipeableBookingCard'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import { CalendarDays, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 import { ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
+import { toast } from 'sonner'
 
 const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
@@ -50,6 +52,7 @@ function BookingsPageInner() {
   const [autoOpenReview, setAutoOpenReview] = useState(false)
   const [activeTab, setActiveTab] = useState('upcoming')
   const [masterQuery, setMasterQuery] = useState('')
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null)
 
   const upcoming = useMemo(
     () =>
@@ -77,6 +80,18 @@ function BookingsPageInner() {
 
   // Reset filter on tab switch (wrapped in tab setter, not useEffect)
   const handleTabChange = (tab: string) => { setActiveTab(tab); setMasterQuery('') }
+
+  // HIGH-fix: swipe/tap "cancel" opens a confirmation dialog instead of firing
+  // the irreversible mutation directly. The dialog surfaces the cancellation
+  // policy (free-until / deposit-forfeit) at the decision point.
+  const confirmCancel = () => {
+    if (!cancelTarget) return
+    cancelMutation.mutate(
+      { id: cancelTarget.id },
+      // No un-cancel endpoint exists → success toast only (no UNDO action).
+      { onSuccess: () => { toast.success('Запись отменена'); setCancelTarget(null) } },
+    )
+  }
 
   useOpenBookingFromQuery({
     bookings,
@@ -232,7 +247,7 @@ function BookingsPageInner() {
                   booking={b}
                   userRole="CLIENT"
                   index={i}
-                  onCancel={(id) => cancelMutation.mutate({ id })}
+                  onCancel={() => setCancelTarget(b)}
                   cancelPending={cancelMutation.isPending && cancelMutation.variables?.id === b.id}
                   onTap={() => setSelectedBooking(b)}
                 />
@@ -251,6 +266,19 @@ function BookingsPageInner() {
         open={!!selectedBooking}
         autoOpenReview={autoOpenReview}
         onOpenChange={(v) => { if (!v) { setSelectedBooking(null); setAutoOpenReview(false) } }}
+      />
+
+      <ConfirmDestructiveDialog
+        open={!!cancelTarget}
+        onOpenChange={(v) => { if (!v) setCancelTarget(null) }}
+        title="Отменить запись?"
+        description={cancelTarget?.cancellation?.message ?? 'Это действие нельзя отменить.'}
+        confirmLabel="Да, отменить"
+        pendingLabel="Отменяем…"
+        cancelLabel="Назад"
+        pending={cancelMutation.isPending && cancelMutation.variables?.id === cancelTarget?.id}
+        onConfirm={confirmCancel}
+        testId="booking-cancel"
       />
     </PullToRefreshWrapper>
   )
