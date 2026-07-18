@@ -118,6 +118,9 @@ jobs:
             NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED=${{ secrets.NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED || '' }}
             NEXT_PUBLIC_PAYMENTS_ENABLED=${{ secrets.NEXT_PUBLIC_PAYMENTS_ENABLED || '' }}
             NEXT_PUBLIC_FULL_CARD_ENABLED=${{ secrets.NEXT_PUBLIC_FULL_CARD_ENABLED || '' }}
+            # Mobile contextual header (slim back+title). Ramped ON 2026-07-18 (default 'true');
+            # set repo var NEXT_PUBLIC_CONTEXTUAL_HEADER=false to disable without a code change.
+            NEXT_PUBLIC_CONTEXTUAL_HEADER=${{ vars.NEXT_PUBLIC_CONTEXTUAL_HEADER || 'true' }}
             # Product feature flags (2026-06-24) — each must agree with backend app.<feature>.enabled.
             # Set as repo secrets; absent secret → '' → false (feature dark).
             NEXT_PUBLIC_PAIR_CHAT_ENABLED=${{ secrets.NEXT_PUBLIC_PAIR_CHAT_ENABLED || '' }}

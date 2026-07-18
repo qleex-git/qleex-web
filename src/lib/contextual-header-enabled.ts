@@ -6,11 +6,14 @@
  * mobile chrome; the bottom tab bar owns primary navigation. Desktop is
  * unchanged (keeps the full `TopBar`). Home keeps its own hero header.
  *
- * Controlled via NEXT_PUBLIC_CONTEXTUAL_HEADER env var (default: false).
+ * Controlled via NEXT_PUBLIC_CONTEXTUAL_HEADER env var (build-time inlined).
  * NOTE: NEXT_PUBLIC_* vars are INLINED AT BUILD TIME by Next.js — toggling this
- * requires a rebuild + redeploy, not just a container/Lockbox env change (same
- * mechanism as isPaymentsEnabled). Dark-launch: ship default-off, validate on a
- * real device at 375/390px, then ramp by rebuilding with the var set to 'true'.
+ * requires a rebuild + redeploy (same mechanism as isPaymentsEnabled).
+ * RAMPED 2026-07-18: deploy-frontend.yml sets the build-arg 'true' by default
+ * (`vars.NEXT_PUBLIC_CONTEXTUAL_HEADER || 'true'`), so prod builds it ON. To
+ * disable without a code change, set the repo variable to 'false'. Recommend a
+ * real-device pass at 375/390px after the first deploy (watch for a page's own
+ * body <h1> duplicating the nav-bar title on subpages).
  */
 export function isContextualHeaderEnabled(): boolean {
   return process.env.NEXT_PUBLIC_CONTEXTUAL_HEADER === 'true'
