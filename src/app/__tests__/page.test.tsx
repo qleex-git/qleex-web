@@ -26,7 +26,7 @@ function renderWithCtx(ctx = 'dev') {
 describe('HomePage', () => {
   it('renders hero heading', () => {
     renderWithCtx()
-    expect(screen.getByText(/Запись к мастеру/)).toBeInTheDocument()
+    expect(screen.getByText(/Мгновенная запись/)).toBeInTheDocument()
   })
 
   it('renders CTA button linking to /masters', () => {
