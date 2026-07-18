@@ -25,7 +25,11 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         // Base shape + typography. Tinted bg + soft border = the field reads
         // as an inset card on white dialogs/surfaces without needing a heavy
         // stroke — same pattern Stripe / Linear use.
-        "h-12 w-full min-w-0 rounded-xl border px-3.5 text-sm outline-none transition-all",
+        // 14px at rest; bumped to 16px on coarse-pointer (touch) devices so
+        // iOS Safari doesn't auto-zoom the viewport on focus — it zooms any
+        // focused input whose font-size is < 16px. Same [@media(pointer:coarse)]
+        // axis the buttons use for 44px tap targets; desktop keeps the 14px.
+        "h-12 w-full min-w-0 rounded-xl border px-3.5 text-sm [@media(pointer:coarse)]:text-base outline-none transition-all",
         "bg-surface-tinted text-foreground placeholder:text-text-placeholder",
         "selection:bg-primary selection:text-primary-foreground",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
