@@ -105,7 +105,7 @@ export function BusinessLanding() {
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <BusinessCtaButton
               place="hero"
-              className="rounded-full bg-foreground px-9 py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+              className="rounded-full bg-foreground px-9 py-3.5 text-sm font-bold text-background transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
             >
               Создать профиль
             </BusinessCtaButton>
@@ -279,7 +279,7 @@ function FeatureCard({
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
     <li className="flex gap-5 rounded-2xl border border-border-default bg-card p-5">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-white">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-background">
         {n}
       </div>
       <div>

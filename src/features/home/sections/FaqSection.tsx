@@ -35,7 +35,7 @@ export function FaqSection() {
                     <p>Создайте аккаунт, укажите услуги и расписание — мы проверим профиль и откроем доступ к записям. Обычно это занимает до 24 часов.</p>
                     <button
                       onClick={() => openAuth({ registrationContext: 'MASTER' })}
-                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-background transition-transform hover:scale-[1.03] active:scale-[0.98]"
                     >
                       Создать профиль мастера
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L8 4m3 3L8 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>

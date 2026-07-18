@@ -43,7 +43,7 @@ export function CtaBannerSection() {
               <CrossDomainLink
                 targetCtx="master"
                 path="/auth"
-                className="rounded-full bg-foreground px-8 py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+                className="rounded-full bg-foreground px-8 py-3.5 text-sm font-bold text-background transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
               >
                 Войти как мастер
               </CrossDomainLink>
