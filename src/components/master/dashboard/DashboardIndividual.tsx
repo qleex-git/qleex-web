@@ -190,50 +190,9 @@ export function DashboardIndividual() {
         </Link>
       )}
 
-      {/* ═══ STATS GRID ═══ */}
-      <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Сегодня" value={todayBookings.length} sub="записей" icon={<CalendarDays size={16} />} color="text-primary" />
-        <StatCard
-          label="Предстоящие"
-          value={upcomingAll.length}
-          sub="всего"
-          icon={<CalendarDays size={16} />}
-          color="text-accent"
-        />
-        <StatCard label="Завершено" value={stats?.completedBookings ?? 0} sub={stats ? 'визитов' : '—'} icon={<TrendingUp size={16} />} color="text-state-success" />
-        <div className="rounded-2xl border border-border-rest bg-card p-4">
-          <div className="flex items-center gap-2">
-            <Star size={16} className="text-accent" />
-            <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
-          </div>
-          {stats?.averageRating != null ? (
-            <>
-              <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
-                {stats.averageRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
-              </p>
-              <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
-            </>
-          ) : (
-            <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
-          )}
-        </div>
-      </div>
-
-      {/* ═══ EARNINGS ═══ */}
-      <EarningsSection />
-
-      {/* ═══ GROWTH — share link lives where masters look daily, not behind settings ═══ */}
-      {myProfile?.slug && <ShareProfileCard slug={myProfile.slug} source="dashboard" />}
-
-      {/* ═══ QUICK ACTIONS ═══ */}
-      <div data-testid="master-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
-        <QuickAction href="/master/schedule" icon={<CalendarDays size={16} />} label="Расписание" />
-        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
-        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
-      </div>
-
-      {/* ═══ TODAY'S BOOKINGS ═══ */}
+      {/* ═══ TODAY'S BOOKINGS — triage lead: what's happening NOW, right under the pending strip. ═══
+          Audit C3: the cockpit must answer «что делать сейчас», not «как дела». Lifted from the
+          bottom of the page to the top of the content stack; earnings/stats now sit below. */}
       <section>
         <div className="flex items-center gap-2">
           <h2 className="font-display text-[18px] font-semibold text-foreground">Сегодня</h2>
@@ -270,7 +229,7 @@ export function DashboardIndividual() {
         )}
       </section>
 
-      {/* ═══ UPCOMING ═══ */}
+      {/* ═══ UPCOMING — near-term work, follows «Сегодня» ═══ */}
       {upcoming.length > 0 && (
         <section>
           <h2 className="font-display text-[18px] font-semibold text-foreground">Ближайшие</h2>
@@ -281,6 +240,49 @@ export function DashboardIndividual() {
           </div>
         </section>
       )}
+
+      {/* ═══ STATS GRID — occupancy snapshot: below the triage lists, above the earnings block ═══ */}
+      <div data-testid="master-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Сегодня" value={todayBookings.length} sub="записей" icon={<CalendarDays size={16} />} color="text-primary" />
+        <StatCard
+          label="Предстоящие"
+          value={upcomingAll.length}
+          sub="всего"
+          icon={<CalendarDays size={16} />}
+          color="text-accent"
+        />
+        <StatCard label="Завершено" value={stats?.completedBookings ?? 0} sub={stats ? 'визитов' : '—'} icon={<TrendingUp size={16} />} color="text-state-success" />
+        <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <div className="flex items-center gap-2">
+            <Star size={16} className="text-accent" />
+            <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+          </div>
+          {stats?.averageRating != null ? (
+            <>
+              <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+                {stats.averageRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
+              </p>
+              <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+            </>
+          ) : (
+            <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+          )}
+        </div>
+      </div>
+
+      {/* ═══ QUICK ACTIONS ═══ */}
+      <div data-testid="master-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <QuickAction href="/master/profile" icon={<User size={16} />} label="Мой профиль" />
+        <QuickAction href="/master/schedule" icon={<CalendarDays size={16} />} label="Расписание" />
+        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
+        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
+      </div>
+
+      {/* ═══ EARNINGS — moved below the fold: «как дела», not «что делать сейчас» (audit C3) ═══ */}
+      <EarningsSection />
+
+      {/* ═══ GROWTH — share link lives where masters look daily, not behind settings ═══ */}
+      {myProfile?.slug && <ShareProfileCard slug={myProfile.slug} source="dashboard" />}
     </div>
   )
 }

@@ -170,7 +170,55 @@ export function DashboardSalon() {
         </div>
       ) : null}
 
-      {/* ═══ CHART SECTION ═══ */}
+      {/* ═══ SALON HEALTH STRIP ═══ */}
+      {stats && (
+        <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] text-foreground/40" data-testid="salon-health-strip">
+          <span className="inline-flex items-center gap-1">
+            <Users size={12} /> {stats.activeMasterCount} мастеров
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <User size={12} /> {stats.uniqueClients} клиентов
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <UserX size={12} /> {stats.noShowCount} неявок
+          </span>
+        </div>
+      )}
+
+      {/* ═══ MASTER BREAKDOWN — who's producing now; operational, stays above the earnings chart ═══ */}
+      {stats && (
+        <section>
+          <h2 className="mb-3 font-display text-[18px] font-semibold text-foreground">По мастерам</h2>
+
+          {/* Top performers */}
+          {performers && (
+            <div className="mb-3 flex flex-wrap gap-2" data-testid="top-performers">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                <TrendingUp size={11} /> Выручка: {performers.topRevenue.displayName}
+              </span>
+              {performers.topRating && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                  <Star size={11} /> Рейтинг: {performers.topRating.displayName}
+                </span>
+              )}
+            </div>
+          )}
+
+          <MasterBreakdownTable rows={stats.masters} />
+        </section>
+      )}
+
+      {/* ═══ QUICK ACTIONS ═══ */}
+      <div data-testid="salon-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <QuickAction href="/master/calendar" icon={<CalendarDays size={16} />} label="Календарь" />
+        <QuickAction href="/master/salon" icon={<Users size={16} />} label="Мастера" />
+        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
+        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
+      </div>
+
+      {/* ═══ CHART SECTION («Динамика» / earnings) — triage re-sequence (audit C3): moved below the
+          operational content (health · «По мастерам» · quick actions) so the salon cockpit leads with
+          «что происходит», and «как дела» (the earnings chart) sits below the fold. ═══ */}
       {stats && (
         <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
@@ -220,52 +268,6 @@ export function DashboardSalon() {
           )}
         </section>
       )}
-
-      {/* ═══ SALON HEALTH STRIP ═══ */}
-      {stats && (
-        <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] text-foreground/40" data-testid="salon-health-strip">
-          <span className="inline-flex items-center gap-1">
-            <Users size={12} /> {stats.activeMasterCount} мастеров
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <User size={12} /> {stats.uniqueClients} клиентов
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <UserX size={12} /> {stats.noShowCount} неявок
-          </span>
-        </div>
-      )}
-
-      {/* ═══ MASTER BREAKDOWN ═══ */}
-      {stats && (
-        <section>
-          <h2 className="mb-3 font-display text-[18px] font-semibold text-foreground">По мастерам</h2>
-
-          {/* Top performers */}
-          {performers && (
-            <div className="mb-3 flex flex-wrap gap-2" data-testid="top-performers">
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
-                <TrendingUp size={11} /> Выручка: {performers.topRevenue.displayName}
-              </span>
-              {performers.topRating && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
-                  <Star size={11} /> Рейтинг: {performers.topRating.displayName}
-                </span>
-              )}
-            </div>
-          )}
-
-          <MasterBreakdownTable rows={stats.masters} />
-        </section>
-      )}
-
-      {/* ═══ QUICK ACTIONS ═══ */}
-      <div data-testid="salon-dashboard-actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <QuickAction href="/master/calendar" icon={<CalendarDays size={16} />} label="Календарь" />
-        <QuickAction href="/master/salon" icon={<Users size={16} />} label="Мастера" />
-        <QuickAction href="/master/services" icon={<Settings size={16} />} label="Услуги" />
-        <QuickAction href="/master/bookings" icon={<CalendarDays size={16} />} label="Все записи" />
-      </div>
     </div>
   )
 }
