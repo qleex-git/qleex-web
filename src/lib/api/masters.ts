@@ -85,6 +85,10 @@ export const mastersApi = {
      */
     bbox?: string;
     specialization?: string;
+    /** Named metro station — exact, case-insensitive. Moscow-only data today. */
+    metro?: string;
+    /** Named city district — exact, case-insensitive. Moscow-only data today. */
+    district?: string;
     /** Явный opt-in ярусной выдачи (чипы «Популярные услуги»); работает только вместе с q+category. */
     tiered?: boolean;
   } = {}) =>
@@ -106,6 +110,8 @@ export const mastersApi = {
         radiusKm: params.radiusKm,
         bbox: params.bbox,
         specialization: params.specialization,
+        metro: params.metro,
+        district: params.district,
         tiered: params.tiered || undefined,
       }),
     }),
@@ -120,6 +126,7 @@ export const mastersApi = {
     city?: string; salonId?: string; q?: string; sort?: string;
     category?: string; priceMin?: number; priceMax?: number;
     minRating?: number; latitude?: number; longitude?: number; radiusKm?: number; bbox?: string; specialization?: string;
+    metro?: string; district?: string;
   }) =>
     api.get<ApiResponse<MasterCatalogPage>>('/public/masters/availability', {
       params: cleanParams({
@@ -140,6 +147,8 @@ export const mastersApi = {
         radiusKm: params.radiusKm,
         bbox: params.bbox,
         specialization: params.specialization,
+        metro: params.metro,
+        district: params.district,
       }),
     }),
 

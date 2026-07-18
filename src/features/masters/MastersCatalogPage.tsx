@@ -11,6 +11,7 @@ import { isMastersAvailabilityEnabled } from '@/lib/masters-availability'
 import { useCatalogGeo } from '@/hooks/useCatalogGeo'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
 import { RadiusFilterChips } from '@/components/masters/RadiusFilterChips'
+import { MetroDistrictFilter } from '@/components/masters/MetroDistrictFilter'
 import { trackRadiusFilter } from '@/lib/location/analytics'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { ScrollToTopButton } from '@/components/shared/ScrollToTopButton'
@@ -388,19 +389,32 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
               {/* Spacer before content */}
               <div className="mb-6" />
 
-              {/* Radius filter chips (Yandex-Eda-style) — grid view only; the map
-                  view has its own radius control. Selecting a radius acquires
-                  location on first tap, then refines. */}
-              {viewMode !== 'map' && geo.geoPermission.isSupported && (
-                <RadiusFilterChips
-                  className="mb-4"
-                  activeRadiusKm={filters.nearbyActive ? (filters.masterFilters.radiusKm ?? null) : null}
-                  disabled={geo.gpsAskActive}
-                  onSelect={(km) => {
-                    trackRadiusFilter({ radiusKm: km })
-                    geo.setRadius(km)
-                  }}
-                />
+              {/* Location filter row (Yandex-Eda-style) — grid view only. Radius
+                  chips need geo; the metro/district picker self-hides in cities
+                  without landmark data (Moscow-only today). */}
+              {viewMode !== 'map' && (
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  {geo.geoPermission.isSupported && (
+                    <RadiusFilterChips
+                      activeRadiusKm={filters.nearbyActive ? (filters.masterFilters.radiusKm ?? null) : null}
+                      disabled={geo.gpsAskActive}
+                      onSelect={(km) => {
+                        trackRadiusFilter({ radiusKm: km })
+                        geo.setRadius(km)
+                      }}
+                    />
+                  )}
+                  <MetroDistrictFilter
+                    metro={filters.masterFilters.metro ?? null}
+                    district={filters.masterFilters.district ?? null}
+                    onChange={(next) =>
+                      filters.updateUrl({
+                        metro: next.metro ?? undefined,
+                        district: next.district ?? undefined,
+                      })
+                    }
+                  />
+                </div>
               )}
 
               {/* Geo status */}

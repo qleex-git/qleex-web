@@ -17,6 +17,10 @@ export interface MasterFilters {
   latitude?: number
   longitude?: number
   radiusKm?: number
+  /** Named metro station (exact, case-insensitive). Moscow-only data today. XOR with {@link district}. */
+  metro?: string
+  /** Named city district (exact, case-insensitive). Moscow-only data today. XOR with {@link metro}. */
+  district?: string
   listingType?: ListingType
   /** Slot-accurate availability filter (YYYY-MM-DD). Activates the availability catalog. */
   availableDate?: string
@@ -43,6 +47,8 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   if (f.latitude != null) result.latitude = f.latitude
   if (f.longitude != null) result.longitude = f.longitude
   if (f.radiusKm != null) result.radiusKm = f.radiusKm
+  if (f.metro) result.metro = f.metro
+  if (f.district) result.district = f.district
   if (f.tiered) result.tiered = true
   return result
 }
@@ -94,6 +100,8 @@ export function useMastersAvailability(filters: MasterFilters, page: number, siz
         latitude: filters.latitude,
         longitude: filters.longitude,
         radiusKm: filters.radiusKm,
+        metro: filters.metro,
+        district: filters.district,
       }).then((r) => r.data.data ?? EMPTY_PAGE),
     enabled,
     placeholderData: keepPreviousData,

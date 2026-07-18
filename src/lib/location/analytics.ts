@@ -150,3 +150,12 @@ export function trackLocationHelpOpened(args: {
 export function trackRadiusFilter(args: { radiusKm: number | null }) {
   track('catalog_radius_filter', args)
 }
+
+/** Catalog metro/district filter pick or reset (no free-text — the chosen
+ *  landmark name is a public, low-cardinality value). */
+export function trackMetroDistrictFilter(args: {
+  outcome: 'metro' | 'district' | 'reset'
+  name?: string
+}) {
+  track('catalog_metro_district_filter', args)
+}

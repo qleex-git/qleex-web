@@ -23,6 +23,7 @@ export function parseFiltersFromParams(params: URLSearchParams): {
   sort: MasterSort; category?: ServiceCategory; specialization?: string; priceMin?: number; priceMax?: number
   minRating?: number; availableToday?: boolean
   latitude?: number; longitude?: number; radiusKm?: number
+  metro?: string; district?: string
   availableDate?: string; timesOfDay: TimeOfDayToken[]; tiered: boolean
 } {
   return {
@@ -40,6 +41,8 @@ export function parseFiltersFromParams(params: URLSearchParams): {
     latitude: params.get('latitude') ? Number(params.get('latitude')) : undefined,
     longitude: params.get('longitude') ? Number(params.get('longitude')) : undefined,
     radiusKm: params.get('radiusKm') ? Number(params.get('radiusKm')) : undefined,
+    metro: params.get('metro') || undefined,
+    district: params.get('district') || undefined,
     availableDate: params.get('date') || undefined,
     timesOfDay: parseTimesOfDay(params.get('tod')),
   }
@@ -55,6 +58,8 @@ function countActiveFilters(f: ReturnType<typeof parseFiltersFromParams>): numbe
   if (f.minRating != null) n++
   if (f.availableToday) n++
   if (f.latitude != null) n++
+  if (f.metro) n++
+  if (f.district) n++
   if (f.availableDate) n++
   if (f.timesOfDay.length > 0) n++
   return n
@@ -122,6 +127,8 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     latitude: urlFilters.latitude,
     longitude: urlFilters.longitude,
     radiusKm: urlFilters.radiusKm,
+    metro: urlFilters.metro,
+    district: urlFilters.district,
     availableDate: urlFilters.availableDate,
     timesOfDay: urlFilters.timesOfDay.length ? urlFilters.timesOfDay : undefined,
   }
