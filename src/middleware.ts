@@ -12,6 +12,13 @@ import {
   type HostContext,
 } from '@/lib/routes'
 import { CITY_COOKIE, setCityCookies } from '@/lib/city-cookie'
+
+/**
+ * Default city id used to CACHE a GeoIP miss (backend down / no IP / timeout).
+ * Mirrors `DEFAULT_CITY.id` in `stores/city.ts` — kept as a local literal so the
+ * edge-runtime middleware doesn't pull in the (payments) client store graph.
+ */
+const GEO_FALLBACK_CITY_ID = 'moscow'
 import { isStagingHost } from '@/lib/urls'
 import { getRequestHost } from '@/lib/getRequestHost'
 import { classifyUnknownHost } from '@/lib/classifyUnknownHost'
@@ -556,6 +563,15 @@ export async function middleware(request: NextRequest) {
       // waiting for client-side cookie hydration. Headers are mutable on
       // NextResponse from middleware.
       res.headers.set('x-detected-city-id', detected.cityId)
+    } else {
+      // Detection MISSED (no IP / backend down / 800 ms timeout). Cache the miss
+      // as the default city so we don't re-hit the (possibly struggling) backend
+      // on every subsequent page view of this cold-cookie visitor — that
+      // 800 ms-per-request retry storm is worst exactly during a backend outage.
+      // clarified=NOT_SET keeps the soft confirm plate armed, so a user who
+      // isn't actually in the default city can still correct it in one tap.
+      setCityCookies(res, GEO_FALLBACK_CITY_ID, 'NOT_SET')
+      res.headers.set('x-detected-city-id', GEO_FALLBACK_CITY_ID)
     }
   }
 

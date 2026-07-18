@@ -10,6 +10,8 @@ import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { isMastersAvailabilityEnabled } from '@/lib/masters-availability'
 import { useCatalogGeo } from '@/hooks/useCatalogGeo'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
+import { RadiusFilterChips } from '@/components/masters/RadiusFilterChips'
+import { trackRadiusFilter } from '@/lib/location/analytics'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { ScrollToTopButton } from '@/components/shared/ScrollToTopButton'
 import { cn } from '@/lib/utils'
@@ -372,6 +374,21 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             <main>
               {/* Spacer before content */}
               <div className="mb-6" />
+
+              {/* Radius filter chips (Yandex-Eda-style) — grid view only; the map
+                  view has its own radius control. Selecting a radius acquires
+                  location on first tap, then refines. */}
+              {viewMode !== 'map' && geo.geoPermission.isSupported && (
+                <RadiusFilterChips
+                  className="mb-4"
+                  activeRadiusKm={filters.nearbyActive ? (filters.masterFilters.radiusKm ?? null) : null}
+                  disabled={geo.gpsAskActive}
+                  onSelect={(km) => {
+                    trackRadiusFilter({ radiusKm: km })
+                    geo.setRadius(km)
+                  }}
+                />
+              )}
 
               {/* Geo status */}
               {geo.geoError && (

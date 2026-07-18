@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigation, Loader2 } from 'lucide-react'
 import { usePermission } from '@/hooks/usePermission'
 import { LocationPrePrompt } from '@/components/permissions/LocationPrePrompt'
+import { LocationHelpSheet } from '@/components/permissions/LocationHelpSheet'
 import { resolveCityFromPoint } from '@/lib/location/detect-city'
 import { trackCityDetect } from '@/lib/location/analytics'
 import type { City } from '@/stores/city'
@@ -26,6 +27,7 @@ type Status = 'idle' | 'locating' | 'denied' | 'unsupported' | 'notfound'
 export function DetectCityButton({ onDetected, className }: DetectCityButtonProps) {
   const perm = usePermission('geolocation')
   const [prePromptOpen, setPrePromptOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
   // Guard against (a) committing a city after the picker is dismissed mid-fix
   // (getCurrentPosition can't be cancelled) and (b) double-firing on rapid taps.
@@ -124,6 +126,17 @@ export function DetectCityButton({ onDetected, className }: DetectCityButtonProp
         {status === 'locating' ? 'Определяем…' : 'Определить автоматически'}
       </button>
       {hint && <p className="px-3 pb-1 text-xs text-text-muted">{hint}</p>}
+      {(status === 'denied' || status === 'unsupported') && (
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          data-testid="detect-city-help-button"
+          className="px-3 pb-1 text-xs font-medium text-primary hover:underline"
+        >
+          Как включить?
+        </button>
+      )}
+      <LocationHelpSheet open={helpOpen} onOpenChange={setHelpOpen} />
       <LocationPrePrompt
         open={prePromptOpen}
         onOpenChange={setPrePromptOpen}

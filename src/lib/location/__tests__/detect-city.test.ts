@@ -24,10 +24,17 @@ describe('resolveCityFromPoint — confidence gating', () => {
   })
 
   it('matches a non-Moscow served city by Russian name', async () => {
-    mockReverse.mockResolvedValue(suggestion('Чебоксары', '4'))
+    mockReverse.mockResolvedValue(suggestion('Чебоксары', '2'))
     const r = await resolveCityFromPoint(point, 200)
     expect(r.city?.name).toBe('Чебоксары')
-    expect(r.confidence).toBe('high') // city-level qc is fine for a city decision
+    expect(r.confidence).toBe('high') // street-grade qc → safe to pin
+  })
+
+  it('city-centroid-only qc_geo (4) → low (satellite-town misattribution guard)', async () => {
+    // DaData often attributes a satellite settlement to its oblast capital with
+    // qc_geo=4; even a tight accuracy must NOT silently pin — confirm instead.
+    mockReverse.mockResolvedValue(suggestion('Москва', '4'))
+    expect((await resolveCityFromPoint(point, 4000)).confidence).toBe('low')
   })
 
   it('coarse fix (desktop WiFi/IP) → low even with a resolved city', async () => {

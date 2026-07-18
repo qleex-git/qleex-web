@@ -120,6 +120,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Client already gone (e.g. a map-drag frame superseded + aborted before we
+  // got here)? Do no further work — don't spend a rate-limit token or a DaData
+  // quota unit on a response nobody will read.
+  if (req.signal?.aborted) {
+    return new NextResponse(null, { status: 499 })
+  }
+
   const ip = resolveClientIp(req)
   const limit = await checkRateLimit({ bucket: 'bff:dadata', identifier: ip, windowMs: RATE_WINDOW_MS, max: RATE_MAX })
   // Surface rate-limit metadata to the caller per draft-ietf-httpapi-ratelimit-
@@ -173,9 +180,24 @@ export async function POST(req: NextRequest) {
   const body = parsed as Record<string, unknown>
 
   if (isReverse) {
-    return handleReverse(body, token, rateHeaders, ip)
+    return handleReverse(body, token, rateHeaders, ip, req.signal)
   }
-  return handleSuggest(body, token, rateHeaders, ip)
+  return handleSuggest(body, token, rateHeaders, ip, req.signal)
+}
+
+/**
+ * Upstream abort signal: the 3 s budget OR the client going away (map-drag
+ * supersede / navigation), whichever fires first — so a cancelled client
+ * request actually cancels the DaData HTTP call instead of running to
+ * completion for a response nobody reads. Falls back to the timeout alone on
+ * runtimes without `AbortSignal.any` (Node < 20).
+ */
+function upstreamSignal(clientSignal: AbortSignal | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(3_000)
+  if (clientSignal && typeof AbortSignal.any === 'function') {
+    return AbortSignal.any([timeout, clientSignal])
+  }
+  return timeout
 }
 
 /** Daily-quota gate: degrade to empty (FE → manual entry) once the cap is hit. */
@@ -188,7 +210,7 @@ async function quotaExhausted(ip: string, rateHeaders: Record<string, string>): 
   )
 }
 
-async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string): Promise<NextResponse> {
+async function handleSuggest(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string, clientSignal?: AbortSignal): Promise<NextResponse> {
   const query = typeof body.query === 'string' ? body.query.slice(0, MAX_QUERY_LENGTH) : ''
   // Open suggestions from the first character — with a city restriction even one
   // letter yields useful in-city streets. Empty query still short-circuits (no
@@ -212,16 +234,22 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
   // a hung DaData call blocks the Node worker thread for the platform's
   // default fetch timeout (effectively unbounded), wiping the connection
   // pool under load.
-  const res = await fetch(SUGGEST_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Token ${token}`,
-    },
-    body: JSON.stringify({ query, count, ...extra }),
-    signal: AbortSignal.timeout(3_000),
-  })
+  let res: Response
+  try {
+    res = await fetch(SUGGEST_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Token ${token}`,
+      },
+      body: JSON.stringify({ query, count, ...extra }),
+      signal: upstreamSignal(clientSignal),
+    })
+  } catch {
+    // Abort (client gone / 3 s timeout) or network error → graceful empty.
+    return NextResponse.json({ suggestions: [] }, { status: 504, headers: rateHeaders })
+  }
 
   if (!res.ok) {
     // Log status only — DaData error bodies can echo the request payload
@@ -235,7 +263,7 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
   return NextResponse.json({ suggestions: data.suggestions ?? [] }, { headers: rateHeaders })
 }
 
-async function handleReverse(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string): Promise<NextResponse> {
+async function handleReverse(body: Record<string, unknown>, token: string, rateHeaders: Record<string, string>, ip: string, clientSignal?: AbortSignal): Promise<NextResponse> {
   const lat = typeof body.lat === 'number' ? body.lat : NaN
   const lon = typeof body.lon === 'number' ? body.lon : NaN
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -253,16 +281,22 @@ async function handleReverse(body: Record<string, unknown>, token: string, rateH
   }
 
   // F6 — see handleSuggest for timeout rationale.
-  const res = await fetch(GEOLOCATE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Token ${token}`,
-    },
-    body: JSON.stringify({ lat, lon, count, ...extra }),
-    signal: AbortSignal.timeout(3_000),
-  })
+  let res: Response
+  try {
+    res = await fetch(GEOLOCATE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Token ${token}`,
+      },
+      body: JSON.stringify({ lat, lon, count, ...extra }),
+      signal: upstreamSignal(clientSignal),
+    })
+  } catch {
+    // Abort (client gone / 3 s timeout) or network error → graceful empty.
+    return NextResponse.json({ suggestions: [] }, { status: 504, headers: rateHeaders })
+  }
 
   if (!res.ok) {
     console.warn(`[dadata] reverse upstream non-OK: ${res.status}`)

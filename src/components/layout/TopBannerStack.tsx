@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { InstallPromptBanner } from '@/components/shared/InstallPromptBanner'
 import { UpdateBanner } from '@/components/shared/UpdateBanner'
 import { OfflineBanner } from '@/components/shared/OfflineBanner'
-import { CityConfirmBanner } from '@/components/shared/CityConfirmBanner'
 import { EmailMissingBanner } from '@/components/email/EmailMissingBanner'
 
 /**
@@ -115,7 +114,7 @@ export function TopBannerStack({ showClientChrome }: TopBannerStackProps) {
       <InstallPromptBanner />
       <UpdateBanner />
       <OfflineBanner />
-      {showClientChrome && <CityConfirmBanner />}
+      {/* CityConfirmBanner moved to a bottom-anchored plate — mounted in layout. */}
       {showClientChrome && <EmailMissingBanner />}
     </div>
   )

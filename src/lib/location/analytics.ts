@@ -121,3 +121,32 @@ export function trackCityDetect(args: {
 }) {
   track('city_detect', args)
 }
+
+/**
+ * Travel city-mismatch nudge funnel: `shown` when the "Вы сейчас в …?" plate
+ * surfaces (granted GPS disagreed with the pinned city), `switch`/`stay` on the
+ * user's choice. City ids only — no coordinates.
+ */
+export function trackTravelNudge(args: {
+  outcome: 'shown' | 'switch' | 'stay'
+  fromCityId?: string
+  toCityId?: string
+}) {
+  track('city_travel_nudge', args)
+}
+
+/**
+ * Denied-permission recovery guide opened. `browser` is the coarse family the
+ * guide was tailored to; feeds "which browsers strand users most".
+ */
+export function trackLocationHelpOpened(args: {
+  browser: string
+  source?: 'detect_denied' | 'detect_unsupported'
+}) {
+  track('location_help_opened', args)
+}
+
+/** Catalog radius chip pick. `null` = «Рядом» (radius cap cleared). */
+export function trackRadiusFilter(args: { radiusKm: number | null }) {
+  track('catalog_radius_filter', args)
+}

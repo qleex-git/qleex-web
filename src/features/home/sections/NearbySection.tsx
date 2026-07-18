@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight, Home } from 'lucide-react'
 import { useMastersList } from '@/hooks/useMasters'
@@ -28,13 +28,18 @@ export function NearbySection() {
   const { permission, request } = useCurrentLocation()
   const [geoCoords, setGeoCoords] = useState<LatLng | null>(null)
   const savedAddresses = useSavedAddresses()
+  const requestedRef = useRef(false)
 
   // Silent geolocation — only auto-request when the browser has already
   // granted permission from a prior visit. A fresh user who never
   // granted geo sees the HOME fallback (if set) or no section at all.
   useEffect(() => {
     let cancelled = false
-    if (permission === 'granted' && !geoCoords) {
+    // Run-once gate (set synchronously) so React Strict Mode's dev double-invoke
+    // can't fire two concurrent getCurrentPosition lookups — same guard pattern
+    // as CityProvider's silent refine.
+    if (permission === 'granted' && !geoCoords && !requestedRef.current) {
+      requestedRef.current = true
       void request().then((coords) => {
         if (!cancelled && coords) setGeoCoords(coords)
       })

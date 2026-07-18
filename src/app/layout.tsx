@@ -7,8 +7,11 @@ import { TopBar } from '@/components/layout/TopBar'
 import { ClientMobileHeader } from '@/components/layout/ClientMobileHeader'
 import { isContextualHeaderEnabled } from '@/lib/contextual-header-enabled'
 import { BottomNav } from '@/components/layout/BottomNav'
+import { CityConfirmBanner } from '@/components/shared/CityConfirmBanner'
+import { CityTravelNudge } from '@/components/permissions/CityTravelNudge'
 import { ClientFooter } from '@/components/layout/ClientFooter'
 import { CityProvider } from '@/components/layout/CityProvider'
+import { LocationAutoPrompt } from '@/components/permissions/LocationAutoPrompt'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
 import { isOAuthIdentityConnectEnabled } from '@/lib/features'
 import { TopBannerStack } from '@/components/layout/TopBannerStack'
@@ -162,6 +165,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <Providers hostContext={hostContext} gaId={GA4_ID} nonce={nonce}>
           <CityProvider initialCityId={initialCityId} initialClarified={initialClarified} />
+          {showClientChrome && <LocationAutoPrompt initialClarified={initialClarified} />}
           <div className="flex min-h-dvh flex-col">
             {showClientChrome && (
               <DevChromeGate>
@@ -193,6 +197,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <BottomNav />
               </DevChromeGate>
             )}
+            {showClientChrome && <CityConfirmBanner />}
+            {showClientChrome && <CityTravelNudge />}
           </div>
         </Providers>
       </body>

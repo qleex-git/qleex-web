@@ -10,9 +10,17 @@ interface LocationPrePromptProps {
   onOpenChange: (open: boolean) => void
   onLocationGranted: (coords: { lat: number; lng: number; accuracy?: number }) => void
   onDismiss: () => void
+  /**
+   * Called when the native geolocation request fails (the user pressed Block,
+   * or a timeout / position-unavailable error). When provided, the PARENT owns
+   * the failure UX — it should close the sheet and fall back — and the inline
+   * error is NOT shown. When omitted (e.g. {@link DetectCityButton}), the sheet
+   * keeps its own inline error and stays open so the user can retry.
+   */
+  onError?: (message: string) => void
 }
 
-export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDismiss }: LocationPrePromptProps) {
+export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDismiss, onError }: LocationPrePromptProps) {
   const [requesting, setRequesting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,7 +39,14 @@ export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDis
       },
       () => {
         setRequesting(false)
-        setError('Не удалось получить доступ к геолокации')
+        const message = 'Не удалось получить доступ к геолокации'
+        if (onError) {
+          // Parent-owned failure UX (auto-prompt: close + remember + IP fallback).
+          onError(message)
+          onOpenChange(false)
+        } else {
+          setError(message)
+        }
       },
       { enableHighAccuracy: false, timeout: 10000 },
     )

@@ -140,8 +140,40 @@ export function getTimezoneByCity(cityName: string, cities?: City[]): string {
   return list.find((c) => c.name === cityName)?.timezone ?? 'Europe/Moscow'
 }
 
+/** Max number of recent cities kept in the persisted memory (most-recent-first). */
+export const MAX_RECENT_CITIES = 5
+
+/**
+ * Pure helper: prepend `id` to `ids`, deduping any existing occurrence, and cap
+ * at {@link MAX_RECENT_CITIES}. Most-recent-first. Never mutates the input.
+ */
+export function pushRecentCityId(ids: string[], id: string): string[] {
+  return [id, ...ids.filter((x) => x !== id)].slice(0, MAX_RECENT_CITIES)
+}
+
+/**
+ * Map a list of recent city ids → known {@link City} objects via the same
+ * {@link findCityByToken}/{@link FALLBACK_CITIES} lookup the rest of the app
+ * uses. Unknown ids are skipped. Pure — order is preserved.
+ */
+export function resolveRecentCities(ids: string[]): City[] {
+  const out: City[] = []
+  for (const id of ids) {
+    const city = findCityByToken(id)
+    if (city) out.push(city)
+  }
+  return out
+}
+
 interface CityState {
   selectedCity: City
+  /**
+   * Recently picked city ids, most-recent-first, deduped, capped at
+   * {@link MAX_RECENT_CITIES}. Surfaced at the top of the city picker for
+   * one-tap re-selection (Ozon/Avito/hh.ru pattern). Resolve to `City`
+   * objects via {@link resolveRecentCities}.
+   */
+  recentCityIds: string[]
   /**
    * `true` while the user has not explicitly picked a city. Set to `false`
    * once they confirm in the soft banner OR pick via the city sheet. Used
@@ -172,6 +204,7 @@ export const useCityStore = create<CityState>()(
       // first client mount (from cookie / x-detected-city-id) — see
       // `<CityProvider>` in app/layout.tsx.
       selectedCity: DEFAULT_CITY,
+      recentCityIds: [],
       isInferred: true,
       setInitialCity: (city, explicit = false) => {
         // Only reset if user hasn't made an explicit pick THIS session.
@@ -181,7 +214,12 @@ export const useCityStore = create<CityState>()(
         set({ selectedCity: city, isInferred: !explicit })
       },
       setCity: (city) => {
-        set({ selectedCity: city, isInferred: false })
+        set((state) => ({
+          selectedCity: city,
+          isInferred: false,
+          // Remember the last few explicitly-picked cities (most-recent-first).
+          recentCityIds: pushRecentCityId(state.recentCityIds, city.id),
+        }))
         // Mirror to cookie so SSR on next visit reads the explicit choice
         // without going through GeoIP again. Browsers persist the flag
         // independently from localStorage in case localStorage is disabled.
@@ -194,18 +232,29 @@ export const useCityStore = create<CityState>()(
       name: 'qleex-city',
       // Bump when the persisted shape changes so stale payloads from older clients
       // don't silently rehydrate into an invalid state (e.g. missing `timezone`).
-      version: 2,
+      version: 3,
       // Explicit field pick (re-audit N22): the previous `{...fallback,
       // ...p.selectedCity}` spread let ANY field in the persisted payload
       // rehydrate, including stale or hostile keys that a future deserializer
       // might trust. Picking known City fields by name makes the storage
       // contract explicit and prunes unknown keys on read.
       migrate: (persisted: unknown) => {
-        const p = persisted as { selectedCity?: Partial<City>; isInferred?: boolean } | null
+        const p = persisted as {
+          selectedCity?: Partial<City>
+          isInferred?: boolean
+          recentCityIds?: unknown
+        } | null
         const fallback = DEFAULT_CITY
+        // v3 — recentCityIds. Absent on v2 payloads → `[]`. When present,
+        // validate it's an array of strings (drop non-string entries) and cap
+        // at MAX_RECENT_CITIES, mirroring the same defensive posture as the
+        // City field-whitelisting below.
+        const recentCityIds = Array.isArray(p?.recentCityIds)
+          ? p.recentCityIds.filter((x): x is string => typeof x === 'string').slice(0, MAX_RECENT_CITIES)
+          : []
         const saved = p?.selectedCity
         if (!saved?.id || !saved.timezone || !saved.name || !saved.slug) {
-          return { selectedCity: fallback, isInferred: true } as CityState
+          return { selectedCity: fallback, isInferred: true, recentCityIds } as CityState
         }
         // Validate optional fields — an untrusted payload could set e.g.
         // `activeMasterCount: "evil"` or `availability: "UNSUPPORTED"` and
@@ -232,7 +281,7 @@ export const useCityStore = create<CityState>()(
         // Migrating from v1 (no isInferred field) → assume inferred so we
         // give returning users a chance to confirm via the new banner.
         const isInferred = typeof p?.isInferred === 'boolean' ? p.isInferred : true
-        return { selectedCity: picked, isInferred } as CityState
+        return { selectedCity: picked, isInferred, recentCityIds } as CityState
       },
     },
   ),

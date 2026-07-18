@@ -18,6 +18,7 @@ import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { SocialProofChip } from '@/components/shared/SocialProofChip'
 import { formatNextSlot, formatSlotTime } from '@/lib/format'
+import { formatDistance } from '@/lib/location/format-distance'
 import type { MasterProfileSummary } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
@@ -125,12 +126,10 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         )}
 
         {/* Distance badge — bottom-left on image */}
-        {master.distanceKm != null && (
-          <div data-testid="distance-badge" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+        {formatDistance(master.distanceKm) && (
+          <div data-testid="master-distance" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
             <MapPin size={11} />
-            {master.distanceKm < 1
-              ? `${Math.round(master.distanceKm * 1000)} м`
-              : `${master.distanceKm.toFixed(1)} км`}
+            {formatDistance(master.distanceKm)}
           </div>
         )}
       </div>

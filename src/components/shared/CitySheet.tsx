@@ -8,7 +8,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
-import { cityLabel, type City } from '@/stores/city'
+import { cityLabel, resolveRecentCities, useCityStore, type City } from '@/stores/city'
 import { isGpsCityDetectEnabled } from '@/lib/features'
 import { DetectCityButton } from './DetectCityButton'
 import { cn } from '@/lib/utils'
@@ -42,6 +42,17 @@ interface CityListBodyProps {
  */
 export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 'max-h-72' }: CityListBodyProps) {
   const [query, setQuery] = useState('')
+  const recentCityIds = useCityStore((s) => s.recentCityIds)
+
+  // Recently picked cities (Ozon/Avito/hh.ru pattern) — shown only without an
+  // active search query. Resolve ids → City, keep only ones still in the
+  // served list, drop the currently-selected city (it's pinned at the top of
+  // the main list), and cap the visible count.
+  const recentCities = query.trim()
+    ? []
+    : resolveRecentCities(recentCityIds)
+        .filter((c) => c.id !== selected.id && cities.some((x) => x.id === c.id))
+        .slice(0, 4)
 
   const searched = query.trim()
     ? cities.filter((c) => {
@@ -95,6 +106,31 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
               setQuery('')
             }}
           />
+        </div>
+      )}
+
+      {/* Recently picked cities — one-tap re-selection, only without search. */}
+      {recentCities.length > 0 && (
+        <div className="px-2 pb-1">
+          <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+            Недавние
+          </p>
+          <div className="space-y-0.5">
+            {recentCities.map((city) => (
+              <button
+                key={city.id}
+                data-testid={`recent-city-${city.id}`}
+                onClick={() => {
+                  onSelect(city)
+                  setQuery('')
+                }}
+                className="group flex min-h-[var(--tap)] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground transition-all duration-150 hover:bg-surface-tinted active:scale-[0.98]"
+              >
+                <MapPin size={15} className="text-text-muted" />
+                <span className="flex-1 text-sm font-medium">{cityLabel(city)}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

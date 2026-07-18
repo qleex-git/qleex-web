@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { CityPicker } from '../CitySheet'
-import { FALLBACK_CITIES } from '@/stores/city'
+import { FALLBACK_CITIES, useCityStore } from '@/stores/city'
 
 // Fixture: distinct test cities. After FALLBACK_CITIES expansion (top-25 RU
 // for geo-detection), Krasnodar joined the list — dedup-by-id prevents
@@ -103,5 +103,52 @@ describe('CityPicker', () => {
 
     await user.type(screen.getByTestId('city-search-input'), 'екатеринбург')
     expect(screen.getByTestId('city-option-ekaterinburg')).toBeInTheDocument()
+  })
+})
+
+describe('CityPicker — recent cities', () => {
+  beforeEach(() => {
+    useCityStore.setState({ recentCityIds: [] })
+  })
+
+  it('renders "Недавние" section with recent cities when present', () => {
+    useCityStore.setState({ recentCityIds: ['moscow', 'spb'] })
+    renderPicker() // selected = ekb
+    expect(screen.getByText('Недавние')).toBeInTheDocument()
+    expect(screen.getByTestId('recent-city-moscow')).toBeInTheDocument()
+    expect(screen.getByTestId('recent-city-spb')).toBeInTheDocument()
+  })
+
+  it('excludes the currently-selected city from recents', () => {
+    useCityStore.setState({ recentCityIds: ['ekaterinburg', 'moscow'] })
+    renderPicker() // selected = ekb
+    expect(screen.queryByTestId('recent-city-ekaterinburg')).not.toBeInTheDocument()
+    expect(screen.getByTestId('recent-city-moscow')).toBeInTheDocument()
+  })
+
+  it('hides the recents section when there are no recent cities', () => {
+    renderPicker()
+    expect(screen.queryByText('Недавние')).not.toBeInTheDocument()
+  })
+
+  it('hides the recents section while searching', async () => {
+    const user = userEvent.setup()
+    useCityStore.setState({ recentCityIds: ['moscow', 'spb'] })
+    renderPicker()
+
+    expect(screen.getByText('Недавние')).toBeInTheDocument()
+    await user.type(screen.getByTestId('city-search-input'), 'Красно')
+    expect(screen.queryByText('Недавние')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('recent-city-moscow')).not.toBeInTheDocument()
+  })
+
+  it('selecting a recent city calls onSelect', async () => {
+    const user = userEvent.setup()
+    useCityStore.setState({ recentCityIds: ['moscow'] })
+    const props = renderPicker()
+
+    await user.click(screen.getByTestId('recent-city-moscow'))
+    expect(props.onSelect).toHaveBeenCalled()
+    expect(props.onOpenChange).toHaveBeenCalledWith(false)
   })
 })

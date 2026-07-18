@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { MapPin, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { formatDistance } from '@/lib/location/format-distance'
 import type { MasterProfileSummary } from '@/types/api'
 import { isToday, parseISO } from 'date-fns'
 
@@ -100,12 +101,10 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
               от {minPrice.toLocaleString('ru-RU')}&nbsp;₽
             </span>
           )}
-          {master.distanceKm != null && (
-            <span className="flex items-center gap-0.5 text-muted-foreground">
+          {formatDistance(master.distanceKm) && (
+            <span data-testid="master-distance" className="flex items-center gap-0.5 text-muted-foreground">
               <MapPin size={10} />
-              {master.distanceKm < 1
-                ? `${Math.round(master.distanceKm * 1000)} м`
-                : `${master.distanceKm.toFixed(1)} км`}
+              {formatDistance(master.distanceKm)}
             </span>
           )}
           {availableToday && (

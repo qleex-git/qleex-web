@@ -50,6 +50,7 @@ export function CityProvider({ initialCityId, initialClarified }: CityProviderPr
   const setCity = useCityStore((s) => s.setCity)
   const searchParams = useSearchParams()
   const refinedRef = useRef(false)
+  const appliedCityParamRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (!initialCityId) return
@@ -60,10 +61,16 @@ export function CityProvider({ initialCityId, initialClarified }: CityProviderPr
   useEffect(() => {
     const cityParam = searchParams?.get('city')?.toLowerCase().trim()
     if (!cityParam) return
+    // Apply a given `?city=` value at most once. Without this, an internal or
+    // bookmarked link that merely RETAINS `?city=moscow` across navigations
+    // would re-fire `setCity(moscow)` on every route change — durably clobbering
+    // a city the user explicitly picked afterwards (and re-flipping clarified).
+    if (appliedCityParamRef.current === cityParam) return
     const matched = FALLBACK_CITIES.find(
       (c) => c.id === cityParam || c.slug === cityParam,
     )
     if (matched) {
+      appliedCityParamRef.current = cityParam
       // Explicit user-supplied URL = explicit pick. Persists cookie + LS.
       setCity(matched)
     }

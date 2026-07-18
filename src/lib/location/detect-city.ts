@@ -27,6 +27,19 @@ export interface CityDetectionOutcome {
  */
 export const CITY_GRADE_ACCURACY_M = 10_000
 
+/**
+ * DaData `qc_geo` grades that justify a SILENT city switch:
+ *  - "0" house-exact · "1" house-nearest · "2" street-range · "3" street.
+ *
+ * A "4" (city-centroid only) or "5"/absent (undetermined) is deliberately
+ * EXCLUDED. DaData routinely attributes a satellite settlement to its oblast
+ * capital with `qc_geo='4'` — accepting that as `high` would silently strand a
+ * suburban user in the wrong city (the failure the confidence gate exists to
+ * prevent). "4" is downgraded to `low` so the confirm plate asks instead of
+ * auto-switching.
+ */
+const SILENT_SWITCH_QC = new Set(['0', '1', '2', '3'])
+
 export async function resolveCityFromPoint(
   point: LatLng,
   accuracyMeters?: number | null,
@@ -36,10 +49,8 @@ export async function resolveCityFromPoint(
   const city = findCityByToken(cityName) ?? null
   if (!city) return { city: null, confidence: 'low' }
 
-  // qc_geo: "0" exact … "4" city, "5"/absent = undetermined. For a *city*
-  // decision even a city-level ("4") match is acceptable; only undetermined is weak.
   const qc = suggestion?.data?.qc_geo
-  const geoDetermined = qc != null && qc !== '5'
+  const geoDetermined = qc != null && SILENT_SWITCH_QC.has(qc)
   const accuracyOk = accuracyMeters == null || accuracyMeters <= CITY_GRADE_ACCURACY_M
   return { city, confidence: geoDetermined && accuracyOk ? 'high' : 'low' }
 }
