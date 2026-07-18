@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins, Star, CalendarSync,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
@@ -20,7 +20,8 @@ import { useTeamUnreadCount } from '@/hooks/useTeamChat'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
-import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
+import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled, isPayrollEnabled, isCalendarSyncEnabled } from '@/lib/features'
+import { usePendingBookingsCount } from '@/hooks/usePendingBookingsCount'
 
 interface NavItem { href: string; icon: React.ElementType; label: string; visible?: () => boolean }
 interface NavGroup { section: string | null; items: NavItem[] }
@@ -37,6 +38,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/bookings', icon: CalendarDays, label: 'Записи' },
     { href: '/chats', icon: MessageSquare, label: 'Чаты' },
     { href: '/schedule', icon: Clock, label: 'Расписание' },
+    { href: '/calendar-sync', icon: CalendarSync, label: 'Синхронизация календаря', visible: isCalendarSyncEnabled },
     { href: '/clients', icon: Users, label: 'Клиенты' },
     { href: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
@@ -45,6 +47,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
     { href: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+    { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -75,6 +78,7 @@ const SALON_GROUPS: NavGroup[] = [
   ] },
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
+    { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [
     { href: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -88,7 +92,8 @@ const BOTTOM: NavItem[] = [
   { href: '/profile', icon: User, label: 'Профиль' },
 ]
 
-/** One sidebar link. The unread badge is keyed by href (bookings/team-chat/notifications). */
+/** One sidebar link. The badge is keyed by href: bookings→pending confirmations,
+    notifications→unread, team-chat/chats→their unread totals. */
 function renderNavLink(
   { href, icon: Icon, label }: NavItem,
   active: boolean,
@@ -96,11 +101,13 @@ function renderNavLink(
   unread?: number,
   teamUnread?: number,
   chatUnread?: number,
+  pending?: number,
 ) {
-  const badge = href === '/bookings' || href === '/notifications' ? unread
-    : href === '/team-chat' ? teamUnread
-      : href === '/chats' ? chatUnread
-        : undefined
+  const badge = href === '/bookings' ? pending
+    : href === '/notifications' ? unread
+      : href === '/team-chat' ? teamUnread
+        : href === '/chats' ? chatUnread
+          : undefined
   return (
     <Link
       key={href}
@@ -132,6 +139,7 @@ export function MasterSidebar() {
   const router = useRouter()
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
+  const pending = usePendingBookingsCount()
   const { data: myProfile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
@@ -219,7 +227,7 @@ export function MasterSidebar() {
                   {group.section}
                 </p>
               )}
-              {items.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread))}
+              {items.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread, pending))}
             </div>
           )
         })}
@@ -227,7 +235,7 @@ export function MasterSidebar() {
 
       {/* Bottom section — account/settings + theme + logout */}
       <div className="border-t border-border-rest px-2 py-2 space-y-0.5">
-        {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread))}
+        {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread, pending))}
 
         <ThemeToggle variant="sidebar" className="py-2 text-[13px]" />
 

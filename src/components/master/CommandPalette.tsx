@@ -6,14 +6,14 @@ import { useQuery } from '@tanstack/react-query'
 import {
   Search, LayoutDashboard, Calendar, CalendarDays, MessageSquare, Users, UserRoundCheck,
   Clock, UsersRound, Briefcase, Package, Boxes, ImageIcon, TrendingUp, Coins,
-  Activity, PiggyBank, Wallet, Sparkles, Bell, User, CornerDownLeft,
+  Activity, PiggyBank, Wallet, Sparkles, Bell, User, CornerDownLeft, Star, CalendarSync,
 } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { mastersApi } from '@/lib/api'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { cn } from '@/lib/utils'
-import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled } from '@/lib/features'
+import { isInventoryEnabled, isTaxEnabled, isDemandEnabled, isFinanceEnabled, isCalendarSyncEnabled } from '@/lib/features'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
 
@@ -41,12 +41,14 @@ function buildCommands(isSalon: boolean): Command[] {
     { id: 'clients', label: 'Клиенты', hint: 'crm база clients', icon: Users, href: '/clients' },
     { id: 'winback', label: 'Возврат клиентов', hint: 'win-back удержание', icon: UserRoundCheck, href: '/win-back' },
     !isSalon && { id: 'schedule', label: 'Расписание', hint: 'график часы schedule', icon: Clock, href: '/schedule' },
+    !isSalon && { id: 'calendar-sync', label: 'Синхронизация календаря', hint: 'calendar sync синхронизация icloud yandex caldav внешний', icon: CalendarSync, href: '/calendar-sync', visible: isCalendarSyncEnabled },
     isSalon && { id: 'salon', label: 'Мастера', hint: 'команда staff salon', icon: UsersRound, href: '/salon' },
     isSalon && { id: 'teamchat', label: 'Чат команды', hint: 'team chat', icon: MessageSquare, href: '/team-chat' },
     { id: 'services', label: 'Услуги', hint: 'services прайс', icon: Briefcase, href: '/services' },
     { id: 'packages', label: 'Пакеты', hint: 'абонементы packages', icon: Package, href: '/packages', visible: showPackagesUi },
     { id: 'inventory', label: 'Инвентарь', hint: 'склад stock', icon: Boxes, href: '/inventory', visible: isInventoryEnabled },
     !isSalon && { id: 'portfolio', label: 'Портфолио', hint: 'фото работы portfolio', icon: ImageIcon, href: '/portfolio' },
+    { id: 'reviews', label: 'Отзывы', hint: 'reviews оценки рейтинг ответы отзыв', icon: Star, href: '/reviews' },
     { id: 'analytics', label: 'Аналитика', hint: 'статистика analytics', icon: TrendingUp, href: '/analytics' },
     { id: 'finance', label: 'Финансы', hint: 'pnl расходы касса finance', icon: Coins, href: '/finance', visible: isFinanceEnabled },
     { id: 'demand', label: 'Карта спроса', hint: 'demand heatmap спрос', icon: Activity, href: '/demand', visible: isDemandEnabled },

@@ -13,7 +13,7 @@ vi.mock('@/lib/api', () => ({
 // Hide all flag-gated entries so the visible command set is deterministic.
 vi.mock('@/lib/features', () => ({
   isInventoryEnabled: () => false, isTaxEnabled: () => false, isContentEnabled: () => false,
-  isDemandEnabled: () => false, isFinanceEnabled: () => false,
+  isDemandEnabled: () => false, isFinanceEnabled: () => false, isCalendarSyncEnabled: () => false,
 }))
 vi.mock('@/lib/payment-visibility', () => ({ showPackagesUi: () => false, showPayoutUi: () => false }))
 

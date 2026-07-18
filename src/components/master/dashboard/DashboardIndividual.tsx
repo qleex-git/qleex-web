@@ -21,7 +21,7 @@ import { useOnboardingCelebration } from '@/hooks/useOnboardingCelebration'
 import { useFeePromoCelebration } from '@/hooks/useFeePromoCelebration'
 import { useFeeStatus } from '@/hooks/useFeeStatus'
 import Link from 'next/link'
-import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2, BadgeCheck } from 'lucide-react'
+import { CalendarDays, Settings, User, TrendingUp, Star, Download, Loader2, BadgeCheck, Clock, ChevronRight } from 'lucide-react'
 import { useEarnings, useEarningsDaily, useExportEarnings } from '@/hooks/useEarnings'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
 import { PeriodSelector, computePeriod, type Period } from '@/components/master/PeriodSelector'
@@ -93,6 +93,13 @@ export function DashboardIndividual() {
 
   const upcoming = useMemo(() => upcomingAll.slice(0, 5), [upcomingAll])
 
+  // Bookings still awaiting the master's confirmation (status PENDING). Derived
+  // from the already-loaded list — the same signal the «Записи» nav badge uses.
+  const pendingCount = useMemo(
+    () => (bookings ?? []).filter(b => b.status === 'PENDING').length,
+    [bookings],
+  )
+
   return (
     <div className="space-y-6">
 
@@ -161,6 +168,26 @@ export function DashboardIndividual() {
           />
           {!showPromoCelebration && <FeePromotionBanner status={feeStatus} />}
         </>
+      )}
+
+      {/* ═══ PENDING CONFIRMATION — top-of-dashboard action strip, only when there's something to do. ═══
+          The real "нужно подтвердить" signal (PENDING bookings), not the notifications-unread count.
+          Links to the full bookings list where each PENDING row has a «Подтвердить» action. */}
+      {pendingCount > 0 && (
+        <Link
+          href="/master/bookings"
+          data-testid="master-dashboard-pending-strip"
+          className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 transition-colors hover:bg-primary/10"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Clock size={18} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold text-foreground">Ждут подтверждения ({pendingCount})</p>
+            <p className="text-[13px] text-foreground/50">Подтвердите новые записи</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-foreground/40" />
+        </Link>
       )}
 
       {/* ═══ STATS GRID ═══ */}

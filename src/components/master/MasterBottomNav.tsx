@@ -22,6 +22,8 @@ import {
   MessageSquare,
   UserRoundCheck,
   Boxes,
+  Star,
+  CalendarSync,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -30,7 +32,8 @@ import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
-import { isInventoryEnabled, isFinanceEnabled, isPayrollEnabled } from '@/lib/features'
+import { usePendingBookingsCount } from '@/hooks/usePendingBookingsCount'
+import { isInventoryEnabled, isFinanceEnabled, isPayrollEnabled, isCalendarSyncEnabled } from '@/lib/features'
 
 // ── Individual Master ──
 
@@ -52,6 +55,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Работа', items: [
     { shortPath: '/dashboard', icon: LayoutDashboard, label: 'Дашборд' },
     { shortPath: '/schedule', icon: Clock, label: 'Расписание' },
+    { shortPath: '/calendar-sync', icon: CalendarSync, label: 'Синхронизация календаря', visible: isCalendarSyncEnabled() },
     { shortPath: '/win-back', icon: UserRoundCheck, label: 'Возврат клиентов' },
   ] },
   { label: 'Витрина', items: [
@@ -59,6 +63,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
     { shortPath: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi() },
     { shortPath: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled() },
     { shortPath: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -85,6 +90,7 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   ] },
   { label: 'Витрина', items: [
     { shortPath: '/services', icon: Briefcase, label: 'Услуги' },
+    { shortPath: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
@@ -114,6 +120,7 @@ export function MasterBottomNav() {
   const ctx = useHostContext()
   const { data: unread } = useUnreadCount()
   const { data: chatUnread } = useChatUnreadTotal()
+  const pending = usePendingBookingsCount()
   const { data: myProfile } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
@@ -129,7 +136,7 @@ export function MasterBottomNav() {
     icon,
     label,
     badge: shortPath === '/chats' ? (chatUnread ?? 0)
-      : shortPath === '/bookings' ? (unread ?? 0)
+      : shortPath === '/bookings' ? (pending ?? 0)
         : undefined,
   }))
 
