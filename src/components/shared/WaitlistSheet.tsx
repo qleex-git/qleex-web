@@ -6,11 +6,15 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { TimeInput } from '@/components/master/TimeInput'
 import { useAddToWaitlist, useClaimWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
+import { track } from '@/lib/analytics'
+import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
-interface WaitlistSheetProps {
+/** Master-slot queue: join the waitlist for a specific master + service + date. */
+interface MasterSlotWaitlistProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: 'master'
   masterId: string
   masterDisplayName: string
   serviceId: string
@@ -18,7 +22,62 @@ interface WaitlistSheetProps {
   desiredDate: string
 }
 
-export function WaitlistSheet({
+/** City-supply demand capture: «сообщить, когда в городе появятся мастера». */
+interface CitySupplyWaitlistProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  mode: 'city-supply'
+  cityName: string
+  query?: string
+}
+
+type WaitlistSheetProps = MasterSlotWaitlistProps | CitySupplyWaitlistProps
+
+/**
+ * Client waitlist sheet — two shapes discriminated by `mode`:
+ *  - default / `mode="master"` — the original per-slot queue (BookingSheet uses this).
+ *  - `mode="city-supply"`      — empty-catalog demand-capture CTA when a city has no
+ *                                masters yet. Analytics-only today: there is NO backend
+ *                                city-waitlist endpoint, so it records the intent + softly
+ *                                confirms. Wire a real endpoint before promising email/push.
+ *
+ * The dispatcher deliberately calls no hooks so each arm can call its own
+ * hooks unconditionally (rules-of-hooks).
+ */
+export function WaitlistSheet(props: WaitlistSheetProps) {
+  return props.mode === 'city-supply'
+    ? <CitySupplyWaitlistSheet {...props} />
+    : <MasterSlotWaitlistSheet {...props} />
+}
+
+function CitySupplyWaitlistSheet({ open, onOpenChange, cityName, query }: CitySupplyWaitlistProps) {
+  const handleNotify = () => {
+    track('catalog_supply_waitlist_requested', { city: cityName, ...(query ? { query } : {}) })
+    toast.success(`Спасибо! Мы сообщим, когда в городе ${cityName} появятся мастера.`)
+    onOpenChange(false)
+  }
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Сообщить о появлении мастеров"
+      context="catalog_supply_waitlist"
+    >
+      <div className="space-y-4 px-1">
+        <p className="text-sm text-text-muted">
+          В городе {cityName} пока нет мастеров{query ? ` по запросу «${query}»` : ''}. Оставьте
+          заявку — как только они появятся, мы откроем запись.
+        </p>
+        <Button className="w-full" onClick={handleNotify} data-testid="supply-waitlist-notify">
+          Сообщить, когда появятся мастера
+        </Button>
+      </div>
+    </ResponsiveSheet>
+  )
+}
+
+function MasterSlotWaitlistSheet({
   open,
   onOpenChange,
   masterId,
@@ -26,7 +85,7 @@ export function WaitlistSheet({
   serviceId,
   serviceName,
   desiredDate,
-}: WaitlistSheetProps) {
+}: MasterSlotWaitlistProps) {
   const { data: entries } = useWaitlist()
   const addMutation = useAddToWaitlist()
   const removeMutation = useRemoveFromWaitlist()

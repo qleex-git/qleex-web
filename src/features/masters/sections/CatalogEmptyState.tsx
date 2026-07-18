@@ -8,8 +8,14 @@ import { MapPin, Search } from 'lucide-react'
 interface CatalogEmptyStateProps {
   readonly reason: 'no_supply' | 'no_results'
   readonly cityName?: string
+  /** Active search query (no_results) — surfaced in the subtitle. */
+  readonly query?: string
+  /** «Сбросить фильтры» — clears the narrow filters (keeps the current city). */
   readonly onReset?: () => void
-  readonly onBrowseAll?: () => void
+  /** «Сообщить, когда появятся мастера» — opens the city-supply waitlist (no_supply). */
+  readonly onNotify?: () => void
+  /** «Все города» — drops the city filter to browse every city. */
+  readonly onBrowseAllCities?: () => void
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -17,8 +23,10 @@ interface CatalogEmptyStateProps {
 export function CatalogEmptyState({
   reason,
   cityName,
+  query,
   onReset,
-  onBrowseAll,
+  onNotify,
+  onBrowseAllCities,
 }: CatalogEmptyStateProps) {
   const Icon = reason === 'no_supply' ? MapPin : Search
 
@@ -28,7 +36,9 @@ export function CatalogEmptyState({
 
   const subtitle = reason === 'no_supply'
     ? 'Мы подбираем для вас лучших специалистов — совсем скоро они будут здесь'
-    : 'Попробуйте изменить фильтры или поисковый запрос'
+    : query
+      ? `По запросу «${query}» ничего не найдено. Попробуйте изменить фильтры или запрос`
+      : 'Попробуйте изменить фильтры или поисковый запрос'
 
   return (
     <div className="relative mx-auto flex max-w-md flex-col items-center px-5 py-24 text-center sm:py-32">
@@ -70,11 +80,26 @@ export function CatalogEmptyState({
         {subtitle}
       </p>
 
-      {/* ── Action buttons ── */}
-      {(onReset || onBrowseAll) && (
+      {/* ── Action funnel — notify (no_supply) / reset (no_results) / all-cities ── */}
+      {(onReset || onNotify || onBrowseAllCities) && (
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          {onNotify && (
+            <button
+              data-testid="empty-notify"
+              onClick={onNotify}
+              className={cn(
+                'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white',
+                'transition-all duration-300',
+                'hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)]',
+                'active:scale-[0.97]',
+              )}
+            >
+              Сообщить, когда появятся мастера
+            </button>
+          )}
           {onReset && (
             <button
+              data-testid="empty-reset"
               onClick={onReset}
               className={cn(
                 'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white',
@@ -86,9 +111,10 @@ export function CatalogEmptyState({
               Сбросить фильтры
             </button>
           )}
-          {onBrowseAll && (
+          {onBrowseAllCities && (
             <button
-              onClick={onBrowseAll}
+              data-testid="empty-browse-all"
+              onClick={onBrowseAllCities}
               className={cn(
                 'rounded-full border border-border-interactive px-7 py-3 text-[14px] font-medium text-text-secondary',
                 'transition-all duration-300',

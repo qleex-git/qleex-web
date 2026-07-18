@@ -23,10 +23,12 @@ import { useScrollDirection } from '@/hooks/useScrollDirection'
 
 import { CatalogHero } from './sections/CatalogHero'
 import { CatalogFilters } from './sections/CatalogFilters'
+import { CatalogResultsToolbar } from './sections/CatalogResultsToolbar'
 import { groupByMatchTier, normalizeMatchTier, tierDividerLabel, type TierGroup } from './tiering'
 import { getCategoryLabel } from '@/lib/categories'
 import { DesktopFilterDrawer } from './sections/DesktopFilterDrawer'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
+import { WaitlistSheet } from '@/components/shared/WaitlistSheet'
 import { FeaturedSection } from './sections/FeaturedSection'
 import { CatalogEmptyState } from './sections/CatalogEmptyState'
 import { CatalogSplitView } from './sections/CatalogSplitView'
@@ -72,6 +74,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   const filters = useCatalogFilters({ fallbackCityName: selectedCity.name })
   const cityName = filters.cityName
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  // City-supply demand-capture sheet (empty-catalog «no supply» funnel).
+  const [supplyNotifyOpen, setSupplyNotifyOpen] = useState(false)
 
   /* ── Keep the global city store in step with the URL ── */
   // Arriving via a `?city=<slug>` link (or the TopBar picker writing the URL)
@@ -265,7 +269,11 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
   /* ── Render ── */
   return (
     <PullToRefreshWrapper onRefresh={async () => { await refetch() }} page="masters">
-      <div className="relative min-h-dvh overflow-hidden">
+      {/* overflow-x-clip (not -hidden): clips the ambient orbs horizontally
+          WITHOUT establishing a scroll container — the latter would defeat the
+          sticky CatalogResultsToolbar below (sticky needs the viewport as its
+          scroll ancestor). */}
+      <div className="relative min-h-dvh overflow-x-clip">
         {/* ── Page-wide ambient gradient (like homepage) ── */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -427,6 +435,23 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 </p>
               )}
 
+              {/* Pinned results toolbar — count + visible sort + removable
+                  active-filter chips + Сегодня/Завтра quick availability. It
+                  surfaces the sort/filters otherwise buried in the FAB sheet.
+                  Shown with results OR active filters (so chips stay removable
+                  even at 0 results); hidden in map view, while loading/errored,
+                  and in the pure no-supply state (nothing to sort/refine). */}
+              {viewMode !== 'map' && !isLoading && !error && (rest.length > 0 || filters.hasActiveFilters) && (
+                <CatalogResultsToolbar
+                  count={totalCount}
+                  filters={filters}
+                  hasGeo={geo.geoPermission.isSupported}
+                  onNearbyClear={geo.handleNearbyToggle}
+                  availabilityEnabled={availabilityEnabled}
+                  className="mb-4"
+                />
+              )}
+
               {/* Availability: degraded fallback banner (Stage-2 timed out) */}
               {degraded && (
                 <p data-testid="availability-degraded" className="mb-4 rounded-xl bg-surface-tinted px-3 py-2 text-xs text-text-muted">
@@ -556,10 +581,21 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                   <CatalogEmptyState
                     reason={filters.hasActiveFilters ? 'no_results' : 'no_supply'}
                     cityName={cityName}
+                    query={filters.debouncedQuery || undefined}
                     onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
-                    onBrowseAll={filters.handleFilterReset}
+                    onNotify={filters.hasActiveFilters ? undefined : () => setSupplyNotifyOpen(true)}
+                    onBrowseAllCities={() => filters.handleCityChange('')}
                   />
                 )}
+                {/* City-supply demand capture — opened from the no-supply funnel.
+                    Analytics-only today (no backend city-waitlist endpoint yet). */}
+                <WaitlistSheet
+                  mode="city-supply"
+                  open={supplyNotifyOpen}
+                  onOpenChange={setSupplyNotifyOpen}
+                  cityName={cityName}
+                  query={filters.debouncedQuery || undefined}
+                />
                 </div>
               )}
 
