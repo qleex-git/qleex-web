@@ -2,11 +2,26 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SalonBookingSheet } from '../SalonBookingSheet'
+import { useSalonAnySlots, useSalonServiceMasters } from '@/hooks/useSalonBooking'
 
 const mockCatalog = [
   { id: 's1', key: 'k1', name: 'Стрижка', durationMinutes: 60, minPriceKopecks: 200000, maxPriceKopecks: 300000, masterCount: 2 },
   { id: 's2', key: 'k2', name: 'Маникюр', durationMinutes: 90, minPriceKopecks: 150000, maxPriceKopecks: 150000, masterCount: 1 },
 ]
+
+const mockSlot = {
+  salonMasterId: 'sm1', salonMasterName: 'Анна',
+  startsAt: '2026-08-01T10:00:00Z', priceKopecks: 200000, durationMinutes: 60,
+}
+// Computed with the same locale/options the component uses → timezone-independent.
+const slotLabel = new Date(mockSlot.startsAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+
+const h = vi.hoisted(() => ({
+  mutate: vi.fn(),
+  openAuth: vi.fn(),
+  authed: { value: false },
+  authSheetOpen: { value: false },
+}))
 
 vi.mock('@/hooks/useSalonBooking', () => ({
   useSalonCatalog: vi.fn(() => ({ data: mockCatalog })),
@@ -18,10 +33,19 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
   const actual = await importOriginal() as Record<string, unknown>
   return {
     ...actual,
-    useMutation: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+    useMutation: vi.fn(() => ({ mutate: h.mutate, isPending: false })),
     useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn() })),
   }
 })
+
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: (sel: (s: { isAuthenticated: boolean }) => unknown) => sel({ isAuthenticated: h.authed.value }),
+}))
+vi.mock('@/stores/auth-sheet', () => ({
+  useAuthSheetStore: (sel: (s: { open: boolean; openAuth: typeof h.openAuth }) => unknown) =>
+    sel({ open: h.authSheetOpen.value, openAuth: h.openAuth }),
+}))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 vi.mock('../ResponsiveSheet', () => ({
   ResponsiveSheet: ({ children, open, title }: { children: React.ReactNode; open: boolean; title: string }) =>
@@ -36,7 +60,13 @@ describe('SalonBookingSheet', () => {
     salonName: 'Салон Красоты',
   }
 
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    h.authed.value = false
+    h.authSheetOpen.value = false
+    vi.mocked(useSalonAnySlots).mockReturnValue({ data: [], isLoading: false } as never)
+    vi.mocked(useSalonServiceMasters).mockReturnValue({ data: [] } as never)
+  })
 
   it('does not render when closed', () => {
     render(<SalonBookingSheet {...baseProps} open={false} />)
@@ -64,5 +94,49 @@ describe('SalonBookingSheet', () => {
   it('starts at master step when initialServiceId provided', () => {
     render(<SalonBookingSheet {...baseProps} initialServiceId="s1" />)
     expect(screen.getByText('Выберите мастера')).toBeDefined()
+  })
+
+  // ── audit #6 — salon booking parity: late-auth gate at the commit point ──
+  async function goToConfirm(user: ReturnType<typeof userEvent.setup>) {
+    vi.mocked(useSalonAnySlots).mockReturnValue({ data: [mockSlot], isLoading: false } as never)
+    render(<SalonBookingSheet {...baseProps} initialServiceId="s1" />)
+    await user.click(screen.getByText('Любой мастер')) // master → time
+    await user.click(screen.getByText(slotLabel))       // pick slot → confirm
+    expect(screen.getByText('Подтверждение')).toBeDefined()
+  }
+
+  it('shows the 152-ФЗ transfer notice on the confirm step', async () => {
+    const user = userEvent.setup()
+    await goToConfirm(user)
+    expect(screen.getByTestId('salon-transfer-notice')).toBeInTheDocument()
+  })
+
+  it('anonymous commit opens the auth sheet instead of booking directly (C1 parity)', async () => {
+    const user = userEvent.setup()
+    h.authed.value = false
+    await goToConfirm(user)
+    await user.click(screen.getByRole('button', { name: 'Подтвердить запись' }))
+    expect(h.openAuth).toHaveBeenCalledTimes(1)
+    expect(h.mutate).not.toHaveBeenCalled() // selection preserved; no dead-end 401
+  })
+
+  it('resumes the booking after login via onComplete', async () => {
+    const user = userEvent.setup()
+    h.authed.value = false
+    await goToConfirm(user)
+    await user.click(screen.getByRole('button', { name: 'Подтвердить запись' }))
+    // Simulate a successful login: the auth sheet fires the onComplete it was handed.
+    const onComplete = h.openAuth.mock.calls[0][0].onComplete as () => void
+    onComplete()
+    expect(h.mutate).toHaveBeenCalledTimes(1)
+  })
+
+  it('authenticated commit books directly without the auth sheet', async () => {
+    const user = userEvent.setup()
+    h.authed.value = true
+    await goToConfirm(user)
+    await user.click(screen.getByRole('button', { name: 'Подтвердить запись' }))
+    expect(h.mutate).toHaveBeenCalledTimes(1)
+    expect(h.openAuth).not.toHaveBeenCalled()
   })
 })

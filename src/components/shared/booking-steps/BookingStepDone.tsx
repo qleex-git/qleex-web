@@ -29,6 +29,13 @@ interface BookingStepDoneProps {
   onGoToBookings: () => void
   /** When present, renders the appointment summary + «Добавить в календарь». */
   appointment?: BookingDoneAppointment
+  /**
+   * The «сохранить в избранное» prompt favourites a PLATFORM master by id.
+   * The salon flow's id is a salonMasterId (a different entity), so it opts out
+   * with `showFavoritePrompt={false}` to avoid favouriting the wrong master.
+   * Defaults to `true` — the master flow is unchanged.
+   */
+  showFavoritePrompt?: boolean
 }
 
 // RFC 5545 date-time in UTC: 20250615T100000Z.
@@ -71,7 +78,7 @@ function downloadCalendar(appt: BookingDoneAppointment) {
   URL.revokeObjectURL(url)
 }
 
-export function BookingStepDone({ masterId, className, onClose, onGoToBookings, appointment }: BookingStepDoneProps) {
+export function BookingStepDone({ masterId, className, onClose, onGoToBookings, appointment, showFavoritePrompt = true }: BookingStepDoneProps) {
   return (
     <div key="done" data-testid="booking-done" className={cn('flex flex-col items-center py-8', className)}>
       {/* Celebration zone — gradient checkmark with decorative blobs */}
@@ -148,10 +155,12 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
         </div>
       )}
 
-      {/* Favorite prompt */}
-      <div className="mb-6 w-full">
-        <FavoritePrompt masterId={masterId} />
-      </div>
+      {/* Favorite prompt — master flow only (salonMasterId is not a favouritable master). */}
+      {showFavoritePrompt && (
+        <div className="mb-6 w-full">
+          <FavoritePrompt masterId={masterId} />
+        </div>
+      )}
 
       {/* Buttons */}
       <div className="flex w-full flex-col gap-3">

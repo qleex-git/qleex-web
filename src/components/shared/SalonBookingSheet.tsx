@@ -3,13 +3,17 @@
 // F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { ResponsiveSheet } from './ResponsiveSheet'
+import { StepProgressBar, BookingStepDone } from '@/components/shared/booking-steps'
 import { useSalonCatalog, useSalonServiceMasters, useSalonAnySlots } from '@/hooks/useSalonBooking'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
+import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { cn } from '@/lib/utils'
-import { Clock, User, ChevronLeft, Check, Palmtree, CalendarDays } from 'lucide-react'
+import { Clock, User, ChevronLeft, Palmtree, CalendarDays, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { SalonServiceOffering, SalonAnySlot } from '@/types/api'
 
@@ -46,6 +50,18 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const [selectedSlot, setSelectedSlot] = useState<SalonAnySlot | null>(null)
   const [sortMode, setSortMode] = useState<'earliest' | 'cheapest' | 'recommended'>('earliest')
 
+  const router = useRouter()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const openAuth = useAuthSheetStore((s) => s.openAuth)
+  const authSheetOpen = useAuthSheetStore((s) => s.open)
+  // Late-auth: while the global auth sheet is up on top of us, keep THIS sheet
+  // open (block outside-close) so the anonymous visitor's selection survives to
+  // the post-login resume. Cleared on success (onComplete) or cancel (effect below).
+  const authInFlightRef = useRef(false)
+  // Synchronous re-entrancy guard for the commit mutation (isPending updates a
+  // tick late, so a fast double-tap could otherwise fire two bookings).
+  const submittingRef = useRef(false)
+
   // Reset state when the sheet transitions from closed → open, re-seeding from props.
   // Tracking the previous-open state via ref avoids resetting on every re-render while
   // the sheet stays open.
@@ -64,6 +80,14 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     prevOpenRef.current = open
   }, [open, initialServiceId])
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Auth cancelled: the auth sheet closed while we were waiting and the visitor
+  // is still anonymous → drop the close-guard so the sheet can be dismissed.
+  useEffect(() => {
+    if (authInFlightRef.current && !authSheetOpen && !isAuthenticated) {
+      authInFlightRef.current = false
+    }
+  }, [authSheetOpen, isAuthenticated])
 
   const { data: catalog } = useSalonCatalog(salonId)
   const { data: masters } = useSalonServiceMasters(salonId, serviceId)
@@ -118,10 +142,55 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     else if (step === 'confirm') setStep('time')
   }
 
+  // Fire the booking mutation exactly once (synchronous guard + isPending).
+  function submitBooking() {
+    if (submittingRef.current || createBooking.isPending) return
+    if (!selectedSlot || !serviceId) return
+    submittingRef.current = true
+    createBooking.mutate(undefined, { onSettled: () => { submittingRef.current = false } })
+  }
+
+  // Commit-step handler. The late-auth gate lives HERE (the commit point): an
+  // anonymous visitor configures the whole booking and only signs in to confirm.
+  // We never reset the selection — the sheet stays open under the auth sheet and
+  // onComplete resumes the booking with the picked slot intact.
+  function commit() {
+    if (!selectedSlot || !serviceId) return
+    if (!isAuthenticated) {
+      authInFlightRef.current = true
+      openAuth({
+        registrationContext: 'CLIENT',
+        onComplete: () => {
+          authInFlightRef.current = false
+          submitBooking()
+        },
+      })
+      return
+    }
+    submitBooking()
+  }
+
+  // Block the auth overlay's outside-interaction from dismissing this sheet
+  // mid-login (that would discard the anonymous selection — the C1 dead-end).
+  const handleSheetOpenChange = (v: boolean) => {
+    if (!v && authInFlightRef.current) return
+    onOpenChange(v)
+  }
+
+  // Steps this booking actually traverses — drives the progress-bar denominator.
+  // 'service' is skipped when the sheet opened with a preselected service.
+  const stepOrder: Step[] = [
+    ...(initialServiceId ? [] : ['service' as Step]),
+    'master',
+    'time',
+    'confirm',
+    'done',
+  ]
+
   return (
     <ResponsiveSheet
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleSheetOpenChange}
       title={title}
       context="salon-booking"
       headerLeft={step !== 'service' && step !== 'done' ? (
@@ -131,6 +200,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
       ) : undefined}
     >
       <div className="px-1 pb-4">
+        {step !== 'done' && <StepProgressBar steps={stepOrder} currentStep={step} />}
+
         {/* ═══ STEP 1: SERVICE ═══ */}
         {step === 'service' && (
           <div className="space-y-2" data-testid="step-service">
@@ -240,7 +311,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 </button>
                 <button
                   onClick={() => setSortMode('recommended')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'recommended' ? 'bg-primary text-white' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'recommended' ? 'bg-primary text-primary-foreground' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Рекомендуем
                 </button>
@@ -320,34 +391,50 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               </div>
             </div>
 
+            {/* ═══ 152-ФЗ ст.6 ч.1 п.5 — PD-transfer notice (contract performance) ═══
+                The same inline notice the master confirm step shows: passing the
+                client's name + phone to the salon master to render the service is
+                processing necessary for the contract, so we inform rather than gate. */}
+            <p
+              data-testid="salon-transfer-notice"
+              className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-text-muted"
+            >
+              <ShieldCheck size={12} className="mt-0.5 shrink-0 text-primary" />
+              <span>Подтверждая запись, вы соглашаетесь передать имя и телефон мастеру для оказания услуги.</span>
+            </p>
+
             <button
-              onClick={() => createBooking.mutate()}
+              onClick={commit}
               disabled={createBooking.isPending}
-              className="w-full rounded-full bg-primary py-3 text-[15px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+              className="w-full rounded-full bg-primary py-3 text-[15px] font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
             >
               {createBooking.isPending ? 'Создание...' : 'Подтвердить запись'}
             </button>
           </div>
         )}
 
-        {/* ═══ DONE ═══ */}
-        {step === 'done' && (
-          <div className="flex flex-col items-center py-8 text-center" data-testid="step-done">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-state-success/10 mb-4">
-              <Check size={28} className="text-state-success" />
-            </div>
-            <p className="text-[18px] font-semibold text-foreground">Запись создана!</p>
-            <p className="mt-1.5 text-[13px] text-foreground/50">
-              {selectedSlot && `${selectedService?.name} · ${selectedSlot.salonMasterName} · ${formatDate(selectedSlot.startsAt)}, ${formatTime(selectedSlot.startsAt)}`}
-            </p>
-            <button
-              onClick={() => onOpenChange(false)}
-              className="mt-6 rounded-full bg-foreground px-8 py-2.5 text-[13px] font-bold text-background"
-            >
-              Готово
-            </button>
-          </div>
-        )}
+        {/* ═══ DONE — reuses the master success screen (summary + «в календарь» .ics).
+            No favourite prompt: a salonMasterId is not a favouritable platform master. ═══ */}
+        {step === 'done' && selectedSlot && (() => {
+          const start = new Date(selectedSlot.startsAt)
+          const end = new Date(start.getTime() + selectedSlot.durationMinutes * 60_000)
+          return (
+            <BookingStepDone
+              masterId={selectedSlot.salonMasterId}
+              showFavoritePrompt={false}
+              appointment={{
+                serviceTitle: selectedService?.name ?? 'Услуга',
+                masterName: selectedSlot.salonMasterName,
+                slotDate: start.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }),
+                slotTime: `${formatTime(selectedSlot.startsAt)} – ${formatTime(end.toISOString())}`,
+                startsAt: selectedSlot.startsAt,
+                endsAt: end.toISOString(),
+              }}
+              onClose={() => onOpenChange(false)}
+              onGoToBookings={() => { onOpenChange(false); router.push('/bookings') }}
+            />
+          )
+        })()}
       </div>
     </ResponsiveSheet>
   )
