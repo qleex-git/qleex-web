@@ -105,7 +105,7 @@ export function ClientMobileHeader() {
     <>
       <header
         ref={headerRef}
-        className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-card pt-[var(--sai-top)] md:hidden"
+        className="brand-topbar fixed left-0 right-0 top-0 z-40 pt-[var(--sai-top)] md:hidden"
       >
         <div className="flex items-center gap-2 px-4 py-3">
           {/* Left: back or logo */}

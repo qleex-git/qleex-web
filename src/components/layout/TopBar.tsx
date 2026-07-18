@@ -156,7 +156,7 @@ export function TopBar() {
     <>
     <header
       ref={headerRef}
-      className="fixed left-0 right-0 top-0 z-40 border-b border-border-rest/60 bg-card pt-[var(--sai-top)]"
+      className="brand-topbar fixed left-0 right-0 top-0 z-40 pt-[var(--sai-top)]"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
 
