@@ -286,10 +286,10 @@ export default function SalonMasterDetailPage() {
           <div className="flex items-center justify-between">
             <h2 className="font-display text-[16px] font-semibold text-foreground">Динамика</h2>
             <div className="flex gap-1">
-              <button onClick={() => setChartMode('revenue')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'revenue' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+              <button onClick={() => setChartMode('revenue')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
                 Выручка
               </button>
-              <button onClick={() => setChartMode('bookings')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'bookings' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+              <button onClick={() => setChartMode('bookings')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
                 Записи
               </button>
             </div>

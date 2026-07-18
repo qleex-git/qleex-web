@@ -194,7 +194,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
           <button
             ref={bookBtnRef}
             data-testid="master-profile-book-btn"
-            className="w-full rounded-full bg-foreground py-3.5 text-sm font-bold text-white shadow-md transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-full bg-foreground py-3.5 text-sm font-bold text-background shadow-md transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => setBookingOpen(true)}
             disabled={activeServices.length === 0}
           >
@@ -220,7 +220,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                 className={cn(
                   'shrink-0 rounded-full px-5 py-2 text-sm font-medium transition-all whitespace-nowrap',
                   activeTab === tab.value
-                    ? 'bg-foreground text-white'
+                    ? 'bg-foreground text-background'
                     : 'text-text-secondary hover:bg-surface-tinted'
                 )}
               >
@@ -329,7 +329,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
           style={{ bottom: 'calc(var(--bottom-nav-h) + var(--sai-bottom) + 0.75rem)' }}
         >
           <button
-            className="w-full max-w-lg rounded-full bg-foreground py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full max-w-lg rounded-full bg-foreground py-3.5 text-sm font-bold text-background transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
             style={{ boxShadow: '0 -4px 20px rgba(var(--raw-dark-rgb), 0.2), 0 4px 12px rgba(var(--raw-dark-rgb), 0.15)' }}
             onClick={() => setBookingOpen(true)}
           >
@@ -432,7 +432,7 @@ export function MasterNotFound() {
       <p className="mt-2 text-sm text-text-muted">Возможно, профиль был удалён или перемещён</p>
       <Link
         href="/masters"
-        className="mt-4 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03]"
+        className="mt-4 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-background transition-transform hover:scale-[1.03]"
       >
         К каталогу мастеров
       </Link>

@@ -273,7 +273,7 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
         onClick={() => onSelect(undefined)}
         className={cn(
           'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
-          !value ? 'bg-foreground text-white' : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
+          !value ? 'bg-foreground text-background' : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
         )}
       >
         Все
@@ -286,7 +286,7 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
           className={cn(
             'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
             value === opt.value
-              ? 'bg-foreground text-white'
+              ? 'bg-foreground text-background'
               : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
           )}
         >
@@ -342,7 +342,7 @@ function PricePicker({
         className={cn(
           'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
           min == null && max == null
-            ? 'bg-foreground text-white'
+            ? 'bg-foreground text-background'
             : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
         )}
       >
@@ -359,7 +359,7 @@ function PricePicker({
             className={cn(
               'rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
               isActivePreset(preset)
-                ? 'bg-foreground text-white'
+                ? 'bg-foreground text-background'
                 : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
             )}
           >
@@ -392,7 +392,7 @@ function PricePicker({
         <button
           type="button"
           onClick={applyCustom}
-          className="shrink-0 rounded-full bg-foreground text-white px-3 py-2 text-sm font-medium"
+          className="shrink-0 rounded-full bg-foreground text-background px-3 py-2 text-sm font-medium"
         >
           OK
         </button>
@@ -415,7 +415,7 @@ function RatingPicker({ value, onSelect }: { value?: number; onSelect: (v?: numb
           className={cn(
             'w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-left',
             value === opt.value
-              ? 'bg-foreground text-white'
+              ? 'bg-foreground text-background'
               : 'bg-surface-tinted text-deep hover:bg-[var(--color-border-interactive)]',
           )}
         >

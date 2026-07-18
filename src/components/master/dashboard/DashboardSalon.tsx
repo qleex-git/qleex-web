@@ -184,7 +184,7 @@ export function DashboardSalon() {
               <button
                 onClick={() => setChartMode('revenue')}
                 className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-                  chartMode === 'revenue' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'
+                  chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
                 }`}
               >
                 Выручка
@@ -192,7 +192,7 @@ export function DashboardSalon() {
               <button
                 onClick={() => setChartMode('bookings')}
                 className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
-                  chartMode === 'bookings' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted'
+                  chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
                 }`}
               >
                 Записи

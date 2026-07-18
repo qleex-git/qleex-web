@@ -113,7 +113,7 @@ function Accordion({ item, defaultOpen }: { item: FaqItem; defaultOpen?: boolean
           <button
             type="button"
             onClick={() => openAuth({ registrationContext: 'MASTER' })}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-2.5 text-sm font-bold text-background transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             Создать профиль мастера
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -266,7 +266,7 @@ export function HelpCenterPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
               href="/tickets"
-              className="rounded-full bg-foreground px-8 py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+              className="rounded-full bg-foreground px-8 py-3.5 text-sm font-bold text-background transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
             >
               Написать в поддержку
             </Link>

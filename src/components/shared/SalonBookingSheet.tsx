@@ -228,13 +228,13 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               <div className="flex gap-1">
                 <button
                   onClick={() => setSortMode('earliest')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'earliest' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'earliest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Ближайшее
                 </button>
                 <button
                   onClick={() => setSortMode('cheapest')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'cheapest' ? 'bg-foreground text-white' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'cheapest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Дешевле
                 </button>
@@ -342,7 +342,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             </p>
             <button
               onClick={() => onOpenChange(false)}
-              className="mt-6 rounded-full bg-foreground px-8 py-2.5 text-[13px] font-bold text-white"
+              className="mt-6 rounded-full bg-foreground px-8 py-2.5 text-[13px] font-bold text-background"
             >
               Готово
             </button>

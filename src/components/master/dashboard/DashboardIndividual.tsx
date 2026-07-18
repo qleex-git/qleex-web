@@ -463,7 +463,7 @@ function MasterBookingCard({
               data-testid="master-booking-complete-btn"
               onClick={onComplete}
               disabled={completing}
-              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-white transition-all hover:bg-foreground/90 disabled:opacity-50"
+              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-background transition-all hover:bg-foreground/90 disabled:opacity-50"
             >
               Завершить
             </button>

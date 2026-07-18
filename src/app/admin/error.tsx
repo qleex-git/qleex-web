@@ -47,7 +47,7 @@ export default function AdminError({
       <div className="mt-5 flex gap-2">
         <button
           onClick={reset}
-          className="flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-[13px] font-semibold text-white hover:bg-foreground/90"
+          className="flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:bg-foreground/90"
         >
           <RefreshCw size={14} />
           Перезапустить

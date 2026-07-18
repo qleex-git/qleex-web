@@ -263,7 +263,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                 />
 
                 <button onClick={submitCredentials} disabled={submitDisabled}
-                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
+                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>
@@ -296,7 +296,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                   <p className="mt-1 text-[14px] text-text-muted">{email}</p>
                 </div>
                 <button onClick={() => void doWebauthn()} disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="animate-spin" /> : <><KeyRound size={16} /> Подтвердить passkey</>}
                 </button>
                 <div className="text-center">
@@ -317,7 +317,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                   className="w-full rounded-lg border border-border-rest px-4 py-3 text-center text-[15px] tracking-wider text-foreground outline-none focus:border-foreground"
                 />
                 <button onClick={() => void submitRecovery()} disabled={loading || recoveryCode.trim().length === 0}
-                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-white hover:bg-foreground/90 disabled:opacity-40">
+                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>

@@ -175,7 +175,7 @@ function MasterBookingsPageInner() {
                         )}
                         {b.status === 'CLIENT_ARRIVED' && (
                           <button onClick={() => complete.mutate(b.id)} disabled={complete.isPending && complete.variables === b.id}
-                            className="rounded-full bg-foreground px-3 py-1.5 text-[12px] font-medium text-white hover:bg-foreground/90 disabled:opacity-50">
+                            className="rounded-full bg-foreground px-3 py-1.5 text-[12px] font-medium text-background hover:bg-foreground/90 disabled:opacity-50">
                             Завершить
                           </button>
                         )}
@@ -261,7 +261,7 @@ function BookingMobileCard({
           )}
           {booking.status === 'CLIENT_ARRIVED' && (
             <button onClick={onComplete} disabled={completing}
-              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-white hover:bg-foreground/90 disabled:opacity-50">
+              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-background hover:bg-foreground/90 disabled:opacity-50">
               Завершить
             </button>
           )}

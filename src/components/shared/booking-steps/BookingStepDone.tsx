@@ -157,7 +157,7 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
       <div className="flex w-full flex-col gap-3">
         <button
           data-testid="booking-done-bookings-btn"
-          className="w-full rounded-full bg-foreground py-3.5 text-base font-bold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full rounded-full bg-foreground py-3.5 text-base font-bold text-background transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
           onClick={onGoToBookings}
         >
           Мои записи
