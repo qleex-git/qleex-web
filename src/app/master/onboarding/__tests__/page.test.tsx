@@ -120,7 +120,7 @@ describe('master onboarding wizard', () => {
     )
   })
 
-  it('skips through to the photo step then the "profile ready / under review" done screen', async () => {
+  it('skips required steps → honest "Почти готово" (not-yet-published) done screen', async () => {
     const user = userEvent.setup()
     api.getMyProfile.mockResolvedValue({ data: { data: null } })
     api.createProfile.mockResolvedValue({ data: { data: {} } })
@@ -144,9 +144,13 @@ describe('master onboarding wizard', () => {
     await user.click(await screen.findByRole('button', { name: 'Заполнить позже' }))
     expect(await screen.findByText('Покажите свои работы')).toBeInTheDocument()
 
-    // step 6 = photos → "Пропустить" → step 7 (done)
+    // step 6 = photos → "Пропустить" → step 7 (done). All required steps
+    // (services + schedule + address) were skipped, so the SERVER profile
+    // (mocked null → not go-live-ready) yields the honest "Почти готово" screen,
+    // NOT the celebratory "Профиль готов!" — the draft won't be published.
     await user.click(screen.getByRole('button', { name: 'Пропустить' }))
-    expect(await screen.findByText('Профиль готов! 🎉')).toBeInTheDocument()
+    expect(await screen.findByText('Почти готово')).toBeInTheDocument()
+    expect(screen.queryByText('Профиль готов! 🎉')).not.toBeInTheDocument()
   })
 
   it('off-platform city: «Моего города нет» → DaData pick → waitlist → «город скоро появится» (no dead-end)', async () => {

@@ -14,6 +14,7 @@ import { isApiError } from '@/lib/api-error'
 import { ProfileTypeSelector, type ProfileType } from '@/components/master/ProfileTypeSelector'
 import { CityAutocomplete, normalizeCityName } from '@/components/master/CityAutocomplete'
 import { MasterAddressPicker } from '@/components/master/MasterAddressPicker'
+import { isGoLiveReady } from '@/components/master/ProfileSetupCard'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useUpload } from '@/hooks/useUpload'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
@@ -21,7 +22,7 @@ import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
-import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard, MapPin } from 'lucide-react'
+import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard, MapPin, Rocket } from 'lucide-react'
 
 import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/location/geo-source'
 import Image from 'next/image'
@@ -73,6 +74,11 @@ export default function MasterOnboardingPage() {
   const [busy, setBusy] = useState(false)
   // Soft-guard dialog for skipping the schedule step (styled, replaces native confirm).
   const [skipScheduleOpen, setSkipScheduleOpen] = useState(false)
+  // Did the finished profile clear the go-live bar (services + schedule + address/выезд)? Computed
+  // from the SERVER profile when the wizard finishes, via the SAME predicate the dashboard setup
+  // card uses (isGoLiveReady). Only a ready profile is auto-submitted to moderation, so only it earns
+  // the celebratory "проверим и опубликуем" done screen. `null` until `finish` resolves it.
+  const [goLiveReady, setGoLiveReady] = useState<boolean | null>(null)
 
   // Draft fields
   const [profileType, setProfileType] = useState<ProfileType | null>('INDIVIDUAL')
@@ -416,9 +422,24 @@ export default function MasterOnboardingPage() {
     }
   }
 
-  function finish(action: 'next' | 'skip' | 'complete') {
+  async function finish(action: 'next' | 'skip' | 'complete') {
+    if (busy) return
     track('master_onboarding_step', { step, action: action === 'complete' ? 'complete' : action })
     track('master_onboarding_step', { step: 7, action: 'complete' })
+    // The backend auto-submits to moderation (DRAFT → PENDING) ONLY once the required set exists
+    // (services + schedule + address/выезд). Read it back from the server — the source of truth for
+    // what actually persisted vs was skipped — via the same predicate the dashboard setup card uses,
+    // so the done screen never promises publication for a profile that's still a draft.
+    setBusy(true)
+    try {
+      const profile = await mastersApi.getMyProfile().then((r) => r.data.data)
+      setGoLiveReady(profile ? isGoLiveReady(profile) : false)
+    } catch {
+      // Couldn't confirm readiness → don't over-promise; the dashboard card shows the true state.
+      setGoLiveReady(false)
+    } finally {
+      setBusy(false)
+    }
     if (user?.id) clearDraft(user.id)
     setStep(7)
   }
@@ -714,7 +735,11 @@ export default function MasterOnboardingPage() {
         )}
 
         {/* ── Step 7: done ── */}
-        {step === 7 && (
+        {/* Only a go-live-ready profile (services + schedule + address/выезд) was auto-submitted to
+            moderation, so only it may show the celebratory "проверим и опубликуем" copy. When required
+            steps were skipped the profile is still a DRAFT that would never be reviewed — show an honest
+            state that routes the master back to finish it (the dashboard setup card guides the rest). */}
+        {step === 7 && (goLiveReady ? (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-state-success/10 text-state-success"><Check size={28} /></div>
             <div>
@@ -734,7 +759,24 @@ export default function MasterOnboardingPage() {
               <Link href="/portfolio" className="flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/80 hover:bg-surface-tinted"><Share2 size={16} /> Добавить фото работ</Link>
             </div>
           </div>
-        )}
+        ) : (
+          <div className="space-y-5 text-center">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Rocket size={28} /></div>
+            <div>
+              <h1 className="font-display text-[24px] font-semibold text-foreground">Почти готово</h1>
+              <p className="mt-1 text-[14px] text-foreground/50">Добавьте услуги и расписание, чтобы вас опубликовали. Сейчас профиль сохранён как черновик — закончите настройку в кабинете, и мы отправим его на проверку.</p>
+            </div>
+            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
+              <p className="mb-2 text-[13px] font-medium text-foreground/70">Что нужно для публикации:</p>
+              <ul className="space-y-1.5 text-[14px] text-foreground/60">
+                <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Услуги</li>
+                <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Расписание</li>
+                <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Адрес или зона выезда</li>
+              </ul>
+            </div>
+            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Закончить в кабинете</Link>
+          </div>
+        ))}
 
         {/* ── City pending: off-platform city ("моего города нет в списке") waitlist ── */}
         {step === STEP_CITY_PENDING && (
