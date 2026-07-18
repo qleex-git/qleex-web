@@ -104,6 +104,15 @@ describe('SalonBookingSheet', () => {
     expect(screen.getByText('Выберите мастера')).toBeDefined()
   })
 
+  it('preselects a specific master handed in via initialMasterId', async () => {
+    const offering = { salonMasterId: 'sm1', salonMasterName: 'Анна', serviceId: 's1', priceKopecks: 200000, durationMinutes: 60, onVacation: false }
+    vi.mocked(useSalonServiceMasters).mockReturnValue({ data: [offering] } as never)
+    render(<SalonBookingSheet {...baseProps} initialServiceId="s1" initialMasterId="sm1" />)
+    // The one-shot preselect skips the master step and lands on the time step.
+    expect(await screen.findByTestId('step-time')).toBeInTheDocument()
+    expect(screen.queryByText('Выберите мастера')).not.toBeInTheDocument()
+  })
+
   // ── audit #6 — salon booking parity: late-auth gate at the commit point ──
   async function goToConfirm(user: ReturnType<typeof userEvent.setup>) {
     vi.mocked(useSalonAnySlots).mockReturnValue({ data: [mockSlot], isLoading: false } as never)

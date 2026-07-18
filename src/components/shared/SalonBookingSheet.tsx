@@ -41,7 +41,7 @@ function todayStr(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceId }: SalonBookingSheetProps) {
+export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, initialServiceId, initialMasterId }: SalonBookingSheetProps) {
   const [step, setStep] = useState<Step>(initialServiceId ? 'master' : 'service')
   const [serviceId, setServiceId] = useState<string | null>(initialServiceId ?? null)
   const [selectedMaster, setSelectedMaster] = useState<SalonServiceOffering | null>(null)
@@ -67,6 +67,10 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const submittingRef = useRef(false)
   // Scroll target: after a date is picked in the calendar, bring the slots into view.
   const slotsAnchorRef = useRef<HTMLDivElement>(null)
+  // One-shot: preselect initialMasterId (a specific salon master tapped from the
+  // team cards) once its offering for the chosen service loads — guarded so it
+  // can't override a manual «any master» / different-master choice.
+  const masterPrefilledRef = useRef(false)
 
   // Reset state when the sheet transitions from closed → open, re-seeding from props.
   // Tracking the previous-open state via ref avoids resetting on every re-render while
@@ -82,6 +86,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
       setDate(todayStr())
       setSelectedSlot(null)
       setSortMode('earliest')
+      masterPrefilledRef.current = false
     }
     prevOpenRef.current = open
   }, [open, initialServiceId])
@@ -105,6 +110,22 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   const { data: catalog } = useSalonCatalog(salonId)
   const { data: masters } = useSalonServiceMasters(salonId, serviceId)
   const { data: anySlots, isLoading: slotsLoading } = useSalonAnySlots(salonId, date, serviceId, sortMode === 'recommended' ? 'RECOMMENDED' : undefined)
+
+  // Preselect a specific master handed in via initialMasterId (e.g. tapped on a
+  // salon team card) once its offering for the chosen service loads. One-shot,
+  // and only while still on the master step so a manual choice isn't overridden.
+  /* eslint-disable react-hooks/set-state-in-effect -- one-shot master preselect from loaded data */
+  useEffect(() => {
+    if (!open || masterPrefilledRef.current || step !== 'master') return
+    if (!initialMasterId || !serviceId || !masters?.length) return
+    const offering = masters.find((m) => m.salonMasterId === initialMasterId)
+    if (!offering) return
+    masterPrefilledRef.current = true
+    setIsAnyMaster(false)
+    setSelectedMaster(offering)
+    setStep('time')
+  }, [open, initialMasterId, serviceId, masters, step])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const selectedService = useMemo(() => catalog?.find(s => s.id === serviceId), [catalog, serviceId])
 
