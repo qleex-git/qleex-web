@@ -95,6 +95,9 @@ export function LocationAutoPrompt({ initialClarified }: LocationAutoPromptProps
   const [armed, setArmed] = useState(false)
   const [open, setOpen] = useState(false)
   const [permTimedOut, setPermTimedOut] = useState(false)
+  // `done` = the card was shown and then closed (resolved OR closed by navigating
+  // off a discovery page). Once done it never reopens and releases the ask slot.
+  const [done, setDone] = useState(false)
   const shownRef = useRef(false)
   const onAllowedPath = isGpsPromptAllowedPath(pathname)
 
@@ -133,19 +136,36 @@ export function LocationAutoPrompt({ initialClarified }: LocationAutoPromptProps
     setArmed(true)
   }, [armed, onAllowedPath, perm.state, perm.isGranted, perm.isDenied, permTimedOut, initialClarified])
 
-  // Reserve the "city ask" slot the moment we arm, so the passive confirm plate
-  // stays hidden until this card resolves. Released on close (via onOpenChange)
-  // and on unmount (navigation away) so the plate can take over as the fallback.
+  // Reserve the "city ask" slot only while the card is genuinely pending on a
+  // discovery page (armed, on an allowed path, not yet done). Releasing it when
+  // we leave a discovery path — or once the card resolves — lets the passive
+  // confirm plate take over as the fallback and never leaves it stuck-suppressed.
   useEffect(() => {
-    if (!armed) return
-    setGpsAskActive(true)
-    return () => setGpsAskActive(false)
-  }, [armed, setGpsAskActive])
+    if (armed && onAllowedPath && !done) {
+      setGpsAskActive(true)
+      return () => setGpsAskActive(false)
+    }
+    setGpsAskActive(false)
+  }, [armed, onAllowedPath, done, setGpsAskActive])
+
+  // If the sheet is open and the user navigates OFF a discovery page (booking,
+  // auth, chats, …), close it — never leave the permission ask on a mid-flow
+  // page. Mark it done so it can't reopen when they return.
+  useEffect(() => {
+    if (!open || onAllowedPath) return
+    // Sync to an external system (the router path): the user left a discovery
+    // surface, so tear the sheet down. eslint-disable — legitimate external sync.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external nav sync
+    setOpen(false)
+    setDone(true)
+  }, [open, onAllowedPath])
 
   // Once armed, surface the card after the settle delay — but only while the
-  // tab is actually visible (don't fire the ask into a backgrounded tab).
+  // tab is actually visible (don't fire the ask into a backgrounded tab) AND
+  // still on a discovery page (re-checked here, not just at arm time, so a
+  // navigation during the delay can't pop the sheet mid-flow).
   useEffect(() => {
-    if (!armed) return
+    if (!armed || !onAllowedPath || done || shownRef.current) return
     let timer: ReturnType<typeof setTimeout> | null = null
     const schedule = () => {
       timer = setTimeout(() => setOpen(true), AUTO_SHOW_DELAY_MS)
@@ -167,7 +187,7 @@ export function LocationAutoPrompt({ initialClarified }: LocationAutoPromptProps
     return () => {
       if (timer) clearTimeout(timer)
     }
-  }, [armed])
+  }, [armed, onAllowedPath, done])
 
   // The instant the card actually appears: remember it (so it never auto-shows
   // again — even if this component unmounts while the sheet is still open, e.g.
@@ -212,9 +232,10 @@ export function LocationAutoPrompt({ initialClarified }: LocationAutoPromptProps
         setOpen(next)
         if (!next) {
           // Any close (button, backdrop, swipe) = shown once → never auto-nag
-          // again — and release the ask slot so the confirm plate can take over.
+          // again. `done` releases the ask slot (via the effect) so the confirm
+          // plate can take over.
           markGeoPromptSeen()
-          setGpsAskActive(false)
+          setDone(true)
         }
       }}
       onLocationGranted={handleGranted}

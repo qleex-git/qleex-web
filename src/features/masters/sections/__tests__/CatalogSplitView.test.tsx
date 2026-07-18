@@ -103,6 +103,38 @@ describe('CatalogSplitView', () => {
     expect(getByTestId('split-card-b')).not.toHaveAttribute('data-active')
   })
 
+  it('keeps a keyboard-focused card highlighted while the mouse hovers another card', () => {
+    const { renderMap } = makeRenderMap()
+    const { getByTestId } = render(
+      <CatalogSplitView masters={masters} onMasterClick={vi.fn()} renderMap={renderMap} />,
+    )
+    const cardA = getByTestId('split-card-a')
+    const cardB = getByTestId('split-card-b')
+
+    act(() => { fireEvent.focus(cardA) })
+    expect(cardA).toHaveAttribute('data-active', 'true')
+
+    // Mouse over B, then leave. A never blurred, so its focus ring must survive
+    // (the hover/focus-conflation bug cleared it via B's mouseleave).
+    act(() => { fireEvent.mouseEnter(cardB) })
+    expect(cardB).toHaveAttribute('data-active', 'true')
+    act(() => { fireEvent.mouseLeave(cardB) })
+    expect(cardB).not.toHaveAttribute('data-active')
+    expect(cardA).toHaveAttribute('data-active', 'true')
+  })
+
+  it('progressively reveals cards past the initial window', () => {
+    const many = Array.from({ length: 30 }, (_, i) => makeMaster(`m${i}`, `M${i}`))
+    const { renderMap } = makeRenderMap()
+    const { getByTestId, queryByTestId } = render(
+      <CatalogSplitView masters={many} onMasterClick={vi.fn()} renderMap={renderMap} />,
+    )
+    expect(getByTestId('mastercard-m0')).toBeInTheDocument()
+    expect(queryByTestId('mastercard-m24')).toBeNull() // beyond the initial 24
+    act(() => { fireEvent.click(getByTestId('split-show-more')) })
+    expect(getByTestId('mastercard-m24')).toBeInTheDocument()
+  })
+
   it('calls onMasterClick with the global index when a card is clicked', () => {
     const onMasterClick = vi.fn()
     const { renderMap } = makeRenderMap()

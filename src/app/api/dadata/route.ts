@@ -222,7 +222,9 @@ async function handleSuggest(body: Record<string, unknown>, token: string, rateH
   const exhausted = await quotaExhausted(ip, rateHeaders)
   if (exhausted) return exhausted
 
-  const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 7
+  const count = typeof body.count === 'number' && Number.isFinite(body.count)
+    ? Math.max(1, Math.min(Math.floor(body.count), MAX_COUNT))
+    : 7
 
   const extra: Record<string, unknown> = {}
   for (const key of Object.keys(body)) {
@@ -273,7 +275,9 @@ async function handleReverse(body: Record<string, unknown>, token: string, rateH
   const exhausted = await quotaExhausted(ip, rateHeaders)
   if (exhausted) return exhausted
 
-  const count = typeof body.count === 'number' ? Math.min(body.count, MAX_COUNT) : 1
+  const count = typeof body.count === 'number' && Number.isFinite(body.count)
+    ? Math.max(1, Math.min(Math.floor(body.count), MAX_COUNT))
+    : 1
 
   const extra: Record<string, unknown> = {}
   for (const key of Object.keys(body)) {

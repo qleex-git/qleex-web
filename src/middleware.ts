@@ -19,6 +19,10 @@ import { CITY_COOKIE, setCityCookies } from '@/lib/city-cookie'
  * edge-runtime middleware doesn't pull in the (payments) client store graph.
  */
 const GEO_FALLBACK_CITY_ID = 'moscow'
+
+/** TTL for a CACHED detection MISS (backend down / no IP). Short so a transient
+ *  outage doesn't lock a cold-cookie visitor to the fallback city for a year. */
+const GEO_MISS_CACHE_SECONDS = 60 * 10 // 10 minutes
 import { isStagingHost } from '@/lib/urls'
 import { getRequestHost } from '@/lib/getRequestHost'
 import { classifyUnknownHost } from '@/lib/classifyUnknownHost'
@@ -570,7 +574,10 @@ export async function middleware(request: NextRequest) {
       // 800 ms-per-request retry storm is worst exactly during a backend outage.
       // clarified=NOT_SET keeps the soft confirm plate armed, so a user who
       // isn't actually in the default city can still correct it in one tap.
-      setCityCookies(res, GEO_FALLBACK_CITY_ID, 'NOT_SET')
+      // SHORT TTL (10 min): a real detection persists for a year, but a *miss*
+      // must expire quickly so a transient backend blip doesn't pin a visitor to
+      // Moscow for a year — the next visit after recovery re-detects.
+      setCityCookies(res, GEO_FALLBACK_CITY_ID, 'NOT_SET', GEO_MISS_CACHE_SECONDS)
       res.headers.set('x-detected-city-id', GEO_FALLBACK_CITY_ID)
     }
   }

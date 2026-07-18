@@ -37,6 +37,10 @@ function readClarifiedCookie(): ClarifiedState | null {
  */
 const DISMISS_PREFIX = 'qleex-travel-nudge-dismissed:'
 
+/** Min interval between silent GPS travel re-checks (a discovery-page visit
+ *  re-checks, but no more often than this). */
+const TRAVEL_RECHECK_MS = 60_000
+
 function isTravelNudgeDismissed(cityId: string): boolean {
   try {
     return localStorage.getItem(`${DISMISS_PREFIX}${cityId}`) === '1'
@@ -76,17 +80,23 @@ export function CityTravelNudge() {
   const selectedCity = useCityStore((s) => s.selectedCity)
   const [detectedCity, setDetectedCity] = useState<City | null>(null)
   const [entered, setEntered] = useState(false)
-  const ranRef = useRef(false)
+  // Throttle re-checks by wall-clock (not a session-wide run-once ref — this
+  // component never unmounts, so a run-once ref would silently disable travel
+  // detection for the rest of the session, defeating the whole feature). A fresh
+  // discovery-page visit re-checks, at most once per TRAVEL_RECHECK_MS.
+  const lastCheckRef = useRef(0)
+  const inFlightRef = useRef(false)
 
-  // Silent travel re-check. Runs at most once per mount (synchronous run-once
-  // ref so React Strict Mode's double-invoke can't fire two GPS lookups), and
-  // ONLY when permission is already granted — this never triggers a prompt.
+  // Silent travel re-check. ONLY when permission is already granted — never
+  // triggers a prompt. Re-runs on discovery-page navigation, throttled.
   useEffect(() => {
     if (!isGpsCityDetectEnabled()) return
     if (!onAllowedPath) return // discovery surfaces only
     if (!isGranted) return // never prompt — only silent when already granted
     if (readClarifiedCookie() !== 'TRUE') return // exclusive with the confirm banner
-    if (ranRef.current) return
+    if (detectedCity) return // a nudge is already up — don't overwrite it
+    if (inFlightRef.current) return // a lookup is already running (Strict-Mode safe)
+    if (Date.now() - lastCheckRef.current < TRAVEL_RECHECK_MS) return // throttled
     // Guard `permissions.query` being a FUNCTION and geolocation existing —
     // some embedded WebViews (Telegram on Android) stub these.
     if (
@@ -96,12 +106,14 @@ export function CityTravelNudge() {
     ) {
       return
     }
-    // Set the run-once gate SYNCHRONOUSLY (not inside the async callback) so
-    // Strict Mode's double-invoke can't spawn two concurrent GPS lookups.
-    ranRef.current = true
+    // Stamp the throttle + in-flight gate SYNCHRONOUSLY (not inside the async
+    // callback) so Strict Mode's double-invoke can't spawn two concurrent lookups.
+    lastCheckRef.current = Date.now()
+    inFlightRef.current = true
     let cancelled = false
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        inFlightRef.current = false
         if (cancelled) return
         const { city, confidence } = await resolveCityFromPoint(
           { lat: pos.coords.latitude, lng: pos.coords.longitude },
@@ -118,6 +130,7 @@ export function CityTravelNudge() {
       },
       () => {
         // GPS error/denied at the OS level → stay on the pinned city silently.
+        inFlightRef.current = false
       },
       // 120s max age (matches the background refine in CityProvider): tolerate a
       // slightly stale fix, but not a 5-min one that could be a different city.
@@ -126,7 +139,7 @@ export function CityTravelNudge() {
     return () => {
       cancelled = true
     }
-  }, [isGranted, onAllowedPath, selectedCity])
+  }, [isGranted, onAllowedPath, selectedCity, pathname, detectedCity])
 
   // Slide-up entrance the frame after the card first mounts. `entered` is reset
   // to false in the dismiss handlers (synchronously) so a later nudge for a
@@ -142,7 +155,10 @@ export function CityTravelNudge() {
     return () => cancelAnimationFrame(r)
   }, [detectedCity])
 
-  if (!detectedCity) return null
+  // Also gate render on the path: if the nudge was raised on a discovery page
+  // and the user navigated into a booking/auth/chat flow, don't keep the card
+  // on screen there. It re-appears when they return to a discovery surface.
+  if (!detectedCity || !onAllowedPath) return null
 
   const switchCity = () => {
     trackTravelNudge({

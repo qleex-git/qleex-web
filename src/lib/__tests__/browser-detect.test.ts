@@ -73,4 +73,13 @@ describe('detectBrowser', () => {
   it('falls back to other for an unrecognised UA', () => {
     expect(detectBrowser('SomeRandomCrawler/1.0')).toBe('other')
   })
+
+  it('detects iPadOS-as-MacIntel Safari via injected maxTouchPoints', () => {
+    // iPadOS 13+ reports a desktop-Safari UA on "MacIntel" with touch points.
+    const iPadSafariUa =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15'
+    expect(detectBrowser(iPadSafariUa, 'MacIntel', 5)).toBe('safari-ios')
+    // Same UA on a real desktop Mac (no touch) → macOS Safari, not iOS.
+    expect(detectBrowser(iPadSafariUa, 'MacIntel', 0)).toBe('safari-macos')
+  })
 })

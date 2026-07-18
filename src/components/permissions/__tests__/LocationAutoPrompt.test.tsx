@@ -107,6 +107,18 @@ describe('LocationAutoPrompt', () => {
     expect(trackCityDetect).toHaveBeenCalledWith({ outcome: 'requested', source: 'prompt' })
   })
 
+  it('does NOT open if the user navigates off a discovery path during the delay', () => {
+    const { rerender } = render(<LocationAutoPrompt initialClarified="NOT_SET" />)
+    // Armed on '/', but before the 1.2s settle elapses the user navigates into a
+    // booking flow. The timer must not pop the permission sheet mid-flow.
+    act(() => {
+      pathname = '/bookings/abc'
+    })
+    rerender(<LocationAutoPrompt initialClarified="NOT_SET" />)
+    advancePastDelay()
+    expect(screen.queryByTestId('sheet')).not.toBeInTheDocument()
+  })
+
   it('does not show when permission is already denied (can\'t re-prompt)', () => {
     permState = { ...permState, state: 'denied', isDenied: true, canRequest: false }
     render(<LocationAutoPrompt initialClarified="NOT_SET" />)

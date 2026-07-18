@@ -47,12 +47,14 @@ export function MetroDistrictFilter({ metro, district, onChange, className }: Me
     return options.filter((o) => o.name.toLowerCase().includes(q))
   }, [options, search])
 
-  // Only render once we KNOW there is landmark data (Moscow). Both empty → no
-  // control. Gating on the fetched lists (not loading state) keeps a city
-  // without landmarks control-free.
-  if (metroOptions.length === 0 && districtOptions.length === 0) return null
-
   const hasSelection = !!metro || !!district
+
+  // Only render once we KNOW there is landmark data (Moscow). Both empty → no
+  // control — UNLESS a metro/district is still applied (e.g. a stale filter that
+  // survived a city switch): then we MUST keep the control so the user can see
+  // and clear it, rather than leaving an invisible-but-active filter.
+  if (metroOptions.length === 0 && districtOptions.length === 0 && !hasSelection) return null
+
   const triggerLabel = metro ? `м. ${metro}` : district ? `р-н ${district}` : 'Метро и район'
 
   function openSheet() {

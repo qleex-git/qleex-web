@@ -155,9 +155,12 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
     updateUrl({ q: query.trim() || undefined, tiered: undefined })
   }, [query, updateUrl])
 
-  /** Change the catalog city — writes the slug to the URL (the source of truth). */
+  /** Change the catalog city — writes the slug to the URL (the source of truth).
+   *  Also clears metro/district: they're city-specific landmark names (Moscow
+   *  today) and would otherwise silently constrain results in a city that has no
+   *  such landmark, with the selector hidden. */
   const handleCityChange = useCallback((citySlug: string) => {
-    updateUrl({ city: citySlug || undefined })
+    updateUrl({ city: citySlug || undefined, metro: undefined, district: undefined })
   }, [updateUrl])
 
   /**

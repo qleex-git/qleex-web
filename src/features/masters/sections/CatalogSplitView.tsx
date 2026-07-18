@@ -9,9 +9,12 @@ import type { MasterProfileSummary } from '@/types/api'
  * Desktop split catalog (Airbnb / 2GIS pattern): a scrolling list column on the
  * left and a `position: sticky` map on the right, wired for hover-sync.
  *
- * Hover-sync is driven by a single local `activeMasterId`:
- *  - Hovering / focusing a list card sets it → the map highlights the matching
- *    pin (the id flows out through `renderMap({ activeMasterId })`).
+ * Hover-sync uses two independent channels — transient mouse `hoveredId` and
+ * sticky keyboard `focusedId`:
+ *  - Hovering a list card sets `hoveredId`; focusing it sets `focusedId`. The map
+ *    highlights `hoveredId ?? focusedId` (flows out through `renderMap`), and a
+ *    card shows a ring if it is EITHER hovered or focused — so mousing over one
+ *    card never strips a keyboard-focused card of its ring.
  *  - The map calls `onMasterHover(id)` when a pin is hovered / clicked → the
  *    card is highlighted AND scrolled into view.
  *
@@ -23,6 +26,11 @@ import type { MasterProfileSummary } from '@/types/api'
  * lazy: the parent passes it through `renderMap` (typically
  * `LazyCatalogMapView`), so this file never imports the map bundle.
  */
+/** Initial card window + reveal step for the progressive list (perf: don't
+ *  mount the entire result set at once — this is the default desktop layout). */
+const INITIAL_VISIBLE = 24
+const LOAD_MORE_STEP = 24
+
 interface CatalogSplitViewProps {
   readonly masters: MasterProfileSummary[]
   /** Analytics click hook (same contract the grid uses). */
@@ -47,7 +55,11 @@ interface SplitCardProps {
   readonly master: MasterProfileSummary
   readonly index: number
   readonly isActive: boolean
-  readonly onActivate: (id: string | null) => void
+  /** Mouse hover channel (transient). */
+  readonly onHover: (id: string | null) => void
+  /** Keyboard focus channel (sticky until blur) — kept separate from hover so a
+   *  mouse moving over another card doesn't clear a focused card's ring. */
+  readonly onFocusChange: (id: string | null) => void
   readonly onClick: (id: string, index: number) => void
   readonly registerRef: (id: string, el: HTMLDivElement | null) => void
 }
@@ -56,7 +68,8 @@ const SplitCard = memo(function SplitCard({
   master,
   index,
   isActive,
-  onActivate,
+  onHover,
+  onFocusChange,
   onClick,
   registerRef,
 }: SplitCardProps) {
@@ -76,10 +89,10 @@ const SplitCard = memo(function SplitCard({
           onClick(master.id, index)
         }
       }}
-      onMouseEnter={() => onActivate(master.id)}
-      onMouseLeave={() => onActivate(null)}
-      onFocus={() => onActivate(master.id)}
-      onBlur={() => onActivate(null)}
+      onMouseEnter={() => onHover(master.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onFocusChange(master.id)}
+      onBlur={() => onFocusChange(null)}
       className={cn(
         'rounded-2xl transition-shadow duration-150',
         isActive && 'ring-2 ring-primary/40 ring-offset-2 ring-offset-transparent',
@@ -98,7 +111,15 @@ export function CatalogSplitView({
   listHeader,
   emptyState,
 }: CatalogSplitViewProps) {
-  const [activeMasterId, setActiveMasterId] = useState<string | null>(null)
+  // Two independent channels: transient mouse HOVER and sticky keyboard FOCUS.
+  // The map highlights `hoveredId ?? focusedId` (hover wins while it lasts); each
+  // list card shows a ring if it is EITHER hovered or focused — so a mouse moving
+  // over another card can't strip a keyboard-focused card of its focus ring.
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  const activeMasterId = hoveredId ?? focusedId
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE)
+  const [prevSignature, setPrevSignature] = useState('')
   const cardRefs = useRef<Map<string, HTMLDivElement | null>>(new Map())
 
   const registerRef = useCallback((id: string, el: HTMLDivElement | null) => {
@@ -106,20 +127,33 @@ export function CatalogSplitView({
     else cardRefs.current.delete(id)
   }, [])
 
-  // List-originated hover: just set the active id (the card is already in view).
-  const handleCardActivate = useCallback((id: string | null) => {
-    setActiveMasterId(id)
-  }, [])
+  const handleHover = useCallback((id: string | null) => setHoveredId(id), [])
+  const handleFocusChange = useCallback((id: string | null) => setFocusedId(id), [])
 
-  // Map-originated hover / pin-click: set the active id AND bring the card into
-  // view so the two stay visually paired. `scrollIntoView` is guarded — jsdom
-  // omits it and some engines during layout thrash can leave it undefined.
+  // Map-originated hover / pin-click: drive the HOVER channel AND bring the card
+  // into view so the two stay visually paired. `scrollIntoView` is guarded —
+  // jsdom omits it and some engines during layout thrash can leave it undefined.
   const handleMapHover = useCallback((id: string | null) => {
-    setActiveMasterId(id)
+    setHoveredId(id)
     if (id) {
       cardRefs.current.get(id)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
     }
   }, [])
+
+  // Progressive render window: the split list would otherwise mount EVERY result
+  // (this is the default desktop layout), whereas the plain grid it replaced was
+  // virtualized. Render an initial batch and reveal more on demand — the map
+  // (owned by the parent) still gets ALL masters, so pin coverage is unaffected.
+  const listSignature = `${masters.length}:${masters[0]?.id ?? ''}`
+  if (prevSignature !== listSignature) {
+    // Reset the window when the result set changes (new search / filter / city).
+    // React's "storing information from previous renders" pattern (prev value in
+    // state, adjusted during render) — https://react.dev/reference/react/useState.
+    setPrevSignature(listSignature)
+    setVisibleCount(INITIAL_VISIBLE)
+  }
+  const visibleMasters = masters.slice(0, visibleCount)
+  const hasMore = masters.length > visibleCount
 
   if (masters.length === 0) {
     return <>{emptyState}</>
@@ -131,21 +165,34 @@ export function CatalogSplitView({
       <div className="min-w-0 flex-1 lg:basis-[57%]">
         {listHeader}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-          {masters.map((master, i) => {
+          {visibleMasters.map((master, i) => {
             const globalIdx = indexOffset + i
             return (
               <SplitCard
                 key={master.id}
                 master={master}
                 index={globalIdx}
-                isActive={activeMasterId === master.id}
-                onActivate={handleCardActivate}
+                isActive={master.id === hoveredId || master.id === focusedId}
+                onHover={handleHover}
+                onFocusChange={handleFocusChange}
                 onClick={onMasterClick}
                 registerRef={registerRef}
               />
             )
           })}
         </div>
+        {hasMore && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              data-testid="split-show-more"
+              onClick={() => setVisibleCount((n) => n + LOAD_MORE_STEP)}
+              className="rounded-full border border-border-rest bg-card px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-tinted"
+            >
+              Показать ещё
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ── Right: sticky map ── */}

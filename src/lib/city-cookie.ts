@@ -78,11 +78,18 @@ export function setCityCookies(
   res: NextResponse,
   cityId: string,
   clarified: ClarifiedState,
+  /**
+   * Cookie lifetime. Defaults to a year for a real detection / explicit pick.
+   * Pass a short value for a *cached miss* (backend down / no IP) so a transient
+   * outage can't lock a cold-cookie visitor to the fallback city for a year —
+   * the cookie expires and the next visit re-detects once the backend recovers.
+   */
+  maxAgeSeconds: number = ONE_YEAR_SECONDS,
 ): void {
   const domain = cookieDomain()
   const safeCityId = cityId.replace(/[^\w-]/g, '')
   res.cookies.set(CITY_COOKIE, safeCityId, {
-    maxAge: ONE_YEAR_SECONDS,
+    maxAge: maxAgeSeconds,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     httpOnly: false,        // SSR-readable AND client-readable: we read it from useCityStore for the chip / banner.
@@ -90,7 +97,7 @@ export function setCityCookies(
     domain,
   })
   res.cookies.set(CLARIFIED_COOKIE, clarified, {
-    maxAge: ONE_YEAR_SECONDS,
+    maxAge: maxAgeSeconds,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     httpOnly: false,

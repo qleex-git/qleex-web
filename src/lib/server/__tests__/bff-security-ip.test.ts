@@ -93,5 +93,18 @@ describe('resolveClientIp', () => {
       vi.stubEnv('NODE_ENV', 'production')
       expect(resolveClientIp(makeReq({}))).toBe('unknown')
     })
+
+    it('does NOT validate a cf-connecting-ip claim via a spoofable XFF (CF-spoof)', () => {
+      // Attacker reaching the app directly (no x-real-ip): sends a victim IP in
+      // cf-connecting-ip + a real CF-CIDR IP in X-Forwarded-For. The old code
+      // validated the CF claim against XFF and returned the victim IP; now, with
+      // no trusted x-real-ip, the CF claim is unverifiable → bucket to 'unknown'.
+      vi.stubEnv('NODE_ENV', 'production')
+      const req = makeReq({
+        'cf-connecting-ip': '9.9.9.9', // claimed victim
+        'x-forwarded-for': CF_UPSTREAM, // attacker-supplied CF-CIDR IP
+      })
+      expect(resolveClientIp(req)).toBe('unknown')
+    })
   })
 })

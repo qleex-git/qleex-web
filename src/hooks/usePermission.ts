@@ -69,15 +69,23 @@ function startQuery(name: BrowserPermission, entry: PermissionEntry): void {
   navigator.permissions
     .query({ name: name as PermissionName })
     .then((status) => {
+      // The last subscriber may have left (tearing down + deleting this entry)
+      // while the query was in flight, and a new subscriber may have re-queried
+      // into a fresh entry. If so, this entry is orphaned — do NOT touch the
+      // (possibly shared) PermissionStatus: attaching a stale onchange here could
+      // overwrite the live entry's listener and silence it forever.
+      if (registry.get(name) !== entry) return
       entry.status = status
       setEntryState(entry, status.state as PermissionUXState)
       // ONE onchange for the shared entry — fans out to all subscribers.
       status.onchange = () => {
+        if (registry.get(name) !== entry) return
         setEntryState(entry, status.state as PermissionUXState)
       }
     })
     .catch(() => {
       // Permission name not supported by this browser.
+      if (registry.get(name) !== entry) return
       setEntryState(entry, 'unsupported')
     })
 }

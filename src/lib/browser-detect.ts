@@ -31,13 +31,17 @@ function hasTelegramWebApp(): boolean {
  * masqueraded engines are checked before the Chrome fallback, because Yandex,
  * Edge and in-app WebViews all embed "Chrome" in their UA.
  *
- * @param ua        user-agent string; defaults to `navigator.userAgent`.
- * @param platform  platform hint; defaults to `navigator.platform`.
+ * @param ua              user-agent string; defaults to `navigator.userAgent`.
+ * @param platform        platform hint; defaults to `navigator.platform`.
+ * @param maxTouchPoints  touch-point count; defaults to `navigator.maxTouchPoints`.
+ *                        Injectable so the iPadOS-as-MacIntel branch is unit-testable.
  */
-export function detectBrowser(ua?: string, platform?: string): BrowserKind {
+export function detectBrowser(ua?: string, platform?: string, maxTouchPoints?: number): BrowserKind {
   const resolvedUa = ua ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '')
   const resolvedPlatform =
     platform ?? (typeof navigator !== 'undefined' ? navigator.platform ?? '' : '')
+  const resolvedTouchPoints =
+    maxTouchPoints ?? (typeof navigator !== 'undefined' ? navigator.maxTouchPoints ?? 0 : 0)
 
   if (!resolvedUa) return 'other'
 
@@ -59,8 +63,7 @@ export function detectBrowser(ua?: string, platform?: string): BrowserKind {
     /iPhone|iPad|iPod/i.test(resolvedUa) ||
     // iPadOS 13+ reports as "MacIntel" desktop Safari with touch points.
     (resolvedPlatform === 'MacIntel' &&
-      typeof navigator !== 'undefined' &&
-      (navigator.maxTouchPoints ?? 0) > 1 &&
+      resolvedTouchPoints > 1 &&
       /Safari/i.test(resolvedUa) &&
       !/CriOS|Chrome/i.test(resolvedUa))
   if (isIOSDevice && /Safari/i.test(resolvedUa) && !/CriOS/i.test(resolvedUa)) {

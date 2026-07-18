@@ -230,9 +230,15 @@ export function resolveClientIp(req: NextRequest): string {
   const cf = req.headers.get('cf-connecting-ip')?.trim()
   if (cf) {
     if (process.env.NODE_ENV !== 'production') return cf
-    const upstream = req.headers.get('x-real-ip')?.trim() ?? extractFirstXff(req)
+    // Validate the CF-origin claim ONLY against the trusted `x-real-ip` set by
+    // our own nginx edge. Do NOT fall back to X-Forwarded-For here: XFF is the
+    // attacker-controlled "claimed origin", so an attacker reaching the app
+    // directly could send cf-connecting-ip:<victim> + x-forwarded-for:<a real
+    // CF-CIDR ip> and pass this check. When x-real-ip is absent the CF claim is
+    // unverifiable → treat it as untrusted and fall through.
+    const upstream = req.headers.get('x-real-ip')?.trim()
     if (upstream && isCloudflareIp(upstream)) return cf
-    // Off-CF upstream sent a cf-connecting-ip header → spoofed; fall through.
+    // Unverifiable / off-CF cf-connecting-ip → spoofed; fall through.
   }
   const real = req.headers.get('x-real-ip')?.trim()
   if (real) return real

@@ -278,8 +278,10 @@ export function CatalogMapView({
     >
       <NavigationControl position="top-right" showCompass={false} />
 
-      {/* Radius chips (when geolocation active) */}
-      {nearbyActive && onRadiusChange && (
+      {/* Radius chips (when geolocation active). Suppressed in `bare` mode: the
+          desktop split view renders its own RadiusFilterChips row above the list,
+          so showing the in-map overlay too would be a duplicate control. */}
+      {nearbyActive && onRadiusChange && !bare && (
         <div className="absolute left-3 top-3 z-10 flex gap-1.5">
           {RADIUS_OPTIONS.map((r) => (
             <button

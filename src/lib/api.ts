@@ -45,6 +45,7 @@ export {
   chatApi,
   quickRepliesApi,
   intakeApi,
+  retentionApi,
   taxApi,
   type TaxReserve,
   type UpdateTaxSettings,
