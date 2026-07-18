@@ -22,12 +22,13 @@ import { ThemeToggle } from '@/components/shared/ThemeToggle'
 
 // Top-level destinations reachable from the bottom nav — these show the logo
 // (no back button) since there is nowhere "up" to go.
-const ROOT_TABS = new Set(['/masters', '/bookings', '/favorites', '/notifications', '/profile'])
+const ROOT_TABS = new Set(['/masters', '/bookings', '/chats', '/favorites', '/notifications', '/profile'])
 
 // Titles for known client routes. Routes not listed (e.g. master profiles)
 // render back-only with no title — safer than guessing a dynamic name.
 const TITLES: Record<string, string> = {
   '/bookings': 'Мои записи',
+  '/chats': 'Чаты',
   '/favorites': 'Избранное',
   '/notifications': 'Уведомления',
   '/profile': 'Профиль',
