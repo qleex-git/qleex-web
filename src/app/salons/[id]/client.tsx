@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation'
 import { salonsApi } from '@/lib/api'
 import { useSalonCatalog } from '@/hooks/useSalonBooking'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Building2, Users, Clock, Palmtree } from 'lucide-react'
+import { Building2, Users, Clock, Palmtree, Star } from 'lucide-react'
 
 import { SalonBookingSheet } from '@/components/shared/SalonBookingSheet'
 import { LocationCard } from '@/components/location/LocationCard'
@@ -215,6 +215,13 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
         </div>
       )}
       <p className="text-[11px] font-medium text-foreground truncate w-full text-center">{master.displayName}</p>
+      {master.rating != null && (
+        <span className="flex items-center gap-0.5 text-[10px] font-medium text-foreground/60" aria-label={`Рейтинг ${master.rating.toFixed(1)}`}>
+          <Star size={9} className="fill-accent text-accent" />
+          {master.rating.toFixed(1)}
+          {master.reviewCount ? <span className="text-foreground/40">·{master.reviewCount}</span> : null}
+        </span>
+      )}
       {master.onVacation && (
         <span className="flex items-center gap-0.5 text-[11px] text-accent">
           <Palmtree size={9} /> Отпуск

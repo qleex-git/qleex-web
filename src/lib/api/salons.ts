@@ -186,6 +186,10 @@ export interface SalonMasterData {
   schedule: { dayOfWeek: string; startTime: string; endTime: string }[]
   // `price` is in rubles (API convention). `priceOverride` is the master-level override, also rubles.
   services: { id?: string; salonServiceId: string; name: string; price: number; durationMinutes: number; priceOverride?: number; durationOverride?: number }[]
+  /** Public trust signal: AVG of this team member's APPROVED reviews (null when none). */
+  rating?: number | null
+  /** Count of APPROVED reviews backing `rating` (0 when none). */
+  reviewCount?: number
   createdAt: string
 }
 
