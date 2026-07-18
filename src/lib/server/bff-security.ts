@@ -207,11 +207,19 @@ function isCloudflareIp(ip: string): boolean {
 /**
  * Best-effort client IP resolution for rate-limit / anti-abuse purposes.
  *
- * Order: Cloudflare → explicit `x-real-ip` from the reverse proxy → leftmost XFF
- * entry. The leftmost XFF entry is attacker-controllable if the proxy chain is
- * misconfigured, so in production qleex.com's edge must set `cf-connecting-ip`
- * or `x-real-ip`; treat the XFF fallback as "better than nothing" rather than
- * a security boundary.
+ * Order: Cloudflare (CF-CIDR-guarded) → explicit `x-real-ip` from the reverse
+ * proxy → leftmost XFF entry. The leftmost XFF entry is attacker-controllable
+ * (a caller can rotate a spoofed `X-Forwarded-For` per request), so it is NOT a
+ * trust boundary.
+ *
+ * In PRODUCTION, qleex.com's nginx edge always sets `x-real-ip`, which is the
+ * primary and normal path. When neither the CF-validated `cf-connecting-ip` nor
+ * `x-real-ip` is present in production, the raw XFF is NOT trusted — we bucket
+ * such requests into the shared conservative `'unknown'` value rather than an
+ * attacker-chosen one, so a spoofed XFF cannot defeat the per-IP limiter.
+ *
+ * In non-production (dev/test, no proxy chain) the XFF fallback is kept so local
+ * development still gets a per-IP value.
  */
 export function resolveClientIp(req: NextRequest): string {
   // F26 — trust `cf-connecting-ip` only when the request actually arrived
@@ -228,8 +236,14 @@ export function resolveClientIp(req: NextRequest): string {
   }
   const real = req.headers.get('x-real-ip')?.trim()
   if (real) return real
-  const xff = extractFirstXff(req)
-  if (xff) return xff
+  // In production the leftmost XFF entry is attacker-controllable and there is
+  // no trusted proxy that guarantees it, so do NOT attribute to it — bucket to
+  // the shared conservative 'unknown'. Locally (no proxy chain) keep the XFF
+  // fallback so dev still gets a per-IP value.
+  if (process.env.NODE_ENV !== 'production') {
+    const xff = extractFirstXff(req)
+    if (xff) return xff
+  }
   return 'unknown'
 }
 

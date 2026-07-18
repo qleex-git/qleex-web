@@ -91,6 +91,24 @@ export const FALLBACK_CITIES: City[] = [
   { id: 'yakutsk', name: 'Якутск', slug: 'yakutsk', timezone: 'Asia/Yakutsk', isPopular: false },
   { id: 'chita', name: 'Чита', slug: 'chita', timezone: 'Asia/Chita', isPopular: false },
   { id: 'petropavlovsk', name: 'Петропавловск-Камчатский', slug: 'petropavlovsk-kamchatsky', timezone: 'Asia/Kamchatka', isPopular: false },
+  // ── Tail-14 (mirror of the backend GEONAME_ID_MAP tail; added 2026-07-18 to
+  //    close a real drift — a visitor in any of these got snapped to Moscow on
+  //    SSR because findFallbackCity() couldn't resolve the cookie id). Guarded
+  //    by src/stores/__tests__/fallback-cities-drift.test.ts. ──
+  { id: 'tambov', name: 'Тамбов', slug: 'tambov', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'kostroma', name: 'Кострома', slug: 'kostroma', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'petrozavodsk', name: 'Петрозаводск', slug: 'petrozavodsk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'veliky-novgorod', name: 'Великий Новгород', slug: 'veliky-novgorod', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'pskov', name: 'Псков', slug: 'pskov', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'vologda', name: 'Вологда', slug: 'vologda', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'saransk', name: 'Саранск', slug: 'saransk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'yoshkar-ola', name: 'Йошкар-Ола', slug: 'yoshkar-ola', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'simferopol', name: 'Симферополь', slug: 'simferopol', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'sevastopol', name: 'Севастополь', slug: 'sevastopol', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'orel', name: 'Орёл', slug: 'orel', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'novorossiysk', name: 'Новороссийск', slug: 'novorossiysk', timezone: 'Europe/Moscow', isPopular: false },
+  { id: 'kurgan', name: 'Курган', slug: 'kurgan', timezone: 'Asia/Yekaterinburg', isPopular: false },
+  { id: 'nizhnevartovsk', name: 'Нижневартовск', slug: 'nizhnevartovsk', timezone: 'Asia/Yekaterinburg', isPopular: false },
 ]
 
 /** Default = Moscow (highest-traffic, lowest UX cost on misdetection). */

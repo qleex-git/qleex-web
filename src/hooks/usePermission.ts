@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 export type BrowserPermission = 'geolocation' | 'notifications' | 'camera' | 'microphone'
 export type PermissionUXState = 'unknown' | 'prompt' | 'granted' | 'denied' | 'unsupported'
@@ -14,44 +14,100 @@ interface UsePermissionReturn {
 }
 
 /**
- * Unified browser permission state hook.
- * Browser is source of truth — no localStorage persistence.
- * Uses navigator.permissions.query() with live onchange listener.
+ * One shared browser-permission subscription per permission name.
+ *
+ * Rather than each consumer mounting its own navigator.permissions.query() +
+ * live onchange listener, all consumers of a given permission name share a
+ * single module-level registry entry: the FIRST subscriber lazily fires the
+ * query once and attaches ONE onchange that fans out to every subscriber; the
+ * LAST unsubscriber tears the listener down (ref-counted). The hook itself is a
+ * thin useSyncExternalStore subscription over that shared state.
  */
-export function usePermission(name: BrowserPermission): UsePermissionReturn {
-  const [state, setState] = useState<PermissionUXState>('unknown')
+interface PermissionEntry {
+  state: PermissionUXState
+  status: PermissionStatus | null
+  subscribers: Set<() => void>
+  started: boolean
+}
 
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !navigator.permissions) return
+const registry = new Map<BrowserPermission, PermissionEntry>()
 
-    let cancelled = false
-    let statusRef: PermissionStatus | null = null
+function getEntry(name: BrowserPermission): PermissionEntry {
+  let entry = registry.get(name)
+  if (!entry) {
+    entry = { state: 'unknown', status: null, subscribers: new Set(), started: false }
+    registry.set(name, entry)
+  }
+  return entry
+}
 
-    navigator.permissions
-      .query({ name: name as PermissionName })
-      .then((status) => {
-        if (cancelled) return
-        statusRef = status
-        setState(status.state as PermissionUXState)
+function notify(entry: PermissionEntry): void {
+  for (const cb of entry.subscribers) cb()
+}
 
-        status.onchange = () => {
-          if (!cancelled) {
-            setState(status.state as PermissionUXState)
-          }
-        }
-      })
-      .catch(() => {
-        // Permission name not supported by this browser
-        if (!cancelled) setState('unsupported')
-      })
+function setEntryState(entry: PermissionEntry, next: PermissionUXState): void {
+  if (entry.state !== next) {
+    entry.state = next
+    notify(entry)
+  }
+}
 
-    return () => {
-      cancelled = true
-      // Detach the live listener — otherwise each mount/unmount cycle (every
-      // dialog open/close) leaks a closure on the platform PermissionStatus.
-      if (statusRef) statusRef.onchange = null
+function startQuery(name: BrowserPermission, entry: PermissionEntry): void {
+  entry.started = true
+
+  // navigator absent (SSR), Permissions API absent, or — the WebView edge the
+  // codebase worries about elsewhere — query is not a function → stay 'unknown'
+  // without throwing (never crash an embedded WebView).
+  if (
+    typeof navigator === 'undefined' ||
+    !navigator.permissions ||
+    typeof navigator.permissions.query !== 'function'
+  ) {
+    return
+  }
+
+  navigator.permissions
+    .query({ name: name as PermissionName })
+    .then((status) => {
+      entry.status = status
+      setEntryState(entry, status.state as PermissionUXState)
+      // ONE onchange for the shared entry — fans out to all subscribers.
+      status.onchange = () => {
+        setEntryState(entry, status.state as PermissionUXState)
+      }
+    })
+    .catch(() => {
+      // Permission name not supported by this browser.
+      setEntryState(entry, 'unsupported')
+    })
+}
+
+function subscribe(name: BrowserPermission, cb: () => void): () => void {
+  const entry = getEntry(name)
+  entry.subscribers.add(cb)
+  if (!entry.started) startQuery(name, entry)
+
+  return () => {
+    entry.subscribers.delete(cb)
+    if (entry.subscribers.size === 0) {
+      // Last subscriber left — detach the live listener and drop the entry so a
+      // future first subscriber re-queries fresh. Otherwise each mount/unmount
+      // cycle (every dialog open/close) leaks a closure on PermissionStatus.
+      if (entry.status) entry.status.onchange = null
+      registry.delete(name)
     }
-  }, [name])
+  }
+}
+
+// Stable server snapshot — first client render must match SSR ('unknown').
+const SERVER_SNAPSHOT: PermissionUXState = 'unknown'
+const getServerSnapshot = (): PermissionUXState => SERVER_SNAPSHOT
+
+export function usePermission(name: BrowserPermission): UsePermissionReturn {
+  const subscribeFn = useCallback((cb: () => void) => subscribe(name, cb), [name])
+  const getSnapshot = useCallback(() => getEntry(name).state, [name])
+
+  const state = useSyncExternalStore(subscribeFn, getSnapshot, getServerSnapshot)
 
   return {
     state,

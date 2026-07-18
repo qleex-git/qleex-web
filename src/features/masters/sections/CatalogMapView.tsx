@@ -61,6 +61,24 @@ interface CatalogMapViewProps {
    * `<SearchThisAreaBanner visible={...} onClick={...} />`.
    */
   overlay?: React.ReactNode
+  /**
+   * Externally-controlled highlight (desktop split view hover-sync). When it
+   * matches a pin, that pin renders in its hovered state — same visual as an
+   * in-map hover. `null`/undefined leaves the map's own hover state in charge.
+   */
+  activeMasterId?: string | null
+  /**
+   * Fires when a pin is hovered/focused (id) or blurred (null), and on pin
+   * click (id). The split view uses it to highlight + scroll-to the list card.
+   */
+  onMasterHover?: (id: string | null) => void
+  /**
+   * Renders ONLY the map, filling its parent's height (no internal list rail,
+   * no mobile bottom card). Used by the page-level split view where the list
+   * lives in a sibling column. Default (false) keeps the standalone
+   * list+map (desktop) / fullscreen (mobile) layouts unchanged.
+   */
+  bare?: boolean
 }
 
 const RADIUS_OPTIONS = [1, 3, 5, 10] as const
@@ -76,6 +94,9 @@ export function CatalogMapView({
   nearbyActive,
   onViewportChange,
   overlay,
+  activeMasterId,
+  onMasterHover,
+  bare,
 }: CatalogMapViewProps) {
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -175,7 +196,7 @@ export function CatalogMapView({
   // Empty state
   if (!isLoading && geoMasters.length === 0) {
     return (
-      <div className="flex h-[60vh] flex-col items-center justify-center rounded-2xl border border-border-rest bg-surface-tinted/50 text-center">
+      <div className={cn('flex flex-col items-center justify-center rounded-2xl border border-border-rest bg-surface-tinted/50 text-center', bare ? 'h-full min-h-[60vh]' : 'h-[60vh]')}>
         <MapPin size={32} className="mb-3 text-muted-foreground/40" />
         <p className="text-[14px] font-medium text-foreground">
           {masters.length === 0
@@ -315,7 +336,8 @@ export function CatalogMapView({
         : clusterEntries.flatMap((e) => (e.kind === 'INDIVIDUAL' ? [e.point.payload] : []))
       ).map((master) => {
         const isSelected = master.id === selectedId
-        const isHovered = master.id === hoveredId
+        // Highlight on in-map hover OR the externally-controlled split-view id.
+        const isHovered = master.id === hoveredId || master.id === activeMasterId
         const label = getMinPriceLabel(master)
         // Wave 11a — split always returns at least one element.
         const priceLabel = label || master.displayName.split(' ')[0]!
@@ -338,6 +360,8 @@ export function CatalogMapView({
             onClick={(e) => {
               e.originalEvent.stopPropagation()
               handlePinClick(master.id)
+              // Pin click → let the split view scroll its list card into view.
+              onMasterHover?.(master.id)
             }}
           >
             <div
@@ -345,10 +369,10 @@ export function CatalogMapView({
               tabIndex={0}
               aria-label={ariaLabel}
               aria-pressed={isSelected}
-              onMouseEnter={() => setHoveredId(master.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              onFocus={() => setHoveredId(master.id)}
-              onBlur={() => setHoveredId(null)}
+              onMouseEnter={() => { setHoveredId(master.id); onMasterHover?.(master.id) }}
+              onMouseLeave={() => { setHoveredId(null); onMasterHover?.(null) }}
+              onFocus={() => { setHoveredId(master.id); onMasterHover?.(master.id) }}
+              onBlur={() => { setHoveredId(null); onMasterHover?.(null) }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
@@ -393,6 +417,21 @@ export function CatalogMapView({
   const mapRegionLabel = `Карта мастеров: ${geoMasters.length} ${
     geoMasters.length === 1 ? 'мастер' : 'мастеров'
   } на карте`
+
+  // Bare: just the map, filling the parent (page-level split view owns the list
+  // column + the sticky positioning). No internal list rail, no mobile card.
+  if (bare) {
+    return (
+      <div
+        role="region"
+        aria-label={mapRegionLabel}
+        className="relative h-full w-full overflow-hidden rounded-2xl border border-border-rest"
+      >
+        {mapElement}
+        {overlay}
+      </div>
+    )
+  }
 
   if (isDesktop) {
     return (

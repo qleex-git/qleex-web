@@ -28,6 +28,7 @@ import { DesktopFilterDrawer } from './sections/DesktopFilterDrawer'
 import { MasterCard, MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { FeaturedSection } from './sections/FeaturedSection'
 import { CatalogEmptyState } from './sections/CatalogEmptyState'
+import { CatalogSplitView } from './sections/CatalogSplitView'
 
 import dynamic from 'next/dynamic'
 import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
@@ -198,6 +199,18 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
     !!filters.masterFilters.q && !!filters.masterFilters.category
   const tierGroups: TierGroup<MasterProfileSummary>[] = useMemo(
     () => (tieredMode ? groupByMatchTier(rest) : [{ tier: 1, items: rest }]),
+    [rest, tieredMode],
+  )
+
+  /* ── Desktop split layout (Airbnb/2GIS: list + sticky map) ── */
+  // The DEFAULT desktop experience for the "grid" mode is a split view. Mobile
+  // keeps the plain grid↔map toggle. Tiered results with rendered dividers fall
+  // back to the standalone grid so the avito-style tier separators survive.
+  const desktopSplit = isDesktop && viewMode === 'grid' && !(tieredMode && tierGroups.length > 1)
+
+  // Masters that reach the map: tier-3 (other cities) never gets a pin.
+  const mapMasters = useMemo(
+    () => (tieredMode ? rest.filter((m) => normalizeMatchTier(m.matchTier) <= 2) : rest),
     [rest, tieredMode],
   )
 
@@ -414,6 +427,38 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 </p>
               )}
 
+              {/* ── DESKTOP SPLIT VIEW (default desktop layout) ── */}
+              {/* Airbnb/2GIS pattern: scrolling list column + sticky map, hover-
+                  synced. Mobile keeps the grid↔map toggle (desktopSplit=false). */}
+              {desktopSplit && !isLoading && rest.length > 0 && (
+                <CatalogSplitView
+                  masters={rest}
+                  indexOffset={featured.length}
+                  onMasterClick={(id, idx) => filters.handleSearchResultClick(id, idx)}
+                  renderMap={({ activeMasterId, onMasterHover }) => (
+                    <LazyCatalogMapView
+                      bare
+                      masters={mapMasters}
+                      userLocation={filters.nearbyActive && filters.masterFilters.latitude != null && filters.masterFilters.longitude != null
+                        ? { lat: filters.masterFilters.latitude, lng: filters.masterFilters.longitude }
+                        : null}
+                      cityName={cityName}
+                      onMasterClick={(id, idx) => {
+                        filters.handleSearchResultClick(id, idx)
+                        const master = rest.find(m => m.id === id)
+                        router.push(`/masters/${encodeURIComponent(master?.slug || id)}`)
+                      }}
+                      isLoading={false}
+                      radiusKm={filters.masterFilters.radiusKm ? Number(filters.masterFilters.radiusKm) : undefined}
+                      onRadiusChange={(km) => filters.handleFilterChange({ radiusKm: km })}
+                      nearbyActive={filters.nearbyActive}
+                      activeMasterId={activeMasterId}
+                      onMasterHover={onMasterHover}
+                    />
+                  )}
+                />
+              )}
+
               {/* ── MAP VIEW ── */}
               {/* Карта города: tier-3 (другие города) на неё не попадают —
                   пины были бы вне вьюпорта и портили счётчик региона. */}
@@ -504,8 +549,8 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                 </div>
               )}
 
-              {/* ── Virtualized grid (grid mode only) ── */}
-              {viewMode === 'grid' && !isLoading && rest.length > 0 && (
+              {/* ── Virtualized grid (grid mode only; desktop uses the split) ── */}
+              {viewMode === 'grid' && !desktopSplit && !isLoading && rest.length > 0 && (
                 <>
                   {grid.active ? (
                     <div role="list" style={{ height: grid.totalHeight, position: 'relative' }}>
