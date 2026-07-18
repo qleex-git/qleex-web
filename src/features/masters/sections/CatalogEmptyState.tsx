@@ -2,6 +2,16 @@
 
 import { cn } from '@/lib/utils'
 import { MapPin, Search } from 'lucide-react'
+import { CategoryIcon, getCategoryLabel, suggestCategories } from '@/lib/categories'
+import type { ServiceCategory } from '@/types/api'
+
+/* ── Styles ───────────────────────────────────────────────────────── */
+
+// Self-contained chip (mirrors CatalogResultsToolbar's chipClass tokens, a
+// touch larger for the empty-state's breathing room). Theme tokens only —
+// dark-safe, no bg-foreground / text-white pairing.
+const SUGGESTION_CHIP_CLASS =
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-interactive bg-card px-3.5 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.97]'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -16,6 +26,14 @@ interface CatalogEmptyStateProps {
   readonly onNotify?: () => void
   /** «Все города» — drops the city filter to browse every city. */
   readonly onBrowseAllCities?: () => void
+  /**
+   * Tapping a category suggestion (no_results only) — applies it as the catalog
+   * filter and clears the failed free-text query, recovering the search in one
+   * tap. Wired to `useCatalogFilters.handleCategoryChange` by the page.
+   */
+  readonly onPickSuggestion?: (category: ServiceCategory) => void
+  /** Category already active in the filter — excluded from the suggestions. */
+  readonly activeCategory?: ServiceCategory
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -27,8 +45,16 @@ export function CatalogEmptyState({
   onReset,
   onNotify,
   onBrowseAllCities,
+  onPickSuggestion,
+  activeCategory,
 }: CatalogEmptyStateProps) {
   const Icon = reason === 'no_supply' ? MapPin : Search
+
+  // Suggestions recover a failed search — only for `no_results` (a `no_supply`
+  // city has nothing to filter into) and only when the page wired the handler.
+  const suggestions = reason === 'no_results' && onPickSuggestion
+    ? suggestCategories(query, { exclude: activeCategory })
+    : []
 
   const title = reason === 'no_supply'
     ? cityName ? `Мастера в ${cityName} скоро появятся` : 'Мастера скоро появятся'
@@ -79,6 +105,34 @@ export function CatalogEmptyState({
       <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-text-secondary">
         {subtitle}
       </p>
+
+      {/* ── Search recovery — tappable category suggestions (no_results) ── */}
+      {suggestions.length > 0 && (
+        <div data-testid="empty-suggestions" className="mt-8 w-full">
+          <p className="text-[13px] font-medium text-text-muted">
+            Возможно, вам подойдёт
+          </p>
+          <div
+            role="group"
+            aria-label="Подсказки поиска"
+            className="mt-3 flex flex-wrap items-center justify-center gap-2"
+          >
+            {suggestions.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                data-testid={`empty-suggestion-${cat}`}
+                onClick={() => onPickSuggestion?.(cat)}
+                aria-label={`Искать в категории: ${getCategoryLabel(cat)}`}
+                className={SUGGESTION_CHIP_CLASS}
+              >
+                <CategoryIcon category={cat} size={14} className="text-primary" />
+                {getCategoryLabel(cat)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── Action funnel — notify (no_supply) / reset (no_results) / all-cities ── */}
       {(onReset || onNotify || onBrowseAllCities) && (

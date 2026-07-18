@@ -9,6 +9,7 @@ import {
   categoryHref,
   categoryToSlug,
   slugToCategory,
+  suggestCategories,
 } from '../categories'
 import openapi from '../../openapi.json'
 
@@ -111,5 +112,57 @@ describe('category slug ↔ enum (контракт SEO-посадочных)', (
     expect(slugToCategory('')).toBeUndefined()
     expect(slugToCategory(null)).toBeUndefined()
     expect(slugToCategory(undefined)).toBeUndefined()
+  })
+})
+
+describe('suggestCategories — подсказки для пустой выдачи', () => {
+  it('did-you-mean: префикс лейбла ставит совпавшую категорию первой', () => {
+    // «маник» → Маникюр (по подстроке лейбла категории).
+    expect(suggestCategories('маник')[0]).toBe('MANICURE')
+  })
+
+  it('did-you-mean: лейбл внутри фразы тоже матчится (q.includes(label))', () => {
+    expect(suggestCategories('хочу окрашивание срочно')[0]).toBe('COLORING')
+  })
+
+  it('did-you-mean: тянет категорию через название популярной услуги', () => {
+    // «шугаринг» — услуга категории Депиляция (нет прямого лейбла-совпадения).
+    expect(suggestCategories('шугаринг')).toContain('HAIR_REMOVAL')
+  })
+
+  it('ё-нечувствительность: «брови» ищутся одинаково', () => {
+    expect(suggestCategories('брови')[0]).toBe('BROWS')
+  })
+
+  it('нет совпадения → добор популярными категориями (посетитель не в тупике)', () => {
+    const out = suggestCategories('цуйфячыв')
+    expect(out).toHaveLength(6)
+    expect(out).toContain('MANICURE') // первая популярная
+  })
+
+  it('всегда возвращает ровно `limit` (по умолчанию 6), без дублей', () => {
+    for (const q of ['маник', 'цуйфячыв', '', 'а']) {
+      const out = suggestCategories(q)
+      expect(out).toHaveLength(6)
+      expect(new Set(out).size).toBe(out.length)
+      for (const c of out) expect(VALID_CATEGORIES.has(c)).toBe(true)
+    }
+  })
+
+  it('пустой / null / undefined запрос не падает — популярная выдача', () => {
+    expect(suggestCategories(null)).toHaveLength(6)
+    expect(suggestCategories(undefined)).toHaveLength(6)
+    expect(suggestCategories('')).toHaveLength(6)
+  })
+
+  it('exclude убирает активную категорию из подсказок', () => {
+    const out = suggestCategories('маник', { exclude: 'MANICURE' })
+    expect(out).not.toContain('MANICURE')
+    expect(out).toHaveLength(6)
+  })
+
+  it('уважает кастомный limit', () => {
+    expect(suggestCategories('', { limit: 3 })).toHaveLength(3)
+    expect(suggestCategories('маник', { limit: 4 })).toHaveLength(4)
   })
 })

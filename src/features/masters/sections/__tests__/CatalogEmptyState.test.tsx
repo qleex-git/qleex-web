@@ -57,3 +57,86 @@ describe('CatalogEmptyState — funnel', () => {
     expect(screen.queryByTestId('empty-browse-all')).toBeNull()
   })
 })
+
+describe('CatalogEmptyState — search suggestions', () => {
+  it('no_results: «did you mean» surfaces the matched category and applies it on tap', async () => {
+    const user = userEvent.setup()
+    const onReset = vi.fn()
+    const onPickSuggestion = vi.fn()
+    const { container } = render(
+      <CatalogEmptyState
+        reason="no_results"
+        cityName="Москва"
+        query="маник"
+        onReset={onReset}
+        onPickSuggestion={onPickSuggestion}
+      />,
+    )
+
+    // «маник» → Маникюр — surfaced as a tappable chip.
+    const manicure = screen.getByTestId('empty-suggestion-MANICURE')
+    expect(manicure).toHaveTextContent('Маникюр')
+
+    // A useful set of chips, not just the single match (popular fill follows).
+    expect(container.querySelectorAll('[data-testid^="empty-suggestion-"]').length).toBeGreaterThanOrEqual(4)
+
+    await user.click(manicure)
+    expect(onPickSuggestion).toHaveBeenCalledTimes(1)
+    expect(onPickSuggestion).toHaveBeenCalledWith('MANICURE')
+    // Recovering the search must NOT also fire the reset funnel.
+    expect(onReset).not.toHaveBeenCalled()
+  })
+
+  it('no_results: falls back to popular categories when the query matches nothing', () => {
+    const { container } = render(
+      <CatalogEmptyState
+        reason="no_results"
+        cityName="Москва"
+        query="цуйфячыв"
+        onPickSuggestion={vi.fn()}
+      />,
+    )
+    expect(screen.getByTestId('empty-suggestions')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-testid^="empty-suggestion-"]').length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('no_results: excludes the already-active category from the suggestions', () => {
+    render(
+      <CatalogEmptyState
+        reason="no_results"
+        cityName="Москва"
+        query="маник"
+        activeCategory="MANICURE"
+        onPickSuggestion={vi.fn()}
+      />,
+    )
+    // MANICURE is active → never re-suggested; another category leads instead.
+    expect(screen.queryByTestId('empty-suggestion-MANICURE')).toBeNull()
+    expect(screen.getByTestId('empty-suggestions')).toBeInTheDocument()
+  })
+
+  it('no_results: suggestions are opt-in — hidden when the page wires no handler', () => {
+    render(
+      <CatalogEmptyState reason="no_results" cityName="Москва" query="маник" onReset={vi.fn()} />,
+    )
+    expect(screen.queryByTestId('empty-suggestions')).toBeNull()
+  })
+
+  it('no_supply: never renders search suggestions (nothing to filter into)', () => {
+    const onPickSuggestion = vi.fn()
+    render(
+      <CatalogEmptyState
+        reason="no_supply"
+        cityName="Казань"
+        query="маник"
+        onNotify={vi.fn()}
+        onPickSuggestion={onPickSuggestion}
+      />,
+    )
+    expect(screen.queryByTestId('empty-suggestions')).toBeNull()
+    expect(screen.queryByTestId('empty-suggestion-MANICURE')).toBeNull()
+    expect(onPickSuggestion).not.toHaveBeenCalled()
+    // The no_supply funnel itself is unaffected.
+    expect(screen.getByTestId('empty-notify')).toBeInTheDocument()
+  })
+})

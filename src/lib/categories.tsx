@@ -155,3 +155,63 @@ export const POPULAR_SERVICES: { label: string; category: ServiceCategory }[] = 
   { label: 'Татуаж бровей', category: 'TATTOO' },
   { label: 'Стрижка бороды', category: 'HAIRCUTS' },
 ]
+
+/* ── Поисковые подсказки для пустой выдачи каталога ─────────────────── */
+
+/** Нормализация под нечёткое сравнение: lowercase, ё→е, схлопнутые пробелы. */
+function normalizeForMatch(s: string): string {
+  return s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim()
+}
+
+export interface SuggestCategoriesOptions {
+  /** Сколько подсказок вернуть (по умолчанию 6). */
+  limit?: number
+  /** Категория, уже активная в фильтре, — из подсказок исключается. */
+  exclude?: ServiceCategory
+}
+
+/**
+ * Подсказки категорий для empty-state каталога (нулевая выдача по запросу).
+ *
+ * «Did you mean»: нормализованный запрос сверяется по подстроке с лейблами
+ * категорий И названиями популярных услуг — совпавшие категории идут первыми
+ * (в каноническом порядке, без дублей). Затем список добирается популярными
+ * категориями до `limit`, поэтому посетитель ВСЕГДА получает варианты, даже
+ * когда запрос ни с чем не совпал (опечатка). Возвращённую категорию UI
+ * применяет как фильтр (`handleCategoryChange`), что заодно чистит неудачный
+ * свободный текст — поиск восстанавливается в один тап.
+ */
+export function suggestCategories(
+  query: string | null | undefined,
+  { limit = 6, exclude }: SuggestCategoriesOptions = {},
+): ServiceCategory[] {
+  const q = normalizeForMatch(query ?? '')
+  const out: ServiceCategory[] = []
+  const add = (cat: ServiceCategory) => {
+    if (cat !== exclude && !out.includes(cat)) out.push(cat)
+  }
+
+  // 1) did-you-mean — совпадения по подстроке (запрос ≥ 2 символов)
+  if (q.length >= 2) {
+    for (const cat of SERVICE_CATEGORY_VALUES) {
+      const label = normalizeForMatch(CATEGORY_META[cat].label)
+      if (label.includes(q) || q.includes(label)) add(cat)
+    }
+    for (const svc of POPULAR_SERVICES) {
+      const label = normalizeForMatch(svc.label)
+      if (label.includes(q) || q.includes(label)) add(svc.category)
+    }
+  }
+
+  // 2) добор популярными категориями (порядок POPULAR_SERVICES), затем каноном
+  for (const svc of POPULAR_SERVICES) {
+    if (out.length >= limit) break
+    add(svc.category)
+  }
+  for (const cat of SERVICE_CATEGORY_VALUES) {
+    if (out.length >= limit) break
+    add(cat)
+  }
+
+  return out.slice(0, limit)
+}

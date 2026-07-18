@@ -585,6 +585,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                     onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
                     onNotify={filters.hasActiveFilters ? undefined : () => setSupplyNotifyOpen(true)}
                     onBrowseAllCities={() => filters.handleCityChange('')}
+                    // Applies the category + clears the failed free-text query
+                    // (handleCategoryChange does both) — search recovers in one tap.
+                    onPickSuggestion={filters.handleCategoryChange}
+                    activeCategory={filters.urlFilters.category}
                   />
                 )}
                 </div>
