@@ -28,7 +28,7 @@ interface BottomNavShellProps {
   items: NavItem[]
   moreItems?: NavItem[]
   moreSections?: MoreSection[]
-  moreExtra?: React.ReactNode
+  moreExtra?: React.ReactNode | ((close: () => void) => React.ReactNode)
   moreBadge?: number
   ariaLabel: string
   isActive: (pathname: string, href: string) => boolean
@@ -144,7 +144,7 @@ export function BottomNavShell({
                   })}
                 </div>
               ))}
-              {moreExtra}
+              {typeof moreExtra === 'function' ? moreExtra(() => setMoreOpen(false)) : moreExtra}
             </div>
           </SheetContent>
         </Sheet>

@@ -69,6 +69,17 @@ describe('CatalogResultsToolbar — results count', () => {
 })
 
 describe('CatalogResultsToolbar — sort control', () => {
+  it('keeps the active sort selectable when its option is conditional (hand-typed URL)', () => {
+    // ?sort=DISTANCE on a device without geo: DISTANCE would normally be excluded
+    // from the options, leaving the controlled <select> silently mislabelled.
+    const { filters } = makeFilters({ sort: 'DISTANCE' })
+    const { container, unmount } = renderToolbar({ filters, hasGeo: false })
+    const select = container.querySelector('select[aria-label="Сортировка"]') as HTMLSelectElement
+    expect(select.value).toBe('DISTANCE')
+    expect(Array.from(select.options).some((o) => o.value === 'DISTANCE')).toBe(true)
+    unmount()
+  })
+
   it('routes the visible sort through handleFilterChange (shared state, not forked)', async () => {
     const user = userEvent.setup()
     const { filters, handleFilterChange } = makeFilters()

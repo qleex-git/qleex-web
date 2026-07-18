@@ -5,7 +5,10 @@ import { usePathname, useRouter } from 'next/navigation'
 import { backButton } from '@telegram-apps/sdk'
 import { useTMA } from './useTelegramApp'
 
-const ROOT_PATHS = ['/masters', '/dashboard', '/']
+// Both the host-rewritten short form (/dashboard on master.qleex.com) and the
+// internal Next path (/master, /master/dashboard) — usePathname() may report
+// either depending on how the TMA reached this layout.
+const ROOT_PATHS = ['/masters', '/dashboard', '/master/dashboard', '/master', '/']
 
 export function useTMABackButton() {
   const { isTMA } = useTMA()

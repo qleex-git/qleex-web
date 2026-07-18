@@ -587,15 +587,6 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                     onBrowseAllCities={() => filters.handleCityChange('')}
                   />
                 )}
-                {/* City-supply demand capture — opened from the no-supply funnel.
-                    Analytics-only today (no backend city-waitlist endpoint yet). */}
-                <WaitlistSheet
-                  mode="city-supply"
-                  open={supplyNotifyOpen}
-                  onOpenChange={setSupplyNotifyOpen}
-                  cityName={cityName}
-                  query={filters.debouncedQuery || undefined}
-                />
                 </div>
               )}
 
@@ -728,6 +719,17 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
           onDismiss={() => geo.setGeoError(null)}
         />
         <ScrollToTopButton page="masters" />
+        {/* City-supply demand capture — opened from the no-supply empty-state funnel.
+            Always mounted (governed by its own `open`) so a background refetch that
+            briefly flips results off-zero can't unmount it mid-open and then remount
+            it already-open. Analytics-only today (no backend city-waitlist endpoint). */}
+        <WaitlistSheet
+          mode="city-supply"
+          open={supplyNotifyOpen}
+          onOpenChange={setSupplyNotifyOpen}
+          cityName={cityName}
+          query={filters.debouncedQuery || undefined}
+        />
       </div>
     </PullToRefreshWrapper>
   )

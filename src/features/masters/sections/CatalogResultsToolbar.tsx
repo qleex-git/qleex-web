@@ -119,10 +119,18 @@ export function CatalogResultsToolbar({
   tomorrow.setDate(tomorrow.getDate() + 1)
   const tomorrowYmd = toYmd(tomorrow)
 
-  const sortOptions = useMemo(
-    () => [...SORT_OPTIONS, ...(hasGeo ? [GEO_SORT] : []), ...(uf.availableDate ? [EARLIEST_SORT] : [])],
-    [hasGeo, uf.availableDate],
-  )
+  const sortOptions = useMemo(() => {
+    const opts = [...SORT_OPTIONS, ...(hasGeo ? [GEO_SORT] : []), ...(uf.availableDate ? [EARLIEST_SORT] : [])]
+    // Guarantee the active sort always has a matching <option>, even from a
+    // hand-typed / shared URL (e.g. ?sort=DISTANCE without geo, or
+    // ?sort=EARLIEST_AVAILABLE without a date) — otherwise the controlled
+    // <select> would silently mislabel the real order as «Лучшие».
+    if (!opts.some((o) => o.value === currentSort)) {
+      const known = [GEO_SORT, EARLIEST_SORT, ...SORT_OPTIONS].find((o) => o.value === currentSort)
+      if (known) opts.push(known)
+    }
+    return opts
+  }, [hasGeo, uf.availableDate, currentSort])
 
   const chips = useMemo(() => {
     const list: { key: string; label: string; onRemove: () => void }[] = []

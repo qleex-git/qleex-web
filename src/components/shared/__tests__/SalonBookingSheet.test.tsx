@@ -132,6 +132,29 @@ describe('SalonBookingSheet', () => {
     expect(h.mutate).toHaveBeenCalledTimes(1)
   })
 
+  it('a dismissed auth attempt cannot resurrect the booking (generation guard)', async () => {
+    const user = userEvent.setup()
+    h.authed.value = false
+    h.authSheetOpen.value = false
+    vi.mocked(useSalonAnySlots).mockReturnValue({ data: [mockSlot], isLoading: false } as never)
+    const { rerender } = render(<SalonBookingSheet {...baseProps} initialServiceId="s1" />)
+    await user.click(screen.getByText('Любой мастер'))
+    await user.click(screen.getByText(slotLabel))
+    await user.click(screen.getByRole('button', { name: 'Подтвердить запись' }))
+    const onComplete = h.openAuth.mock.calls[0]?.[0]?.onComplete as (() => void) | undefined
+
+    // Auth sheet opens on top of us (guard active)…
+    h.authSheetOpen.value = true
+    rerender(<SalonBookingSheet {...baseProps} initialServiceId="s1" />)
+    // …then the visitor dismisses it (the cancel effect bumps the generation).
+    h.authSheetOpen.value = false
+    rerender(<SalonBookingSheet {...baseProps} initialServiceId="s1" />)
+
+    // The abandoned request resolves LATE and fires its now-stale onComplete:
+    onComplete?.()
+    expect(h.mutate).not.toHaveBeenCalled()
+  })
+
   it('authenticated commit books directly without the auth sheet', async () => {
     const user = userEvent.setup()
     h.authed.value = true

@@ -58,6 +58,10 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   // open (block outside-close) so the anonymous visitor's selection survives to
   // the post-login resume. Cleared on success (onComplete) or cancel (effect below).
   const authInFlightRef = useRef(false)
+  // Bumped each time an auth attempt is dismissed, so a late-resolving request's
+  // stale onComplete (the auth flow has no AbortController) can't resurrect an
+  // abandoned booking.
+  const authGenRef = useRef(0)
   // Synchronous re-entrancy guard for the commit mutation (isPending updates a
   // tick late, so a fast double-tap could otherwise fire two bookings).
   const submittingRef = useRef(false)
@@ -81,13 +85,20 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
   }, [open, initialServiceId])
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Auth cancelled: the auth sheet closed while we were waiting and the visitor
-  // is still anonymous → drop the close-guard so the sheet can be dismissed.
+  // Auth sheet dismissed while we were waiting — cancelled outright, OR abandoned
+  // at a later step (e.g. the mandatory «name» screen) AFTER tokens already
+  // authenticated the session. Either way: drop the close-guard so this sheet is
+  // dismissable again, and bump the generation so a late-resolving auth request's
+  // stale onComplete can't resurrect an abandoned booking. On SUCCESS this never
+  // runs with the ref still set — AuthSheet fires onComplete synchronously
+  // (clearing the ref + submitting) BEFORE this effect, so the generation stays
+  // matched and the booking goes through.
   useEffect(() => {
-    if (authInFlightRef.current && !authSheetOpen && !isAuthenticated) {
+    if (!authSheetOpen && authInFlightRef.current) {
       authInFlightRef.current = false
+      authGenRef.current += 1
     }
-  }, [authSheetOpen, isAuthenticated])
+  }, [authSheetOpen])
 
   const { data: catalog } = useSalonCatalog(salonId)
   const { data: masters } = useSalonServiceMasters(salonId, serviceId)
@@ -158,9 +169,13 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     if (!selectedSlot || !serviceId) return
     if (!isAuthenticated) {
       authInFlightRef.current = true
+      const gen = authGenRef.current
       openAuth({
         registrationContext: 'CLIENT',
         onComplete: () => {
+          // Ignore a resurrected onComplete from an auth attempt the visitor
+          // dismissed — its generation was bumped when the sheet closed.
+          if (authGenRef.current !== gen) return
           authInFlightRef.current = false
           submitBooking()
         },

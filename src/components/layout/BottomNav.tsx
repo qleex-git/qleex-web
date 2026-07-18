@@ -76,10 +76,10 @@ export function BottomNav() {
       // Notifications live in «Ещё» when signed in → surface its unread there.
       moreBadge={isAuthenticated ? (unread ?? 0) : 0}
       moreExtra={
-        isAuthenticated ? undefined : (
+        isAuthenticated ? undefined : (close) => (
           <button
             type="button"
-            onClick={() => openAuth()}
+            onClick={() => { close(); openAuth() }}
             aria-label="Войти или зарегистрироваться"
             className="mt-1 flex w-full items-center gap-3 rounded-xl bg-primary px-3 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
