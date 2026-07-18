@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -53,6 +53,16 @@ export function WaitlistSheet(props: WaitlistSheetProps) {
 
 function CitySupplyWaitlistSheet({ open, onOpenChange, cityName, query }: CitySupplyWaitlistProps) {
   const [submitting, setSubmitting] = useState(false)
+
+  // This sheet is kept always-mounted by MastersCatalogPage, so `submitting` would
+  // otherwise persist across cities: after the first successful submit (which closes
+  // the sheet) the button would stay disabled + spinning forever. Reset on close so
+  // every reopen — a different city — starts fresh.
+  /* eslint-disable react-hooks/set-state-in-effect -- reset the in-flight guard when the always-mounted sheet closes */
+  useEffect(() => {
+    if (!open) setSubmitting(false)
+  }, [open])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleNotify = async () => {
     if (submitting) return

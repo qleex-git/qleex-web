@@ -113,6 +113,16 @@ describe('SalonBookingSheet', () => {
     expect(screen.queryByText('Выберите мастера')).not.toBeInTheDocument()
   })
 
+  it('does NOT auto-preselect an on-vacation master (stays on the master step)', async () => {
+    const offering = { salonMasterId: 'sm1', salonMasterName: 'Анна', serviceId: 's1', priceKopecks: 200000, durationMinutes: 60, onVacation: true }
+    vi.mocked(useSalonServiceMasters).mockReturnValue({ data: [offering] } as never)
+    render(<SalonBookingSheet {...baseProps} initialServiceId="s1" initialMasterId="sm1" />)
+    // An on-vacation master must not be force-selected — the master step stays so the
+    // visitor sees «Отпуск» and can choose someone else, matching the manual list gate.
+    expect(await screen.findByText('Выберите мастера')).toBeInTheDocument()
+    expect(screen.queryByTestId('step-time')).not.toBeInTheDocument()
+  })
+
   // ── audit #6 — salon booking parity: late-auth gate at the commit point ──
   async function goToConfirm(user: ReturnType<typeof userEvent.setup>) {
     vi.mocked(useSalonAnySlots).mockReturnValue({ data: [mockSlot], isLoading: false } as never)

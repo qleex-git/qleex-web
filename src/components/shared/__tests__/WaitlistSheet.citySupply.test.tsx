@@ -57,6 +57,23 @@ describe('WaitlistSheet — city-supply mode', () => {
     expect(subscribeMock).toHaveBeenCalledWith({ cityName: 'Сочи' })
   })
 
+  it('resets the submit guard on close so a later city can submit again', async () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <WaitlistSheet mode="city-supply" open onOpenChange={onOpenChange} cityName="Казань" />,
+    )
+    fireEvent.click(screen.getByTestId('supply-waitlist-notify'))
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    // The always-mounted sheet is closed by the parent, then reopened for another city.
+    rerender(<WaitlistSheet mode="city-supply" open={false} onOpenChange={onOpenChange} cityName="Сочи" />)
+    rerender(<WaitlistSheet mode="city-supply" open onOpenChange={onOpenChange} cityName="Сочи" />)
+    const btn = screen.getByTestId('supply-waitlist-notify')
+    expect(btn).not.toBeDisabled() // not stuck disabled from the first success
+    subscribeMock.mockClear()
+    fireEvent.click(btn)
+    expect(subscribeMock).toHaveBeenCalledWith({ cityName: 'Сочи' })
+  })
+
   it('keeps the sheet open + shows an error toast when the API call fails', async () => {
     subscribeMock.mockRejectedValueOnce(new Error('network'))
     const onOpenChange = vi.fn()

@@ -119,7 +119,12 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     if (!open || masterPrefilledRef.current || step !== 'master') return
     if (!initialMasterId || !serviceId || !masters?.length) return
     const offering = masters.find((m) => m.salonMasterId === initialMasterId)
-    if (!offering) return
+    // Skip preselect for a missing OR on-vacation master — mirror the manual master
+    // list (which disables on-vacation entries + shows «Отпуск»): otherwise tapping an
+    // on-vacation team card would jump straight to an empty slot grid with no
+    // explanation. Leaving the ref unset lets a later service change (where the master
+    // is bookable) still preselect them.
+    if (!offering || offering.onVacation) return
     masterPrefilledRef.current = true
     setIsAnyMaster(false)
     setSelectedMaster(offering)
