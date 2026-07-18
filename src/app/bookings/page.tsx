@@ -2,7 +2,9 @@
 
 import { Suspense, useMemo, useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
-import { useBookings, useCancelBooking } from '@/hooks/useBookings'
+import { useBookings } from '@/hooks/useBookings'
+import { useDeferredCancel } from '@/hooks/useDeferredCancel'
+import { useBookingLock } from '@/hooks/useBookingLock'
 import { useAuthStore } from '@/stores/auth'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
 import { SwipeableBookingCard } from '@/components/shared/SwipeableBookingCard'
@@ -15,7 +17,6 @@ import { cn } from '@/lib/utils'
 import type { Booking } from '@/types/api'
 import { ACTIVE_STATUSES } from '@/features/bookings/statusMeta'
 import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
-import { toast } from 'sonner'
 
 const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
@@ -47,7 +48,8 @@ function BookingsPageInner() {
   const hydrated = useAuthStore((s) => s.hydrated)
   const auth = useRequireAuth()
   const { data: bookings, isLoading, refetch } = useBookings(auth)
-  const cancelMutation = useCancelBooking()
+  const { enqueueCancel } = useDeferredCancel()
+  const { isLocked } = useBookingLock()
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [autoOpenReview, setAutoOpenReview] = useState(false)
   const [activeTab, setActiveTab] = useState('upcoming')
@@ -84,13 +86,13 @@ function BookingsPageInner() {
   // HIGH-fix: swipe/tap "cancel" opens a confirmation dialog instead of firing
   // the irreversible mutation directly. The dialog surfaces the cancellation
   // policy (free-until / deposit-forfeit) at the decision point.
+  // Deferred cancel: enqueue applies optimistically + shows a 5s "Отменить" undo
+  // toast (owned by the hook) and commits the DELETE only after the window. Close
+  // the dialog immediately — there's no network to await.
   const confirmCancel = () => {
     if (!cancelTarget) return
-    cancelMutation.mutate(
-      { id: cancelTarget.id },
-      // No un-cancel endpoint exists → success toast only (no UNDO action).
-      { onSuccess: () => { toast.success('Запись отменена'); setCancelTarget(null) } },
-    )
+    enqueueCancel(cancelTarget.id)
+    setCancelTarget(null)
   }
 
   useOpenBookingFromQuery({
@@ -248,7 +250,7 @@ function BookingsPageInner() {
                   userRole="CLIENT"
                   index={i}
                   onCancel={() => setCancelTarget(b)}
-                  cancelPending={cancelMutation.isPending && cancelMutation.variables?.id === b.id}
+                  cancelPending={isLocked(b.id)}
                   onTap={() => setSelectedBooking(b)}
                 />
               ))}
@@ -274,9 +276,7 @@ function BookingsPageInner() {
         title="Отменить запись?"
         description={cancelTarget?.cancellation?.message ?? 'Это действие нельзя отменить.'}
         confirmLabel="Да, отменить"
-        pendingLabel="Отменяем…"
         cancelLabel="Назад"
-        pending={cancelMutation.isPending && cancelMutation.variables?.id === cancelTarget?.id}
         onConfirm={confirmCancel}
         testId="booking-cancel"
       />
