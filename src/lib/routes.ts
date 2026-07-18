@@ -103,6 +103,70 @@ export interface HostPolicy {
   fallback: FallbackAction
 }
 
+// ─── Client bottom-nav model (Stream C — Phase-1 audit #3) ───────────
+//
+// Single source of truth for the CLIENT tab bar. Split by auth state so an
+// anonymous visitor's primary row is browse-first and never a login wall:
+// every ANON tab is a public destination. The login-gated surfaces live in the
+// authenticated model (and, for anon, are reachable via the «Войти» CTA the
+// component renders). Icons are intentionally NOT here — routes.ts is imported
+// by the edge middleware and must stay React-free; BottomNav.tsx maps
+// href → lucide icon.
+
+export interface ClientNavTab {
+  href: string
+  label: string
+  /** True when the destination needs a session. Anonymous taps on such a tab
+   *  are intercepted into the auth sheet rather than navigating to a wall. */
+  requiresAuth: boolean
+}
+
+export interface ClientNavModel {
+  /** The 4 primary tabs shown in the bar; the shell appends the «Ещё» button. */
+  primary: ClientNavTab[]
+  /** Overflow destinations surfaced inside the «Ещё» sheet. */
+  more: ClientNavTab[]
+}
+
+// Anonymous: browse-first. All four primary tabs are public catalog/search
+// surfaces — tapping any of them navigates, never a login wall.
+const CLIENT_NAV_ANON: ClientNavModel = {
+  primary: [
+    { href: '/masters', label: 'Мастера', requiresAuth: false },
+    { href: '/salons', label: 'Салоны', requiresAuth: false },
+    { href: '/categories', label: 'Категории', requiresAuth: false },
+    { href: '/help-center', label: 'Помощь', requiresAuth: false },
+  ],
+  // «Ещё»-sheet items navigate directly (the shell does not intercept them),
+  // so anon overflow lists public pages only; the auth entry point is the
+  // «Войти» CTA the component renders via `moreExtra`.
+  more: [
+    { href: '/about', label: 'О сервисе', requiresAuth: false },
+  ],
+}
+
+// Authenticated: the full set, with notifications + profile folded into «Ещё».
+const CLIENT_NAV_AUTH: ClientNavModel = {
+  primary: [
+    { href: '/masters', label: 'Мастера', requiresAuth: false },
+    { href: '/bookings', label: 'Записи', requiresAuth: true },
+    { href: '/chats', label: 'Чаты', requiresAuth: true },
+    { href: '/favorites', label: 'Избранное', requiresAuth: true },
+  ],
+  more: [
+    { href: '/notifications', label: 'Уведомления', requiresAuth: true },
+    { href: '/profile', label: 'Профиль', requiresAuth: true },
+  ],
+}
+
+/**
+ * Pick the client bottom-nav model for the current auth state (audit #3).
+ * Anonymous → browse-first public tabs; authenticated → the full set.
+ */
+export function getClientNavModel(isAuthenticated: boolean): ClientNavModel {
+  return isAuthenticated ? CLIENT_NAV_AUTH : CLIENT_NAV_ANON
+}
+
 export interface DecideInput {
   hostHeader: string
   pathname: string

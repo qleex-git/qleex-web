@@ -24,10 +24,12 @@ import {
   Boxes,
   Star,
   CalendarSync,
+  ArrowLeftRight,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { BottomNavShell, type NavItem, type MoreSection } from '@/components/shared/BottomNavShell'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useHostContext } from '@/hooks/useHostContext'
 import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
@@ -157,6 +159,21 @@ export function MasterBottomNav() {
       items={primaryTabs}
       moreSections={moreSections}
       moreBadge={unread ?? 0}
+      moreExtra={
+        // Persistent client-context switch inside «Ещё» (audit #7) — the mobile
+        // twin of the sidebar link. Lets a master jump back to browse / book as
+        // a client.
+        <div className="mt-1 border-t border-border-rest pt-1">
+          <CrossDomainLink
+            targetCtx="client"
+            path="/masters"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
+          >
+            <ArrowLeftRight size={18} />
+            Клиентский режим
+          </CrossDomainLink>
+        </div>
+      }
       ariaLabel="Кабинет мастера"
       isActive={isActive}
     />

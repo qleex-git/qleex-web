@@ -5,10 +5,11 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins, Star, CalendarSync,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins, Star, CalendarSync, ArrowLeftRight,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -236,6 +237,18 @@ export function MasterSidebar() {
       {/* Bottom section — account/settings + theme + logout */}
       <div className="border-t border-border-rest px-2 py-2 space-y-0.5">
         {BOTTOM.map((item) => renderNavLink(item, isActive(item.href), resolve(item.href), unread, teamUnread, chatUnread, pending))}
+
+        {/* Persistent switch back to the client app (audit #7): a master can
+            always browse / book as a client. Cross-host anchor on
+            master.qleex.com; same-origin SPA link in dev. */}
+        <CrossDomainLink
+          targetCtx="client"
+          path="/masters"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+        >
+          <ArrowLeftRight size={16} className="shrink-0" />
+          Клиентский режим
+        </CrossDomainLink>
 
         <ThemeToggle variant="sidebar" className="py-2 text-[13px]" />
 

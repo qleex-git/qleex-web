@@ -10,6 +10,7 @@ import { CommandPalette } from '@/components/master/CommandPalette'
 import { EmailVerificationBanner } from '@/components/master/EmailVerificationBanner'
 import { MasterModerationAlert } from '@/components/master/MasterModerationAlert'
 import { useTMA } from '@/hooks/useTelegramApp'
+import { useTMABackButton } from '@/hooks/useTMABackButton'
 import { canAccessMaster } from '@/lib/permissions'
 
 export default function MasterLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,14 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+
+  // TMA navigation (audit #8): in Telegram Mini App mode the master area renders
+  // without the sidebar / bottom-nav web chrome, so it had no back/navigation at
+  // all. Wire the Telegram back button ONCE here — the hook is a no-op outside
+  // TMA and, inside it, shows the native back button on sub-pages (hidden on the
+  // dashboard root) and drives router.back(). Centralized so all 30 master pages
+  // get it without per-page edits.
+  useTMABackButton()
 
   // Public master pages — skip auth, render without chrome.
   // We check BOTH the internal rewrite target (/master/help) AND the

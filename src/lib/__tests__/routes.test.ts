@@ -20,6 +20,7 @@ import {
   isOfflineSettlementMode,
   isPaymentPath,
   getPaymentFallback,
+  getClientNavModel,
   type DecideInput,
 } from '../routes'
 
@@ -1076,5 +1077,43 @@ describe('sanitizeReturnTo — Offline Settlement Mode hardening', () => {
     // allowedPrefixes.admin only has ['/dashboard'], so already rejected. The Offline
     // branch doesn't change behavior here but must not throw.
     expect(sanitizeReturnTo('/admin/payouts', '/dashboard', 'admin')).toBe('/dashboard')
+  })
+})
+
+describe('getClientNavModel — state-aware client bottom-nav (audit #3)', () => {
+  it('anonymous model is browse-first: exactly 4 public primary tabs, no login walls', () => {
+    const anon = getClientNavModel(false)
+    expect(anon.primary).toHaveLength(4)
+    // THE core guarantee: an anon must never be dropped onto a login wall from
+    // the primary bar — every primary tab is a public destination.
+    expect(anon.primary.every((t) => t.requiresAuth === false)).toBe(true)
+    expect(anon.primary.map((t) => t.href)).toEqual([
+      '/masters',
+      '/salons',
+      '/categories',
+      '/help-center',
+    ])
+  })
+
+  it('authenticated model surfaces the personal tabs', () => {
+    const auth = getClientNavModel(true)
+    expect(auth.primary).toHaveLength(4)
+    expect(auth.primary.map((t) => t.href)).toEqual([
+      '/masters',
+      '/bookings',
+      '/chats',
+      '/favorites',
+    ])
+    // Notifications + profile fold into «Ещё» when signed in.
+    expect(auth.more.map((t) => t.href)).toEqual(['/notifications', '/profile'])
+  })
+
+  it('the two auth states produce different primary bars', () => {
+    const anon = getClientNavModel(false).primary.map((t) => t.href)
+    const auth = getClientNavModel(true).primary.map((t) => t.href)
+    expect(anon).not.toEqual(auth)
+    // /masters is the shared anchor tab in both states.
+    expect(anon).toContain('/masters')
+    expect(auth).toContain('/masters')
   })
 })

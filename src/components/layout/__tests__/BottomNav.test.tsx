@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { HostContextProvider } from '@/hooks/useHostContext'
@@ -29,58 +29,82 @@ function renderWithCtx(ctx = 'dev') {
   )
 }
 
-beforeEach(() => {
-  useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false } as never)
-})
+const openMore = () =>
+  fireEvent.click(screen.getByRole('button', { name: /Дополнительные разделы/ }))
 
-describe('BottomNav', () => {
-  it('renders all 6 nav items including chat, favorites and bell', () => {
-    renderWithCtx()
-    expect(screen.getByText('Мастера')).toBeInTheDocument()
-    expect(screen.getByText('Записи')).toBeInTheDocument()
-    expect(screen.getByText('Чаты')).toBeInTheDocument()
-    expect(screen.getByText('Избранное')).toBeInTheDocument()
-    expect(screen.getByText('Уведомления')).toBeInTheDocument()
-    expect(screen.getByText('Профиль')).toBeInTheDocument()
+// audit #3: the client bar is 4 primary tabs + «Ещё», and it is state-aware —
+// an anonymous visitor gets a browse-first public row (never a login wall),
+// a signed-in user gets the full personal set.
+describe('BottomNav — state-aware 4 primary + «Ещё» (audit #3)', () => {
+  describe('anonymous — browse-first, no login walls', () => {
+    beforeEach(() => {
+      useAuthStore.setState({ accessToken: null, user: null, isAuthenticated: false } as never)
+    })
+
+    it('renders a public browse-first primary bar', () => {
+      renderWithCtx()
+      expect(screen.getByText('Мастера')).toBeInTheDocument()
+      expect(screen.getByText('Салоны')).toBeInTheDocument()
+      expect(screen.getByText('Категории')).toBeInTheDocument()
+      expect(screen.getByText('Помощь')).toBeInTheDocument()
+    })
+
+    it('does NOT surface login-walled tabs in the primary bar', () => {
+      renderWithCtx()
+      // Personal destinations require a session — an anon must never be dropped
+      // onto their login wall straight from the primary bar.
+      expect(screen.queryByText('Записи')).not.toBeInTheDocument()
+      expect(screen.queryByText('Избранное')).not.toBeInTheDocument()
+    })
+
+    it('every primary tab is a real public link', () => {
+      renderWithCtx()
+      expect(screen.getByText('Мастера').closest('a')?.getAttribute('href')).toBe('/masters')
+      expect(screen.getByText('Салоны').closest('a')?.getAttribute('href')).toBe('/salons')
+    })
+
+    it('«Ещё» funnels the anon to sign-in (Войти CTA) alongside public overflow', async () => {
+      renderWithCtx()
+      openMore()
+      expect(await screen.findByText('О сервисе')).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /Войти или зарегистрироваться/ }),
+      ).toBeInTheDocument()
+    })
   })
 
-  it('shows badge with unread count', () => {
-    useAuthStore.setState({ accessToken: 'token', isAuthenticated: true } as never)
-    renderWithCtx()
-    expect(screen.getByText('3')).toBeInTheDocument()
-  })
+  describe('authenticated — full personal set', () => {
+    beforeEach(() => {
+      useAuthStore.setState({ accessToken: 'token', isAuthenticated: true } as never)
+    })
 
-  it('links to /masters for unauthenticated users', () => {
-    renderWithCtx()
-    const mastersLink = screen.getByText('Мастера').closest('a')
-    expect(mastersLink?.getAttribute('href')).toBe('/masters')
-  })
+    it('renders the full primary bar', () => {
+      renderWithCtx()
+      expect(screen.getByText('Мастера')).toBeInTheDocument()
+      expect(screen.getByText('Записи')).toBeInTheDocument()
+      expect(screen.getByText('Чаты')).toBeInTheDocument()
+      expect(screen.getByText('Избранное')).toBeInTheDocument()
+      // «Салоны» moves out of the primary bar once signed in.
+      expect(screen.queryByText('Салоны')).not.toBeInTheDocument()
+    })
 
-  it('renders protected links with real hrefs (auth handled via click intercept)', () => {
-    renderWithCtx()
-    const bookingsLink = screen.getByText('Записи').closest('a')
-    // Links keep real hrefs; auth is intercepted on click via openAuth()
-    expect(bookingsLink).toBeInTheDocument()
-    const favoritesLink = screen.getByText('Избранное').closest('a')
-    expect(favoritesLink).toBeInTheDocument()
-  })
+    it('primary links resolve to real pages', () => {
+      renderWithCtx()
+      expect(screen.getByText('Записи').closest('a')?.getAttribute('href')).toBe('/bookings')
+      expect(screen.getByText('Мастера').closest('a')?.getAttribute('href')).toBe('/masters')
+    })
 
-  it('links to actual pages when authenticated', () => {
-    useAuthStore.setState({ accessToken: 'token', isAuthenticated: true } as never)
-    renderWithCtx()
-    const bookingsLink = screen.getByText('Записи').closest('a')
-    expect(bookingsLink?.getAttribute('href')).toBe('/bookings')
-    const profileLink = screen.getByText('Профиль').closest('a')
-    expect(profileLink?.getAttribute('href')).toBe('/profile')
-  })
+    it('rolls the notifications unread count up onto «Ещё»', () => {
+      renderWithCtx()
+      // Notifications live in «Ещё» when signed in; its unread surfaces on the button.
+      expect(screen.getByText('3')).toBeInTheDocument()
+    })
 
-  it('renders 6 items on dev ctx', () => {
-    renderWithCtx('dev')
-    expect(screen.getByText('Мастера')).toBeInTheDocument()
-    expect(screen.getByText('Записи')).toBeInTheDocument()
-    expect(screen.getByText('Чаты')).toBeInTheDocument()
-    expect(screen.getByText('Избранное')).toBeInTheDocument()
-    expect(screen.getByText('Уведомления')).toBeInTheDocument()
-    expect(screen.getByText('Профиль')).toBeInTheDocument()
+    it('«Ещё» holds profile + notifications', async () => {
+      renderWithCtx()
+      openMore()
+      expect(await screen.findByText('Профиль')).toBeInTheDocument()
+      expect(screen.getByText('Уведомления')).toBeInTheDocument()
+    })
   })
 })
