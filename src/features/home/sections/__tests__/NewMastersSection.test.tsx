@@ -38,18 +38,16 @@ const makeMaster = (id: string, name: string, slug?: string): MasterProfileSumma
 } as unknown as MasterProfileSummary)
 
 describe('NewMastersSection', () => {
-  it('renders heading', () => {
-    render(<NewMastersSection masters={[]} />)
+  it('renders heading when masters exist', () => {
+    render(<NewMastersSection masters={[makeMaster('1', 'Ольга')]} mastersLoading={false} />)
     expect(screen.getByText('Новые мастера')).toBeInTheDocument()
   })
 
-  it('renders blurred placeholder cards + "Скоро" badge when no masters', () => {
-    // New empty-state UX (consistent across Recommended / NewMasters /
-    // Collections): blurred service-category cards instead of a plain
-    // "Совсем скоро здесь появятся мастера" sentence.
-    render(<NewMastersSection masters={[]} mastersLoading={false} />)
-    expect(screen.getByText('Скоро')).toBeInTheDocument()
-    expect(screen.getAllByText('Скоро здесь будут мастера').length).toBeGreaterThanOrEqual(1)
+  it('renders nothing when there are no masters (hidden, not a blurred placeholder)', () => {
+    // Empty supply now hides the whole section (return null) — mirrors
+    // NearbySection — instead of the old blurred/grayscaled "Скоро" cards.
+    const { container } = render(<NewMastersSection masters={[]} mastersLoading={false} />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('renders master cards when masters are provided', () => {

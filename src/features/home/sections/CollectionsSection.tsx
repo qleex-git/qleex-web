@@ -1,22 +1,21 @@
 'use client'
 
-import { COLLECTIONS } from '@/features/home/constants'
 import type { CollectionData } from '@/features/home/types'
 
 /**
- * Collections section is intentionally rendered as a non-interactive
- * preview ("Скоро" / coming-soon). Cards are blurred + grayscaled, the
- * whole grid has pointer-events disabled, and the trailing "all masters"
- * arrow is removed. We keep the markup so the layout/spacing on the
- * home page doesn't shift; restore the live behavior by reverting this
- * file when collection routing is shipped.
+ * "Подборки" (Collections) ships hidden until real, routable collections
+ * exist. It was previously rendered as a permanently blurred / grayscaled
+ * "Скоро" preview, which made the launched home page read as unfinished.
+ * Following NearbySection's convention the section now returns null while
+ * there is no real collection data. The full render path (card + grid) is
+ * kept intact so restoring it is a one-line change: source `collections`
+ * from the real data and the empty-guard falls through.
  */
 function CollectionCard({ collection }: { collection: CollectionData }) {
   return (
     <div
       className="flex flex-col overflow-hidden rounded-2xl shadow-sm"
       style={{ border: '1px solid var(--q-border-rest)' }}
-      aria-disabled="true"
     >
       <div className="relative h-36 sm:h-40" style={{ background: collection.gradient }} />
       <div className="flex flex-1 flex-col bg-card p-5">
@@ -30,24 +29,24 @@ function CollectionCard({ collection }: { collection: CollectionData }) {
 }
 
 export function CollectionsSection() {
+  // No real, routable collections exist yet, so the section renders nothing
+  // instead of a blurred "Скоро" placeholder. Point `collections` at the real
+  // data source to bring the grid back (the guard then falls through).
+  const collections: CollectionData[] = []
+
+  if (collections.length === 0) return null
+
   return (
-    <section className="pb-16 sm:pb-24" aria-label="Подборки (скоро)">
+    <section className="pb-16 sm:pb-24" aria-label="Подборки">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="mb-8 flex items-center gap-3 sm:mb-10">
           <h2 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
             Подборки
           </h2>
-          <span className="rounded-full bg-surface-tinted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-text-muted">
-            Скоро
-          </span>
         </div>
 
-        <div
-          className="pointer-events-none select-none grid grid-cols-1 gap-6 opacity-70 sm:grid-cols-2 lg:grid-cols-3"
-          style={{ filter: 'blur(2px) grayscale(0.4)' }}
-          aria-hidden="true"
-        >
-          {COLLECTIONS.map((c) => (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {collections.map((c) => (
             <CollectionCard key={c.title} collection={c} />
           ))}
         </div>

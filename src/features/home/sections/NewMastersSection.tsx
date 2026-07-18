@@ -8,7 +8,6 @@ import { MASTER_GRADIENTS } from '@/features/home/constants'
 import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { MobileCarousel } from '@/components/shared/MobileCarousel'
 import { useMastersList } from '@/hooks/useMasters'
-import { nbsp } from '@/lib/format'
 import { useCityStore, findCityByToken } from '@/stores/city'
 import type { MasterProfileSummary } from '@/types/api'
 
@@ -17,24 +16,6 @@ interface NewMastersSectionProps {
   readonly mastersLoading?: boolean
   readonly selectedCityId?: string
 }
-
-/* Same placeholder shape as RecommendedSection / CollectionsSection so
- * empty home page reads as one consistent "Скоро" treatment. Generic
- * category labels — never invent fake names. */
-const PLACEHOLDER_CARDS = [
-  {
-    label: 'Стрижки и&nbsp;окрашивание',
-    gradient: 'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
-  },
-  {
-    label: 'Маникюр и&nbsp;педикюр',
-    gradient: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
-  },
-  {
-    label: 'Уход и&nbsp;косметология',
-    gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
-  },
-] as const
 
 export function NewMastersSection({ masters: mastersProp, mastersLoading: mastersLoadingProp, selectedCityId: selectedCityIdProp }: NewMastersSectionProps) {
   const { selectedCity } = useCityStore()
@@ -47,7 +28,11 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
   const selectedCitySlug =
     (selectedCityIdProp ? findCityByToken(selectedCityIdProp)?.slug : undefined) ?? selectedCity.slug
 
-  const isEmpty = !mastersLoading && masters.length === 0
+  // Thin/unseeded supply → hide the section instead of shipping a blurred
+  // "Скоро" placeholder that makes the home page read as unlaunched. Mirrors
+  // NearbySection's return-null-when-empty convention. The data-fetching hook
+  // above is kept, so the section re-appears the moment real masters exist.
+  if (!mastersLoading && masters.length === 0) return null
 
   return (
     <section className="pb-16 sm:pb-24">
@@ -57,11 +42,6 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
             <h2 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
               Новые мастера
             </h2>
-            {isEmpty && (
-              <span className="rounded-full bg-surface-tinted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-text-muted">
-                Скоро
-              </span>
-            )}
           </div>
           {masters.length > 0 && (
             <Link
@@ -73,46 +53,20 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
           )}
         </div>
 
-        {isEmpty ? (
-          <div
-            className="pointer-events-none select-none grid grid-cols-1 gap-6 opacity-70 sm:grid-cols-2 lg:grid-cols-3"
-            style={{ filter: 'blur(2px) grayscale(0.4)' }}
-            aria-hidden="true"
-          >
-            {PLACEHOLDER_CARDS.map((c) => (
-              <div
-                key={c.label}
-                className="flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm"
-                aria-disabled="true"
-              >
-                <div className="relative h-36 sm:h-40" style={{ background: c.gradient }} />
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-base font-semibold text-foreground sm:text-lg">
-                    {nbsp(c.label)}
-                  </h3>
-                  <p className="mt-1 text-xs text-text-muted">Скоро здесь будут мастера</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <>
-            <MobileCarousel showArrows showDots>
-              {masters.map((m, i) => (
-                <NewMasterCard key={m.id} master={m} index={i} />
-              ))}
-            </MobileCarousel>
+        <MobileCarousel showArrows showDots>
+          {masters.map((m, i) => (
+            <NewMasterCard key={m.id} master={m} index={i} />
+          ))}
+        </MobileCarousel>
 
-            <div className="mt-4 md:hidden text-center">
-              <Link
-                href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
-                className="text-[13px] font-medium text-primary hover:underline"
-              >
-                Все мастера →
-              </Link>
-            </div>
-          </>
-        )}
+        <div className="mt-4 md:hidden text-center">
+          <Link
+            href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
+            className="text-[13px] font-medium text-primary hover:underline"
+          >
+            Все мастера →
+          </Link>
+        </div>
       </div>
     </section>
   )

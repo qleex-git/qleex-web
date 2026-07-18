@@ -35,10 +35,11 @@ beforeEach(() => {
 })
 
 describe('CollectionsSection', () => {
-  it('renders collection cards', () => {
-    renderWithQuery(<CollectionsSection />)
-    const text = document.body.textContent ?? ''
-    expect(text.length).toBeGreaterThan(50)
+  it('renders nothing until real collections exist (hidden, not a blurred "Скоро" preview)', () => {
+    // Collections ship hidden (return null) until real, routable collections
+    // exist — instead of the old permanently-blurred "Скоро" grid.
+    const { container } = renderWithQuery(<CollectionsSection />)
+    expect(container).toBeEmptyDOMElement()
   })
 })
 
