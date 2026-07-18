@@ -89,7 +89,7 @@ describe('ServicesSection', () => {
     )
     const ctas = screen.getAllByRole('button', { name: 'Записаться' })
     expect(ctas).toHaveLength(2)
-    ctas[1].click() // book the second service directly
+    ctas.at(1)?.click() // book the second service directly
     expect(onBookService).toHaveBeenCalledWith('s2')
     // The one-tap CTA must not also flip the card's selection state.
     expect(onSelectService).not.toHaveBeenCalled()

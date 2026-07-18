@@ -126,8 +126,9 @@ describe('SalonBookingSheet', () => {
     await goToConfirm(user)
     await user.click(screen.getByRole('button', { name: 'Подтвердить запись' }))
     // Simulate a successful login: the auth sheet fires the onComplete it was handed.
-    const onComplete = h.openAuth.mock.calls[0][0].onComplete as () => void
-    onComplete()
+    const onComplete = h.openAuth.mock.calls[0]?.[0]?.onComplete as (() => void) | undefined
+    expect(onComplete).toBeTypeOf('function')
+    onComplete?.()
     expect(h.mutate).toHaveBeenCalledTimes(1)
   })
 
