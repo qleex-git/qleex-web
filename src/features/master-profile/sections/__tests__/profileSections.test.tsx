@@ -62,6 +62,39 @@ describe('ServicesSection', () => {
     expect(container).toBeTruthy()
   })
 
+  // audit #5 — per-service «Записаться»: book one specific service in a single tap.
+  it('renders a per-service «Записаться» CTA only when onBookService is given', () => {
+    const services = [{ id: 's1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true }]
+    const { rerender } = render(<ServicesSection services={services as never} />)
+    // Without the handler the card only toggles selection — no CTA.
+    expect(screen.queryByRole('button', { name: 'Записаться' })).not.toBeInTheDocument()
+
+    rerender(<ServicesSection services={services as never} onBookService={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Записаться' })).toBeInTheDocument()
+  })
+
+  it('books THAT service in one tap without toggling selection', () => {
+    const onBookService = vi.fn()
+    const onSelectService = vi.fn()
+    const services = [
+      { id: 's1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true },
+      { id: 's2', title: 'Окрашивание', price: 3000, durationMinutes: 120, active: true },
+    ]
+    render(
+      <ServicesSection
+        services={services as never}
+        onSelectService={onSelectService}
+        onBookService={onBookService}
+      />,
+    )
+    const ctas = screen.getAllByRole('button', { name: 'Записаться' })
+    expect(ctas).toHaveLength(2)
+    ctas[1].click() // book the second service directly
+    expect(onBookService).toHaveBeenCalledWith('s2')
+    // The one-tap CTA must not also flip the card's selection state.
+    expect(onSelectService).not.toHaveBeenCalled()
+  })
+
   it('labels category groups; OTHER services show name + description below «Другое»', () => {
     const services = [
       { id: 's1', title: 'Стрижка', price: 1500, durationMinutes: 60, active: true, category: 'HAIRCUTS' },

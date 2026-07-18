@@ -35,6 +35,12 @@ interface ServicesSectionProps {
   readonly selectedServiceId?: string | null
   readonly onSelectService?: (serviceId: string) => void
   /**
+   * Per-service «Записаться» CTA. Tapping it books THAT specific service in one
+   * tap (preselects it → the booking sheet skips the service-picker step). When
+   * omitted, no per-row CTA renders and the card only toggles selection.
+   */
+  readonly onBookService?: (serviceId: string) => void
+  /**
    * The master's portfolio (already loaded on the profile — no extra request).
    * Photos tagged with a serviceId render as a thumbnail preview under that
    * service, so the menu doubles as a shoppable gallery (C2).
@@ -83,7 +89,7 @@ function groupByCategory(services: Service[]): ServiceGroup[] {
 
 /* ── Component ────────────────────────────────────────────────────── */
 
-export function ServicesSection({ services, selectedServiceId, onSelectService, portfolio }: ServicesSectionProps) {
+export function ServicesSection({ services, selectedServiceId, onSelectService, onBookService, portfolio }: ServicesSectionProps) {
   const activeServices = services.filter(s => s.active)
 
   // Group portfolio photos by the service they were tagged with (shoppable preview).
@@ -138,18 +144,25 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
               const servicePhotos = photosByService.get(service.id)
 
               return (
-                <button
+                <div
                   key={service.id}
-                  onClick={() => onSelectService?.(service.id)}
                   className={cn(
-                    'flex w-full flex-col gap-3 rounded-2xl border p-5 text-left',
-                    'transition-all duration-200 active:scale-[0.99]',
+                    'flex w-full flex-col gap-3 rounded-2xl border p-5',
+                    'transition-all duration-200',
                     isSelected
                       ? 'border-primary bg-primary/5 shadow-sm'
                       : 'border-border-rest bg-card hover:border-border-interactive hover:shadow-sm',
-                    onSelectService && 'cursor-pointer',
                   )}
                 >
+                  <button
+                    type="button"
+                    onClick={() => onSelectService?.(service.id)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      'flex w-full flex-col gap-3 text-left transition-transform duration-200 active:scale-[0.99]',
+                      onSelectService ? 'cursor-pointer' : 'cursor-default',
+                    )}
+                  >
                   <div className="flex w-full items-start justify-between gap-4">
                   {/* Left — service info */}
                   <div className="min-w-0 flex-1">
@@ -231,7 +244,18 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                       )}
                     </div>
                   )}
-                </button>
+                  </button>
+
+                  {onBookService && (
+                    <button
+                      type="button"
+                      onClick={() => onBookService(service.id)}
+                      className="mt-1 w-full rounded-xl bg-primary px-4 py-2.5 text-center text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.99]"
+                    >
+                      Записаться
+                    </button>
+                  )}
+                </div>
               )
             })}
           </Fragment>

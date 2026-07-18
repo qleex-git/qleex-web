@@ -149,6 +149,14 @@ export function MasterProfilePage({
     setSelectedServiceId(prev => prev === serviceId ? null : serviceId)
   }
 
+  // Per-service «Записаться» (audit #5): one tap books THAT service — preselect
+  // it and open the sheet, which skips the service-picker step (initialServiceId
+  // flows into useBookingFlow, landing the user straight on the date step).
+  const handleBookService = useCallback((serviceId: string) => {
+    setSelectedServiceId(serviceId)
+    setBookingOpen(true)
+  }, [setBookingOpen])
+
   const handleShowAllReviews = () => { setReviewsOpen(true) }
 
   /* ── Schedule renderer (shared by mobile + desktop) ─────────────── */
@@ -484,6 +492,7 @@ export function MasterProfilePage({
                   services={activeServices}
                   selectedServiceId={selectedServiceId}
                   onSelectService={handleSelectService}
+                  onBookService={handleBookService}
                   portfolio={master.portfolio}
                 />
               </div>

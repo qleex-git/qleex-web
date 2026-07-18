@@ -19,6 +19,7 @@ import {
   BookingStepSlot,
   BookingStepConfirm,
   BookingStepDone,
+  StepProgressBar,
 } from '@/components/shared/booking-steps'
 import { useBookingFlow } from '@/components/shared/booking-steps/useBookingFlow'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
@@ -29,21 +30,6 @@ import { useAuthStore } from '@/stores/auth'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
 import { useState, useRef, useEffect, type RefObject } from 'react'
-
-const STEP_ORDER: Step[] = ['variant', 'date', 'confirm', 'done']
-
-function StepProgressBar({ currentStep }: { currentStep: Step }) {
-  const idx = STEP_ORDER.indexOf(currentStep)
-  const progress = idx >= 0 ? ((idx + 1) / STEP_ORDER.length) * 100 : 0
-  return (
-    <div className="h-1 w-full rounded-full bg-surface-tinted overflow-hidden mb-3">
-      <div
-        className="h-full rounded-full transition-all duration-300 ease-out"
-        style={{ width: `${progress}%`, background: 'var(--gradient-brand)' }}
-      />
-    </div>
-  )
-}
 
 export function BookingSheet({
   master,
@@ -91,6 +77,18 @@ export function BookingSheet({
     }
   }, [currentStep, dateStep.date])
 
+  // The steps THIS booking will actually traverse — drives the progress bar's
+  // denominator so it can't over- or under-report (see StepProgressBar docs):
+  //  - 'service' only when the flow didn't open with a preselected service.
+  //  - 'variant' only when the chosen service has variants (or we're on it).
+  const stepOrder: Step[] = [
+    ...(initialServiceId ? [] : ['service' as Step]),
+    ...(variantStep.hasVariants || currentStep === 'variant' ? ['variant' as Step] : []),
+    'date',
+    'confirm',
+    'done',
+  ]
+
   return (
     <>
       <ResponsiveSheet
@@ -106,7 +104,7 @@ export function BookingSheet({
         ) : undefined}
       >
         <div ref={contentRef}>
-          <StepProgressBar currentStep={currentStep} />
+          <StepProgressBar steps={stepOrder} currentStep={currentStep} />
 
           {currentStep === 'variant' && variantStep.hasVariants && (
             <BookingStepVariant
