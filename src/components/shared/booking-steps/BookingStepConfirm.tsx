@@ -6,6 +6,7 @@ import { CardSelector } from '@/components/shared/CardSelector'
 import { PromoCodeInput } from '@/features/bookings/PromoCodeInput'
 import { GiftCardInput } from '@/components/shared/booking-steps/GiftCardInput'
 import { PackageSelector } from '@/components/shared/booking-steps/PackageSelector'
+import { PdTransferNotice } from '@/components/shared/booking-steps/PdTransferNotice'
 import { getPaymentBreakdown } from '@/features/bookings/paymentBreakdown'
 import { ShieldCheck, Calendar, Clock, CreditCard, Banknote, Sparkles, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -335,22 +336,9 @@ export function BookingStepConfirm({
         </div>
       )}
 
-      {/* ═══ 152-ФЗ ст.6 ч.1 п.5 — PD transfer notice (contract performance) ═══
-          The client's PD-processing consent is captured once at registration
-          (PD_CONSENT click-wrap). Passing the client's name + phone to the
-          master to render the booked service is processing necessary for the
-          performance of the contract, which needs no separate consent — so we
-          inform inline rather than gate the booking behind a checkbox. */}
-      <p
-        data-testid="booking-transfer-notice"
-        className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-text-muted"
-      >
-        <ShieldCheck size={12} className="mt-0.5 shrink-0 text-primary" />
-        <span>
-          Подтверждая запись, вы соглашаетесь передать имя и телефон мастеру для
-          оказания услуги.
-        </span>
-      </p>
+      {/* 152-ФЗ ст.6 ч.1 п.5 — PD-transfer notice (shared with the salon confirm step so the
+          legally-sensitive copy can't drift between the two). */}
+      <PdTransferNotice testId="booking-transfer-notice" />
 
       {/* ═══ CONFIRM BUTTON — sticky footer within the sheet ═══
           Pinned to the bottom of the scrolling sheet body so it stays reachable

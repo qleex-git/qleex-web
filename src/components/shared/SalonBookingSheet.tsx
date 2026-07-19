@@ -7,13 +7,14 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { ResponsiveSheet } from './ResponsiveSheet'
 import { StepProgressBar, BookingStepDone, BookingStepDate } from '@/components/shared/booking-steps'
+import { PdTransferNotice } from '@/components/shared/booking-steps/PdTransferNotice'
 import { useSalonCatalog, useSalonServiceMasters, useSalonAnySlots } from '@/hooks/useSalonBooking'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { cn } from '@/lib/utils'
-import { Clock, User, ChevronLeft, Palmtree, CalendarDays, ShieldCheck } from 'lucide-react'
+import { Clock, User, ChevronLeft, Palmtree, CalendarDays } from 'lucide-react'
 import { toast } from 'sonner'
 import type { SalonServiceOffering, SalonAnySlot } from '@/types/api'
 
@@ -436,17 +437,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               </div>
             </div>
 
-            {/* ═══ 152-ФЗ ст.6 ч.1 п.5 — PD-transfer notice (contract performance) ═══
-                The same inline notice the master confirm step shows: passing the
-                client's name + phone to the salon master to render the service is
-                processing necessary for the contract, so we inform rather than gate. */}
-            <p
-              data-testid="salon-transfer-notice"
-              className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-text-muted"
-            >
-              <ShieldCheck size={12} className="mt-0.5 shrink-0 text-primary" />
-              <span>Подтверждая запись, вы соглашаетесь передать имя и телефон мастеру для оказания услуги.</span>
-            </p>
+            {/* 152-ФЗ ст.6 ч.1 п.5 — PD-transfer notice (shared with the master confirm step). */}
+            <PdTransferNotice testId="salon-transfer-notice" />
 
             <button
               onClick={commit}
