@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Политика ранжирования — Qleex',
@@ -9,7 +8,6 @@ export const metadata = {
 
 export default function RankingPolicyPage() {
   return (
-    <>
       <LegalDocStub
         title="Политика ранжирования"
         effectiveDate="1 октября 2026"
@@ -110,8 +108,6 @@ export default function RankingPolicyPage() {
           До истечения срока уведомления изменения не применяются к выдаче.
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

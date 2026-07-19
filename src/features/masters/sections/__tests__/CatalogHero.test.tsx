@@ -92,6 +92,25 @@ describe('CatalogHero', () => {
     expect(onCategoryChange).toHaveBeenCalledWith(undefined)
   })
 
+  it('hideHeading suppresses the eyebrow + H1 but keeps the count, search and toggle', () => {
+    renderHero({ hideHeading: true, masterCount: 50 })
+    // Own heading is gone (embedding page supplies its own H1) …
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.queryByText('Каталог мастеров')).not.toBeInTheDocument()
+    // … but the functional bits remain.
+    expect(screen.getByText(/красоты в Екатеринбург ждут вас/)).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Стрижка, маникюр, массаж...')).toBeInTheDocument()
+    expect(screen.getByLabelText('Показать карту')).toBeInTheDocument()
+  })
+
+  it('hideHeading with no count still renders the toggle (no empty header row crash)', () => {
+    renderHero({ hideHeading: true, masterCount: 0 })
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.queryByText(/ждут вас/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Показать карту')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Стрижка, маникюр, массаж...')).toBeInTheDocument()
+  })
+
   it('renders view mode toggle button', async () => {
     const user = userEvent.setup()
     const onViewModeToggle = vi.fn()

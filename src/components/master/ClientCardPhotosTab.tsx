@@ -1,9 +1,10 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Camera, Upload, Trash2, Loader2 } from 'lucide-react'
 import { useVisitPhotos, useUploadVisitPhoto, useDeleteVisitPhoto } from '@/hooks/useVisitPhotos'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import { cn } from '@/lib/utils'
 import type { VisitPhoto } from '@/types/api'
 
@@ -16,6 +17,8 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
   const { data: photos, isLoading } = useVisitPhotos(clientId, bookingId)
   const upload = useUploadVisitPhoto()
   const remove = useDeleteVisitPhoto()
+  // Two-step delete — the ✕ opens a confirm instead of deleting on the first tap.
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
 
   const beforePhotos = photos?.filter(p => p.type === 'BEFORE') ?? []
   const afterPhotos = photos?.filter(p => p.type === 'AFTER') ?? []
@@ -52,7 +55,7 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
           bookingId={bookingId}
           uploading={upload.isPending}
           onUpload={(file) => bookingId && upload.mutate({ clientId, bookingId, type: 'BEFORE', file })}
-          onDelete={(photoId) => remove.mutate({ clientId, photoId })}
+          onDelete={(photoId) => setDeleteTarget(photoId)}
           deleting={remove.isPending && remove.variables?.photoId === beforePhotos[beforePhotos.length - 1]?.id}
         />
         <PhotoSlot
@@ -63,10 +66,26 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
           bookingId={bookingId}
           uploading={upload.isPending}
           onUpload={(file) => bookingId && upload.mutate({ clientId, bookingId, type: 'AFTER', file })}
-          onDelete={(photoId) => remove.mutate({ clientId, photoId })}
+          onDelete={(photoId) => setDeleteTarget(photoId)}
           deleting={remove.isPending && remove.variables?.photoId === afterPhotos[afterPhotos.length - 1]?.id}
         />
       </div>
+
+      <ConfirmDestructiveDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Удалить фото?"
+        description="Фото визита будет удалено без возможности восстановления."
+        confirmLabel="Удалить"
+        pendingLabel="Удаляем…"
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (deleteTarget) {
+            remove.mutate({ clientId, photoId: deleteTarget }, { onSuccess: () => setDeleteTarget(null) })
+          }
+        }}
+        testId="visit-photo-delete-confirm"
+      />
     </div>
   )
 }
@@ -110,6 +129,7 @@ function PhotoSlot({
           />
           <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
             <button
+              aria-label="Заменить фото"
               onClick={() => inputRef.current?.click()}
               disabled={uploading || !bookingId}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-foreground transition-colors hover:bg-card"
@@ -117,6 +137,7 @@ function PhotoSlot({
               {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
             </button>
             <button
+              aria-label="Удалить фото"
               onClick={() => onDelete(latestPhoto.id)}
               disabled={deleting}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-state-error transition-colors hover:bg-card"

@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Правовые документы — Qleex',
@@ -62,8 +61,7 @@ const DOCUMENTS: LegalDoc[] = [
 
 export default function LegalIndexPage() {
   return (
-    <>
-      <div className="relative min-h-dvh text-foreground">
+    <div className="relative min-h-dvh text-foreground">
         <section className="relative overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-32">
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -97,8 +95,6 @@ export default function LegalIndexPage() {
             ))}
           </div>
         </main>
-      </div>
-      <LegalFooter />
-    </>
+    </div>
   )
 }

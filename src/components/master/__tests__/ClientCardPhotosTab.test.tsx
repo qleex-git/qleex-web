@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 
 vi.mock('@/hooks/useVisitPhotos', () => ({
@@ -9,9 +9,10 @@ vi.mock('@/hooks/useVisitPhotos', () => ({
 }))
 
 import { ClientCardPhotosTab } from '../ClientCardPhotosTab'
-import { useVisitPhotos } from '@/hooks/useVisitPhotos'
+import { useVisitPhotos, useDeleteVisitPhoto } from '@/hooks/useVisitPhotos'
 
 const mockUseVisitPhotos = vi.mocked(useVisitPhotos)
+const mockUseDeleteVisitPhoto = vi.mocked(useDeleteVisitPhoto)
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -32,5 +33,28 @@ describe('ClientCardPhotosTab', () => {
     mockUseVisitPhotos.mockReturnValue({ data: undefined, isLoading: false } as never)
     render(<ClientCardPhotosTab clientId="c1" />)
     expect(screen.getByText(/Выберите конкретный визит/i)).toBeInTheDocument()
+  })
+
+  it('deletes a visit photo only after confirming — a single ✕ tap does not delete', () => {
+    const mockMutate = vi.fn()
+    mockUseDeleteVisitPhoto.mockReturnValue({ mutate: mockMutate, isPending: false } as never)
+    mockUseVisitPhotos.mockReturnValue({
+      data: [{ id: 'ph1', type: 'BEFORE', photoUrl: 'https://cdn/before.jpg' }],
+      isLoading: false,
+    } as never)
+
+    render(<ClientCardPhotosTab clientId="c1" bookingId="b1" />)
+
+    // First tap on the ✕ opens the confirmation and does NOT delete.
+    fireEvent.click(screen.getByLabelText('Удалить фото'))
+    expect(screen.getByTestId('visit-photo-delete-confirm-dialog')).toBeInTheDocument()
+    expect(mockMutate).not.toHaveBeenCalled()
+
+    // Only the explicit confirm deletes — with the right client + photo id.
+    fireEvent.click(screen.getByTestId('visit-photo-delete-confirm-confirm'))
+    expect(mockMutate).toHaveBeenCalledWith(
+      { clientId: 'c1', photoId: 'ph1' },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
   })
 })

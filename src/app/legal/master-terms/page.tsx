@@ -1,5 +1,4 @@
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Условия для мастеров — Qleex',
@@ -8,7 +7,6 @@ export const metadata = {
 
 export default function MasterTermsPage() {
   return (
-    <>
       <LegalDocStub
         title="Условия для мастеров"
         effectiveDate="8 мая 2026"
@@ -177,8 +175,6 @@ export default function MasterTermsPage() {
           доступен по запросу через поддержку.
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

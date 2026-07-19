@@ -1,5 +1,4 @@
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Политика cookie — Qleex',
@@ -8,7 +7,6 @@ export const metadata = {
 
 export default function CookiePolicyPage() {
   return (
-    <>
       <LegalDocStub
         title="Политика cookie"
         effectiveDate="10 мая 2026"
@@ -78,8 +76,6 @@ export default function CookiePolicyPage() {
           на hello@qleex.com.
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

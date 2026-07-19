@@ -1,5 +1,4 @@
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Согласие на обработку персональных данных — Qleex',
@@ -8,7 +7,6 @@ export const metadata = {
 
 export default function PdConsentPage() {
   return (
-    <>
       <LegalDocStub
         title="Согласие на обработку персональных данных"
         effectiveDate="10 мая 2026"
@@ -187,8 +185,6 @@ export default function PdConsentPage() {
           </p>
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

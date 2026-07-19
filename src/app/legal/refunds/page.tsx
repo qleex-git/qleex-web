@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Политика возврата и отмены — Qleex',
@@ -9,7 +8,6 @@ export const metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <>
       <LegalDocStub
         title="Политика возврата и отмены"
         effectiveDate="10 мая 2026"
@@ -130,8 +128,6 @@ export default function RefundPolicyPage() {
           .
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

@@ -55,11 +55,16 @@ export interface InitialQuery {
 interface Props {
   readonly initialQuery: InitialQuery
   readonly initialData: MasterProfileSummary[] | null
+  /**
+   * Встроен в SEO-обвязку (`SeoCatalogLanding`), у которой уже есть свой H1.
+   * Прячет собственный заголовок Hero, чтобы на странице не было двух H1.
+   */
+  readonly embedded?: boolean
 }
 
 /* ── Component ─────────────────────────────────────────────────── */
 
-export function MastersCatalogPage({ initialQuery, initialData }: Props) {
+export function MastersCatalogPage({ initialQuery, initialData, embedded = false }: Props) {
   const queryClient = useQueryClient()
   const { selectedCity, setCity } = useCityStore()
   const router = useRouter()
@@ -309,6 +314,7 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
             onViewModeToggle={() => setViewMode((v) => (v === 'grid' ? 'map' : 'grid'))}
             activeCategory={filters.urlFilters.category}
             onCategoryChange={filters.handleCategoryChange}
+            hideHeading={embedded}
           />
         </div>
 

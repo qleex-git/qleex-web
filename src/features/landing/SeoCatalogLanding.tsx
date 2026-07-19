@@ -94,7 +94,7 @@ export function SeoCatalogLanding({
         <p className="mt-2 max-w-2xl text-text-secondary">{intro}</p>
       </header>
 
-      <MastersCatalogPage initialQuery={initialQuery} initialData={initialData} />
+      <MastersCatalogPage initialQuery={initialQuery} initialData={initialData} embedded />
 
       {(relatedGroups.length || faq?.length) ? (
         <section className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">

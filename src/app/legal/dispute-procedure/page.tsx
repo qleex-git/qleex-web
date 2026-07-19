@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Досудебное урегулирование споров — Qleex',
@@ -9,7 +8,6 @@ export const metadata = {
 
 export default function DisputeProcedurePage() {
   return (
-    <>
       <LegalDocStub
         title="Досудебное урегулирование споров"
         effectiveDate="1 октября 2026"
@@ -172,8 +170,6 @@ export default function DisputeProcedurePage() {
           исковой давности — статья 196 ГК РФ).
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

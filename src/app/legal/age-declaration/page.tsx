@@ -1,5 +1,4 @@
 import { LegalDocStub } from '@/features/legal/LegalDocStub'
-import { LegalFooter } from '@/components/legal/LegalFooter'
 
 export const metadata = {
   title: 'Подтверждение возраста 18+ — Qleex',
@@ -8,7 +7,6 @@ export const metadata = {
 
 export default function AgeDeclarationPage() {
   return (
-    <>
       <LegalDocStub
         title="Подтверждение возраста 18+"
         effectiveDate="24 мая 2026"
@@ -140,8 +138,6 @@ export default function AgeDeclarationPage() {
           </ul>
         </Section>
       </LegalDocStub>
-      <LegalFooter />
-    </>
   )
 }
 

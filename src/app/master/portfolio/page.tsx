@@ -11,6 +11,7 @@ import { Trash2, ImageIcon, ShieldX, GripVertical } from 'lucide-react'
 import Image from 'next/image'
 import { useUpload } from '@/hooks/useUpload'
 import { revalidatePublicProfile } from '@/lib/revalidate-profile'
+import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import {
   DndContext, closestCenter, DragEndEvent, PointerSensor, KeyboardSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
@@ -24,6 +25,9 @@ export default function MasterPortfolioPage() {
   const qc = useQueryClient()
   const { upload, isUploading, error: uploadError } = useUpload()
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null)
+  // Two-step delete: the corner ✕ opens this confirmation instead of deleting
+  // outright, so a stray tap (mobile) or misclick (desktop) can't drop a photo.
+  const [deleteTarget, setDeleteTarget] = useState<PortfolioPhoto | null>(null)
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -79,7 +83,9 @@ export default function MasterPortfolioPage() {
 
   const remove = useMutation({
     mutationFn: (id: string) => mastersApi.deletePortfolioPhoto(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); revalidateMine(); toast.success('Фото удалено') },
+    // Close the confirm dialog only on success; on error it stays open (the
+    // error toast fires) so the master can retry or cancel.
+    onSuccess: () => { setDeleteTarget(null); qc.invalidateQueries({ queryKey: ['master', 'me'] }); revalidateMine(); toast.success('Фото удалено') },
     onError: (err) => handleMutationError(err),
   })
 
@@ -199,7 +205,7 @@ export default function MasterPortfolioPage() {
                     showHandle={canReorder}
                     services={services}
                     onLinkService={(serviceId) => linkService.mutate({ photoId: photo.id, serviceId })}
-                    onDelete={() => remove.mutate(photo.id)}
+                    onDelete={() => setDeleteTarget(photo)}
                     deleting={remove.isPending && remove.variables === photo.id}
                   />
                 ))}
@@ -208,6 +214,18 @@ export default function MasterPortfolioPage() {
           </DndContext>
         </>
       )}
+
+      <ConfirmDestructiveDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title="Удалить фото?"
+        description="Фото будет удалено из портфолио без возможности восстановления."
+        confirmLabel="Удалить"
+        pendingLabel="Удаляем…"
+        pending={remove.isPending}
+        onConfirm={() => { if (deleteTarget) remove.mutate(deleteTarget.id) }}
+        testId="portfolio-delete-confirm"
+      />
     </div>
   )
 }

@@ -145,7 +145,7 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
         )}
         <button
           type="button" onClick={save} disabled={setConfig.isPending}
-          className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
+          className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white disabled:opacity-50"
         >
           Сохранить
         </button>

@@ -48,6 +48,13 @@ interface CatalogHeroProps {
   readonly onViewModeToggle: () => void
   readonly activeCategory?: ServiceCategory
   readonly onCategoryChange: (cat: ServiceCategory | undefined) => void
+  /**
+   * Скрыть собственный заголовочный блок (eyebrow + H1). Ставится, когда Hero
+   * встроен в обвязку с собственным H1 (SEO-посадки `SeoCatalogLanding`) —
+   * иначе на странице оказываются два H1 и два визуальных заголовка.
+   * Функциональная часть (счётчик, поиск, чипы) остаётся.
+   */
+  readonly hideHeading?: boolean
 }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -62,36 +69,47 @@ export function CatalogHero({
   onViewModeToggle,
   activeCategory,
   onCategoryChange,
+  hideHeading = false,
 }: CatalogHeroProps) {
   const [searchFocused, setSearchFocused] = useState(false)
   const animatedCount = useCountUp(masterCount ?? 0)
+  const hasCount = masterCount != null && masterCount > 0
 
   return (
     <section className="relative pb-9 pt-11 sm:pb-10 sm:pt-14">
       <div className="relative z-10">
         {/* ── Title row + view toggle ── */}
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-          <div className="max-w-[800px]">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-text-muted">
-              Каталог мастеров
-            </p>
-            <h1 data-testid="masters-heading" className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
-              Найдите своего{' '}<GradientText>мастера</GradientText>
-            </h1>
+          {/* Left column renders only when it has content — when the heading is
+              hidden (embedded SEO landing) AND the count hasn't loaded yet, we
+              skip the empty <div> entirely; the toggle stays right via ml-auto. */}
+          {(!hideHeading || hasCount) && (
+            <div className="max-w-[800px]">
+              {!hideHeading && (
+                <>
+                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-text-muted">
+                    Каталог мастеров
+                  </p>
+                  <h1 data-testid="masters-heading" className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
+                    Найдите своего{' '}<GradientText>мастера</GradientText>
+                  </h1>
+                </>
+              )}
 
-            {masterCount != null && masterCount > 0 && (
-              <p className="mt-3.5 text-[15px] leading-relaxed text-text-secondary">
-                <span className="font-display text-[22px] font-bold tabular-nums text-primary">
-                  {animatedCount.toLocaleString('ru-RU')}
-                </span>
-                {' '}{pluralMasters(masterCount)} красоты в {cityName} ждут вас
-              </p>
-            )}
-          </div>
+              {hasCount && (
+                <p className={cn('text-[15px] leading-relaxed text-text-secondary', !hideHeading && 'mt-3.5')}>
+                  <span className="font-display text-[22px] font-bold tabular-nums text-primary">
+                    {animatedCount.toLocaleString('ru-RU')}
+                  </span>
+                  {' '}{pluralMasters(masterCount)} красоты в {cityName} ждут вас
+                </p>
+              )}
+            </div>
+          )}
 
           <button
             onClick={onViewModeToggle}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-interactive text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.95]"
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-interactive text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.95]"
             aria-label={viewMode === 'grid' ? 'Показать карту' : 'Показать список'}
           >
             {viewMode === 'grid' ? <Map size={18} /> : <LayoutGrid size={18} />}

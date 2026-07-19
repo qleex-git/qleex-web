@@ -22,6 +22,7 @@ import { mastersApi } from '@/lib/api'
 
 const mockGetMyProfile = vi.mocked(mastersApi.getMyProfile)
 const mockAddPhoto = vi.mocked(mastersApi.addPortfolioPhoto)
+const mockDeletePhoto = vi.mocked(mastersApi.deletePortfolioPhoto)
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -132,6 +133,33 @@ describe('Master Portfolio Page', () => {
 
     await waitFor(() => expect(screen.getByLabelText('Удалить фото')).toBeInTheDocument())
     expect(screen.queryByLabelText('Перетащить фото')).not.toBeInTheDocument()
+  })
+
+  it('deletes a photo only after confirming — a single ✕ tap does not delete', async () => {
+    const onePhoto = {
+      ...profileNoPhotos,
+      portfolio: [{ id: 'p1', url: 'https://cdn/1.jpg', thumbnailUrl: null, sortOrder: 0, moderationStatus: 'APPROVED' }],
+    }
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: onePhoto } } as never)
+    mockDeletePhoto.mockResolvedValue({ data: { success: true, data: {} } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+    await waitFor(() => expect(screen.getByLabelText('Удалить фото')).toBeInTheDocument())
+
+    // First tap on the corner ✕ opens the confirmation and does NOT delete.
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('Удалить фото'))
+    })
+    expect(screen.getByTestId('portfolio-delete-confirm-dialog')).toBeInTheDocument()
+    expect(mockDeletePhoto).not.toHaveBeenCalled()
+
+    // Only the explicit confirm actually deletes — with the right photo id.
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('portfolio-delete-confirm-confirm'))
+    })
+    await waitFor(() => expect(mockDeletePhoto).toHaveBeenCalledWith('p1'))
   })
 
   it('uploads every picked file sequentially via addPortfolioPhoto', async () => {
