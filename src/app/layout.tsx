@@ -21,6 +21,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { isIndexableHostContext } from '@/lib/seo/host-gate'
 import { organizationSchema, websiteSchema } from '@/lib/seo/schema'
 import { AppleSplashLinks } from '@/components/shared/AppleSplashLinks'
+import { AppBadge } from '@/components/shared/AppBadge'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -211,6 +212,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
             {showClientChrome && <CityConfirmBanner />}
             {showClientChrome && <CityTravelNudge />}
+            {showClientChrome && <AppBadge />}
           </div>
         </Providers>
       </body>

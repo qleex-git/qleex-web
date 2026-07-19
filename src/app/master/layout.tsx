@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
+import { MasterAppBadge } from '@/components/shared/AppBadge'
 import { CommandPalette } from '@/components/master/CommandPalette'
 import { EmailVerificationBanner } from '@/components/master/EmailVerificationBanner'
 import { MasterModerationAlert } from '@/components/master/MasterModerationAlert'
@@ -88,6 +89,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
         </div>
       </main>
       {!isTMA && <MasterBottomNav />}
+      <MasterAppBadge />
     </div>
   )
 }

@@ -14,6 +14,27 @@ function urlBase64ToUint8Array(base64String: string) {
   return outputArray
 }
 
+/**
+ * Fetch the VAPID key, subscribe the browser, and register the subscription with
+ * the backend. Assumes notification permission is already granted. Returns true
+ * on success. Shared by the explicit opt-in and the silent re-subscribe on app
+ * open (iOS drops push subscriptions between sessions).
+ */
+async function establishSubscription(reg: ServiceWorkerRegistration): Promise<boolean> {
+  const { data: vapidRes } = await pushApi.vapidKey()
+  if (!vapidRes.data?.publicKey) return false
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(vapidRes.data.publicKey),
+  })
+  const json = sub.toJSON()
+  await pushApi.register({
+    endpoint: sub.endpoint,
+    keys: json.keys ? { p256dh: json.keys.p256dh!, auth: json.keys.auth! } : undefined,
+  })
+  return true
+}
+
 export function usePushSubscription() {
   const [permission, setPermission] = useState<Permission>('default')
   const [isSubscribed, setIsSubscribed] = useState(false)
@@ -49,15 +70,25 @@ export function usePushSubscription() {
       const reg = await navigator.serviceWorker.ready
       const sub = await reg.pushManager.getSubscription()
       if (cancelled.current) return
-      setIsSubscribed(sub !== null)
 
       if (Notification.permission === 'denied') {
         if (sub) {
           await sub.unsubscribe()
           if (cancelled.current) return
-          setIsSubscribed(false)
         }
+        setIsSubscribed(false)
+        return
       }
+      // iOS discards push subscriptions between sessions. If permission was
+      // already granted but there's no live subscription, silently re-establish
+      // it on app open so delivery keeps working without re-prompting the user.
+      if (Notification.permission === 'granted' && !sub) {
+        const ok = await establishSubscription(reg).catch(() => false)
+        if (cancelled.current) return
+        setIsSubscribed(ok)
+        return
+      }
+      setIsSubscribed(sub !== null)
     } catch {
       // SW not available
     }
@@ -71,22 +102,9 @@ export function usePushSubscription() {
       setPermission(perm)
       if (perm !== 'granted') return
 
-      const { data: vapidRes } = await pushApi.vapidKey()
-      if (!vapidRes.data?.publicKey) return
-
       const reg = await navigator.serviceWorker.ready
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidRes.data.publicKey),
-      })
-
-      const json = sub.toJSON()
-      await pushApi.register({
-        endpoint: sub.endpoint,
-        keys: json.keys ? { p256dh: json.keys.p256dh!, auth: json.keys.auth! } : undefined,
-      })
-
-      setIsSubscribed(true)
+      const ok = await establishSubscription(reg)
+      setIsSubscribed(ok)
     } catch {
       // F125: swallow without `console.error` — push errors leak via Sentry
       // breadcrumbs (no `beforeSend` for breadcrumbs at the runtime level)

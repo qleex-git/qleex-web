@@ -40,14 +40,29 @@ self.addEventListener('message', (event) => {
 self.addEventListener('push', (event) => {
   if (!event.data) return
   const data = event.data.json()
-  event.waitUntil(self.registration.showNotification(data.title, {
-    body: data.body,
-    icon: data.icon || '/icons/icon-192x192.png',
-    badge: data.badge || '/icons/badge-72x72.png',
-    tag: data.tag,
-    renotify: true,
-    data: data.data || {},
-  }))
+  const tasks = [
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon || '/icons/icon-192x192.png',
+      // `badge` here is the monochrome status-bar GLYPH, not the unread count.
+      badge: data.badge || '/icons/badge-72x72.png',
+      tag: data.tag,
+      renotify: true,
+      data: data.data || {},
+    }),
+  ]
+  // Badging API — reflect the server-authoritative unread count on the app icon
+  // even while the app is closed. `data.unread` is optional; when absent we set a
+  // plain dot, which the app replaces with the exact count on next open.
+  if (self.navigator && 'setAppBadge' in self.navigator) {
+    const unread = data.unread
+    if (typeof unread === 'number') {
+      tasks.push(unread > 0 ? self.navigator.setAppBadge(unread) : self.navigator.clearAppBadge())
+    } else {
+      tasks.push(self.navigator.setAppBadge())
+    }
+  }
+  event.waitUntil(Promise.all(tasks))
 })
 
 function safeNotificationUrl(raw) {
