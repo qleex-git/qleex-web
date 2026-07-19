@@ -8,7 +8,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useInfiniteClients, useBirthdays } from '@/hooks/useClientCrm'
 import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
-import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, Upload, Database } from 'lucide-react'
+import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, Upload } from 'lucide-react'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import Link from 'next/link'
 import { isClientImportEnabled } from '@/lib/features'
 import { useStepUp } from '@/hooks/useStepUp'
@@ -201,32 +204,52 @@ function IndividualClientsPage() {
           <div className="flex gap-1.5">
             {isClientImportEnabled() ? (
               <Link href="/master/clients/import" data-testid="import-btn"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
-                <Upload size={14} /> Импорт
+                title="Загрузить клиентов из другой программы, файла или контактов телефона"
+                className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-surface-tinted px-4 py-2 text-[13px] font-medium text-text-primary transition-colors hover:opacity-80">
+                <Upload size={14} /> Добавить клиентов
               </Link>
             ) : null}
-            <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
-              <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
-            </button>
-            {/* Full unmasked export ("no lock-in") — same data-portability umbrella as import.
-                Sensitive bulk PII → step-up gated (handleExportFull wraps it in runWithStepUp). */}
-            {isClientImportEnabled() ? (
-              <>
-                <button onClick={() => handleExportFull('csv')} disabled={exportingFull} data-testid="export-full-btn"
-                  title="Скачать полную базу клиентов с контактами"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
-                  <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Вся база'}
+            {/* Три варианта выгрузки жили тремя кнопками в ряд — рядом с «Импортом» это читалось
+                как четыре равнозначных действия. Выгрузка одна, у неё есть варианты. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  data-testid="export-menu-btn"
+                  disabled={exporting || exportingFull}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                >
+                  <Download size={14} /> {exporting || exportingFull ? 'Выгрузка...' : 'Выгрузить'}
+                  <ChevronDown size={14} />
                 </button>
-                {/* Excel opens this without any encoding/delimiter guesswork, and it additionally
-                    carries the visit history on a second sheet. */}
-                <button onClick={() => handleExportFull('xlsx')} disabled={exportingFull} data-testid="export-full-xlsx-btn"
-                  title="Excel: база + история визитов отдельным листом"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
-                  <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Excel + визиты'}
-                </button>
-              </>
-            ) : null}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72">
+                <DropdownMenuItem onClick={handleExport} data-testid="export-btn">
+                  <div>
+                    <div className="font-medium">Список клиентов (CSV)</div>
+                    <div className="text-xs text-text-secondary">Телефоны скрыты — для отчётов</div>
+                  </div>
+                </DropdownMenuItem>
+                {isClientImportEnabled() ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => handleExportFull('xlsx')} data-testid="export-full-xlsx-btn">
+                      <div>
+                        <div className="font-medium">Вся база с историей (Excel)</div>
+                        <div className="text-xs text-text-secondary">
+                          Контакты + визиты отдельным листом. Понадобится подтверждение входа
+                        </div>
+                      </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExportFull('csv')} data-testid="export-full-btn">
+                      <div>
+                        <div className="font-medium">Вся база (CSV)</div>
+                        <div className="text-xs text-text-secondary">Контакты без истории визитов</div>
+                      </div>
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn" aria-label="Теги"
               className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
               <Settings size={16} />

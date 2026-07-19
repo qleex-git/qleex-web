@@ -1,11 +1,12 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AxiosError } from 'axios'
 import { mastersApi } from '@/lib/api'
 import { isClientImportEnabled } from '@/lib/features'
+import { isContactPickerSupported, pickContactsAsFile } from '@/lib/contacts-picker'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,7 +14,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2, Download } from 'lucide-react'
+import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2, Download, Smartphone } from 'lucide-react'
 import type {
   ClientImportInspect, ClientImportPreview, ClientImportResult, ClientImportRow,
   ClientImportRowAction, ImportColumn, ImportMapping, ImportMode, ImportOptions,
@@ -247,6 +248,20 @@ function UploadStep({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [downloading, setDownloading] = useState(false)
+  // Feature-detected once on mount: touching `navigator.contacts` during render would differ between
+  // server and client and hydrate badly.
+  const [pickerAvailable, setPickerAvailable] = useState(false)
+  useEffect(() => { setPickerAvailable(isContactPickerSupported()) }, [])
+
+  const pickFromPhone = async () => {
+    try {
+      const picked = await pickContactsAsFile()
+      // Nothing picked is a normal outcome — the master closed the sheet.
+      if (picked) onPick(picked)
+    } catch {
+      toast.error('Не удалось открыть контакты — выберите файл')
+    }
+  }
 
   const downloadTemplate = async () => {
     setDownloading(true)
@@ -320,6 +335,12 @@ function UploadStep({
           e.target.value = ''
         }}
       />
+      {pickerAvailable && mode === 'CLIENTS' ? (
+        <Button variant="outline" onClick={pickFromPhone} data-testid="import-pick-contacts-btn" className="w-full">
+          <Smartphone size={16} /> Выбрать контакты из телефона
+        </Button>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInspect} disabled={!file || pending} data-testid="import-inspect-btn">
           {pending ? <Loader2 size={16} className="animate-spin" /> : null}
@@ -521,24 +542,57 @@ function PreviewStep({
   // on their behalf. Attested here (after they've seen exactly what will be imported), sent with the
   // commit, and recorded in the audit trail with the file's hash. The backend re-checks it.
   const [consent, setConsent] = useState(false)
+  // Rows the master unticked. A phone book is not a client base — it also holds family, the dentist
+  // and a taxi dispatcher, and importing those wholesale is the part of this feature that deserves
+  // an explicit choice. YCLIENTS and Altegio solve it the same way; the server enforces it too.
+  const [excluded, setExcluded] = useState<Set<number>>(new Set())
   // Defaults mirror the backend's ImportOptions: enrich existing clients, never overwrite what the
   // master wrote, never mint tags without being asked.
   const [createTags, setCreateTags] = useState(false)
   const [updateExisting, setUpdateExisting] = useState(true)
   const [overwriteExisting, setOverwriteExisting] = useState(false)
-  const options: ImportOptions = { createTags, updateExisting, overwriteExisting }
+  // Rows that would actually change something — the only ones worth (un)ticking.
+  const actionable = preview.rows.filter(
+    r => r.action === 'CREATE' || r.action === 'LINK_EXISTING' || r.action === 'VISIT_ADD',
+  )
+  const selectedCount = actionable.filter(r => !excluded.has(r.rowNumber)).length
+  const allSelected = selectedCount === actionable.length && actionable.length > 0
+
+  const toggleRow = (rowNumber: number) => {
+    setExcluded(prev => {
+      const next = new Set(prev)
+      if (next.has(rowNumber)) next.delete(rowNumber)
+      else next.add(rowNumber)
+      return next
+    })
+  }
+
+  const toggleAll = () => {
+    setExcluded(allSelected ? new Set(actionable.map(r => r.rowNumber)) : new Set())
+  }
+
+  const options: ImportOptions = {
+    createTags,
+    updateExisting,
+    overwriteExisting,
+    excludedRows: [...excluded],
+  }
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat
           label={preview.mode === 'VISITS' ? 'Добавить визитов' : 'Создать'}
-          value={preview.toCreate}
+          value={actionable.filter(r => !excluded.has(r.rowNumber) && r.action !== 'LINK_EXISTING').length}
           cls="text-emerald-700"
         />
         {preview.mode === 'VISITS'
           ? <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />
-          : <Stat label="Привязать" value={preview.toLink} cls="text-blue-700" />}
-        <Stat label="Пропустить" value={preview.toSkip} cls="text-gray-500" />
+          : <Stat
+              label="Привязать"
+              value={actionable.filter(r => !excluded.has(r.rowNumber) && r.action === 'LINK_EXISTING').length}
+              cls="text-blue-700"
+            />}
+        <Stat label="Пропустить" value={preview.toSkip + excluded.size} cls="text-gray-500" />
         {preview.mode === 'VISITS'
           ? <Stat label="Всего строк" value={preview.totalRows} cls="text-text-secondary" />
           : <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />}
@@ -556,11 +610,22 @@ function PreviewStep({
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border-rest">
-        <table className="w-full text-left text-sm">
+      {/* overflow-x, not hidden: with the select column this table is wider than a phone screen,
+          and clipping it would hide the very checkboxes the master needs. */}
+      <div className="overflow-x-auto rounded-2xl border border-border-rest">
+        <table className="w-full min-w-[30rem] text-left text-sm">
           <thead className="bg-surface-tinted text-xs text-text-secondary">
             <tr>
-              <th className="px-3 py-2 font-medium">#</th>
+              <th className="px-3 py-2 font-medium">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={toggleAll}
+                  aria-label={allSelected ? 'Снять все' : 'Выбрать все'}
+                  data-testid="import-toggle-all"
+                  className="size-4 align-middle"
+                />
+              </th>
               <th className="px-3 py-2 font-medium">Имя</th>
               <th className="px-3 py-2 font-medium">Телефон</th>
               <th className="px-3 py-2 font-medium">Действие</th>
@@ -568,7 +633,13 @@ function PreviewStep({
           </thead>
           <tbody>
             {preview.rows.slice(0, PREVIEW_ROW_LIMIT).map(row => (
-              <PreviewRow key={row.rowNumber} row={row} />
+              <PreviewRow
+                key={row.rowNumber}
+                row={row}
+                selectable={actionable.some(r => r.rowNumber === row.rowNumber)}
+                selected={!excluded.has(row.rowNumber)}
+                onToggle={() => toggleRow(row.rowNumber)}
+              />
             ))}
           </tbody>
         </table>
@@ -658,11 +729,11 @@ function PreviewStep({
       <div className="flex gap-2">
         <Button
           onClick={() => onCommit(consent, options)}
-          disabled={pending || !consent || preview.toCreate + preview.toLink === 0}
+          disabled={pending || !consent || selectedCount === 0}
           data-testid="import-commit-btn"
         >
           {pending ? <Loader2 size={16} className="animate-spin" /> : null}
-          Импортировать
+          Импортировать{selectedCount > 0 ? ` (${selectedCount})` : ''}
         </Button>
         <Button onClick={onBack} variant="outline" disabled={pending}>
           <ArrowLeft size={16} /> Назад
@@ -672,11 +743,26 @@ function PreviewStep({
   )
 }
 
-function PreviewRow({ row }: { row: ClientImportRow }) {
+function PreviewRow({
+  row, selectable, selected, onToggle,
+}: { row: ClientImportRow; selectable: boolean; selected: boolean; onToggle: () => void }) {
   const meta = ACTION_META[row.action]
   return (
-    <tr className="border-t border-border-rest/60">
-      <td className="px-3 py-2 text-xs text-text-secondary">{row.rowNumber}</td>
+    <tr className={`border-t border-border-rest/60 ${selectable && !selected ? 'opacity-45' : ''}`}>
+      <td className="px-3 py-2 text-xs text-text-secondary">
+        {selectable ? (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggle}
+            aria-label={`Импортировать строку ${row.rowNumber}${row.name ? `: ${row.name}` : ''}`}
+            data-testid={`import-row-${row.rowNumber}`}
+            className="size-4 align-middle"
+          />
+        ) : (
+          row.rowNumber
+        )}
+      </td>
       <td className="px-3 py-2">{row.name ?? <span className="text-text-secondary">—</span>}</td>
       <td className="px-3 py-2 text-text-secondary">{row.phone ?? '—'}</td>
       <td className="px-3 py-2">
@@ -734,6 +820,11 @@ function ResultStep({
           {result.tagsCreated > 0 || result.tagsAssigned > 0 ? (
             <p className="text-xs text-text-secondary">
               Создано категорий: {result.tagsCreated}, проставлено клиентам: {result.tagsAssigned}
+            </p>
+          ) : null}
+          {result.excluded > 0 ? (
+            <p className="text-xs text-text-secondary">
+              Не импортировано по вашему выбору: {result.excluded}
             </p>
           ) : null}
           {result.tagsSkippedByCap.length > 0 ? (

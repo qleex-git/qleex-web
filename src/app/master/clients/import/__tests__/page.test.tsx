@@ -244,7 +244,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS',
+      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS', excluded: 0,
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -260,7 +260,7 @@ describe('Client Import Page', () => {
       true,
       { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE' } },
       // Defaults: enrich existing clients, never overwrite the master's own data, never mint tags.
-      { createTags: false, updateExisting: true, overwriteExisting: false, mode: 'CLIENTS' },
+      { createTags: false, updateExisting: true, overwriteExisting: false, excludedRows: [], mode: 'CLIENTS' },
     )
     expect(await screen.findByTestId('import-done-btn')).toBeInTheDocument()
     expect(screen.getByText(/Импорт завершён/)).toBeInTheDocument()
@@ -270,7 +270,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue({ ...previewData, newTags: ['VIP', 'ногти'] } as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS',
+      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS', excluded: 0,
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -385,6 +385,85 @@ describe('Client Import Page', () => {
     expect(await screen.findByTestId('import-preview-btn')).toBeDisabled()
     await user.selectOptions(screen.getByTestId('import-col-1'), 'PHONE')
     expect(screen.getByTestId('import-preview-btn')).toBeEnabled()
+  })
+
+  /**
+   * A phone book is not a client base: it also holds family, the dentist, a taxi dispatcher. The
+   * master must be able to leave those out — and the choice has to reach the server, not just dim
+   * the row.
+   */
+  it('lets the master untick a row and excludes it from the commit', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    mockCommit.mockResolvedValue({
+      batchId: 'b1', created: 1, linked: 0, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
+      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [],
+      visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS', excluded: 1,
+    } as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    // Both rows are actionable → the commit button counts them.
+    expect(await screen.findByTestId('import-commit-btn')).toHaveTextContent('(2)')
+
+    await user.click(screen.getByTestId('import-row-2'))
+    expect(screen.getByTestId('import-commit-btn')).toHaveTextContent('(1)')
+
+    await user.click(screen.getByTestId('import-consent-checkbox'))
+    await user.click(screen.getByTestId('import-commit-btn'))
+
+    await waitFor(() => expect(mockCommit).toHaveBeenCalledWith(
+      expect.any(File), expect.any(String), true, expect.anything(),
+      expect.objectContaining({ excludedRows: [2] }),
+    ))
+  })
+
+  it('unticking everything blocks the commit', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+    await user.click(await screen.findByTestId('import-consent-checkbox'))
+
+    await user.click(screen.getByTestId('import-toggle-all'))
+
+    expect(screen.getByTestId('import-commit-btn')).toBeDisabled()
+  })
+
+  /**
+   * On a phone «выгрузите контакты в .vcf» is a desktop instruction — iOS cannot produce that file
+   * without a computer. The system picker asks for permission per selection instead of standing
+   * access to the whole address book, which is also what Apple's guidelines push toward.
+   */
+  it('offers the system contact picker when the browser supports it', async () => {
+    const select = vi.fn().mockResolvedValue([
+      { name: ['Анна'], tel: ['+79001112233'], email: [] },
+      { name: ['Борис'], tel: ['+79002223344'], email: ['b@x.ru'] },
+    ])
+    Object.defineProperty(window.navigator, 'contacts', {
+      value: { select, getProperties: vi.fn().mockResolvedValue(['name', 'tel', 'email']) },
+      configurable: true,
+    })
+    ;(window as unknown as Record<string, unknown>).ContactsManager = function ContactsManager() {}
+    mockInspect.mockResolvedValue(inspectData as never)
+
+    const user = userEvent.setup()
+    render(<ClientImportPage />)
+    await user.click(await screen.findByTestId('import-pick-contacts-btn'))
+
+    // Only the fields an import can use are requested — asking for more would be a permission
+    // prompt for data we would throw away.
+    await waitFor(() => expect(select).toHaveBeenCalledWith(['name', 'tel', 'email'], { multiple: true }))
+    // The selection becomes a normal file, so it goes through the same preview + consent flow.
+    expect(screen.getByTestId('import-inspect-btn')).toBeEnabled()
+  })
+
+  it('hides the picker when the browser has no Contact Picker API', () => {
+    // The previous test installs the API on the shared jsdom window — undo it, otherwise this
+    // assertion would silently depend on test order.
+    Reflect.deleteProperty(window.navigator, 'contacts')
+    Reflect.deleteProperty(window, 'ContactsManager')
+
+    render(<ClientImportPage />)
+    expect(screen.queryByTestId('import-pick-contacts-btn')).not.toBeInTheDocument()
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {

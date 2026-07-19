@@ -805,6 +805,8 @@ export interface ImportOptions {
   updateExisting?: boolean
   /** Let file values replace data the master already has. OFF by default. */
   overwriteExisting?: boolean
+  /** Row numbers the master unticked in the preview — enforced server-side, not just in the UI. */
+  excludedRows?: number[]
 }
 
 export interface ImportMapping {
@@ -866,6 +868,8 @@ export interface ClientImportResult {
   /** Aggregate history rows replaced by the detailed visits in this import. */
   aggregatesReplaced: number
   mode: ImportMode
+  /** Rows the master unticked — deliberately not imported. */
+  excluded: number
 }
 
 export interface ClientImportRevertResult {

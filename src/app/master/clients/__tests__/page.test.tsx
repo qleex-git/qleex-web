@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -173,11 +174,16 @@ describe('ClientsPage', () => {
     })
   })
 
-  it('shows the full-base export button when data-portability is enabled', async () => {
+  /** The three export variants live under one «Выгрузить» menu — one action with options. */
+  it('offers the full-base exports inside the export menu when data-portability is enabled', async () => {
+    const user = userEvent.setup()
     await act(async () => { render(<ClientsPage />, { wrapper }) })
-    await waitFor(() => {
-      expect(screen.getByTestId('export-full-btn')).toBeInTheDocument()
-    })
+
+    await user.click(await screen.findByTestId('export-menu-btn'))
+
+    expect(await screen.findByTestId('export-full-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('export-full-xlsx-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('export-btn')).toBeInTheDocument()
   })
 
   it('full-base export goes through step-up before fetching unmasked PII', async () => {
@@ -188,9 +194,10 @@ describe('ClientsPage', () => {
     globalThis.URL.revokeObjectURL = revokeUrl
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
+    const user = userEvent.setup()
     await act(async () => { render(<ClientsPage />, { wrapper }) })
-    const btn = await screen.findByTestId('export-full-btn')
-    await act(async () => { fireEvent.click(btn) })
+    await user.click(await screen.findByTestId('export-menu-btn'))
+    await user.click(await screen.findByTestId('export-full-btn'))
 
     // runWithStepUp (mocked) fired the wrapped download → the UNMASKED endpoint was called.
     await waitFor(() => {
@@ -205,14 +212,15 @@ describe('ClientsPage', () => {
 
   it('exports the whole base as xlsx with the spreadsheet MIME type', async () => {
     const { mastersApi } = await import('@/lib/api')
-    const createUrl = vi.fn((_blob: Blob) => 'blob:mock')
+    const createUrl = vi.fn((blob: Blob) => `blob:${blob.type}`)
     globalThis.URL.createObjectURL = createUrl as unknown as typeof URL.createObjectURL
     globalThis.URL.revokeObjectURL = vi.fn()
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
+    const user = userEvent.setup()
     await act(async () => { render(<ClientsPage />, { wrapper }) })
-    const btn = await screen.findByTestId('export-full-xlsx-btn')
-    await act(async () => { fireEvent.click(btn) })
+    await user.click(await screen.findByTestId('export-menu-btn'))
+    await user.click(await screen.findByTestId('export-full-xlsx-btn'))
 
     await waitFor(() => expect(mastersApi.exportClientsFull).toHaveBeenCalledWith('xlsx'))
     expect(createUrl.mock.calls[0]?.[0]?.type)
