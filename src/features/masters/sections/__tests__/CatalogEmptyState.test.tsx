@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { CatalogEmptyState } from '../CatalogEmptyState'
 
 describe('CatalogEmptyState — funnel', () => {
-  it('no_results: surfaces the query, wires «Сбросить фильтры» + «Все города», hides notify', async () => {
+  it('no_results: reset stays primary, but the notify CTA is offered as a secondary demand signal (audit #4)', async () => {
     const user = userEvent.setup()
     const onReset = vi.fn()
+    const onNotify = vi.fn()
     const onBrowseAllCities = vi.fn()
     render(
       <CatalogEmptyState
@@ -14,16 +15,25 @@ describe('CatalogEmptyState — funnel', () => {
         cityName="Москва"
         query="брови"
         onReset={onReset}
+        onNotify={onNotify}
         onBrowseAllCities={onBrowseAllCities}
       />,
     )
 
     expect(screen.getByText(/По запросу «брови»/)).toBeInTheDocument()
-    expect(screen.queryByTestId('empty-notify')).toBeNull()
 
-    await user.click(screen.getByTestId('empty-reset'))
+    // A zero-supply expansion city reached via a search/category link looks identical to
+    // an over-filtered one (both have an active query), so the demand-capture CTA must be
+    // reachable here — but reset is the primary action and notify is the secondary one.
+    const reset = screen.getByTestId('empty-reset')
+    const notify = screen.getByTestId('empty-notify')
+    expect(reset.className).toContain('bg-primary')      // primary (filled)
+    expect(notify.className).not.toContain('bg-primary') // secondary (outline)
+
+    await user.click(reset)
     expect(onReset).toHaveBeenCalledTimes(1)
-
+    await user.click(notify)
+    expect(onNotify).toHaveBeenCalledTimes(1)
     await user.click(screen.getByTestId('empty-browse-all'))
     expect(onBrowseAllCities).toHaveBeenCalledTimes(1)
   })
@@ -46,6 +56,7 @@ describe('CatalogEmptyState — funnel', () => {
 
     const notify = screen.getByTestId('empty-notify')
     expect(notify).toHaveTextContent('Сообщить, когда появятся мастера')
+    expect(notify.className).toContain('bg-primary') // primary CTA when the city has no supply at all
     await user.click(notify)
     expect(onNotify).toHaveBeenCalledTimes(1)
   })

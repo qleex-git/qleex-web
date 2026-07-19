@@ -583,7 +583,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
                     cityName={cityName}
                     query={filters.debouncedQuery || undefined}
                     onReset={filters.hasActiveFilters ? filters.handleFilterReset : undefined}
-                    onNotify={filters.hasActiveFilters ? undefined : () => setSupplyNotifyOpen(true)}
+                    // Always wire the demand-capture CTA — a zero-supply city reached via a
+                    // category/search link has hasActiveFilters=true, so gating notify on
+                    // !hasActiveFilters hid the whole funnel from the users it targets (audit #4).
+                    onNotify={() => setSupplyNotifyOpen(true)}
                     onBrowseAllCities={() => filters.handleCityChange('')}
                     // Applies the category + clears the failed free-text query
                     // (handleCategoryChange does both) — search recovers in one tap.
@@ -723,10 +726,10 @@ export function MastersCatalogPage({ initialQuery, initialData }: Props) {
           onDismiss={() => geo.setGeoError(null)}
         />
         <ScrollToTopButton page="masters" />
-        {/* City-supply demand capture — opened from the no-supply empty-state funnel.
-            Always mounted (governed by its own `open`) so a background refetch that
-            briefly flips results off-zero can't unmount it mid-open and then remount
-            it already-open. Analytics-only today (no backend city-waitlist endpoint). */}
+        {/* City-supply demand capture — opened from the empty-state funnel. Always
+            mounted (governed by its own `open`) so a background refetch that briefly
+            flips results off-zero can't unmount it mid-open and then remount it
+            already-open. Persists demand via POST /public/city-waitlist. */}
         <WaitlistSheet
           mode="city-supply"
           open={supplyNotifyOpen}

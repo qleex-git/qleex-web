@@ -1,6 +1,5 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { MapPin, Search } from 'lucide-react'
 import { CategoryIcon, getCategoryLabel, suggestCategories } from '@/lib/categories'
 import type { ServiceCategory } from '@/types/api'
@@ -12,6 +11,13 @@ import type { ServiceCategory } from '@/types/api'
 // dark-safe, no bg-foreground / text-white pairing.
 const SUGGESTION_CHIP_CLASS =
   'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-interactive bg-card px-3.5 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.97]'
+
+// Funnel button styles (primary = filled violet; outline = subtle). Extracted so the
+// «Сообщить» CTA can flip between primary (no_supply) and secondary (no_results).
+const PRIMARY_BTN =
+  'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white transition-all duration-300 hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)] active:scale-[0.97]'
+const OUTLINE_BTN =
+  'rounded-full border border-border-interactive px-7 py-3 text-[14px] font-medium text-text-secondary transition-all duration-300 hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep active:scale-[0.97]'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -134,48 +140,31 @@ export function CatalogEmptyState({
         </div>
       )}
 
-      {/* ── Action funnel — notify (no_supply) / reset (no_results) / all-cities ── */}
+      {/* ── Action funnel ──────────────────────────────────────────────────────
+          The demand-capture «Сообщить» CTA is offered in BOTH states: a zero-supply
+          expansion city reached via a category/search link still has
+          hasActiveFilters=true, so gating notify on !hasActiveFilters hid the whole
+          funnel from exactly the users it targets (audit #4). In `no_results` reset
+          stays the primary action and notify is a secondary demand signal; in
+          `no_supply` notify is primary. */}
       {(onReset || onNotify || onBrowseAllCities) && (
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          {onReset && (
+            <button data-testid="empty-reset" onClick={onReset} className={PRIMARY_BTN}>
+              Сбросить фильтры
+            </button>
+          )}
           {onNotify && (
             <button
               data-testid="empty-notify"
               onClick={onNotify}
-              className={cn(
-                'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white',
-                'transition-all duration-300',
-                'hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)]',
-                'active:scale-[0.97]',
-              )}
+              className={reason === 'no_supply' ? PRIMARY_BTN : OUTLINE_BTN}
             >
               Сообщить, когда появятся мастера
             </button>
           )}
-          {onReset && (
-            <button
-              data-testid="empty-reset"
-              onClick={onReset}
-              className={cn(
-                'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white',
-                'transition-all duration-300',
-                'hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)]',
-                'active:scale-[0.97]',
-              )}
-            >
-              Сбросить фильтры
-            </button>
-          )}
           {onBrowseAllCities && (
-            <button
-              data-testid="empty-browse-all"
-              onClick={onBrowseAllCities}
-              className={cn(
-                'rounded-full border border-border-interactive px-7 py-3 text-[14px] font-medium text-text-secondary',
-                'transition-all duration-300',
-                'hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep',
-                'active:scale-[0.97]',
-              )}
-            >
+            <button data-testid="empty-browse-all" onClick={onBrowseAllCities} className={OUTLINE_BTN}>
               Все города
             </button>
           )}
