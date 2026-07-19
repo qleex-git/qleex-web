@@ -38,6 +38,13 @@ const ACTION_META: Record<ClientImportRowAction, { label: string; cls: string }>
   SKIP: { label: 'Пропустить', cls: 'bg-gray-100 text-gray-500' },
 }
 
+/** The server's auto-guess as the initial per-column selection. */
+function seedColumns(shape: ClientImportInspect): Record<number, ImportColumn | ''> {
+  const seed: Record<number, ImportColumn | ''> = {}
+  for (const c of shape.columns) seed[c.index] = c.autoMapped ?? NOT_IMPORTED
+  return seed
+}
+
 function errMessage(e: unknown, fallback: string): string {
   if (e instanceof AxiosError) {
     return (e.response?.data as { message?: string; error?: string } | undefined)?.message
@@ -72,6 +79,11 @@ function ImportWizard() {
   )
   const [file, setFile] = useState<File | null>(null)
   const [inspect, setInspect] = useState<ClientImportInspect | null>(null)
+  // The master's column picks live HERE, not inside MappingStep. Going back from the preview swaps
+  // which component renders, which unmounts MappingStep unconditionally (React destroys on a
+  // component-type change, `key` or not) — local state there would silently revert every manual
+  // correction to the auto-guess, and the master would re-approve a mapping they never chose.
+  const [columns, setColumns] = useState<Record<number, ImportColumn | ''>>({})
   const [mapping, setMapping] = useState<ImportMapping | null>(null)
   const [preview, setPreview] = useState<ClientImportPreview | null>(null)
   const [result, setResult] = useState<ClientImportResult | null>(null)
@@ -90,6 +102,7 @@ function ImportWizard() {
     }
     setFile(f)
     setInspect(null)
+    setColumns({})
     setMapping(null)
     setPreview(null)
     setResult(null)
@@ -106,6 +119,7 @@ function ImportWizard() {
         setPreview(await mastersApi.importClientsPreview(file))
         return
       }
+      setColumns(seedColumns(shape))
       setInspect(shape)
     } catch (e) {
       toast.error(errMessage(e, 'Не удалось прочитать файл'))
@@ -123,7 +137,11 @@ function ImportWizard() {
     if (!file) return
     setPending(true)
     try {
-      setInspect(await mastersApi.inspectClientImport(file, next))
+      const shape = await mastersApi.inspectClientImport(file, next)
+      // A new sheet / header row means new columns — the previous picks point at indices that no
+      // longer mean the same thing, so they must be replaced by the fresh guess, not merged.
+      setColumns(seedColumns(shape))
+      setInspect(shape)
     } catch (e) {
       toast.error(errMessage(e, 'Не удалось прочитать файл'))
     } finally {
@@ -186,10 +204,9 @@ function ImportWizard() {
   if (inspect) {
     return (
       <MappingStep
-        // Remount on a sheet / header-row change: the column indices and their meaning change with
-        // it, so the selects must re-seed from the FRESH auto-guess instead of keeping stale picks.
-        key={`${inspect.sheetIndex}-${inspect.headerRow}`}
         inspect={inspect}
+        columns={columns}
+        onColumnsChange={setColumns}
         pending={pending}
         onReinspect={reinspect}
         onBack={() => setInspect(null)}
@@ -216,8 +233,12 @@ function UploadStep({
       const a = document.createElement('a')
       a.href = url
       a.download = 'qleex-clients-template.xlsx'
+      // Some engines only fire a download for an anchor that is in the document, and revoking the
+      // object URL in the same tick can cancel the download that click() only queued.
+      document.body.appendChild(a)
       a.click()
-      URL.revokeObjectURL(url)
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 0)
     } catch (e) {
       toast.error(errMessage(e, 'Не удалось скачать шаблон'))
     } finally {
@@ -288,21 +309,17 @@ function UploadStep({
  * case. DIKIDI and YCLIENTS both ship this screen, so it is also the interaction masters already know.
  */
 function MappingStep({
-  inspect, pending, onReinspect, onBack, onContinue,
+  inspect, columns, onColumnsChange, pending, onReinspect, onBack, onContinue,
 }: {
   inspect: ClientImportInspect
+  /** Owned by the wizard so back-navigation cannot silently discard the master's corrections. */
+  columns: Record<number, ImportColumn | ''>
+  onColumnsChange: (next: Record<number, ImportColumn | ''>) => void
   pending: boolean
   onReinspect: (m: ImportMapping) => void
   onBack: () => void
   onContinue: (m: ImportMapping) => void
 }) {
-  // Keyed by file column index, seeded from the server's auto-guess. The parent remounts this
-  // component when the sheet or header row changes, so the seed is always the fresh guess.
-  const [columns, setColumns] = useState<Record<number, ImportColumn | ''>>(() => {
-    const seed: Record<number, ImportColumn | ''> = {}
-    for (const c of inspect.columns) seed[c.index] = c.autoMapped ?? NOT_IMPORTED
-    return seed
-  })
 
   const chosen = Object.values(columns).filter(Boolean) as ImportColumn[]
   const hasIdentity = chosen.includes('NAME') || chosen.includes('PHONE')
@@ -310,13 +327,15 @@ function MappingStep({
   // master discover it in the preview.
   const duplicated = chosen.filter((v, i) => chosen.indexOf(v) !== i)
 
-  const buildMapping = (): ImportMapping => ({
-    sheetIndex: inspect.sheetIndex,
-    headerRow: inspect.headerRow,
-    columns: Object.fromEntries(
-      Object.entries(columns).filter(([, v]) => v !== NOT_IMPORTED),
-    ) as Record<number, ImportColumn>,
-  })
+  const buildMapping = (): ImportMapping => {
+    // Object.entries yields STRING keys; convert explicitly rather than asserting a type TypeScript
+    // could never produce. (JSON erases the distinction and Jackson coerces "0" → 0 server-side.)
+    const picked: Record<number, ImportColumn> = {}
+    for (const [idx, field] of Object.entries(columns)) {
+      if (field !== NOT_IMPORTED) picked[Number(idx)] = field
+    }
+    return { sheetIndex: inspect.sheetIndex, headerRow: inspect.headerRow, columns: picked }
+  }
 
   return (
     <div className="space-y-4">
@@ -391,7 +410,7 @@ function MappingStep({
                     value={columns[col.index] ?? NOT_IMPORTED}
                     aria-label={`Поле для колонки «${col.header || col.index + 1}»`}
                     data-testid={`import-col-${col.index}`}
-                    onChange={e => setColumns(prev => ({ ...prev, [col.index]: e.target.value as ImportColumn | '' }))}
+                    onChange={e => onColumnsChange({ ...columns, [col.index]: e.target.value as ImportColumn | '' })}
                   >
                     <option value={NOT_IMPORTED}>Не импортировать</option>
                     {inspect.fields.map(f => (

@@ -193,6 +193,34 @@ describe('Client Import Page', () => {
     expect(screen.queryByTestId('import-col-0')).not.toBeInTheDocument()
   })
 
+  /**
+   * Regression: going back from the preview swaps which component renders, which unmounts the
+   * mapping step. When its selections lived in local state they silently reverted to the auto-guess
+   * — and because NAME/PHONE auto-map fine, nothing looked wrong: the master re-approved a mapping
+   * they never chose and the manual column was dropped from the import.
+   */
+  it('keeps the master-corrected mapping when going back from the preview', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    const user = await reachMappingStep()
+
+    await user.selectOptions(screen.getByTestId('import-col-2'), 'NOTE')
+    await user.click(screen.getByTestId('import-preview-btn'))
+    await screen.findByTestId('import-commit-btn')
+
+    await user.click(screen.getByRole('button', { name: /Назад/ }))
+
+    // The correction is still there…
+    expect(await screen.findByTestId('import-col-2')).toHaveValue('NOTE')
+    // …and still reaches the server on the next preview.
+    mockPreview.mockClear()
+    await user.click(screen.getByTestId('import-preview-btn'))
+    await waitFor(() => expect(mockPreview).toHaveBeenCalledWith(expect.any(File), {
+      sheetIndex: 0,
+      headerRow: 0,
+      columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' },
+    }))
+  })
+
   it('blocks the commit until the 152-FZ attestation is ticked', async () => {
     mockPreview.mockResolvedValue(previewData as never)
     const user = await reachMappingStep()
