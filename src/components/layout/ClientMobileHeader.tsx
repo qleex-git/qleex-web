@@ -10,6 +10,7 @@ import { CityListBody } from '@/components/shared/CitySheet'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { GradientText } from '@/components/shared/GradientText'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
+import { getClientRootPaths } from '@/lib/routes'
 
 /**
  * Slim, per-page mobile header (Phase 3, flag-gated by
@@ -20,9 +21,12 @@ import { ThemeToggle } from '@/components/shared/ThemeToggle'
  * there, mirroring `TopBar`.
  */
 
-// Top-level destinations reachable from the bottom nav — these show the logo
-// (no back button) since there is nowhere "up" to go.
-const ROOT_TABS = new Set(['/masters', '/bookings', '/chats', '/favorites', '/notifications', '/profile'])
+// Top-level destinations reachable from the bottom nav — these show the logo (no back
+// button) since there is nowhere "up" to go. Derived from the nav model (both anon +
+// authed, primary + «Ещё») via routes.ts so it can NEVER drift from the bar: hard-coding
+// only the authed tabs left anon primaries (/salons, /categories, /help-center) with a
+// stray back arrow and /salons with a blank centre for logged-out visitors (audit #3).
+const ROOT_TABS = getClientRootPaths()
 
 // Titles for known client routes. Routes not listed (e.g. master profiles)
 // render back-only with no title — safer than guessing a dynamic name.
@@ -53,6 +57,11 @@ export function ClientMobileHeader() {
   const [cityOpen, setCityOpen] = useState(false)
 
   const headerRef = useRef<HTMLElement>(null)
+  // Snapshot the history position we ENTERED the app at. Next App Router tracks a
+  // monotonic `idx` on window.history.state; handleBack only browser-backs when we've
+  // pushed at least one in-app page since entry, so a deep-link visitor (idx == entry)
+  // is never dumped OUT of the app to an external referrer (Google / a Telegram link).
+  const entryIdxRef = useRef<number | null>(null)
 
   // Publish the actually-rendered header height as --topbar-h so banners and
   // content line up under the bar (same contract as TopBar). The guard on
@@ -76,6 +85,13 @@ export function ClientMobileHeader() {
     return () => ro.disconnect()
   }, [])
 
+  // Capture the history index we entered on, once (see entryIdxRef).
+  useEffect(() => {
+    if (entryIdxRef.current !== null) return
+    const idx = typeof window !== 'undefined' ? (window.history.state as { idx?: number } | null)?.idx : undefined
+    if (typeof idx === 'number') entryIdxRef.current = idx
+  }, [])
+
   // Home keeps its dedicated hero header.
   if (pathname === '/') return null
 
@@ -83,8 +99,17 @@ export function ClientMobileHeader() {
   const title = TITLES[pathname] ?? ''
 
   function handleBack() {
-    // Avoid leaving the app when there's no in-app history (deep link / fresh
-    // tab): fall back to the catalog.
+    // Only browser-back when there's an in-app page below where we ENTERED — otherwise a
+    // visitor who arrived on a deep link (from Google / a Telegram link) would be dumped
+    // out of the app by history.back(). There, land on the catalog instead.
+    const curIdx = typeof window !== 'undefined' ? (window.history.state as { idx?: number } | null)?.idx : undefined
+    const entryIdx = entryIdxRef.current
+    if (typeof curIdx === 'number' && typeof entryIdx === 'number') {
+      if (curIdx > entryIdx) router.back()
+      else router.push('/masters')
+      return
+    }
+    // Fallback when the history index is unavailable: previous length heuristic.
     if (typeof window !== 'undefined' && window.history.length > 1) router.back()
     else router.push('/masters')
   }
@@ -126,11 +151,14 @@ export function ClientMobileHeader() {
             </button>
           )}
 
-          {/* Center: page title (non-root) */}
+          {/* Center: page title (non-root). A non-heading element on purpose — the page's
+              own hero renders the document <h1>, so a second <h1> here duplicated it (same
+              text twice on /cities, /help-center; a double-h1 SEO/a11y violation elsewhere).
+              This bar is a wayfinding label, not the document heading. */}
           {!isRoot && title && (
-            <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-foreground">
+            <div className="min-w-0 flex-1 truncate text-[17px] font-semibold text-foreground">
               {title}
-            </h1>
+            </div>
           )}
           {isRoot && <div className="flex-1" />}
 

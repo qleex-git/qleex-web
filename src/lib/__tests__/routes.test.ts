@@ -21,6 +21,7 @@ import {
   isPaymentPath,
   getPaymentFallback,
   getClientNavModel,
+  getClientRootPaths,
   type DecideInput,
 } from '../routes'
 
@@ -1115,5 +1116,28 @@ describe('getClientNavModel — state-aware client bottom-nav (audit #3)', () =>
     // /masters is the shared anchor tab in both states.
     expect(anon).toContain('/masters')
     expect(auth).toContain('/masters')
+  })
+})
+
+describe('getClientRootPaths', () => {
+  it('includes every anon + authed nav destination (so the mobile header shows no stray back arrow)', () => {
+    const roots = getClientRootPaths()
+    // Anon primaries — the audit #3 regression: these were missing from the header's
+    // hard-coded set, so logged-out visitors got a back arrow (and /salons a blank
+    // centre) on their primary tabs. Deriving from the nav model fixes it at the source.
+    for (const p of ['/masters', '/salons', '/categories', '/help-center', '/about']) {
+      expect(roots.has(p)).toBe(true)
+    }
+    // Authed destinations stay roots too.
+    for (const p of ['/bookings', '/chats', '/favorites', '/notifications', '/profile']) {
+      expect(roots.has(p)).toBe(true)
+    }
+  })
+
+  it('excludes titled sub-pages that are not nav destinations (they keep back + title)', () => {
+    const roots = getClientRootPaths()
+    for (const p of ['/legal', '/terms', '/privacy', '/cities', '/settings/privacy']) {
+      expect(roots.has(p)).toBe(false)
+    }
   })
 })

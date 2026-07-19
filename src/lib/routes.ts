@@ -167,6 +167,23 @@ export function getClientNavModel(isAuthenticated: boolean): ClientNavModel {
   return isAuthenticated ? CLIENT_NAV_AUTH : CLIENT_NAV_ANON
 }
 
+/**
+ * Every client bottom-nav destination — both the anon and authed models, primary + «Ещё».
+ * These are the top-level tabs: the contextual mobile header shows the logo (no back arrow)
+ * on them, since there is nowhere "up" to go. Derived from the nav model so the header's root
+ * set can NEVER drift from the bar — the header previously hard-coded only the AUTHED tabs, so
+ * anon primaries (/salons, /categories, /help-center) rendered a stray back button and /salons
+ * showed a blank centre for logged-out visitors (audit #3, the bulk of first-touch traffic).
+ */
+export function getClientRootPaths(): Set<string> {
+  const paths = new Set<string>()
+  for (const authed of [false, true]) {
+    const model = getClientNavModel(authed)
+    for (const tab of [...model.primary, ...model.more]) paths.add(tab.href)
+  }
+  return paths
+}
+
 export interface DecideInput {
   hostHeader: string
   pathname: string
