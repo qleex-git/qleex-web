@@ -19,6 +19,8 @@ export type AuditCategory =
   | 'email'
   | 'identity'
   | 'booking'
+  | 'clients'
+  | 'support'
   | 'address'
   | 'read'
   | 'other'
@@ -41,6 +43,8 @@ export const CATEGORY_LABEL: Record<AuditCategory, string> = {
   email: 'Email',
   identity: 'Идентичность',
   booking: 'Брони',
+  clients: 'Клиентская база',
+  support: 'Поддержка',
   address: 'Адреса',
   read: 'Просмотр / экспорт',
   other: 'Прочее',
@@ -64,6 +68,8 @@ export const CATEGORY_BADGE: Record<AuditCategory, string> = {
   email: 'bg-sky-100 text-sky-700',
   identity: 'bg-indigo-100 text-indigo-700',
   booking: 'bg-teal-100 text-teal-700',
+  clients: 'bg-cyan-100 text-cyan-700',
+  support: 'bg-rose-100 text-rose-700',
   address: 'bg-lime-100 text-lime-700',
   read: 'bg-gray-100 text-gray-600',
   other: 'bg-gray-100 text-gray-600',
@@ -89,7 +95,7 @@ const RULES: Rule[] = [
 
   // Reads / exports — lowest severity.
   { test: startsWith('VIEW_', 'EXPORT_'), category: 'read', severity: 'low' },
-  { test: includes('_VIEWED', 'DATA_EXPORT', 'AUDIT_HEAD_SEALED'), category: 'read', severity: 'low' },
+  { test: includes('_VIEWED', 'DATA_EXPORT', 'EARNINGS_EXPORT', 'AUDIT_HEAD_SEALED'), category: 'read', severity: 'low' },
 
   // Staff governance.
   { test: startsWith('STAFF_', 'ROLE_GRANT_', 'SET_STAFF_PASSWORD'), category: 'staff', severity: 'high' },
@@ -97,12 +103,19 @@ const RULES: Rule[] = [
   // Account-level admin actions on a user.
   { test: includes('CHANGE_USER_ROLE', 'CHANGE_USER_STATUS', 'ACCOUNT_DELETION', 'USER_REGISTERED', 'REGISTRATION_PENDING', 'LEGAL_', 'AGE_DECLARATION'), category: 'account', severity: 'high' },
 
-  // Payments / payouts / cards / fees / tax.
+  // Payments / payouts / cards / fees / tax — high-touch financial admin.
   { test: startsWith('PAYOUT_', 'CARD_', 'FNS_', 'FORCE_CAPTURE', 'FORCE_CANCEL', 'RETRY_PAYOUT'), category: 'payments', severity: 'high' },
-  { test: includes('PLATFORM_FEE', 'FEE_PROMOTION', 'TAX_STATUS'), category: 'payments', severity: 'high' },
+  { test: includes('PLATFORM_FEE', 'FEE_PROMOTION', 'TAX_STATUS', 'MASTER_INN'), category: 'payments', severity: 'high' },
+  // Individual payment lifecycle (capture / void / refund / autopay) — routine, medium.
+  { test: startsWith('PAYMENT_', 'AUTOPAY_'), category: 'payments', severity: 'medium' },
 
-  // Moderation of masters / portfolio / reviews / abuse.
-  { test: includes('MASTER_PROFILE', 'MODERATE', 'PORTFOLIO', 'ABUSE_REPORT', 'TOGGLE_FEATURED', 'VERIFY_MASTER_ADDRESS', 'SERVICE_CATEGORY'), category: 'moderation', severity: 'medium' },
+  // Moderation of masters / salons / portfolio / reviews / abuse.
+  { test: includes('MASTER_PROFILE', 'MODERATE', 'PORTFOLIO', 'ABUSE_REPORT', 'TOGGLE_FEATURED', 'VERIFY_MASTER_ADDRESS', 'SERVICE_CATEGORY', 'SALON'), category: 'moderation', severity: 'medium' },
+  // Reviews — startsWith so it does NOT swallow EMAIL_CAMPAIGN_REVIEW_*.
+  { test: startsWith('REVIEW_'), category: 'moderation', severity: 'medium' },
+
+  // Support / trust — tickets.
+  { test: startsWith('TICKET_'), category: 'support', severity: 'medium' },
 
   // Email-change is identity management, not the email subsystem — must precede EMAIL_.
   { test: startsWith('EMAIL_CHANGE', 'EMAIL_ADD'), category: 'identity', severity: 'medium' },
@@ -117,8 +130,12 @@ const RULES: Rule[] = [
   // Auth flows (login success path).
   { test: startsWith('OTP_', 'OAUTH_', 'TELEGRAM_', 'MAGIC_LINK_'), category: 'auth', severity: 'medium' },
 
-  // Bookings.
-  { test: startsWith('ADMIN_CANCEL', 'ADMIN_COMPLETE', 'ADMIN_CONFIRM', 'ADMIN_NO_SHOW', 'RECURRING_BOOKING'), category: 'booking', severity: 'medium' },
+  // Bookings — full client lifecycle: walk-in, reschedule, move, arrival, tips, promo, admin actions.
+  // CLIENT_ARRIVED is a booking event and must be matched here, before the CLIENT_ client-base rule.
+  { test: startsWith('BOOKING_', 'ADMIN_CANCEL', 'ADMIN_COMPLETE', 'ADMIN_CONFIRM', 'ADMIN_NO_SHOW', 'RECURRING_BOOKING', 'TIP_', 'PROMO_CODE_', 'CLIENT_ARRIVED', 'AUTO_COMPLETED'), category: 'booking', severity: 'medium' },
+
+  // Master's client base — imports, merges, stubs, notes, packages.
+  { test: startsWith('CLIENT_', 'PACKAGE_', 'STUB_'), category: 'clients', severity: 'medium' },
 
   // Saved addresses.
   { test: includes('SAVED_ADDRESS'), category: 'address', severity: 'low' },

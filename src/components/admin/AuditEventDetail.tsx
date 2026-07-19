@@ -30,6 +30,21 @@ function relativeTime(iso: string): string | null {
   return `${day} дн назад`
 }
 
+/** Matches an ISO-8601 datetime value (with time component) so domain timestamps can be localised. */
+const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
+
+/** Localises an ISO-8601 datetime to Moscow time; the raw ISO is kept alongside in the UI for DB lookups. */
+function domainTime(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return (
+    d.toLocaleString('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
+    }) + ' МСК'
+  )
+}
+
 /** Renders the metadata JSON payload as a readable key/value list (falls back to raw text). */
 function MetadataView({ metadata }: { metadata: string }) {
   let parsed: unknown
@@ -49,6 +64,10 @@ function MetadataView({ metadata }: { metadata: string }) {
             <dd className="break-all py-0.5">
               {typeof v === 'object' ? (
                 <code className="text-xs">{JSON.stringify(v)}</code>
+              ) : typeof v === 'string' && ISO_DATETIME.test(v) ? (
+                <span>
+                  {domainTime(v)} <span className="text-text-muted font-mono text-[11px]">{v}</span>
+                </span>
               ) : (
                 String(v)
               )}
