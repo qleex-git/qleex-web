@@ -3,6 +3,26 @@
 @import "shadcn/tailwind.css";
 @import "../styles/motion.css";
 
+/* ── iOS zoom guard (touch pointers only) ───────────────────────────────────
+   Mobile Safari auto-zooms the viewport whenever a focusable field has a
+   font-size < 16px. The canonical `ui/input` bakes in a [@media(pointer:coarse)]
+   16px bump, but ~45 raw <textarea>/<select>/<input> across the master, admin and
+   support tools do not — every one of them zooms the page on focus (the Phase-0
+   #11 "16px inputs" fix only reached ui/input). Rather than migrate 45 ad-hoc
+   call-sites, enforce a 16px floor on coarse (touch) pointers here.
+   • UNLAYERED on purpose: an unlayered rule outranks Tailwind's `text-sm` utility
+     (which lives in the `utilities` cascade layer) regardless of specificity, so
+     it actually wins. Fine (mouse) pointers are untouched → desktop keeps 14px.
+   • <input> is bumped too, EXCEPT intentionally-large fields (the auth hero uses
+     text-lg) so they aren't shrunk. New code should still prefer ui/input. */
+@media (pointer: coarse) {
+  textarea,
+  select,
+  input:not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]) {
+    font-size: 16px;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
