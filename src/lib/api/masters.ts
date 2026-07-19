@@ -23,6 +23,7 @@ import type {
   ClientImportRevertResult,
   ClientImportInspect,
   ImportMapping,
+  ImportMode,
   ImportOptions,
   PortfolioPhoto,
   PresignedUrlResponse,
@@ -394,10 +395,13 @@ export const mastersApi = {
       .then(r => r.data.data!)
   },
 
-  importClientsPreview: (file: File, mapping?: ImportMapping) => {
+  // The preview needs the options too: VISITS mode classifies rows completely differently, so a
+  // preview computed in the wrong mode would show an outcome the commit will not produce.
+  importClientsPreview: (file: File, mapping?: ImportMapping, options?: ImportOptions) => {
     const fd = new FormData()
     fd.append('file', file)
     if (mapping) fd.append('mapping', JSON.stringify(mapping))
+    if (options) fd.append('options', JSON.stringify(options))
     return api
       .post<ApiResponse<ClientImportPreview>>('/app/masters/me/clients/import/preview', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -406,9 +410,9 @@ export const mastersApi = {
   },
 
   /** Blank template for masters with nothing to export. Returns the raw file (not ApiResponse-wrapped). */
-  downloadClientImportTemplate: (format: 'xlsx' | 'csv' = 'xlsx') =>
+  downloadClientImportTemplate: (format: 'xlsx' | 'csv' = 'xlsx', mode: ImportMode = 'CLIENTS') =>
     api
-      .get<Blob>(`/app/masters/me/clients/import/template?format=${format}`, { responseType: 'blob' })
+      .get<Blob>(`/app/masters/me/clients/import/template?format=${format}&mode=${mode}`, { responseType: 'blob' })
       .then(r => r.data),
 
   // `consentConfirmed` is the master's 152-ФЗ attestation from the upload screen — the backend

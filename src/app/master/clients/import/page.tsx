@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2, Download } from 'lucide-react'
 import type {
   ClientImportInspect, ClientImportPreview, ClientImportResult, ClientImportRow,
-  ClientImportRowAction, ImportColumn, ImportMapping, ImportOptions,
+  ClientImportRowAction, ImportColumn, ImportMapping, ImportMode, ImportOptions,
 } from '@/types/api'
 
 // Matches the backend multipart cap (parser rejects >10MB; Spring rejects >11MB). Client-side check
@@ -36,6 +36,8 @@ const ACTION_META: Record<ClientImportRowAction, { label: string; cls: string }>
   LINK_EXISTING: { label: 'Привязать', cls: 'bg-blue-50 text-blue-700' },
   DUPLICATE_IN_FILE: { label: 'Дубль в файле', cls: 'bg-amber-50 text-amber-700' },
   SKIP: { label: 'Пропустить', cls: 'bg-gray-100 text-gray-500' },
+  VISIT_ADD: { label: 'Добавить визит', cls: 'bg-emerald-50 text-emerald-700' },
+  VISIT_DUPLICATE: { label: 'Визит уже есть', cls: 'bg-gray-100 text-gray-500' },
 }
 
 /** The server's auto-guess as the initial per-column selection. */
@@ -77,6 +79,9 @@ function ImportWizard() {
   const [idempotencyKey] = useState(() =>
     typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
   )
+  // Chosen before anything is read: VISITS classifies rows completely differently, so the mode has
+  // to travel with the very first preview, not just with the commit.
+  const [mode, setMode] = useState<ImportMode>('CLIENTS')
   const [file, setFile] = useState<File | null>(null)
   const [inspect, setInspect] = useState<ClientImportInspect | null>(null)
   // The master's column picks live HERE, not inside MappingStep. Going back from the preview swaps
@@ -116,7 +121,7 @@ function ImportWizard() {
     try {
       const shape = await mastersApi.inspectClientImport(file)
       if (!shape.columnMappingSupported) {
-        setPreview(await mastersApi.importClientsPreview(file))
+        setPreview(await mastersApi.importClientsPreview(file, undefined, { mode }))
         return
       }
       setColumns(seedColumns(shape))
@@ -154,7 +159,7 @@ function ImportWizard() {
     setPending(true)
     try {
       setMapping(m)
-      setPreview(await mastersApi.importClientsPreview(file, m ?? undefined))
+      setPreview(await mastersApi.importClientsPreview(file, m ?? undefined, { mode }))
     } catch (e) {
       toast.error(errMessage(e, 'Не удалось разобрать файл'))
     } finally {
@@ -166,7 +171,9 @@ function ImportWizard() {
     if (!file) return
     setPending(true)
     try {
-      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed, mapping ?? undefined, options)
+      const r = await mastersApi.importClientsCommit(
+        file, idempotencyKey, consentConfirmed, mapping ?? undefined, { ...options, mode },
+      )
       setResult(r)
       toast.success(`Импортировано клиентов: ${r.created}`)
     } catch (e) {
@@ -214,25 +221,41 @@ function ImportWizard() {
       />
     )
   }
-  return <UploadStep file={file} pending={pending} onPick={pickFile} onInspect={runInspect} />
+  return (
+    <UploadStep
+      file={file}
+      mode={mode}
+      onModeChange={m => { setMode(m); setFile(null); setInspect(null); setPreview(null) }}
+      pending={pending}
+      onPick={pickFile}
+      onInspect={runInspect}
+    />
+  )
 }
 
 /* ── Step 1: upload ─────────────────────────────────────────────────────────── */
 
 function UploadStep({
-  file, pending, onPick, onInspect,
-}: { file: File | null; pending: boolean; onPick: (f: File | null) => void; onInspect: () => void }) {
+  file, mode, onModeChange, pending, onPick, onInspect,
+}: {
+  file: File | null
+  mode: ImportMode
+  onModeChange: (m: ImportMode) => void
+  pending: boolean
+  onPick: (f: File | null) => void
+  onInspect: () => void
+}) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [downloading, setDownloading] = useState(false)
 
   const downloadTemplate = async () => {
     setDownloading(true)
     try {
-      const blob = await mastersApi.downloadClientImportTemplate('xlsx')
+      const blob = await mastersApi.downloadClientImportTemplate('xlsx', mode)
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'qleex-clients-template.xlsx'
+      a.download = mode === 'VISITS' ? 'qleex-visits-template.xlsx' : 'qleex-clients-template.xlsx'
       // Some engines only fire a download for an anchor that is in the document, and revoking the
       // object URL in the same tick can cancel the download that click() only queued.
       document.body.appendChild(a)
@@ -248,6 +271,28 @@ function UploadStep({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Что в файле">
+        {(['CLIENTS', 'VISITS'] as const).map(m => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={mode === m}
+            data-testid={`import-mode-${m.toLowerCase()}`}
+            onClick={() => onModeChange(m)}
+            className={`rounded-full border px-3 py-1.5 text-sm ${
+              mode === m ? 'border-transparent bg-surface-tinted font-medium' : 'border-border-rest text-text-secondary'
+            }`}
+          >
+            {m === 'CLIENTS' ? 'Клиенты' : 'История визитов'}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-text-secondary">
+        {mode === 'CLIENTS'
+          ? 'Одна строка — один клиент.'
+          : 'Одна строка — один визит. Клиенты должны быть импортированы заранее: этот файл никого не создаёт, только добавляет историю.'}
+      </p>
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -476,10 +521,18 @@ function PreviewStep({
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Создать" value={preview.toCreate} cls="text-emerald-700" />
-        <Stat label="Привязать" value={preview.toLink} cls="text-blue-700" />
+        <Stat
+          label={preview.mode === 'VISITS' ? 'Добавить визитов' : 'Создать'}
+          value={preview.toCreate}
+          cls="text-emerald-700"
+        />
+        {preview.mode === 'VISITS'
+          ? <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />
+          : <Stat label="Привязать" value={preview.toLink} cls="text-blue-700" />}
         <Stat label="Пропустить" value={preview.toSkip} cls="text-gray-500" />
-        <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />
+        {preview.mode === 'VISITS'
+          ? <Stat label="Всего строк" value={preview.totalRows} cls="text-text-secondary" />
+          : <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />}
       </div>
 
       {preview.warnings.map(w => (
@@ -622,6 +675,11 @@ function PreviewRow({ row }: { row: ClientImportRow }) {
         {row.issues.length > 0 ? (
           <span className="ml-2 text-xs text-amber-700" title={row.issues.join('; ')}>⚠ {row.issues[0]}</span>
         ) : null}
+        {row.similarClientName ? (
+          <span className="ml-2 text-xs text-text-secondary" data-testid="import-similar">
+            похож на «{row.similarClientName}»
+          </span>
+        ) : null}
       </td>
     </tr>
   )
@@ -638,17 +696,31 @@ function ResultStep({
       <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
         <CheckCircle2 size={18} />
         <span className="text-sm font-medium">
-          {reverted ? 'Импорт отменён' : `Импорт завершён — создано клиентов: ${result.created}`}
+          {reverted
+            ? 'Импорт отменён'
+            : result.mode === 'VISITS'
+              ? `Импорт завершён — добавлено визитов: ${result.visitsCreated}`
+              : `Импорт завершён — создано клиентов: ${result.created}`}
         </span>
       </div>
 
       {!reverted ? (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Stat label="Создано" value={result.created} cls="text-emerald-700" />
-            <Stat label="Дополнено" value={result.updated} cls="text-blue-700" />
-            <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
-            <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
+            {result.mode === 'VISITS' ? (
+              <>
+                <Stat label="Добавлено визитов" value={result.visitsCreated} cls="text-emerald-700" />
+                <Stat label="Уже были" value={result.skippedDuplicateInFile} cls="text-gray-500" />
+                <Stat label="Без клиента" value={result.skippedEmpty} cls="text-gray-500" />
+              </>
+            ) : (
+              <>
+                <Stat label="Создано" value={result.created} cls="text-emerald-700" />
+                <Stat label="Дополнено" value={result.updated} cls="text-blue-700" />
+                <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
+                <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
+              </>
+            )}
           </div>
           {result.tagsCreated > 0 || result.tagsAssigned > 0 ? (
             <p className="text-xs text-text-secondary">

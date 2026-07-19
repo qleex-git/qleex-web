@@ -86,9 +86,10 @@ const previewData = {
   headerRow: 0,
   newTags: [],
   warnings: [],
+  mode: 'CLIENTS',
   rows: [
-    { rowNumber: 1, name: 'Анна', phone: '+79001112233', email: null, action: 'CREATE', existingClientId: null, degraded: false, issues: [] },
-    { rowNumber: 2, name: 'Борис', phone: '+79002223344', email: null, action: 'LINK_EXISTING', existingClientId: 'c1', degraded: false, issues: [] },
+    { rowNumber: 1, name: 'Анна', phone: '+79001112233', email: null, action: 'CREATE', existingClientId: null, degraded: false, issues: [], similarClientId: null, similarClientName: null },
+    { rowNumber: 2, name: 'Борис', phone: '+79002223344', email: null, action: 'LINK_EXISTING', existingClientId: 'c1', degraded: false, issues: [], similarClientId: null, similarClientName: null },
   ],
 }
 
@@ -133,7 +134,7 @@ describe('Client Import Page', () => {
     const user = userEvent.setup()
     render(<ClientImportPage />)
     await user.click(screen.getByTestId('import-template-btn'))
-    await waitFor(() => expect(mockTemplate).toHaveBeenCalledWith('xlsx'))
+    await waitFor(() => expect(mockTemplate).toHaveBeenCalledWith('xlsx', 'CLIENTS'))
   })
 
   it('shows the mapping step pre-filled with the automatic guess', async () => {
@@ -154,11 +155,11 @@ describe('Client Import Page', () => {
     await user.click(screen.getByTestId('import-preview-btn'))
 
     await waitFor(() => expect(mockPreview).toHaveBeenCalledTimes(1))
-    expect(mockPreview).toHaveBeenCalledWith(expect.any(File), {
-      sheetIndex: 0,
-      headerRow: 0,
-      columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' },
-    })
+    expect(mockPreview).toHaveBeenCalledWith(
+      expect.any(File),
+      { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' } },
+      { mode: 'CLIENTS' },
+    )
   })
 
   it('blocks an unmappable file until name or phone is chosen', async () => {
@@ -216,11 +217,11 @@ describe('Client Import Page', () => {
     // …and still reaches the server on the next preview.
     mockPreview.mockClear()
     await user.click(screen.getByTestId('import-preview-btn'))
-    await waitFor(() => expect(mockPreview).toHaveBeenCalledWith(expect.any(File), {
-      sheetIndex: 0,
-      headerRow: 0,
-      columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' },
-    }))
+    await waitFor(() => expect(mockPreview).toHaveBeenCalledWith(
+      expect.any(File),
+      { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' } },
+      { mode: 'CLIENTS' },
+    ))
   })
 
   it('blocks the commit until the 152-FZ attestation is ticked', async () => {
@@ -237,7 +238,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [],
+      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [], visitsCreated: 0, mode: 'CLIENTS',
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -253,7 +254,7 @@ describe('Client Import Page', () => {
       true,
       { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE' } },
       // Defaults: enrich existing clients, never overwrite the master's own data, never mint tags.
-      { createTags: false, updateExisting: true, overwriteExisting: false },
+      { createTags: false, updateExisting: true, overwriteExisting: false, mode: 'CLIENTS' },
     )
     expect(await screen.findByTestId('import-done-btn')).toBeInTheDocument()
     expect(screen.getByText(/Импорт завершён/)).toBeInTheDocument()
@@ -263,7 +264,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue({ ...previewData, newTags: ['VIP', 'ногти'] } as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [],
+      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [], visitsCreated: 0, mode: 'CLIENTS',
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -303,6 +304,50 @@ describe('Client Import Page', () => {
     await user.click(screen.getByTestId('import-preview-btn'))
 
     expect(await screen.findByTestId('import-warning')).toHaveTextContent('без телефона')
+  })
+
+  it('switching to visit-history mode changes what is previewed and offered as a template', async () => {
+    mockTemplate.mockResolvedValue(new Blob(['x']) as never)
+    URL.createObjectURL = vi.fn(() => 'blob:mock')
+    URL.revokeObjectURL = vi.fn()
+    mockInspect.mockResolvedValue(inspectData as never)
+    mockPreview.mockResolvedValue({ ...previewData, mode: 'VISITS' } as never)
+    const user = userEvent.setup()
+    const { container } = render(<ClientImportPage />)
+
+    await user.click(screen.getByTestId('import-mode-visits'))
+    await user.click(screen.getByTestId('import-template-btn'))
+    await waitFor(() => expect(mockTemplate).toHaveBeenCalledWith('xlsx', 'VISITS'))
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await user.upload(input, csvFile())
+    await user.click(screen.getByTestId('import-inspect-btn'))
+    await user.click(await screen.findByTestId('import-preview-btn'))
+
+    await waitFor(() => expect(mockPreview).toHaveBeenCalledWith(
+      expect.any(File), expect.anything(), { mode: 'VISITS' },
+    ))
+    expect(screen.getByText('Добавить визитов')).toBeInTheDocument()
+  })
+
+  it('shows a fuzzy duplicate hint without linking the row', async () => {
+    mockPreview.mockResolvedValue({
+      ...previewData,
+      rows: [{
+        ...previewData.rows[0],
+        similarClientId: 'c9',
+        similarClientName: 'Мария Кузнецова',
+      }],
+    } as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    expect(await screen.findByTestId('import-similar')).toHaveTextContent('Мария Кузнецова')
+    // Still a CREATE — a hint must never quietly turn into a link. Assert on the ROW itself, since
+    // «Создать»/«Привязать» also appear as summary-stat labels above the table.
+    const row = (await screen.findByTestId('import-similar')).closest('tr')!
+    expect(row).toHaveTextContent('Создать')
+    expect(row).not.toHaveTextContent('Привязать')
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {

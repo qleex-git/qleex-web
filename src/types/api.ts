@@ -749,7 +749,8 @@ export interface ServiceMaterialLine {
 // ImportPreviewRowDto / ImportResultDto / ImportRevertResultDto. `name`/`phone`/`email` are
 // nullable on the wire (String?); `mappedColumns` is a Set<String> → JSON array.
 
-export type ClientImportRowAction = 'CREATE' | 'LINK_EXISTING' | 'SKIP' | 'DUPLICATE_IN_FILE'
+export type ClientImportRowAction =
+  | 'CREATE' | 'LINK_EXISTING' | 'SKIP' | 'DUPLICATE_IN_FILE' | 'VISIT_ADD' | 'VISIT_DUPLICATE'
 
 export interface ClientImportRow {
   rowNumber: number
@@ -760,6 +761,9 @@ export interface ClientImportRow {
   existingClientId: string | null
   degraded: boolean
   issues: string[]
+  /** Fuzzy match on the name — a hint for the master, never an automatic link. */
+  similarClientId: string | null
+  similarClientName: string | null
 }
 
 export interface ClientImportPreview {
@@ -777,6 +781,7 @@ export interface ClientImportPreview {
   newTags: string[]
   /** File-level problems to show BEFORE committing (e.g. the run would exceed a per-master cap). */
   warnings: string[]
+  mode: ImportMode
 }
 
 // ─── Import mapping (Phase 1) ───────────────────────────────────────────────
@@ -789,7 +794,11 @@ export type ImportColumn =
   | 'GENDER' | 'DISCOUNT' | 'CARD' | 'TAGS' | 'NOTE' | 'VISIT_DATE' | 'SPEND' | 'VISITS'
 
 /** Write-side switches, sent alongside the mapping. Mirrors the backend ImportOptions defaults. */
+export type ImportMode = 'CLIENTS' | 'VISITS'
+
 export interface ImportOptions {
+  /** What the file is: one row per client, or one row per visit. */
+  mode?: ImportMode
   /** Create the tags found in the file. OFF by default — an opt-in checkbox in the preview step. */
   createTags?: boolean
   /** Enrich clients the master already has instead of only counting them. */
@@ -851,6 +860,8 @@ export interface ClientImportResult {
   tagsAssigned: number
   /** Tag names the per-master cap refused to create. */
   tagsSkippedByCap: string[]
+  visitsCreated: number
+  mode: ImportMode
 }
 
 export interface ClientImportRevertResult {
