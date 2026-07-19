@@ -112,6 +112,33 @@ describe('/api/auth/refresh POST — cookie lifecycle', () => {
     expect(legacy).toMatch(/Max-Age=0/i)
   })
 
+  it('rotated cookie is scoped to Path=/ so it is delivered on every same-origin cold refresh', async () => {
+    // Root cause of the hard-reload / PWA-relaunch logout: an /api/auth-scoped RT
+    // cookie was withheld on the cold refresh POST → BFF saw "No session" → logout.
+    // The live cookie MUST be root-path now.
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(makeReq({ host: 'master.qleex.com' }))
+    const live = res.headers.getSetCookie().find((c) => /^qleex_rt=RT2\b/.test(c))
+    expect(live).toBeDefined()
+    expect(live).toMatch(/;\s*Path=\/(;|\s|$)/i) // Path=/ …
+    expect(live).not.toMatch(/Path=\/api\/auth/i) // … NOT the old endpoint scope
+  })
+
+  it('evicts the pre-cutover host-only /api/auth cookie so it cannot shadow the root one', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(makeReq({ host: 'master.qleex.com' }))
+    // A host-only (NO Domain attr) expiry at Path=/api/auth must be emitted.
+    const staleHostOnly = res.headers.getSetCookie().find(
+      (c) => /^qleex_rt=;/.test(c) && /Path=\/api\/auth/i.test(c) && !/Domain=/i.test(c),
+    )
+    expect(staleHostOnly).toBeDefined()
+    expect(staleHostOnly).toMatch(/Max-Age=0/i)
+  })
+
   it('forwards the originating surface host to the backend as X-Qleex-Surface', async () => {
     fetchSpy.mockResolvedValue(
       backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })

@@ -89,34 +89,35 @@ describe('refreshSession — singleton in-flight dedup', () => {
     fetchSpy
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
       .mockResolvedValueOnce(new Response('No session', { status: 401 }))
-    expect(await refreshSession()).toEqual({ status: 'definitive' })
+    // Non-JSON body → no BFF reason code → falls back to the http_<status> label.
+    expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'http_401' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
   it('returns DEFINITIVE on 403', async () => {
     fetchSpy.mockResolvedValueOnce(new Response('Forbidden', { status: 403 }))
-    expect(await refreshSession()).toEqual({ status: 'definitive' })
+    expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'http_403' })
     expect(fetchSpy).toHaveBeenCalledTimes(1) // no grace retry on 403
   })
 
   it('returns TRANSIENT on a network error (no throw, session preserved)', async () => {
     fetchSpy.mockRejectedValueOnce(new Error('network down'))
-    expect(await refreshSession()).toEqual({ status: 'transient' })
+    expect(await refreshSession()).toEqual({ status: 'transient', reason: 'network' })
   })
 
   it('returns TRANSIENT on 503 (backend 5xx/unreachable, mapped by the BFF)', async () => {
     fetchSpy.mockResolvedValueOnce(new Response('Upstream error', { status: 503 }))
-    expect(await refreshSession()).toEqual({ status: 'transient' })
+    expect(await refreshSession()).toEqual({ status: 'transient', reason: 'http_503' })
   })
 
   it('returns TRANSIENT on 429 (BFF rate limit)', async () => {
     fetchSpy.mockResolvedValueOnce(new Response('Too many', { status: 429 }))
-    expect(await refreshSession()).toEqual({ status: 'transient' })
+    expect(await refreshSession()).toEqual({ status: 'transient', reason: 'http_429' })
   })
 
   it('returns TRANSIENT on a 200 with no accessToken (backend/BFF defect)', async () => {
     fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
-    expect(await refreshSession()).toEqual({ status: 'transient' })
+    expect(await refreshSession()).toEqual({ status: 'transient', reason: 'malformed_ok' })
   })
 
   it('retries once on a 401 (grace race) and recovers when the cookie has rotated', async () => {

@@ -97,6 +97,29 @@ export function legacyRtCookieDomain(req: NextRequest): string | undefined {
 const RT_COOKIE_NAME = 'qleex_rt'
 
 /**
+ * Path for the refresh-token cookie (`qleex_rt`).
+ *
+ * ROOT (`/`) — deliberately NOT the endpoint-scoped `/api/auth` it used to be.
+ *
+ * Why the change (2026-07, reload-logout root cause): a cookie is keyed by
+ * (name, Domain, Path). Scoping `qleex_rt` to `/api/auth` made it the ONLY
+ * cookie on the surface with a non-root path, and on a COLD refresh (hard
+ * reload / PWA relaunch — no in-memory access token, so the silent refresh is
+ * the only thing standing between the user and a logout) the browser was
+ * withholding it from `POST /api/auth/refresh` → the BFF saw no cookie → 401
+ * "No session" → the client classified that as a definitive logout. Every other
+ * (Path=/) cookie was delivered; only the path-scoped RT was dropped. Serving it
+ * at `/` removes the sole failure differentiator and guarantees delivery on
+ * every same-origin request from any cold-start context — the always-on,
+ * native-app-like session behaviour (VK / MAX web) we require on mobile.
+ *
+ * Security is unchanged: `HttpOnly` already blocks JS access, the endpoint is
+ * `sameOrigin()`-guarded + per-IP rate-limited, and the RT is single-use +
+ * rotated. Path-scoping bought effectively nothing here and cost the session.
+ */
+export const RT_COOKIE_PATH = '/'
+
+/**
  * Append a raw expired `Set-Cookie` that deletes the legacy `.qleex.com`-shared
  * `qleex_rt` left over from before the host-only cutover.
  *
@@ -117,6 +140,45 @@ export function clearLegacyRtCookie(res: NextResponse, req: NextRequest): void {
     'set-cookie',
     `${RT_COOKIE_NAME}=; Path=/api/auth; Domain=${domain}; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
   )
+}
+
+/**
+ * Evict EVERY historical `qleex_rt` scope this app has ever set, so none can
+ * shadow the current cookie (`Path=/`, host-only). A cookie is uniquely keyed by
+ * (name, Domain, Path): setting the current cookie at `Path=/` does NOT overwrite
+ * an old `Path=/api/auth` cookie of the same name — the browser keeps BOTH, and a
+ * stale/duplicate `qleex_rt` is exactly the debris that made the browser send the
+ * wrong one or withhold delivery. We therefore emit an explicit expiry for every
+ * scope used before the `Path=/` cutover:
+ *   1. host-only `Path=/api/auth`   (the pre-cutover scope)
+ *   2. `.qleex.com` `Path=/api/auth` (the even-earlier cross-subdomain scope)
+ *   3. `.qleex.com` `Path=/`         (defensive: any root-scoped legacy shared one)
+ *
+ * Raw `set-cookie` headers (NOT `res.cookies.delete`) because Next's
+ * `ResponseCookies` keys its map by NAME only — a `.delete` would collapse into
+ * (and clobber) the freshly-set host-only `Path=/` cookie. Distinct Domain/Path
+ * lines are separate cookies to the browser, so they coexist. MUST be called
+ * AFTER all `res.cookies.*` mutations (those re-serialise the header).
+ */
+export function clearStaleRtCookies(res: NextResponse, req: NextRequest): void {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  // 1) Prior HOST-ONLY cookie scoped to /api/auth — no Domain attr = host-only.
+  res.headers.append(
+    'set-cookie',
+    `${RT_COOKIE_NAME}=; Path=/api/auth; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
+  )
+  // 2) + 3) Legacy `.qleex.com`-shared cookie at both historical paths.
+  const domain = legacyRtCookieDomain(req)
+  if (domain) {
+    res.headers.append(
+      'set-cookie',
+      `${RT_COOKIE_NAME}=; Path=/api/auth; Domain=${domain}; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
+    )
+    res.headers.append(
+      'set-cookie',
+      `${RT_COOKIE_NAME}=; Path=/; Domain=${domain}; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
+    )
+  }
 }
 
 // F26 — Cloudflare IPv4 + IPv6 ranges (https://www.cloudflare.com/ips/).

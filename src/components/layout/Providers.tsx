@@ -158,7 +158,13 @@ export function Providers({
           await applyRefreshedSession(outcome.accessToken)
         } else if (outcome.status === 'definitive') {
           // RT genuinely dead (expired / reuse / device-mismatch) — logout clears
-          // the cookie + state.
+          // the cookie + state. Emit the termination reason FIRST (this is the
+          // reload-logout the user reports; the reason pins which layer fired).
+          track('auth_session_terminated', {
+            trigger: 'bootstrap',
+            reason: outcome.reason ?? 'definitive',
+            surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
+          })
           store.logout()
         } else {
           // Transient (backend 5xx / network / timeout / rate-limit / circuit-open).
@@ -209,6 +215,11 @@ export function Providers({
         // heal AND a sibling-tab broadcast heal).
         await applyRefreshedSession(outcome.accessToken)
       } else if (outcome.status === 'definitive') {
+        track('auth_session_terminated', {
+          trigger: 'recovery',
+          reason: outcome.reason ?? 'definitive',
+          surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
+        })
         useAuthStore.getState().logout()
       } else {
         scheduleNext() // still transient — back off and retry

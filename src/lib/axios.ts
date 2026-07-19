@@ -38,7 +38,7 @@ function processQueue(error: unknown | null, token: string | null) {
   failedQueue = []
 }
 
-function forceLogout() {
+function forceLogout(reason?: string) {
   // During bootstrap the Providers silent-refresh is the SINGLE terminal authority
   // that decides authenticated-vs-anonymous. A transient 401 from a request that
   // raced the refresh must NOT pre-empt it (that's the double-logout race), so
@@ -48,7 +48,13 @@ function forceLogout() {
   // ends the session even mid-recovery. (The recovery loop itself calls logout()
   // directly on definitive, not forceLogout.)
   if (useAuthStore.getState().sessionStatus === 'bootstrapping') return
-  track('auth_force_logout', {}) // SLI: should be ~0 once the F5 race is fixed
+  // High-signal termination event (reason + surface) so the reload-logout is
+  // self-explaining. SLI: should be ~0 once the reload race is fixed.
+  track('auth_session_terminated', {
+    trigger: 'axios_force_logout',
+    reason: reason ?? 'unknown',
+    surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
+  })
   useAuthStore.getState().logout() // logout() calls destroySession() internally
   // Don't hard-redirect to /auth — let the page handle auth state.
   // Protected pages show AuthSheet via useRequireAuth; public pages stay put.
@@ -107,7 +113,7 @@ api.interceptors.request.use(async (config) => {
       if (status === 'bootstrapping' || status === 'degraded' || isTransient) {
         return Promise.reject(new Error('session not ready: access token pending'))
       }
-      forceLogout()
+      forceLogout('gate_no_token')
       return Promise.reject(
         new axios.CanceledError('session-expired: no token for authed request')
       )
@@ -193,7 +199,7 @@ api.interceptors.response.use(
         // the session — reject so React Query retries once it self-heals, but do
         // NOT forceLogout (that would delete the still-valid RT cookie).
         processQueue(error, null)
-        if (result.status === 'definitive') forceLogout()
+        if (result.status === 'definitive') forceLogout(result.reason ?? 'definitive')
         return Promise.reject(error)
       } catch (refreshError) {
         // Contracted not to throw; if it does, treat as transient (no logout).

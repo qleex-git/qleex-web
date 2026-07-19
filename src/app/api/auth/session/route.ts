@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { clearLegacyRtCookie, resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
+import { clearStaleRtCookies, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -54,12 +54,14 @@ export async function POST(req: NextRequest) {
     // host-only (undefined domain) — the session must NOT bleed across the
     // master/admin/support/client subdomains. See bff-security.rtCookieDomain.
     domain: rtCookieDomain(),
-    path: '/api/auth',
+    // ROOT path — the RT must be delivered on every same-origin cold refresh
+    // (hard reload / PWA relaunch). See bff-security.RT_COOKIE_PATH.
+    path: RT_COOKIE_PATH,
     maxAge: RT_MAX_AGE,
   })
-  // Cutover: clear the legacy `.qleex.com`-shared cookie so it can't shadow the
-  // new host-only one (a browser would otherwise send both to /api/auth). MUST be
-  // the last cookie mutation — see clearLegacyRtCookie.
-  clearLegacyRtCookie(res, req)
+  // Cutover: evict every stale/legacy `qleex_rt` scope (the old `/api/auth`-path
+  // host-only cookie + the `.qleex.com`-shared variants) so none shadows the new
+  // root-path one. MUST be the last cookie mutation — see clearStaleRtCookies.
+  clearStaleRtCookies(res, req)
   return res
 }

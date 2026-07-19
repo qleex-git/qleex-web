@@ -45,8 +45,11 @@ export async function createSession(refreshToken: string): Promise<void> {
  */
 export type RefreshOutcome =
   | { status: 'ok'; accessToken: string }
-  | { status: 'transient' }
-  | { status: 'definitive' }
+  // `reason` is a diagnostic breadcrumb (BFF reason code / client short-circuit
+  // label). It NEVER changes control flow — only `status` decides keep-vs-logout —
+  // but it is carried into telemetry so a session-termination is self-explaining.
+  | { status: 'transient'; reason?: string }
+  | { status: 'definitive'; reason?: string }
 
 // --- Cross-tab refresh coordination -----------------------------------------
 //
@@ -193,26 +196,30 @@ async function doRefreshFetch(): Promise<RefreshOutcome> {
         const data = await res.json()
         // 200 without a token = our own BFF/backend bug, NOT a dead session →
         // transient (don't nuke a valid session on a malformed success).
-        if (!data.accessToken) return { status: 'transient' }
+        if (!data.accessToken) return { status: 'transient', reason: 'malformed_ok' }
         broadcastToken(data.accessToken)
         return { status: 'ok', accessToken: data.accessToken }
       }
+      // Non-ok — capture the BFF's structured reason (best-effort; the body may be
+      // non-JSON). Diagnostic only: `status` still decides keep-vs-logout below.
+      let reason: string | undefined
+      try { reason = (await res.clone().json())?.reason } catch { /* non-JSON body */ }
       if (res.status === 401 && attempt === 0) {
         await new Promise((r) => setTimeout(r, 150))
         continue
       }
       // 401 (after the grace retry) / 403 = RT invalid/expired/revoked → definitive.
-      if (res.status === 401 || res.status === 403) return { status: 'definitive' }
+      if (res.status === 401 || res.status === 403) return { status: 'definitive', reason: reason ?? `http_${res.status}` }
       // 429 (BFF rate limit) / 503 (backend 5xx or unreachable, mapped by the BFF)
       // / any other 5xx = RT still valid → transient, keep the session.
-      return { status: 'transient' }
+      return { status: 'transient', reason: reason ?? `http_${res.status}` }
     } catch {
       // Network error / AbortSignal timeout → transient.
-      return { status: 'transient' }
+      return { status: 'transient', reason: 'network' }
     }
   }
   // Unreachable (attempt 1 never `continue`s) but TS needs a terminal return.
-  return { status: 'definitive' }
+  return { status: 'definitive', reason: 'loop_fallthrough' }
 }
 
 /** Exchange RT cookie for a new access token. Returns a {@link RefreshOutcome}:
@@ -233,7 +240,7 @@ export function refreshSession(): Promise<RefreshOutcome> {
   if (inflightRefresh) return inflightRefresh
   // Circuit open → fail fast as TRANSIENT (no network, no logout) so a failing
   // session backs off instead of spinning a storm.
-  if (Date.now() < circuitOpenUntil) return Promise.resolve({ status: 'transient' })
+  if (Date.now() < circuitOpenUntil) return Promise.resolve({ status: 'transient', reason: 'circuit_open' })
   inflightRefresh = (async () => {
     try {
       const result = locksAvailable()

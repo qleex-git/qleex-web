@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { clearLegacyRtCookie, internalApiBase, resolveClientIp, rtCookieDomain, sameOrigin } from '@/lib/server/bff-security'
+import { clearStaleRtCookies, internalApiBase, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -30,7 +30,11 @@ export async function POST(req: NextRequest) {
 
   const refreshToken = req.cookies.get(RT_COOKIE)?.value
   if (!refreshToken) {
-    return NextResponse.json({ error: 'No session' }, { status: 401 })
+    // `no_cookie` is NOT the same failure class as "backend rejected the RT":
+    // the durable cookie simply wasn't presented (expired after 30d, cleared,
+    // or a delivery race). The client keys its terminate-vs-retry decision on
+    // this `reason` — see doRefreshFetch in auth-session.ts.
+    return NextResponse.json({ error: 'No session', reason: 'no_cookie' }, { status: 401 })
   }
 
   let deviceId: string | undefined
@@ -73,7 +77,7 @@ export async function POST(req: NextRequest) {
   } catch {
     // Backend unreachable (cold start, restart, network) — TRANSIENT, NOT a dead
     // session. KEEP the cookie so the client can retry; never log the user out.
-    return NextResponse.json({ error: 'Upstream unavailable' }, { status: 503 })
+    return NextResponse.json({ error: 'Upstream unavailable', reason: 'upstream_unreachable' }, { status: 503 })
   }
 
   if (!backendRes.ok) {
@@ -96,16 +100,28 @@ export async function POST(req: NextRequest) {
     }
 
     if (backendRes.status === 409 && backendErrorCode === 'REFRESH_GRACE_RETRY') {
-      return NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
+      // Benign same-device rotation race — cookie already rotated, KEEP it. The
+      // client retries; `grace_retry` must NEVER be classified as definitive.
+      return NextResponse.json({ error: 'Refresh failed', reason: 'grace_retry' }, { status: 401 })
     }
 
     if (backendRes.status >= 500) {
-      return NextResponse.json({ error: 'Upstream error' }, { status: 503 })
+      return NextResponse.json({ error: 'Upstream error', reason: 'upstream_error' }, { status: 503 })
     }
 
-    const errRes = NextResponse.json({ error: 'Refresh failed' }, { status: 401 })
-    errRes.cookies.delete({ name: RT_COOKIE, path: '/api/auth', domain: rtCookieDomain() })
-    clearLegacyRtCookie(errRes, req)
+    // The ONLY branch that deletes the durable cookie = the ONLY provable logout.
+    // Emit a structured, token-free server breadcrumb so a recurring reload-logout
+    // is self-explaining in prod logs (which surface, what backend errorCode).
+    console.warn(JSON.stringify({
+      evt: 'bff_refresh_rt_rejected',
+      status: backendRes.status,
+      errorCode: backendErrorCode ?? null,
+      surface: surfaceHost || null,
+    }))
+    const errRes = NextResponse.json({ error: 'Refresh failed', reason: 'rt_rejected' }, { status: 401 })
+    errRes.cookies.delete({ name: RT_COOKIE, path: RT_COOKIE_PATH, domain: rtCookieDomain() })
+    // Also expire every stale/legacy scope so a rejected session leaves no debris.
+    clearStaleRtCookies(errRes, req)
     return errRes
   }
 
@@ -114,7 +130,7 @@ export async function POST(req: NextRequest) {
   if (!payload?.accessToken || !payload?.refreshToken) {
     // 200 from the backend but a malformed body = OUR bug, not a dead session.
     // TRANSIENT — KEEP the cookie, don't log the user out over a backend defect.
-    return NextResponse.json({ error: 'Invalid refresh response' }, { status: 503 })
+    return NextResponse.json({ error: 'Invalid refresh response', reason: 'malformed' }, { status: 503 })
   }
 
   // Rotate RT cookie with new token. RT is deliberately omitted from the JSON
@@ -126,18 +142,19 @@ export async function POST(req: NextRequest) {
   res.cookies.set(RT_COOKIE, payload.refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    // lax + host-only — see session/route.ts. Must match the attributes used at
-    // set time so the rotated cookie REPLACES the old one rather than creating a
-    // second cookie alongside it.
+    // lax + host-only + root path — see session/route.ts. Must match the
+    // attributes used at set time so the rotated cookie REPLACES the old one
+    // rather than creating a second cookie alongside it.
     sameSite: 'lax',
     domain: rtCookieDomain(),
-    path: '/api/auth',
+    path: RT_COOKIE_PATH,
     maxAge: RT_MAX_AGE,
   })
-  // Cutover: evict the legacy `.qleex.com`-shared cookie so it stops shadowing
-  // the rotated host-only one (otherwise both are sent to /api/auth and the
-  // backend's one-time-use rotation can pick the stale one → reuse-detection).
-  // Raw header, last mutation — see clearLegacyRtCookie.
-  clearLegacyRtCookie(res, req)
+  // Cutover: evict every stale/legacy `qleex_rt` scope (old `/api/auth`-path
+  // host-only + `.qleex.com`-shared variants) so none shadows the rotated
+  // root-path cookie (otherwise the browser's one-time-use RT rotation could pick
+  // a stale one → reuse-detection). Raw headers, last mutation — see
+  // clearStaleRtCookies.
+  clearStaleRtCookies(res, req)
   return res
 }
