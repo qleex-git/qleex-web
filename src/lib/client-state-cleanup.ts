@@ -54,6 +54,11 @@ export function clearUserScopedClientState(): void {
   // Tear down this device's push subscription (async, fire-and-forget) so the
   // next account can't inherit the previous user's endpoint / notifications.
   void resetPushSubscriptionOnLogout()
+  // Wipe the offline navigation-HTML cache so the next account can't view the
+  // previous user's pages offline. Best-effort — no controller = nothing cached.
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+    navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_NAV_CACHE' })
+  }
 
   if (typeof localStorage === 'undefined') return
   for (const key of LEGACY_LS_KEYS_TO_DELETE) {

@@ -6,9 +6,14 @@ const STATIC_CACHE = 'qleex-static-v1'
 // avatar in place of a portfolio photo. Bump purges the poisoned v1 cache.
 const IMAGES_CACHE = 'qleex-images-v2'
 const PAGES_CACHE = 'qleex-pages-v1'
-const ALL_CACHES = [STATIC_CACHE, IMAGES_CACHE, PAGES_CACHE]
+// Cached navigation HTML for offline revisits — kept separate from PAGES_CACHE
+// (which holds the never-evicted offline placeholder + icons) so its LRU cap and
+// the logout wipe can't touch the precache.
+const NAV_CACHE = 'qleex-nav-v1'
+const ALL_CACHES = [STATIC_CACHE, IMAGES_CACHE, PAGES_CACHE, NAV_CACHE]
 const OFFLINE_URL = '/~offline'
 const IMAGES_CACHE_LIMIT = 80
+const NAV_CACHE_LIMIT = 30
 
 // Precache: offline page + critical icons
 self.addEventListener('install', (event) => {
@@ -34,6 +39,11 @@ self.addEventListener('activate', (event) => {
 // Controlled skipWaiting from client
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  // Wipe cached navigation HTML on logout so a shared device can't show the
+  // previous user's pages offline (defence-in-depth: pages are shell-only, data
+  // loads client-side, but this guarantees no personalised markup survives an
+  // account switch).
+  if (event.data?.type === 'CLEAR_NAV_CACHE') event.waitUntil(caches.delete(NAV_CACHE))
 })
 
 // Push notification received
@@ -112,10 +122,33 @@ self.addEventListener('fetch', (event) => {
   // API calls — network-only (no caching)
   if (url.pathname.startsWith('/api/')) return
 
-  // Navigation — network-first, fallback to offline page
+  // Navigation — network-first; cache successful same-origin HTML so a hard
+  // reload / cold app open works offline; fall back to the cached page, then the
+  // offline placeholder. Redirected responses (e.g. auth bounce) are NOT cached
+  // so a protected URL never persists the login page under its own key.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match(OFFLINE_URL))
+      fetch(request)
+        .then((res) => {
+          if (res.ok && res.type === 'basic' && !res.redirected) {
+            const clone = res.clone()
+            caches.open(NAV_CACHE).then(async (cache) => {
+              await cache.put(request, clone)
+              const keys = await cache.keys()
+              if (keys.length > NAV_CACHE_LIMIT) {
+                for (let i = 0; i < keys.length - NAV_CACHE_LIMIT; i++) {
+                  await cache.delete(keys[i])
+                }
+              }
+            })
+          }
+          return res
+        })
+        .catch(() =>
+          // One entry per URL, so ignoreVary is safe and avoids Next's
+          // RSC/router Vary headers causing a false cache miss offline.
+          caches.match(request, { ignoreVary: true }).then((cached) => cached || caches.match(OFFLINE_URL))
+        )
     )
     return
   }
