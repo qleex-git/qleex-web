@@ -56,11 +56,11 @@ self.addEventListener('push', (event) => {
   // plain dot, which the app replaces with the exact count on next open.
   if (self.navigator && 'setAppBadge' in self.navigator) {
     const unread = data.unread
-    if (typeof unread === 'number') {
-      tasks.push(unread > 0 ? self.navigator.setAppBadge(unread) : self.navigator.clearAppBadge())
-    } else {
-      tasks.push(self.navigator.setAppBadge())
-    }
+    const badgeOp = typeof unread === 'number'
+      ? (unread > 0 ? self.navigator.setAppBadge(unread) : self.navigator.clearAppBadge())
+      : self.navigator.setAppBadge()
+    // A badge failure must never reject the notification's waitUntil.
+    tasks.push(badgeOp.catch(() => {}))
   }
   event.waitUntil(Promise.all(tasks))
 })

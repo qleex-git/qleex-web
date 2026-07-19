@@ -3,6 +3,26 @@ import { pushApi } from '@/lib/api'
 
 type Permission = NotificationPermission | 'unsupported'
 
+// Persisted opt-in. We silently re-subscribe on app open only for browsers the
+// user actually enabled — never ones where they explicitly turned notifications
+// off. Permission stays "granted" after an unsubscribe, so it can't be the intent
+// signal; without this flag the re-subscribe would undo every manual opt-out.
+const OPT_IN_KEY = 'qleex.push.optedIn'
+function setOptIn(on: boolean) {
+  try {
+    localStorage.setItem(OPT_IN_KEY, on ? '1' : '0')
+  } catch {
+    /* storage unavailable (private mode / disabled) — re-subscribe just won't fire */
+  }
+}
+function hasOptedIn(): boolean {
+  try {
+    return localStorage.getItem(OPT_IN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
@@ -82,7 +102,7 @@ export function usePushSubscription() {
       // iOS discards push subscriptions between sessions. If permission was
       // already granted but there's no live subscription, silently re-establish
       // it on app open so delivery keeps working without re-prompting the user.
-      if (Notification.permission === 'granted' && !sub) {
+      if (Notification.permission === 'granted' && !sub && hasOptedIn()) {
         const ok = await establishSubscription(reg).catch(() => false)
         if (cancelled.current) return
         setIsSubscribed(ok)
@@ -104,6 +124,7 @@ export function usePushSubscription() {
 
       const reg = await navigator.serviceWorker.ready
       const ok = await establishSubscription(reg)
+      if (ok) setOptIn(true)
       setIsSubscribed(ok)
     } catch {
       // F125: swallow without `console.error` — push errors leak via Sentry
@@ -126,6 +147,7 @@ export function usePushSubscription() {
         await pushApi.unregister(sub.endpoint)
         await sub.unsubscribe()
       }
+      setOptIn(false)
       setIsSubscribed(false)
     } catch {
       // F125: swallow — unsubscribe is best-effort.
