@@ -165,7 +165,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
   const [bik, setBik] = useState('')
   const [phone, setPhone] = useState('')
   const [inn, setInn] = useState('')
-  const [isSelfEmployed, setIsSelfEmployed] = useState(settings?.isSelfEmployed ?? false)
+  const [isSelfEmployed, setIsSelfEmployed] = useState(settings?.selfEmployed ?? false)
   const [error, setError] = useState<string | null>(null)
 
   function handleMethodChange(m: typeof method) {
@@ -191,7 +191,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
     if (inn && inn.length !== 10 && inn.length !== 12) { setError('ИНН — 10 или 12 цифр'); return }
     const data: UpdatePayoutSettings = {
       method: method as UpdatePayoutSettings['method'],
-      isSelfEmployed,
+      selfEmployed: isSelfEmployed,
       ...(method === 'CARD' ? { cardNumber: cardNumber.replace(/\s/g, '') } : {}),
       ...(method === 'BANK_ACCOUNT' ? { bankAccount, bik } : {}),
       ...(method === 'SBP' ? { phone } : {}),

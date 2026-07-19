@@ -99,7 +99,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
         {settings.maskedPhone && <Row label="Телефон" value={settings.maskedPhone} />}
         {settings.maskedInn && <Row label="ИНН" value={settings.maskedInn} />}
         {settings.bik && <Row label="БИК" value={settings.bik} />}
-        <Row label="Самозанятый" value={settings.isSelfEmployed ? 'Да' : 'Нет'} />
+        <Row label="Самозанятый" value={settings.selfEmployed ? 'Да' : 'Нет'} />
         <Row
           label="Статус"
           value={

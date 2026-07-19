@@ -20,7 +20,7 @@ const mockCards: SavedPaymentMethod[] = [
     cardLast4: '4242',
     cardExpiryMonth: 12,
     cardExpiryYear: 2030,
-    isDefault: true,
+    default: true,
     createdAt: '2024-01-01T00:00:00Z',
   },
 ]

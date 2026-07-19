@@ -37,7 +37,7 @@ export function GiftCardInput({
         setError('Сертификат недействителен или израсходован')
         return
       }
-      if (result.isRedeemed === false) {
+      if (result.redeemed === false) {
         setError('Сертификат ещё не активирован')
         return
       }

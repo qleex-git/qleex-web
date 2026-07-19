@@ -44,7 +44,7 @@ export function CardSelector({
           <span className="text-sm flex-1">
             {card.cardType ?? 'Карта'} *{card.cardLast4 ?? '****'}
           </span>
-          {card.isDefault && (
+          {card.default && (
             <span className="text-xs text-text-muted">основная</span>
           )}
           <div className={`h-4 w-4 rounded-full border-2 ${

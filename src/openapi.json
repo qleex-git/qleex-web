@@ -297,7 +297,7 @@
             "format": "int64",
             "type": "integer"
           },
-          "isLateCancellation": {
+          "lateCancellation": {
             "type": "boolean"
           },
           "paymentMode": {
@@ -317,7 +317,7 @@
         "required": [
           "booking",
           "discountAmountKopecks",
-          "isLateCancellation",
+          "lateCancellation",
           "paymentMode",
           "rescheduleCount"
         ],
@@ -439,6 +439,9 @@
       },
       "AdminMasterProfileDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "address": {
             "type": "string"
           },
@@ -463,9 +466,6 @@
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "landmark": {
             "type": "string"
@@ -507,7 +507,7 @@
           "city",
           "displayName",
           "id",
-          "isActive",
+          "active",
           "moderationStatus",
           "precisionLevel",
           "profileCompleteness"
@@ -708,6 +708,9 @@
       },
       "AdminSalonDetailDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "activeMasterCount": {
             "format": "int32",
             "type": "integer"
@@ -730,9 +733,6 @@
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "logoUrl": {
             "type": "string"
@@ -762,7 +762,7 @@
           "activeMasterCount",
           "createdAt",
           "id",
-          "isActive",
+          "active",
           "masterCount",
           "masters",
           "name",
@@ -772,26 +772,29 @@
       },
       "AdminSalonMasterRow": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "displayName": {
             "type": "string"
           },
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           }
         },
         "required": [
           "displayName",
           "id",
-          "isActive"
+          "active"
         ],
         "type": "object"
       },
       "AdminSalonSummaryDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -802,9 +805,6 @@
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "logoUrl": {
             "type": "string"
@@ -824,7 +824,7 @@
           "createdAt",
           "deletionRequested",
           "id",
-          "isActive",
+          "active",
           "masterCount",
           "name"
         ],
@@ -1033,7 +1033,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "isPartialPeriod": {
+          "partialPeriod": {
             "type": "boolean"
           },
           "periodFrom": {
@@ -1047,7 +1047,7 @@
         },
         "required": [
           "generatedAt",
-          "isPartialPeriod",
+          "partialPeriod",
           "periodFrom",
           "periodTo"
         ],
@@ -1837,6 +1837,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CityDetectionResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseCityWaitlistSubscriptionDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CityWaitlistSubscriptionDto"
           },
           "details": {
             "additionalProperties": {
@@ -2732,6 +2761,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseImportInspectDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportInspectDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseImportPreviewDto": {
         "properties": {
           "data": {
@@ -3322,6 +3380,38 @@
         ],
         "type": "object"
       },
+      "ApiResponseListCityWaitlistDemandDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CityWaitlistDemandDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListClientNoteDto": {
         "properties": {
           "data": {
@@ -3679,6 +3769,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/InventoryItemDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListLandmarkOptionDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/LandmarkOptionDto"
             },
             "type": "array"
           },
@@ -8948,6 +9070,15 @@
           "requestId": {
             "type": "string"
           },
+          "resolvedRefs": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedRef"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
           "userAgent": {
             "type": "string"
           }
@@ -10169,7 +10300,7 @@
             "format": "uuid",
             "type": "string"
           },
-          "isMe": {
+          "me": {
             "type": "boolean"
           },
           "message": {
@@ -10198,7 +10329,7 @@
         "required": [
           "createdAt",
           "id",
-          "isMe",
+          "me",
           "message",
           "messageType",
           "senderId",
@@ -10338,11 +10469,11 @@
           "id": {
             "type": "string"
           },
-          "isPopular": {
-            "type": "boolean"
-          },
           "name": {
             "type": "string"
+          },
+          "popular": {
+            "type": "boolean"
           },
           "region": {
             "type": "string"
@@ -10358,7 +10489,7 @@
           "activeMasterCount",
           "availability",
           "id",
-          "isPopular",
+          "popular",
           "name",
           "slug",
           "timezone"
@@ -10374,11 +10505,11 @@
           "id": {
             "type": "string"
           },
-          "isPopular": {
-            "type": "boolean"
-          },
           "name": {
             "type": "string"
+          },
+          "popular": {
+            "type": "boolean"
           },
           "region": {
             "type": "string"
@@ -10392,7 +10523,7 @@
         },
         "required": [
           "id",
-          "isPopular",
+          "popular",
           "name",
           "slug",
           "timezone"
@@ -10426,6 +10557,84 @@
           "city",
           "masters",
           "revenueKopecks"
+        ],
+        "type": "object"
+      },
+      "CityWaitlistDemandDto": {
+        "properties": {
+          "cityName": {
+            "type": "string"
+          },
+          "citySlug": {
+            "type": "string"
+          },
+          "lastRequestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subscriptionCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cityName",
+          "lastRequestedAt",
+          "subscriptionCount"
+        ],
+        "type": "object"
+      },
+      "CityWaitlistSubscribeRequest": {
+        "properties": {
+          "cityName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "citySlug": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "cityName"
+        ],
+        "type": "object"
+      },
+      "CityWaitlistSubscriptionDto": {
+        "properties": {
+          "cityName": {
+            "type": "string"
+          },
+          "citySlug": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "subscribed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cityName",
+          "createdAt",
+          "id",
+          "subscribed"
         ],
         "type": "object"
       },
@@ -10568,9 +10777,16 @@
             "format": "date",
             "type": "string"
           },
+          "cardNumber": {
+            "type": "string"
+          },
           "clientId": {
             "format": "uuid",
             "type": "string"
+          },
+          "discountPercent": {
+            "format": "int32",
+            "type": "integer"
           },
           "formula": {
             "type": "string"
@@ -10579,11 +10795,21 @@
             "format": "date-time",
             "type": "string"
           },
+          "gender": {
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ],
+            "type": "string"
+          },
           "internalRating": {
             "format": "int32",
             "type": "integer"
           },
           "note": {
+            "type": "string"
+          },
+          "phoneExtra": {
             "type": "string"
           },
           "referralSource": {
@@ -10897,9 +11123,6 @@
             ],
             "type": "string"
           },
-          "isOutdated": {
-            "type": "boolean"
-          },
           "marketing": {
             "enum": [
               "UNDECIDED",
@@ -10907,6 +11130,9 @@
               "DENIED"
             ],
             "type": "string"
+          },
+          "outdated": {
+            "type": "boolean"
           },
           "updatedAt": {
             "format": "date-time",
@@ -10919,7 +11145,7 @@
           "consentVersion",
           "currentPolicyVersion",
           "functional",
-          "isOutdated",
+          "outdated",
           "marketing",
           "updatedAt"
         ],
@@ -11286,10 +11512,7 @@
       },
       "CreateReplyDto": {
         "properties": {
-          "effectiveIsInternal": {
-            "type": "boolean"
-          },
-          "isInternal": {
+          "internal": {
             "type": "boolean"
           },
           "message": {
@@ -11299,7 +11522,6 @@
           }
         },
         "required": [
-          "effectiveIsInternal",
           "message"
         ],
         "type": "object"
@@ -12499,7 +12721,7 @@
       },
       "FeaturedMasterDto": {
         "properties": {
-          "isFeatured": {
+          "featured": {
             "type": "boolean"
           },
           "masterId": {
@@ -12508,7 +12730,7 @@
           }
         },
         "required": [
-          "isFeatured",
+          "featured",
           "masterId"
         ],
         "type": "object"
@@ -12836,11 +13058,11 @@
             "format": "date-time",
             "type": "string"
           },
-          "isRedeemed": {
-            "type": "boolean"
-          },
           "masterName": {
             "type": "string"
+          },
+          "redeemed": {
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -12857,7 +13079,7 @@
         "required": [
           "balance",
           "expiresAt",
-          "isRedeemed",
+          "redeemed",
           "status"
         ],
         "type": "object"
@@ -12883,9 +13105,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "isRedeemed": {
-            "type": "boolean"
-          },
           "masterName": {
             "type": "string"
           },
@@ -12898,6 +13117,9 @@
           },
           "recipientName": {
             "type": "string"
+          },
+          "redeemed": {
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -12917,7 +13139,7 @@
           "code",
           "expiresAt",
           "id",
-          "isRedeemed",
+          "redeemed",
           "status"
         ],
         "type": "object"
@@ -13042,9 +13264,144 @@
         ],
         "type": "object"
       },
+      "ImportFieldDto": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "enum": [
+              "NAME",
+              "LAST_NAME",
+              "MIDDLE_NAME",
+              "PHONE",
+              "PHONE_EXTRA",
+              "EMAIL",
+              "BIRTHDAY",
+              "GENDER",
+              "DISCOUNT",
+              "CARD",
+              "TAGS",
+              "NOTE",
+              "VISIT_DATE",
+              "SERVICE",
+              "SPEND",
+              "VISITS"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "ImportInspectDto": {
+        "properties": {
+          "autoMapping": {
+            "additionalProperties": {
+              "enum": [
+                "NAME",
+                "LAST_NAME",
+                "MIDDLE_NAME",
+                "PHONE",
+                "PHONE_EXTRA",
+                "EMAIL",
+                "BIRTHDAY",
+                "GENDER",
+                "DISCOUNT",
+                "CARD",
+                "TAGS",
+                "NOTE",
+                "VISIT_DATE",
+                "SERVICE",
+                "SPEND",
+                "VISITS"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "columnMappingSupported": {
+            "type": "boolean"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/InspectColumnDto"
+            },
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ImportFieldDto"
+            },
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "CSV",
+              "XLSX",
+              "VCARD",
+              "GOOGLE_CONTACTS",
+              "MANUAL"
+            ],
+            "type": "string"
+          },
+          "headerRow": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "headerRowCandidates": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "mappable": {
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "CLIENTS",
+              "VISITS"
+            ],
+            "type": "string"
+          },
+          "sheetIndex": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/InspectSheetDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "autoMapping",
+          "columnMappingSupported",
+          "columns",
+          "fields",
+          "format",
+          "headerRow",
+          "headerRowCandidates",
+          "mappable",
+          "mode",
+          "sheetIndex",
+          "sheets"
+        ],
+        "type": "object"
+      },
       "ImportPreviewDto": {
         "properties": {
           "degraded": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "headerRow": {
             "format": "int32",
             "type": "integer"
           },
@@ -13055,11 +13412,28 @@
             "type": "array",
             "uniqueItems": true
           },
+          "mode": {
+            "enum": [
+              "CLIENTS",
+              "VISITS"
+            ],
+            "type": "string"
+          },
+          "newTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/ImportPreviewRowDto"
             },
             "type": "array"
+          },
+          "sheetIndex": {
+            "format": "int32",
+            "type": "integer"
           },
           "toCreate": {
             "format": "int32",
@@ -13079,17 +13453,28 @@
           },
           "truncated": {
             "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
           "degraded",
+          "headerRow",
           "mappedColumns",
+          "mode",
+          "newTags",
           "rows",
+          "sheetIndex",
           "toCreate",
           "toLink",
           "toSkip",
           "totalRows",
-          "truncated"
+          "truncated",
+          "warnings"
         ],
         "type": "object"
       },
@@ -13100,7 +13485,9 @@
               "CREATE",
               "LINK_EXISTING",
               "SKIP",
-              "DUPLICATE_IN_FILE"
+              "DUPLICATE_IN_FILE",
+              "VISIT_ADD",
+              "VISIT_DUPLICATE"
             ],
             "type": "string"
           },
@@ -13129,6 +13516,13 @@
           "rowNumber": {
             "format": "int32",
             "type": "integer"
+          },
+          "similarClientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "similarClientName": {
+            "type": "string"
           }
         },
         "required": [
@@ -13141,6 +13535,10 @@
       },
       "ImportResultDto": {
         "properties": {
+          "aggregatesReplaced": {
+            "format": "int32",
+            "type": "integer"
+          },
           "batchId": {
             "format": "uuid",
             "type": "string"
@@ -13149,9 +13547,20 @@
             "format": "int32",
             "type": "integer"
           },
+          "excluded": {
+            "format": "int32",
+            "type": "integer"
+          },
           "linked": {
             "format": "int32",
             "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "CLIENTS",
+              "VISITS"
+            ],
+            "type": "string"
           },
           "skippedDuplicateInFile": {
             "format": "int32",
@@ -13164,15 +13573,45 @@
           "skippedExistingAccount": {
             "format": "int32",
             "type": "integer"
+          },
+          "tagsAssigned": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tagsCreated": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tagsSkippedByCap": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updated": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "visitsCreated": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
+          "aggregatesReplaced",
           "batchId",
           "created",
+          "excluded",
           "linked",
+          "mode",
           "skippedDuplicateInFile",
           "skippedEmpty",
-          "skippedExistingAccount"
+          "skippedExistingAccount",
+          "tagsAssigned",
+          "tagsCreated",
+          "tagsSkippedByCap",
+          "updated",
+          "visitsCreated"
         ],
         "type": "object"
       },
@@ -13192,13 +13631,18 @@
           "skipped": {
             "format": "int32",
             "type": "integer"
+          },
+          "visitsDeleted": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "alreadyReverted",
           "batchId",
           "deleted",
-          "skipped"
+          "skipped",
+          "visitsDeleted"
         ],
         "type": "object"
       },
@@ -13271,6 +13715,71 @@
           "read",
           "title",
           "type"
+        ],
+        "type": "object"
+      },
+      "InspectColumnDto": {
+        "properties": {
+          "autoMapped": {
+            "enum": [
+              "NAME",
+              "LAST_NAME",
+              "MIDDLE_NAME",
+              "PHONE",
+              "PHONE_EXTRA",
+              "EMAIL",
+              "BIRTHDAY",
+              "GENDER",
+              "DISCOUNT",
+              "CARD",
+              "TAGS",
+              "NOTE",
+              "VISIT_DATE",
+              "SERVICE",
+              "SPEND",
+              "VISITS"
+            ],
+            "type": "string"
+          },
+          "header": {
+            "type": "string"
+          },
+          "index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "samples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "header",
+          "index",
+          "samples"
+        ],
+        "type": "object"
+      },
+      "InspectSheetDto": {
+        "properties": {
+          "index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rowCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "rowCount"
         ],
         "type": "object"
       },
@@ -13392,6 +13901,9 @@
       },
       "InventoryItemDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "expiresAt": {
             "format": "date-time",
             "type": "string"
@@ -13399,9 +13911,6 @@
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "lowStock": {
             "type": "boolean"
@@ -13434,7 +13943,7 @@
         },
         "required": [
           "id",
-          "isActive",
+          "active",
           "lowStock",
           "name",
           "needsReorder",
@@ -13519,6 +14028,17 @@
           "chat",
           "giftCards",
           "payments"
+        ],
+        "type": "object"
+      },
+      "LandmarkOptionDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -14270,6 +14790,12 @@
           "accessNotes": {
             "additionalProperties": {},
             "type": "object"
+          },
+          "accountRestrictionReason": {
+            "type": "string"
+          },
+          "accountStatus": {
+            "type": "string"
           },
           "active": {
             "type": "boolean"
@@ -15883,9 +16409,6 @@
           "bik": {
             "type": "string"
           },
-          "isSelfEmployed": {
-            "type": "boolean"
-          },
           "maskedAccount": {
             "type": "string"
           },
@@ -15906,6 +16429,9 @@
             ],
             "type": "string"
           },
+          "selfEmployed": {
+            "type": "boolean"
+          },
           "verificationError": {
             "type": "string"
           },
@@ -15924,7 +16450,7 @@
           }
         },
         "required": [
-          "isSelfEmployed",
+          "selfEmployed",
           "method",
           "verificationStatus"
         ],
@@ -16282,6 +16808,9 @@
       },
       "PerMasterAnalyticsDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "avgRating": {
             "format": "double",
             "type": "number"
@@ -16337,9 +16866,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "isActive": {
-            "type": "boolean"
-          },
           "masterId": {
             "format": "uuid",
             "type": "string"
@@ -16392,7 +16918,7 @@
           "confirmedBookings",
           "displayName",
           "gmvKopecks",
-          "isActive",
+          "active",
           "masterId",
           "masterPaidOutKopecks",
           "masterPendingPayoutKopecks",
@@ -16923,15 +17449,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "currentBrowser": {
+            "type": "boolean"
+          },
           "deviceLabel": {
             "type": "string"
           },
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isCurrentBrowser": {
-            "type": "boolean"
           },
           "platform": {
             "type": "string"
@@ -16946,7 +17472,7 @@
         "required": [
           "createdAt",
           "id",
-          "isCurrentBrowser",
+          "currentBrowser",
           "platform",
           "status"
         ],
@@ -16998,11 +17524,11 @@
       },
       "QuickReplyDto": {
         "properties": {
+          "default": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
-          },
-          "isDefault": {
-            "type": "boolean"
           },
           "text": {
             "type": "string"
@@ -17010,7 +17536,7 @@
         },
         "required": [
           "id",
-          "isDefault",
+          "default",
           "text"
         ],
         "type": "object"
@@ -17667,6 +18193,32 @@
         ],
         "type": "object"
       },
+      "ResolvedRef": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "label",
+          "type"
+        ],
+        "type": "object"
+      },
       "RetailSaleDto": {
         "properties": {
           "clientId": {
@@ -18238,9 +18790,6 @@
           "displayName": {
             "type": "string"
           },
-          "isUnassigned": {
-            "type": "boolean"
-          },
           "salonMasterId": {
             "format": "uuid",
             "type": "string"
@@ -18250,13 +18799,16 @@
               "$ref": "#/components/schemas/SalonMasterScheduleDto"
             },
             "type": "array"
+          },
+          "unassigned": {
+            "type": "boolean"
           }
         },
         "required": [
           "bookingCount",
           "bookings",
           "displayName",
-          "isUnassigned",
+          "unassigned",
           "schedule"
         ],
         "type": "object"
@@ -18747,6 +19299,14 @@
           "onVacation": {
             "type": "boolean"
           },
+          "rating": {
+            "format": "double",
+            "type": "number"
+          },
+          "reviewCount": {
+            "format": "int64",
+            "type": "integer"
+          },
           "schedule": {
             "items": {
               "$ref": "#/components/schemas/SalonMasterScheduleDto"
@@ -18778,6 +19338,7 @@
           "displayName",
           "id",
           "onVacation",
+          "reviewCount",
           "schedule",
           "services",
           "sortOrder"
@@ -19226,12 +19787,12 @@
             "format": "date-time",
             "type": "string"
           },
+          "default": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isDefault": {
-            "type": "boolean"
           },
           "lastUsedAt": {
             "format": "date-time",
@@ -19244,7 +19805,7 @@
         "required": [
           "createdAt",
           "id",
-          "isDefault",
+          "default",
           "paymentMethodType"
         ],
         "type": "object"
@@ -19800,15 +20361,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "current": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "ipPrefix": {
             "type": "string"
-          },
-          "isCurrent": {
-            "type": "boolean"
           },
           "lastUsedAt": {
             "format": "date-time",
@@ -19825,7 +20386,7 @@
         "required": [
           "createdAt",
           "id",
-          "isCurrent",
+          "current",
           "sessionId"
         ],
         "type": "object"
@@ -20400,14 +20961,14 @@
       },
       "StaffPayrollRowDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "config": {
             "$ref": "#/components/schemas/PayrollConfigDto"
           },
           "displayName": {
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "salonMasterId": {
             "format": "uuid",
@@ -20416,7 +20977,7 @@
         },
         "required": [
           "displayName",
-          "isActive",
+          "active",
           "salonMasterId"
         ],
         "type": "object"
@@ -20638,6 +21199,9 @@
             "format": "double",
             "type": "number"
           },
+          "backfilledDataIncluded": {
+            "type": "boolean"
+          },
           "backlog": {
             "$ref": "#/components/schemas/SupportBacklogDto"
           },
@@ -20672,9 +21236,6 @@
           "csatCount": {
             "format": "int64",
             "type": "integer"
-          },
-          "isBackfilledDataIncluded": {
-            "type": "boolean"
           },
           "medianFirstReplyMinutes": {
             "format": "double",
@@ -20714,7 +21275,7 @@
           "byStatus",
           "byType",
           "csatCount",
-          "isBackfilledDataIncluded",
+          "backfilledDataIncluded",
           "meta",
           "openTickets",
           "timeline",
@@ -20756,6 +21317,9 @@
       },
       "SupportSalonDetailDto": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "activeMasterCount": {
             "format": "int32",
             "type": "integer"
@@ -20771,9 +21335,6 @@
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           },
           "logoUrl": {
             "type": "string"
@@ -20803,7 +21364,7 @@
           "activeMasterCount",
           "createdAt",
           "id",
-          "isActive",
+          "active",
           "masterCount",
           "masters",
           "name",
@@ -20813,21 +21374,21 @@
       },
       "SupportSalonMasterRow": {
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "displayName": {
             "type": "string"
           },
           "id": {
             "format": "uuid",
             "type": "string"
-          },
-          "isActive": {
-            "type": "boolean"
           }
         },
         "required": [
           "displayName",
           "id",
-          "isActive"
+          "active"
         ],
         "type": "object"
       },
@@ -21057,14 +21618,14 @@
             "format": "uuid",
             "type": "string"
           },
-          "isMine": {
-            "type": "boolean"
-          },
-          "isQuickAction": {
-            "type": "boolean"
-          },
           "message": {
             "type": "string"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "quickAction": {
+            "type": "boolean"
           },
           "senderName": {
             "type": "string"
@@ -21076,8 +21637,8 @@
         "required": [
           "createdAt",
           "id",
-          "isMine",
-          "isQuickAction",
+          "mine",
+          "quickAction",
           "message",
           "senderName",
           "senderRole"
@@ -21254,7 +21815,7 @@
             "format": "uuid",
             "type": "string"
           },
-          "isInternal": {
+          "internal": {
             "type": "boolean"
           },
           "message": {
@@ -21266,7 +21827,7 @@
           "authorRole",
           "createdAt",
           "id",
-          "isInternal",
+          "internal",
           "message"
         ],
         "type": "object"
@@ -21746,9 +22307,6 @@
             "pattern": "^\\d{10,12}$",
             "type": "string"
           },
-          "isSelfEmployed": {
-            "type": "boolean"
-          },
           "method": {
             "enum": [
               "CARD",
@@ -21760,10 +22318,13 @@
           "phone": {
             "pattern": "^\\+7\\d{10}$",
             "type": "string"
+          },
+          "selfEmployed": {
+            "type": "boolean"
           }
         },
         "required": [
-          "isSelfEmployed",
+          "selfEmployed",
           "method"
         ],
         "type": "object"
@@ -22068,6 +22629,11 @@
             "format": "date",
             "type": "string"
           },
+          "cardNumber": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
           "clearAlert": {
             "type": "boolean"
           },
@@ -22083,9 +22649,22 @@
           "clearReferralSource": {
             "type": "boolean"
           },
+          "discountPercent": {
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
           "formula": {
             "maxLength": 5000,
             "minLength": 0,
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "MALE",
+              "FEMALE"
+            ],
             "type": "string"
           },
           "internalRating": {
@@ -22096,6 +22675,11 @@
           },
           "note": {
             "maxLength": 2000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phoneExtra": {
+            "maxLength": 20,
             "minLength": 0,
             "type": "string"
           },
@@ -22920,7 +23504,7 @@
             "format": "int32",
             "type": "integer"
           },
-          "isFavorite": {
+          "favorite": {
             "type": "boolean"
           },
           "lastBookedAt": {
@@ -22938,7 +23522,7 @@
         "required": [
           "canBookAgain",
           "completedBookingsCount",
-          "isFavorite"
+          "favorite"
         ],
         "type": "object"
       },
@@ -24810,6 +25394,26 @@
         ]
       }
     },
+    "/api/v1/admin/city-waitlist": {
+      "get": {
+        "operationId": "listDemand",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListCityWaitlistDemandDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "city-waitlist-admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/email-campaigns": {
       "get": {
         "operationId": "list_7",
@@ -25848,7 +26452,8 @@
                 "PENDING",
                 "APPROVED",
                 "REJECTED",
-                "BLOCKED"
+                "BLOCKED",
+                "PAUSED"
               ],
               "type": "string"
             }
@@ -26086,6 +26691,47 @@
         ]
       }
     },
+    "/api/v1/admin/masters/{masterId}/pause": {
+      "post": {
+        "operationId": "pauseMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateMasterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/masters/{masterId}/portfolio": {
       "get": {
         "operationId": "listMasterPortfolio",
@@ -26232,6 +26878,37 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminMasterModerationDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/masters/{masterId}/unpause": {
+      "post": {
+        "operationId": "unpauseMaster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -31228,10 +31905,21 @@
     "/api/v1/app/masters/me/clients/export/full": {
       "get": {
         "operationId": "exportClientsFull",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
-              "text/csv": {
+              "*/*": {
                 "schema": {
                   "format": "byte",
                   "type": "string"
@@ -31254,6 +31942,31 @@
             "in": "query",
             "name": "idempotencyKey",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "consentConfirmed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mapping",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "options",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -31294,9 +32007,83 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/clients/import/inspect": {
+      "post": {
+        "operationId": "inspect",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mapping",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "options",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImportInspectDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-import-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/clients/import/preview": {
       "post": {
         "operationId": "preview",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mapping",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "options",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -31321,6 +32108,51 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseImportPreviewDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-import-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/import/template": {
+      "get": {
+        "operationId": "template",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "default": "CLIENTS",
+              "enum": [
+                "CLIENTS",
+                "VISITS"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
                 }
               }
             },
@@ -38750,6 +39582,36 @@
         ]
       }
     },
+    "/api/v1/public/city-waitlist": {
+      "post": {
+        "operationId": "subscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CityWaitlistSubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCityWaitlistSubscriptionDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "city-waitlist-controller"
+        ]
+      }
+    },
     "/api/v1/public/config": {
       "get": {
         "operationId": "config",
@@ -38875,6 +39737,36 @@
         },
         "tags": [
           "analytics-event-controller"
+        ]
+      }
+    },
+    "/api/v1/public/landmarks": {
+      "get": {
+        "operationId": "listLandmarks",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListLandmarkOptionDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "public-location-controller"
         ]
       }
     },
@@ -39057,6 +39949,22 @@
           },
           {
             "in": "query",
+            "name": "district",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metro",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "tiered",
             "required": false,
             "schema": {
@@ -39207,6 +40115,22 @@
           {
             "in": "query",
             "name": "bbox",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "district",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metro",
             "required": false,
             "schema": {
               "type": "string"

@@ -11,7 +11,7 @@ const card1: SavedPaymentMethod = {
   cardLast4: '4242',
   cardExpiryMonth: 12,
   cardExpiryYear: 2027,
-  isDefault: true,
+  default: true,
   createdAt: '2024-01-01T00:00:00Z',
 }
 
@@ -22,7 +22,7 @@ const card2: SavedPaymentMethod = {
   cardLast4: '8888',
   cardExpiryMonth: 6,
   cardExpiryYear: 2026,
-  isDefault: false,
+  default: false,
   createdAt: '2024-02-01T00:00:00Z',
 }
 

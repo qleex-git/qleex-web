@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/city-waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDemand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/email-campaigns": {
         parameters: {
             query?: never;
@@ -1108,6 +1124,22 @@ export interface paths {
         patch: operations["toggleFeatured"];
         trace?: never;
     };
+    "/api/v1/admin/masters/{masterId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pauseMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/masters/{masterId}/portfolio": {
         parameters: {
             query?: never;
@@ -1166,6 +1198,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["unblockMaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/masters/{masterId}/unpause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unpauseMaster"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3268,6 +3316,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/clients/import/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inspect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/clients/import/preview": {
         parameters: {
             query?: never;
@@ -3278,6 +3342,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["template"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6452,6 +6532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/city-waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/config": {
         parameters: {
             query?: never;
@@ -6510,6 +6606,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["trackPublic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/landmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLandmarks"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7284,7 +7396,7 @@ export interface components {
             cancelledBy?: string;
             /** Format: int64 */
             discountAmountKopecks: number;
-            isLateCancellation: boolean;
+            lateCancellation: boolean;
             paymentMode: string;
             paymentStatus?: string;
             promoCode?: string;
@@ -7332,6 +7444,7 @@ export interface components {
             userId: string;
         };
         AdminMasterProfileDto: {
+            active: boolean;
             address?: string;
             addressVerification: string;
             avatarUrl?: string;
@@ -7341,7 +7454,6 @@ export interface components {
             geoSource?: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
             landmark?: string;
             /** Format: double */
             latitude?: number;
@@ -7426,6 +7538,7 @@ export interface components {
             reason?: string;
         };
         AdminSalonDetailDto: {
+            active: boolean;
             /** Format: int32 */
             activeMasterCount: number;
             /** Format: date-time */
@@ -7437,7 +7550,6 @@ export interface components {
             description?: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
             logoUrl?: string;
             /** Format: int32 */
             masterCount: number;
@@ -7448,18 +7560,18 @@ export interface components {
             ownerName?: string;
         };
         AdminSalonMasterRow: {
+            active: boolean;
             displayName: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
         };
         AdminSalonSummaryDto: {
+            active: boolean;
             /** Format: date-time */
             createdAt: string;
             deletionRequested: boolean;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
             logoUrl?: string;
             /** Format: int32 */
             masterCount: number;
@@ -7539,7 +7651,7 @@ export interface components {
             dataAvailableSince?: string;
             /** Format: date-time */
             generatedAt: string;
-            isPartialPeriod: boolean;
+            partialPeriod: boolean;
             /** Format: date */
             periodFrom: string;
             /** Format: date */
@@ -7818,6 +7930,16 @@ export interface components {
         };
         ApiResponseCityDetectionResultDto: {
             data?: components["schemas"]["CityDetectionResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseCityWaitlistSubscriptionDto: {
+            data?: components["schemas"]["CityWaitlistSubscriptionDto"];
             details?: {
                 [key: string]: string;
             };
@@ -8126,6 +8248,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseImportInspectDto: {
+            data?: components["schemas"]["ImportInspectDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseImportPreviewDto: {
             data?: components["schemas"]["ImportPreviewDto"];
             details?: {
@@ -8316,6 +8448,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListCityWaitlistDemandDto: {
+            data?: components["schemas"]["CityWaitlistDemandDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListClientNoteDto: {
             data?: components["schemas"]["ClientNoteDto"][];
             details?: {
@@ -8428,6 +8570,16 @@ export interface components {
         };
         ApiResponseListInventoryItemDto: {
             data?: components["schemas"]["InventoryItemDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListLandmarkOptionDto: {
+            data?: components["schemas"]["LandmarkOptionDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -10194,6 +10346,8 @@ export interface components {
             metadata?: string;
             reason?: string;
             requestId?: string;
+            resolvedRefs?: components["schemas"]["ResolvedRef"][];
+            title?: string;
             userAgent?: string;
         };
         AuditPageDto: {
@@ -10570,7 +10724,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
-            isMe: boolean;
+            me: boolean;
             message: string;
             messageType: string;
             /** Format: uuid */
@@ -10620,8 +10774,8 @@ export interface components {
             /** @enum {string} */
             availability: "SUPPORTED_WITH_SUPPLY" | "SUPPORTED_NO_SUPPLY";
             id: string;
-            isPopular: boolean;
             name: string;
+            popular: boolean;
             region?: string;
             slug: string;
             timezone: string;
@@ -10630,8 +10784,8 @@ export interface components {
             /** Format: int64 */
             geonameId?: number;
             id: string;
-            isPopular: boolean;
             name: string;
+            popular: boolean;
             region?: string;
             slug: string;
             timezone: string;
@@ -10646,6 +10800,29 @@ export interface components {
             masters: number;
             /** Format: int64 */
             revenueKopecks: number;
+        };
+        CityWaitlistDemandDto: {
+            cityName: string;
+            citySlug?: string;
+            /** Format: date-time */
+            lastRequestedAt: string;
+            /** Format: int64 */
+            subscriptionCount: number;
+        };
+        CityWaitlistSubscribeRequest: {
+            cityName: string;
+            citySlug?: string;
+            query?: string;
+        };
+        CityWaitlistSubscriptionDto: {
+            cityName: string;
+            citySlug?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            query?: string;
+            subscribed: boolean;
         };
         ClaimableStubDto: {
             /** Format: int32 */
@@ -10699,14 +10876,20 @@ export interface components {
             alert?: string;
             /** Format: date */
             birthday?: string;
+            cardNumber?: string;
             /** Format: uuid */
             clientId: string;
+            /** Format: int32 */
+            discountPercent?: number;
             formula?: string;
             /** Format: date-time */
             formulaUpdatedAt?: string;
+            /** @enum {string} */
+            gender?: "MALE" | "FEMALE";
             /** Format: int32 */
             internalRating?: number;
             note: string;
+            phoneExtra?: string;
             referralSource?: string;
             tags: components["schemas"]["TagDto"][];
             /** Format: date-time */
@@ -10805,9 +10988,9 @@ export interface components {
             currentPolicyVersion: number;
             /** @enum {string} */
             functional: "UNDECIDED" | "GRANTED" | "DENIED";
-            isOutdated: boolean;
             /** @enum {string} */
             marketing: "UNDECIDED" | "GRANTED" | "DENIED";
+            outdated: boolean;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -10916,8 +11099,7 @@ export interface components {
             text: string;
         };
         CreateReplyDto: {
-            effectiveIsInternal: boolean;
-            isInternal?: boolean;
+            internal?: boolean;
             message: string;
         };
         CreateReviewDto: {
@@ -11268,7 +11450,7 @@ export interface components {
             turnstileEnabled: boolean;
         };
         FeaturedMasterDto: {
-            isFeatured: boolean;
+            featured: boolean;
             /** Format: uuid */
             masterId: string;
         };
@@ -11370,8 +11552,8 @@ export interface components {
             balance: number;
             /** Format: date-time */
             expiresAt: string;
-            isRedeemed: boolean;
             masterName?: string;
+            redeemed: boolean;
             /** @enum {string} */
             status: "PENDING" | "ACTIVE" | "PARTIALLY_USED" | "FULLY_USED" | "EXPIRED" | "CANCELLED";
         };
@@ -11385,12 +11567,12 @@ export interface components {
             expiresAt: string;
             /** Format: uuid */
             id: string;
-            isRedeemed: boolean;
             masterName?: string;
             message?: string;
             /** Format: date-time */
             purchasedAt?: string;
             recipientName?: string;
+            redeemed: boolean;
             /** @enum {string} */
             status: "PENDING" | "ACTIVE" | "PARTIALLY_USED" | "FULLY_USED" | "EXPIRED" | "CANCELLED";
         };
@@ -11428,11 +11610,42 @@ export interface components {
             /** Format: date-time */
             verifiedAt: string;
         };
+        ImportFieldDto: {
+            label: string;
+            /** @enum {string} */
+            value: "NAME" | "LAST_NAME" | "MIDDLE_NAME" | "PHONE" | "PHONE_EXTRA" | "EMAIL" | "BIRTHDAY" | "GENDER" | "DISCOUNT" | "CARD" | "TAGS" | "NOTE" | "VISIT_DATE" | "SERVICE" | "SPEND" | "VISITS";
+        };
+        ImportInspectDto: {
+            autoMapping: {
+                [key: string]: "NAME" | "LAST_NAME" | "MIDDLE_NAME" | "PHONE" | "PHONE_EXTRA" | "EMAIL" | "BIRTHDAY" | "GENDER" | "DISCOUNT" | "CARD" | "TAGS" | "NOTE" | "VISIT_DATE" | "SERVICE" | "SPEND" | "VISITS";
+            };
+            columnMappingSupported: boolean;
+            columns: components["schemas"]["InspectColumnDto"][];
+            fields: components["schemas"]["ImportFieldDto"][];
+            /** @enum {string} */
+            format: "CSV" | "XLSX" | "VCARD" | "GOOGLE_CONTACTS" | "MANUAL";
+            /** Format: int32 */
+            headerRow: number;
+            headerRowCandidates: number[];
+            mappable: boolean;
+            /** @enum {string} */
+            mode: "CLIENTS" | "VISITS";
+            /** Format: int32 */
+            sheetIndex: number;
+            sheets: components["schemas"]["InspectSheetDto"][];
+        };
         ImportPreviewDto: {
             /** Format: int32 */
             degraded: number;
+            /** Format: int32 */
+            headerRow: number;
             mappedColumns: string[];
+            /** @enum {string} */
+            mode: "CLIENTS" | "VISITS";
+            newTags: string[];
             rows: components["schemas"]["ImportPreviewRowDto"][];
+            /** Format: int32 */
+            sheetIndex: number;
             /** Format: int32 */
             toCreate: number;
             /** Format: int32 */
@@ -11442,10 +11655,11 @@ export interface components {
             /** Format: int32 */
             totalRows: number;
             truncated: boolean;
+            warnings: string[];
         };
         ImportPreviewRowDto: {
             /** @enum {string} */
-            action: "CREATE" | "LINK_EXISTING" | "SKIP" | "DUPLICATE_IN_FILE";
+            action: "CREATE" | "LINK_EXISTING" | "SKIP" | "DUPLICATE_IN_FILE" | "VISIT_ADD" | "VISIT_DUPLICATE";
             degraded: boolean;
             email?: string;
             /** Format: uuid */
@@ -11455,20 +11669,38 @@ export interface components {
             phone?: string;
             /** Format: int32 */
             rowNumber: number;
+            /** Format: uuid */
+            similarClientId?: string;
+            similarClientName?: string;
         };
         ImportResultDto: {
+            /** Format: int32 */
+            aggregatesReplaced: number;
             /** Format: uuid */
             batchId: string;
             /** Format: int32 */
             created: number;
             /** Format: int32 */
+            excluded: number;
+            /** Format: int32 */
             linked: number;
+            /** @enum {string} */
+            mode: "CLIENTS" | "VISITS";
             /** Format: int32 */
             skippedDuplicateInFile: number;
             /** Format: int32 */
             skippedEmpty: number;
             /** Format: int32 */
             skippedExistingAccount: number;
+            /** Format: int32 */
+            tagsAssigned: number;
+            /** Format: int32 */
+            tagsCreated: number;
+            tagsSkippedByCap: string[];
+            /** Format: int32 */
+            updated: number;
+            /** Format: int32 */
+            visitsCreated: number;
         };
         ImportRevertResultDto: {
             alreadyReverted: boolean;
@@ -11478,6 +11710,8 @@ export interface components {
             deleted: number;
             /** Format: int32 */
             skipped: number;
+            /** Format: int32 */
+            visitsDeleted: number;
         };
         InboxNotificationDto: {
             body: string;
@@ -11493,6 +11727,21 @@ export interface components {
             title: string;
             /** @enum {string} */
             type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_COMPLETED" | "BOOKING_NO_SHOW" | "BOOKING_RESCHEDULED" | "AUTO_NO_SHOW" | "AUTO_COMPLETED" | "REMINDER_24H" | "WAITLIST_AVAILABLE" | "CHAT_MESSAGE" | "REMINDER_1H" | "TICKET_REPLY_ADDED" | "TICKET_RESOLVED" | "TICKET_REOPENED" | "REVIEW_CREATED" | "REVIEW_REPLY" | "TIP_RECEIVED" | "LOW_STOCK" | "REBOOK_REMINDER" | "REVIEW_REQUEST";
+        };
+        InspectColumnDto: {
+            /** @enum {string} */
+            autoMapped?: "NAME" | "LAST_NAME" | "MIDDLE_NAME" | "PHONE" | "PHONE_EXTRA" | "EMAIL" | "BIRTHDAY" | "GENDER" | "DISCOUNT" | "CARD" | "TAGS" | "NOTE" | "VISIT_DATE" | "SERVICE" | "SPEND" | "VISITS";
+            header: string;
+            /** Format: int32 */
+            index: number;
+            samples: string[];
+        };
+        InspectSheetDto: {
+            /** Format: int32 */
+            index: number;
+            name: string;
+            /** Format: int32 */
+            rowCount: number;
         };
         IntakeAnswerDto: {
             booleanValue?: boolean;
@@ -11527,11 +11776,11 @@ export interface components {
             submittedAt: string;
         };
         InventoryItemDto: {
+            active: boolean;
             /** Format: date-time */
             expiresAt?: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
             lowStock: boolean;
             /** Format: int64 */
             lowStockThresholdMilliunits?: number;
@@ -11567,6 +11816,9 @@ export interface components {
             chat: boolean;
             giftCards: boolean;
             payments: boolean;
+        };
+        LandmarkOptionDto: {
+            name: string;
         };
         LegalDocumentDto: {
             contentHash: string;
@@ -11805,6 +12057,8 @@ export interface components {
             accessNotes?: {
                 [key: string]: unknown;
             };
+            accountRestrictionReason?: string;
+            accountStatus?: string;
             active: boolean;
             address?: string;
             addressVerification: string;
@@ -12341,13 +12595,13 @@ export interface components {
         };
         PayoutSettingsDto: {
             bik?: string;
-            isSelfEmployed: boolean;
             maskedAccount?: string;
             maskedCard?: string;
             maskedInn?: string;
             maskedPhone?: string;
             /** @enum {string} */
             method: "CARD" | "BANK_ACCOUNT" | "SBP";
+            selfEmployed: boolean;
             verificationError?: string;
             /** @enum {string} */
             verificationStatus: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
@@ -12482,6 +12736,7 @@ export interface components {
             userId: string;
         };
         PerMasterAnalyticsDto: {
+            active: boolean;
             /** Format: double */
             avgRating?: number;
             /** Format: double */
@@ -12506,7 +12761,6 @@ export interface components {
             emailMasked?: string;
             /** Format: int64 */
             gmvKopecks: number;
-            isActive: boolean;
             /** Format: uuid */
             masterId: string;
             /** Format: int64 */
@@ -12680,10 +12934,10 @@ export interface components {
         PushEndpointInfoDto: {
             /** Format: date-time */
             createdAt: string;
+            currentBrowser: boolean;
             deviceLabel?: string;
             /** Format: uuid */
             id: string;
-            isCurrentBrowser: boolean;
             platform: string;
             status: string;
             userAgent?: string;
@@ -12700,8 +12954,8 @@ export interface components {
             scoreImpact: number;
         };
         QuickReplyDto: {
+            default: boolean;
             id: string;
-            isDefault: boolean;
             text: string;
         };
         QuietHoursDto: {
@@ -12889,6 +13143,13 @@ export interface components {
             paymentAction: "NONE" | "REFUNDED_AND_RECHARGED" | "RETAINED_AND_RECHARGED";
             refundExpected: boolean;
             requiresNewDeposit: boolean;
+        };
+        ResolvedRef: {
+            id: string;
+            key: string;
+            label: string;
+            name?: string;
+            type: string;
         };
         RetailSaleDto: {
             /** Format: uuid */
@@ -13079,10 +13340,10 @@ export interface components {
             bookingCount: number;
             bookings: components["schemas"]["BookingDto"][];
             displayName: string;
-            isUnassigned: boolean;
             /** Format: uuid */
             salonMasterId?: string;
             schedule: components["schemas"]["SalonMasterScheduleDto"][];
+            unassigned: boolean;
         };
         SalonCalendarDto: {
             columns: components["schemas"]["SalonCalendarColumnDto"][];
@@ -13255,6 +13516,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             onVacation: boolean;
+            /** Format: double */
+            rating?: number;
+            /** Format: int64 */
+            reviewCount: number;
             schedule: components["schemas"]["SalonMasterScheduleDto"][];
             services: components["schemas"]["SalonMasterServiceDto"][];
             /** Format: int32 */
@@ -13405,9 +13670,9 @@ export interface components {
             cardType?: string;
             /** Format: date-time */
             createdAt: string;
+            default: boolean;
             /** Format: uuid */
             id: string;
-            isDefault: boolean;
             /** Format: date-time */
             lastUsedAt?: string;
             paymentMethodType: string;
@@ -13589,10 +13854,10 @@ export interface components {
         SessionDto: {
             /** Format: date-time */
             createdAt: string;
+            current: boolean;
             /** Format: uuid */
             id: string;
             ipPrefix?: string;
-            isCurrent: boolean;
             /** Format: date-time */
             lastUsedAt?: string;
             /** Format: uuid */
@@ -13760,9 +14025,9 @@ export interface components {
             response: string;
         };
         StaffPayrollRowDto: {
+            active: boolean;
             config?: components["schemas"]["PayrollConfigDto"];
             displayName: string;
-            isActive: boolean;
             /** Format: uuid */
             salonMasterId: string;
         };
@@ -13837,6 +14102,7 @@ export interface components {
             avgFirstReplyMinutes?: number;
             /** Format: double */
             avgResolutionMinutes?: number;
+            backfilledDataIncluded: boolean;
             backlog: components["schemas"]["SupportBacklogDto"];
             byCategory: {
                 [key: string]: number;
@@ -13852,7 +14118,6 @@ export interface components {
             };
             /** Format: int64 */
             csatCount: number;
-            isBackfilledDataIncluded: boolean;
             /** Format: double */
             medianFirstReplyMinutes?: number;
             /** Format: double */
@@ -13879,6 +14144,7 @@ export interface components {
             under7d: number;
         };
         SupportSalonDetailDto: {
+            active: boolean;
             /** Format: int32 */
             activeMasterCount: number;
             /** Format: date-time */
@@ -13887,7 +14153,6 @@ export interface components {
             deletionRequestedAt?: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
             logoUrl?: string;
             /** Format: int32 */
             masterCount: number;
@@ -13898,10 +14163,10 @@ export interface components {
             ownerName?: string;
         };
         SupportSalonMasterRow: {
+            active: boolean;
             displayName: string;
             /** Format: uuid */
             id: string;
-            isActive: boolean;
         };
         SupportTicketDto: {
             /** Format: uuid */
@@ -13973,9 +14238,9 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
-            isMine: boolean;
-            isQuickAction: boolean;
             message: string;
+            mine: boolean;
+            quickAction: boolean;
             senderName: string;
             senderRole: string;
         };
@@ -14028,7 +14293,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
-            isInternal: boolean;
+            internal: boolean;
             message: string;
         };
         TimeBlockDto: {
@@ -14179,10 +14444,10 @@ export interface components {
             bik?: string;
             cardNumber?: string;
             inn?: string;
-            isSelfEmployed: boolean;
             /** @enum {string} */
             method: "CARD" | "BANK_ACCOUNT" | "SBP";
             phone?: string;
+            selfEmployed: boolean;
         };
         UpdatePortfolioPhotoDto: {
             /** Format: uuid */
@@ -14269,15 +14534,21 @@ export interface components {
             alert?: string;
             /** Format: date */
             birthday?: string;
+            cardNumber?: string;
             clearAlert?: boolean;
             clearBirthday?: boolean;
             clearFormula?: boolean;
             clearInternalRating?: boolean;
             clearReferralSource?: boolean;
+            /** Format: int32 */
+            discountPercent?: number;
             formula?: string;
+            /** @enum {string} */
+            gender?: "MALE" | "FEMALE";
             /** Format: int32 */
             internalRating?: number;
             note?: string;
+            phoneExtra?: string;
             referralSource?: string;
         };
         UpsertExpenseDto: {
@@ -14512,7 +14783,7 @@ export interface components {
             canBookAgain: boolean;
             /** Format: int32 */
             completedBookingsCount: number;
-            isFavorite: boolean;
+            favorite: boolean;
             /** Format: date-time */
             lastBookedAt?: string;
             /** Format: uuid */
@@ -15540,6 +15811,26 @@ export interface operations {
             };
         };
     };
+    listDemand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCityWaitlistDemandDto"];
+                };
+            };
+        };
+    };
     list_7: {
         parameters: {
             query?: {
@@ -16144,7 +16435,7 @@ export interface operations {
     listMasterModerationQueue: {
         parameters: {
             query?: {
-                status?: "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "BLOCKED";
+                status?: "DRAFT" | "PENDING" | "APPROVED" | "REJECTED" | "BLOCKED" | "PAUSED";
                 page?: number;
                 size?: number;
             };
@@ -16291,6 +16582,32 @@ export interface operations {
             };
         };
     };
+    pauseMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateMasterDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
     listMasterPortfolio: {
         parameters: {
             query?: never;
@@ -16380,6 +16697,28 @@ export interface operations {
                 "application/json": components["schemas"]["AdminActionDto"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAdminMasterModerationDto"];
+                };
+            };
+        };
+    };
+    unpauseMaster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -19757,7 +20096,9 @@ export interface operations {
     };
     exportClientsFull: {
         parameters: {
-            query?: never;
+            query?: {
+                format?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -19770,7 +20111,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/csv": string;
+                    "*/*": string;
                 };
             };
         };
@@ -19779,6 +20120,9 @@ export interface operations {
         parameters: {
             query: {
                 idempotencyKey: string;
+                consentConfirmed?: boolean;
+                mapping?: string;
+                options?: string;
             };
             header?: never;
             path?: never;
@@ -19804,9 +20148,42 @@ export interface operations {
             };
         };
     };
+    inspect: {
+        parameters: {
+            query?: {
+                mapping?: string;
+                options?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportInspectDto"];
+                };
+            };
+        };
+    };
     preview: {
         parameters: {
-            query?: never;
+            query?: {
+                mapping?: string;
+                options?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -19827,6 +20204,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseImportPreviewDto"];
+                };
+            };
+        };
+    };
+    template: {
+        parameters: {
+            query?: {
+                format?: string;
+                mode?: "CLIENTS" | "VISITS";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
@@ -25279,6 +25679,30 @@ export interface operations {
             };
         };
     };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CityWaitlistSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCityWaitlistSubscriptionDto"];
+                };
+            };
+        };
+    };
     config: {
         parameters: {
             query?: never;
@@ -25391,6 +25815,28 @@ export interface operations {
             };
         };
     };
+    listLandmarks: {
+        parameters: {
+            query: {
+                type: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLandmarkOptionDto"];
+                };
+            };
+        };
+    };
     listCurrentDocuments: {
         parameters: {
             query?: {
@@ -25430,6 +25876,8 @@ export interface operations {
                 radiusKm?: number;
                 bbox?: string;
                 specialization?: string;
+                district?: string;
+                metro?: string;
                 tiered?: boolean;
             };
             header?: never;
@@ -25464,6 +25912,8 @@ export interface operations {
                 longitude?: number;
                 radiusKm?: number;
                 bbox?: string;
+                district?: string;
+                metro?: string;
                 availableDate: string;
                 timesOfDay?: string;
                 page?: number;

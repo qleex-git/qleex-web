@@ -39,7 +39,7 @@ function makeCard(overrides: Partial<SavedPaymentMethod> = {}): SavedPaymentMeth
     paymentMethodType: 'bank_card',
     cardType: 'Visa',
     cardLast4: '4242',
-    isDefault: false,
+    default: false,
     createdAt: '2025-01-01T00:00:00Z',
     ...overrides,
   }
@@ -125,10 +125,10 @@ describe('useBindingStatus', () => {
 // ─── useSetDefaultCard ───────────────────────────────────────────────────────
 
 describe('useSetDefaultCard', () => {
-  it('optimistically sets isDefault on target card and clears others, rolls back on error', async () => {
+  it('optimistically sets the default flag on target card and clears others, rolls back on error', async () => {
     const cards = [
-      makeCard({ id: 'c1', isDefault: true }),
-      makeCard({ id: 'c2', isDefault: false }),
+      makeCard({ id: 'c1', default: true }),
+      makeCard({ id: 'c2', default: false }),
     ]
     mockedCardsApi.list.mockResolvedValue({ data: { success: true, data: cards } } as never)
     mockedCardsApi.setDefault.mockRejectedValue(new Error('Network error'))

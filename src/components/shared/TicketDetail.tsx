@@ -96,7 +96,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
       <div className="flex-1 overflow-y-auto space-y-3 mb-4">
         {replies.map((reply) => {
           const isAuthor = reply.authorRole === 'CLIENT' || reply.authorRole === 'MASTER'
-          const isInternalNote = reply.isInternal
+          const isInternalNote = reply.internal
 
           return (
             <div

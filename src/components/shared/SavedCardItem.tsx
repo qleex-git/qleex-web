@@ -40,7 +40,7 @@ export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemPro
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-medium text-sm">{brand} *{card.cardLast4 ?? '****'}</span>
-          {card.isDefault && (
+          {card.default && (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
               <Star className="h-3 w-3" /> Основная
             </span>
@@ -55,7 +55,7 @@ export function SavedCardItem({ card, onSetDefault, onRemove }: SavedCardItemPro
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {!card.isDefault && onSetDefault && (
+          {!card.default && onSetDefault && (
             <DropdownMenuItem onClick={() => onSetDefault(card.id)}>
               <Star className="mr-2 h-4 w-4" /> Сделать основной
             </DropdownMenuItem>

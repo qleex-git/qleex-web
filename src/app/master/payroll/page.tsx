@@ -107,7 +107,7 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
   return (
     <section className="rounded-2xl border bg-card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">{staff.displayName}{!staff.isActive && <span className="ml-2 text-xs text-text-muted">(неактивен)</span>}</h2>
+        <h2 className="text-sm font-semibold text-foreground">{staff.displayName}{!staff.active && <span className="ml-2 text-xs text-text-muted">(неактивен)</span>}</h2>
         {hasConfig && (
           <span className="text-xs text-text-muted">
             {SCHEME_LABELS[staff.config!.schemeType]}

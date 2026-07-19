@@ -383,8 +383,10 @@ export const supportApi = {
   getTicket: (id: string) =>
     api.get<ApiResponse<TicketDetail>>(`/support/tickets/${id}`),
 
+  // `internal`, not `isInternal`: the API strips the `is` prefix from boolean fields, so the old key
+  // was silently dropped and every "внутренняя заметка" was created as a reply the CLIENT can read.
   replyToTicket: (id: string, message: string, isInternal = false) =>
-    api.post<ApiResponse<TicketReply>>(`/support/tickets/${id}/replies`, { message, isInternal }),
+    api.post<ApiResponse<TicketReply>>(`/support/tickets/${id}/replies`, { message, internal: isInternal }),
 
   changeTicketStatus: (id: string, status: string) =>
     api.patch<ApiResponse<SupportTicket>>(`/support/tickets/${id}/status`, { status }),

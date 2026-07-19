@@ -12,7 +12,7 @@ const defaultCard: SavedPaymentMethod = {
   cardLast4: '4242',
   cardExpiryMonth: 12,
   cardExpiryYear: 2027,
-  isDefault: true,
+  default: true,
   createdAt: '2024-01-01T00:00:00Z',
 }
 
@@ -23,7 +23,7 @@ const nonDefaultCard: SavedPaymentMethod = {
   cardLast4: '8888',
   cardExpiryMonth: 6,
   cardExpiryYear: 2026,
-  isDefault: false,
+  default: false,
   createdAt: '2024-02-01T00:00:00Z',
 }
 
@@ -32,7 +32,7 @@ const mirCard: SavedPaymentMethod = {
   paymentMethodType: 'bank_card',
   cardType: 'Mir',
   cardLast4: '1234',
-  isDefault: false,
+  default: false,
   createdAt: '2024-03-01T00:00:00Z',
 }
 
