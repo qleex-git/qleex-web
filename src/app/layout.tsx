@@ -212,7 +212,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
             {showClientChrome && <CityConfirmBanner />}
             {showClientChrome && <CityTravelNudge />}
-            {showClientChrome && <AppBadge />}
+            {/* Client-host only (NOT dev): on the localhost dev host both this and
+                the master layout's MasterAppBadge can mount for /master routes and
+                fight over the single app-icon badge. In prod the client and master
+                PWAs are separate origins, so exactly one ever mounts. */}
+            {hostContext === 'client' && <AppBadge />}
           </div>
         </Providers>
       </body>
