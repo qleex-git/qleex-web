@@ -103,7 +103,7 @@ export default function PackagesPage() {
       {showForm && (
         <Section title={editing ? 'Редактировать пакет' : 'Новый пакет'}>
           <div className="flex justify-end -mt-2 -mr-2">
-            <button onClick={closeForm} className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-tinted">
+            <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-tinted">
               <X size={16} />
             </button>
           </div>

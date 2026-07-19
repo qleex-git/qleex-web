@@ -198,8 +198,8 @@ function IndividualClientsPage() {
                 <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Вся база'}
               </button>
             ) : null}
-            <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
+            <button onClick={() => setTagsOpen(true)} data-testid="tags-btn" aria-label="Теги"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
               <Settings size={16} />
             </button>
           </div>

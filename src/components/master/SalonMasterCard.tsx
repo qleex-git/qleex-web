@@ -58,7 +58,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
         </div>
         <button
           onClick={onEdit}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted transition-colors"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted transition-colors"
           aria-label="Редактировать"
         >
           <Pencil size={14} />

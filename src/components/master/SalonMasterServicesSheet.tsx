@@ -130,7 +130,7 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                 {assigned && (
                   <button
                     onClick={(e) => { e.stopPropagation(); setExpandedId(expanded ? null : svc.id) }}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted transition-colors"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted transition-colors"
                     aria-label="Настроить"
                   >
                     <ChevronDown size={14} className={cn('transition-transform', expanded && 'rotate-180')} />

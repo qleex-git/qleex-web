@@ -103,8 +103,8 @@ export function SalonClientsPage() {
               className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
               <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
             </button>
-            <button onClick={() => setTagsOpen(true)} data-testid="tags-btn"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
+            <button onClick={() => setTagsOpen(true)} data-testid="tags-btn" aria-label="Теги"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">
               <Settings size={16} />
             </button>
           </div>

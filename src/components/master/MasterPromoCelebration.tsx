@@ -37,7 +37,7 @@ export function MasterPromoCelebration({
     >
       <button
         onClick={onDismiss}
-        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
+        className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-lg text-text-muted hover:text-foreground hover:bg-surface-tinted transition-colors"
         aria-label="Закрыть"
         data-testid="promo-celebration-dismiss"
       >

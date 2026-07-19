@@ -106,7 +106,7 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
       </div>
       <button
         onClick={onEdit}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted hover:text-foreground transition-colors"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-tinted hover:text-foreground transition-colors"
         aria-label="Редактировать"
       >
         <Pencil size={14} />
