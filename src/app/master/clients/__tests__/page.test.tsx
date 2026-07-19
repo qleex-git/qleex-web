@@ -196,6 +196,26 @@ describe('ClientsPage', () => {
     await waitFor(() => {
       expect(mastersApi.exportClientsFull).toHaveBeenCalledTimes(1)
     })
+    expect(mastersApi.exportClientsFull).toHaveBeenCalledWith('csv')
     expect(createUrl).toHaveBeenCalled()
+    // Released on a LATER tick — revoking it in the same tick as click() cancels a download that
+    // click() has only queued. By the time waitFor has yielded, the deferred revoke has run.
+    await waitFor(() => expect(revokeUrl).toHaveBeenCalled())
+  })
+
+  it('exports the whole base as xlsx with the spreadsheet MIME type', async () => {
+    const { mastersApi } = await import('@/lib/api')
+    const createUrl = vi.fn((_blob: Blob) => 'blob:mock')
+    globalThis.URL.createObjectURL = createUrl as unknown as typeof URL.createObjectURL
+    globalThis.URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    const btn = await screen.findByTestId('export-full-xlsx-btn')
+    await act(async () => { fireEvent.click(btn) })
+
+    await waitFor(() => expect(mastersApi.exportClientsFull).toHaveBeenCalledWith('xlsx'))
+    expect(createUrl.mock.calls[0]?.[0]?.type)
+      .toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   })
 })

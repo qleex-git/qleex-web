@@ -38,6 +38,26 @@ const SEGMENT_FILTERS: { value: ClientSegment | ''; label: string }[] = [
   { value: 'LAPSED', label: 'Давно не были' },
 ]
 
+/**
+ * Trigger a file download from an in-memory blob.
+ *
+ * Centralised because the two export handlers and the import-template button all need the same three
+ * non-obvious details: the anchor must be IN the document for some engines to fire the download, and
+ * the object URL must be revoked in a LATER tick — revoking it in the same tick as click() cancels a
+ * download that click() has only queued, which shows up as "nothing happened" (worse for the binary
+ * xlsx than for a text CSV, where a truncated file at least looks broken).
+ */
+function downloadBlob(data: BlobPart, filename: string, mime: string) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
+
 export default function ClientsPage() {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['master', 'me'],
@@ -138,11 +158,8 @@ function IndividualClientsPage() {
     setExporting(true)
     try {
       const res = await mastersApi.exportClients()
-      const blob = new Blob([res.data], { type: 'text/csv' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url; a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`
-      document.body.appendChild(a); a.click(); a.remove()
-      URL.revokeObjectURL(url); toast.success('Экспорт загружен')
+      downloadBlob(res.data, `clients_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv')
+      toast.success('Экспорт загружен')
     } catch (err: unknown) {
       const status = axios.isAxiosError(err) ? err.response?.status : undefined
       if (status === 409) toast.error('Экспорт доступен раз в час')
@@ -159,16 +176,13 @@ function IndividualClientsPage() {
       setExportingFull(true)
       try {
         const res = await mastersApi.exportClientsFull(format)
-        const blob = new Blob([res.data], {
-          type: format === 'xlsx'
+        downloadBlob(
+          res.data,
+          `clients_full_${new Date().toISOString().split('T')[0]}.${format}`,
+          format === 'xlsx'
             ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             : 'text/csv',
-        })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a'); a.href = url
-        a.download = `clients_full_${new Date().toISOString().split('T')[0]}.${format}`
-        document.body.appendChild(a); a.click(); a.remove()
-        URL.revokeObjectURL(url)
+        )
         toast.success(format === 'xlsx' ? 'База с историей визитов загружена' : 'Полная база загружена')
       } catch (err: unknown) {
         const status = axios.isAxiosError(err) ? err.response?.status : undefined
