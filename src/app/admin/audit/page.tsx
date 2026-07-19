@@ -59,13 +59,13 @@ function ActorCell({ event }: { event: AuditEvent }) {
   )
 }
 
-function ActionCell({ action }: { action: string }) {
+function ActionCell({ action, title }: { action: string; title?: string | null }) {
   const { category, severity } = classifyAction(action)
   return (
     <div className="flex items-center gap-2">
       <span className={`h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[severity]}`} aria-hidden />
-      <div className="flex flex-col">
-        <span className="font-medium text-sm">{humanizeAction(action)}</span>
+      <div className="flex min-w-0 flex-col">
+        <span className="font-medium text-sm line-clamp-1">{title || humanizeAction(action)}</span>
         <span className={`inline-flex w-fit items-center rounded px-1.5 py-px text-[10px] font-medium ${CATEGORY_BADGE[category]}`}>
           {CATEGORY_LABEL[category]}
         </span>
@@ -255,7 +255,7 @@ function AdminAuditContent() {
         renderCard={(e) => (
           <MobileDataCard
             key={e.id}
-            title={humanizeAction(e.action)}
+            title={e.title || humanizeAction(e.action)}
             subtitle={e.entityType ? `${e.entityType} ${e.entityId?.slice(0, 8) ?? ''}…` : undefined}
             status={{ label: classifyAction(e.action).categoryLabel, variant: 'secondary' }}
             metadata={[
@@ -282,7 +282,7 @@ function AdminAuditContent() {
                     role="button" tabIndex={0}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSelectedEvent(e) } }}
                     className="cursor-pointer hover:bg-surface-tinted/50 transition-colors">
-                    <td className="px-3 py-2"><ActionCell action={e.action} /></td>
+                    <td className="px-3 py-2 max-w-sm"><ActionCell action={e.action} title={e.title} /></td>
                     <td className="px-3 py-2 text-text-muted text-sm">
                       {e.entityType && <><span className="font-medium text-foreground">{e.entityType}</span>{e.entityId && <span className="ml-1 font-mono text-xs">{e.entityId.slice(0, 8)}…</span>}</>}
                     </td>
@@ -304,7 +304,7 @@ function AdminAuditContent() {
       <ResponsiveSheet
         open={!!selectedEvent}
         onOpenChange={(open) => { if (!open) setSelectedEvent(null) }}
-        title={selectedEvent ? humanizeAction(selectedEvent.action) : 'Событие'}
+        title={selectedEvent ? (selectedEvent.title || humanizeAction(selectedEvent.action)) : 'Событие'}
         context="audit-detail"
       >
         {selectedEvent && <AuditEventDetail event={selectedEvent} onNavigate={() => setSelectedEvent(null)} />}

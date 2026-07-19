@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { Globe, Clock, User as UserIcon, Hash, FileText, Monitor, Link2 } from 'lucide-react'
+import { Globe, Clock, User as UserIcon, Hash, FileText, Monitor, Link2, ArrowLeftRight } from 'lucide-react'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import type { AuditEvent } from '@/types/admin'
 import { classifyAction, humanizeAction, CATEGORY_BADGE, SEVERITY_DOT, SEVERITY_LABEL } from '@/lib/audit-taxonomy'
+import { ISO_DATETIME, toMoscowTime, changePairs, parseMetadataObject } from '@/lib/audit-metadata'
 
 function fullTime(iso: string): string {
   const d = new Date(iso)
@@ -30,23 +31,10 @@ function relativeTime(iso: string): string | null {
   return `${day} дн назад`
 }
 
-/** Matches an ISO-8601 datetime value (with time component) so domain timestamps can be localised. */
-const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
-
-/** Localises an ISO-8601 datetime to Moscow time; the raw ISO is kept alongside in the UI for DB lookups. */
-function domainTime(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return (
-    d.toLocaleString('ru-RU', {
-      day: 'numeric', month: 'long', year: 'numeric',
-      hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow',
-    }) + ' МСК'
-  )
-}
-
 /** Renders the metadata JSON payload as a readable key/value list (falls back to raw text). */
 function MetadataView({ metadata }: { metadata: string }) {
+  // Own parse (not the shared parseMetadataObject): the raw-payload view deliberately falls
+  // back to showing the raw text / a stringified non-object, whereas the helper returns {}.
   let parsed: unknown
   try {
     parsed = JSON.parse(metadata)
@@ -66,7 +54,7 @@ function MetadataView({ metadata }: { metadata: string }) {
                 <code className="text-xs">{JSON.stringify(v)}</code>
               ) : typeof v === 'string' && ISO_DATETIME.test(v) ? (
                 <span>
-                  {domainTime(v)} <span className="text-text-muted font-mono text-[11px]">{v}</span>
+                  {toMoscowTime(v)} <span className="text-text-muted font-mono text-[11px]">{v}</span>
                 </span>
               ) : (
                 String(v)
@@ -102,6 +90,7 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
   const refs = event.resolvedRefs ?? []
   const highlights = refs.filter((r) => r.key !== 'entity')
   const entityRef = refs.find((r) => r.key === 'entity')
+  const changes = changePairs(parseMetadataObject(event.metadata))
 
   return (
     <div className="space-y-4 px-1">
@@ -182,6 +171,21 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
       {event.reason && (
         <Field icon={FileText} label="Причина">
           <p className="text-sm whitespace-pre-wrap">{event.reason}</p>
+        </Field>
+      )}
+
+      {changes.length > 0 && (
+        <Field icon={ArrowLeftRight} label="Изменения">
+          <div className="space-y-1.5">
+            {changes.map((c) => (
+              <div key={c.key} className="text-sm flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="text-xs text-text-muted">{c.label}:</span>
+                <span className="text-text-muted line-through">{c.before}</span>
+                <ArrowLeftRight className="h-3 w-3 text-text-muted shrink-0" />
+                <span className="font-medium">{c.after}</span>
+              </div>
+            ))}
+          </div>
         </Field>
       )}
 
