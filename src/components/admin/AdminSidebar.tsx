@@ -23,6 +23,7 @@ import {
   MapPinned,
   Globe,
   AlertTriangle,
+  ArrowLeftRight,
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
@@ -183,6 +184,16 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
             Поддержка
           </CrossDomainLink>
         )}
+        {/* Persistent switch to the client app (audit #7): staff can always browse / book
+            as a client. Cross-host anchor in prod; same-origin SPA link in dev. */}
+        <CrossDomainLink
+          targetCtx="client"
+          path="/masters"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-text-muted hover:bg-surface-tinted hover:text-foreground transition-colors"
+        >
+          <ArrowLeftRight size={16} />
+          Клиентский режим
+        </CrossDomainLink>
         <ThemeToggle variant="sidebar" />
 
         <button

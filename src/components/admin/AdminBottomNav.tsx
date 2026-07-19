@@ -13,8 +13,10 @@ import {
   MessageSquare,
   CreditCard,
   Banknote,
+  ArrowLeftRight,
 } from 'lucide-react'
 import { BottomNavShell, type NavItem } from '@/components/shared/BottomNavShell'
+import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'next/navigation'
 import { hasPermission, type FrontendPermission } from '@/lib/permissions'
@@ -87,19 +89,31 @@ export function AdminBottomNav({ variant = 'admin' }: { variant?: 'admin' | 'sup
       items={primary}
       moreItems={more && more.length > 0 ? more : undefined}
       moreExtra={
-        variant === 'admin' ? (
-          <>
-            <div className="border-t my-1" />
-            <p className="px-3 pt-2 pb-1 text-xs font-semibold text-text-muted">Сессия</p>
-            <button
-              onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-state-error hover:bg-state-error/10 transition-colors"
-            >
-              <LogOut size={18} />
-              Выйти
-            </button>
-          </>
-        ) : undefined
+        <>
+          {/* Persistent switch to the client app (audit #7): staff can always browse /
+              book as a client. Cross-host anchor in prod; same-origin SPA link in dev. */}
+          <CrossDomainLink
+            targetCtx="client"
+            path="/masters"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-tinted hover:text-foreground transition-colors"
+          >
+            <ArrowLeftRight size={18} />
+            Клиентский режим
+          </CrossDomainLink>
+          {variant === 'admin' && (
+            <>
+              <div className="border-t my-1" />
+              <p className="px-3 pt-2 pb-1 text-xs font-semibold text-text-muted">Сессия</p>
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-state-error hover:bg-state-error/10 transition-colors"
+              >
+                <LogOut size={18} />
+                Выйти
+              </button>
+            </>
+          )}
+        </>
       }
       ariaLabel={variant === 'admin' ? 'Панель Admin' : 'Панель Support'}
       isActive={isActive}

@@ -110,8 +110,9 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
         </div>
       </div>
 
-      {/* Message */}
-      <div className="mb-6 text-center">
+      {/* Message — a status live-region so screen readers announce the success when the flow
+          lands on this step (the confirmation was otherwise silent on step change). */}
+      <div role="status" className="mb-6 text-center">
         <p className="font-display text-2xl font-semibold text-foreground">
           Запись подтверждена!
         </p>

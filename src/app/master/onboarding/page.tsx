@@ -433,7 +433,16 @@ export default function MasterOnboardingPage() {
     setBusy(true)
     try {
       const profile = await mastersApi.getMyProfile().then((r) => r.data.data)
-      setGoLiveReady(profile ? isGoLiveReady(profile) : false)
+      // Require BOTH the FE readiness predicate AND (when the server reports one) a non-DRAFT
+      // moderation status. The backend flips DRAFT → PENDING the instant the required set
+      // persists, so moderationStatus is the authoritative "was it actually submitted" signal;
+      // if the FE isGoLiveReady predicate ever drifts from the backend's auto-submit rule, this
+      // stops the celebratory «Профиль готов! …опубликуем» screen from false-positiving on a
+      // profile the server actually kept as a DRAFT.
+      setGoLiveReady(
+        !!profile && isGoLiveReady(profile)
+          && (profile.moderationStatus == null || profile.moderationStatus !== 'DRAFT'),
+      )
     } catch {
       // Couldn't confirm readiness → don't over-promise; the dashboard card shows the true state.
       setGoLiveReady(false)

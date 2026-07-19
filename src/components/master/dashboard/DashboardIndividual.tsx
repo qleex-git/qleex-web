@@ -177,6 +177,7 @@ export function DashboardIndividual() {
         <Link
           href="/master/bookings"
           data-testid="master-dashboard-pending-strip"
+          aria-live="polite"
           className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 transition-colors hover:bg-primary/10"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

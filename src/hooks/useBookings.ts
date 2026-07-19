@@ -29,6 +29,12 @@ export function useBookings(enabledOrStatus?: boolean | string, maybeEnabled?: b
     queryKey: status ? [...BOOKINGS_KEY, { status }] : [...BOOKINGS_KEY],
     queryFn: () => bookingsApi.list(status).then((r) => r.data.data ?? []),
     enabled,
+    // Poll while the tab is focused so the master's «ждут подтверждения» badge + dashboard
+    // strip (which derive from this shared cache) stay near-real-time — they replaced
+    // useUnreadCount, which polled every 60s, so a booking arriving while the master sits on
+    // the dashboard now shows up without a manual refresh. refetchIntervalInBackground
+    // defaults to false, so nothing polls while the tab is hidden.
+    refetchInterval: 60_000,
   })
 }
 
