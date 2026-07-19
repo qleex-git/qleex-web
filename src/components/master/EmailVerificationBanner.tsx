@@ -33,7 +33,7 @@ export function EmailVerificationBanner() {
       </Link>
       <button
         onClick={() => setDismissed(true)}
-        className="shrink-0 rounded-full p-1 text-amber-400 hover:bg-amber-100 hover:text-amber-600 transition-colors"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-amber-400 hover:bg-amber-100 hover:text-amber-600 transition-colors"
         aria-label="Закрыть"
       >
         <X size={16} />

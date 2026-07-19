@@ -133,11 +133,11 @@ export default function CalendarSyncPage() {
                 return (
                   <>
                     <button onClick={() => syncMutation.mutate(a.id)} disabled={syncing} aria-label="Синхронизировать"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-tinted disabled:opacity-50" data-testid="sync-btn">
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-tinted disabled:opacity-50" data-testid="sync-btn">
                       <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
                     </button>
                     <button onClick={() => setDisconnectTargetId(a.id)} disabled={disconnecting} aria-label="Отключить"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-state-error hover:bg-state-error/10 disabled:opacity-50" data-testid="disconnect-btn">
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-state-error hover:bg-state-error/10 disabled:opacity-50" data-testid="disconnect-btn">
                       <Trash2 size={14} />
                     </button>
                   </>

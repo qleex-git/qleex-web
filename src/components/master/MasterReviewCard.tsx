@@ -72,8 +72,9 @@ export function MasterReviewCard({ review }: { review: Review }) {
             {!editing && (
               <button
                 onClick={() => { setEditText(review.masterReply ?? ''); setEditing(true) }}
-                className="rounded-md p-1 text-foreground/30 hover:text-primary hover:bg-primary/10 transition-colors"
+                className="flex size-11 items-center justify-center rounded-md text-foreground/30 hover:text-primary hover:bg-primary/10 transition-colors"
                 title="Редактировать"
+                aria-label="Редактировать ответ"
               >
                 <Pencil size={12} />
               </button>

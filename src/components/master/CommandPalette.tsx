@@ -147,7 +147,7 @@ export function CommandPalette() {
           />
         </div>
 
-        <div ref={listRef} className="max-h-[min(60vh,22rem)] overflow-y-auto p-1.5" role="listbox" aria-label="Разделы">
+        <div ref={listRef} className="max-h-[min(60svh,22rem)] overflow-y-auto p-1.5" role="listbox" aria-label="Разделы">
           {filtered.length === 0 ? (
             <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">Ничего не найдено</p>
           ) : (

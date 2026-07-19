@@ -39,7 +39,7 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
       {/* Nav arrows */}
       <button
         onClick={() => onDateChange(addDays(date, -step))}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
         aria-label="Назад"
       >
         <ChevronLeft size={18} />
@@ -77,7 +77,7 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
 
       <button
         onClick={() => onDateChange(addDays(date, step))}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-tinted hover:text-foreground"
         aria-label="Вперёд"
       >
         <ChevronRight size={18} />

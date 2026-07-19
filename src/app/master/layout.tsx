@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { buildLocalAuthUrl } from '@/lib/urls'
 import { MasterSidebar } from '@/components/master/MasterSidebar'
 import { MasterBottomNav } from '@/components/master/MasterBottomNav'
+import { MasterBackBar } from '@/components/master/MasterBackBar'
 import { MasterAppBadge } from '@/components/shared/AppBadge'
 import { CommandPalette } from '@/components/master/CommandPalette'
 import { EmailVerificationBanner } from '@/components/master/EmailVerificationBanner'
@@ -81,6 +82,7 @@ export default function MasterLayout({ children }: { children: React.ReactNode }
       {!isTMA && <MasterSidebar />}
       {!isTMA && <CommandPalette />}
       <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
+        {!isTMA && <MasterBackBar />}
         <div className="mx-auto max-w-6xl px-5 py-6 pb-[calc(var(--bottom-nav-h)+var(--sai-bottom)+1rem)] sm:px-8 md:py-8 md:pb-8">
           {/* Profile-offline alert (rejected/blocked) sits above everything on every master page. */}
           <MasterModerationAlert />
