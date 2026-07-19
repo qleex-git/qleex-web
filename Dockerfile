@@ -38,6 +38,11 @@ RUN --mount=type=secret,id=EMAIL_COMPONENTS_TOKEN \
     git config -f "$GIT_CONFIG_GLOBAL" \
       "url.https://x-access-token:${TOKEN}@github.com/qleex-git/email-components.insteadOf" \
       "https://github.com/qleex-git/email-components"; \
+    # npm normalises github git deps to ssh regardless of the lock's git+https
+    # resolved URL, so also rewrite the ssh form (no ssh client in node:alpine).
+    git config -f "$GIT_CONFIG_GLOBAL" --add \
+      "url.https://x-access-token:${TOKEN}@github.com/qleex-git/email-components.insteadOf" \
+      "ssh://git@github.com/qleex-git/email-components"; \
     npm ci; \
     rm -f "$GIT_CONFIG_GLOBAL"
 
