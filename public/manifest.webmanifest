@@ -22,5 +22,10 @@
   "shortcuts": [
     { "name": "Мастера", "url": "/masters?source=pwa-shortcut", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] },
     { "name": "Мои записи", "url": "/bookings?source=pwa-shortcut", "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home-narrow.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Мгновенная запись к бьюти-мастерам" },
+    { "src": "/screenshots/masters-narrow.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Каталог проверенных мастеров" },
+    { "src": "/screenshots/home-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Найдите своего мастера" }
   ]
 }
