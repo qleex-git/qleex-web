@@ -205,7 +205,7 @@ function IndividualClientsPage() {
             {isClientImportEnabled() ? (
               <Link href="/master/clients/import" data-testid="import-btn"
                 title="Загрузить клиентов из другой программы, файла или контактов телефона"
-                className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-surface-tinted px-4 py-2 text-[13px] font-medium text-text-primary transition-colors hover:opacity-80">
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-transparent bg-surface-tinted px-4 text-[13px] font-medium text-text-primary transition-colors hover:opacity-80">
                 <Upload size={14} /> Добавить клиентов
               </Link>
             ) : null}
@@ -216,7 +216,7 @@ function IndividualClientsPage() {
                 <button
                   data-testid="export-menu-btn"
                   disabled={exporting || exportingFull}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border-rest px-4 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
                 >
                   <Download size={14} /> {exporting || exportingFull ? 'Выгрузка...' : 'Выгрузить'}
                   <ChevronDown size={14} />

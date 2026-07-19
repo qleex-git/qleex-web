@@ -82,7 +82,14 @@ export async function pickContactsAsFile(): Promise<File | null> {
   return new File([`﻿${csv}`], 'contacts.csv', { type: 'text/csv' })
 }
 
+/**
+ * Formula-neutralisation, minus the false positive that matters here: a phone number legitimately
+ * starts with `+`, and prefixing it with `'` would make our own importer fail to parse it — the
+ * contact would arrive without a phone. Only values that are NOT plain phone/number text get the
+ * guard.
+ */
 function escapeCell(value: string): string {
-  const neutral = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const looksLikePhone = /^\+?[\d\s()\-]+$/.test(value)
+  const neutral = !looksLikePhone && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
   return /[;"\n\r]/.test(neutral) ? `"${neutral.replace(/"/g, '""')}"` : neutral
 }

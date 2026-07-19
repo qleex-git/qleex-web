@@ -217,7 +217,14 @@ function ImportWizard() {
         onColumnsChange={setColumns}
         pending={pending}
         onReinspect={reinspect}
-        onBack={() => setInspect(null)}
+        onBack={() => {
+          // Back to the upload step means "start over": leaving the file, mapping or columns behind
+          // is how a mapping built for a DIFFERENT file could later reach commit.
+          setInspect(null)
+          setFile(null)
+          setColumns({})
+          setMapping(null)
+        }}
         onContinue={runPreview}
       />
     )
@@ -226,7 +233,14 @@ function ImportWizard() {
     <UploadStep
       file={file}
       mode={mode}
-      onModeChange={m => { setMode(m); setFile(null); setInspect(null); setPreview(null) }}
+      onModeChange={m => {
+        setMode(m)
+        setFile(null)
+        setInspect(null)
+        setColumns({})
+        setMapping(null)
+        setPreview(null)
+      }}
       pending={pending}
       onPick={pickFile}
       onInspect={runInspect}
@@ -620,6 +634,9 @@ function PreviewStep({
                 <input
                   type="checkbox"
                   checked={allSelected}
+                  // Partial selection is neither checked nor unchecked; without this a screen
+                  // reader announces "не выбрано" while half the rows are in fact selected.
+                  ref={el => { if (el) el.indeterminate = !allSelected && selectedCount > 0 }}
                   onChange={toggleAll}
                   aria-label={allSelected ? 'Снять все' : 'Выбрать все'}
                   data-testid="import-toggle-all"
@@ -644,8 +661,9 @@ function PreviewStep({
           </tbody>
         </table>
         {preview.rows.length > PREVIEW_ROW_LIMIT ? (
-          <p className="px-3 py-2 text-xs text-text-secondary">
-            …и ещё {preview.rows.length - PREVIEW_ROW_LIMIT} строк
+          <p className="px-3 py-2 text-xs text-amber-800">
+            Показаны первые {PREVIEW_ROW_LIMIT} строк из {preview.rows.length}. Остальные
+            {' '}будут импортированы — по одной их здесь не отметить.
           </p>
         ) : null}
       </div>
