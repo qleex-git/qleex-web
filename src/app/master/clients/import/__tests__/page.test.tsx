@@ -85,6 +85,7 @@ const previewData = {
   sheetIndex: 0,
   headerRow: 0,
   newTags: [],
+  warnings: [],
   rows: [
     { rowNumber: 1, name: 'Анна', phone: '+79001112233', email: null, action: 'CREATE', existingClientId: null, degraded: false, issues: [] },
     { rowNumber: 2, name: 'Борис', phone: '+79002223344', email: null, action: 'LINK_EXISTING', existingClientId: 'c1', degraded: false, issues: [] },
@@ -235,7 +236,8 @@ describe('Client Import Page', () => {
   it('commits with the attestation AND the mapping, then shows the result', async () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
-      batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0, skippedEmpty: 0,
+      batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
+      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [],
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -261,7 +263,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue({ ...previewData, newTags: ['VIP', 'ногти'] } as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2,
+      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [],
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -290,6 +292,17 @@ describe('Client Import Page', () => {
 
     await user.click(screen.getByTestId('import-update-existing'))
     expect(screen.queryByTestId('import-overwrite')).not.toBeInTheDocument()
+  })
+
+  it('surfaces a preview warning before the master can commit', async () => {
+    mockPreview.mockResolvedValue({
+      ...previewData,
+      warnings: ['В файле 3 клиентов без телефона, а добавить можно ещё 1 (лимит 1000).'],
+    } as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    expect(await screen.findByTestId('import-warning')).toHaveTextContent('без телефона')
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {

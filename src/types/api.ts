@@ -775,6 +775,8 @@ export interface ClientImportPreview {
   headerRow: number
   /** Tag names in the file this master does not have yet — offered with an opt-in checkbox. */
   newTags: string[]
+  /** File-level problems to show BEFORE committing (e.g. the run would exceed a per-master cap). */
+  warnings: string[]
 }
 
 // ─── Import mapping (Phase 1) ───────────────────────────────────────────────
@@ -847,6 +849,8 @@ export interface ClientImportResult {
   updated: number
   tagsCreated: number
   tagsAssigned: number
+  /** Tag names the per-master cap refused to create. */
+  tagsSkippedByCap: string[]
 }
 
 export interface ClientImportRevertResult {

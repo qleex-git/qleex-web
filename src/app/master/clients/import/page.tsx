@@ -482,6 +482,12 @@ function PreviewStep({
         <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />
       </div>
 
+      {preview.warnings.map(w => (
+        <p key={w} className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="import-warning">
+          {w}
+        </p>
+      ))}
+
       {preview.truncated ? (
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
           Файл большой — обработаны первые {preview.rows.length} из {preview.totalRows} строк.
@@ -644,9 +650,14 @@ function ResultStep({
             <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
             <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
           </div>
-          {result.tagsCreated > 0 ? (
+          {result.tagsCreated > 0 || result.tagsAssigned > 0 ? (
             <p className="text-xs text-text-secondary">
               Создано категорий: {result.tagsCreated}, проставлено клиентам: {result.tagsAssigned}
+            </p>
+          ) : null}
+          {result.tagsSkippedByCap.length > 0 ? (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Не создано из-за лимита категорий: {result.tagsSkippedByCap.join(', ')}
             </p>
           ) : null}
         </>
