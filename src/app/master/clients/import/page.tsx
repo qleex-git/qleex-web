@@ -16,10 +16,15 @@ import { toast } from 'sonner'
 import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2 } from 'lucide-react'
 import type { ClientImportPreview, ClientImportResult, ClientImportRow, ClientImportRowAction } from '@/types/api'
 
-// Matches the backend multipart cap (parser rejects >5MB; Spring rejects >6MB). Client-side check is
-// UX-only — the backend is authoritative.
-const MAX_BYTES = 6 * 1024 * 1024
-const PREVIEW_ROW_LIMIT = 100 // the table can carry up to 5000 rows; show the first 100 to keep the DOM light
+// Matches the backend multipart cap (parser rejects >10MB; Spring rejects >11MB). Client-side check
+// is UX-only — the backend is authoritative.
+const MAX_BYTES = 10 * 1024 * 1024
+const PREVIEW_ROW_LIMIT = 100 // the table can carry up to 10000 rows; show the first 100 to keep the DOM light
+
+// Mirrors what ClientFileParser accepts — it routes on magic bytes, not on the extension, but the
+// file picker still needs a list. Keep the two in sync when a parser is added.
+const ACCEPT_ATTR = '.csv,.xlsx,.xls,.vcf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/vcard'
+const ACCEPT_RE = /\.(csv|xlsx|xls|vcf)$/i
 
 const ACTION_META: Record<ClientImportRowAction, { label: string; cls: string }> = {
   CREATE: { label: 'Создать', cls: 'bg-emerald-50 text-emerald-700' },
@@ -48,7 +53,7 @@ export default function ClientImportPage() {
     <div className="space-y-6">
       <PageHeader
         title="Импорт базы клиентов"
-        description="Загрузите CSV из YCLIENTS / DIKIDI — проверьте — импортируйте"
+        description="Загрузите выгрузку из YCLIENTS / DIKIDI / Арники или контакты телефона — проверьте — импортируйте"
       />
       <ImportWizard />
     </div>
@@ -68,12 +73,12 @@ function ImportWizard() {
 
   const pickFile = (f: File | null) => {
     if (!f) return
-    if (!/\.csv$/i.test(f.name)) {
-      toast.error('Нужен CSV-файл (.csv)')
+    if (!ACCEPT_RE.test(f.name)) {
+      toast.error('Поддерживаются CSV, Excel (.xlsx / .xls) и визитки (.vcf)')
       return
     }
     if (f.size > MAX_BYTES) {
-      toast.error('Файл слишком большой (макс 6 МБ)')
+      toast.error('Файл слишком большой (макс 10 МБ)')
       return
     }
     setFile(f)
@@ -94,11 +99,11 @@ function ImportWizard() {
     }
   }
 
-  const runCommit = async () => {
+  const runCommit = async (consentConfirmed: boolean) => {
     if (!file) return
     setPending(true)
     try {
-      const r = await mastersApi.importClientsCommit(file, idempotencyKey)
+      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed)
       setResult(r)
       toast.success(`Импортировано клиентов: ${r.created}`)
     } catch (e) {
@@ -142,16 +147,20 @@ function UploadStep({
         className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border-rest p-8 text-center transition-colors hover:bg-surface-tinted"
       >
         <Upload size={24} className="text-text-secondary" />
-        <span className="text-sm font-medium">{file ? file.name : 'Выберите CSV-файл'}</span>
+        <span className="text-sm font-medium">{file ? file.name : 'Выберите файл'}</span>
         <span className="text-xs text-text-secondary">
+          CSV, Excel (.xlsx) или контакты телефона (.vcf) — до 10 МБ
+        </span>
+        <span className="text-xs text-text-secondary">
+          Подойдёт выгрузка из YCLIENTS, DIKIDI, Altegio, Арники или обычная таблица.
           Колонки: Имя, Телефон, Email, Дата рождения, Комментарий (в любом порядке)
         </span>
       </button>
       <input
         ref={inputRef}
         type="file"
-        accept=".csv,text/csv"
-        aria-label="CSV-файл с клиентами"
+        accept={ACCEPT_ATTR}
+        aria-label="Файл с клиентами"
         className="hidden"
         onChange={e => {
           onPick(e.target.files?.[0] ?? null)
@@ -175,7 +184,11 @@ function UploadStep({
 
 function PreviewStep({
   preview, pending, onBack, onCommit,
-}: { preview: ClientImportPreview; pending: boolean; onBack: () => void; onCommit: () => void }) {
+}: { preview: ClientImportPreview; pending: boolean; onBack: () => void; onCommit: (consent: boolean) => void }) {
+  // 152-ФЗ ч. 3 ст. 6 — the master is the оператор ПДн of this list and instructs Qleex to process it
+  // on their behalf. Attested here (after they've seen exactly what will be imported), sent with the
+  // commit, and recorded in the audit trail with the file's hash. The backend re-checks it.
+  const [consent, setConsent] = useState(false)
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -214,8 +227,32 @@ function PreviewStep({
         ) : null}
       </div>
 
+      <label
+        htmlFor="import-consent"
+        className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border-rest p-3 text-xs text-text-secondary"
+      >
+        <input
+          id="import-consent"
+          type="checkbox"
+          checked={consent}
+          onChange={e => setConsent(e.target.checked)}
+          data-testid="import-consent-checkbox"
+          aria-label="Подтверждаю законное основание на обработку данных этих клиентов"
+          className="mt-0.5 size-4 shrink-0 accent-[var(--color-accent,#111)]"
+        />
+        <span>
+          Подтверждаю, что являюсь оператором персональных данных этих клиентов, имею законное
+          основание на их обработку и поручаю обработку Qleex. Qleex обрабатывает эти данные
+          исключительно по моему поручению.
+        </span>
+      </label>
+
       <div className="flex gap-2">
-        <Button onClick={onCommit} disabled={pending || preview.toCreate + preview.toLink === 0} data-testid="import-commit-btn">
+        <Button
+          onClick={() => onCommit(consent)}
+          disabled={pending || !consent || preview.toCreate + preview.toLink === 0}
+          data-testid="import-commit-btn"
+        >
           {pending ? <Loader2 size={16} className="animate-spin" /> : null}
           Импортировать
         </Button>

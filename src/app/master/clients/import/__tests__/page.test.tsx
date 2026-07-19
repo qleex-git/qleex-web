@@ -83,7 +83,21 @@ describe('Client Import Page', () => {
     expect(screen.getAllByText('Привязать').length).toBeGreaterThanOrEqual(1) // LINK_EXISTING badge + stat
   })
 
-  it('commits the import → shows the result with the done button', async () => {
+  it('blocks the commit until the 152-FZ attestation is ticked', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    const user = userEvent.setup()
+    const { container } = render(<ClientImportPage />)
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await user.upload(input, csvFile())
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    expect(await screen.findByTestId('import-commit-btn')).toBeDisabled()
+    await user.click(screen.getByTestId('import-consent-checkbox'))
+    expect(screen.getByTestId('import-commit-btn')).toBeEnabled()
+  })
+
+  it('commits the import with the attestation → shows the result with the done button', async () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0, skippedEmpty: 0,
@@ -94,10 +108,29 @@ describe('Client Import Page', () => {
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
     await user.upload(input, csvFile())
     await user.click(screen.getByTestId('import-preview-btn'))
-    await user.click(await screen.findByTestId('import-commit-btn'))
+    await user.click(await screen.findByTestId('import-consent-checkbox'))
+    await user.click(screen.getByTestId('import-commit-btn'))
 
     await waitFor(() => expect(mockCommit).toHaveBeenCalledTimes(1))
+    // The attestation must actually reach the API — a checkbox that only gates the button is theatre.
+    expect(mockCommit).toHaveBeenCalledWith(expect.any(File), expect.any(String), true)
     expect(await screen.findByTestId('import-done-btn')).toBeInTheDocument()
     expect(screen.getByText(/Импорт завершён/)).toBeInTheDocument()
+  })
+
+  it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    const user = userEvent.setup()
+    const { container } = render(<ClientImportPage />)
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const xlsx = new File(['PK'], 'yclients-export.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+    await user.upload(input, xlsx)
+    // Rejected files never reach the preview button's enabled state.
+    expect(screen.getByTestId('import-preview-btn')).toBeEnabled()
+    await user.click(screen.getByTestId('import-preview-btn'))
+    await waitFor(() => expect(mockPreview).toHaveBeenCalledTimes(1))
   })
 })
