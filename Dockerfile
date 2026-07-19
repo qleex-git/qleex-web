@@ -156,6 +156,12 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+# Pull the patched Alpine openssl libs — base image ships libcrypto3/libssl3
+# 3.5.6-r0 (Trivy HIGH CVE-2026-45447, PKCS7_verify heap UAF), fixed in 3.5.7-r0.
+# Targeted upgrade (not full `apk upgrade`) keeps the layer minimal + deterministic.
+# Must run as root, before `USER node`.
+RUN apk upgrade --no-cache libcrypto3 libssl3 && rm -rf /var/cache/apk/*
+
 # Remove the base image's bundled npm/npx — the Next.js standalone runtime is
 # started via `node server.js` and never needs npm. Eliminates npm's vendored
 # picomatch 4.0.3 (Trivy HIGH CVE-2026-33671) and trims attack surface. Must run
