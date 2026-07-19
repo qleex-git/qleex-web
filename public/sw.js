@@ -39,10 +39,19 @@ self.addEventListener('message', (event) => {
 // Push notification received
 self.addEventListener('push', (event) => {
   if (!event.data) return
-  const data = event.data.json()
+  // A malformed / non-JSON payload MUST NOT throw before waitUntil: a push that
+  // shows no notification trips the browser's silent-push penalty (Chrome force-
+  // shows a generic "updated in background" toast and can revoke the subscription).
+  // Fall back to a generic notification so we always call showNotification.
+  let data
+  try {
+    data = event.data.json()
+  } catch {
+    data = {}
+  }
   const tasks = [
-    self.registration.showNotification(data.title, {
-      body: data.body,
+    self.registration.showNotification(data.title || 'Qleex', {
+      body: data.body || 'У вас новое уведомление',
       icon: data.icon || '/icons/icon-192x192.png',
       // `badge` here is the monochrome status-bar GLYPH, not the unread count.
       badge: data.badge || '/icons/badge-72x72.png',

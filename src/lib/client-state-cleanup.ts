@@ -3,6 +3,7 @@ import { clearReportedRoutes } from '@/lib/web-vitals'
 import { clearAllSeenIds } from '@/hooks/useSeenIds'
 import { useRecentAddresses } from '@/stores/useRecentAddresses'
 import { clearAllOnboardingDrafts } from '@/lib/master-onboarding/draft'
+import { resetPushSubscriptionOnLogout } from '@/hooks/usePushSubscription'
 
 /**
  * Legacy localStorage keys that existed BEFORE the `users.ui_state` migration
@@ -23,6 +24,9 @@ const LEGACY_LS_KEYS_TO_DELETE: readonly string[] = [
   'qleex_route_mode',
   'qleex_preferred_map_provider',
   'qleex-install-dismissed',
+  // Push opt-in is device-scoped; clearing it stops the next account from being
+  // silently re-subscribed to the previous user's endpoint on a shared device.
+  'qleex.push.optedIn',
 ] as const
 
 /**
@@ -47,6 +51,9 @@ export function clearUserScopedClientState(): void {
   // Wipe on-device PII so a shared device does not leak the previous
   // user's location history to the next signed-in account.
   useRecentAddresses.getState().clear()
+  // Tear down this device's push subscription (async, fire-and-forget) so the
+  // next account can't inherit the previous user's endpoint / notifications.
+  void resetPushSubscriptionOnLogout()
 
   if (typeof localStorage === 'undefined') return
   for (const key of LEGACY_LS_KEYS_TO_DELETE) {

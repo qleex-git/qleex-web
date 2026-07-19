@@ -15,6 +15,7 @@ const resetBookingLock = vi.fn()
 const clearReportedRoutes = vi.fn()
 const clearAllSeenIds = vi.fn()
 const clearRecentAddresses = vi.fn()
+const resetPushSubscriptionOnLogout = vi.fn()
 
 vi.mock('@/hooks/useBookingLock', () => ({
   resetBookingLock: () => resetBookingLock(),
@@ -28,6 +29,9 @@ vi.mock('@/hooks/useSeenIds', () => ({
 vi.mock('@/stores/useRecentAddresses', () => ({
   useRecentAddresses: { getState: () => ({ clear: clearRecentAddresses }) },
 }))
+vi.mock('@/hooks/usePushSubscription', () => ({
+  resetPushSubscriptionOnLogout: () => resetPushSubscriptionOnLogout(),
+}))
 
 beforeEach(() => {
   localStorage.clear()
@@ -35,6 +39,7 @@ beforeEach(() => {
   clearReportedRoutes.mockClear()
   clearAllSeenIds.mockClear()
   clearRecentAddresses.mockClear()
+  resetPushSubscriptionOnLogout.mockClear()
 })
 
 describe('clearUserScopedClientState', () => {
@@ -92,6 +97,14 @@ describe('clearUserScopedClientState', () => {
     expect(clearReportedRoutes).toHaveBeenCalledOnce()
     expect(clearAllSeenIds).toHaveBeenCalledOnce()
     expect(clearRecentAddresses).toHaveBeenCalledOnce()
+  })
+
+  it('tears down the push subscription + clears the opt-in flag (shared-device isolation)', () => {
+    expect(__LEGACY_LS_KEYS_TO_DELETE).toContain('qleex.push.optedIn')
+    localStorage.setItem('qleex.push.optedIn', '1')
+    clearUserScopedClientState()
+    expect(localStorage.getItem('qleex.push.optedIn')).toBeNull()
+    expect(resetPushSubscriptionOnLogout).toHaveBeenCalledOnce()
   })
 
   it('survives localStorage throwing (private mode / quota)', () => {

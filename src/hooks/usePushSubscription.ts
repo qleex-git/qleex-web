@@ -55,6 +55,33 @@ async function establishSubscription(reg: ServiceWorkerRegistration): Promise<bo
   return true
 }
 
+/**
+ * Tear down this device's push subscription on logout so a DIFFERENT account
+ * signing in on the same browser can't inherit the previous user's subscription
+ * (browser subscriptions + notification permission are origin/device-scoped, not
+ * session-scoped). Best-effort: unregister from the backend (may 401 if the token
+ * is already gone — the endpoint then 410s on the next send and gets pruned),
+ * unsubscribe the browser, and clear the previous user's app-icon badge. The
+ * `qleex.push.optedIn` flag is cleared by clearUserScopedClientState's legacy-key
+ * sweep, so no silent re-subscribe fires for the next account.
+ */
+export async function resetPushSubscriptionOnLogout(): Promise<void> {
+  try {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = await reg?.pushManager.getSubscription()
+    if (sub) {
+      await pushApi.unregister(sub.endpoint).catch(() => {})
+      await sub.unsubscribe().catch(() => {})
+    }
+    if ('clearAppBadge' in navigator) {
+      await (navigator as Navigator & { clearAppBadge: () => Promise<void> }).clearAppBadge().catch(() => {})
+    }
+  } catch {
+    // Logout must never block on push teardown.
+  }
+}
+
 export function usePushSubscription() {
   const [permission, setPermission] = useState<Permission>('default')
   const [isSubscribed, setIsSubscribed] = useState(false)
