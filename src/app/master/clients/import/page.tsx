@@ -13,8 +13,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
-import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2 } from 'lucide-react'
-import type { ClientImportPreview, ClientImportResult, ClientImportRow, ClientImportRowAction } from '@/types/api'
+import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2, Download } from 'lucide-react'
+import type {
+  ClientImportInspect, ClientImportPreview, ClientImportResult, ClientImportRow,
+  ClientImportRowAction, ImportColumn, ImportMapping,
+} from '@/types/api'
 
 // Matches the backend multipart cap (parser rejects >10MB; Spring rejects >11MB). Client-side check
 // is UX-only — the backend is authoritative.
@@ -25,6 +28,8 @@ const PREVIEW_ROW_LIMIT = 100 // the table can carry up to 10000 rows; show the 
 // file picker still needs a list. Keep the two in sync when a parser is added.
 const ACCEPT_ATTR = '.csv,.xlsx,.xls,.vcf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/vcard'
 const ACCEPT_RE = /\.(csv|xlsx|xls|vcf)$/i
+
+const NOT_IMPORTED = '' // the "Не импортировать" option value in the per-column select
 
 const ACTION_META: Record<ClientImportRowAction, { label: string; cls: string }> = {
   CREATE: { label: 'Создать', cls: 'bg-emerald-50 text-emerald-700' },
@@ -53,7 +58,7 @@ export default function ClientImportPage() {
     <div className="space-y-6">
       <PageHeader
         title="Импорт базы клиентов"
-        description="Загрузите выгрузку из YCLIENTS / DIKIDI / Арники или контакты телефона — проверьте — импортируйте"
+        description="Загрузите выгрузку из YCLIENTS / DIKIDI / Арники или контакты телефона — сопоставьте колонки — импортируйте"
       />
       <ImportWizard />
     </div>
@@ -66,6 +71,8 @@ function ImportWizard() {
     typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
   )
   const [file, setFile] = useState<File | null>(null)
+  const [inspect, setInspect] = useState<ClientImportInspect | null>(null)
+  const [mapping, setMapping] = useState<ImportMapping | null>(null)
   const [preview, setPreview] = useState<ClientImportPreview | null>(null)
   const [result, setResult] = useState<ClientImportResult | null>(null)
   const [reverted, setReverted] = useState(false)
@@ -82,16 +89,54 @@ function ImportWizard() {
       return
     }
     setFile(f)
+    setInspect(null)
+    setMapping(null)
     setPreview(null)
     setResult(null)
     setReverted(false)
   }
 
-  const runPreview = async () => {
+  /** Step 1 → 2: read the file's shape. vCard has nothing to map, so it goes straight to preview. */
+  const runInspect = async () => {
     if (!file) return
     setPending(true)
     try {
-      setPreview(await mastersApi.importClientsPreview(file))
+      const shape = await mastersApi.inspectClientImport(file)
+      if (!shape.columnMappingSupported) {
+        setPreview(await mastersApi.importClientsPreview(file))
+        return
+      }
+      setInspect(shape)
+    } catch (e) {
+      toast.error(errMessage(e, 'Не удалось прочитать файл'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  /**
+   * Sheet / header-row changes alter which cells ARE the headers, so the column list and samples must
+   * be re-read from the server rather than re-derived client-side. The column mapping resets to the
+   * fresh auto-guess — keeping stale indices would silently point at the wrong columns.
+   */
+  const reinspect = async (next: ImportMapping) => {
+    if (!file) return
+    setPending(true)
+    try {
+      setInspect(await mastersApi.inspectClientImport(file, next))
+    } catch (e) {
+      toast.error(errMessage(e, 'Не удалось прочитать файл'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const runPreview = async (m: ImportMapping | null) => {
+    if (!file) return
+    setPending(true)
+    try {
+      setMapping(m)
+      setPreview(await mastersApi.importClientsPreview(file, m ?? undefined))
     } catch (e) {
       toast.error(errMessage(e, 'Не удалось разобрать файл'))
     } finally {
@@ -103,7 +148,7 @@ function ImportWizard() {
     if (!file) return
     setPending(true)
     try {
-      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed)
+      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed, mapping ?? undefined)
       setResult(r)
       toast.success(`Импортировано клиентов: ${r.created}`)
     } catch (e) {
@@ -128,16 +173,58 @@ function ImportWizard() {
   }
 
   if (result) return <ResultStep result={result} reverted={reverted} pending={pending} onRevert={runRevert} />
-  if (preview) return <PreviewStep preview={preview} pending={pending} onBack={() => setPreview(null)} onCommit={runCommit} />
-  return <UploadStep file={file} pending={pending} onPick={pickFile} onPreview={runPreview} />
+  if (preview) {
+    return (
+      <PreviewStep
+        preview={preview}
+        pending={pending}
+        onBack={() => setPreview(null)}
+        onCommit={runCommit}
+      />
+    )
+  }
+  if (inspect) {
+    return (
+      <MappingStep
+        // Remount on a sheet / header-row change: the column indices and their meaning change with
+        // it, so the selects must re-seed from the FRESH auto-guess instead of keeping stale picks.
+        key={`${inspect.sheetIndex}-${inspect.headerRow}`}
+        inspect={inspect}
+        pending={pending}
+        onReinspect={reinspect}
+        onBack={() => setInspect(null)}
+        onContinue={runPreview}
+      />
+    )
+  }
+  return <UploadStep file={file} pending={pending} onPick={pickFile} onInspect={runInspect} />
 }
 
 /* ── Step 1: upload ─────────────────────────────────────────────────────────── */
 
 function UploadStep({
-  file, pending, onPick, onPreview,
-}: { file: File | null; pending: boolean; onPick: (f: File | null) => void; onPreview: () => void }) {
+  file, pending, onPick, onInspect,
+}: { file: File | null; pending: boolean; onPick: (f: File | null) => void; onInspect: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const [downloading, setDownloading] = useState(false)
+
+  const downloadTemplate = async () => {
+    setDownloading(true)
+    try {
+      const blob = await mastersApi.downloadClientImportTemplate('xlsx')
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'qleex-clients-template.xlsx'
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      toast.error(errMessage(e, 'Не удалось скачать шаблон'))
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   return (
     <div className="space-y-4">
       <button
@@ -152,8 +239,8 @@ function UploadStep({
           CSV, Excel (.xlsx) или контакты телефона (.vcf) — до 10 МБ
         </span>
         <span className="text-xs text-text-secondary">
-          Подойдёт выгрузка из YCLIENTS, DIKIDI, Altegio, Арники или обычная таблица.
-          Колонки: Имя, Телефон, Email, Дата рождения, Комментарий (в любом порядке)
+          Подойдёт выгрузка из YCLIENTS, DIKIDI, Altegio, Арники или обычная таблица —
+          колонки вы сопоставите на следующем шаге
         </span>
       </button>
       <input
@@ -167,20 +254,187 @@ function UploadStep({
           e.target.value = ''
         }}
       />
-      <div className="flex gap-2">
-        <Button onClick={onPreview} disabled={!file || pending} data-testid="import-preview-btn">
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={onInspect} disabled={!file || pending} data-testid="import-inspect-btn">
           {pending ? <Loader2 size={16} className="animate-spin" /> : null}
-          Проверить файл
+          Продолжить
+        </Button>
+        <Button
+          variant="outline"
+          onClick={downloadTemplate}
+          disabled={downloading}
+          data-testid="import-template-btn"
+        >
+          {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+          Скачать шаблон
         </Button>
         <Button asChild variant="outline">
           <Link href="/master/clients">Отмена</Link>
+        </Button>
+      </div>
+      <p className="text-xs text-text-secondary">
+        Нет выгрузки? Скачайте шаблон, заполните его в Excel и загрузите обратно.
+      </p>
+    </div>
+  )
+}
+
+/* ── Step 2: column mapping ─────────────────────────────────────────────────── */
+
+/**
+ * The step that makes the import survive an unfamiliar file. The automatic guess is pre-filled, but
+ * every column — plus the sheet and the header row — stays overridable, because no Russian beauty CRM
+ * documents the layout of its EXPORT and an unrecognised header is the normal case, not the failure
+ * case. DIKIDI and YCLIENTS both ship this screen, so it is also the interaction masters already know.
+ */
+function MappingStep({
+  inspect, pending, onReinspect, onBack, onContinue,
+}: {
+  inspect: ClientImportInspect
+  pending: boolean
+  onReinspect: (m: ImportMapping) => void
+  onBack: () => void
+  onContinue: (m: ImportMapping) => void
+}) {
+  // Keyed by file column index, seeded from the server's auto-guess. The parent remounts this
+  // component when the sheet or header row changes, so the seed is always the fresh guess.
+  const [columns, setColumns] = useState<Record<number, ImportColumn | ''>>(() => {
+    const seed: Record<number, ImportColumn | ''> = {}
+    for (const c of inspect.columns) seed[c.index] = c.autoMapped ?? NOT_IMPORTED
+    return seed
+  })
+
+  const chosen = Object.values(columns).filter(Boolean) as ImportColumn[]
+  const hasIdentity = chosen.includes('NAME') || chosen.includes('PHONE')
+  // The backend resolves a collision by taking the lowest column index; say so rather than let the
+  // master discover it in the preview.
+  const duplicated = chosen.filter((v, i) => chosen.indexOf(v) !== i)
+
+  const buildMapping = (): ImportMapping => ({
+    sheetIndex: inspect.sheetIndex,
+    headerRow: inspect.headerRow,
+    columns: Object.fromEntries(
+      Object.entries(columns).filter(([, v]) => v !== NOT_IMPORTED),
+    ) as Record<number, ImportColumn>,
+  })
+
+  return (
+    <div className="space-y-4">
+      {!inspect.mappable ? (
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="import-mapping-required">
+          Не удалось определить колонки автоматически. Укажите вручную, где имя и телефон клиента.
+        </p>
+      ) : (
+        <p className="rounded-xl bg-surface-tinted px-3 py-2 text-xs text-text-secondary">
+          Мы распознали колонки автоматически — проверьте и поправьте, если что-то не так.
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        {inspect.sheets.length > 1 ? (
+          <label htmlFor="import-sheet" className="text-xs text-text-secondary">
+            Лист
+            <select
+              id="import-sheet"
+              className="ml-2 rounded-lg border border-border-rest px-2 py-1 text-sm text-text-primary"
+              value={inspect.sheetIndex}
+              disabled={pending}
+              data-testid="import-sheet-select"
+              onChange={e => onReinspect({ sheetIndex: Number(e.target.value) })}
+            >
+              {inspect.sheets.map(s => (
+                <option key={s.index} value={s.index}>{s.name} ({s.rowCount} строк)</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+
+        <label htmlFor="import-headerrow" className="text-xs text-text-secondary">
+          Строка заголовка
+          <select
+            id="import-headerrow"
+            className="ml-2 rounded-lg border border-border-rest px-2 py-1 text-sm text-text-primary"
+            value={inspect.headerRow}
+            disabled={pending}
+            data-testid="import-headerrow-select"
+            onChange={e => onReinspect({ sheetIndex: inspect.sheetIndex, headerRow: Number(e.target.value) })}
+          >
+            {/* Candidates first, then a plain window, so a file we guessed wrong is still recoverable. */}
+            {Array.from(new Set([...inspect.headerRowCandidates, ...Array.from({ length: 10 }, (_, i) => i)]))
+              .sort((a, b) => a - b)
+              .map(r => <option key={r} value={r}>Строка {r + 1}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-border-rest">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-surface-tinted text-xs text-text-secondary">
+            <tr>
+              <th className="px-3 py-2 font-medium">Колонка файла</th>
+              <th className="px-3 py-2 font-medium">Примеры значений</th>
+              <th className="px-3 py-2 font-medium">Поле в Qleex</th>
+            </tr>
+          </thead>
+          <tbody>
+            {inspect.columns.map(col => (
+              <tr key={col.index} className="border-t border-border-rest/60">
+                <td className="px-3 py-2 font-medium">
+                  {col.header || <span className="text-text-secondary">Колонка {col.index + 1}</span>}
+                </td>
+                <td className="px-3 py-2 text-xs text-text-secondary">
+                  {col.samples.length ? col.samples.join(' · ') : '—'}
+                </td>
+                <td className="px-3 py-2">
+                  <select
+                    className="w-full rounded-lg border border-border-rest px-2 py-1 text-sm"
+                    value={columns[col.index] ?? NOT_IMPORTED}
+                    aria-label={`Поле для колонки «${col.header || col.index + 1}»`}
+                    data-testid={`import-col-${col.index}`}
+                    onChange={e => setColumns(prev => ({ ...prev, [col.index]: e.target.value as ImportColumn | '' }))}
+                  >
+                    <option value={NOT_IMPORTED}>Не импортировать</option>
+                    {inspect.fields.map(f => (
+                      <option key={f.value} value={f.value}>{f.label}</option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {duplicated.length > 0 ? (
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Одно поле выбрано у нескольких колонок — будет использована первая слева.
+        </p>
+      ) : null}
+
+      {!hasIdentity ? (
+        <p className="text-xs text-text-secondary">
+          Укажите хотя бы «Имя» или «Телефон» — без них клиента невозможно опознать.
+        </p>
+      ) : null}
+
+      <div className="flex gap-2">
+        <Button
+          onClick={() => onContinue(buildMapping())}
+          disabled={pending || !hasIdentity}
+          data-testid="import-preview-btn"
+        >
+          {pending ? <Loader2 size={16} className="animate-spin" /> : null}
+          Проверить файл
+        </Button>
+        <Button onClick={onBack} variant="outline" disabled={pending}>
+          <ArrowLeft size={16} /> Другой файл
         </Button>
       </div>
     </div>
   )
 }
 
-/* ── Step 2: dry-run preview ────────────────────────────────────────────────── */
+/* ── Step 3: dry-run preview ────────────────────────────────────────────────── */
 
 function PreviewStep({
   preview, pending, onBack, onCommit,
@@ -257,7 +511,7 @@ function PreviewStep({
           Импортировать
         </Button>
         <Button onClick={onBack} variant="outline" disabled={pending}>
-          <ArrowLeft size={16} /> Другой файл
+          <ArrowLeft size={16} /> Назад
         </Button>
       </div>
     </div>
@@ -281,7 +535,7 @@ function PreviewRow({ row }: { row: ClientImportRow }) {
   )
 }
 
-/* ── Step 3: result + revert ────────────────────────────────────────────────── */
+/* ── Step 4: result + revert ────────────────────────────────────────────────── */
 
 function ResultStep({
   result, reverted, pending, onRevert,

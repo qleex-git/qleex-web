@@ -3,13 +3,15 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
-// mastersApi.importClients* are mocked to return the ALREADY-UNWRAPPED DTO (the real methods do
+// mastersApi.* are mocked to return the ALREADY-UNWRAPPED DTO (the real methods do
 // `.then(r => r.data.data!)`), so resolve with the bare object, not an ApiResponse envelope.
 vi.mock('@/lib/api', () => ({
   mastersApi: {
+    inspectClientImport: vi.fn(),
     importClientsPreview: vi.fn(),
     importClientsCommit: vi.fn(),
     importClientsRevert: vi.fn(),
+    downloadClientImportTemplate: vi.fn(),
   },
 }))
 
@@ -27,9 +29,50 @@ import ClientImportPage from '../page'
 import { mastersApi } from '@/lib/api'
 import { notFound } from 'next/navigation'
 
+const mockInspect = vi.mocked(mastersApi.inspectClientImport)
 const mockPreview = vi.mocked(mastersApi.importClientsPreview)
 const mockCommit = vi.mocked(mastersApi.importClientsCommit)
+const mockTemplate = vi.mocked(mastersApi.downloadClientImportTemplate)
 const mockNotFound = vi.mocked(notFound)
+
+const FIELDS = [
+  { value: 'NAME', label: 'Имя' },
+  { value: 'PHONE', label: 'Телефон' },
+  { value: 'EMAIL', label: 'Email' },
+  { value: 'BIRTHDAY', label: 'Дата рождения' },
+  { value: 'NOTE', label: 'Комментарий' },
+  { value: 'VISIT_DATE', label: 'Дата последнего визита' },
+  { value: 'SPEND', label: 'Сумма' },
+  { value: 'VISITS', label: 'Количество визитов' },
+]
+
+const inspectData = {
+  format: 'CSV',
+  sheets: [],
+  sheetIndex: 0,
+  headerRow: 0,
+  headerRowCandidates: [0],
+  columns: [
+    { index: 0, header: 'Имя', samples: ['Анна', 'Борис'], autoMapped: 'NAME' },
+    { index: 1, header: 'Телефон', samples: ['+79001112233'], autoMapped: 'PHONE' },
+    { index: 2, header: 'Штрихкод', samples: ['A-1'], autoMapped: null },
+  ],
+  autoMapping: { 0: 'NAME', 1: 'PHONE' },
+  fields: FIELDS,
+  mappable: true,
+  columnMappingSupported: true,
+}
+
+/** A file whose headers we could not recognise — the case manual mapping exists for. */
+const unmappableInspect = {
+  ...inspectData,
+  columns: [
+    { index: 0, header: 'Столбец А', samples: ['Анна'], autoMapped: null },
+    { index: 1, header: 'Столбец Б', samples: ['+79001112233'], autoMapped: null },
+  ],
+  autoMapping: {},
+  mappable: false,
+}
 
 const previewData = {
   totalRows: 2,
@@ -39,6 +82,8 @@ const previewData = {
   toLink: 1,
   toSkip: 0,
   degraded: 0,
+  sheetIndex: 0,
+  headerRow: 0,
   rows: [
     { rowNumber: 1, name: 'Анна', phone: '+79001112233', email: null, action: 'CREATE', existingClientId: null, degraded: false, issues: [] },
     { rowNumber: 2, name: 'Борис', phone: '+79002223344', email: null, action: 'LINK_EXISTING', existingClientId: 'c1', degraded: false, issues: [] },
@@ -46,6 +91,18 @@ const previewData = {
 }
 
 const csvFile = () => new File(['name,phone\nАнна,+79001112233'], 'clients.csv', { type: 'text/csv' })
+
+/** Upload → inspect → mapping step. Returns the user-event instance for further interaction. */
+async function reachMappingStep(shape: unknown = inspectData) {
+  mockInspect.mockResolvedValue(shape as never)
+  const user = userEvent.setup()
+  const { container } = render(<ClientImportPage />)
+  const input = container.querySelector('input[type="file"]') as HTMLInputElement
+  await user.upload(input, csvFile())
+  await user.click(screen.getByTestId('import-inspect-btn'))
+  await waitFor(() => expect(mockInspect).toHaveBeenCalled())
+  return user
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -59,37 +116,86 @@ describe('Client Import Page', () => {
     expect(mockNotFound).toHaveBeenCalled()
   })
 
-  it('renders the upload step (preview button disabled until a file is picked) when the flag is on', () => {
+  it('renders the upload step with the template download and a disabled continue button', () => {
     render(<ClientImportPage />)
     expect(screen.getByRole('heading', { name: 'Импорт базы клиентов' })).toBeInTheDocument()
-    expect(screen.getByTestId('import-preview-btn')).toBeDisabled()
+    expect(screen.getByTestId('import-inspect-btn')).toBeDisabled()
+    expect(screen.getByTestId('import-template-btn')).toBeEnabled()
   })
 
-  it('runs a dry-run preview → shows the summary, a row and the commit button', async () => {
+  it('downloads the xlsx template', async () => {
+    mockTemplate.mockResolvedValue(new Blob(['x']) as never)
+    // jsdom implements neither of these; the component only needs them to not throw.
+    URL.createObjectURL = vi.fn(() => 'blob:mock')
+    URL.revokeObjectURL = vi.fn()
+    const user = userEvent.setup()
+    render(<ClientImportPage />)
+    await user.click(screen.getByTestId('import-template-btn'))
+    await waitFor(() => expect(mockTemplate).toHaveBeenCalledWith('xlsx'))
+  })
+
+  it('shows the mapping step pre-filled with the automatic guess', async () => {
+    await reachMappingStep()
+    expect(screen.getByTestId('import-col-0')).toHaveValue('NAME')
+    expect(screen.getByTestId('import-col-1')).toHaveValue('PHONE')
+    // An unrecognised column stays unmapped rather than being force-fitted to some field.
+    expect(screen.getByTestId('import-col-2')).toHaveValue('')
+    expect(screen.getByText('Анна · Борис')).toBeInTheDocument()
+  })
+
+  it('sends the master-corrected mapping to preview, not the original guess', async () => {
+    mockPreview.mockResolvedValue(previewData as never)
+    const user = await reachMappingStep()
+
+    // The master decides the "Штрихкод" column is really the client's note.
+    await user.selectOptions(screen.getByTestId('import-col-2'), 'NOTE')
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    await waitFor(() => expect(mockPreview).toHaveBeenCalledTimes(1))
+    expect(mockPreview).toHaveBeenCalledWith(expect.any(File), {
+      sheetIndex: 0,
+      headerRow: 0,
+      columns: { 0: 'NAME', 1: 'PHONE', 2: 'NOTE' },
+    })
+  })
+
+  it('blocks an unmappable file until name or phone is chosen', async () => {
+    const user = await reachMappingStep(unmappableInspect)
+
+    expect(screen.getByTestId('import-mapping-required')).toBeInTheDocument()
+    expect(screen.getByTestId('import-preview-btn')).toBeDisabled()
+
+    await user.selectOptions(screen.getByTestId('import-col-1'), 'PHONE')
+    expect(screen.getByTestId('import-preview-btn')).toBeEnabled()
+  })
+
+  it('re-inspects when the header row changes, so columns are re-read from the new row', async () => {
+    const user = await reachMappingStep()
+    mockInspect.mockClear()
+
+    await user.selectOptions(screen.getByTestId('import-headerrow-select'), '2')
+
+    await waitFor(() => expect(mockInspect).toHaveBeenCalledWith(expect.any(File), { sheetIndex: 0, headerRow: 2 }))
+  })
+
+  it('skips the mapping step for a vCard (nothing to map)', async () => {
+    mockInspect.mockResolvedValue({ ...inspectData, format: 'VCARD', columnMappingSupported: false, columns: [] } as never)
     mockPreview.mockResolvedValue(previewData as never)
     const user = userEvent.setup()
     const { container } = render(<ClientImportPage />)
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    await user.upload(input, csvFile())
-    await user.click(screen.getByTestId('import-preview-btn'))
+    await user.upload(input, new File(['BEGIN:VCARD'], 'contacts.vcf', { type: 'text/vcard' }))
+    await user.click(screen.getByTestId('import-inspect-btn'))
 
     await waitFor(() => expect(mockPreview).toHaveBeenCalledTimes(1))
     expect(await screen.findByTestId('import-commit-btn')).toBeInTheDocument()
-    // Both parsed rows render (CREATE + LINK_EXISTING). Row names are unique — unlike the action
-    // labels, which also appear as summary-stat headers (e.g. «Привязать» shows twice by design).
-    expect(screen.getByText('Анна')).toBeInTheDocument()
-    expect(screen.getByText('Борис')).toBeInTheDocument()
-    expect(screen.getAllByText('Привязать').length).toBeGreaterThanOrEqual(1) // LINK_EXISTING badge + stat
+    expect(screen.queryByTestId('import-col-0')).not.toBeInTheDocument()
   })
 
   it('blocks the commit until the 152-FZ attestation is ticked', async () => {
     mockPreview.mockResolvedValue(previewData as never)
-    const user = userEvent.setup()
-    const { container } = render(<ClientImportPage />)
-
-    const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    await user.upload(input, csvFile())
+    const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
 
     expect(await screen.findByTestId('import-commit-btn')).toBeDisabled()
@@ -97,40 +203,40 @@ describe('Client Import Page', () => {
     expect(screen.getByTestId('import-commit-btn')).toBeEnabled()
   })
 
-  it('commits the import with the attestation → shows the result with the done button', async () => {
+  it('commits with the attestation AND the mapping, then shows the result', async () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0, skippedEmpty: 0,
     } as never)
-    const user = userEvent.setup()
-    const { container } = render(<ClientImportPage />)
-
-    const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    await user.upload(input, csvFile())
+    const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
     await user.click(await screen.findByTestId('import-consent-checkbox'))
     await user.click(screen.getByTestId('import-commit-btn'))
 
     await waitFor(() => expect(mockCommit).toHaveBeenCalledTimes(1))
-    // The attestation must actually reach the API — a checkbox that only gates the button is theatre.
-    expect(mockCommit).toHaveBeenCalledWith(expect.any(File), expect.any(String), true)
+    // The mapping used for the preview MUST be the one committed — otherwise the master approves one
+    // reading of the file and a different one is written.
+    expect(mockCommit).toHaveBeenCalledWith(
+      expect.any(File),
+      expect.any(String),
+      true,
+      { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE' } },
+    )
     expect(await screen.findByTestId('import-done-btn')).toBeInTheDocument()
     expect(screen.getByText(/Импорт завершён/)).toBeInTheDocument()
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {
-    mockPreview.mockResolvedValue(previewData as never)
+    mockInspect.mockResolvedValue(inspectData as never)
     const user = userEvent.setup()
     const { container } = render(<ClientImportPage />)
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    const xlsx = new File(['PK'], 'yclients-export.xlsx', {
+    await user.upload(input, new File(['PK'], 'yclients-export.xlsx', {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    })
-    await user.upload(input, xlsx)
-    // Rejected files never reach the preview button's enabled state.
-    expect(screen.getByTestId('import-preview-btn')).toBeEnabled()
-    await user.click(screen.getByTestId('import-preview-btn'))
-    await waitFor(() => expect(mockPreview).toHaveBeenCalledTimes(1))
+    }))
+    expect(screen.getByTestId('import-inspect-btn')).toBeEnabled()
+    await user.click(screen.getByTestId('import-inspect-btn'))
+    await waitFor(() => expect(mockInspect).toHaveBeenCalledTimes(1))
   })
 })

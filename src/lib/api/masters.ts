@@ -21,6 +21,8 @@ import type {
   ClientImportPreview,
   ClientImportResult,
   ClientImportRevertResult,
+  ClientImportInspect,
+  ImportMapping,
   PortfolioPhoto,
   PresignedUrlResponse,
   RevenueByDay,
@@ -378,9 +380,23 @@ export const mastersApi = {
   // ─── Client-base import (T1.2) — gated by backend app.clients.import.enabled ──
   // Multipart. The shared `api` instance defaults to Content-Type: application/json, so we override
   // it per-call and let axios fill the multipart boundary for the FormData body.
-  importClientsPreview: (file: File) => {
+  // The mapping travels as a JSON string in a multipart field — the body itself is the file.
+  // Omitted when the master accepted the automatic guess, so the backend keeps guessing.
+  inspectClientImport: (file: File, mapping?: ImportMapping) => {
     const fd = new FormData()
     fd.append('file', file)
+    if (mapping) fd.append('mapping', JSON.stringify(mapping))
+    return api
+      .post<ApiResponse<ClientImportInspect>>('/app/masters/me/clients/import/inspect', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then(r => r.data.data!)
+  },
+
+  importClientsPreview: (file: File, mapping?: ImportMapping) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    if (mapping) fd.append('mapping', JSON.stringify(mapping))
     return api
       .post<ApiResponse<ClientImportPreview>>('/app/masters/me/clients/import/preview', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -388,13 +404,20 @@ export const mastersApi = {
       .then(r => r.data.data!)
   },
 
+  /** Blank template for masters with nothing to export. Returns the raw file (not ApiResponse-wrapped). */
+  downloadClientImportTemplate: (format: 'xlsx' | 'csv' = 'xlsx') =>
+    api
+      .get<Blob>(`/app/masters/me/clients/import/template?format=${format}`, { responseType: 'blob' })
+      .then(r => r.data),
+
   // `consentConfirmed` is the master's 152-ФЗ attestation from the upload screen — the backend
   // rejects the commit without it (it defaults to false server-side, so it must be sent explicitly).
-  importClientsCommit: (file: File, idempotencyKey: string, consentConfirmed: boolean) => {
+  importClientsCommit: (file: File, idempotencyKey: string, consentConfirmed: boolean, mapping?: ImportMapping) => {
     const fd = new FormData()
     fd.append('file', file)
     fd.append('idempotencyKey', idempotencyKey)
     fd.append('consentConfirmed', String(consentConfirmed))
+    if (mapping) fd.append('mapping', JSON.stringify(mapping))
     return api
       .post<ApiResponse<ClientImportResult>>('/app/masters/me/clients/import/commit', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },

@@ -771,6 +771,56 @@ export interface ClientImportPreview {
   toSkip: number
   degraded: number
   rows: ClientImportRow[]
+  sheetIndex: number
+  headerRow: number
+}
+
+// ─── Import mapping (Phase 1) ───────────────────────────────────────────────
+// The automatic guess is best-effort by construction: no Russian beauty CRM documents the column
+// layout of its EXPORT, so an unrecognised header is normal. `/inspect` returns the file's shape and
+// the master corrects it; ImportMapping is that correction, sent back with preview and commit.
+
+export type ImportColumn =
+  | 'NAME' | 'PHONE' | 'EMAIL' | 'BIRTHDAY' | 'NOTE' | 'VISIT_DATE' | 'SPEND' | 'VISITS'
+
+export interface ImportMapping {
+  sheetIndex?: number
+  headerRow?: number
+  /** File column index → canonical field. An index left out is simply not imported. */
+  columns?: Record<number, ImportColumn>
+}
+
+export interface ClientImportInspectSheet {
+  index: number
+  name: string
+  rowCount: number
+}
+
+export interface ClientImportInspectColumn {
+  index: number
+  header: string
+  samples: string[]
+  autoMapped: ImportColumn | null
+}
+
+export interface ClientImportField {
+  value: ImportColumn
+  label: string
+}
+
+export interface ClientImportInspect {
+  format: 'CSV' | 'XLSX' | 'VCARD' | 'GOOGLE_CONTACTS' | 'MANUAL'
+  sheets: ClientImportInspectSheet[]
+  sheetIndex: number
+  headerRow: number
+  headerRowCandidates: number[]
+  columns: ClientImportInspectColumn[]
+  autoMapping: Record<number, ImportColumn>
+  fields: ClientImportField[]
+  /** False when neither name nor phone was recognised — the UI must require a manual mapping. */
+  mappable: boolean
+  /** vCard carries no columns — the wizard skips the mapping step. */
+  columnMappingSupported: boolean
 }
 
 export interface ClientImportResult {
