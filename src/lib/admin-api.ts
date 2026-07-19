@@ -115,7 +115,7 @@ export const adminApi = {
   bookingChat: (bookingId: string) =>
     api.get<ApiResponse<AdminChatMessage[]>>(`/admin/bookings/${bookingId}/chat`),
 
-  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string; q?: string } = {}) =>
+  listAudit: (params: { page?: number; size?: number; action?: string; actorId?: string; entityType?: string; entityId?: string; from?: string; to?: string; q?: string; refKey?: string; refId?: string } = {}) =>
     api.get<ApiResponse<AuditPage>>('/admin/audit', { params }),
 
   // Distinct action values present in the log — drives the audit action picker

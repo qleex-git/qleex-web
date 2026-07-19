@@ -44,8 +44,20 @@ const AUDIT_CODECS = {
   entityId: stringCodec(''),
   from: stringCodec(''),
   to: stringCodec(''),
+  refKey: stringCodec(''),
+  refId: stringCodec(''),
 }
 const AUDIT_DEBOUNCE_KEYS = ['q', 'actorId', 'entityId'] as const
+
+// Russian labels for the metadata-reference pivot chip (mirrors the backend KNOWN_REF_KEYS).
+const REF_KEY_LABELS: Record<string, string> = {
+  clientId: 'Клиент', survivorId: 'Клиент',
+  serviceId: 'Услуга', masterId: 'Мастер',
+  bookingId: 'Бронь', oldBookingId: 'Бронь', newBookingId: 'Бронь',
+  createdBy: 'Пользователь', approvedBy: 'Пользователь', rejectedBy: 'Пользователь',
+  clearedPriorApprovedBy: 'Пользователь', assignedTo: 'Пользователь', previousAssignee: 'Пользователь',
+  recipientUserId: 'Пользователь',
+}
 
 function ActorCell({ event }: { event: AuditEvent }) {
   if (!event.actorId) return <span className="text-text-muted">Система</span>
@@ -82,8 +94,9 @@ function AdminAuditContent() {
     codecs: AUDIT_CODECS,
     debounceKeys: AUDIT_DEBOUNCE_KEYS as unknown as (keyof typeof AUDIT_CODECS)[],
   })
-  const { page, size, q, action, actorId, entityType, entityId, from, to } = filters
+  const { page, size, q, action, actorId, entityType, entityId, from, to, refKey, refId } = filters
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null)
+  const refPivot = refKey && refId
 
   const params = {
     page, size,
@@ -94,6 +107,7 @@ function AdminAuditContent() {
     ...(entityId ? { entityId } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
+    ...(refPivot ? { refKey, refId } : {}),
   }
 
   // Exclude size + page from the badge count — they aren't "filters".
@@ -243,6 +257,21 @@ function AdminAuditContent() {
       />
 
       {searchBar}
+
+      {refPivot && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+          <span className="text-text-muted">Связано с объектом</span>
+          <span className="font-medium">{REF_KEY_LABELS[refKey] ?? refKey}</span>
+          <span className="font-mono text-xs text-text-muted break-all">{refId.slice(0, 8)}…</span>
+          <button
+            onClick={() => setFilters({ refKey: '', refId: '', page: 0 })}
+            className="ml-auto rounded-lg px-2 py-0.5 text-text-muted hover:bg-surface-tinted transition-colors"
+            aria-label="Сбросить фильтр по объекту"
+          >
+            ✕ Сбросить
+          </button>
+        </div>
+      )}
 
       <DataSurface
         items={events}

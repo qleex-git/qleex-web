@@ -122,7 +122,14 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[11px] font-mono text-text-muted break-all">{r.id}</span>
+                  <Link
+                    href={`/admin/audit?refKey=${encodeURIComponent(r.key)}&refId=${encodeURIComponent(r.id)}`}
+                    onClick={onNavigate}
+                    className="text-[11px] font-mono text-text-muted hover:underline break-all"
+                    title="Показать все события с этим объектом"
+                  >
+                    {r.id}
+                  </Link>
                   <CopyIdButton id={r.id} />
                 </div>
               </div>
