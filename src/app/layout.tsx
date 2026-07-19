@@ -140,6 +140,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
+        {/* Legacy iOS standalone signal. Next's `appleWebApp` metadata emits only
+            the standard `mobile-web-app-capable`; iOS 16.4–17 still keys splash-
+            screen + standalone launch off the apple-prefixed meta, so emit both. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <AppleSplashLinks />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
         {emitSiteSchema && (
