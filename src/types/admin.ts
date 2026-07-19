@@ -11,12 +11,23 @@ import type { components } from './api-generated'
 
 export type AdminUser           = components['schemas']['AdminUserDto']
 export type Stats               = components['schemas']['StatsDto']
-// AuditEventDto gained actorName / actorRole / userAgent on the backend
-// (resolved actor display + UA surfacing). Hand-merged until the next gen:api.
+/** A UUID reference resolved to a display name at read time — the raw id is always kept. */
+export type ResolvedRef = {
+  key: string
+  /** CLIENT | SERVICE | MASTER | BOOKING */
+  type: string
+  label: string
+  id: string
+  name?: string | null
+}
+// AuditEventDto gained actorName / actorRole / userAgent, then title / resolvedRefs
+// (read-time humanisation) on the backend. Hand-merged until the next gen:api.
 export type AuditEvent          = components['schemas']['AuditEventDto'] & {
   actorName?: string | null
   actorRole?: string | null
   userAgent?: string | null
+  title?: string | null
+  resolvedRefs?: ResolvedRef[] | null
 }
 export type AuditPage           = components['schemas']['AuditPageDto']
 export type AdminChatMessage    = components['schemas']['AdminBookingChatMessageDto']

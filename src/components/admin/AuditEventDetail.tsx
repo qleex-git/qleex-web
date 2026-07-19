@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Globe, Clock, User as UserIcon, Hash, FileText, Monitor } from 'lucide-react'
+import { Globe, Clock, User as UserIcon, Hash, FileText, Monitor, Link2 } from 'lucide-react'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import type { AuditEvent } from '@/types/admin'
 import { classifyAction, humanizeAction, CATEGORY_BADGE, SEVERITY_DOT, SEVERITY_LABEL } from '@/lib/audit-taxonomy'
@@ -99,6 +99,9 @@ function Field({ icon: Icon, label, children }: { icon: typeof Globe; label: str
 export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onNavigate?: () => void }) {
   const { category, categoryLabel, severity } = classifyAction(event.action)
   const rel = relativeTime(event.createdAt)
+  const refs = event.resolvedRefs ?? []
+  const highlights = refs.filter((r) => r.key !== 'entity')
+  const entityRef = refs.find((r) => r.key === 'entity')
 
   return (
     <div className="space-y-4 px-1">
@@ -112,9 +115,32 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
         </span>
       </div>
       <div>
-        <p className="text-sm font-medium">{humanizeAction(event.action)}</p>
+        <p className="text-sm font-medium">{event.title || humanizeAction(event.action)}</p>
         <code className="text-[11px] font-mono text-text-muted">{event.action}</code>
       </div>
+
+      {highlights.length > 0 && (
+        <Field icon={Link2} label="Связанные объекты">
+          <div className="space-y-2.5">
+            {highlights.map((r) => (
+              <div key={r.key}>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-text-muted">{r.label}:</span>
+                  {r.name ? (
+                    <span className="text-sm font-medium">{r.name}</span>
+                  ) : (
+                    <span className="text-sm text-text-muted">не найдено</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[11px] font-mono text-text-muted break-all">{r.id}</span>
+                  <CopyIdButton id={r.id} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Field>
+      )}
 
       <Field icon={UserIcon} label="Кто выполнил">
         {event.actorId ? (
@@ -137,7 +163,7 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
 
       {event.entityType && (
         <Field icon={Hash} label="Объект">
-          <p className="text-sm font-medium">{event.entityType}</p>
+          <p className="text-sm font-medium">{event.entityType}{entityRef?.name ? ` · ${entityRef.name}` : ''}</p>
           {event.entityId && (
             <div className="flex items-center gap-2 mt-1">
               <Link
