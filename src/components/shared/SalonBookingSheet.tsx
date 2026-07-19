@@ -108,8 +108,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
     }
   }, [authSheetOpen])
 
-  const { data: catalog } = useSalonCatalog(salonId)
-  const { data: masters } = useSalonServiceMasters(salonId, serviceId)
+  const { data: catalog, isLoading: catalogLoading, isError: catalogError } = useSalonCatalog(salonId)
+  const { data: masters, isLoading: mastersLoading, isError: mastersError } = useSalonServiceMasters(salonId, serviceId)
   const { data: anySlots, isLoading: slotsLoading } = useSalonAnySlots(salonId, date, serviceId, sortMode === 'recommended' ? 'RECOMMENDED' : undefined)
 
   // Preselect a specific master handed in via initialMasterId (e.g. tapped on a
@@ -249,22 +249,32 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
         {/* ═══ STEP 1: SERVICE ═══ */}
         {step === 'service' && (
           <div className="space-y-2" data-testid="step-service">
-            {catalog?.map(service => (
-              <button
-                key={service.key}
-                onClick={() => { setServiceId(service.id); setStep('master') }}
-                className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30"
-              >
-                <div>
-                  <p className="text-[14px] font-medium text-foreground">{service.name}</p>
-                  <div className="flex items-center gap-2 mt-0.5 text-[11px] text-foreground/50">
-                    <span>{service.minPriceKopecks === service.maxPriceKopecks ? `${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽` : `от ${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽`}</span>
-                    <span className="flex items-center gap-0.5"><Clock size={9} /> {service.minDurationMinutes} мин</span>
+            {catalogLoading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} data-testid="step-service-skeleton" className="h-[62px] rounded-xl motion-shimmer" />
+              ))
+            ) : catalogError ? (
+              <p className="py-8 text-center text-[13px] text-foreground/50">Не удалось загрузить услуги. Попробуйте позже.</p>
+            ) : !catalog || catalog.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-foreground/50">У салона пока нет услуг для записи</p>
+            ) : (
+              catalog.map(service => (
+                <button
+                  key={service.key}
+                  onClick={() => { setServiceId(service.id); setStep('master') }}
+                  className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30"
+                >
+                  <div>
+                    <p className="text-[14px] font-medium text-foreground">{service.name}</p>
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-foreground/50">
+                      <span>{service.minPriceKopecks === service.maxPriceKopecks ? `${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽` : `от ${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽`}</span>
+                      <span className="flex items-center gap-0.5"><Clock size={9} /> {service.minDurationMinutes} мин</span>
+                    </div>
                   </div>
-                </div>
-                <ChevronLeft size={14} className="rotate-180 text-foreground/30" />
-              </button>
-            ))}
+                  <ChevronLeft size={14} className="rotate-180 text-foreground/30" />
+                </button>
+              ))
+            )}
           </div>
         )}
 
@@ -288,38 +298,49 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               </div>
             </button>
 
-            {/* Master list */}
-            {masters?.map(m => (
-              <button
-                key={m.salonMasterId}
-                disabled={m.onVacation}
-                onClick={() => { setIsAnyMaster(false); setSelectedMaster(m); setStep('time') }}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30',
-                  m.onVacation && 'opacity-50 cursor-not-allowed',
-                )}
-              >
-                {m.salonMasterAvatarUrl ? (
-                  <Image src={m.salonMasterAvatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
-                ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
-                    {m.salonMasterName.charAt(0)}
+            {/* Master list — «Любой мастер» above always works, so loading/error here degrade
+                gracefully rather than blanking the step. */}
+            {mastersLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} data-testid="step-master-skeleton" className="h-[68px] rounded-xl motion-shimmer" />
+              ))
+            ) : mastersError ? (
+              <p className="py-4 text-center text-[13px] text-foreground/50">
+                Не удалось загрузить мастеров — «Любой мастер» подберёт ближайшее время.
+              </p>
+            ) : (
+              masters?.map(m => (
+                <button
+                  key={m.salonMasterId}
+                  disabled={m.onVacation}
+                  onClick={() => { setIsAnyMaster(false); setSelectedMaster(m); setStep('time') }}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30',
+                    m.onVacation && 'opacity-50 cursor-not-allowed',
+                  )}
+                >
+                  {m.salonMasterAvatarUrl ? (
+                    <Image src={m.salonMasterAvatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+                      {m.salonMasterName.charAt(0)}
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <p className="text-[14px] font-medium text-foreground">{m.salonMasterName}</p>
+                    <div className="flex items-center gap-2 text-[11px] text-foreground/50">
+                      <span>{(m.priceKopecks / 100).toLocaleString('ru-RU')} ₽</span>
+                      <span>{m.durationMinutes} мин</span>
+                    </div>
                   </div>
-                )}
-                <div className="flex-1">
-                  <p className="text-[14px] font-medium text-foreground">{m.salonMasterName}</p>
-                  <div className="flex items-center gap-2 text-[11px] text-foreground/50">
-                    <span>{(m.priceKopecks / 100).toLocaleString('ru-RU')} ₽</span>
-                    <span>{m.durationMinutes} мин</span>
-                  </div>
-                </div>
-                {m.onVacation && (
-                  <span className="flex items-center gap-0.5 text-[10px] text-accent">
-                    <Palmtree size={10} /> Отпуск
-                  </span>
-                )}
-              </button>
-            ))}
+                  {m.onVacation && (
+                    <span className="flex items-center gap-0.5 text-[10px] text-accent">
+                      <Palmtree size={10} /> Отпуск
+                    </span>
+                  )}
+                </button>
+              ))
+            )}
           </div>
         )}
 
