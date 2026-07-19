@@ -200,14 +200,16 @@ async function doRefreshFetch(): Promise<RefreshOutcome> {
         broadcastToken(data.accessToken)
         return { status: 'ok', accessToken: data.accessToken }
       }
-      // Non-ok — capture the BFF's structured reason (best-effort; the body may be
-      // non-JSON). Diagnostic only: `status` still decides keep-vs-logout below.
-      let reason: string | undefined
-      try { reason = (await res.clone().json())?.reason } catch { /* non-JSON body */ }
       if (res.status === 401 && attempt === 0) {
         await new Promise((r) => setTimeout(r, 150))
         continue
       }
+      // Terminal non-ok — capture the BFF's structured reason (best-effort; the
+      // body may be non-JSON). Parsed HERE, after the grace-retry `continue`, so
+      // the benign retry path doesn't read+discard a body it never uses.
+      // Diagnostic only: `status` still decides keep-vs-logout below.
+      let reason: string | undefined
+      try { reason = (await res.clone().json())?.reason } catch { /* non-JSON body */ }
       // 401 (after the grace retry) / 403 = RT invalid/expired/revoked → definitive.
       if (res.status === 401 || res.status === 403) return { status: 'definitive', reason: reason ?? `http_${res.status}` }
       // 429 (BFF rate limit) / 503 (backend 5xx or unreachable, mapped by the BFF)

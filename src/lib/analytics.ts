@@ -107,7 +107,7 @@ export function track(eventName: string, properties?: Record<string, unknown>) {
   // INTENTIONAL (audit 08 MEDIUM, documented-not-changed): this gate drops
   // every event when analytics consent isn't GRANTED. On staff hosts
   // (master/admin/support) the ConsentProvider isn't mounted, so consent stays
-  // UNDECIDED and operational SLIs (auth_bootstrap, auth_force_logout,
+  // UNDECIDED and operational SLIs (auth_bootstrap, auth_session_terminated,
   // api_error) never emit from a staff session. This is a design decision —
   // staff telemetry routing is deferred, not a bug to silently "fix" here by
   // relaxing the consent gate. Revisit if staff-surface SLIs become required.

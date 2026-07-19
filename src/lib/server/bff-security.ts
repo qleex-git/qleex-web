@@ -120,29 +120,6 @@ const RT_COOKIE_NAME = 'qleex_rt'
 export const RT_COOKIE_PATH = '/'
 
 /**
- * Append a raw expired `Set-Cookie` that deletes the legacy `.qleex.com`-shared
- * `qleex_rt` left over from before the host-only cutover.
- *
- * Why a raw header and NOT `res.cookies.delete(...)`: Next's `ResponseCookies`
- * keys its internal map by cookie NAME only, so a `cookies.set('qleex_rt', …)`
- * (host-only) followed by `cookies.delete({name:'qleex_rt', domain:'.qleex.com'})`
- * would COLLAPSE to a single entry — the delete would clobber the freshly-set
- * host-only cookie. A distinct `Domain=.qleex.com` cookie is a SEPARATE cookie to
- * the browser, so emitting it as its own header line coexists with the host-only
- * one. MUST be called AFTER all `res.cookies.*` mutations (those re-serialise the
- * header; appending last preserves this line).
- */
-export function clearLegacyRtCookie(res: NextResponse, req: NextRequest): void {
-  const domain = legacyRtCookieDomain(req)
-  if (!domain) return
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-  res.headers.append(
-    'set-cookie',
-    `${RT_COOKIE_NAME}=; Path=/api/auth; Domain=${domain}; Max-Age=0; HttpOnly; SameSite=Lax${secure}`,
-  )
-}
-
-/**
  * Evict EVERY historical `qleex_rt` scope this app has ever set, so none can
  * shadow the current cookie (`Path=/`, host-only). A cookie is uniquely keyed by
  * (name, Domain, Path): setting the current cookie at `Path=/` does NOT overwrite
