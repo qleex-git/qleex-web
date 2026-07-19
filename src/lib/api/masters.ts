@@ -23,6 +23,7 @@ import type {
   ClientImportRevertResult,
   ClientImportInspect,
   ImportMapping,
+  ImportOptions,
   PortfolioPhoto,
   PresignedUrlResponse,
   RevenueByDay,
@@ -412,12 +413,19 @@ export const mastersApi = {
 
   // `consentConfirmed` is the master's 152-ФЗ attestation from the upload screen — the backend
   // rejects the commit without it (it defaults to false server-side, so it must be sent explicitly).
-  importClientsCommit: (file: File, idempotencyKey: string, consentConfirmed: boolean, mapping?: ImportMapping) => {
+  importClientsCommit: (
+    file: File,
+    idempotencyKey: string,
+    consentConfirmed: boolean,
+    mapping?: ImportMapping,
+    options?: ImportOptions,
+  ) => {
     const fd = new FormData()
     fd.append('file', file)
     fd.append('idempotencyKey', idempotencyKey)
     fd.append('consentConfirmed', String(consentConfirmed))
     if (mapping) fd.append('mapping', JSON.stringify(mapping))
+    if (options) fd.append('options', JSON.stringify(options))
     return api
       .post<ApiResponse<ClientImportResult>>('/app/masters/me/clients/import/commit', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },

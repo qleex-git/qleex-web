@@ -773,6 +773,8 @@ export interface ClientImportPreview {
   rows: ClientImportRow[]
   sheetIndex: number
   headerRow: number
+  /** Tag names in the file this master does not have yet — offered with an opt-in checkbox. */
+  newTags: string[]
 }
 
 // ─── Import mapping (Phase 1) ───────────────────────────────────────────────
@@ -781,7 +783,18 @@ export interface ClientImportPreview {
 // the master corrects it; ImportMapping is that correction, sent back with preview and commit.
 
 export type ImportColumn =
-  | 'NAME' | 'PHONE' | 'EMAIL' | 'BIRTHDAY' | 'NOTE' | 'VISIT_DATE' | 'SPEND' | 'VISITS'
+  | 'NAME' | 'LAST_NAME' | 'MIDDLE_NAME' | 'PHONE' | 'PHONE_EXTRA' | 'EMAIL' | 'BIRTHDAY'
+  | 'GENDER' | 'DISCOUNT' | 'CARD' | 'TAGS' | 'NOTE' | 'VISIT_DATE' | 'SPEND' | 'VISITS'
+
+/** Write-side switches, sent alongside the mapping. Mirrors the backend ImportOptions defaults. */
+export interface ImportOptions {
+  /** Create the tags found in the file. OFF by default — an opt-in checkbox in the preview step. */
+  createTags?: boolean
+  /** Enrich clients the master already has instead of only counting them. */
+  updateExisting?: boolean
+  /** Let file values replace data the master already has. OFF by default. */
+  overwriteExisting?: boolean
+}
 
 export interface ImportMapping {
   sheetIndex?: number
@@ -830,6 +843,10 @@ export interface ClientImportResult {
   skippedExistingAccount: number
   skippedDuplicateInFile: number
   skippedEmpty: number
+  /** Existing clients whose card gained data from the file. */
+  updated: number
+  tagsCreated: number
+  tagsAssigned: number
 }
 
 export interface ClientImportRevertResult {

@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 import { Upload, Loader2, ArrowLeft, CheckCircle2, Undo2, Download } from 'lucide-react'
 import type {
   ClientImportInspect, ClientImportPreview, ClientImportResult, ClientImportRow,
-  ClientImportRowAction, ImportColumn, ImportMapping,
+  ClientImportRowAction, ImportColumn, ImportMapping, ImportOptions,
 } from '@/types/api'
 
 // Matches the backend multipart cap (parser rejects >10MB; Spring rejects >11MB). Client-side check
@@ -162,11 +162,11 @@ function ImportWizard() {
     }
   }
 
-  const runCommit = async (consentConfirmed: boolean) => {
+  const runCommit = async (consentConfirmed: boolean, options: ImportOptions) => {
     if (!file) return
     setPending(true)
     try {
-      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed, mapping ?? undefined)
+      const r = await mastersApi.importClientsCommit(file, idempotencyKey, consentConfirmed, mapping ?? undefined, options)
       setResult(r)
       toast.success(`Импортировано клиентов: ${r.created}`)
     } catch (e) {
@@ -457,11 +457,22 @@ function MappingStep({
 
 function PreviewStep({
   preview, pending, onBack, onCommit,
-}: { preview: ClientImportPreview; pending: boolean; onBack: () => void; onCommit: (consent: boolean) => void }) {
+}: {
+  preview: ClientImportPreview
+  pending: boolean
+  onBack: () => void
+  onCommit: (consent: boolean, options: ImportOptions) => void
+}) {
   // 152-ФЗ ч. 3 ст. 6 — the master is the оператор ПДн of this list and instructs Qleex to process it
   // on their behalf. Attested here (after they've seen exactly what will be imported), sent with the
   // commit, and recorded in the audit trail with the file's hash. The backend re-checks it.
   const [consent, setConsent] = useState(false)
+  // Defaults mirror the backend's ImportOptions: enrich existing clients, never overwrite what the
+  // master wrote, never mint tags without being asked.
+  const [createTags, setCreateTags] = useState(false)
+  const [updateExisting, setUpdateExisting] = useState(true)
+  const [overwriteExisting, setOverwriteExisting] = useState(false)
+  const options: ImportOptions = { createTags, updateExisting, overwriteExisting }
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -500,6 +511,62 @@ function PreviewStep({
         ) : null}
       </div>
 
+      {preview.newTags.length > 0 ? (
+        <label
+          htmlFor="import-create-tags"
+          className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border-rest p-3 text-xs text-text-secondary"
+        >
+          <input
+            id="import-create-tags"
+            type="checkbox"
+            checked={createTags}
+            onChange={e => setCreateTags(e.target.checked)}
+            data-testid="import-create-tags"
+            aria-label="Создать новые категории из файла"
+            className="mt-0.5 size-4 shrink-0"
+          />
+          <span>
+            Создать {preview.newTags.length} новых категорий из файла:{' '}
+            <span className="text-text-primary">{preview.newTags.slice(0, 8).join(', ')}</span>
+            {preview.newTags.length > 8 ? ` и ещё ${preview.newTags.length - 8}` : ''}
+          </span>
+        </label>
+      ) : null}
+
+      {preview.toLink > 0 ? (
+        <div className="space-y-2 rounded-2xl border border-border-rest p-3 text-xs text-text-secondary">
+          <label htmlFor="import-update-existing" className="flex cursor-pointer items-start gap-3">
+            <input
+              id="import-update-existing"
+              type="checkbox"
+              checked={updateExisting}
+              onChange={e => setUpdateExisting(e.target.checked)}
+              data-testid="import-update-existing"
+              aria-label="Дополнять карточки клиентов, которые уже есть"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span>Дополнять карточки клиентов, которые уже есть ({preview.toLink})</span>
+          </label>
+          {updateExisting ? (
+            <label htmlFor="import-overwrite" className="flex cursor-pointer items-start gap-3 pl-7">
+              <input
+                id="import-overwrite"
+                type="checkbox"
+                checked={overwriteExisting}
+                onChange={e => setOverwriteExisting(e.target.checked)}
+                data-testid="import-overwrite"
+                aria-label="Перезаписывать данные из файла"
+                className="mt-0.5 size-4 shrink-0"
+              />
+              <span>
+                Перезаписывать то, что уже заполнено. По умолчанию выключено: файл обычно старше
+                ваших собственных заметок.
+              </span>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+
       <label
         htmlFor="import-consent"
         className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border-rest p-3 text-xs text-text-secondary"
@@ -522,7 +589,7 @@ function PreviewStep({
 
       <div className="flex gap-2">
         <Button
-          onClick={() => onCommit(consent)}
+          onClick={() => onCommit(consent, options)}
           disabled={pending || !consent || preview.toCreate + preview.toLink === 0}
           data-testid="import-commit-btn"
         >
@@ -570,12 +637,19 @@ function ResultStep({
       </div>
 
       {!reverted ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Создано" value={result.created} cls="text-emerald-700" />
-          <Stat label="Привязано" value={result.linked} cls="text-blue-700" />
-          <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
-          <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Stat label="Создано" value={result.created} cls="text-emerald-700" />
+            <Stat label="Дополнено" value={result.updated} cls="text-blue-700" />
+            <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
+            <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
+          </div>
+          {result.tagsCreated > 0 ? (
+            <p className="text-xs text-text-secondary">
+              Создано категорий: {result.tagsCreated}, проставлено клиентам: {result.tagsAssigned}
+            </p>
+          ) : null}
+        </>
       ) : null}
 
       <div className="flex gap-2">

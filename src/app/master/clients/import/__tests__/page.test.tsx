@@ -84,6 +84,7 @@ const previewData = {
   degraded: 0,
   sheetIndex: 0,
   headerRow: 0,
+  newTags: [],
   rows: [
     { rowNumber: 1, name: 'Анна', phone: '+79001112233', email: null, action: 'CREATE', existingClientId: null, degraded: false, issues: [] },
     { rowNumber: 2, name: 'Борис', phone: '+79002223344', email: null, action: 'LINK_EXISTING', existingClientId: 'c1', degraded: false, issues: [] },
@@ -249,9 +250,46 @@ describe('Client Import Page', () => {
       expect.any(String),
       true,
       { sheetIndex: 0, headerRow: 0, columns: { 0: 'NAME', 1: 'PHONE' } },
+      // Defaults: enrich existing clients, never overwrite the master's own data, never mint tags.
+      { createTags: false, updateExisting: true, overwriteExisting: false },
     )
     expect(await screen.findByTestId('import-done-btn')).toBeInTheDocument()
     expect(screen.getByText(/Импорт завершён/)).toBeInTheDocument()
+  })
+
+  it('offers tag creation only when the file brings new tags, and it is opt-in', async () => {
+    mockPreview.mockResolvedValue({ ...previewData, newTags: ['VIP', 'ногти'] } as never)
+    mockCommit.mockResolvedValue({
+      batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
+      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2,
+    } as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    const checkbox = await screen.findByTestId('import-create-tags')
+    expect(checkbox).not.toBeChecked() // opt-in: a mis-mapped column must not fill the tag list
+
+    await user.click(checkbox)
+    await user.click(screen.getByTestId('import-consent-checkbox'))
+    await user.click(screen.getByTestId('import-commit-btn'))
+
+    await waitFor(() => expect(mockCommit).toHaveBeenCalledWith(
+      expect.any(File), expect.any(String), true, expect.anything(),
+      expect.objectContaining({ createTags: true }),
+    ))
+  })
+
+  it('hides the overwrite switch until updating existing clients is on', async () => {
+    mockPreview.mockResolvedValue({ ...previewData, toLink: 3 } as never)
+    const user = await reachMappingStep()
+    await user.click(screen.getByTestId('import-preview-btn'))
+
+    // Enrich-existing is the default; overwriting the master's own data is not.
+    expect(await screen.findByTestId('import-update-existing')).toBeChecked()
+    expect(screen.getByTestId('import-overwrite')).not.toBeChecked()
+
+    await user.click(screen.getByTestId('import-update-existing'))
+    expect(screen.queryByTestId('import-overwrite')).not.toBeInTheDocument()
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {
