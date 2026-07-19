@@ -791,7 +791,7 @@ export interface ClientImportPreview {
 
 export type ImportColumn =
   | 'NAME' | 'LAST_NAME' | 'MIDDLE_NAME' | 'PHONE' | 'PHONE_EXTRA' | 'EMAIL' | 'BIRTHDAY'
-  | 'GENDER' | 'DISCOUNT' | 'CARD' | 'TAGS' | 'NOTE' | 'VISIT_DATE' | 'SPEND' | 'VISITS'
+  | 'GENDER' | 'DISCOUNT' | 'CARD' | 'TAGS' | 'NOTE' | 'VISIT_DATE' | 'SERVICE' | 'SPEND' | 'VISITS'
 
 /** Write-side switches, sent alongside the mapping. Mirrors the backend ImportOptions defaults. */
 export type ImportMode = 'CLIENTS' | 'VISITS'
@@ -845,6 +845,8 @@ export interface ClientImportInspect {
   mappable: boolean
   /** vCard carries no columns — the wizard skips the mapping step. */
   columnMappingSupported: boolean
+  /** Echoes the mode this shape was read for; `fields` is filtered to what that mode can use. */
+  mode: ImportMode
 }
 
 export interface ClientImportResult {
@@ -861,6 +863,8 @@ export interface ClientImportResult {
   /** Tag names the per-master cap refused to create. */
   tagsSkippedByCap: string[]
   visitsCreated: number
+  /** Aggregate history rows replaced by the detailed visits in this import. */
+  aggregatesReplaced: number
   mode: ImportMode
 }
 
@@ -869,6 +873,8 @@ export interface ClientImportRevertResult {
   deleted: number
   skipped: number
   alreadyReverted: boolean
+  /** Imported visits removed — separate from `deleted` (clients), which a VISITS batch never has. */
+  visitsDeleted: number
 }
 
 // ─── Salon Dashboard ────────────────────────────────────────────────────────

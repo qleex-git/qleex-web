@@ -119,7 +119,7 @@ function ImportWizard() {
     if (!file) return
     setPending(true)
     try {
-      const shape = await mastersApi.inspectClientImport(file)
+      const shape = await mastersApi.inspectClientImport(file, undefined, { mode })
       if (!shape.columnMappingSupported) {
         setPreview(await mastersApi.importClientsPreview(file, undefined, { mode }))
         return
@@ -142,7 +142,7 @@ function ImportWizard() {
     if (!file) return
     setPending(true)
     try {
-      const shape = await mastersApi.inspectClientImport(file, next)
+      const shape = await mastersApi.inspectClientImport(file, next, { mode })
       // A new sheet / header row means new columns — the previous picks point at indices that no
       // longer mean the same thing, so they must be replaced by the fresh guess, not merged.
       setColumns(seedColumns(shape))
@@ -367,7 +367,11 @@ function MappingStep({
 }) {
 
   const chosen = Object.values(columns).filter(Boolean) as ImportColumn[]
-  const hasIdentity = chosen.includes('NAME') || chosen.includes('PHONE')
+  // VISITS ties a row to a client by PHONE only — the backend has no name lookup there, so a
+  // name-only mapping would pass this gate and then skip every single row.
+  const hasIdentity = inspect.mode === 'VISITS'
+    ? chosen.includes('PHONE')
+    : chosen.includes('NAME') || chosen.includes('PHONE')
   // The backend resolves a collision by taking the lowest column index; say so rather than let the
   // master discover it in the preview.
   const duplicated = chosen.filter((v, i) => chosen.indexOf(v) !== i)
@@ -477,7 +481,9 @@ function MappingStep({
 
       {!hasIdentity ? (
         <p className="text-xs text-text-secondary">
-          Укажите хотя бы «Имя» или «Телефон» — без них клиента невозможно опознать.
+          {inspect.mode === 'VISITS'
+            ? 'Укажите «Телефон» — визит привязывается к клиенту только по нему.'
+            : 'Укажите хотя бы «Имя» или «Телефон» — без них клиента невозможно опознать.'}
         </p>
       ) : null}
 

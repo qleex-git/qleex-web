@@ -384,10 +384,13 @@ export const mastersApi = {
   // it per-call and let axios fill the multipart boundary for the FormData body.
   // The mapping travels as a JSON string in a multipart field — the body itself is the file.
   // Omitted when the master accepted the automatic guess, so the backend keeps guessing.
-  inspectClientImport: (file: File, mapping?: ImportMapping) => {
+  // The mode matters here too: /inspect filters the offered fields to what that mode can actually
+  // use, so inspecting without it would offer client-card fields a visits import silently discards.
+  inspectClientImport: (file: File, mapping?: ImportMapping, options?: ImportOptions) => {
     const fd = new FormData()
     fd.append('file', file)
     if (mapping) fd.append('mapping', JSON.stringify(mapping))
+    if (options) fd.append('options', JSON.stringify(options))
     return api
       .post<ApiResponse<ClientImportInspect>>('/app/masters/me/clients/import/inspect', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },

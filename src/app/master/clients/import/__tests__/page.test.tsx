@@ -61,6 +61,7 @@ const inspectData = {
   fields: FIELDS,
   mappable: true,
   columnMappingSupported: true,
+  mode: 'CLIENTS',
 }
 
 /** A file whose headers we could not recognise — the case manual mapping exists for. */
@@ -178,7 +179,9 @@ describe('Client Import Page', () => {
 
     await user.selectOptions(screen.getByTestId('import-headerrow-select'), '2')
 
-    await waitFor(() => expect(mockInspect).toHaveBeenCalledWith(expect.any(File), { sheetIndex: 0, headerRow: 2 }))
+    await waitFor(() => expect(mockInspect).toHaveBeenCalledWith(
+      expect.any(File), { sheetIndex: 0, headerRow: 2 }, { mode: 'CLIENTS' },
+    ))
   })
 
   it('skips the mapping step for a vCard (nothing to map)', async () => {
@@ -238,7 +241,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue(previewData as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [], visitsCreated: 0, mode: 'CLIENTS',
+      skippedEmpty: 0, updated: 0, tagsCreated: 0, tagsAssigned: 0, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS',
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -264,7 +267,7 @@ describe('Client Import Page', () => {
     mockPreview.mockResolvedValue({ ...previewData, newTags: ['VIP', 'ногти'] } as never)
     mockCommit.mockResolvedValue({
       batchId: 'b1', created: 1, linked: 1, skippedExistingAccount: 0, skippedDuplicateInFile: 0,
-      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [], visitsCreated: 0, mode: 'CLIENTS',
+      skippedEmpty: 0, updated: 0, tagsCreated: 2, tagsAssigned: 2, tagsSkippedByCap: [], visitsCreated: 0, aggregatesReplaced: 0, mode: 'CLIENTS',
     } as never)
     const user = await reachMappingStep()
     await user.click(screen.getByTestId('import-preview-btn'))
@@ -348,6 +351,37 @@ describe('Client Import Page', () => {
     const row = (await screen.findByTestId('import-similar')).closest('tr')!
     expect(row).toHaveTextContent('Создать')
     expect(row).not.toHaveTextContent('Привязать')
+  })
+
+  it('requires a phone (not a name) before previewing a visit history', async () => {
+    const visitsShape = {
+      ...inspectData,
+      mode: 'VISITS',
+      mappable: false,
+      autoMapping: {},
+      columns: [
+        { index: 0, header: 'Имя', samples: ['Анна'], autoMapped: null },
+        { index: 1, header: 'Телефон', samples: ['+79001112233'], autoMapped: null },
+      ],
+      fields: [
+        { value: 'PHONE', label: 'Телефон' },
+        { value: 'VISIT_DATE', label: 'Дата последнего визита' },
+        { value: 'SERVICE', label: 'Услуга' },
+        { value: 'SPEND', label: 'Сумма' },
+      ],
+    }
+    mockInspect.mockResolvedValue(visitsShape as never)
+    const user = userEvent.setup()
+    const { container } = render(<ClientImportPage />)
+    await user.click(screen.getByTestId('import-mode-visits'))
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await user.upload(input, csvFile())
+    await user.click(screen.getByTestId('import-inspect-btn'))
+
+    // The field list is the mode's, so «Имя» isn't even offered — and without a phone the gate holds.
+    expect(await screen.findByTestId('import-preview-btn')).toBeDisabled()
+    await user.selectOptions(screen.getByTestId('import-col-1'), 'PHONE')
+    expect(screen.getByTestId('import-preview-btn')).toBeEnabled()
   })
 
   it('accepts an xlsx export (the backend routes on magic bytes, not the extension)', async () => {
