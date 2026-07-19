@@ -84,7 +84,10 @@ export function SwipeableBookingCard({
           }
         }}
       >
-        <BookingCard booking={booking} userRole={userRole} index={index} onTap={onTap} />
+        {/* Thread the SAME stable cancel handler into the card's inline button, so both the
+            swipe and the inline "Отменить запись" route through the page-owned deferred-cancel
+            (single confirm dialog, single 5s undo window) instead of a card-local hook. */}
+        <BookingCard booking={booking} userRole={userRole} index={index} onTap={onTap} onCancel={onCancel} />
       </div>
 
       {/* A11y hint for mobile */}

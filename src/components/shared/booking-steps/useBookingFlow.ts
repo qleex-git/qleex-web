@@ -54,6 +54,7 @@ export function useBookingFlow({
   const { motionOK } = useMotion()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const openAuth = useAuthSheetStore((s) => s.openAuth)
+  const authSheetOpen = useAuthSheetStore((s) => s.open)
 
   // ── State + step transitions ────────────────────────────────────────────
 
@@ -102,6 +103,14 @@ export function useBookingFlow({
   // service-prefill effect (which re-runs when `open` flips back to true) does not
   // clobber the restored 'confirm' step back to 'date'/'variant'.
   const resumeAfterAuthRef = useRef(false)
+  // Generation-guard for the post-auth resume (parity with SalonBookingSheet). If the
+  // visitor DISMISSES the auth sheet while an OTP verify is still in flight, the frozen
+  // onComplete closure would still fire on a late-resolving verify and spontaneously
+  // re-open this booking at the confirm step. `authInFlightRef` marks "waiting on auth";
+  // the effect below bumps `authGenRef` when the sheet closes without completing, so a
+  // stale onComplete (which captured the old generation) fails its check and no-ops.
+  const authInFlightRef = useRef(false)
+  const authGenRef = useRef(0)
 
   const { data: slots, isLoading: slotsLoading } = useMasterSlots(
     master.id, date, service?.id ?? '', selectedVariant?.id, additionalServiceIds,
@@ -113,6 +122,19 @@ export function useBookingFlow({
   // Hooks stability; the `enabled: false` path short-circuits the fetch.
   const { data: savedCards = [] } = useCards({ enabled: isPaymentsEnabled() })
   const { trackIntent, dismissIntent, clearRef } = useBookingIntent()
+
+  // Auth sheet closed while we were waiting on it (dismissed outright, or abandoned at a
+  // later mandatory step after tokens already authenticated): drop the in-flight flag and
+  // bump the generation so a late-resolving verify's stale onComplete can't resurrect the
+  // abandoned booking. On SUCCESS this never runs with the ref still set — AuthSheet fires
+  // onComplete synchronously (clearing the ref) BEFORE this effect, so the generation stays
+  // matched and the resume goes through.
+  useEffect(() => {
+    if (!authSheetOpen && authInFlightRef.current) {
+      authInFlightRef.current = false
+      authGenRef.current += 1
+    }
+  }, [authSheetOpen])
 
   function reset() {
     setStep(initialServiceId ? 'date' : 'service')
@@ -248,9 +270,16 @@ export function useBookingFlow({
     // this booking.
     if (!isAuthenticated) {
       setSlot(s)
+      // Guard the resume against a dismissed-but-still-resolving auth (see authGenRef above).
+      authInFlightRef.current = true
+      const gen = authGenRef.current
       openAuth({
         registrationContext: 'CLIENT',
         onComplete: () => {
+          // Ignore a resurrected onComplete from an auth attempt the visitor dismissed —
+          // its generation was bumped when the sheet closed.
+          if (authGenRef.current !== gen) return
+          authInFlightRef.current = false
           resumeAfterAuthRef.current = true
           setSlot(s)
           setStep('confirm')

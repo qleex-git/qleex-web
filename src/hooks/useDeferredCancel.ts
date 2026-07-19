@@ -182,6 +182,11 @@ export function useDeferredCancel(undoMs: number = DEFAULT_UNDO_MS) {
       for (const p of queue.values()) {
         clearTimeout(p.timer)
         flushCancelBeacon(p)
+        // The beacon has taken over the cancel — dismiss the still-live "Отменить" toast so it
+        // can't linger as a dead affordance on tab-return: `pending` is cleared below, so its
+        // undo would silently no-op while the cancel is already committed. Leaving the toast up
+        // would falsely imply the cancel is still reversible.
+        toast.dismiss(p.bookingId)
         // Release the lock NOW — the beacon owns the cancel from here. Leaving the
         // pendingPatch set would block quick-actions on this booking and re-apply a
         // stale patch over fresh data for up to LOCK_TIMEOUT_MS on tab-return.

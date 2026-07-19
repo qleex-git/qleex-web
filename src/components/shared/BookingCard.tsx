@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
-import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
 import dynamic from 'next/dynamic'
 
 const ReviewForm = dynamic(
@@ -21,7 +20,6 @@ import { cn } from '@/lib/utils'
 import { BOOKING_STATUS_META, PAYMENT_STATUS_META } from '@/features/bookings/statusMeta'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import type { Booking } from '@/types/api'
-import { useDeferredCancel } from '@/hooks/useDeferredCancel'
 import { usePayment } from '@/hooks/usePayment'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { AlertTriangle, CalendarDays, Clock, CreditCard, Loader2, MessageCircle, Star } from 'lucide-react'
@@ -70,16 +68,21 @@ export function BookingCard({
   userRole = 'CLIENT',
   index,
   onTap,
+  onCancel,
 }: {
   booking: Booking
   userRole?: 'CLIENT' | 'MASTER'
   index?: number
   onTap?: () => void
+  /** Client-cancel handler owned by a STABLE parent (the bookings page). BookingCard must
+   *  NOT run useDeferredCancel itself: its optimistic CANCELLED patch drops the row from the
+   *  active list, unmounting the card and firing the hook's unmount-commit — which commits the
+   *  DELETE within a frame and defeats the 5s undo window. The parent hosts the deferred-cancel
+   *  hook + the shared confirm dialog (policy shown there); the inline button just delegates. */
+  onCancel?: (bookingId: string) => void
 }) {
-  const { enqueueCancel } = useDeferredCancel()
   const { state: payState, redirectToPayment } = usePayment()
   const [reviewOpen, setReviewOpen] = useState(false)
-  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
   const reviewBtnRef = useRef<HTMLButtonElement>(null)
   const { motionOK } = useMotion()
   const { isSeen, markSeen } = useSeenIds('bookings')
@@ -227,35 +230,21 @@ export function BookingCard({
       )}
 
       {/* ═══ ACTIONS ═══ */}
-      {/* HIGH-fix: route cancel through a confirmation dialog that surfaces the
-          cancellation policy — no more one-tap irreversible cancel. The policy
-          message is shown in the dialog regardless of the card's payments gate. */}
-      {canCancel && (
-        <>
-          <button
-            data-testid="booking-card-cancel-btn"
-            className="w-full rounded-full border border-state-error/20 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/5"
-            onClick={(e) => { e.stopPropagation(); setCancelConfirmOpen(true) }}
-            disabled={locked}
-          >
-            {getAction(booking.id) === 'cancel'
-              ? <span className="flex items-center justify-center gap-1.5"><Loader2 className="size-4 animate-spin" />Отменяем…</span>
-              : 'Отменить запись'}
-          </button>
-          <ConfirmDestructiveDialog
-            open={cancelConfirmOpen}
-            onOpenChange={setCancelConfirmOpen}
-            title="Отменить запись?"
-            description={booking.cancellation?.message ?? 'Это действие нельзя отменить.'}
-            confirmLabel="Да, отменить"
-            cancelLabel="Назад"
-            // Deferred cancel: apply optimistically + show a 5s "Отменить" undo toast,
-            // commit the DELETE only after the window. The dialog closes immediately (no
-            // network to await); the optimistic lock drives the row → CANCELLED state.
-            onConfirm={() => { enqueueCancel(booking.id); setCancelConfirmOpen(false) }}
-            testId="booking-card-cancel"
-          />
-        </>
+      {/* Inline (desktop-friendly) cancel — delegates to the parent's stable deferred-cancel
+          flow, which opens the shared confirmation dialog (cancellation policy shown there)
+          and owns the 5s undo window. Rendered only when a handler is wired, so no dead
+          button appears in read-only contexts. */}
+      {canCancel && onCancel && (
+        <button
+          data-testid="booking-card-cancel-btn"
+          className="w-full rounded-full border border-state-error/20 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+          onClick={(e) => { e.stopPropagation(); onCancel(booking.id) }}
+          disabled={locked}
+        >
+          {getAction(booking.id) === 'cancel'
+            ? <span className="flex items-center justify-center gap-1.5"><Loader2 className="size-4 animate-spin" />Отменяем…</span>
+            : 'Отменить запись'}
+        </button>
       )}
 
       {isPaymentsEnabled() && userRole === 'CLIENT' &&

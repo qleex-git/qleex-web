@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Booking } from '@/types/api'
@@ -125,9 +125,24 @@ describe('BookingCard', () => {
     expect(screen.getByText('Отменена')).toBeInTheDocument()
   })
 
-  it('shows cancel button for CLIENT with PENDING booking', () => {
-    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
+  it('shows cancel button for CLIENT with PENDING booking (when a cancel handler is wired)', () => {
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" onCancel={vi.fn()} />, { wrapper })
     expect(screen.getByText('Отменить запись')).toBeInTheDocument()
+  })
+
+  it('hides the inline cancel button when no onCancel handler is provided', () => {
+    // Regression guard for the "undo silently dead" bug: BookingCard must not run its own
+    // deferred-cancel (the optimistic patch unmounts the card and its unmount-commit fires
+    // the DELETE within a frame). The button only appears when a stable parent owns the flow.
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
+    expect(screen.queryByText('Отменить запись')).not.toBeInTheDocument()
+  })
+
+  it('delegates cancel to the parent onCancel with the booking id (undo stays parent-owned)', () => {
+    const onCancel = vi.fn()
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" onCancel={onCancel} />, { wrapper })
+    fireEvent.click(screen.getByTestId('booking-card-cancel-btn'))
+    expect(onCancel).toHaveBeenCalledWith('b1')
   })
 
   it('hides cancel button for COMPLETED booking', () => {
@@ -279,7 +294,7 @@ describe('BookingCard', () => {
 
   // M3 tests
   it('cancel button inherits default h-11 (no size="sm")', () => {
-    render(<BookingCard booking={baseBooking} userRole="CLIENT" />, { wrapper })
+    render(<BookingCard booking={baseBooking} userRole="CLIENT" onCancel={vi.fn()} />, { wrapper })
     const cancelBtn = screen.getByTestId('booking-card-cancel-btn')
     expect(cancelBtn.className).not.toContain('h-8')
   })

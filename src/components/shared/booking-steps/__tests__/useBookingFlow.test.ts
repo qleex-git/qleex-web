@@ -43,6 +43,9 @@ vi.mock('@/hooks/useBookingIntent', () => ({
 }))
 
 const mockOpenAuth = vi.fn()
+// Mutable auth-sheet open state so a test can simulate the sheet opening over the flow and
+// then being DISMISSED (which must bump the post-auth resume generation guard).
+const mockAuthSheetState = { open: false }
 vi.mock('@/stores/auth', () => ({
   useAuthStore: vi.fn((sel) => {
     const state = { isAuthenticated: true }
@@ -52,7 +55,7 @@ vi.mock('@/stores/auth', () => ({
 
 vi.mock('@/stores/auth-sheet', () => ({
   useAuthSheetStore: vi.fn((sel) => {
-    const state = { openAuth: mockOpenAuth }
+    const state = { openAuth: mockOpenAuth, open: mockAuthSheetState.open }
     return sel ? sel(state) : state
   }),
 }))
@@ -121,6 +124,7 @@ function renderFlow(opts?: { initialServiceId?: string; open?: boolean }) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockAuthSheetState.open = false
   qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   vi.mocked(useAuthStore).mockImplementation((sel) => {
     const state = { isAuthenticated: true } as never
@@ -224,6 +228,44 @@ describe('useBookingFlow — date + slot', () => {
     expect(mockOpenAuth).toHaveBeenCalled()
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(result.current.currentStep).not.toBe('confirm')
+  })
+
+  it('resumes the booking at confirm after a successful login (onComplete)', () => {
+    vi.mocked(useAuthStore).mockImplementation((sel) => {
+      const state = { isAuthenticated: false } as never
+      return sel ? (sel as (s: never) => unknown)(state) : state
+    })
+    const { result } = renderFlow()
+    act(() => result.current.servicesStep.onSelectService(svc1))
+    act(() => result.current.slotStep.onSelectSlot({ startsAt: '2025-06-15T10:00:00Z', endsAt: '2025-06-15T11:00:00Z' }))
+    const onComplete = mockOpenAuth.mock.calls[0]?.[0]?.onComplete as (() => void) | undefined
+    expect(onComplete).toBeTypeOf('function')
+    // AuthSheet fires onComplete synchronously on success (before the close effect) → resume.
+    act(() => onComplete?.())
+    expect(result.current.currentStep).toBe('confirm')
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+  })
+
+  it('a dismissed auth attempt cannot resurrect the booking (generation guard)', () => {
+    vi.mocked(useAuthStore).mockImplementation((sel) => {
+      const state = { isAuthenticated: false } as never
+      return sel ? (sel as (s: never) => unknown)(state) : state
+    })
+    const { result, rerender } = renderFlow()
+    act(() => result.current.servicesStep.onSelectService(svc1))
+    act(() => result.current.slotStep.onSelectSlot({ startsAt: '2025-06-15T10:00:00Z', endsAt: '2025-06-15T11:00:00Z' }))
+    const onComplete = mockOpenAuth.mock.calls[0]?.[0]?.onComplete as (() => void) | undefined
+    expect(onComplete).toBeTypeOf('function')
+
+    // Auth sheet opens over the flow, then the visitor DISMISSES it → the close effect
+    // bumps the resume generation.
+    act(() => { mockAuthSheetState.open = true; rerender() })
+    act(() => { mockAuthSheetState.open = false; rerender() })
+
+    // The abandoned OTP resolves LATE and fires its now-stale onComplete — must no-op.
+    act(() => onComplete?.())
+    expect(result.current.currentStep).not.toBe('confirm')
+    expect(onOpenChange).not.toHaveBeenCalledWith(true)
   })
 
   it('selecting slot advances to confirm step', () => {
