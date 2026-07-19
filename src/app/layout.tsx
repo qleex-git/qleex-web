@@ -20,6 +20,7 @@ import { getHostContext } from '@/lib/urls'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { isIndexableHostContext } from '@/lib/seo/host-gate'
 import { organizationSchema, websiteSchema } from '@/lib/seo/schema'
+import { AppleSplashLinks } from '@/components/shared/AppleSplashLinks'
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
 
@@ -55,7 +56,13 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    // 'default' (opaque bar) — deliberately NOT 'black-translucent'. The
+    // translucent bar forces the iOS status-bar glyphs WHITE unconditionally,
+    // which are invisible over the white light-mode background (theme_color is
+    // ignored in that mode). With 'default', iOS draws an opaque bar coloured
+    // from `theme_color` (see the viewport export below) and auto-contrasts the
+    // glyphs per scheme: dark glyphs on the light #ffffff, white on dark #16131C.
+    statusBarStyle: 'default',
     title: 'Qleex',
   },
   formatDetection: { telephone: false },
@@ -133,6 +140,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ru" data-host-context={hostContext} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={manifestHref} />
+        <AppleSplashLinks />
         {noIndex && <meta name="robots" content="noindex, nofollow" />}
         {emitSiteSchema && (
           <JsonLd id="schema-org-website" data={[organizationSchema(), websiteSchema()]} />
