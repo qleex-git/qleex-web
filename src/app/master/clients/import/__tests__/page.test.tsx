@@ -125,6 +125,9 @@ describe('Client Import Page', () => {
     expect(screen.getByRole('heading', { name: 'Импорт базы клиентов' })).toBeInTheDocument()
     expect(screen.getByTestId('import-inspect-btn')).toBeDisabled()
     expect(screen.getByTestId('import-template-btn')).toBeEnabled()
+    // Getting the file OUT of the old system is where masters actually get stuck, so the guide has
+    // to be reachable from the very first screen.
+    expect(screen.getByTestId('import-help-link')).toHaveAttribute('href', '/master/clients/import/help')
   })
 
   it('downloads the xlsx template', async () => {

@@ -358,8 +358,10 @@ export const mastersApi = {
   // T1.2 "no lock-in" — FULL, UNMASKED export of the master's own base (raw phone/email).
   // The backend gates this behind a step-up re-auth, so this MUST be called from inside a
   // `useStepUp().runWithStepUp(...)` callback (a fresh OTP marker has to be planted first).
-  exportClientsFull: () =>
-    api.get<ArrayBuffer>('/app/masters/me/clients/export/full', { responseType: 'arraybuffer' }),
+  // `xlsx` additionally carries the VISIT HISTORY on its own sheet — the half of "no lock-in" a flat
+  // CSV cannot express. Both formats share the same hourly quota server-side.
+  exportClientsFull: (format: 'csv' | 'xlsx' = 'csv') =>
+    api.get<ArrayBuffer>(`/app/masters/me/clients/export/full?format=${format}`, { responseType: 'arraybuffer' }),
 
   // T2.1 — the master's own waitlist queue for one day (ACTIVE + OFFERED, FIFO). `date` = 'yyyy-MM-dd'.
   getWaitlistForDate: (date: string) =>

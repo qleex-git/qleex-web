@@ -154,16 +154,22 @@ function IndividualClientsPage() {
   // plants a fresh OTP re-auth marker, then onPassed fires this callback → the backend consumes
   // the marker on /clients/export/full. A 401/403 here means the marker check failed (expired /
   // not planted); 409 is the 1/h rate-limit.
-  function handleExportFull() {
+  function handleExportFull(format: 'csv' | 'xlsx' = 'csv') {
     stepUp.runWithStepUp(async () => {
       setExportingFull(true)
       try {
-        const res = await mastersApi.exportClientsFull()
-        const blob = new Blob([res.data], { type: 'text/csv' })
+        const res = await mastersApi.exportClientsFull(format)
+        const blob = new Blob([res.data], {
+          type: format === 'xlsx'
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'text/csv',
+        })
         const url = URL.createObjectURL(blob)
-        const a = document.createElement('a'); a.href = url; a.download = `clients_full_${new Date().toISOString().split('T')[0]}.csv`
+        const a = document.createElement('a'); a.href = url
+        a.download = `clients_full_${new Date().toISOString().split('T')[0]}.${format}`
         document.body.appendChild(a); a.click(); a.remove()
-        URL.revokeObjectURL(url); toast.success('Полная база загружена')
+        URL.revokeObjectURL(url)
+        toast.success(format === 'xlsx' ? 'База с историей визитов загружена' : 'Полная база загружена')
       } catch (err: unknown) {
         const status = axios.isAxiosError(err) ? err.response?.status : undefined
         if (status === 409) toast.error('Экспорт доступен раз в час')
@@ -192,11 +198,20 @@ function IndividualClientsPage() {
             {/* Full unmasked export ("no lock-in") — same data-portability umbrella as import.
                 Sensitive bulk PII → step-up gated (handleExportFull wraps it in runWithStepUp). */}
             {isClientImportEnabled() ? (
-              <button onClick={handleExportFull} disabled={exportingFull} data-testid="export-full-btn"
-                title="Скачать полную базу клиентов с контактами"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
-                <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Вся база'}
-              </button>
+              <>
+                <button onClick={() => handleExportFull('csv')} disabled={exportingFull} data-testid="export-full-btn"
+                  title="Скачать полную базу клиентов с контактами"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+                  <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Вся база'}
+                </button>
+                {/* Excel opens this without any encoding/delimiter guesswork, and it additionally
+                    carries the visit history on a second sheet. */}
+                <button onClick={() => handleExportFull('xlsx')} disabled={exportingFull} data-testid="export-full-xlsx-btn"
+                  title="Excel: база + история визитов отдельным листом"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+                  <Database size={14} /> {exportingFull ? 'Экспорт...' : 'Excel + визиты'}
+                </button>
+              </>
             ) : null}
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn" aria-label="Теги"
               className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-surface-tinted">

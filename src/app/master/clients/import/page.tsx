@@ -339,7 +339,10 @@ function UploadStep({
         </Button>
       </div>
       <p className="text-xs text-text-secondary">
-        Нет выгрузки? Скачайте шаблон, заполните его в Excel и загрузите обратно.
+        Нет выгрузки? Скачайте шаблон, заполните его в Excel и загрузите обратно.{' '}
+        <Link href="/master/clients/import/help" className="underline" data-testid="import-help-link">
+          Как выгрузить базу из YCLIENTS, Арники, 1С или телефона
+        </Link>
       </p>
     </div>
   )
