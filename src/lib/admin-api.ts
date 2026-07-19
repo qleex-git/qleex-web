@@ -162,6 +162,14 @@ export const adminApi = {
     api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/reject`, body),
   blockMaster: (id: string, body: { category: string; note: string }) =>
     api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/block`, body),
+  // APPROVED → PAUSED. Temporarily hides the master from the catalogue (existing
+  // bookings kept, new bookings blocked). Reversed by unpauseMaster. Same
+  // {category, note} shape as reject/block (ModerateMasterDto).
+  pauseMaster: (id: string, body: { category: string; note: string }) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/pause`, body),
+  // PAUSED → APPROVED. Republishes a paused master.
+  unpauseMaster: (id: string) =>
+    api.post<ApiResponse<AdminMasterModerationDto>>(`/admin/masters/${id}/unpause`),
   // BLOCKED → APPROVED. Reverses a block (the only non-terminal path out of BLOCKED). Reason ≥ 5
   // chars is required by the backend (AdminActionDto) and recorded in the audit chain.
   unblockMaster: (id: string, reason: string) =>

@@ -1,22 +1,20 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { adminApi, handleStaffError, ADMIN_PAGE_SIZE } from '@/lib/admin-api'
+import { useQuery } from '@tanstack/react-query'
+import { adminApi, ADMIN_PAGE_SIZE } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
-import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ModerationActionMenu } from '@/components/admin/ModerationActionMenu'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import { Search, ExternalLink, ShieldBan, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
-import { toast } from 'sonner'
+import { Search, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
-import { canChangeUserStatus } from '@/lib/permissions'
 
 import { getRoleMeta, KNOWN_ROLES } from '@/lib/userRoleMeta'
 import { getUserStatusMeta } from '@/lib/userStatusMeta'
@@ -24,6 +22,8 @@ import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
 import { UserStatusBadge } from '@/components/admin/UserStatusBadge'
 import { PersonIdentity } from '@/components/admin/PersonIdentity'
 import { displayName, primaryIdentifier, searchHaystack } from '@/lib/adminIdentity'
+import type { AdminUserDetail } from '@/types/admin'
+import type { ModerationSubject } from '@/lib/moderationActions'
 
 const ROLES = KNOWN_ROLES
 
@@ -40,8 +40,6 @@ export default function AdminUsersPage() {
   const page = Math.max(0, Number(searchParams.get('page') ?? '0') || 0)
   const roleFilter = searchParams.get('role') ?? 'all'
   const [query, setQuery] = useState('')
-  const [statusTarget, setStatusTarget] = useState<{ id: string; status: string } | null>(null)
-  const qc = useQueryClient()
 
   function setParams(updates: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString())
@@ -65,15 +63,13 @@ export default function AdminUsersPage() {
         .then((r) => r.data.data ?? []),
   })
 
-  const changeStatus = useMutation({
-    mutationFn: ({ id, status, reason }: { id: string; status: string; reason: string }) =>
-      adminApi.changeStatus(id, status, reason),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
-      toast.success('Статус обновлён')
-      setStatusTarget(null)
-    },
-    onError: (err) => { handleStaffError(err); setStatusTarget(null) },
+  // Subject snapshot for the shared moderation menu, built from the row.
+  const subjectFor = (u: AdminUserDetail): ModerationSubject => ({
+    role: u.role,
+    accountStatus: u.status,
+    moderationStatus: u.masterProfile?.moderationStatus ?? null,
+    isSelf: actor?.id === u.id,
+    perms: actorRole,
   })
 
   const filtered = useMemo(() => {
@@ -164,22 +160,15 @@ export default function AdminUsersPage() {
                 onClick: () => { router.push(`/users/${u.id}`) },
                 icon: ExternalLink,
               },
-              ...(canChangeUserStatus(actorRole) && u.status === 'ACTIVE'
-                ? [{
-                    label: 'Заблокировать',
-                    onClick: () => setStatusTarget({ id: u.id, status: 'SUSPENDED' }),
-                    variant: 'destructive' as const,
-                    icon: ShieldBan,
-                  }]
-                : []),
-              ...(canChangeUserStatus(actorRole) && u.status === 'SUSPENDED'
-                ? [{
-                    label: 'Разблокировать',
-                    onClick: () => setStatusTarget({ id: u.id, status: 'ACTIVE' }),
-                    icon: ShieldCheck,
-                  }]
-                : []),
             ]}
+            menu={
+              <ModerationActionMenu
+                subject={subjectFor(u)}
+                userId={u.id}
+                masterId={u.masterProfile?.id}
+                variant="compact"
+              />
+            }
           />
         )}
         renderTable={() => (
@@ -220,30 +209,16 @@ export default function AdminUsersPage() {
                       {new Date(u.createdAt).toLocaleDateString('ru-RU', { timeZone: 'UTC' })} UTC
                     </td>
                     <td className="px-3 py-2">
-                      <div className="flex gap-1">
+                      <div className="flex items-center gap-1">
                         <Link href={`/users/${u.id}`}>
                           <Button variant="outline" size="sm" className="rounded-lg h-9 text-xs">Открыть</Button>
                         </Link>
-                        {canChangeUserStatus(actorRole) && u.status === 'ACTIVE' && (
-                          <Button
-                            variant="outline" size="sm"
-                            className="rounded-lg h-9 text-xs text-orange-600 border-orange-200"
-                            onClick={() => setStatusTarget({ id: u.id, status: 'SUSPENDED' })}
-                            disabled={changeStatus.isPending}
-                          >
-                            Заблокировать
-                          </Button>
-                        )}
-                        {canChangeUserStatus(actorRole) && u.status === 'SUSPENDED' && (
-                          <Button
-                            variant="outline" size="sm"
-                            className="rounded-lg h-9 text-xs text-state-success border-state-success/30"
-                            onClick={() => setStatusTarget({ id: u.id, status: 'ACTIVE' })}
-                            disabled={changeStatus.isPending}
-                          >
-                            Разблокировать
-                          </Button>
-                        )}
+                        <ModerationActionMenu
+                          subject={subjectFor(u)}
+                          userId={u.id}
+                          masterId={u.masterProfile?.id}
+                          variant="compact"
+                        />
                       </div>
                     </td>
                   </tr>
@@ -266,22 +241,6 @@ export default function AdminUsersPage() {
           Вперёд <ChevronRight size={14} className="ml-1" />
         </Button>
       </div>
-
-      <ReasonDialog
-        open={statusTarget !== null}
-        onOpenChange={(v) => { if (!v) setStatusTarget(null) }}
-        title={statusTarget?.status === 'SUSPENDED' ? 'Заблокировать пользователя' : 'Разблокировать пользователя'}
-        description="Укажите причину. Это действие будет записано в аудит."
-        actionLabel={statusTarget?.status === 'SUSPENDED' ? 'Заблокировать' : 'Разблокировать'}
-        actionVariant="destructive"
-        isPending={changeStatus.isPending}
-        onConfirm={(reason) => {
-          // Routine moderation action — no step-up (reason + audit recorded server-side).
-          if (statusTarget) {
-            changeStatus.mutateAsync({ id: statusTarget.id, status: statusTarget.status, reason })
-          }
-        }}
-      />
     </div>
   )
 }

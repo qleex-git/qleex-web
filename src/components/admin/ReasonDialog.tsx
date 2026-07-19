@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface ReasonCategory {
   value: string
@@ -32,7 +33,18 @@ interface ReasonDialogProps {
    * the legacy free-text-only callers (backward compatible).
    */
   categories?: ReasonCategory[]
+  /**
+   * Optional consequence copy rendered as a prominent banner above the inputs,
+   * so the operator sees the impact of the action before confirming.
+   */
+  impact?: string
+  impactTone?: 'warning' | 'danger'
   onConfirm: (reason: string, category?: string) => void
+}
+
+const IMPACT_TONE_CLASS: Record<'warning' | 'danger', string> = {
+  warning: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
+  danger: 'border-red-300 bg-red-50 text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200',
 }
 
 export function ReasonDialog({
@@ -44,6 +56,8 @@ export function ReasonDialog({
   actionVariant = 'default',
   isPending = false,
   categories,
+  impact,
+  impactTone = 'warning',
   onConfirm,
 }: ReasonDialogProps) {
   const [reason, setReason] = useState('')
@@ -79,6 +93,11 @@ export function ReasonDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-3">
+              {impact && (
+                <div className={cn('rounded-xl border px-3 py-2 text-sm font-medium', IMPACT_TONE_CLASS[impactTone])}>
+                  {impact}
+                </div>
+              )}
               <p>{description}</p>
               {hasCategories && (
                 <select

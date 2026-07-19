@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button, type buttonVariants } from '@/components/ui/button'
@@ -27,6 +28,8 @@ interface MobileDataCardProps {
   status?: { label: string; variant: BadgeVariant }
   metadata?: MetadataItem[]
   actions?: ActionItem[]
+  /** Optional trailing control (e.g. a ⋮ moderation menu) rendered in the actions row. */
+  menu?: ReactNode
   onClick?: () => void
   className?: string
 }
@@ -41,6 +44,7 @@ export function MobileDataCard({
   status,
   metadata,
   actions,
+  menu,
   onClick,
   className,
 }: MobileDataCardProps) {
@@ -82,9 +86,9 @@ export function MobileDataCard({
         </div>
       )}
 
-      {actions && actions.length > 0 && (
+      {((actions && actions.length > 0) || menu) && (
         <div className="flex items-center gap-2 pt-1">
-          {actions.map((action) => (
+          {actions?.map((action) => (
             <Button
               key={action.label}
               variant={action.variant ?? 'outline'}
@@ -96,6 +100,7 @@ export function MobileDataCard({
               {action.label}
             </Button>
           ))}
+          {menu && <div className="ml-auto">{menu}</div>}
         </div>
       )}
     </Tag>

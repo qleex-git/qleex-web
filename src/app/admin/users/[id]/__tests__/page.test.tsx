@@ -96,15 +96,15 @@ describe('AdminUserDetailPage', () => {
     })
   })
 
-  it('renders status buttons', async () => {
+  it('renders the consolidated action bar with account actions', async () => {
     await renderPage()
     await waitFor(() => {
-      const buttons = screen.getAllByRole('button')
-      const labels = buttons.map((b) => b.textContent)
-      // Status buttons now render RU labels via getUserStatusMeta.
-      expect(labels).toContain('Активен')
-      expect(labels).toContain('Заблокирован')
-      expect(labels).toContain('Забанен')
+      // The standalone status card is gone — account actions live in the shared
+      // «Действия» bar. For an ACTIVE CLIENT a SUPER_ADMIN can suspend or ban.
+      expect(screen.getAllByText('Действия').length).toBeGreaterThanOrEqual(1)
+      const labels = screen.getAllByRole('button').map((b) => b.textContent)
+      expect(labels.some((l) => l?.includes('Заблокировать'))).toBe(true)
+      expect(labels.some((l) => l?.includes('Забанить'))).toBe(true)
     })
   })
 

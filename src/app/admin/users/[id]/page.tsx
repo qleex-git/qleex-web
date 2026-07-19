@@ -31,13 +31,15 @@ import { RestrictionHistorySection } from '@/components/admin/RestrictionHistory
 import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
 import { MasterProfileAdminSection } from '@/components/admin/MasterProfileAdminSection'
 import { MasterSummaryHeader } from '@/components/admin/MasterSummaryHeader'
+import { ModerationActionMenu } from '@/components/admin/ModerationActionMenu'
+import { UserStatusBadge } from '@/components/admin/UserStatusBadge'
 import { canModeratePortfolio } from '@/lib/permissions'
-import { getUserStatusMeta } from '@/lib/userStatusMeta'
 import { isStaffRole } from '@/lib/staff'
 import { showCommissionUi, showPayoutUi } from '@/lib/payment-visibility'
+import type { ModerationSubject } from '@/lib/moderationActions'
+import type { Booking } from '@/types/api'
 
 const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
-const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED'] as const
 
 const ROLE_COLORS: Record<string, string> = {
   CLIENT: 'bg-gray-100 text-gray-700',
@@ -55,7 +57,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const actorRole = actor?.role ?? ''
 
   const [pendingRole, setPendingRole] = useState<string | null>(null)
-  const [pendingStatus, setPendingStatus] = useState<string | null>(null)
   const [feeReasonOpen, setFeeReasonOpen] = useState(false)
   // Role + status changes are step-up-gated on the backend (Phase 2a). Re-auth runs AFTER the
   // reason dialog so the audit reason is captured first, then the marker is planted, then the mutation.
@@ -77,18 +78,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       setPendingRole(null)
     },
     onError: (err) => { handleStaffError(err); setPendingRole(null) },
-  })
-
-  const changeStatus = useMutation({
-    mutationFn: ({ status, reason }: { status: string; reason: string }) =>
-      adminApi.changeStatus(id, status, reason),
-    onSuccess: (res) => {
-      qc.setQueryData(['admin', 'user', id], res.data.data!)
-      qc.invalidateQueries({ queryKey: ['admin', 'users'] })
-      toast.success('Статус обновлён')
-      setPendingStatus(null)
-    },
-    onError: (err) => { handleStaffError(err); setPendingStatus(null) },
   })
 
   const deleteUserAvatar = useMutation({
@@ -121,6 +110,15 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const isSelf = actor?.id === user.id
   const canGrantStaff = actorRole === 'SUPER_ADMIN'
 
+  // Consolidated moderation/account actions — one bar, all state-valid actions.
+  const moderationSubject: ModerationSubject = {
+    role: user.role,
+    accountStatus: user.status,
+    moderationStatus: user.masterProfile?.moderationStatus ?? null,
+    isSelf,
+    perms: actorRole,
+  }
+
   const visibleRoles = ROLES.filter((r) => {
     if (!canGrantStaff && isStaffRole(r)) return false
     return true
@@ -141,9 +139,21 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <MasterSummaryHeader profile={user.masterProfile} masterId={user.masterProfile.id} />
       )}
 
+      {/* Consolidated moderation + account action bar */}
+      <ModerationActionMenu
+        subject={moderationSubject}
+        userId={user.id}
+        masterId={user.masterProfile?.id}
+        variant="full"
+      />
+
       {/* Info */}
       <div className="rounded-2xl border bg-card divide-y">
         <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
+        <Row
+          label="Статус аккаунта"
+          value={<UserStatusBadge status={user.status} moderationStatus={user.masterProfile?.moderationStatus} />}
+        />
         <Row
           label="Идентификаторы"
           value={
@@ -222,27 +232,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         </div>
       )}
 
-      {/* Change status */}
-      {canChangeUserStatus(actorRole) && (
-        <div className="rounded-2xl border bg-card p-5 space-y-3">
-          <p className="font-semibold">Статус: <span className="text-primary">{getUserStatusMeta(user.status).label}</span></p>
-          <div className="flex flex-wrap gap-2">
-            {STATUSES.map((s) => (
-              <Button
-                key={s}
-                variant={user.status === s ? 'default' : 'outline'}
-                size="sm"
-                className="rounded-xl"
-                disabled={user.status === s || changeStatus.isPending}
-                onClick={() => setPendingStatus(s)}
-              >
-                {getUserStatusMeta(s).label}
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Active sessions (Phase 2b) — only when the actor outranks the target (mirrors the backend
           hierarchy guard; backend also enforces it). */}
       {canChangeUserStatus(actorRole) && !isSelf && sessionRank(actorRole) > sessionRank(user.role) && (
@@ -290,6 +279,11 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         />
       )}
 
+      {/* Co-located master bookings — upcoming records next to the moderation controls. */}
+      {user.role === 'MASTER' && user.masterProfile && hasPermission(actorRole, 'VIEW_BOOKINGS_ADMIN') && (
+        <MasterBookingsSection masterId={user.masterProfile.id} />
+      )}
+
       {/* Role change dialog */}
       <ReasonDialog
         open={pendingRole !== null}
@@ -305,24 +299,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           setPendingRole(null)
           setStepUpLabel(`Сменить роль на ${role}`)
           stepUp.runWithStepUp(() => changeRole.mutateAsync({ role, reason }))
-        }}
-      />
-
-      {/* Status change dialog */}
-      <ReasonDialog
-        open={pendingStatus !== null}
-        onOpenChange={(v) => { if (!v) setPendingStatus(null) }}
-        title={`Сменить статус на ${pendingStatus}`}
-        description="Укажите причину смены статуса. Это действие будет записано в аудит."
-        actionLabel="Сменить статус"
-        actionVariant="destructive"
-        isPending={changeStatus.isPending}
-        onConfirm={(reason) => {
-          const status = pendingStatus
-          if (!status) return
-          setPendingStatus(null)
-          // Routine moderation action — no step-up (reason + audit recorded server-side).
-          changeStatus.mutateAsync({ status, reason })
         }}
       />
 
@@ -717,6 +693,62 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
           Обычный
         </Button>
       </div>
+    </div>
+  )
+}
+
+const BOOKING_STATUS_META: Record<string, { label: string; className: string }> = {
+  PENDING:        { label: 'Ожидает',       className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
+  CONFIRMED:      { label: 'Подтверждена',  className: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' },
+  CLIENT_ARRIVED: { label: 'Клиент пришёл', className: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' },
+  COMPLETED:      { label: 'Завершена',     className: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300' },
+  CANCELLED:      { label: 'Отменена',      className: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
+  NO_SHOW:        { label: 'Неявка',        className: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
+}
+
+function MasterBookingsSection({ masterId }: { masterId: string }) {
+  const { data: bookings, isLoading } = useQuery({
+    queryKey: ['admin', 'bookings', 'master', masterId],
+    queryFn: () => adminApi.bookingsByMaster(masterId).then((r) => r.data.data ?? []),
+  })
+
+  // Upcoming first: future, non-cancelled records the operator most likely acts on.
+  // Direct Date.now() at render is intentional (freshness across an open page); the
+  // list is read straight into JSX with no memo identity dependency.
+  // eslint-disable-next-line react-hooks/purity
+  const nowMs = Date.now()
+  const upcoming = ((bookings ?? []) as Booking[])
+    .filter((b) => b.status !== 'CANCELLED' && new Date(b.startsAt).getTime() >= nowMs)
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+
+  return (
+    <div className="rounded-2xl border bg-card p-5 space-y-3">
+      <p className="font-semibold">Записи мастера</p>
+      {isLoading ? (
+        <p className="text-sm text-text-muted">Загрузка…</p>
+      ) : upcoming.length === 0 ? (
+        <p className="text-sm text-text-muted">Нет предстоящих записей</p>
+      ) : (
+        <div className="divide-y">
+          {upcoming.map((b) => {
+            const meta = BOOKING_STATUS_META[b.status] ?? { label: b.status, className: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' }
+            return (
+              <div key={b.id} className="flex items-center justify-between gap-3 py-2 first:pt-0">
+                <div className="min-w-0 text-sm">
+                  <div className="truncate font-medium">{b.client?.name ?? b.serviceTitle ?? 'Клиент'}</div>
+                  <div className="text-xs text-text-muted">
+                    {new Date(b.startsAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}
+                    {b.serviceTitle ? ` · ${b.serviceTitle}` : ''}
+                  </div>
+                </div>
+                <span className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-medium ${meta.className}`}>
+                  {meta.label}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

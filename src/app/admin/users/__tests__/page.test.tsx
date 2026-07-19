@@ -128,19 +128,20 @@ describe('AdminUsersPage', () => {
     expect(screen.getAllByText('test@example.com').length).toBeGreaterThanOrEqual(1)
   })
 
-  it('shows Заблокировать button for ACTIVE users', async () => {
+  it('exposes the consolidated moderation menu for ACTIVE users', async () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [activeUser] } } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getAllByText('Заблокировать').length).toBeGreaterThanOrEqual(1)
+      // Ban/suspend now live behind the shared ⋮ menu (SUPER_ADMIN can change status).
+      expect(screen.getAllByLabelText('Действия модерации').length).toBeGreaterThanOrEqual(1)
     })
   })
 
-  it('shows Разблокировать button for SUSPENDED users', async () => {
+  it('exposes the consolidated moderation menu for SUSPENDED users', async () => {
     mockListUsers.mockResolvedValue({ data: { success: true, data: [suspendedUser] } } as never)
     render(<AdminUsersPage />, { wrapper })
     await waitFor(() => {
-      expect(screen.getAllByText('Разблокировать').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByLabelText('Действия модерации').length).toBeGreaterThanOrEqual(1)
     })
   })
 })

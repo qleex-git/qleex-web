@@ -1,15 +1,12 @@
 'use client'
 
-import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { AdminAvatarCard } from '@/components/admin/AdminAvatarCard'
 import { AddressVerifyCard } from '@/components/admin/AddressVerifyCard'
 import { AdminPortfolioGallery } from '@/components/admin/AdminPortfolioGallery'
-import { ReasonDialog } from '@/components/admin/ReasonDialog'
-import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
-import { ExternalLink, Unlock } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import type { AdminMasterProfile } from '@/types/admin'
 import { MOD_STATUS_COLORS, usePublicProfileHref } from '@/lib/master-profile-ui'
 import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
@@ -33,9 +30,7 @@ export function MasterProfileAdminSection({
 }) {
   const qc = useQueryClient()
   const pending = profile.moderationStatus === 'PENDING'
-  const isBlocked = profile.moderationStatus === 'BLOCKED'
   const publicHref = usePublicProfileHref(profile.slug, masterId)
-  const [unblockOpen, setUnblockOpen] = useState(false)
 
   const deleteAvatar = useMutation({
     mutationFn: (reason: string) => adminApi.deleteMasterAvatar(masterId, reason),
@@ -44,17 +39,6 @@ export function MasterProfileAdminSection({
       toast.success('Аватар удалён')
     },
     onError: handleStaffError,
-  })
-
-  // BLOCKED → APPROVED. The only way out of a block; restores the master to the catalogue.
-  const unblock = useMutation({
-    mutationFn: (reason: string) => adminApi.unblockMaster(masterId, reason),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin', 'user', userId] })
-      toast.success('Профиль разблокирован')
-      setUnblockOpen(false)
-    },
-    onError: (err) => { handleStaffError(err); setUnblockOpen(false) },
   })
 
   return (
@@ -92,21 +76,8 @@ export function MasterProfileAdminSection({
         <p className="text-xs text-text-muted">Заполненность профиля: {Number.isFinite(profile.profileCompleteness) ? profile.profileCompleteness : 0}%</p>
         {pending && (
           <p className="text-xs text-state-warning">
-            Профиль ожидает модерации — подтвердите или отклоните во вкладке «Модерация».
+            Профиль ожидает модерации — подтвердите или отклоните через меню «Действия» вверху страницы.
           </p>
-        )}
-        {isBlocked && canModerate && (
-          <div className="pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-xl text-state-success border-state-success/30 hover:bg-state-success/10"
-              disabled={unblock.isPending}
-              onClick={() => setUnblockOpen(true)}
-            >
-              <Unlock size={14} className="mr-1.5" /> Разблокировать
-            </Button>
-          </div>
         )}
       </div>
 
@@ -121,16 +92,6 @@ export function MasterProfileAdminSection({
       <AddressVerifyCard masterId={masterId} profile={profile} canModerate={canModerate} />
 
       <AdminPortfolioGallery masterId={masterId} canModerate={canModerate} />
-
-      <ReasonDialog
-        open={unblockOpen}
-        onOpenChange={setUnblockOpen}
-        title="Разблокировать профиль"
-        description="Профиль снова станет виден в каталоге (статус «Одобрен»). Ранее отменённые записи не восстановятся. Укажите причину."
-        actionLabel="Разблокировать"
-        isPending={unblock.isPending}
-        onConfirm={(reason) => unblock.mutate(reason)}
-      />
     </div>
   )
 }

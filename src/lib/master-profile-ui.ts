@@ -7,6 +7,7 @@ import type { MasterModerationStatus } from '@/types/admin'
 export const MOD_STATUS_COLORS: Record<MasterModerationStatus, string> = {
   DRAFT: 'bg-gray-100 text-gray-600',
   APPROVED: 'bg-green-100 text-green-700',
+  PAUSED: 'bg-amber-100 text-amber-700',
   PENDING: 'bg-amber-100 text-amber-700',
   REJECTED: 'bg-red-100 text-red-700',
   BLOCKED: 'bg-red-100 text-red-800',

@@ -95,14 +95,15 @@ describe('AdminModerationPage', () => {
     )
   })
 
-  it('hides approve/reject for non-PENDING rows but keeps Block on APPROVED', async () => {
+  it('exposes the consolidated moderation action menu per row', async () => {
     const approved = { ...pending, id: 'm2', displayName: 'Мария', moderationStatus: 'APPROVED' as const }
     mockList.mockResolvedValue({ data: { success: true, data: [approved] } } as never)
     render(<AdminModerationPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Мария').length).toBeGreaterThanOrEqual(1))
-    expect(screen.queryByText('Одобрить')).toBeNull()
-    expect(screen.queryByText('Отклонить')).toBeNull()
-    expect(screen.getAllByText('Заблокировать').length).toBeGreaterThanOrEqual(1)
+    // Actions now live behind the ⋮ menu (approve/pause/block/suspend/ban) instead of inline buttons.
+    expect(screen.getAllByLabelText('Действия модерации').length).toBeGreaterThanOrEqual(1)
+    // The «Профиль» hub link is kept alongside the menu.
+    expect(screen.getAllByText('Профиль').length).toBeGreaterThanOrEqual(1)
   })
 
   it('renders empty state', async () => {
@@ -113,28 +114,17 @@ describe('AdminModerationPage', () => {
     })
   })
 
-  it('shows «Разблокировать» (and hides «Заблокировать»/«Одобрить») for a BLOCKED row', async () => {
-    const blocked = { ...pending, id: 'm3', displayName: 'Кри', moderationStatus: 'BLOCKED' as const }
-    mockList.mockResolvedValue({ data: { success: true, data: [blocked] } } as never)
+  it('offers a PAUSED status filter', () => {
+    mockList.mockResolvedValue({ data: { success: true, data: [] } } as never)
     render(<AdminModerationPage />, { wrapper })
-    await waitFor(() => expect(screen.getAllByText('Кри').length).toBeGreaterThanOrEqual(1))
-    expect(screen.getAllByText('Разблокировать').length).toBeGreaterThanOrEqual(1)
-    expect(screen.queryByText('Заблокировать')).toBeNull()
-    expect(screen.queryByText('Одобрить')).toBeNull()
+    expect(screen.getAllByText('На паузе').length).toBeGreaterThanOrEqual(1)
   })
 
-  it('unblocks a BLOCKED master via the reason dialog', async () => {
+  it('still renders the action menu for a BLOCKED row', async () => {
     const blocked = { ...pending, id: 'm3', displayName: 'Кри', moderationStatus: 'BLOCKED' as const }
     mockList.mockResolvedValue({ data: { success: true, data: [blocked] } } as never)
-    vi.mocked(adminApi.unblockMaster).mockResolvedValue({ data: { success: true, data: blocked } } as never)
     render(<AdminModerationPage />, { wrapper })
     await waitFor(() => expect(screen.getAllByText('Кри').length).toBeGreaterThanOrEqual(1))
-
-    fireEvent.click(screen.getAllByText('Разблокировать')[0]!)
-    // Reason is required (≥5 chars) — fill it, then confirm.
-    fireEvent.change(screen.getByTestId('reason-textarea'), { target: { value: 'апелляция одобрена' } })
-    fireEvent.click(screen.getByTestId('reason-confirm-button'))
-
-    await waitFor(() => expect(adminApi.unblockMaster).toHaveBeenCalledWith('m3', 'апелляция одобрена'))
+    expect(screen.getAllByLabelText('Действия модерации').length).toBeGreaterThanOrEqual(1)
   })
 })
