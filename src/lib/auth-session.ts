@@ -187,12 +187,13 @@ async function doRefreshFetch(): Promise<RefreshOutcome> {
   if (lastBroadcast && Date.now() - lastBroadcast.at < BROADCAST_FRESH_MS) {
     return { status: 'ok', accessToken: lastBroadcast.accessToken }
   }
-  // Retry ONCE on a 401. A benign same-device rotation race (multi-tab / network
-  // retry) can present an RT the backend just rotated — it's inside the backend's
-  // reuse-GRACE window, so the family is NOT revoked; the BFF keeps the cookie and
-  // returns 401. The shared HttpOnly cookie has meanwhile been rotated, so a second
-  // attempt sends the fresh RT and succeeds. Bounded to one extra try (~150 ms) so
-  // a genuinely expired RT still resolves to logout promptly.
+  // Retry ONCE, and only for the benign same-device rotation race (multi-tab /
+  // network retry): the RT just presented was rotated by the winner, so it sits
+  // inside the backend's reuse-GRACE window — the family is NOT revoked, the BFF
+  // keeps the cookie and answers 401 `grace_retry`. The shared HttpOnly cookie has
+  // meanwhile been rotated, so a second attempt sends the fresh RT and succeeds.
+  // Bounded to one extra try (~150 ms) so a genuinely expired RT still resolves to
+  // logout promptly.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch('/api/auth/refresh', {
@@ -210,16 +211,20 @@ async function doRefreshFetch(): Promise<RefreshOutcome> {
         broadcastToken(data.accessToken)
         return { status: 'ok', accessToken: data.accessToken }
       }
-      if (res.status === 401 && attempt === 0) {
+      // Capture the BFF's structured reason (best-effort; the body may be
+      // non-JSON). It decides whether a retry can possibly help — `status` still
+      // decides keep-vs-logout below.
+      let reason: string | undefined
+      try { reason = (await res.clone().json())?.reason } catch { /* non-JSON body */ }
+      // Retry ONLY the grace race. The BFF returns 401 for three different
+      // reasons and a second attempt sends the SAME cookie, so retrying
+      // `no_cookie` (there is none) or `surface_mismatch` (the RT belongs to
+      // another surface and always will) just burns 150 ms and a slot from the
+      // per-IP refresh budget on every cold start.
+      if (res.status === 401 && attempt === 0 && reason === 'grace_retry') {
         await new Promise((r) => setTimeout(r, 150))
         continue
       }
-      // Terminal non-ok — capture the BFF's structured reason (best-effort; the
-      // body may be non-JSON). Parsed HERE, after the grace-retry `continue`, so
-      // the benign retry path doesn't read+discard a body it never uses.
-      // Diagnostic only: `status` still decides keep-vs-logout below.
-      let reason: string | undefined
-      try { reason = (await res.clone().json())?.reason } catch { /* non-JSON body */ }
       // 401 (after the grace retry) / 403 = RT invalid/expired/revoked → definitive.
       if (res.status === 401 || res.status === 403) return { status: 'definitive', reason: reason ?? `http_${res.status}` }
       // 429 (BFF rate limit) / 503 (backend 5xx or unreachable, mapped by the BFF)

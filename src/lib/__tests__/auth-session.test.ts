@@ -84,14 +84,29 @@ describe('refreshSession — singleton in-flight dedup', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('returns DEFINITIVE on 401 (RT expired/invalid) — both attempts fail', async () => {
-    // The single grace-retry also 401s (genuinely expired RT, not a race) → definitive.
-    fetchSpy
-      .mockResolvedValueOnce(new Response('No session', { status: 401 }))
-      .mockResolvedValueOnce(new Response('No session', { status: 401 }))
+  it('returns DEFINITIVE on 401 (RT expired/invalid) without spending a retry', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response('No session', { status: 401 }))
     // Non-JSON body → no BFF reason code → falls back to the http_<status> label.
     expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'http_401' })
-    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    // A retry sends the SAME cookie, so it can only help the grace race. Retrying
+    // every 401 burned 150 ms and a per-IP refresh slot on every cold start.
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('does NOT retry a surface_mismatch — the RT belongs to another surface and always will', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ reason: 'surface_mismatch' }), { status: 401 }),
+    )
+    expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'surface_mismatch' })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('does NOT retry no_cookie — there is no cookie for a second attempt to send', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ reason: 'no_cookie' }), { status: 401 }),
+    )
+    expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'no_cookie' })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 
   it('returns DEFINITIVE on 403', async () => {
@@ -126,10 +141,18 @@ describe('refreshSession — singleton in-flight dedup', () => {
     // HttpOnly cookie has meanwhile rotated; the single retry sends the fresh RT and
     // succeeds — so a benign race no longer cascades into logout.
     fetchSpy
-      .mockResolvedValueOnce(new Response('No session', { status: 401 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ reason: 'grace_retry' }), { status: 401 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 'AT-recovered' }), { status: 200 }))
 
     expect(await refreshSession()).toEqual(ok('AT-recovered'))
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after ONE grace retry — a second grace_retry is not retried again', async () => {
+    fetchSpy
+      .mockResolvedValueOnce(new Response(JSON.stringify({ reason: 'grace_retry' }), { status: 401 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ reason: 'grace_retry' }), { status: 401 }))
+    expect(await refreshSession()).toEqual({ status: 'definitive', reason: 'grace_retry' })
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
