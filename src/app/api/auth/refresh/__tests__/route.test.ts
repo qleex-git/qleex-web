@@ -50,6 +50,30 @@ describe('/api/auth/refresh POST — cookie lifecycle', () => {
     expect(res.cookies.get('qleex_rt')).toBeUndefined() // no Set-Cookie → cookie preserved
   })
 
+  it('surface mismatch (409 REFRESH_SURFACE_MISMATCH) → 401 reason=surface_mismatch, cookie KEPT', async () => {
+    // Regression guard for the 2026-07 reload-logout: the RT is valid on ITS OWN
+    // surface and the backend deliberately does not delete it. Deleting the cookie
+    // here expired every scope incl. the legacy `.qleex.com`-shared one, signing the
+    // user out of EVERY surface at once (prod audit: 16 events / 4 users / 3 days).
+    fetchSpy.mockResolvedValue(
+      backendJson(409, { success: false, error: 'surface', errorCode: 'REFRESH_SURFACE_MISMATCH' })
+    )
+    const res = await POST(makeReq())
+    expect(res.status).toBe(401)
+    expect(await res.json()).toMatchObject({ reason: 'surface_mismatch' })
+    expect(res.cookies.get('qleex_rt')).toBeUndefined() // no Set-Cookie → cookie preserved
+  })
+
+  it('any other 409 (CONCURRENT_MODIFICATION) → 503 transient, cookie KEPT', async () => {
+    // A lost same-RT rotation race. A conflict is never proof of a dead RT.
+    fetchSpy.mockResolvedValue(
+      backendJson(409, { success: false, error: 'conflict', errorCode: 'CONCURRENT_MODIFICATION' })
+    )
+    const res = await POST(makeReq())
+    expect(res.status).toBe(503)
+    expect(res.cookies.get('qleex_rt')).toBeUndefined()
+  })
+
   it('terminal 401 (invalid/expired RT) → 401 AND deletes the cookie', async () => {
     fetchSpy.mockResolvedValue(
       backendJson(401, { success: false, error: 'invalid', errorCode: 'UNAUTHORIZED' })

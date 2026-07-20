@@ -66,7 +66,8 @@ interface AuthState {
   // keep the persisted user + RT cookie, stop the spinner, and let the recovery
   // routine (backoff + online/visible) restore the AT. Never deletes the cookie.
   setSessionDegraded: () => void
-  logout: () => void
+  /** `keepCookie: true` clears local state only — see the implementation note. */
+  logout: (opts?: { keepCookie?: boolean }) => void
   // OPTIMISTIC: true when a persisted user exists (post-hydration). Kept loose
   // ON PURPOSE so chrome (top-bar avatar etc.) doesn't flash logged-out during
   // `bootstrapping`. It is NOT a guarantee of a live AT — data fetching is made
@@ -103,13 +104,20 @@ export const useAuthStore = create<AuthState>()(
         // it). bootstrapPending is cleared so Providers' one-shot bootstrap won't
         // re-run — the recovery routine owns restoration from here.
         set({ sessionStatus: 'degraded', refreshing: false, bootstrapPending: false, isAuthenticated: true }),
-      logout: () => {
-        // Clear HttpOnly RT cookie. If the server call fails the local state is
-        // still wiped so the tab cannot act as an authenticated client, but we
-        // surface the error so ops can investigate a server-side auth outage.
-        destroySession().catch((err) => {
-          console.error('[auth] destroySession failed', err)
-        })
+      // `keepCookie` — clear LOCAL state only, leaving the RT cookie alone. Used when
+      // this surface has no session but the cookie is still valid somewhere else
+      // (BFF `reason: 'surface_mismatch'`). The logout route expires every historical
+      // `qleex_rt` scope including the legacy `.qleex.com`-shared one, so calling it
+      // here would end the user's session on EVERY surface — the 2026-07 bug.
+      logout: (opts) => {
+        if (!opts?.keepCookie) {
+          // Clear HttpOnly RT cookie. If the server call fails the local state is
+          // still wiped so the tab cannot act as an authenticated client, but we
+          // surface the error so ops can investigate a server-side auth outage.
+          destroySession().catch((err) => {
+            console.error('[auth] destroySession failed', err)
+          })
+        }
         // Single source-of-truth for clearing per-user client state: module-
         // level "seen" sets, in-flight booking locks, web-vitals dedup, recent
         // addresses, and legacy un-prefixed localStorage keys that leaked

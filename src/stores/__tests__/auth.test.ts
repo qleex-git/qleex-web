@@ -15,6 +15,29 @@ describe('useAuthStore', () => {
     localStorage.clear()
   })
 
+  it('logout() clears the RT cookie via destroySession by default', async () => {
+    const { destroySession } = await import('@/lib/auth-session')
+    vi.mocked(destroySession).mockClear()
+    useAuthStore.getState().logout()
+    expect(destroySession).toHaveBeenCalledOnce()
+    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+  })
+
+  it('logout({ keepCookie: true }) clears local state but NEVER touches the cookie', async () => {
+    // `surface_mismatch`: the RT is still valid on another surface. destroySession()
+    // expires every historical qleex_rt scope incl. the legacy `.qleex.com`-shared
+    // one, so calling it here would sign the user out everywhere — the 2026-07 bug.
+    const { destroySession } = await import('@/lib/auth-session')
+    vi.mocked(destroySession).mockClear()
+    useAuthStore.setState({ user: { id: 'u1' } as never, accessToken: 'AT', isAuthenticated: true })
+    useAuthStore.getState().logout({ keepCookie: true })
+    expect(destroySession).not.toHaveBeenCalled()
+    const state = useAuthStore.getState()
+    expect(state.isAuthenticated).toBe(false)
+    expect(state.accessToken).toBeNull()
+    expect(state.user).toBeNull()
+  })
+
   it('starts unauthenticated', () => {
     const state = useAuthStore.getState()
     expect(state.accessToken).toBeNull()

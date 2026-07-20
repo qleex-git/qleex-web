@@ -105,8 +105,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Refresh failed', reason: 'grace_retry' }, { status: 401 })
     }
 
+    if (backendRes.status === 409 && backendErrorCode === 'REFRESH_SURFACE_MISMATCH') {
+      // The RT belongs to a DIFFERENT surface and is still valid there. The backend
+      // deliberately does not delete it; we must not delete the cookie either — it may
+      // be the legacy `.qleex.com`-shared scope, so wiping it here logged the user out
+      // of EVERY surface at once (prod audit: 16 events / 4 users / 3 days, up to 5×
+      // a day for one user — the 2026-07 reload-logout root cause).
+      //
+      // Still 401: the user genuinely has no session ON THIS surface and should see the
+      // login form. The distinct `reason` lets the client clear local state WITHOUT
+      // calling the logout route (which would delete the shared cookie anyway).
+      return NextResponse.json(
+        { error: 'Refresh failed', reason: 'surface_mismatch' },
+        { status: 401 },
+      )
+    }
+
     if (backendRes.status >= 500) {
       return NextResponse.json({ error: 'Upstream error', reason: 'upstream_error' }, { status: 503 })
+    }
+
+    if (backendRes.status === 409) {
+      // Any other 409 (e.g. CONCURRENT_MODIFICATION from a lost rotation race) is a
+      // conflict, never proof of a dead RT. Treat as transient — never delete.
+      return NextResponse.json({ error: 'Refresh conflict', reason: 'conflict' }, { status: 503 })
     }
 
     // The ONLY branch that deletes the durable cookie = the ONLY provable logout.

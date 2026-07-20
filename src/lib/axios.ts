@@ -55,7 +55,11 @@ function forceLogout(reason?: string) {
     reason: reason ?? 'unknown',
     surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
   })
-  useAuthStore.getState().logout() // logout() calls destroySession() internally
+  // `surface_mismatch` = the RT is alive on ANOTHER surface. End the session locally
+  // so this surface shows its login form, but leave the cookie — destroySession()
+  // expires every historical `qleex_rt` scope (incl. the legacy `.qleex.com`-shared
+  // one), which would sign the user out everywhere.
+  useAuthStore.getState().logout({ keepCookie: reason === 'surface_mismatch' })
   // Don't hard-redirect to /auth — let the page handle auth state.
   // Protected pages show AuthSheet via useRequireAuth; public pages stay put.
 }
