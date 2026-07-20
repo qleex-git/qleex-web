@@ -1,0 +1,28 @@
+# Manual-deploy runtime-only FE image (no CI). The Next standalone output is built on the host
+# (native, with the prod NEXT_PUBLIC_* flags baked in) and is node-version-portable JS — so the
+# amd64 image is just node:22-alpine + COPY, with no emulated in-container `next build` (sharp /
+# Turbopack break under QEMU). Mirrors the runner stage of the canonical multi-stage Dockerfile.
+#
+# Build/push procedure and prerequisites: docs/runbooks/manual-deploy-runtime-image.md in the
+# backend repo (qleex-git/Qleex) — it covers both images. NB: `npm run build` must run with the
+# PROD NEXT_PUBLIC_* values in the environment; they are inlined into the bundle at build time,
+# so a build made with local flags ships local flags no matter what the container env says.
+FROM node:22-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+COPY --chown=node:node .next/standalone ./
+COPY --chown=node:node .next/static ./.next/static
+COPY --chown=node:node public ./public
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O- http://localhost:3000/healthz || exit 1
+
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

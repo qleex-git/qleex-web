@@ -1,0 +1,9 @@
+# Per-Dockerfile ignore for the runtime-only image. Send the host-built standalone output
+# (.next/standalone keeps its OWN node_modules subset — only the ROOT node_modules is excluded).
+.git
+node_modules
+src
+e2e
+coverage
+.next/cache
+.next/trace

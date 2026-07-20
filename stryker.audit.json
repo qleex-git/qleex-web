@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.audit.config.ts" },
+  "reporters": ["json", "clear-text", "progress-append-only"],
+  "jsonReporter": { "fileName": "reports/mutation/audit.json" },
+  "clearTextReporter": { "maxTestsToLog": 0, "allowColor": false },
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 15000,
+  "dryRunTimeoutMinutes": 25,
+  "tempDirName": ".stryker-tmp-audit",
+  "ignoreStatic": true,
+  "mutate": [
+    "src/middleware.ts",
+    "src/lib/routes.ts",
+    "src/lib/device-id.ts",
+    "src/lib/server/bff-security.ts",
+    "src/stores/auth.ts",
+    "src/app/api/auth/**/*.ts",
+    "src/lib/admin-api.ts",
+    "!src/**/__tests__/**"
+  ]
+}
